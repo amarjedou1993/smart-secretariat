@@ -79,4 +79,46 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notAuthorized =>
       'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.';
+
+  @override
+  String get directoryTitle => 'الدليل';
+
+  @override
+  String get openDirectory => 'فتح الدليل';
+
+  @override
+  String get searchHint => 'ابحث عن اسم أو وظيفة أو مديرية';
+
+  @override
+  String get allCategories => 'الكل';
+
+  @override
+  String get noResults => 'لا يوجد أي شخص يطابق هذا البحث.';
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص',
+      many: '$count شخصًا',
+      few: '$count أشخاص',
+      two: 'شخصان',
+      one: 'شخص واحد',
+      zero: 'لا أحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get officeLabel => 'المكتب';
+
+  @override
+  String get extensionLabel => 'الهاتف الداخلي';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get back => 'رجوع';
 }

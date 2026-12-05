@@ -20,5 +20,15 @@
   "welcomeBody": "الأسس جاهزة. دليل الموظفين يأتي في المرحلة الأولى.",
   "sunArcLabel": "مسار الشمس، {time}",
   "demoHint": "عرض تجريبي: الرمز 1234",
-  "notAuthorized": "هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد."
+  "notAuthorized": "هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.",
+  "directoryTitle": "الدليل",
+  "openDirectory": "فتح الدليل",
+  "searchHint": "ابحث عن اسم أو وظيفة أو مديرية",
+  "allCategories": "الكل",
+  "noResults": "لا يوجد أي شخص يطابق هذا البحث.",
+  "peopleCount": "{count, plural, =0{لا أحد} =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصًا} other{{count} شخص}}",
+  "officeLabel": "المكتب",
+  "extensionLabel": "الهاتف الداخلي",
+  "close": "إغلاق",
+  "back": "رجوع"
 }

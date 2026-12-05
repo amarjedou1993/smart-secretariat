@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,7 +53,10 @@ class WelcomeScreen extends ConsumerWidget {
                 const SizedBox(height: Space.m),
                 Text(l.welcomeBody, style: text.bodyLarge?.copyWith(color: Palette.muted)),
                 const SizedBox(height: Space.xl),
-                PillButton(label: l.signOut, kind: PillKind.ghost, onPressed: () => ref.read(authRepositoryProvider).signOut()),
+                Wrap(spacing: Space.m, runSpacing: Space.m, children: [
+                  PillButton(label: l.openDirectory, onPressed: () => context.go('/directory')),
+                  PillButton(label: l.signOut, kind: PillKind.ghost, onPressed: () => ref.read(authRepositoryProvider).signOut()),
+                ]),
                 const Spacer(),
               ],
             ),

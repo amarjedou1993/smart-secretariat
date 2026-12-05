@@ -41,5 +41,22 @@
     }
   },
   "demoHint": "Démo : code 1234",
-  "notAuthorized": "Ce compte n'a pas encore accès au tableau de bord."
+  "notAuthorized": "Ce compte n'a pas encore accès au tableau de bord.",
+  "directoryTitle": "Annuaire",
+  "openDirectory": "Ouvrir l'annuaire",
+  "searchHint": "Rechercher un nom, une fonction, une direction",
+  "allCategories": "Tous",
+  "noResults": "Aucune personne ne correspond à cette recherche.",
+  "peopleCount": "{count, plural, =0{Aucune personne} =1{1 personne} other{{count} personnes}}",
+  "@peopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "officeLabel": "Bureau",
+  "extensionLabel": "Poste",
+  "close": "Fermer",
+  "back": "Retour"
 }

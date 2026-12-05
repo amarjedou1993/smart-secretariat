@@ -80,4 +80,43 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notAuthorized =>
       'Ce compte n\'a pas encore accès au tableau de bord.';
+
+  @override
+  String get directoryTitle => 'Annuaire';
+
+  @override
+  String get openDirectory => 'Ouvrir l\'annuaire';
+
+  @override
+  String get searchHint => 'Rechercher un nom, une fonction, une direction';
+
+  @override
+  String get allCategories => 'Tous';
+
+  @override
+  String get noResults => 'Aucune personne ne correspond à cette recherche.';
+
+  @override
+  String peopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes',
+      one: '1 personne',
+      zero: 'Aucune personne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get officeLabel => 'Bureau';
+
+  @override
+  String get extensionLabel => 'Poste';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get back => 'Retour';
 }

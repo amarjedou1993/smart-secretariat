@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/repositories.dart';
 import '../features/auth/login_screen.dart';
+import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
 import 'providers.dart';
 
@@ -42,6 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/directory', builder: (_, _) => const DirectoryScreen()),
     ],
   );
 });

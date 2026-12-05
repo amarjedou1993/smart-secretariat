@@ -220,6 +220,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce compte n\'a pas encore accès au tableau de bord.'**
   String get notAuthorized;
+
+  /// No description provided for @directoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuaire'**
+  String get directoryTitle;
+
+  /// No description provided for @openDirectory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir l\'annuaire'**
+  String get openDirectory;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un nom, une fonction, une direction'**
+  String get searchHint;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get allCategories;
+
+  /// No description provided for @noResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune personne ne correspond à cette recherche.'**
+  String get noResults;
+
+  /// No description provided for @peopleCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune personne} =1{1 personne} other{{count} personnes}}'**
+  String peopleCount(int count);
+
+  /// No description provided for @officeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau'**
+  String get officeLabel;
+
+  /// No description provided for @extensionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poste'**
+  String get extensionLabel;
+
+  /// No description provided for @close.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get close;
+
+  /// No description provided for @back.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get back;
 }
 
 class _AppLocalizationsDelegate
