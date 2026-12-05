@@ -421,4 +421,326 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get menu => 'Menu';
+
+  @override
+  String get navAgenda => 'Agenda';
+
+  @override
+  String get navVisitors => 'Salle d\'attente';
+
+  @override
+  String get navVisitorCategories => 'Catégories de visiteurs';
+
+  @override
+  String get agendaTitle => 'Agenda du Ministre';
+
+  @override
+  String get agendaSubtitle =>
+      'Les rendez-vous de la semaine, heure par heure.';
+
+  @override
+  String get today => 'Aujourd\'hui';
+
+  @override
+  String get previousWeek => 'Semaine précédente';
+
+  @override
+  String get nextWeek => 'Semaine suivante';
+
+  @override
+  String get newAppointment => 'Nouveau rendez-vous';
+
+  @override
+  String get editAppointment => 'Modifier le rendez-vous';
+
+  @override
+  String get noAppointments => 'Aucun rendez-vous ce jour.';
+
+  @override
+  String get visitorNameLabel => 'Nom du visiteur';
+
+  @override
+  String get organisationLabel => 'Organisme';
+
+  @override
+  String get subjectLabel => 'Objet';
+
+  @override
+  String get locationLabel => 'Lieu';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get timeLabel => 'Heure';
+
+  @override
+  String get durationLabel => 'Durée';
+
+  @override
+  String get visitorCategoryLabel => 'Catégorie du visiteur';
+
+  @override
+  String get reschedule => 'Reporter';
+
+  @override
+  String get rescheduleTitle => 'Reporter le rendez-vous';
+
+  @override
+  String get cancelAppointment => 'Annuler le rendez-vous';
+
+  @override
+  String get markDone => 'Marquer terminé';
+
+  @override
+  String get statusDone => 'Terminé';
+
+  @override
+  String get statusCancelled => 'Annulé';
+
+  @override
+  String get statusUpcoming => 'À venir';
+
+  @override
+  String get statusNow => 'En cours';
+
+  @override
+  String get defaultLocation => 'Bureau du Ministre';
+
+  @override
+  String get visitorsTitle => 'Salle d\'attente';
+
+  @override
+  String get visitorsSubtitle =>
+      'Les visiteurs arrivés, dans l\'ordre où ils seront reçus.';
+
+  @override
+  String get registerVisitor => 'Enregistrer un visiteur';
+
+  @override
+  String get waitingNow => 'En attente';
+
+  @override
+  String get withMinister => 'Avec le Ministre';
+
+  @override
+  String get receivedToday => 'Reçus aujourd\'hui';
+
+  @override
+  String get admit => 'Faire entrer';
+
+  @override
+  String get finishVisit => 'Terminer l\'audience';
+
+  @override
+  String get visitorLeft => 'Parti sans être reçu';
+
+  @override
+  String get giveAppointment => 'Donner un rendez-vous';
+
+  @override
+  String get emptyQueue => 'Personne n\'attend pour le moment.';
+
+  @override
+  String get nobodyWithMinister => 'Le Ministre est disponible.';
+
+  @override
+  String get withoutAppointment => 'Sans rendez-vous';
+
+  @override
+  String get linkAppointment => 'A un rendez-vous aujourd\'hui';
+
+  @override
+  String get purposeLabel => 'Motif de la visite';
+
+  @override
+  String get dragToReorder => 'Faites glisser pour changer l\'ordre';
+
+  @override
+  String get later => 'Plus tard';
+
+  @override
+  String get notices => 'Notifications';
+
+  @override
+  String get noNotices => 'Aucune notification.';
+
+  @override
+  String get noticeInformVisitor => 'Pensez à prévenir le visiteur.';
+
+  @override
+  String get visitorCategoriesTitle => 'Catégories de visiteurs';
+
+  @override
+  String get visitorCategoriesSubtitle =>
+      'La priorité et l\'alerte de chaque catégorie de visiteur.';
+
+  @override
+  String get addVisitorCategory => 'Ajouter une catégorie';
+
+  @override
+  String get editVisitorCategory => 'Modifier la catégorie';
+
+  @override
+  String get priorityLabel => 'Priorité';
+
+  @override
+  String get alertLabel => 'Alerte au Ministre';
+
+  @override
+  String get alertStandard => 'Normale';
+
+  @override
+  String get alertPriority => 'Prioritaire';
+
+  @override
+  String get alertSpecial => 'Spéciale';
+
+  @override
+  String get alertStandardHelp =>
+      'Le visiteur apparaît dans la salle d\'attente.';
+
+  @override
+  String get alertPriorityHelp =>
+      'Bandeau visible sur la tablette du Ministre.';
+
+  @override
+  String get alertSpecialHelp =>
+      'Alerte plein écran, même en « Ne pas déranger ».';
+
+  @override
+  String get bypassDndLabel => 'Passe outre « Ne pas déranger »';
+
+  @override
+  String get notifyRescheduleLabel =>
+      'Prévenir le secrétariat si le rendez-vous est reporté';
+
+  @override
+  String get colOptions => 'Options';
+
+  @override
+  String get statWaiting => 'En attente';
+
+  @override
+  String get statAppointmentsToday => 'Rendez-vous aujourd\'hui';
+
+  @override
+  String get nextAppointment => 'Prochain rendez-vous';
+
+  @override
+  String get noMoreAppointments => 'Plus de rendez-vous aujourd\'hui.';
+
+  @override
+  String get quickAgendaBody => 'Les rendez-vous de la semaine.';
+
+  @override
+  String get quickVisitorsBody => 'Enregistrer et suivre les visiteurs.';
+
+  @override
+  String get queueFirst => 'Prochain à entrer';
+
+  @override
+  String get dismiss => 'Fermer';
+
+  @override
+  String get visitorRegistered => 'Visiteur enregistré.';
+
+  @override
+  String get chooseCategory => 'Choisissez une catégorie';
+
+  @override
+  String get dayView => 'Jour';
+
+  @override
+  String get weekView => 'Semaine';
+
+  @override
+  String appointmentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rendez-vous',
+      one: '1 rendez-vous',
+      zero: 'Aucun rendez-vous',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String waitingFor(String duration) {
+    return 'Attend depuis $duration';
+  }
+
+  @override
+  String arrivedAt(String time) {
+    return 'Arrivé à $time';
+  }
+
+  @override
+  String appointmentAt(String time) {
+    return 'Rendez-vous à $time';
+  }
+
+  @override
+  String rescheduledFrom(String time) {
+    return 'Reporté, prévu à l\'origine $time';
+  }
+
+  @override
+  String cancelAppointmentConfirm(String name) {
+    return 'Annuler le rendez-vous avec $name ?';
+  }
+
+  @override
+  String arrivalTitle(String category) {
+    return 'Arrivée · $category';
+  }
+
+  @override
+  String arrivalBody(String name) {
+    return '$name vient d\'arriver à la réception.';
+  }
+
+  @override
+  String noticeRescheduled(String name, String from, String to) {
+    return 'Le Ministre a déplacé le rendez-vous avec $name du $from au $to.';
+  }
+
+  @override
+  String noticeCancelled(String name, String from) {
+    return 'Le Ministre a annulé le rendez-vous avec $name prévu le $from.';
+  }
+
+  @override
+  String inDuration(String duration) {
+    return 'dans $duration';
+  }
+
+  @override
+  String unreadNotices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications non lues',
+      one: '1 notification non lue',
+      zero: 'Aucune notification non lue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queuePosition(int n) {
+    return 'N° $n';
+  }
+
+  @override
+  String get bypassDndShort => 'Même en « Ne pas déranger »';
+
+  @override
+  String get notifyRescheduleShort => 'Secrétariat prévenu des reports';
 }

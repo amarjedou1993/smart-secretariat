@@ -168,5 +168,203 @@
   "statusHidden": "Masqué",
   "filterSearchPeople": "Filtrer par nom ou fonction",
   "filterSearchAccounts": "Filtrer par nom ou e-mail",
-  "menu": "Menu"
+  "menu": "Menu",
+  "navAgenda": "Agenda",
+  "navVisitors": "Salle d'attente",
+  "navVisitorCategories": "Catégories de visiteurs",
+  "agendaTitle": "Agenda du Ministre",
+  "agendaSubtitle": "Les rendez-vous de la semaine, heure par heure.",
+  "today": "Aujourd'hui",
+  "previousWeek": "Semaine précédente",
+  "nextWeek": "Semaine suivante",
+  "newAppointment": "Nouveau rendez-vous",
+  "editAppointment": "Modifier le rendez-vous",
+  "noAppointments": "Aucun rendez-vous ce jour.",
+  "visitorNameLabel": "Nom du visiteur",
+  "organisationLabel": "Organisme",
+  "subjectLabel": "Objet",
+  "locationLabel": "Lieu",
+  "dateLabel": "Date",
+  "timeLabel": "Heure",
+  "durationLabel": "Durée",
+  "visitorCategoryLabel": "Catégorie du visiteur",
+  "reschedule": "Reporter",
+  "rescheduleTitle": "Reporter le rendez-vous",
+  "cancelAppointment": "Annuler le rendez-vous",
+  "markDone": "Marquer terminé",
+  "statusDone": "Terminé",
+  "statusCancelled": "Annulé",
+  "statusUpcoming": "À venir",
+  "statusNow": "En cours",
+  "defaultLocation": "Bureau du Ministre",
+  "visitorsTitle": "Salle d'attente",
+  "visitorsSubtitle": "Les visiteurs arrivés, dans l'ordre où ils seront reçus.",
+  "registerVisitor": "Enregistrer un visiteur",
+  "waitingNow": "En attente",
+  "withMinister": "Avec le Ministre",
+  "receivedToday": "Reçus aujourd'hui",
+  "admit": "Faire entrer",
+  "finishVisit": "Terminer l'audience",
+  "visitorLeft": "Parti sans être reçu",
+  "giveAppointment": "Donner un rendez-vous",
+  "emptyQueue": "Personne n'attend pour le moment.",
+  "nobodyWithMinister": "Le Ministre est disponible.",
+  "withoutAppointment": "Sans rendez-vous",
+  "linkAppointment": "A un rendez-vous aujourd'hui",
+  "purposeLabel": "Motif de la visite",
+  "dragToReorder": "Faites glisser pour changer l'ordre",
+  "later": "Plus tard",
+  "notices": "Notifications",
+  "noNotices": "Aucune notification.",
+  "noticeInformVisitor": "Pensez à prévenir le visiteur.",
+  "visitorCategoriesTitle": "Catégories de visiteurs",
+  "visitorCategoriesSubtitle": "La priorité et l'alerte de chaque catégorie de visiteur.",
+  "addVisitorCategory": "Ajouter une catégorie",
+  "editVisitorCategory": "Modifier la catégorie",
+  "priorityLabel": "Priorité",
+  "alertLabel": "Alerte au Ministre",
+  "alertStandard": "Normale",
+  "alertPriority": "Prioritaire",
+  "alertSpecial": "Spéciale",
+  "alertStandardHelp": "Le visiteur apparaît dans la salle d'attente.",
+  "alertPriorityHelp": "Bandeau visible sur la tablette du Ministre.",
+  "alertSpecialHelp": "Alerte plein écran, même en « Ne pas déranger ».",
+  "bypassDndLabel": "Passe outre « Ne pas déranger »",
+  "notifyRescheduleLabel": "Prévenir le secrétariat si le rendez-vous est reporté",
+  "colOptions": "Options",
+  "statWaiting": "En attente",
+  "statAppointmentsToday": "Rendez-vous aujourd'hui",
+  "nextAppointment": "Prochain rendez-vous",
+  "noMoreAppointments": "Plus de rendez-vous aujourd'hui.",
+  "quickAgendaBody": "Les rendez-vous de la semaine.",
+  "quickVisitorsBody": "Enregistrer et suivre les visiteurs.",
+  "queueFirst": "Prochain à entrer",
+  "dismiss": "Fermer",
+  "visitorRegistered": "Visiteur enregistré.",
+  "chooseCategory": "Choisissez une catégorie",
+  "dayView": "Jour",
+  "weekView": "Semaine",
+  "appointmentsCount": "{count, plural, =0{Aucun rendez-vous} =1{1 rendez-vous} other{{count} rendez-vous}}",
+  "@appointmentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingFor": "Attend depuis {duration}",
+  "@waitingFor": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivedAt": "Arrivé à {time}",
+  "@arrivedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "appointmentAt": "Rendez-vous à {time}",
+  "@appointmentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rescheduledFrom": "Reporté, prévu à l'origine {time}",
+  "@rescheduledFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelAppointmentConfirm": "Annuler le rendez-vous avec {name} ?",
+  "@cancelAppointmentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivalTitle": "Arrivée · {category}",
+  "@arrivalTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivalBody": "{name} vient d'arriver à la réception.",
+  "@arrivalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeRescheduled": "Le Ministre a déplacé le rendez-vous avec {name} du {from} au {to}.",
+  "@noticeRescheduled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCancelled": "Le Ministre a annulé le rendez-vous avec {name} prévu le {from}.",
+  "@noticeCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "inDuration": "dans {duration}",
+  "@inDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "unreadNotices": "{count, plural, =0{Aucune notification non lue} =1{1 notification non lue} other{{count} notifications non lues}}",
+  "@unreadNotices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queuePosition": "N° {n}",
+  "@queuePosition": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bypassDndShort": "Même en « Ne pas déranger »",
+  "notifyRescheduleShort": "Secrétariat prévenu des reports"
 }

@@ -1,0 +1,291 @@
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+
+/// Small helpers shared by the agenda and the waiting room.
+
+/// Colour of a visitor category, from its alert style: gold for special
+/// guests (diplomats, VIP), warm sand for priority, sage for the others.
+Color categoryColor(VisitorCategory? c) => switch (c?.alert) {
+  AlertStyle.special => Palette.gold,
+  AlertStyle.priority => const Color(0xFFE3A774),
+  _ => const Color(0xFF93BFA8),
+};
+
+IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
+  AlertStyle.special => Icons.workspace_premium_outlined,
+  AlertStyle.priority => Icons.flag_outlined,
+  _ => Icons.person_outline,
+};
+
+bool isArabic(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar';
+
+String categoryName(BuildContext context, VisitorCategory? c) =>
+    c == null ? '' : (isArabic(context) ? c.nameAr : c.nameFr);
+
+String _locale(BuildContext context) =>
+    Localizations.localeOf(context).languageCode;
+
+/// "09:30".
+String hm(BuildContext context, DateTime t) =>
+    latinDigits(DateFormat.Hm(_locale(context)).format(t));
+
+/// "09:00 – 09:45", kept left-to-right inside Arabic text.
+String hmRange(BuildContext context, DateTime from, DateTime to) =>
+    '\u2066${hm(context, from)} – ${hm(context, to)}\u2069';
+
+/// "lun. 7 déc." / "الاثنين 7 ديسمبر".
+String shortDay(BuildContext context, DateTime t) =>
+    latinDigits(DateFormat.MMMEd(_locale(context)).format(t));
+
+/// "lun. 7 déc., 09:30".
+String dayAndTime(BuildContext context, DateTime t) =>
+    '${shortDay(context, t)}, ${hm(context, t)}';
+
+/// "12 min", "1 h 05".
+String duration(AppLocalizations l, Duration d) {
+  final m = d.inMinutes;
+  if (m < 60) return l.minutesShort(m < 0 ? 0 : m);
+  final h = m ~/ 60;
+  final rest = (m % 60).toString().padLeft(2, '0');
+  return '$h h $rest';
+}
+
+String statusLabel(AppLocalizations l, Appointment a, DateTime now) =>
+    switch (a.status) {
+      AppointmentStatus.done => l.statusDone,
+      AppointmentStatus.cancelled => l.statusCancelled,
+      AppointmentStatus.scheduled =>
+        !now.isBefore(a.start) && now.isBefore(a.end)
+            ? l.statusNow
+            : l.statusUpcoming,
+    };
+
+/// Coloured label of a visitor category.
+class CategoryPill extends StatelessWidget {
+  const CategoryPill({super.key, required this.category});
+  final VisitorCategory? category;
+
+  @override
+  Widget build(BuildContext context) => Pill(
+    label: categoryName(context, category),
+    color: categoryColor(category),
+    icon: categoryIcon(category),
+    filled: category?.alert == AlertStyle.special,
+  );
+}
+
+/// Round icon button with a gold hairline, used in toolbars.
+class RoundIconButton extends StatelessWidget {
+  const RoundIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.badge,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  /// Small gold counter in the corner, hidden when null or 0.
+  final int? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Tooltip(
+      message: tooltip,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Palette.line),
+              color: const Color(0x0DFFFFFF),
+            ),
+            child: Icon(
+              icon,
+              size: 20,
+              color: onPressed == null ? Palette.muted : Palette.gold,
+            ),
+          ),
+        ),
+      ),
+    );
+    if ((badge ?? 0) == 0) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        PositionedDirectional(
+          top: -2,
+          end: -2,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 20),
+            height: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Palette.gold,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Palette.night, width: 2),
+            ),
+            child: Text(
+              '$badge',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Palette.night,
+                height: 1,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Muted message shown in an empty list, with a soft icon.
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.icon, required this.message});
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.xl),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Palette.line),
+            color: const Color(0x0AD4B25A),
+          ),
+          child: Icon(icon, color: Palette.gold, size: 28),
+        ),
+        const SizedBox(height: Space.m),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Palette.muted),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Section title with a count, used in side columns.
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({
+    super.key,
+    required this.label,
+    this.count,
+    this.trailing,
+  });
+  final String label;
+  final int? count;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleLarge,
+                ),
+              ),
+              if (count != null) ...[
+                const SizedBox(width: Space.s),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Palette.selected,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: text.labelMedium?.copyWith(color: Palette.gold),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: Space.m),
+          Flexible(child: trailing!),
+        ],
+      ],
+    );
+  }
+}
+
+/// Picks a date then a time. Returns null when cancelled.
+Future<DateTime?> pickDateTime(
+  BuildContext context, {
+  required DateTime initial,
+  DateTime? first,
+}) async {
+  final date = await showDatePicker(
+    context: context,
+    initialDate: initial,
+    firstDate: first ?? DateTime(initial.year - 1),
+    lastDate: DateTime(initial.year + 2),
+  );
+  if (date == null || !context.mounted) return null;
+  final time = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.fromDateTime(initial),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+      child: child!,
+    ),
+  );
+  if (time == null) return null;
+  return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+}
+
+void toast(BuildContext context, String message, {IconData? icon}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        width: (MediaQuery.sizeOf(context).width - 32).clamp(200, 440),
+        content: Row(
+          children: [
+            Icon(icon ?? Icons.check_circle_outline, color: Palette.gold),
+            const SizedBox(width: Space.m),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
+}

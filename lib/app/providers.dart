@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/fake/fake_reception.dart';
 import '../data/fake/fake_repositories.dart';
+import '../data/firebase/firebase_reception.dart';
 import '../data/firebase/firebase_repositories.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
@@ -48,6 +50,24 @@ final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => ref.watch(backendProvider) == Backend.firebase
       ? FirebaseAccountRepository()
       : FakeAccountRepository(),
+);
+
+final agendaRepositoryProvider = Provider<AgendaRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseAgendaRepository()
+      : FakeAgendaRepository(clock: ref.read(clockProvider)),
+);
+
+final visitRepositoryProvider = Provider<VisitRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseVisitRepository()
+      : FakeVisitRepository(clock: ref.read(clockProvider)),
+);
+
+final noticeRepositoryProvider = Provider<NoticeRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseNoticeRepository()
+      : FakeNoticeRepository(),
 );
 
 final currentUserProvider = StreamProvider<AppUser?>(

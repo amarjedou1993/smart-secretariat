@@ -1,0 +1,207 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:smart_secretariat/app/app.dart';
+import 'package:smart_secretariat/app/providers.dart';
+import 'package:smart_secretariat/app/reception.dart';
+import 'package:smart_secretariat/data/fake/demo_data.dart';
+import 'package:smart_secretariat/data/fake/fake_repositories.dart';
+import 'package:smart_secretariat/data/models.dart';
+import 'package:smart_secretariat/features/agenda/agenda_screen.dart';
+import 'package:smart_secretariat/features/reception/alerts.dart';
+import 'package:smart_secretariat/features/reception/visitors_screen.dart';
+
+final _clock = DateTime(2026, 12, 7, 10, 47);
+DateTime _now() => _clock;
+
+Future<ProviderContainer> _pumpApp(
+  WidgetTester tester, {
+  required Future<void> Function(FakeAuthRepository) signIn,
+  Size size = const Size(1440, 900),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final auth = FakeAuthRepository();
+  await signIn(auth);
+  final container = ProviderContainer(
+    overrides: [
+      surfaceProvider.overrideWithValue(Surface.dashboard),
+      authRepositoryProvider.overrideWithValue(auth),
+      clockProvider.overrideWithValue(_now),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const SmartSecretariatApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Future<void> _asAdmin(FakeAuthRepository a) =>
+    a.signInWithEmail('secretariat@demo.mr', 'demo1234');
+Future<void> _asMinister(FakeAuthRepository a) =>
+    a.signInWithPin(DemoData.ministerProfile, '1234');
+
+Visit _visit(String id, String cat, double rank) => Visit(
+  id: id,
+  hostId: pilotHostId,
+  visitorName: id,
+  categoryId: cat,
+  arrivedAt: _clock,
+  rank: rank,
+);
+
+void main() {
+  final categories = {for (final c in DemoData.visitorCategories) c.id: c};
+
+  test('a diplomat goes ahead of citizens but after other diplomats', () {
+    final waiting = [
+      _visit('d1', 'diplomat', 1000),
+      _visit('c1', 'citizen', 2000),
+      _visit('c2', 'citizen', 3000),
+    ];
+    final rank = rankForNewVisit(waiting, 5, categories);
+    expect(rank, greaterThan(1000));
+    expect(rank, lessThan(2000));
+    expect(rankForNewVisit(waiting, 1, categories), greaterThan(3000));
+    expect(rankForNewVisit(const [], 3, categories), 1000);
+  });
+
+  testWidgets('agenda shows the day and the details of an appointment', (
+    tester,
+  ) async {
+    await _pumpApp(tester, signIn: _asAdmin);
+    await tester.tap(find.text('Agenda').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(AgendaScreen), findsOneWidget);
+    final ambassador = find.text("S.E. l'Ambassadeur du Japon");
+    expect(ambassador, findsOneWidget);
+    await tester.tap(ambassador);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppointmentDetails), findsOneWidget);
+    expect(find.text('Reporter'), findsOneWidget);
+    expect(
+      find.text('Coopération pour les bibliothèques de Chinguetti'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('reception registers a visitor from an appointment', (
+    tester,
+  ) async {
+    await _pumpApp(tester, signIn: _asAdmin);
+    await tester.tap(find.text("Salle d'attente").first);
+    await tester.pumpAndSettle();
+    expect(find.byType(VisitCard), findsWidgets);
+    await tester.tap(find.text('Enregistrer un visiteur').first);
+    await tester.pumpAndSettle();
+    // Today's appointments are offered; the UNESCO delegation is a VIP.
+    final unesco = find.text('Délégation de l’UNESCO');
+    await tester.scrollUntilVisible(
+      unesco,
+      300,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(unesco);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enregistrer un visiteur').last);
+    await tester.pumpAndSettle();
+    // VIP priority puts the delegation first in the queue.
+    final first = tester.widget<VisitCard>(find.byType(VisitCard).first);
+    expect(first.visit.visitorName, 'Délégation de l’UNESCO');
+    expect(first.visit.appointmentId, 'a6');
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a diplomat arrival alerts the minister in full screen', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester, signIn: _asMinister);
+    expect(find.byType(SpecialArrival), findsNothing);
+    await container
+        .read(receptionProvider)
+        .registerVisit(visitorName: 'S.E. Ambassadeur', categoryId: 'diplomat');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SpecialArrival), findsOneWidget);
+    expect(find.text('S.E. Ambassadeur'), findsOneWidget);
+    await tester.tap(find.text('Faire entrer').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(SpecialArrival), findsNothing);
+    final visits = container.read(todayVisitsProvider).value!;
+    expect(
+      visits.firstWhere((v) => v.visitorName == 'S.E. Ambassadeur').status,
+      VisitStatus.withHost,
+    );
+  });
+
+  testWidgets('a citizen arrival only shows a banner to the minister', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester, signIn: _asMinister);
+    await container
+        .read(receptionProvider)
+        .registerVisit(visitorName: 'Ahmed', categoryId: 'citizen');
+    await tester.pumpAndSettle();
+    expect(find.byType(SpecialArrival), findsNothing);
+    expect(find.textContaining('Ahmed vient d'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ahmed vient d'), findsNothing);
+  });
+
+  test(
+    'when the minister moves a VIP appointment, the secretariat is told',
+    () async {
+      final auth = FakeAuthRepository();
+      await auth.signInWithPin(DemoData.ministerProfile, '1234');
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          clockProvider.overrideWithValue(_now),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(currentUserProvider, (_, _) {});
+      container.listen(visitorCategoriesProvider, (_, _) {});
+      await container.read(currentUserProvider.future);
+      await container.read(visitorCategoriesProvider.future);
+      final week = await container
+          .read(agendaRepositoryProvider)
+          .watchRange(
+            pilotHostId,
+            mondayOf(_clock),
+            mondayOf(_clock).add(const Duration(days: 7)),
+          )
+          .first;
+      final unesco = week.firstWhere((a) => a.categoryId == 'vip');
+      final press = week.firstWhere((a) => a.categoryId == 'press');
+      final service = container.read(receptionProvider);
+      await service.reschedule(
+        unesco,
+        unesco.start.add(const Duration(days: 1)),
+      );
+      await service.reschedule(
+        press,
+        press.start.add(const Duration(hours: 1)),
+      );
+      final notices = await container
+          .read(noticeRepositoryProvider)
+          .watch(Role.secretariat)
+          .first;
+      expect(notices, hasLength(1));
+      expect(notices.single.visitorName, unesco.visitorName);
+      expect(notices.single.to, unesco.start.add(const Duration(days: 1)));
+    },
+  );
+}

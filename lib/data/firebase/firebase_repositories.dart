@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -7,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake/demo_data.dart';
+import '../fake/demo_reception.dart';
 import '../models.dart';
 import '../repositories.dart';
 
@@ -55,13 +57,32 @@ class FirebaseAuthRepository implements AuthRepository {
     final doc = await _db.collection('users').doc(u.uid).get();
     final m = doc.data();
     if (m == null) return null;
-    return AppUser(
+    final user = AppUser(
       uid: u.uid,
       personId: (m['personId'] as String?) ?? '',
       displayName: (m['displayName'] as String?) ?? (u.email ?? ''),
       initials: (m['initials'] as String?) ?? '',
       role: _role(m['role']),
     );
+    if (user.role == Role.superAdmin) unawaited(_seedDemoAgendaOnce());
+    return user;
+  }
+
+  /// Demo project only: fills the agenda of the current week once, so the
+  /// demo never opens on an empty agenda. Names are fictional.
+  Future<void> _seedDemoAgendaOnce() async {
+    try {
+      final marker = _db.collection('meta').doc('demoAgenda');
+      if ((await marker.get()).exists) return;
+      final batch = _db.batch()
+        ..set(marker, {'at': FieldValue.serverTimestamp()});
+      for (final a in DemoReception.appointments(DateTime.now())) {
+        batch.set(_db.collection('appointments').doc(), a.toMap());
+      }
+      await batch.commit();
+    } on FirebaseException {
+      // Rules not updated yet: the agenda simply starts empty.
+    }
   }
 
   @override

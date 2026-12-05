@@ -416,4 +416,326 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get menu => 'القائمة';
+
+  @override
+  String get navAgenda => 'الأجندة';
+
+  @override
+  String get navVisitors => 'قاعة الانتظار';
+
+  @override
+  String get navVisitorCategories => 'فئات الزوار';
+
+  @override
+  String get agendaTitle => 'أجندة الوزير';
+
+  @override
+  String get agendaSubtitle => 'مواعيد الأسبوع، ساعة بساعة.';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get previousWeek => 'الأسبوع السابق';
+
+  @override
+  String get nextWeek => 'الأسبوع التالي';
+
+  @override
+  String get newAppointment => 'موعد جديد';
+
+  @override
+  String get editAppointment => 'تعديل الموعد';
+
+  @override
+  String get noAppointments => 'لا مواعيد في هذا اليوم.';
+
+  @override
+  String get visitorNameLabel => 'اسم الزائر';
+
+  @override
+  String get organisationLabel => 'الجهة';
+
+  @override
+  String get subjectLabel => 'الموضوع';
+
+  @override
+  String get locationLabel => 'المكان';
+
+  @override
+  String get dateLabel => 'التاريخ';
+
+  @override
+  String get timeLabel => 'الساعة';
+
+  @override
+  String get durationLabel => 'المدة';
+
+  @override
+  String get visitorCategoryLabel => 'فئة الزائر';
+
+  @override
+  String get reschedule => 'تأجيل';
+
+  @override
+  String get rescheduleTitle => 'تأجيل الموعد';
+
+  @override
+  String get cancelAppointment => 'إلغاء الموعد';
+
+  @override
+  String get markDone => 'تعليم كمنتهٍ';
+
+  @override
+  String get statusDone => 'منتهٍ';
+
+  @override
+  String get statusCancelled => 'ملغى';
+
+  @override
+  String get statusUpcoming => 'قادم';
+
+  @override
+  String get statusNow => 'جارٍ الآن';
+
+  @override
+  String get defaultLocation => 'مكتب الوزير';
+
+  @override
+  String get visitorsTitle => 'قاعة الانتظار';
+
+  @override
+  String get visitorsSubtitle => 'الزوار الحاضرون، حسب ترتيب الاستقبال.';
+
+  @override
+  String get registerVisitor => 'تسجيل زائر';
+
+  @override
+  String get waitingNow => 'في الانتظار';
+
+  @override
+  String get withMinister => 'مع الوزير';
+
+  @override
+  String get receivedToday => 'استُقبلوا اليوم';
+
+  @override
+  String get admit => 'إدخال';
+
+  @override
+  String get finishVisit => 'إنهاء المقابلة';
+
+  @override
+  String get visitorLeft => 'غادر دون مقابلة';
+
+  @override
+  String get giveAppointment => 'منح موعد';
+
+  @override
+  String get emptyQueue => 'لا أحد في الانتظار حاليًا.';
+
+  @override
+  String get nobodyWithMinister => 'الوزير متاح.';
+
+  @override
+  String get withoutAppointment => 'بدون موعد';
+
+  @override
+  String get linkAppointment => 'لديه موعد اليوم';
+
+  @override
+  String get purposeLabel => 'سبب الزيارة';
+
+  @override
+  String get dragToReorder => 'اسحب لتغيير الترتيب';
+
+  @override
+  String get later => 'لاحقًا';
+
+  @override
+  String get notices => 'الإشعارات';
+
+  @override
+  String get noNotices => 'لا توجد إشعارات.';
+
+  @override
+  String get noticeInformVisitor => 'يرجى إبلاغ الزائر.';
+
+  @override
+  String get visitorCategoriesTitle => 'فئات الزوار';
+
+  @override
+  String get visitorCategoriesSubtitle => 'أولوية وتنبيه كل فئة من الزوار.';
+
+  @override
+  String get addVisitorCategory => 'إضافة فئة';
+
+  @override
+  String get editVisitorCategory => 'تعديل الفئة';
+
+  @override
+  String get priorityLabel => 'الأولوية';
+
+  @override
+  String get alertLabel => 'تنبيه الوزير';
+
+  @override
+  String get alertStandard => 'عادي';
+
+  @override
+  String get alertPriority => 'ذو أولوية';
+
+  @override
+  String get alertSpecial => 'خاص';
+
+  @override
+  String get alertStandardHelp => 'يظهر الزائر في قاعة الانتظار.';
+
+  @override
+  String get alertPriorityHelp => 'شريط ظاهر على لوحة الوزير.';
+
+  @override
+  String get alertSpecialHelp =>
+      'تنبيه على كامل الشاشة، حتى في وضع «عدم الإزعاج».';
+
+  @override
+  String get bypassDndLabel => 'يتجاوز وضع «عدم الإزعاج»';
+
+  @override
+  String get notifyRescheduleLabel => 'إبلاغ الأمانة عند تأجيل الموعد';
+
+  @override
+  String get colOptions => 'خيارات';
+
+  @override
+  String get statWaiting => 'في الانتظار';
+
+  @override
+  String get statAppointmentsToday => 'مواعيد اليوم';
+
+  @override
+  String get nextAppointment => 'الموعد القادم';
+
+  @override
+  String get noMoreAppointments => 'لا مزيد من المواعيد اليوم.';
+
+  @override
+  String get quickAgendaBody => 'مواعيد الأسبوع.';
+
+  @override
+  String get quickVisitorsBody => 'تسجيل الزوار ومتابعتهم.';
+
+  @override
+  String get queueFirst => 'التالي للدخول';
+
+  @override
+  String get dismiss => 'إغلاق';
+
+  @override
+  String get visitorRegistered => 'تم تسجيل الزائر.';
+
+  @override
+  String get chooseCategory => 'اختر فئة';
+
+  @override
+  String get dayView => 'يوم';
+
+  @override
+  String get weekView => 'أسبوع';
+
+  @override
+  String appointmentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعد',
+      many: '$count موعدًا',
+      few: '$count مواعيد',
+      two: 'موعدان',
+      one: 'موعد واحد',
+      zero: 'لا مواعيد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count د';
+  }
+
+  @override
+  String waitingFor(String duration) {
+    return 'ينتظر منذ $duration';
+  }
+
+  @override
+  String arrivedAt(String time) {
+    return 'وصل الساعة $time';
+  }
+
+  @override
+  String appointmentAt(String time) {
+    return 'موعد الساعة $time';
+  }
+
+  @override
+  String rescheduledFrom(String time) {
+    return 'مؤجل، كان مقررًا $time';
+  }
+
+  @override
+  String cancelAppointmentConfirm(String name) {
+    return 'إلغاء الموعد مع $name؟';
+  }
+
+  @override
+  String arrivalTitle(String category) {
+    return 'وصول · $category';
+  }
+
+  @override
+  String arrivalBody(String name) {
+    return 'وصل $name إلى الاستقبال للتو.';
+  }
+
+  @override
+  String noticeRescheduled(String name, String from, String to) {
+    return 'نقل الوزير الموعد مع $name من $from إلى $to.';
+  }
+
+  @override
+  String noticeCancelled(String name, String from) {
+    return 'ألغى الوزير الموعد مع $name المقرر في $from.';
+  }
+
+  @override
+  String inDuration(String duration) {
+    return 'بعد $duration';
+  }
+
+  @override
+  String unreadNotices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إشعار جديد',
+      many: '$count إشعارًا جديدًا',
+      few: '$count إشعارات جديدة',
+      two: 'إشعاران جديدان',
+      one: 'إشعار جديد واحد',
+      zero: 'لا إشعارات جديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String queuePosition(int n) {
+    return 'رقم $n';
+  }
+
+  @override
+  String get bypassDndShort => 'حتى في وضع «عدم الإزعاج»';
+
+  @override
+  String get notifyRescheduleShort => 'إبلاغ الأمانة بالتأجيل';
 }

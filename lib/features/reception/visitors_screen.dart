@@ -1,0 +1,800 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/reception.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../agenda/appointment_editor.dart';
+import 'reception_ui.dart';
+import 'register_visitor.dart';
+
+/// The waiting room: visitors in the order they will be received, who is
+/// with the minister now, and who was received today.
+class VisitorsScreen extends ConsumerWidget {
+  const VisitorsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final role = ref.watch(currentUserProvider).value?.role;
+    final canRegister = role?.canReceiveVisitors ?? false;
+
+    return AppShell(
+      location: '/visitors',
+      title: l.visitorsTitle,
+      subtitle: l.visitorsSubtitle,
+      actions: [
+        if (canRegister)
+          PillButton(
+            label: l.registerVisitor,
+            icon: const Icon(Icons.person_add_alt_1_outlined, size: 20),
+            height: 44,
+            onPressed: () => showRegisterVisitor(context),
+          ),
+      ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (box.maxWidth >= 980) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Expanded(child: _Queue(header: true)),
+                const SizedBox(width: Space.l),
+                SizedBox(
+                  width: box.maxWidth >= 1250 ? 400 : 340,
+                  child: const SingleChildScrollView(
+                    padding: EdgeInsets.only(bottom: Space.l),
+                    child: Column(
+                      children: [
+                        _WithMinister(),
+                        SizedBox(height: Space.l),
+                        _Received(),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+          return const _Queue(
+            header: true,
+            leading: [
+              _WithMinister(),
+              SizedBox(height: Space.l),
+            ],
+            trailing: [
+              SizedBox(height: Space.l),
+              _Received(),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The waiting queue. The minister and the secretariat reorder it by drag.
+class _Queue extends ConsumerWidget {
+  const _Queue({
+    this.header = false,
+    this.leading = const [],
+    this.trailing = const [],
+  });
+
+  final bool header;
+  final List<Widget> leading;
+  final List<Widget> trailing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final waiting = ref.watch(waitingVisitsProvider);
+    final role = ref.watch(currentUserProvider).value?.role;
+    final canReorder =
+        role == Role.minister ||
+        role == Role.secretariat ||
+        role == Role.superAdmin;
+    final touch = switch (Theme.of(context).platform) {
+      TargetPlatform.android || TargetPlatform.iOS => true,
+      _ => false,
+    };
+
+    return CustomScrollView(
+      slivers: [
+        for (final w in leading) SliverToBoxAdapter(child: w),
+        if (header)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: Space.m),
+              child: SectionHeading(
+                label: l.waitingNow,
+                count: waiting.length,
+                trailing:
+                    canReorder &&
+                        waiting.length > 1 &&
+                        MediaQuery.sizeOf(context).width >= 600
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.swap_vert,
+                            size: 16,
+                            color: Palette.muted,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              l.dragToReorder,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                        ],
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        if (waiting.isEmpty)
+          SliverToBoxAdapter(
+            child: _Frame(
+              child: EmptyState(
+                icon: Icons.weekend_outlined,
+                message: l.emptyQueue,
+              ),
+            ),
+          )
+        else
+          SliverReorderableList(
+            itemCount: waiting.length,
+            onReorderItem: (from, to) {
+              HapticFeedback.selectionClick();
+              ref.read(receptionProvider).move(waiting, from, to);
+            },
+            proxyDecorator: (child, index, animation) => AnimatedBuilder(
+              animation: animation,
+              builder: (context, child) => Transform.scale(
+                scale: 1 + .02 * Curves.easeOut.transform(animation.value),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0x55000000),
+                        blurRadius: 30 * animation.value,
+                        offset: Offset(0, 12 * animation.value),
+                      ),
+                    ],
+                  ),
+                  child: child,
+                ),
+              ),
+              child: Material(type: MaterialType.transparency, child: child),
+            ),
+            itemBuilder: (context, i) {
+              final v = waiting[i];
+              final card = Padding(
+                padding: const EdgeInsets.only(bottom: Space.m),
+                child: Reveal(
+                  index: i,
+                  child: VisitCard(
+                    visit: v,
+                    position: i + 1,
+                    dragHandle: canReorder && !touch && waiting.length > 1
+                        ? ReorderableDragStartListener(
+                            index: i,
+                            child: const MouseRegion(
+                              cursor: SystemMouseCursors.grab,
+                              child: Padding(
+                                padding: EdgeInsets.all(8),
+                                child: Icon(
+                                  Icons.drag_indicator,
+                                  color: Palette.muted,
+                                ),
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+              );
+              return KeyedSubtree(
+                key: ValueKey(v.id),
+                child: canReorder && touch
+                    ? ReorderableDelayedDragStartListener(index: i, child: card)
+                    : card,
+              );
+            },
+          ),
+        for (final w in trailing) SliverToBoxAdapter(child: w),
+        const SliverToBoxAdapter(child: SizedBox(height: Space.l)),
+      ],
+    );
+  }
+}
+
+/// One waiting visitor.
+class VisitCard extends ConsumerWidget {
+  const VisitCard({
+    super.key,
+    required this.visit,
+    required this.position,
+    this.dragHandle,
+  });
+
+  final Visit visit;
+  final int position;
+  final Widget? dragHandle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final v = visit;
+    final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
+    final color = categoryColor(category);
+    final now = ref.watch(minuteProvider);
+    final role = ref.watch(currentUserProvider).value?.role;
+    final appointment = v.appointmentId == null
+        ? null
+        : (ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+              .where((a) => a.id == v.appointmentId)
+              .firstOrNull;
+    final waited = now.difference(v.arrivedAt);
+    final long = waited.inMinutes >= 30;
+    final first = position == 1;
+    final service = ref.read(receptionProvider);
+
+    final menu = PopupMenuButton<String>(
+      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      icon: const Icon(Icons.more_horiz, color: Palette.muted),
+      onSelected: (value) {
+        switch (value) {
+          case 'appointment':
+            showAppointmentEditor(
+              context,
+              fromVisit: v,
+              start: DateTime(now.year, now.month, now.day + 1, 9),
+            );
+          case 'left':
+            service.leave(v);
+        }
+      },
+      itemBuilder: (context) => [
+        if (role?.canManageAgenda ?? false)
+          PopupMenuItem(
+            value: 'appointment',
+            child: ListTile(
+              leading: const Icon(Icons.event_outlined, color: Palette.gold),
+              title: Text(l.giveAppointment),
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        PopupMenuItem(
+          value: 'left',
+          child: ListTile(
+            leading: const Icon(Icons.logout, color: Palette.muted),
+            title: Text(l.visitorLeft),
+            contentPadding: EdgeInsets.zero,
+          ),
+        ),
+      ],
+    );
+
+    final admit = PillButton(
+      label: l.admit,
+      kind: first ? PillKind.gold : PillKind.outline,
+      height: 42,
+      icon: const Icon(Icons.login, size: 18),
+      onPressed: () {
+        HapticFeedback.mediumImpact();
+        service.admit(v);
+      },
+    );
+
+    final waitedLabel = Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.schedule,
+              size: 16,
+              color: long ? Palette.alert : Palette.muted,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              duration(l, waited),
+              style: text.titleMedium?.copyWith(
+                color: long ? Palette.alert : Palette.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(l.arrivedAt(hm(context, v.arrivedAt)), style: text.bodySmall),
+      ],
+    );
+
+    return Semantics(
+      container: true,
+      label: '${l.queuePosition(position)}, ${v.visitorName}',
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: first ? Palette.gold : Palette.cardBorder,
+            width: first ? 1.4 : 1,
+          ),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [
+              color.withValues(alpha: first ? .14 : .08),
+              const Color(0x06FFFFFF),
+            ],
+          ),
+          color: const Color(0xF20B2D23),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final narrow = box.maxWidth < 560;
+            final identity = Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Position(position: position, highlight: first),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (first)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            l.queueFirst.toUpperCase(),
+                            style: text.labelSmall?.copyWith(
+                              color: Palette.gold,
+                            ),
+                          ),
+                        ),
+                      Text(
+                        v.visitorName,
+                        style: text.headlineSmall?.copyWith(fontSize: 22),
+                      ),
+                      if (v.organisation != null)
+                        Text(
+                          v.organisation!,
+                          style: text.bodyMedium?.copyWith(color: Palette.gold),
+                        ),
+                      const SizedBox(height: Space.s),
+                      Wrap(
+                        spacing: Space.s,
+                        runSpacing: 6,
+                        children: [
+                          CategoryPill(category: category),
+                          if (appointment != null)
+                            Pill(
+                              label: l.appointmentAt(
+                                hm(context, appointment.start),
+                              ),
+                              icon: Icons.event_available_outlined,
+                              color: Palette.text,
+                            )
+                          else
+                            Pill(
+                              label: l.withoutAppointment,
+                              color: Palette.muted,
+                            ),
+                        ],
+                      ),
+                      if (v.purpose != null) ...[
+                        const SizedBox(height: Space.s),
+                        Text(
+                          v.purpose!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            );
+            return Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                Space.m,
+                Space.m,
+                Space.s,
+                Space.m,
+              ),
+              child: narrow
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: identity),
+                            ?dragHandle,
+                          ],
+                        ),
+                        const SizedBox(height: Space.m),
+                        Row(
+                          children: [waitedLabel, const Spacer(), admit, menu],
+                        ),
+                      ],
+                    )
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: identity),
+                        const SizedBox(width: Space.m),
+                        waitedLabel,
+                        const SizedBox(width: Space.l),
+                        admit,
+                        menu,
+                        ?dragHandle,
+                      ],
+                    ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Position extends StatelessWidget {
+  const _Position({required this.position, required this.highlight});
+  final int position;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 46,
+    height: 46,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: highlight ? Palette.gold : const Color(0x0DFFFFFF),
+      border: Border.all(color: highlight ? Palette.gold : Palette.cardBorder),
+      boxShadow: highlight
+          ? const [BoxShadow(color: Color(0x55D4B25A), blurRadius: 18)]
+          : null,
+    ),
+    child: Text(
+      '$position',
+      style: TextStyle(
+        fontFamily: Fonts.serif,
+        fontSize: 24,
+        height: 1,
+        color: highlight ? Palette.night : Palette.gold,
+        fontFeatures: const [FontFeature.liningFigures()],
+      ),
+    ),
+  );
+}
+
+class _Frame extends StatelessWidget {
+  const _Frame({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(Radii.card),
+      border: Border.all(color: Palette.line),
+      color: const Color(0x08FFFFFF),
+    ),
+    child: child,
+  );
+}
+
+/// Who is with the minister right now.
+class _WithMinister extends ConsumerWidget {
+  const _WithMinister();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final visits = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
+    final current = visits
+        .where((v) => v.status == VisitStatus.withHost)
+        .firstOrNull;
+    final category = current == null
+        ? null
+        : ref.watch(visitorCategoryMapProvider)[current.categoryId];
+    final now = ref.watch(minuteProvider);
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 320),
+      switchInCurve: Curves.easeOutCubic,
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: SizeTransition(sizeFactor: a, child: child),
+      ),
+      child: Container(
+        key: ValueKey(current?.id),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(
+            color: current == null ? Palette.line : Palette.gold,
+          ),
+          color: const Color(0xF20B2D23),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: StarLattice(cell: 30, color: Color(0x12D4B25A)),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const AlignmentDirectional(
+                      -.8,
+                      -1,
+                    ).resolve(Directionality.of(context)),
+                    radius: 1.3,
+                    colors: [
+                      (current == null ? Palette.muted : Palette.gold)
+                          .withValues(alpha: .14),
+                      const Color(0x000B2D23),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _LiveDot(active: current != null),
+                      const SizedBox(width: Space.s),
+                      Text(
+                        l.withMinister.toUpperCase(),
+                        style: text.labelSmall?.copyWith(color: Palette.gold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Space.m),
+                  if (current == null)
+                    Text(
+                      l.nobodyWithMinister,
+                      style: text.titleLarge?.copyWith(color: Palette.muted),
+                    )
+                  else ...[
+                    Text(current.visitorName, style: text.headlineMedium),
+                    if (current.organisation != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          current.organisation!,
+                          style: text.bodyMedium?.copyWith(color: Palette.gold),
+                        ),
+                      ),
+                    const SizedBox(height: Space.m),
+                    Row(
+                      children: [
+                        Flexible(child: CategoryPill(category: category)),
+                        const SizedBox(width: Space.s),
+                        const Icon(
+                          Icons.schedule,
+                          size: 16,
+                          color: Palette.muted,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          duration(
+                            l,
+                            now.difference(
+                              current.admittedAt ?? current.arrivedAt,
+                            ),
+                          ),
+                          style: text.bodyMedium,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Space.l),
+                    PillButton(
+                      label: l.finishVisit,
+                      kind: PillKind.ghost,
+                      height: 44,
+                      icon: const Icon(Icons.check, size: 18),
+                      onPressed: () =>
+                          ref.read(receptionProvider).finish(current),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Small breathing dot: gold while someone is with the minister.
+class _LiveDot extends StatefulWidget {
+  const _LiveDot({required this.active});
+  final bool active;
+
+  @override
+  State<_LiveDot> createState() => _LiveDotState();
+}
+
+class _LiveDotState extends State<_LiveDot>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_LiveDot old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  void _sync() {
+    final animate =
+        widget.active &&
+        !(WidgetsBinding
+            .instance
+            .platformDispatcher
+            .accessibilityFeatures
+            .disableAnimations);
+    if (animate && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    } else if (!animate) {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.active ? Palette.gold : Palette.muted;
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color,
+            boxShadow: widget.active
+                ? [
+                    BoxShadow(
+                      color: color.withValues(alpha: .35 + .4 * _c.value),
+                      blurRadius: 4 + 8 * _c.value,
+                    ),
+                  ]
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Visitors received (or gone) today.
+class _Received extends ConsumerWidget {
+  const _Received();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final categories = ref.watch(visitorCategoryMapProvider);
+    final visits =
+        (ref.watch(todayVisitsProvider).value ?? const <Visit>[])
+            .where(
+              (v) =>
+                  v.status == VisitStatus.done || v.status == VisitStatus.left,
+            )
+            .toList()
+          ..sort(
+            (a, b) => (b.admittedAt ?? b.arrivedAt).compareTo(
+              a.admittedAt ?? a.arrivedAt,
+            ),
+          );
+    final received = visits.where((v) => v.status == VisitStatus.done).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(label: l.receivedToday, count: received),
+        const SizedBox(height: Space.m),
+        if (visits.isEmpty)
+          Text('—', style: text.bodyMedium?.copyWith(color: Palette.muted))
+        else
+          _Frame(
+            child: Column(
+              children: [
+                for (var i = 0; i < visits.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, color: Palette.line),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.m,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: categoryColor(
+                              categories[visits[i].categoryId],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.m),
+                        Expanded(
+                          child: Text(
+                            visits[i].visitorName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyMedium?.copyWith(
+                              color: visits[i].status == VisitStatus.left
+                                  ? Palette.muted
+                                  : Palette.text,
+                            ),
+                          ),
+                        ),
+                        if (visits[i].status == VisitStatus.left)
+                          Text(l.visitorLeft, style: text.bodySmall)
+                        else
+                          Text(
+                            hm(
+                              context,
+                              visits[i].admittedAt ?? visits[i].arrivedAt,
+                            ),
+                            style: text.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

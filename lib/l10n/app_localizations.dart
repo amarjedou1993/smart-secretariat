@@ -856,6 +856,552 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Menu'**
   String get menu;
+
+  /// No description provided for @navAgenda.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda'**
+  String get navAgenda;
+
+  /// No description provided for @navVisitors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle d\'attente'**
+  String get navVisitors;
+
+  /// No description provided for @navVisitorCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories de visiteurs'**
+  String get navVisitorCategories;
+
+  /// No description provided for @agendaTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda du Ministre'**
+  String get agendaTitle;
+
+  /// No description provided for @agendaSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les rendez-vous de la semaine, heure par heure.'**
+  String get agendaSubtitle;
+
+  /// No description provided for @today.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get today;
+
+  /// No description provided for @previousWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semaine précédente'**
+  String get previousWeek;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semaine suivante'**
+  String get nextWeek;
+
+  /// No description provided for @newAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau rendez-vous'**
+  String get newAppointment;
+
+  /// No description provided for @editAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le rendez-vous'**
+  String get editAppointment;
+
+  /// No description provided for @noAppointments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun rendez-vous ce jour.'**
+  String get noAppointments;
+
+  /// No description provided for @visitorNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du visiteur'**
+  String get visitorNameLabel;
+
+  /// No description provided for @organisationLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisme'**
+  String get organisationLabel;
+
+  /// No description provided for @subjectLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet'**
+  String get subjectLabel;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieu'**
+  String get locationLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @timeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure'**
+  String get timeLabel;
+
+  /// No description provided for @durationLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée'**
+  String get durationLabel;
+
+  /// No description provided for @visitorCategoryLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie du visiteur'**
+  String get visitorCategoryLabel;
+
+  /// No description provided for @reschedule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reporter'**
+  String get reschedule;
+
+  /// No description provided for @rescheduleTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reporter le rendez-vous'**
+  String get rescheduleTitle;
+
+  /// No description provided for @cancelAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le rendez-vous'**
+  String get cancelAppointment;
+
+  /// No description provided for @markDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer terminé'**
+  String get markDone;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get statusDone;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get statusCancelled;
+
+  /// No description provided for @statusUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get statusUpcoming;
+
+  /// No description provided for @statusNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get statusNow;
+
+  /// No description provided for @defaultLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau du Ministre'**
+  String get defaultLocation;
+
+  /// No description provided for @visitorsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle d\'attente'**
+  String get visitorsTitle;
+
+  /// No description provided for @visitorsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les visiteurs arrivés, dans l\'ordre où ils seront reçus.'**
+  String get visitorsSubtitle;
+
+  /// No description provided for @registerVisitor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un visiteur'**
+  String get registerVisitor;
+
+  /// No description provided for @waitingNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get waitingNow;
+
+  /// No description provided for @withMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le Ministre'**
+  String get withMinister;
+
+  /// No description provided for @receivedToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçus aujourd\'hui'**
+  String get receivedToday;
+
+  /// No description provided for @admit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire entrer'**
+  String get admit;
+
+  /// No description provided for @finishVisit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer l\'audience'**
+  String get finishVisit;
+
+  /// No description provided for @visitorLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parti sans être reçu'**
+  String get visitorLeft;
+
+  /// No description provided for @giveAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donner un rendez-vous'**
+  String get giveAppointment;
+
+  /// No description provided for @emptyQueue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'attend pour le moment.'**
+  String get emptyQueue;
+
+  /// No description provided for @nobodyWithMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Ministre est disponible.'**
+  String get nobodyWithMinister;
+
+  /// No description provided for @withoutAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans rendez-vous'**
+  String get withoutAppointment;
+
+  /// No description provided for @linkAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'A un rendez-vous aujourd\'hui'**
+  String get linkAppointment;
+
+  /// No description provided for @purposeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif de la visite'**
+  String get purposeLabel;
+
+  /// No description provided for @dragToReorder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faites glisser pour changer l\'ordre'**
+  String get dragToReorder;
+
+  /// No description provided for @later.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus tard'**
+  String get later;
+
+  /// No description provided for @notices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notices;
+
+  /// No description provided for @noNotices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification.'**
+  String get noNotices;
+
+  /// No description provided for @noticeInformVisitor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pensez à prévenir le visiteur.'**
+  String get noticeInformVisitor;
+
+  /// No description provided for @visitorCategoriesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories de visiteurs'**
+  String get visitorCategoriesTitle;
+
+  /// No description provided for @visitorCategoriesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'La priorité et l\'alerte de chaque catégorie de visiteur.'**
+  String get visitorCategoriesSubtitle;
+
+  /// No description provided for @addVisitorCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une catégorie'**
+  String get addVisitorCategory;
+
+  /// No description provided for @editVisitorCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la catégorie'**
+  String get editVisitorCategory;
+
+  /// No description provided for @priorityLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Priorité'**
+  String get priorityLabel;
+
+  /// No description provided for @alertLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte au Ministre'**
+  String get alertLabel;
+
+  /// No description provided for @alertStandard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
+  String get alertStandard;
+
+  /// No description provided for @alertPriority.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prioritaire'**
+  String get alertPriority;
+
+  /// No description provided for @alertSpecial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Spéciale'**
+  String get alertSpecial;
+
+  /// No description provided for @alertStandardHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le visiteur apparaît dans la salle d\'attente.'**
+  String get alertStandardHelp;
+
+  /// No description provided for @alertPriorityHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bandeau visible sur la tablette du Ministre.'**
+  String get alertPriorityHelp;
+
+  /// No description provided for @alertSpecialHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte plein écran, même en « Ne pas déranger ».'**
+  String get alertSpecialHelp;
+
+  /// No description provided for @bypassDndLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passe outre « Ne pas déranger »'**
+  String get bypassDndLabel;
+
+  /// No description provided for @notifyRescheduleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévenir le secrétariat si le rendez-vous est reporté'**
+  String get notifyRescheduleLabel;
+
+  /// No description provided for @colOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options'**
+  String get colOptions;
+
+  /// No description provided for @statWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statWaiting;
+
+  /// No description provided for @statAppointmentsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous aujourd\'hui'**
+  String get statAppointmentsToday;
+
+  /// No description provided for @nextAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain rendez-vous'**
+  String get nextAppointment;
+
+  /// No description provided for @noMoreAppointments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de rendez-vous aujourd\'hui.'**
+  String get noMoreAppointments;
+
+  /// No description provided for @quickAgendaBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les rendez-vous de la semaine.'**
+  String get quickAgendaBody;
+
+  /// No description provided for @quickVisitorsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer et suivre les visiteurs.'**
+  String get quickVisitorsBody;
+
+  /// No description provided for @queueFirst.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain à entrer'**
+  String get queueFirst;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get dismiss;
+
+  /// No description provided for @visitorRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteur enregistré.'**
+  String get visitorRegistered;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une catégorie'**
+  String get chooseCategory;
+
+  /// No description provided for @dayView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get dayView;
+
+  /// No description provided for @weekView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semaine'**
+  String get weekView;
+
+  /// No description provided for @appointmentsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun rendez-vous} =1{1 rendez-vous} other{{count} rendez-vous}}'**
+  String appointmentsCount(int count);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attend depuis {duration}'**
+  String waitingFor(String duration);
+
+  /// No description provided for @arrivedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé à {time}'**
+  String arrivedAt(String time);
+
+  /// No description provided for @appointmentAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous à {time}'**
+  String appointmentAt(String time);
+
+  /// No description provided for @rescheduledFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reporté, prévu à l\'origine {time}'**
+  String rescheduledFrom(String time);
+
+  /// No description provided for @cancelAppointmentConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le rendez-vous avec {name} ?'**
+  String cancelAppointmentConfirm(String name);
+
+  /// No description provided for @arrivalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivée · {category}'**
+  String arrivalTitle(String category);
+
+  /// No description provided for @arrivalBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} vient d\'arriver à la réception.'**
+  String arrivalBody(String name);
+
+  /// No description provided for @noticeRescheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Ministre a déplacé le rendez-vous avec {name} du {from} au {to}.'**
+  String noticeRescheduled(String name, String from, String to);
+
+  /// No description provided for @noticeCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Ministre a annulé le rendez-vous avec {name} prévu le {from}.'**
+  String noticeCancelled(String name, String from);
+
+  /// No description provided for @inDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'dans {duration}'**
+  String inDuration(String duration);
+
+  /// No description provided for @unreadNotices.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune notification non lue} =1{1 notification non lue} other{{count} notifications non lues}}'**
+  String unreadNotices(int count);
+
+  /// No description provided for @queuePosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {n}'**
+  String queuePosition(int n);
+
+  /// No description provided for @bypassDndShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Même en « Ne pas déranger »'**
+  String get bypassDndShort;
+
+  /// No description provided for @notifyRescheduleShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétariat prévenu des reports'**
+  String get notifyRescheduleShort;
 }
 
 class _AppLocalizationsDelegate

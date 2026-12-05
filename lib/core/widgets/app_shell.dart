@@ -4,10 +4,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/reception.dart' show minuteProvider;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
+import '../../features/reception/alerts.dart' show NoticeBell;
 import 'ornaments.dart';
 import 'ui.dart';
 
@@ -27,6 +29,15 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
     Icons.space_dashboard,
     l.navHome,
   ),
+  if (role?.seesAgenda ?? false)
+    NavDest(
+      '/agenda',
+      Icons.calendar_month_outlined,
+      Icons.calendar_month,
+      l.navAgenda,
+    ),
+  if (role?.seesVisitors ?? false)
+    NavDest('/visitors', Icons.chair_outlined, Icons.chair, l.navVisitors),
   NavDest('/directory', Icons.people_outline, Icons.people, l.navDirectory),
   if (role?.canManageDirectory ?? false)
     NavDest(
@@ -34,6 +45,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       Icons.edit_note_outlined,
       Icons.edit_note,
       l.navManageDirectory,
+    ),
+  if (role?.canManageVisitorCategories ?? false)
+    NavDest(
+      '/admin/visitor-categories',
+      Icons.badge_outlined,
+      Icons.badge,
+      l.navVisitorCategories,
     ),
   if (role == Role.superAdmin)
     NavDest(
@@ -166,7 +184,11 @@ class _Page extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!compact) const HeaderClock(),
+                const NoticeBell(),
+                if (!compact) ...[
+                  const SizedBox(width: Space.l),
+                  const HeaderClock(),
+                ],
               ],
             ),
             const SizedBox(height: Space.m),
@@ -197,7 +219,7 @@ class HeaderClock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider)();
+    final now = ref.watch(minuteProvider);
     final hhmm = latinDigits(DateFormat.Hm(locale).format(now));
     final date = latinDigits(DateFormat.yMMMMEEEEd(locale).format(now));
     return Row(

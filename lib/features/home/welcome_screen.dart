@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/reception.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/daylight.dart';
@@ -34,7 +35,17 @@ class WelcomeScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
-    final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider)();
+    // Minute precision is enough here: no rebuild of the page every second.
+    final now = ref.watch(minuteProvider);
+    final role = user?.role;
+    final todayCount = role?.seesAgenda ?? false
+        ? (ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+              .where((a) => a.status != AppointmentStatus.cancelled)
+              .length
+        : null;
+    final waitingCount = role?.seesVisitors ?? false
+        ? ref.watch(waitingVisitsProvider).length
+        : null;
     final people = ref.watch(_peopleProvider).value ?? const <Person>[];
     final categories =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
@@ -45,18 +56,26 @@ class WelcomeScreen extends ConsumerWidget {
     final firstName = (user?.displayName ?? '').split(' ').first;
 
     final stats = [
+      if (todayCount != null)
+        (Icons.calendar_month_outlined, todayCount, l.statAppointmentsToday),
+      if (waitingCount != null)
+        (Icons.chair_outlined, waitingCount, l.statWaiting),
       (Icons.people_outline, people.length, l.statPeople),
-      (Icons.category_outlined, categories.length, l.statCategories),
-      if (isAdmin)
+      if (todayCount == null)
+        (Icons.category_outlined, categories.length, l.statCategories),
+      if (isAdmin && todayCount == null)
         (Icons.verified_user_outlined, accounts.length, l.statAccounts),
-      if (isAdmin)
-        (
-          Icons.tablet_android_outlined,
-          accounts.where((a) => a.kind == AccountKind.device).length,
-          l.statTablets,
-        ),
     ];
     final quick = [
+      if (role?.seesAgenda ?? false)
+        (
+          Icons.calendar_month_outlined,
+          l.navAgenda,
+          l.quickAgendaBody,
+          '/agenda',
+        ),
+      if (role?.seesVisitors ?? false)
+        (Icons.chair_outlined, l.navVisitors, l.quickVisitorsBody, '/visitors'),
       (
         Icons.people_outline,
         l.navDirectory,

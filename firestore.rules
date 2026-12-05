@@ -8,6 +8,7 @@ service cloud.firestore {
     function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isSuperAdmin() { return hasProfile() && me().role == 'superAdmin'; }
     function canManageDirectory() { return hasProfile() && me().role in ['superAdmin', 'secretariat']; }
+    function hasRole(roles) { return hasProfile() && me().role in roles; }
     function bootstrapped() { return exists(/databases/$(database)/documents/meta/bootstrap); }
 
     // First sign-in on a fresh project: that account becomes super-admin, once.
@@ -48,6 +49,28 @@ service cloud.firestore {
     match /visitorCategories/{id} {
       allow read: if hasProfile();
       allow write: if isSuperAdmin();
+    }
+
+    // Phase 2: agenda, waiting room, notices.
+    match /appointments/{id} {
+      allow read: if hasProfile();
+      allow create, update: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow delete: if isSuperAdmin();
+    }
+    match /visits/{id} {
+      allow read: if hasProfile();
+      allow create: if hasRole(['secretariat', 'reception', 'superAdmin']);
+      allow update: if hasRole(['minister', 'secretariat', 'reception', 'superAdmin']);
+      allow delete: if isSuperAdmin();
+    }
+    match /notices/{id} {
+      allow read, create: if hasProfile();
+      allow update: if hasProfile()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isSuperAdmin();
+    }
+    match /meta/demoAgenda {
+      allow read, create: if isSuperAdmin();
     }
   }
 }

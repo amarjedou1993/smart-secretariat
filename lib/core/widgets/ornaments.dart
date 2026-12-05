@@ -145,8 +145,10 @@ class StarLattice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox.expand(
-      child: CustomPaint(painter: _StarLatticePainter(cell, color)),
+    child: RepaintBoundary(
+      child: SizedBox.expand(
+        child: CustomPaint(painter: _StarLatticePainter(cell, color)),
+      ),
     ),
   );
 }

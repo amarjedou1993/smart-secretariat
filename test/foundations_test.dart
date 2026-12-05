@@ -27,7 +27,14 @@ void main() {
   });
 
   group('person initials', () {
-    Person p(String name) => Person(id: 'x', fullName: name, titleFr: '', titleAr: '', categoryId: 'c', role: Role.director);
+    Person p(String name) => Person(
+      id: 'x',
+      fullName: name,
+      titleFr: '',
+      titleAr: '',
+      categoryId: 'c',
+      role: Role.director,
+    );
 
     test('skip Ould / Mint particles', () {
       expect(p('Sidi Mohamed Ould Brahim').initials, 'SB');
@@ -52,7 +59,9 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await expectLater(
           auth.signInWithPin(DemoData.ministerProfile, '0000'),
-          throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'wrong-pin')),
+          throwsA(
+            isA<AuthFailure>().having((e) => e.code, 'code', 'wrong-pin'),
+          ),
         );
       }
       await expectLater(
@@ -64,20 +73,35 @@ void main() {
         throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'locked')),
       );
       now = now.add(const Duration(minutes: 2));
-      expect((await auth.signInWithPin(DemoData.ministerProfile, '1234')).role, Role.minister);
+      expect(
+        (await auth.signInWithPin(DemoData.ministerProfile, '1234')).role,
+        Role.minister,
+      );
     });
 
     test('dashboard e-mail sign-in', () async {
       final auth = FakeAuthRepository();
-      expect((await auth.signInWithEmail('Secretariat@demo.mr ', 'demo1234')).role, Role.secretariat);
-      await expectLater(auth.signInWithEmail('secretariat@demo.mr', 'nope'), throwsA(isA<AuthFailure>()));
+      expect(
+        (await auth.signInWithEmail('Secretariat@demo.mr ', 'demo1234')).role,
+        Role.secretariat,
+      );
+      await expectLater(
+        auth.signInWithEmail('secretariat@demo.mr', 'nope'),
+        throwsA(isA<AuthFailure>()),
+      );
     });
   });
 
-  test('visitor categories are ordered by priority, diplomat and VIP first', () async {
-    final repo = FakeVisitorCategoryRepository();
-    final list = await repo.watchAll().first;
-    expect(list.take(2).map((c) => c.alert), everyElement(AlertStyle.special));
-    expect(list.last.id, 'citizen');
-  });
+  test(
+    'visitor categories are ordered by priority, diplomat and VIP first',
+    () async {
+      final repo = FakeVisitorCategoryRepository();
+      final list = await repo.watchAll().first;
+      expect(
+        list.take(2).map((c) => c.alert),
+        everyElement(AlertStyle.special),
+      );
+      expect(list.last.id, 'citizen');
+    },
+  );
 }

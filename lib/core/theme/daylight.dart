@@ -154,7 +154,8 @@ class _DaylightBackgroundState extends State<DaylightBackground> {
           const RepaintBoundary(
             child: CustomPaint(painter: DiamondPatternPainter()),
           ),
-          widget.child,
+          // Screens repaint on their own layer, never the background.
+          RepaintBoundary(child: widget.child),
         ],
       ),
     );

@@ -8,6 +8,9 @@ import '../data/models.dart';
 import '../data/repositories.dart';
 import '../features/admin/accounts_screen.dart';
 import '../features/admin/directory_admin_screen.dart';
+import '../features/admin/visitor_categories_screen.dart';
+import '../features/agenda/agenda_screen.dart';
+import '../features/reception/visitors_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
@@ -42,8 +45,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!signedIn && !atLogin) return '/login';
       if (signedIn && atLogin) return '/';
       final role = auth.currentUser?.role;
-      if (state.matchedLocation == '/admin/accounts' && role != Role.superAdmin)
+      final path = state.matchedLocation;
+      if ((path == '/admin/accounts' || path == '/admin/visitor-categories') &&
+          role != Role.superAdmin) {
         return '/';
+      }
+      if (path == '/agenda' && !(role?.seesAgenda ?? false)) return '/';
+      if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (state.matchedLocation.startsWith('/admin') &&
           !(role?.canManageDirectory ?? false))
         return '/';
@@ -52,6 +60,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: '/agenda', builder: (_, _) => const AgendaScreen()),
+      GoRoute(path: '/visitors', builder: (_, _) => const VisitorsScreen()),
+      GoRoute(
+        path: '/admin/visitor-categories',
+        builder: (_, _) => const VisitorCategoriesScreen(),
+      ),
       GoRoute(path: '/directory', builder: (_, _) => const DirectoryScreen()),
       GoRoute(
         path: '/admin/directory',

@@ -23,7 +23,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('tablet: PIN 1234 opens the welcome screen, sign-out returns', (tester) async {
+  testWidgets('tablet: PIN 1234 opens the welcome screen, sign-out returns', (
+    tester,
+  ) async {
     await pumpApp(tester, Surface.device);
     expect(find.text('Entrez votre code personnel'), findsOneWidget);
 
@@ -54,7 +56,9 @@ void main() {
     await tester.tap(find.text('العربية').first);
     await tester.pumpAndSettle();
     expect(find.text('أدخل رمزك الشخصي'), findsOneWidget);
-    final dir = tester.widget<Directionality>(find.byType(Directionality).first);
+    final dir = tester.widget<Directionality>(
+      find.byType(Directionality).first,
+    );
     expect(dir.textDirection, TextDirection.rtl);
   });
 

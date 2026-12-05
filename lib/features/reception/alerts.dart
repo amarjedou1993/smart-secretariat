@@ -1,0 +1,645 @@
+import 'dart:async';
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/reception.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import 'reception_ui.dart';
+
+/// Live alerts drawn above every screen:
+/// - on the minister's devices, a visitor's arrival, with the strength set
+///   by the visitor's category (full screen for diplomats and VIP, a banner
+///   for priority visitors, a discreet banner for the others);
+/// - on the secretariat's, the minister moving or cancelling an appointment.
+///
+/// Sounds and push notifications to sleeping devices come in phase 3.
+class LiveAlerts extends ConsumerStatefulWidget {
+  const LiveAlerts({super.key, required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<LiveAlerts> createState() => _LiveAlertsState();
+}
+
+class _Banner {
+  _Banner({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.color,
+    required this.icon,
+    this.visit,
+  });
+  final String id;
+  final String title;
+  final String body;
+  final Color color;
+  final IconData icon;
+  final Visit? visit;
+}
+
+class _LiveAlertsState extends ConsumerState<LiveAlerts> {
+  final _seenVisits = <String>{};
+  final _seenNotices = <String>{};
+  bool _visitsPrimed = false;
+  bool _noticesPrimed = false;
+  Visit? _special;
+  final _banners = <_Banner>[];
+  final _timers = <String, Timer>{};
+
+  @override
+  void dispose() {
+    for (final t in _timers.values) {
+      t.cancel();
+    }
+    super.dispose();
+  }
+
+  Role? get _role => ref.read(currentUserProvider).value?.role;
+
+  void _onVisits(List<Visit>? visits) {
+    if (visits == null) return;
+    if (!_visitsPrimed) {
+      _visitsPrimed = true;
+      _seenVisits.addAll(visits.map((v) => v.id));
+      return;
+    }
+    for (final v in visits) {
+      if (!_seenVisits.add(v.id)) continue;
+      if (v.status != VisitStatus.waiting || _role != Role.minister) continue;
+      final c = ref.read(visitorCategoryMapProvider)[v.categoryId];
+      if (c?.alert == AlertStyle.special) {
+        HapticFeedback.heavyImpact();
+        SystemSound.play(SystemSoundType.alert);
+        setState(() => _special = v);
+      } else {
+        _show(
+          _arrivalBanner(v, c),
+          seconds: c?.alert == AlertStyle.priority ? 12 : 6,
+        );
+      }
+    }
+  }
+
+  void _onNotices(List<Notice>? notices) {
+    if (notices == null) return;
+    if (!_noticesPrimed) {
+      _noticesPrimed = true;
+      _seenNotices.addAll(notices.map((n) => n.id));
+      return;
+    }
+    for (final n in notices) {
+      if (!_seenNotices.add(n.id) || n.read) continue;
+      final ctx = context;
+      final l = AppLocalizations.of(ctx);
+      _show(
+        _Banner(
+          id: n.id,
+          title: l.notices,
+          body: '${noticeText(ctx, n)} ${l.noticeInformVisitor}',
+          color: const Color(0xFFE3A774),
+          icon: n.kind == NoticeKind.cancelled
+              ? Icons.event_busy_outlined
+              : Icons.update,
+        ),
+        seconds: 14,
+      );
+    }
+  }
+
+  _Banner _arrivalBanner(Visit v, VisitorCategory? c) {
+    final l = AppLocalizations.of(context);
+    return _Banner(
+      id: v.id,
+      title: l.arrivalTitle(categoryName(context, c)),
+      body: l.arrivalBody(v.visitorName),
+      color: categoryColor(c),
+      icon: categoryIcon(c),
+      visit: v,
+    );
+  }
+
+  void _show(_Banner b, {required int seconds}) {
+    setState(() => _banners.insert(0, b));
+    _timers[b.id] = Timer(Duration(seconds: seconds), () => _dismiss(b.id));
+  }
+
+  void _dismiss(String id) {
+    _timers.remove(id)?.cancel();
+    if (mounted) setState(() => _banners.removeWhere((b) => b.id == id));
+  }
+
+  Future<void> _admit(Visit v) async {
+    HapticFeedback.mediumImpact();
+    _dismiss(v.id);
+    setState(() => _special = null);
+    await ref.read(receptionProvider).admit(v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Keeps the categories loaded app-wide: alerts and queue ranks need them.
+    ref.watch(visitorCategoryMapProvider);
+    ref.listen(todayVisitsProvider, (_, next) => _onVisits(next.value));
+    ref.listen(noticesProvider, (_, next) => _onNotices(next.value));
+    ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
+      // A different person: start again without replaying old events.
+      _visitsPrimed = false;
+      _noticesPrimed = false;
+      setState(() {
+        _special = null;
+        _banners.clear();
+      });
+    });
+
+    final special = _special;
+    return Stack(
+      children: [
+        widget.child,
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.m),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (MediaQuery.sizeOf(context).width - 32).clamp(
+                    200,
+                    420,
+                  ),
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final b in _banners.take(3))
+                        _BannerCard(
+                          key: ValueKey(b.id),
+                          banner: b,
+                          onClose: () => _dismiss(b.id),
+                          onAdmit: b.visit == null
+                              ? null
+                              : () => _admit(b.visit!),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (special != null)
+          Positioned.fill(
+            child: SpecialArrival(
+              key: ValueKey(special.id),
+              visit: special,
+              onAdmit: () => _admit(special),
+              onLater: () => setState(() => _special = null),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+String noticeText(BuildContext context, Notice n) {
+  final l = AppLocalizations.of(context);
+  final from = n.from == null ? '' : dayAndTime(context, n.from!);
+  return switch (n.kind) {
+    NoticeKind.rescheduled => l.noticeRescheduled(
+      n.visitorName,
+      from,
+      n.to == null ? '' : dayAndTime(context, n.to!),
+    ),
+    NoticeKind.cancelled => l.noticeCancelled(n.visitorName, from),
+  };
+}
+
+class _BannerCard extends StatefulWidget {
+  const _BannerCard({
+    super.key,
+    required this.banner,
+    required this.onClose,
+    this.onAdmit,
+  });
+  final _Banner banner;
+  final VoidCallback onClose;
+  final VoidCallback? onAdmit;
+
+  @override
+  State<_BannerCard> createState() => _BannerCardState();
+}
+
+class _BannerCardState extends State<_BannerCard>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final b = widget.banner;
+    final curve = CurvedAnimation(parent: _c, curve: Curves.easeOutBack);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s),
+      child: FadeTransition(
+        opacity: _c,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, -.4),
+            end: Offset.zero,
+          ).animate(curve),
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFA0B2D23),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: b.color.withValues(alpha: .7)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x80000000),
+                  blurRadius: 30,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: b.color.withValues(alpha: .16),
+                    border: Border.all(color: b.color.withValues(alpha: .6)),
+                  ),
+                  child: Icon(b.icon, color: b.color, size: 20),
+                ),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        b.title.toUpperCase(),
+                        style: text.labelSmall?.copyWith(color: b.color),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(b.body, style: text.bodyMedium),
+                      if (widget.onAdmit != null) ...[
+                        const SizedBox(height: Space.s),
+                        PillButton(
+                          label: l.admit,
+                          height: 38,
+                          icon: const Icon(Icons.login, size: 16),
+                          onPressed: widget.onAdmit,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: widget.onClose,
+                  icon: const Icon(Icons.close, size: 18, color: Palette.muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen arrival of a diplomat or VIP on the minister's tablet.
+class SpecialArrival extends ConsumerStatefulWidget {
+  const SpecialArrival({
+    super.key,
+    required this.visit,
+    required this.onAdmit,
+    required this.onLater,
+  });
+
+  final Visit visit;
+  final VoidCallback onAdmit;
+  final VoidCallback onLater;
+
+  @override
+  ConsumerState<SpecialArrival> createState() => _SpecialArrivalState();
+}
+
+class _SpecialArrivalState extends ConsumerState<SpecialArrival>
+    with TickerProviderStateMixin {
+  late final _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  )..forward();
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (!WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .disableAnimations) {
+      _pulse.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final v = widget.visit;
+    final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
+    final color = categoryColor(category);
+    final curve = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
+
+    return Material(
+      type: MaterialType.transparency,
+      child: FadeTransition(
+        opacity: curve,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            color: const Color(0xD9020C08),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: StarLattice(cell: 48, color: Color(0x10D4B25A)),
+                ),
+                Center(
+                  child: ScaleTransition(
+                    scale: Tween(begin: .94, end: 1.0).animate(curve),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(Space.l),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              RepaintBoundary(
+                                child: AnimatedBuilder(
+                                  animation: _pulse,
+                                  builder: (context, child) => CustomPaint(
+                                    painter: _PulsePainter(_pulse.value, color),
+                                    child: child,
+                                  ),
+                                  child: Container(
+                                    width: 132,
+                                    height: 132,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: RadialGradient(
+                                        colors: [
+                                          color.withValues(alpha: .28),
+                                          const Color(0xFF0B2D23),
+                                        ],
+                                      ),
+                                      border: Border.all(
+                                        color: color,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      categoryIcon(category),
+                                      color: color,
+                                      size: 54,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: Space.xl),
+                              Text(
+                                l
+                                    .arrivalTitle(
+                                      categoryName(context, category),
+                                    )
+                                    .toUpperCase(),
+                                style: text.labelSmall?.copyWith(
+                                  color: color,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: Space.m),
+                              Text(
+                                v.visitorName,
+                                textAlign: TextAlign.center,
+                                style: text.displayMedium,
+                              ),
+                              if (v.organisation != null) ...[
+                                const SizedBox(height: Space.s),
+                                Text(
+                                  v.organisation!,
+                                  textAlign: TextAlign.center,
+                                  style: text.titleLarge?.copyWith(
+                                    color: color,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: Space.l),
+                              const OrnamentDivider(width: 160),
+                              const SizedBox(height: Space.l),
+                              Text(
+                                [
+                                  l.arrivedAt(hm(context, v.arrivedAt)),
+                                  ?v.purpose,
+                                ].join(' · '),
+                                textAlign: TextAlign.center,
+                                style: text.bodyLarge?.copyWith(
+                                  color: Palette.muted,
+                                ),
+                              ),
+                              const SizedBox(height: Space.xl),
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: Space.m,
+                                runSpacing: Space.m,
+                                children: [
+                                  PillButton(
+                                    label: l.admit,
+                                    height: 56,
+                                    icon: const Icon(Icons.login),
+                                    onPressed: widget.onAdmit,
+                                  ),
+                                  PillButton(
+                                    label: l.later,
+                                    kind: PillKind.ghost,
+                                    height: 56,
+                                    onPressed: widget.onLater,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PulsePainter extends CustomPainter {
+  _PulsePainter(this.t, this.color);
+  final double t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    for (final phase in [0.0, .5]) {
+      final p = (t + phase) % 1;
+      canvas.drawCircle(
+        c,
+        r + 8 + 46 * p,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = color.withValues(alpha: .55 * (1 - p)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PulsePainter old) => old.t != t || old.color != color;
+}
+
+/// Bell in the page header with the number of unread notices.
+class NoticeBell extends ConsumerWidget {
+  const NoticeBell({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentUserProvider).value?.role;
+    if (!(role?.canReceiveVisitors ?? false)) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final notices = ref.watch(noticesProvider).value ?? const <Notice>[];
+    final unread = notices.where((n) => !n.read).length;
+    return RoundIconButton(
+      icon: unread > 0
+          ? Icons.notifications_active_outlined
+          : Icons.notifications_none,
+      tooltip: l.unreadNotices(unread),
+      badge: unread,
+      onPressed: () async {
+        await showDialog<void>(
+          context: context,
+          builder: (_) => const _NoticePanel(),
+        );
+        final service = ref.read(receptionProvider);
+        for (final n in notices.where((n) => !n.read)) {
+          await service.markNoticeRead(n);
+        }
+      },
+    );
+  }
+}
+
+class _NoticePanel extends ConsumerWidget {
+  const _NoticePanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final notices = ref.watch(noticesProvider).value ?? const <Notice>[];
+    return FormDialog(
+      title: l.notices,
+      icon: Icons.notifications_none,
+      maxWidth: 520,
+      child: notices.isEmpty
+          ? EmptyState(icon: Icons.notifications_none, message: l.noNotices)
+          : Column(
+              children: [
+                for (final n in notices)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: Space.s),
+                    padding: const EdgeInsets.all(Space.m),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: n.read
+                          ? const Color(0x08FFFFFF)
+                          : const Color(0x14E3A774),
+                      border: Border.all(
+                        color: n.read ? Palette.line : const Color(0x66E3A774),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          n.kind == NoticeKind.cancelled
+                              ? Icons.event_busy_outlined
+                              : Icons.update,
+                          color: const Color(0xFFE3A774),
+                          size: 20,
+                        ),
+                        const SizedBox(width: Space.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                noticeText(context, n),
+                                style: text.bodyMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                latinDigits(dayAndTime(context, n.createdAt)),
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}

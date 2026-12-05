@@ -4,8 +4,8 @@ import 'models.dart';
 /// directly, so that the trial can swap Firebase for the ministry's own
 /// server (build plan, phase 6) without touching any screen.
 ///
-/// Phase 0 defines accounts and the directory. Agenda, visitors, summons,
-/// instructions and devices are added in their own phases.
+/// Phase 0 defines accounts and the directory, phase 2 the agenda and the
+/// visitors. Summons, instructions and devices are added in their own phases.
 
 class AuthFailure implements Exception {
   const AuthFailure(this.code);
@@ -89,4 +89,42 @@ abstract interface class AccountRepository {
   /// Removes the account's access (the sign-in identity remains but has no
   /// profile, so every screen refuses it).
   Future<void> revoke(String uid);
+}
+
+/// The agenda of a host (the minister in the pilot).
+abstract interface class AgendaRepository {
+  /// Appointments of [hostId] starting in [from, to), sorted by start.
+  Stream<List<Appointment>> watchRange(
+    String hostId,
+    DateTime from,
+    DateTime to,
+  );
+
+  /// Creates the appointment when its id is empty. Returns it with its id.
+  Future<Appointment> save(Appointment appointment);
+
+  Future<void> setStatus(String id, AppointmentStatus status);
+
+  /// Moves the appointment and keeps its previous start time.
+  Future<void> reschedule(Appointment appointment, DateTime newStart);
+}
+
+/// Visitors at reception.
+abstract interface class VisitRepository {
+  /// Visits of [hostId] that arrived on [day], sorted by queue rank.
+  Stream<List<Visit>> watchDay(String hostId, DateTime day);
+
+  /// Creates the visit. Returns it with its id.
+  Future<Visit> register(Visit visit);
+
+  Future<void> setStatus(String id, VisitStatus status, {DateTime? at});
+  Future<void> setRank(String id, double rank);
+}
+
+/// Notices shown in the bell panel of a role.
+abstract interface class NoticeRepository {
+  /// Newest first.
+  Stream<List<Notice>> watch(Role audience);
+  Future<void> add(Notice notice);
+  Future<void> markRead(String id);
 }

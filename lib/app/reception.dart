@@ -1,0 +1,284 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/models.dart';
+import 'providers.dart';
+
+/// Shared state and actions of the agenda and the waiting room.
+
+/// Whose agenda and waiting room the app shows. One host in the pilot: the
+/// minister. Directors get their own in a later version.
+const pilotHostId = 'minister';
+
+/// Today's date (midnight). Follows the ticking clock, so it changes at
+/// midnight without a timer of its own.
+final todayProvider = Provider<AsyncValue<DateTime>>((ref) {
+  final clock = ref.watch(clockProvider);
+  final day = ref.watch(
+    nowProvider.select((v) {
+      final t = v.value ?? clock();
+      return DateTime(t.year, t.month, t.day);
+    }),
+  );
+  return AsyncData(day);
+});
+
+/// The current minute: rebuilds waiting times without rebuilding every second.
+final minuteProvider = Provider<DateTime>((ref) {
+  final clock = ref.watch(clockProvider);
+  final now = ref.watch(
+    nowProvider.select((v) {
+      final t = v.value ?? clock();
+      return DateTime(t.year, t.month, t.day, t.hour, t.minute);
+    }),
+  );
+  return now;
+});
+
+/// Uid of the signed-in user: streams that need a session watch it, so they
+/// re-subscribe after sign-in and stop after sign-out.
+final _uidProvider = Provider<String?>(
+  (ref) => ref.watch(currentUserProvider.select((u) => u.value?.uid)),
+);
+
+final visitorCategoriesProvider = StreamProvider<List<VisitorCategory>>((ref) {
+  if (ref.watch(_uidProvider) == null) return Stream.value(const []);
+  return ref.watch(visitorCategoryRepositoryProvider).watchAll();
+});
+
+final visitorCategoryMapProvider = Provider<Map<String, VisitorCategory>>(
+  (ref) => {
+    for (final c in ref.watch(visitorCategoriesProvider).value ?? const [])
+      c.id: c,
+  },
+);
+
+/// Today's visits of the pilot host, in queue order.
+final todayVisitsProvider = StreamProvider<List<Visit>>((ref) {
+  final today = ref.watch(todayProvider).value;
+  if (today == null || ref.watch(_uidProvider) == null) {
+    return const Stream.empty();
+  }
+  return ref.watch(visitRepositoryProvider).watchDay(pilotHostId, today);
+});
+
+final waitingVisitsProvider = Provider<List<Visit>>(
+  (ref) => [
+    for (final v in ref.watch(todayVisitsProvider).value ?? const <Visit>[])
+      if (v.status == VisitStatus.waiting) v,
+  ],
+);
+
+/// Appointments of the 7 days starting at [weekStart] (a Monday).
+final weekAgendaProvider = StreamProvider.family<List<Appointment>, DateTime>((
+  ref,
+  weekStart,
+) {
+  if (ref.watch(_uidProvider) == null) return const Stream.empty();
+  return ref
+      .watch(agendaRepositoryProvider)
+      .watchRange(
+        pilotHostId,
+        weekStart,
+        weekStart.add(const Duration(days: 7)),
+      );
+});
+
+/// Today's appointments (for reception: "the visitor has an appointment").
+final todayAgendaProvider = StreamProvider<List<Appointment>>((ref) {
+  final today = ref.watch(todayProvider).value;
+  if (today == null || ref.watch(_uidProvider) == null) {
+    return const Stream.empty();
+  }
+  return ref
+      .watch(agendaRepositoryProvider)
+      .watchRange(pilotHostId, today, today.add(const Duration(days: 1)));
+});
+
+final noticesProvider = StreamProvider<List<Notice>>((ref) {
+  final role = ref.watch(currentUserProvider).value?.role;
+  final audience = switch (role) {
+    Role.secretariat || Role.superAdmin || Role.reception => Role.secretariat,
+    Role.minister => Role.minister,
+    _ => null,
+  };
+  if (audience == null) return Stream.value(const []);
+  return ref.watch(noticeRepositoryProvider).watch(audience);
+});
+
+DateTime mondayOf(DateTime d) {
+  final day = DateTime(d.year, d.month, d.day);
+  return day.subtract(Duration(days: day.weekday - DateTime.monday));
+}
+
+/// Gap between two neighbours in the queue when there is no neighbour.
+const _rankStep = 1000.0;
+
+/// Rank that puts a visit between [before] and [after] (either may be null).
+double rankBetween(double? before, double? after) {
+  if (before == null && after == null) return _rankStep;
+  if (before == null) return after! - _rankStep;
+  if (after == null) return before + _rankStep;
+  return (before + after) / 2;
+}
+
+/// Rank of a new visitor: after everyone of the same or higher priority,
+/// before lower priorities, so a diplomat goes ahead of citizens.
+double rankForNewVisit(
+  List<Visit> waiting,
+  int priority,
+  Map<String, VisitorCategory> categories,
+) {
+  final sorted = [...waiting]..sort((a, b) => a.rank.compareTo(b.rank));
+  var index = 0;
+  for (var i = 0; i < sorted.length; i++) {
+    final p = categories[sorted[i].categoryId]?.priority ?? 0;
+    if (p >= priority) index = i + 1;
+  }
+  final before = index > 0 ? sorted[index - 1].rank : null;
+  final after = index < sorted.length ? sorted[index].rank : null;
+  return rankBetween(before, after);
+}
+
+final receptionProvider = Provider<ReceptionService>(ReceptionService.new);
+
+/// Actions of the agenda and the waiting room, independent of the backend.
+class ReceptionService {
+  ReceptionService(this._ref);
+  final Ref _ref;
+
+  DateTime _now() => _ref.read(clockProvider)();
+  AppUser? get _user => _ref.read(currentUserProvider).value;
+
+  Future<Visit> registerVisit({
+    required String visitorName,
+    required String categoryId,
+    String? organisation,
+    String? purpose,
+    String? appointmentId,
+  }) async {
+    final categories = _ref.read(visitorCategoryMapProvider);
+    final waiting = _ref.read(waitingVisitsProvider);
+    final priority = categories[categoryId]?.priority ?? 0;
+    return _ref
+        .read(visitRepositoryProvider)
+        .register(
+          Visit(
+            id: '',
+            hostId: pilotHostId,
+            visitorName: visitorName.trim(),
+            organisation: _blank(organisation),
+            categoryId: categoryId,
+            purpose: _blank(purpose),
+            appointmentId: appointmentId,
+            arrivedAt: _now(),
+            rank: rankForNewVisit(waiting, priority, categories),
+            registeredBy: _user?.uid,
+          ),
+        );
+  }
+
+  /// Moves a waiting visitor to [newIndex] of the [waiting] list.
+  Future<void> move(List<Visit> waiting, int oldIndex, int newIndex) async {
+    if (oldIndex == newIndex) return;
+    final list = [...waiting];
+    final v = list.removeAt(oldIndex);
+    list.insert(newIndex, v);
+    final before = newIndex > 0 ? list[newIndex - 1].rank : null;
+    final after = newIndex < list.length - 1 ? list[newIndex + 1].rank : null;
+    await _ref
+        .read(visitRepositoryProvider)
+        .setRank(v.id, rankBetween(before, after));
+  }
+
+  /// Shows the visitor in; whoever was with the minister is done.
+  Future<void> admit(Visit visit) async {
+    final repo = _ref.read(visitRepositoryProvider);
+    final now = _now();
+    for (final v in _ref.read(todayVisitsProvider).value ?? const <Visit>[]) {
+      if (v.status == VisitStatus.withHost && v.id != visit.id) {
+        await _finishVisit(v);
+      }
+    }
+    await repo.setStatus(visit.id, VisitStatus.withHost, at: now);
+  }
+
+  Future<void> finish(Visit visit) => _finishVisit(visit);
+
+  Future<void> _finishVisit(Visit v) async {
+    await _ref.read(visitRepositoryProvider).setStatus(v.id, VisitStatus.done);
+    if (v.appointmentId != null) {
+      await _ref
+          .read(agendaRepositoryProvider)
+          .setStatus(v.appointmentId!, AppointmentStatus.done);
+    }
+  }
+
+  /// The visitor left without being received.
+  Future<void> leave(Visit visit) =>
+      _ref.read(visitRepositoryProvider).setStatus(visit.id, VisitStatus.left);
+
+  Future<Appointment> saveAppointment(Appointment a) => _ref
+      .read(agendaRepositoryProvider)
+      .save(
+        a.id.isEmpty
+            ? Appointment(
+                id: '',
+                hostId: a.hostId,
+                visitorName: a.visitorName.trim(),
+                organisation: _blank(a.organisation),
+                categoryId: a.categoryId,
+                subject: _blank(a.subject),
+                location: _blank(a.location),
+                start: a.start,
+                minutes: a.minutes,
+                createdBy: _user?.uid,
+              )
+            : a,
+      );
+
+  /// Moves an appointment. When the minister moves a diplomat or VIP
+  /// appointment, the secretariat is told so it can inform the visitor.
+  Future<void> reschedule(Appointment a, DateTime newStart) async {
+    await _ref.read(agendaRepositoryProvider).reschedule(a, newStart);
+    await _tellSecretariat(a, NoticeKind.rescheduled, to: newStart);
+  }
+
+  Future<void> cancel(Appointment a) async {
+    await _ref
+        .read(agendaRepositoryProvider)
+        .setStatus(a.id, AppointmentStatus.cancelled);
+    await _tellSecretariat(a, NoticeKind.cancelled);
+  }
+
+  Future<void> _tellSecretariat(
+    Appointment a,
+    NoticeKind kind, {
+    DateTime? to,
+  }) async {
+    final category = _ref.read(visitorCategoryMapProvider)[a.categoryId];
+    if (_user?.role != Role.minister) return;
+    if (!(category?.notifySecretariatOnReschedule ?? false)) return;
+    await _ref
+        .read(noticeRepositoryProvider)
+        .add(
+          Notice(
+            id: '',
+            kind: kind,
+            audience: Role.secretariat,
+            createdAt: _now(),
+            visitorName: a.visitorName,
+            categoryId: a.categoryId,
+            appointmentId: a.id,
+            from: a.start,
+            to: to,
+          ),
+        );
+  }
+
+  Future<void> markNoticeRead(Notice n) =>
+      _ref.read(noticeRepositoryProvider).markRead(n.id);
+}
+
+String? _blank(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();

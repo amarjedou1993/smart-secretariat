@@ -1,0 +1,323 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/reception.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
+
+/// Creates an appointment at [start], or edits [existing]. Returns the saved
+/// appointment, or null when cancelled.
+Future<Appointment?> showAppointmentEditor(
+  BuildContext context, {
+  Appointment? existing,
+  DateTime? start,
+  Visit? fromVisit,
+}) => showDialog<Appointment>(
+  context: context,
+  builder: (_) => _AppointmentEditor(
+    existing: existing,
+    start: start ?? existing?.start ?? DateTime.now(),
+    fromVisit: fromVisit,
+  ),
+);
+
+class _AppointmentEditor extends ConsumerStatefulWidget {
+  const _AppointmentEditor({
+    required this.existing,
+    required this.start,
+    required this.fromVisit,
+  });
+
+  final Appointment? existing;
+  final DateTime start;
+  final Visit? fromVisit;
+
+  @override
+  ConsumerState<_AppointmentEditor> createState() => _EditorState();
+}
+
+class _EditorState extends ConsumerState<_AppointmentEditor> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(
+    text: widget.existing?.visitorName ?? widget.fromVisit?.visitorName,
+  );
+  late final _org = TextEditingController(
+    text: widget.existing?.organisation ?? widget.fromVisit?.organisation,
+  );
+  late final _subject = TextEditingController(
+    text: widget.existing?.subject ?? widget.fromVisit?.purpose,
+  );
+  late final TextEditingController _location;
+  late String? _category =
+      widget.existing?.categoryId ?? widget.fromVisit?.categoryId;
+  late DateTime _start = widget.start;
+  late int _minutes = widget.existing?.minutes ?? 30;
+  bool _saving = false;
+  bool _categoryError = false;
+
+  static const _durations = [15, 30, 45, 60, 90];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _locationInit();
+  }
+
+  bool _locInit = false;
+  void _locationInit() {
+    if (_locInit) return;
+    _locInit = true;
+    _location = TextEditingController(
+      text:
+          widget.existing?.location ??
+          AppLocalizations.of(context).defaultLocation,
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _org, _subject, _location]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final valid = _form.currentState!.validate();
+    setState(() => _categoryError = _category == null);
+    if (!valid || _category == null) return;
+    setState(() => _saving = true);
+    final service = ref.read(receptionProvider);
+    final base = widget.existing;
+    final a = Appointment(
+      id: base?.id ?? '',
+      hostId: base?.hostId ?? pilotHostId,
+      visitorName: _name.text.trim(),
+      organisation: _org.text.trim().isEmpty ? null : _org.text.trim(),
+      categoryId: _category!,
+      subject: _subject.text.trim().isEmpty ? null : _subject.text.trim(),
+      location: _location.text.trim().isEmpty ? null : _location.text.trim(),
+      start: _start,
+      minutes: _minutes,
+      status: base?.status ?? AppointmentStatus.scheduled,
+      rescheduledFrom: base?.rescheduledFrom,
+      createdBy: base?.createdBy,
+    );
+    final Appointment saved;
+    if (widget.fromVisit != null) {
+      saved = await service.saveAppointment(a);
+      await service.leave(widget.fromVisit!);
+    } else if (base != null && base.start != _start) {
+      // Moving an existing appointment goes through "reschedule", so the
+      // previous time is kept and the secretariat told when needed.
+      final kept = await service.saveAppointment(a.copyWith(start: base.start));
+      await service.reschedule(kept, _start);
+      saved = kept.copyWith(start: _start);
+    } else {
+      saved = await service.saveAppointment(a);
+    }
+    if (mounted) Navigator.of(context).pop(saved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final categories = ref.watch(visitorCategoriesProvider).value ?? const [];
+    final title = widget.fromVisit != null
+        ? l.giveAppointment
+        : (widget.existing == null ? l.newAppointment : l.editAppointment);
+
+    return FormDialog(
+      title: title,
+      icon: Icons.event_outlined,
+      maxWidth: 620,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          height: 46,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: l.save,
+          height: 46,
+          onPressed: _saving ? null : _save,
+        ),
+      ],
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _name,
+              autofocus: widget.existing == null && widget.fromVisit == null,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: l.visitorNameLabel),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? l.requiredField : null,
+            ),
+            const SizedBox(height: Space.m),
+            TextFormField(
+              controller: _org,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: l.organisationLabel),
+            ),
+            const SizedBox(height: Space.l),
+            Text(l.visitorCategoryLabel, style: text.labelMedium),
+            const SizedBox(height: Space.s),
+            CategoryChoice(
+              categories: categories,
+              selected: _category,
+              error: _categoryError,
+              onSelected: (id) => setState(() {
+                _category = id;
+                _categoryError = false;
+              }),
+            ),
+            const SizedBox(height: Space.l),
+            _DateTimeField(
+              value: _start,
+              onTap: () async {
+                final t = await pickDateTime(context, initial: _start);
+                if (t != null) setState(() => _start = t);
+              },
+            ),
+            const SizedBox(height: Space.m),
+            Text(l.durationLabel, style: text.labelMedium),
+            const SizedBox(height: Space.s),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                for (final m in _durations)
+                  ChoiceChip(
+                    label: Text(duration(l, Duration(minutes: m))),
+                    selected: _minutes == m,
+                    onSelected: (_) => setState(() => _minutes = m),
+                    showCheckmark: false,
+                    selectedColor: Palette.selected,
+                    side: BorderSide(
+                      color: _minutes == m ? Palette.gold : Palette.line,
+                    ),
+                    labelStyle: TextStyle(
+                      color: _minutes == m ? Palette.gold : Palette.text,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: Space.l),
+            TextFormField(
+              controller: _subject,
+              maxLines: 2,
+              minLines: 1,
+              decoration: InputDecoration(labelText: l.subjectLabel),
+            ),
+            const SizedBox(height: Space.m),
+            TextFormField(
+              controller: _location,
+              decoration: InputDecoration(
+                labelText: l.locationLabel,
+                prefixIcon: const Icon(Icons.place_outlined, size: 20),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DateTimeField extends StatelessWidget {
+  const _DateTimeField({required this.value, required this.onTap});
+  final DateTime value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(Radii.field),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: '${l.dateLabel} · ${l.timeLabel}',
+          prefixIcon: const Icon(Icons.calendar_month_outlined, size: 20),
+          suffixIcon: const Icon(Icons.expand_more, color: Palette.muted),
+        ),
+        child: Text(dayAndTime(context, value)),
+      ),
+    );
+  }
+}
+
+/// Visitor categories as coloured chips, highest priority first.
+class CategoryChoice extends StatelessWidget {
+  const CategoryChoice({
+    super.key,
+    required this.categories,
+    required this.selected,
+    required this.onSelected,
+    this.error = false,
+  });
+
+  final List<VisitorCategory> categories;
+  final String? selected;
+  final ValueChanged<String> onSelected;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          children: [
+            for (final c in categories)
+              Builder(
+                builder: (context) {
+                  final on = c.id == selected;
+                  final color = categoryColor(c);
+                  return ChoiceChip(
+                    avatar: Icon(categoryIcon(c), size: 16, color: color),
+                    label: Text(categoryName(context, c)),
+                    selected: on,
+                    onSelected: (_) => onSelected(c.id),
+                    showCheckmark: false,
+                    selectedColor: color.withValues(alpha: .18),
+                    backgroundColor: const Color(0x08FFFFFF),
+                    side: BorderSide(
+                      color: on
+                          ? color
+                          : (error ? Palette.alert : Palette.line),
+                      width: on ? 1.4 : 1,
+                    ),
+                    labelStyle: TextStyle(
+                      color: on ? color : Palette.text,
+                      fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
+        if (error)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s),
+            child: Text(
+              l.chooseCategory,
+              style: const TextStyle(color: Palette.alert, fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+}

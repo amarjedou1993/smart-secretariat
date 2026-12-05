@@ -17,6 +17,14 @@ enum Role {
   bool get canManageVisitorCategories => this == superAdmin;
   bool get canDecideAudiences => this == minister;
   bool get usesDashboard => this == secretariat || this == superAdmin;
+
+  /// Registers visitors and manages the agenda.
+  bool get canReceiveVisitors =>
+      this == secretariat || this == reception || this == superAdmin;
+  bool get canManageAgenda =>
+      this == minister || this == secretariat || this == superAdmin;
+  bool get seesAgenda => canManageAgenda;
+  bool get seesVisitors => canReceiveVisitors || this == minister;
 }
 
 /// Directory grouping shown as tabs and sections in the staff directory.
@@ -297,4 +305,254 @@ class Account {
 
   /// Code typed once on a tablet to assign it to this person.
   final String? enrolmentCode;
+}
+
+DateTime? _date(Object? v) => switch (v) {
+  null => null,
+  DateTime d => d,
+  int ms => DateTime.fromMillisecondsSinceEpoch(ms),
+  String s => DateTime.tryParse(s),
+  // Firestore Timestamp, without importing Firestore here.
+  _ => (v as dynamic).toDate() as DateTime,
+};
+
+enum AppointmentStatus { scheduled, done, cancelled }
+
+/// An appointment in the minister's agenda. Created by the secretariat or
+/// by the minister ("donner un rendez-vous").
+@immutable
+class Appointment {
+  const Appointment({
+    required this.id,
+    required this.hostId,
+    required this.visitorName,
+    required this.categoryId,
+    required this.start,
+    this.minutes = 30,
+    this.organisation,
+    this.subject,
+    this.location,
+    this.status = AppointmentStatus.scheduled,
+    this.rescheduledFrom,
+    this.createdBy,
+  });
+
+  final String id;
+
+  /// Person whose agenda this is (the minister in the pilot).
+  final String hostId;
+  final String visitorName;
+  final String? organisation;
+  final String categoryId;
+  final String? subject;
+  final String? location;
+  final DateTime start;
+  final int minutes;
+  final AppointmentStatus status;
+
+  /// Previous start time, kept when the appointment was moved.
+  final DateTime? rescheduledFrom;
+  final String? createdBy;
+
+  DateTime get end => start.add(Duration(minutes: minutes));
+  bool get isActive => status == AppointmentStatus.scheduled;
+
+  Appointment copyWith({
+    String? id,
+    String? visitorName,
+    String? organisation,
+    String? categoryId,
+    String? subject,
+    String? location,
+    DateTime? start,
+    int? minutes,
+    AppointmentStatus? status,
+    DateTime? rescheduledFrom,
+  }) => Appointment(
+    id: id ?? this.id,
+    hostId: hostId,
+    visitorName: visitorName ?? this.visitorName,
+    organisation: organisation ?? this.organisation,
+    categoryId: categoryId ?? this.categoryId,
+    subject: subject ?? this.subject,
+    location: location ?? this.location,
+    start: start ?? this.start,
+    minutes: minutes ?? this.minutes,
+    status: status ?? this.status,
+    rescheduledFrom: rescheduledFrom ?? this.rescheduledFrom,
+    createdBy: createdBy,
+  );
+
+  Map<String, Object?> toMap() => {
+    'hostId': hostId,
+    'visitorName': visitorName,
+    'organisation': organisation,
+    'categoryId': categoryId,
+    'subject': subject,
+    'location': location,
+    'start': start,
+    'minutes': minutes,
+    'status': status.name,
+    'rescheduledFrom': rescheduledFrom,
+    'createdBy': createdBy,
+  };
+
+  factory Appointment.fromMap(String id, Map<String, Object?> m) => Appointment(
+    id: id,
+    hostId: m['hostId'] as String,
+    visitorName: m['visitorName'] as String,
+    organisation: m['organisation'] as String?,
+    categoryId: m['categoryId'] as String,
+    subject: m['subject'] as String?,
+    location: m['location'] as String?,
+    start: _date(m['start'])!,
+    minutes: (m['minutes'] as num?)?.toInt() ?? 30,
+    status: AppointmentStatus.values.byName(
+      (m['status'] as String?) ?? 'scheduled',
+    ),
+    rescheduledFrom: _date(m['rescheduledFrom']),
+    createdBy: m['createdBy'] as String?,
+  );
+}
+
+enum VisitStatus { waiting, withHost, done, left }
+
+/// A visitor who has arrived and is registered at reception.
+@immutable
+class Visit {
+  const Visit({
+    required this.id,
+    required this.hostId,
+    required this.visitorName,
+    required this.categoryId,
+    required this.arrivedAt,
+    required this.rank,
+    this.organisation,
+    this.purpose,
+    this.appointmentId,
+    this.status = VisitStatus.waiting,
+    this.admittedAt,
+    this.registeredBy,
+  });
+
+  final String id;
+  final String hostId;
+  final String visitorName;
+  final String? organisation;
+  final String categoryId;
+  final String? purpose;
+
+  /// The appointment this visit belongs to, if the visitor had one.
+  final String? appointmentId;
+  final DateTime arrivedAt;
+  final DateTime? admittedAt;
+  final VisitStatus status;
+
+  /// Place in the waiting queue: lower comes first. A double so that moving
+  /// one visitor only rewrites that visitor.
+  final double rank;
+  final String? registeredBy;
+
+  Visit copyWith({VisitStatus? status, double? rank, DateTime? admittedAt}) =>
+      Visit(
+        id: id,
+        hostId: hostId,
+        visitorName: visitorName,
+        organisation: organisation,
+        categoryId: categoryId,
+        purpose: purpose,
+        appointmentId: appointmentId,
+        arrivedAt: arrivedAt,
+        admittedAt: admittedAt ?? this.admittedAt,
+        status: status ?? this.status,
+        rank: rank ?? this.rank,
+        registeredBy: registeredBy,
+      );
+
+  Map<String, Object?> toMap() => {
+    'hostId': hostId,
+    'visitorName': visitorName,
+    'organisation': organisation,
+    'categoryId': categoryId,
+    'purpose': purpose,
+    'appointmentId': appointmentId,
+    'arrivedAt': arrivedAt,
+    'admittedAt': admittedAt,
+    'status': status.name,
+    'rank': rank,
+    'registeredBy': registeredBy,
+  };
+
+  factory Visit.fromMap(String id, Map<String, Object?> m) => Visit(
+    id: id,
+    hostId: m['hostId'] as String,
+    visitorName: m['visitorName'] as String,
+    organisation: m['organisation'] as String?,
+    categoryId: m['categoryId'] as String,
+    purpose: m['purpose'] as String?,
+    appointmentId: m['appointmentId'] as String?,
+    arrivedAt: _date(m['arrivedAt'])!,
+    admittedAt: _date(m['admittedAt']),
+    status: VisitStatus.values.byName((m['status'] as String?) ?? 'waiting'),
+    rank: (m['rank'] as num).toDouble(),
+    registeredBy: m['registeredBy'] as String?,
+  );
+}
+
+enum NoticeKind { rescheduled, cancelled }
+
+/// A message for a group of people shown in the bell panel, for example
+/// "the minister moved the appointment with the ambassador".
+@immutable
+class Notice {
+  const Notice({
+    required this.id,
+    required this.kind,
+    required this.audience,
+    required this.createdAt,
+    required this.visitorName,
+    this.categoryId,
+    this.appointmentId,
+    this.from,
+    this.to,
+    this.read = false,
+  });
+
+  final String id;
+  final NoticeKind kind;
+
+  /// Role that sees it.
+  final Role audience;
+  final DateTime createdAt;
+  final String visitorName;
+  final String? categoryId;
+  final String? appointmentId;
+  final DateTime? from;
+  final DateTime? to;
+  final bool read;
+
+  Map<String, Object?> toMap() => {
+    'kind': kind.name,
+    'audience': audience.name,
+    'createdAt': createdAt,
+    'visitorName': visitorName,
+    'categoryId': categoryId,
+    'appointmentId': appointmentId,
+    'from': from,
+    'to': to,
+    'read': read,
+  };
+
+  factory Notice.fromMap(String id, Map<String, Object?> m) => Notice(
+    id: id,
+    kind: NoticeKind.values.byName(m['kind'] as String),
+    audience: Role.values.byName(m['audience'] as String),
+    createdAt: _date(m['createdAt'])!,
+    visitorName: m['visitorName'] as String,
+    categoryId: m['categoryId'] as String?,
+    appointmentId: m['appointmentId'] as String?,
+    from: _date(m['from']),
+    to: _date(m['to']),
+    read: (m['read'] as bool?) ?? false,
+  );
 }

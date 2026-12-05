@@ -1,0 +1,254 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/reception.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../agenda/appointment_editor.dart';
+import 'reception_ui.dart';
+
+/// Reception registers a visitor who has just arrived. Picking one of
+/// today's appointments fills the form.
+Future<void> showRegisterVisitor(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (_) => const _RegisterVisitor(),
+);
+
+class _RegisterVisitor extends ConsumerStatefulWidget {
+  const _RegisterVisitor();
+
+  @override
+  ConsumerState<_RegisterVisitor> createState() => _RegisterVisitorState();
+}
+
+class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _org = TextEditingController();
+  final _purpose = TextEditingController();
+  String? _category;
+  String? _appointmentId;
+  bool _categoryError = false;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _org.dispose();
+    _purpose.dispose();
+    super.dispose();
+  }
+
+  void _useAppointment(Appointment? a) => setState(() {
+    _appointmentId = a?.id;
+    if (a != null) {
+      _name.text = a.visitorName;
+      _org.text = a.organisation ?? '';
+      _purpose.text = a.subject ?? '';
+      _category = a.categoryId;
+      _categoryError = false;
+    }
+  });
+
+  Future<void> _save() async {
+    final valid = _form.currentState!.validate();
+    setState(() => _categoryError = _category == null);
+    if (!valid || _category == null) return;
+    setState(() => _saving = true);
+    await ref
+        .read(receptionProvider)
+        .registerVisit(
+          visitorName: _name.text,
+          categoryId: _category!,
+          organisation: _org.text,
+          purpose: _purpose.text,
+          appointmentId: _appointmentId,
+        );
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    Navigator.of(context).pop();
+    toast(context, l.visitorRegistered, icon: Icons.how_to_reg_outlined);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final categories = ref.watch(visitorCategoriesProvider).value ?? const [];
+    final visits = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
+    final arrived = {for (final v in visits) ?v.appointmentId};
+    // Closest to now first: the visitor at the desk is most likely one of
+    // these.
+    final now = ref.watch(minuteProvider);
+    final expected =
+        [
+          for (final a
+              in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+            if (a.isActive && !arrived.contains(a.id)) a,
+        ]..sort(
+          (a, b) => a.start
+              .difference(now)
+              .abs()
+              .compareTo(b.start.difference(now).abs()),
+        );
+
+    return FormDialog(
+      title: l.registerVisitor,
+      icon: Icons.person_add_alt_1_outlined,
+      maxWidth: 620,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          height: 46,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: l.registerVisitor,
+          height: 46,
+          onPressed: _saving ? null : _save,
+        ),
+      ],
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (expected.isNotEmpty) ...[
+              Text(l.linkAppointment, style: text.labelMedium),
+              const SizedBox(height: Space.s),
+              SizedBox(
+                height: 104,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: expected.length + 1,
+                  separatorBuilder: (_, _) => const SizedBox(width: Space.s),
+                  itemBuilder: (context, i) {
+                    final a = i == 0 ? null : expected[i - 1];
+                    return _AppointmentTile(
+                      appointment: a,
+                      selected: _appointmentId == a?.id,
+                      onTap: () => _useAppointment(a),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: Space.l),
+            ],
+            TextFormField(
+              controller: _name,
+              autofocus: expected.isEmpty,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: l.visitorNameLabel),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? l.requiredField : null,
+            ),
+            const SizedBox(height: Space.m),
+            TextFormField(
+              controller: _org,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(labelText: l.organisationLabel),
+            ),
+            const SizedBox(height: Space.l),
+            Text(l.visitorCategoryLabel, style: text.labelMedium),
+            const SizedBox(height: Space.s),
+            CategoryChoice(
+              categories: categories,
+              selected: _category,
+              error: _categoryError,
+              onSelected: (id) => setState(() {
+                _category = id;
+                _categoryError = false;
+              }),
+            ),
+            const SizedBox(height: Space.l),
+            TextFormField(
+              controller: _purpose,
+              minLines: 1,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: l.purposeLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Without appointment" or one of today's expected visitors.
+class _AppointmentTile extends ConsumerWidget {
+  const _AppointmentTile({
+    required this.appointment,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Appointment? appointment;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final a = appointment;
+    final color = a == null
+        ? Palette.muted
+        : categoryColor(ref.watch(visitorCategoryMapProvider)[a.categoryId]);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: a == null ? 140 : 210,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: selected
+                ? color.withValues(alpha: .16)
+                : const Color(0x08FFFFFF),
+            border: Border.all(
+              color: selected ? color : Palette.line,
+              width: selected ? 1.4 : 1,
+            ),
+          ),
+          child: a == null
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.person_outline, color: Palette.muted),
+                    const SizedBox(height: 6),
+                    Text(
+                      l.withoutAppointment,
+                      textAlign: TextAlign.center,
+                      style: text.labelMedium,
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      hm(context, a.start),
+                      style: text.titleLarge?.copyWith(color: color),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      a.visitorName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelMedium?.copyWith(height: 1.3),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}

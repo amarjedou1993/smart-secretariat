@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -174,25 +173,21 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.card),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color: highlight ? Palette.gold : Palette.cardBorder,
-            ),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x0DFFFFFF), Color(0x04FFFFFF)],
-            ),
-          ),
-          child: Padding(padding: padding, child: child),
+    // No backdrop blur: over the dark background it is invisible, and on
+    // tablets each blur costs a full extra pass of the screen behind it.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(
+          color: highlight ? Palette.gold : Palette.cardBorder,
+        ),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x10FFFFFF), Color(0x05FFFFFF)],
         ),
       ),
+      child: Padding(padding: padding, child: child),
     );
   }
 }

@@ -1,0 +1,120 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../models.dart';
+import '../repositories.dart';
+
+/// Firebase agenda, waiting room and notices (demo backend).
+///
+/// Collections: appointments, visits, notices. Queries use a single field so
+/// that no composite index has to be created by hand; the host filter is
+/// applied on the device (one ministry, a few dozen documents a day).
+
+class FirebaseAgendaRepository implements AgendaRepository {
+  FirebaseAgendaRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('appointments');
+
+  @override
+  Stream<List<Appointment>> watchRange(
+    String hostId,
+    DateTime from,
+    DateTime to,
+  ) => _col
+      .where('start', isGreaterThanOrEqualTo: from)
+      .where('start', isLessThan: to)
+      .orderBy('start')
+      .snapshots()
+      .map(
+        (s) => s.docs
+            .map((d) => Appointment.fromMap(d.id, d.data()))
+            .where((a) => a.hostId == hostId)
+            .toList(),
+      );
+
+  @override
+  Future<Appointment> save(Appointment appointment) async {
+    final ref = appointment.id.isEmpty ? _col.doc() : _col.doc(appointment.id);
+    final a = appointment.copyWith(id: ref.id);
+    await ref.set(a.toMap());
+    return a;
+  }
+
+  @override
+  Future<void> setStatus(String id, AppointmentStatus status) =>
+      _col.doc(id).update({'status': status.name});
+
+  @override
+  Future<void> reschedule(Appointment appointment, DateTime newStart) => _col
+      .doc(appointment.id)
+      .update({'start': newStart, 'rescheduledFrom': appointment.start});
+}
+
+class FirebaseVisitRepository implements VisitRepository {
+  FirebaseVisitRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('visits');
+
+  @override
+  Stream<List<Visit>> watchDay(String hostId, DateTime day) {
+    final from = DateTime(day.year, day.month, day.day);
+    return _col
+        .where('arrivedAt', isGreaterThanOrEqualTo: from)
+        .where('arrivedAt', isLessThan: from.add(const Duration(days: 1)))
+        .snapshots()
+        .map(
+          (s) =>
+              s.docs
+                  .map((d) => Visit.fromMap(d.id, d.data()))
+                  .where((v) => v.hostId == hostId)
+                  .toList()
+                ..sort((a, b) => a.rank.compareTo(b.rank)),
+        );
+  }
+
+  @override
+  Future<Visit> register(Visit visit) async {
+    final ref = _col.doc();
+    await ref.set(visit.toMap());
+    return Visit.fromMap(ref.id, visit.toMap());
+  }
+
+  @override
+  Future<void> setStatus(String id, VisitStatus status, {DateTime? at}) => _col
+      .doc(id)
+      .update({'status': status.name, if (at != null) 'admittedAt': at});
+
+  @override
+  Future<void> setRank(String id, double rank) =>
+      _col.doc(id).update({'rank': rank});
+}
+
+class FirebaseNoticeRepository implements NoticeRepository {
+  FirebaseNoticeRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('notices');
+
+  @override
+  Stream<List<Notice>> watch(Role audience) => _col
+      .where('audience', isEqualTo: audience.name)
+      .snapshots()
+      .map(
+        (s) =>
+            s.docs.map((d) => Notice.fromMap(d.id, d.data())).toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      );
+
+  @override
+  Future<void> add(Notice notice) => _col.add(notice.toMap());
+
+  @override
+  Future<void> markRead(String id) => _col.doc(id).update({'read': true});
+}

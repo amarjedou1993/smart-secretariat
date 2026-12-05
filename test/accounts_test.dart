@@ -6,7 +6,11 @@ import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/features/auth/login_screen.dart';
 
-Future<void> pumpApp(WidgetTester tester, Surface surface, FakeAuthRepository auth) async {
+Future<void> pumpApp(
+  WidgetTester tester,
+  Surface surface,
+  FakeAuthRepository auth,
+) async {
   tester.view.physicalSize = const Size(1280, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -44,7 +48,9 @@ void main() {
     expect(find.byType(EnrolForm), findsOneWidget);
   });
 
-  testWidgets('super-admin creates a tablet account and gets its code', (tester) async {
+  testWidgets('super-admin creates a tablet account and gets its code', (
+    tester,
+  ) async {
     await pumpApp(tester, Surface.dashboard, FakeAuthRepository());
     await tester.enterText(find.byType(TextField).at(0), 'admin@demo.mr');
     await tester.enterText(find.byType(TextField).at(1), 'demo1234');

@@ -28,58 +28,68 @@ void main() {
     expect(matchesPerson(byId('p-fs'), 'القانونية', dirs), isTrue);
   });
 
-  testWidgets('directory shows cards, filters by category and search, opens details', (tester) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          surfaceProvider.overrideWithValue(Surface.dashboard),
-          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-          clockProvider.overrideWithValue(() => DateTime(2026, 12, 5, 10, 47)),
-        ],
-        child: const SmartSecretariatApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), 'admin@demo.mr');
-    await tester.enterText(find.byType(TextField).at(1), 'demo1234');
-    await tester.tap(find.text('Se connecter'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'directory shows cards, filters by category and search, opens details',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            surfaceProvider.overrideWithValue(Surface.dashboard),
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            clockProvider.overrideWithValue(
+              () => DateTime(2026, 12, 5, 10, 47),
+            ),
+          ],
+          child: const SmartSecretariatApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(0), 'admin@demo.mr');
+      await tester.enterText(find.byType(TextField).at(1), 'demo1234');
+      await tester.tap(find.text('Se connecter'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Annuaire').first);
-    await tester.pumpAndSettle();
-    expect(find.byType(DirectoryScreen), findsOneWidget);
-    expect(find.byType(PersonCard), findsWidgets);
+      await tester.tap(find.text('Annuaire').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DirectoryScreen), findsOneWidget);
+      expect(find.byType(PersonCard), findsWidgets);
 
-    await tester.ensureVisible(find.text('Conseillers').first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Conseillers').first);
-    await tester.pumpAndSettle();
-    expect(find.byType(PersonCard), findsNWidgets(2));
+      await tester.ensureVisible(find.text('Conseillers').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Conseillers').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(PersonCard), findsNWidgets(2));
 
-    await tester.ensureVisible(find.text('Tous'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tous'));
-    await tester.enterText(find.byType(TextField), 'mint ahmed');
-    await tester.pumpAndSettle();
-    expect(find.byType(PersonCard), findsOneWidget);
+      await tester.ensureVisible(find.text('Tous'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tous'));
+      await tester.enterText(find.byType(TextField), 'mint ahmed');
+      await tester.pumpAndSettle();
+      expect(find.byType(PersonCard), findsOneWidget);
 
-    await tester.tap(find.byType(PersonCard));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Fermer'), findsOneWidget);
-  });
+      await tester.tap(find.byType(PersonCard));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Fermer'), findsOneWidget);
+    },
+  );
 
   test('portrait is cropped square, resized and stored as JPEG', () {
     final src = img.Image(width: 800, height: 400);
-    final uri = portraitDataUri(Uint8List.fromList(img.encodePng(src)), size: 320)!;
+    final uri = portraitDataUri(
+      Uint8List.fromList(img.encodePng(src)),
+      size: 320,
+    )!;
     expect(uri, startsWith('data:image/jpeg;base64,'));
     expect(photoProvider(uri), isA<MemoryImage>());
     expect(portraitDataUri(Uint8List.fromList([1, 2, 3])), isNull);
   });
 
-  testWidgets('admin adds a person who then appears in the directory', (tester) async {
+  testWidgets('admin adds a person who then appears in the directory', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

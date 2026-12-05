@@ -127,6 +127,42 @@ ThemeData buildTheme(Locale locale) {
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
     ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: const Color(0xFF0B2D23),
+      surfaceTintColor: Colors.transparent,
+      headerBackgroundColor: const Color(0xFF0E3429),
+      headerForegroundColor: Palette.text,
+      dividerColor: Palette.line,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: Palette.cardBorder),
+      ),
+      todayBorder: const BorderSide(color: Palette.gold),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: const Color(0xFF0B2D23),
+      dialBackgroundColor: const Color(0x14FFFFFF),
+      hourMinuteColor: const Color(0x14FFFFFF),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.card),
+        side: const BorderSide(color: Palette.cardBorder),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: const Color(0xFF0E3429),
+      surfaceTintColor: Colors.transparent,
+      textStyle: textTheme.bodyMedium,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Palette.cardBorder),
+      ),
+    ),
+    menuTheme: const MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(Color(0xFF0E3429)),
+        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Palette.gold,
       selectionColor: Palette.selected,

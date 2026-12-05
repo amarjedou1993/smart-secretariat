@@ -1,0 +1,405 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/reception.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
+
+/// Super-admin: visitor categories, their priority in the queue and the
+/// alert the minister gets when such a visitor arrives.
+class VisitorCategoriesScreen extends ConsumerWidget {
+  const VisitorCategoriesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final items = ref.watch(visitorCategoriesProvider).value ?? const [];
+
+    return AppShell(
+      location: '/admin/visitor-categories',
+      title: l.visitorCategoriesTitle,
+      subtitle: l.visitorCategoriesSubtitle,
+      actions: [
+        PillButton(
+          label: l.addVisitorCategory,
+          icon: const Icon(Icons.add, size: 20),
+          height: 44,
+          onPressed: () => _edit(context, null),
+        ),
+      ],
+      child: TableFrame(
+        columns: [
+          TCol(l.colCategory, flex: 3),
+          TCol(l.priorityLabel, flex: 2, minWidth: 520),
+          TCol(l.alertLabel, flex: 2),
+          TCol(l.colOptions, flex: 3, minWidth: 820),
+        ],
+        rowCount: items.length,
+        onTapRow: (r) => _edit(context, items[r]),
+        cell: (context, r, c) {
+          final cat = items[r];
+          return switch (c) {
+            0 => Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: categoryColor(cat).withValues(alpha: .14),
+                    border: Border.all(
+                      color: categoryColor(cat).withValues(alpha: .6),
+                    ),
+                  ),
+                  child: Icon(
+                    categoryIcon(cat),
+                    size: 20,
+                    color: categoryColor(cat),
+                  ),
+                ),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(cat.nameFr, style: text.titleMedium),
+                      Text(
+                        cat.nameAr,
+                        style: text.bodySmall?.copyWith(
+                          fontFamily: Fonts.arabic,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            1 => PriorityDots(value: cat.priority),
+            2 => Pill(
+              label: alertName(l, cat.alert),
+              color: categoryColor(cat),
+              filled: cat.alert == AlertStyle.special,
+            ),
+            _ => Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (cat.bypassDoNotDisturb)
+                  Pill(
+                    label: l.bypassDndShort,
+                    icon: Icons.do_not_disturb_off_outlined,
+                    color: Palette.muted,
+                  ),
+                if (cat.notifySecretariatOnReschedule)
+                  Pill(
+                    label: l.notifyRescheduleShort,
+                    icon: Icons.update,
+                    color: Palette.muted,
+                  ),
+              ],
+            ),
+          };
+        },
+      ),
+    );
+  }
+
+  void _edit(BuildContext context, VisitorCategory? c) => showDialog<void>(
+    context: context,
+    builder: (_) => _Editor(existing: c),
+  );
+}
+
+String alertName(AppLocalizations l, AlertStyle a) => switch (a) {
+  AlertStyle.standard => l.alertStandard,
+  AlertStyle.priority => l.alertPriority,
+  AlertStyle.special => l.alertSpecial,
+};
+
+/// Five gold dots, [value] of them lit.
+class PriorityDots extends StatelessWidget {
+  const PriorityDots({super.key, required this.value});
+  final int value;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$value / 5',
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 1; i <= 5; i++)
+          Container(
+            width: 10,
+            height: 10,
+            margin: const EdgeInsetsDirectional.only(end: 5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i <= value ? Palette.gold : Colors.transparent,
+              border: Border.all(
+                color: i <= value ? Palette.gold : Palette.line,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _Editor extends ConsumerStatefulWidget {
+  const _Editor({required this.existing});
+  final VisitorCategory? existing;
+
+  @override
+  ConsumerState<_Editor> createState() => _EditorState();
+}
+
+class _EditorState extends ConsumerState<_Editor> {
+  final _form = GlobalKey<FormState>();
+  late final _fr = TextEditingController(text: widget.existing?.nameFr);
+  late final _ar = TextEditingController(text: widget.existing?.nameAr);
+  late int _priority = widget.existing?.priority ?? 3;
+  late AlertStyle _alert = widget.existing?.alert ?? AlertStyle.standard;
+  late bool _bypass = widget.existing?.bypassDoNotDisturb ?? false;
+  late bool _notify = widget.existing?.notifySecretariatOnReschedule ?? false;
+
+  @override
+  void dispose() {
+    _fr.dispose();
+    _ar.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_form.currentState!.validate()) return;
+    final id =
+        widget.existing?.id ??
+        _fr.text
+            .trim()
+            .toLowerCase()
+            .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+            .replaceAll(RegExp(r'^-|-$'), '');
+    await ref
+        .read(visitorCategoryRepositoryProvider)
+        .save(
+          VisitorCategory(
+            id: id.isEmpty
+                ? 'cat-${DateTime.now().millisecondsSinceEpoch}'
+                : id,
+            nameFr: _fr.text.trim(),
+            nameAr: _ar.text.trim(),
+            priority: _priority,
+            alert: _alert,
+            sound: widget.existing?.sound ?? 'standard',
+            bypassDoNotDisturb: _bypass,
+            notifySecretariatOnReschedule: _notify,
+          ),
+        );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _delete() async {
+    await ref
+        .read(visitorCategoryRepositoryProvider)
+        .delete(widget.existing!.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    String? required(String? v) =>
+        (v == null || v.trim().isEmpty) ? l.requiredField : null;
+    final preview = VisitorCategory(
+      id: '',
+      nameFr: _fr.text,
+      nameAr: _ar.text,
+      priority: _priority,
+      alert: _alert,
+    );
+
+    return FormDialog(
+      title: widget.existing == null
+          ? l.addVisitorCategory
+          : l.editVisitorCategory,
+      icon: Icons.badge_outlined,
+      maxWidth: 600,
+      actions: [
+        if (widget.existing != null)
+          TextButton(
+            onPressed: _delete,
+            style: TextButton.styleFrom(foregroundColor: Palette.alert),
+            child: Text(l.deleteCategory),
+          ),
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          height: 46,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(label: l.save, height: 46, onPressed: _save),
+      ],
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _fr,
+                    decoration: InputDecoration(labelText: l.nameFrLabel),
+                    validator: required,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: TextFormField(
+                    controller: _ar,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: l.nameArLabel),
+                    validator: required,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.l),
+            Row(
+              children: [
+                Text(l.priorityLabel, style: text.labelMedium),
+                const Spacer(),
+                PriorityDots(value: _priority),
+              ],
+            ),
+            Slider(
+              value: _priority.toDouble(),
+              min: 1,
+              max: 5,
+              divisions: 4,
+              label: '$_priority',
+              onChanged: (v) => setState(() => _priority = v.round()),
+            ),
+            const SizedBox(height: Space.m),
+            Text(l.alertLabel, style: text.labelMedium),
+            const SizedBox(height: Space.s),
+            for (final a in AlertStyle.values)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s),
+                child: _AlertOption(
+                  style: a,
+                  selected: _alert == a,
+                  onTap: () => setState(() {
+                    _alert = a;
+                    if (a == AlertStyle.special) {
+                      _bypass = true;
+                      _notify = true;
+                    }
+                  }),
+                ),
+              ),
+            const SizedBox(height: Space.s),
+            SwitchListTile(
+              value: _bypass,
+              onChanged: (v) => setState(() => _bypass = v),
+              title: Text(l.bypassDndLabel, style: text.bodyMedium),
+              contentPadding: EdgeInsets.zero,
+            ),
+            SwitchListTile(
+              value: _notify,
+              onChanged: (v) => setState(() => _notify = v),
+              title: Text(l.notifyRescheduleLabel, style: text.bodyMedium),
+              contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: Space.m),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: CategoryPill(category: preview),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AlertOption extends StatelessWidget {
+  const _AlertOption({
+    required this.style,
+    required this.selected,
+    required this.onTap,
+  });
+  final AlertStyle style;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final sample = VisitorCategory(
+      id: '',
+      nameFr: '',
+      nameAr: '',
+      priority: 1,
+      alert: style,
+    );
+    final color = categoryColor(sample);
+    final help = switch (style) {
+      AlertStyle.standard => l.alertStandardHelp,
+      AlertStyle.priority => l.alertPriorityHelp,
+      AlertStyle.special => l.alertSpecialHelp,
+    };
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: selected
+                ? color.withValues(alpha: .12)
+                : const Color(0x06FFFFFF),
+            border: Border.all(color: selected ? color : Palette.line),
+          ),
+          child: Row(
+            children: [
+              Icon(categoryIcon(sample), color: color, size: 20),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      alertName(l, style),
+                      style: text.titleMedium?.copyWith(
+                        color: selected ? color : Palette.text,
+                      ),
+                    ),
+                    Text(help, style: text.bodySmall),
+                  ],
+                ),
+              ),
+              Icon(
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: selected ? color : Palette.muted,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
