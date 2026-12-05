@@ -14,8 +14,14 @@ abstract final class DefaultFirebaseOptions {
     appId: '1:730754396993:web:8359dbab4a2e360e0d27c0',
   );
 
-  /// Filled in from google-services.json once the Android app is registered.
-  static const FirebaseOptions? android = null;
+  /// From android/app/google-services.json.
+  static const FirebaseOptions? android = FirebaseOptions(
+    apiKey: 'AIzaSyAosHMbOwJpRk8D9a47UdIfL4mkf_REC0Y',
+    appId: '1:730754396993:android:9e421ed26d802afc0d27c0',
+    messagingSenderId: '730754396993',
+    projectId: 'smart-secretariat-demo',
+    storageBucket: 'smart-secretariat-demo.firebasestorage.app',
+  );
 
   /// Options for the current platform, or null when this platform is not
   /// registered yet (the app then runs on the in-memory demo data).

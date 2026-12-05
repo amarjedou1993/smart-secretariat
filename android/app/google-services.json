@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "730754396993",
+    "project_id": "smart-secretariat-demo",
+    "storage_bucket": "smart-secretariat-demo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:730754396993:android:9e421ed26d802afc0d27c0",
+        "android_client_info": {
+          "package_name": "mr.smartsecretariat.smart_secretariat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAosHMbOwJpRk8D9a47UdIfL4mkf_REC0Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
