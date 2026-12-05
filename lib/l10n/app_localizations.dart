@@ -62,8 +62,7 @@ import 'app_localizations_fr.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,17 +81,13 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('ar'),
-    Locale('fr'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ar'), Locale('fr')];
 
   /// No description provided for @appName.
   ///
@@ -280,10 +274,177 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour'**
   String get back;
+
+  /// No description provided for @manageDirectory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer l\'annuaire'**
+  String get manageDirectory;
+
+  /// No description provided for @peopleTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get peopleTab;
+
+  /// No description provided for @categoriesTab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories'**
+  String get categoriesTab;
+
+  /// No description provided for @addPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne'**
+  String get addPerson;
+
+  /// No description provided for @editPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la fiche'**
+  String get editPerson;
+
+  /// No description provided for @fullNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
+  String get fullNameLabel;
+
+  /// No description provided for @titleFrLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction (français)'**
+  String get titleFrLabel;
+
+  /// No description provided for @titleArLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction (arabe)'**
+  String get titleArLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get categoryLabel;
+
+  /// No description provided for @directorateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direction'**
+  String get directorateLabel;
+
+  /// No description provided for @noneOption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune'**
+  String get noneOption;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une photo'**
+  String get choosePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get removePhoto;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancel;
+
+  /// No description provided for @edit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get edit;
+
+  /// No description provided for @activeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible dans l\'annuaire'**
+  String get activeLabel;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champ obligatoire'**
+  String get requiredField;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une catégorie'**
+  String get addCategory;
+
+  /// No description provided for @editCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la catégorie'**
+  String get editCategory;
+
+  /// No description provided for @nameFrLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom (français)'**
+  String get nameFrLabel;
+
+  /// No description provided for @nameArLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom (arabe)'**
+  String get nameArLabel;
+
+  /// No description provided for @deleteCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get deleteCategory;
+
+  /// No description provided for @categoryInUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible : des personnes sont encore dans cette catégorie.'**
+  String get categoryInUse;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monter'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Descendre'**
+  String get moveDown;
+
+  /// No description provided for @saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré.'**
+  String get saved;
+
+  /// No description provided for @photoError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette image n\'a pas pu être lue. Essayez une photo JPG ou PNG.'**
+  String get photoError;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -292,8 +453,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'fr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'fr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

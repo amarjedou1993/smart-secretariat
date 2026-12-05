@@ -28,12 +28,15 @@ enum Backend { fake, firebase }
 /// Set in main() once Firebase is initialised; tests keep the default.
 final backendProvider = Provider<Backend>((ref) => Backend.fake);
 
-final authRepositoryProvider = Provider<AuthRepository>((ref) =>
-    ref.watch(backendProvider) == Backend.firebase ? FirebaseAuthRepository() : FakeAuthRepository());
-final directoryRepositoryProvider = Provider<DirectoryRepository>((ref) =>
-    ref.watch(backendProvider) == Backend.firebase ? FirebaseDirectoryRepository() : FakeDirectoryRepository());
-final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>((ref) =>
-    ref.watch(backendProvider) == Backend.firebase ? FirebaseVisitorCategoryRepository() : FakeVisitorCategoryRepository());
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseAuthRepository() : FakeAuthRepository(),
+);
+final directoryRepositoryProvider = Provider<DirectoryRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseDirectoryRepository() : FakeDirectoryRepository(),
+);
+final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseVisitorCategoryRepository() : FakeVisitorCategoryRepository(),
+);
 
 final currentUserProvider = StreamProvider<AppUser?>((ref) => ref.watch(authRepositoryProvider).watchUser());
 

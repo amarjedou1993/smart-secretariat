@@ -15,8 +15,8 @@ Role _role(Object? name) => Role.values.firstWhere((r) => r.name == name, orElse
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? db})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirebaseFirestore.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -27,9 +27,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Stream<AppUser?> watchUser() => _auth.authStateChanges().asyncMap((u) async {
-        _current = u == null ? null : await _load(u);
-        return _current;
-      });
+    _current = u == null ? null : await _load(u);
+    return _current;
+  });
 
   Future<AppUser?> _load(User u) async {
     final doc = await _db.collection('users').doc(u.uid).get();
@@ -119,8 +119,9 @@ class FirebaseDirectoryRepository implements DirectoryRepository {
   Stream<List<Person>> watchPeople({bool includeInactive = false}) {
     Query<Map<String, dynamic>> q = _db.collection('people');
     if (!includeInactive) q = q.where('active', isEqualTo: true);
-    return q.snapshots().map((s) => s.docs.map((d) => Person.fromMap(d.id, d.data())).toList()
-      ..sort((a, b) => a.fullName.compareTo(b.fullName)));
+    return q.snapshots().map(
+      (s) => s.docs.map((d) => Person.fromMap(d.id, d.data())).toList()..sort((a, b) => a.fullName.compareTo(b.fullName)),
+    );
   }
 
   @override
@@ -131,16 +132,20 @@ class FirebaseDirectoryRepository implements DirectoryRepository {
       .map((s) => s.docs.map((d) => StaffCategory.fromMap(d.id, d.data())).toList());
 
   @override
-  Stream<List<Directorate>> watchDirectorates() => _db
-      .collection('directorates')
-      .snapshots()
-      .map((s) => s.docs.map((d) => Directorate.fromMap(d.id, d.data())).toList());
+  Stream<List<Directorate>> watchDirectorates() =>
+      _db.collection('directorates').snapshots().map((s) => s.docs.map((d) => Directorate.fromMap(d.id, d.data())).toList());
 
   @override
   Future<void> savePerson(Person person) => _db.collection('people').doc(person.id).set(person.toMap());
 
   @override
   Future<void> setActive(String personId, bool active) => _db.collection('people').doc(personId).update({'active': active});
+
+  @override
+  Future<void> saveCategory(StaffCategory category) => _db.collection('staffCategories').doc(category.id).set(category.toMap());
+
+  @override
+  Future<void> deleteCategory(String id) => _db.collection('staffCategories').doc(id).delete();
 }
 
 class FirebaseVisitorCategoryRepository implements VisitorCategoryRepository {

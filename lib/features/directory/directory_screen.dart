@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../core/photo.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
@@ -78,98 +79,108 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       body: DaylightBackground(
         clock: clock,
         child: SafeArea(
-          child: LayoutBuilder(builder: (context, box) {
-            final pad = box.maxWidth < 600 ? Space.m : Space.xl;
-            return CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(pad, Space.l, pad, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          IconButton(
-                            tooltip: l.back,
-                            onPressed: () => context.go('/'),
-                            icon: Icon(ar ? Icons.arrow_forward : Icons.arrow_back, color: Palette.gold),
-                          ),
-                          const SizedBox(width: Space.s),
-                          const BrandMark(size: 26),
-                          const SizedBox(width: 12),
-                          Flexible(child: Text(l.directoryTitle, style: text.headlineMedium, overflow: TextOverflow.ellipsis)),
-                          const Spacer(),
-                          if (box.maxWidth >= 600) ...[
-                            SunArc(time: now, semanticLabel: l.sunArcLabel(hhmm)),
-                            const SizedBox(width: Space.s),
-                          ],
-                          Text(hhmm, style: text.titleLarge),
-                        ]),
-                        const SizedBox(height: Space.l),
-                        TextField(
-                          controller: _search,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            hintText: l.searchHint,
-                            prefixIcon: const Icon(Icons.search, color: Palette.gold),
-                            suffixIcon: query.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: l.close,
-                                    icon: const Icon(Icons.close, color: Palette.muted),
-                                    onPressed: () => setState(_search.clear),
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(height: Space.m),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(children: [
-                            _Chip(label: l.allCategories, selected: _category == null, onTap: () => setState(() => _category = null)),
-                            for (final c in categories)
-                              _Chip(
-                                label: ar ? c.nameAr : c.nameFr,
-                                selected: _category == c.id,
-                                onTap: () => setState(() => _category = _category == c.id ? null : c.id),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final pad = box.maxWidth < 600 ? Space.m : Space.xl;
+              return CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(pad, Space.l, pad, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              IconButton(
+                                tooltip: l.back,
+                                onPressed: () => context.go('/'),
+                                icon: Icon(ar ? Icons.arrow_forward : Icons.arrow_back, color: Palette.gold),
                               ),
-                          ]),
+                              const SizedBox(width: Space.s),
+                              const BrandMark(size: 26),
+                              const SizedBox(width: 12),
+                              Flexible(
+                                child: Text(l.directoryTitle, style: text.headlineMedium, overflow: TextOverflow.ellipsis),
+                              ),
+                              const Spacer(),
+                              if (box.maxWidth >= 600) ...[
+                                SunArc(time: now, semanticLabel: l.sunArcLabel(hhmm)),
+                                const SizedBox(width: Space.s),
+                              ],
+                              Text(hhmm, style: text.titleLarge),
+                            ],
+                          ),
+                          const SizedBox(height: Space.l),
+                          TextField(
+                            controller: _search,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: l.searchHint,
+                              prefixIcon: const Icon(Icons.search, color: Palette.gold),
+                              suffixIcon: query.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      tooltip: l.close,
+                                      icon: const Icon(Icons.close, color: Palette.muted),
+                                      onPressed: () => setState(_search.clear),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: Space.m),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                _Chip(label: l.allCategories, selected: _category == null, onTap: () => setState(() => _category = null)),
+                                for (final c in categories)
+                                  _Chip(
+                                    label: ar ? c.nameAr : c.nameFr,
+                                    selected: _category == c.id,
+                                    onTap: () => setState(() => _category = _category == c.id ? null : c.id),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: Space.s),
+                          Text(l.peopleCount(visible.length), style: text.bodySmall?.copyWith(color: Palette.muted)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (visible.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Text(l.noResults, style: text.bodyLarge?.copyWith(color: Palette.muted)),
+                      ),
+                    ),
+                  for (final (cat, members) in groups) ...[
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(pad, Space.l, pad, Space.m),
+                      sliver: SliverToBoxAdapter(child: SectionLabel(ar ? cat.nameAr : cat.nameFr, color: Palette.gold)),
+                    ),
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      sliver: SliverGrid(
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 280,
+                          mainAxisExtent: 250,
+                          mainAxisSpacing: Space.m,
+                          crossAxisSpacing: Space.m,
                         ),
-                        const SizedBox(height: Space.s),
-                        Text(l.peopleCount(visible.length), style: text.bodySmall?.copyWith(color: Palette.muted)),
-                      ],
-                    ),
-                  ),
-                ),
-                if (visible.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(child: Text(l.noResults, style: text.bodyLarge?.copyWith(color: Palette.muted))),
-                  ),
-                for (final (cat, members) in groups) ...[
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(pad, Space.l, pad, Space.m),
-                    sliver: SliverToBoxAdapter(child: SectionLabel(ar ? cat.nameAr : cat.nameFr, color: Palette.gold)),
-                  ),
-                  SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: pad),
-                    sliver: SliverGrid(
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 280,
-                        mainAxisExtent: 250,
-                        mainAxisSpacing: Space.m,
-                        crossAxisSpacing: Space.m,
-                      ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, i) => PersonCard(person: members[i], directorate: directorates[members[i].directorateId]),
-                        childCount: members.length,
+                        delegate: SliverChildBuilderDelegate(
+                          (context, i) => PersonCard(person: members[i], directorate: directorates[members[i].directorateId]),
+                          childCount: members.length,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
+                  const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
                 ],
-                const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
-              ],
-            );
-          }),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -221,7 +232,7 @@ class PersonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final photo = person.photoUrl == null ? null : NetworkImage(person.photoUrl!);
+    final photo = photoProvider(person.photoUrl);
     return Semantics(
       button: true,
       label: '${person.fullName}, ${ar ? person.titleAr : person.titleFr}',
@@ -235,18 +246,30 @@ class PersonCard extends StatelessWidget {
             children: [
               GoldAvatar(initials: person.initials, size: 96, photo: photo),
               const SizedBox(height: Space.m),
-              Text(person.fullName,
-                  textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: text.titleLarge?.copyWith(height: 1.15)),
+              Text(
+                person.fullName,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleLarge?.copyWith(height: 1.15),
+              ),
               const SizedBox(height: Space.xs),
-              Text(ar ? person.titleAr : person.titleFr,
-                  textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: Palette.gold)),
+              Text(
+                ar ? person.titleAr : person.titleFr,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall?.copyWith(color: Palette.gold),
+              ),
               if (directorate != null) ...[
                 const Spacer(),
-                Text(ar ? directorate!.nameAr : directorate!.nameFr,
-                    textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(color: Palette.muted, fontSize: 13)),
+                Text(
+                  ar ? directorate!.nameAr : directorate!.nameFr,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: Palette.muted, fontSize: 13),
+                ),
               ],
             ],
           ),
@@ -260,7 +283,7 @@ Future<void> showPersonDetails(BuildContext context, Person person, Directorate?
   final l = AppLocalizations.of(context);
   final text = Theme.of(context).textTheme;
   final ar = Localizations.localeOf(context).languageCode == 'ar';
-  final photo = person.photoUrl == null ? null : NetworkImage(person.photoUrl!);
+  final photo = photoProvider(person.photoUrl);
   return showDialog<void>(
     context: context,
     barrierColor: const Color(0xCC03130E),
@@ -277,19 +300,32 @@ Future<void> showPersonDetails(BuildContext context, Person person, Directorate?
               const SizedBox(height: Space.l),
               Text(person.fullName, textAlign: TextAlign.center, style: text.headlineMedium),
               const SizedBox(height: Space.s),
-              Text(ar ? person.titleAr : person.titleFr, textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: Palette.gold)),
+              Text(
+                ar ? person.titleAr : person.titleFr,
+                textAlign: TextAlign.center,
+                style: text.bodyLarge?.copyWith(color: Palette.gold),
+              ),
               if (directorate != null) ...[
                 const SizedBox(height: Space.xs),
-                Text(ar ? directorate.nameAr : directorate.nameFr, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+                Text(
+                  ar ? directorate.nameAr : directorate.nameFr,
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium?.copyWith(color: Palette.muted),
+                ),
               ],
               if (person.office != null || person.extension != null) ...[
                 const SizedBox(height: Space.l),
                 const Divider(color: Palette.line),
                 const SizedBox(height: Space.s),
-                Wrap(spacing: Space.xl, runSpacing: Space.s, alignment: WrapAlignment.center, children: [
-                  if (person.office != null) _Fact(label: l.officeLabel, value: person.office!),
-                  if (person.extension != null) _Fact(label: l.extensionLabel, value: person.extension!),
-                ]),
+                Wrap(
+                  spacing: Space.xl,
+                  runSpacing: Space.s,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (person.office != null) _Fact(label: l.officeLabel, value: person.office!),
+                    if (person.extension != null) _Fact(label: l.extensionLabel, value: person.extension!),
+                  ],
+                ),
               ],
               const SizedBox(height: Space.l),
               PillButton(label: l.close, kind: PillKind.ghost, onPressed: () => Navigator.of(context).pop()),
@@ -309,10 +345,12 @@ class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Column(children: [
-      SectionLabel(label),
-      const SizedBox(height: Space.xs),
-      Text(value, style: text.titleMedium),
-    ]);
+    return Column(
+      children: [
+        SectionLabel(label),
+        const SizedBox(height: Space.xs),
+        Text(value, style: text.titleMedium),
+      ],
+    );
   }
 }

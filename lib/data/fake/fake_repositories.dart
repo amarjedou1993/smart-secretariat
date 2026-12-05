@@ -71,6 +71,9 @@ class FakeAuthRepository implements AuthRepository {
 
 class FakeDirectoryRepository implements DirectoryRepository {
   final _people = {for (final p in DemoData.people) p.id: p};
+  final _categories = {for (final c in DemoData.categories) c.id: c};
+
+  List<StaffCategory> _sortedCategories() => _categories.values.toList()..sort((a, b) => a.order.compareTo(b.order));
   final _changes = StreamController<void>.broadcast();
 
   Stream<T> _watch<T>(T Function() read) async* {
@@ -80,8 +83,8 @@ class FakeDirectoryRepository implements DirectoryRepository {
 
   List<Person> _sorted(bool includeInactive) => _people.values.where((p) => includeInactive || p.active).toList()
     ..sort((a, b) {
-      final ca = DemoData.categories.indexWhere((c) => c.id == a.categoryId);
-      final cb = DemoData.categories.indexWhere((c) => c.id == b.categoryId);
+      final ca = _categories[a.categoryId]?.order ?? 99;
+      final cb = _categories[b.categoryId]?.order ?? 99;
       return ca != cb ? ca.compareTo(cb) : a.fullName.compareTo(b.fullName);
     });
 
@@ -89,7 +92,7 @@ class FakeDirectoryRepository implements DirectoryRepository {
   Stream<List<Person>> watchPeople({bool includeInactive = false}) => _watch(() => _sorted(includeInactive));
 
   @override
-  Stream<List<StaffCategory>> watchCategories() => _watch(() => DemoData.categories);
+  Stream<List<StaffCategory>> watchCategories() => _watch(_sortedCategories);
 
   @override
   Stream<List<Directorate>> watchDirectorates() => _watch(() => DemoData.directorates);
@@ -105,6 +108,18 @@ class FakeDirectoryRepository implements DirectoryRepository {
     final p = _people[personId];
     if (p == null) return;
     _people[personId] = p.copyWith(active: active);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> saveCategory(StaffCategory category) async {
+    _categories[category.id] = category;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
+    _categories.remove(id);
     _changes.add(null);
   }
 }

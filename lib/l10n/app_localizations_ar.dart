@@ -65,8 +65,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get welcomeBody =>
-      'الأسس جاهزة. دليل الموظفين يأتي في المرحلة الأولى.';
+  String get welcomeBody => 'الأسس جاهزة. دليل الموظفين يأتي في المرحلة الأولى.';
 
   @override
   String sunArcLabel(String time) {
@@ -77,8 +76,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoHint => 'عرض تجريبي: الرمز 1234';
 
   @override
-  String get notAuthorized =>
-      'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.';
+  String get notAuthorized => 'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.';
 
   @override
   String get directoryTitle => 'الدليل';
@@ -121,4 +119,88 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get back => 'رجوع';
+
+  @override
+  String get manageDirectory => 'إدارة الدليل';
+
+  @override
+  String get peopleTab => 'الأشخاص';
+
+  @override
+  String get categoriesTab => 'الفئات';
+
+  @override
+  String get addPerson => 'إضافة شخص';
+
+  @override
+  String get editPerson => 'تعديل البطاقة';
+
+  @override
+  String get fullNameLabel => 'الاسم الكامل';
+
+  @override
+  String get titleFrLabel => 'الوظيفة (بالفرنسية)';
+
+  @override
+  String get titleArLabel => 'الوظيفة (بالعربية)';
+
+  @override
+  String get categoryLabel => 'الفئة';
+
+  @override
+  String get directorateLabel => 'المديرية';
+
+  @override
+  String get noneOption => 'لا شيء';
+
+  @override
+  String get choosePhoto => 'اختيار صورة';
+
+  @override
+  String get removePhoto => 'حذف الصورة';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get activeLabel => 'ظاهر في الدليل';
+
+  @override
+  String get requiredField => 'حقل إلزامي';
+
+  @override
+  String get addCategory => 'إضافة فئة';
+
+  @override
+  String get editCategory => 'تعديل الفئة';
+
+  @override
+  String get nameFrLabel => 'الاسم (بالفرنسية)';
+
+  @override
+  String get nameArLabel => 'الاسم (بالعربية)';
+
+  @override
+  String get deleteCategory => 'حذف';
+
+  @override
+  String get categoryInUse => 'غير ممكن: ما زال هناك أشخاص في هذه الفئة.';
+
+  @override
+  String get moveUp => 'إلى الأعلى';
+
+  @override
+  String get moveDown => 'إلى الأسفل';
+
+  @override
+  String get saved => 'تم الحفظ.';
+
+  @override
+  String get photoError => 'تعذرت قراءة هذه الصورة. جرّب صورة JPG أو PNG.';
 }

@@ -53,10 +53,16 @@ class WelcomeScreen extends ConsumerWidget {
                 const SizedBox(height: Space.m),
                 Text(l.welcomeBody, style: text.bodyLarge?.copyWith(color: Palette.muted)),
                 const SizedBox(height: Space.xl),
-                Wrap(spacing: Space.m, runSpacing: Space.m, children: [
-                  PillButton(label: l.openDirectory, onPressed: () => context.go('/directory')),
-                  PillButton(label: l.signOut, kind: PillKind.ghost, onPressed: () => ref.read(authRepositoryProvider).signOut()),
-                ]),
+                Wrap(
+                  spacing: Space.m,
+                  runSpacing: Space.m,
+                  children: [
+                    PillButton(label: l.openDirectory, onPressed: () => context.go('/directory')),
+                    if (user?.role.canManageDirectory ?? false)
+                      PillButton(label: l.manageDirectory, kind: PillKind.outline, onPressed: () => context.go('/admin/directory')),
+                    PillButton(label: l.signOut, kind: PillKind.ghost, onPressed: () => ref.read(authRepositoryProvider).signOut()),
+                  ],
+                ),
                 const Spacer(),
               ],
             ),

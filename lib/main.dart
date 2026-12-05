@@ -17,8 +17,5 @@ Future<void> main() async {
     await Firebase.initializeApp(options: options);
     backend = Backend.firebase;
   }
-  runApp(ProviderScope(
-    overrides: [backendProvider.overrideWithValue(backend)],
-    child: const SmartSecretariatApp(),
-  ));
+  runApp(ProviderScope(overrides: [backendProvider.overrideWithValue(backend)], child: const SmartSecretariatApp()));
 }

@@ -10,14 +10,16 @@ void main() {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        surfaceProvider.overrideWithValue(surface),
-        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-        clockProvider.overrideWithValue(() => DateTime(2026, 12, 5, 10, 47)),
-      ],
-      child: const SmartSecretariatApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          surfaceProvider.overrideWithValue(surface),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          clockProvider.overrideWithValue(() => DateTime(2026, 12, 5, 10, 47)),
+        ],
+        child: const SmartSecretariatApp(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

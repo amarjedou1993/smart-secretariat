@@ -21,21 +21,116 @@ abstract final class DemoData {
   ];
 
   static const people = [
-    Person(id: 'minister', fullName: 'Monsieur le Ministre', titleFr: 'Ministre de la Culture', titleAr: 'وزير الثقافة', categoryId: 'sg', role: Role.minister, directorateId: 'cabinet', canBeSummoned: false),
-    Person(id: 'p-as', fullName: 'Ahmed Salem Ould Mohamed', titleFr: 'Secrétaire général', titleAr: 'الأمين العام', categoryId: 'sg', role: Role.secretaryGeneral, directorateId: 'cabinet', office: 'Bureau 201', extension: '1201'),
-    Person(id: 'p-sb', fullName: 'Sidi Mohamed Ould Brahim', titleFr: 'Directeur du Patrimoine culturel', titleAr: 'مدير التراث الثقافي', categoryId: 'director', role: Role.director, directorateId: 'heritage', office: 'Bureau 214', extension: '1214'),
-    Person(id: 'p-ma', fullName: 'Mariem Mint Ahmed', titleFr: 'Directrice des Arts et du Spectacle', titleAr: 'مديرة الفنون والعروض', categoryId: 'director', role: Role.director, directorateId: 'arts'),
-    Person(id: 'p-ca', fullName: 'Cheikh Ould Abdallahi', titleFr: 'Directeur du Livre et de la Lecture', titleAr: 'مدير الكتاب والمطالعة', categoryId: 'director', role: Role.director, directorateId: 'books'),
-    Person(id: 'p-ac', fullName: 'Aïchetou Mint Cheikh', titleFr: 'Directrice adjointe du Patrimoine', titleAr: 'مديرة التراث المساعدة', categoryId: 'deputy', role: Role.deputyDirector, directorateId: 'heritage'),
-    Person(id: 'p-fs', fullName: 'Fatimetou Mint Sidi', titleFr: 'Conseillère juridique', titleAr: 'المستشارة القانونية', categoryId: 'adviser', role: Role.adviser, directorateId: 'cabinet'),
-    Person(id: 'p-be', fullName: 'Brahim Ould Ely', titleFr: 'Conseiller chargé de la communication', titleAr: 'المستشار المكلف بالاتصال', categoryId: 'adviser', role: Role.adviser, directorateId: 'cabinet'),
-    Person(id: 'p-km', fullName: 'Khadijetou Mint Moctar', titleFr: 'Chargée de mission', titleAr: 'مكلفة بمهمة', categoryId: 'mission', role: Role.chargeDeMission, directorateId: 'cabinet'),
+    Person(
+      id: 'minister',
+      fullName: 'Monsieur le Ministre',
+      titleFr: 'Ministre de la Culture',
+      titleAr: 'وزير الثقافة',
+      categoryId: 'sg',
+      role: Role.minister,
+      directorateId: 'cabinet',
+      canBeSummoned: false,
+    ),
+    Person(
+      id: 'p-as',
+      fullName: 'Ahmed Salem Ould Mohamed',
+      titleFr: 'Secrétaire général',
+      titleAr: 'الأمين العام',
+      categoryId: 'sg',
+      role: Role.secretaryGeneral,
+      directorateId: 'cabinet',
+      office: 'Bureau 201',
+      extension: '1201',
+    ),
+    Person(
+      id: 'p-sb',
+      fullName: 'Sidi Mohamed Ould Brahim',
+      titleFr: 'Directeur du Patrimoine culturel',
+      titleAr: 'مدير التراث الثقافي',
+      categoryId: 'director',
+      role: Role.director,
+      directorateId: 'heritage',
+      office: 'Bureau 214',
+      extension: '1214',
+    ),
+    Person(
+      id: 'p-ma',
+      fullName: 'Mariem Mint Ahmed',
+      titleFr: 'Directrice des Arts et du Spectacle',
+      titleAr: 'مديرة الفنون والعروض',
+      categoryId: 'director',
+      role: Role.director,
+      directorateId: 'arts',
+    ),
+    Person(
+      id: 'p-ca',
+      fullName: 'Cheikh Ould Abdallahi',
+      titleFr: 'Directeur du Livre et de la Lecture',
+      titleAr: 'مدير الكتاب والمطالعة',
+      categoryId: 'director',
+      role: Role.director,
+      directorateId: 'books',
+    ),
+    Person(
+      id: 'p-ac',
+      fullName: 'Aïchetou Mint Cheikh',
+      titleFr: 'Directrice adjointe du Patrimoine',
+      titleAr: 'مديرة التراث المساعدة',
+      categoryId: 'deputy',
+      role: Role.deputyDirector,
+      directorateId: 'heritage',
+    ),
+    Person(
+      id: 'p-fs',
+      fullName: 'Fatimetou Mint Sidi',
+      titleFr: 'Conseillère juridique',
+      titleAr: 'المستشارة القانونية',
+      categoryId: 'adviser',
+      role: Role.adviser,
+      directorateId: 'cabinet',
+    ),
+    Person(
+      id: 'p-be',
+      fullName: 'Brahim Ould Ely',
+      titleFr: 'Conseiller chargé de la communication',
+      titleAr: 'المستشار المكلف بالاتصال',
+      categoryId: 'adviser',
+      role: Role.adviser,
+      directorateId: 'cabinet',
+    ),
+    Person(
+      id: 'p-km',
+      fullName: 'Khadijetou Mint Moctar',
+      titleFr: 'Chargée de mission',
+      titleAr: 'مكلفة بمهمة',
+      categoryId: 'mission',
+      role: Role.chargeDeMission,
+      directorateId: 'cabinet',
+    ),
   ];
 
   /// Placeholder names; Amar supplies the real list later.
   static const visitorCategories = [
-    VisitorCategory(id: 'diplomat', nameFr: 'Diplomate', nameAr: 'دبلوماسي', priority: 5, alert: AlertStyle.special, sound: 'diplomatic', bypassDoNotDisturb: true, notifySecretariatOnReschedule: true),
-    VisitorCategory(id: 'vip', nameFr: 'VIP', nameAr: 'شخصية مهمة', priority: 5, alert: AlertStyle.special, sound: 'gold', bypassDoNotDisturb: true, notifySecretariatOnReschedule: true),
+    VisitorCategory(
+      id: 'diplomat',
+      nameFr: 'Diplomate',
+      nameAr: 'دبلوماسي',
+      priority: 5,
+      alert: AlertStyle.special,
+      sound: 'diplomatic',
+      bypassDoNotDisturb: true,
+      notifySecretariatOnReschedule: true,
+    ),
+    VisitorCategory(
+      id: 'vip',
+      nameFr: 'VIP',
+      nameAr: 'شخصية مهمة',
+      priority: 5,
+      alert: AlertStyle.special,
+      sound: 'gold',
+      bypassDoNotDisturb: true,
+      notifySecretariatOnReschedule: true,
+    ),
     VisitorCategory(id: 'official', nameFr: 'Officiel', nameAr: 'رسمي', priority: 4, alert: AlertStyle.priority),
     VisitorCategory(id: 'press', nameFr: 'Presse', nameAr: 'صحافة', priority: 3, alert: AlertStyle.standard),
     VisitorCategory(id: 'artist', nameFr: 'Artiste', nameAr: 'فنان', priority: 3, alert: AlertStyle.standard),
@@ -43,11 +138,26 @@ abstract final class DemoData {
   ];
 
   static final pinAccounts = <String, ({String pin, AppUser user})>{
-    'minister': (pin: '1234', user: const AppUser(uid: 'u-minister', personId: 'minister', displayName: 'Monsieur le Ministre', initials: 'MC', role: Role.minister)),
+    'minister': (
+      pin: '1234',
+      user: const AppUser(
+        uid: 'u-minister',
+        personId: 'minister',
+        displayName: 'Monsieur le Ministre',
+        initials: 'MC',
+        role: Role.minister,
+      ),
+    ),
   };
 
   static final emailAccounts = <String, ({String password, AppUser user})>{
-    'secretariat@demo.mr': (password: 'demo1234', user: const AppUser(uid: 'u-sec', personId: 'secretariat', displayName: 'Secrétariat', initials: 'SM', role: Role.secretariat)),
-    'admin@demo.mr': (password: 'demo1234', user: const AppUser(uid: 'u-admin', personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: Role.superAdmin)),
+    'secretariat@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(uid: 'u-sec', personId: 'secretariat', displayName: 'Secrétariat', initials: 'SM', role: Role.secretariat),
+    ),
+    'admin@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(uid: 'u-admin', personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: Role.superAdmin),
+    ),
   };
 }

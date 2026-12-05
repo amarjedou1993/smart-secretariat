@@ -43,16 +43,34 @@ class LoginScreen extends ConsumerWidget {
               if (!wide) {
                 return SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xl),
-                  child: Column(children: [brand, const SizedBox(height: Space.xl), form]),
+                  child: Column(
+                    children: [
+                      brand,
+                      const SizedBox(height: Space.xl),
+                      form,
+                    ],
+                  ),
                 );
               }
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.xxl, vertical: Space.xl),
                 child: Row(
                   children: [
-                    Expanded(child: Padding(padding: const EdgeInsetsDirectional.only(start: Space.xl), child: brand)),
-                    Container(width: 1, height: box.maxHeight * .7, color: Palette.line, margin: const EdgeInsets.symmetric(horizontal: 80)),
-                    Expanded(child: Center(child: SingleChildScrollView(child: form))),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(start: Space.xl),
+                        child: brand,
+                      ),
+                    ),
+                    Container(
+                      width: 1,
+                      height: box.maxHeight * .7,
+                      color: Palette.line,
+                      margin: const EdgeInsets.symmetric(horizontal: 80),
+                    ),
+                    Expanded(
+                      child: Center(child: SingleChildScrollView(child: form)),
+                    ),
                   ],
                 ),
               );
@@ -89,7 +107,12 @@ class _Brand extends ConsumerWidget {
         Text(
           isArabic ? 'Smart Secretariat' : 'الأمانة الذكية',
           textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
-          style: TextStyle(fontFamily: isArabic ? Fonts.serif : Fonts.arabic, fontWeight: FontWeight.w300, fontSize: 24, color: Palette.gold),
+          style: TextStyle(
+            fontFamily: isArabic ? Fonts.serif : Fonts.arabic,
+            fontWeight: FontWeight.w300,
+            fontSize: 24,
+            color: Palette.gold,
+          ),
         ),
         const SizedBox(height: Space.m),
         Text(l.cabinetOfMinister, style: text.bodyMedium?.copyWith(color: Palette.muted)),
@@ -128,10 +151,7 @@ class LanguageSwitch extends ConsumerWidget {
       );
     }
 
-    return Wrap(spacing: Space.s, children: [
-      option('fr', l.languageFrench, Fonts.sans),
-      option('ar', l.languageArabic, Fonts.arabic),
-    ]);
+    return Wrap(spacing: Space.s, children: [option('fr', l.languageFrench, Fonts.sans), option('ar', l.languageArabic, Fonts.arabic)]);
   }
 }
 
@@ -227,7 +247,8 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
           const SizedBox(height: Space.l),
           AnimatedBuilder(
             animation: _shake,
-            builder: (context, child) => Transform.translate(offset: Offset(math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value), 0), child: child),
+            builder: (context, child) =>
+                Transform.translate(offset: Offset(math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value), 0), child: child),
             child: Semantics(
               label: l.pinDigitsEntered(_pin.length),
               liveRegion: true,
@@ -302,10 +323,16 @@ class _Key extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Container(
-            decoration: BoxDecoration(shape: BoxShape.circle, border: isDigit ? Border.all(color: Palette.cardBorder) : null),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: isDigit ? Border.all(color: Palette.cardBorder) : null,
+            ),
             alignment: Alignment.center,
             child: isDigit
-                ? Text(label!, style: const TextStyle(fontFamily: Fonts.serif, fontSize: 30, color: Palette.text))
+                ? Text(
+                    label!,
+                    style: const TextStyle(fontFamily: Fonts.serif, fontSize: 30, color: Palette.text),
+                  )
                 : Icon(icon, color: Palette.muted, size: 22),
           ),
         ),
@@ -384,7 +411,10 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
               ),
               if (_error != null) ...[
                 const SizedBox(height: Space.m),
-                Semantics(liveRegion: true, child: Text(_error!, style: text.bodySmall?.copyWith(color: Palette.alert))),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_error!, style: text.bodySmall?.copyWith(color: Palette.alert)),
+                ),
               ],
               const SizedBox(height: Space.l),
               PillButton(label: l.signInButton, onPressed: _busy ? null : _submit, expand: true),

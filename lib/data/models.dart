@@ -91,48 +91,48 @@ class Person {
   }
 
   Person copyWith({String? photoUrl, bool? active, String? titleFr, String? titleAr, String? categoryId, String? directorateId}) => Person(
-        id: id,
-        fullName: fullName,
-        titleFr: titleFr ?? this.titleFr,
-        titleAr: titleAr ?? this.titleAr,
-        categoryId: categoryId ?? this.categoryId,
-        role: role,
-        directorateId: directorateId ?? this.directorateId,
-        photoUrl: photoUrl ?? this.photoUrl,
-        office: office,
-        extension: extension,
-        canBeSummoned: canBeSummoned,
-        active: active ?? this.active,
-      );
+    id: id,
+    fullName: fullName,
+    titleFr: titleFr ?? this.titleFr,
+    titleAr: titleAr ?? this.titleAr,
+    categoryId: categoryId ?? this.categoryId,
+    role: role,
+    directorateId: directorateId ?? this.directorateId,
+    photoUrl: photoUrl ?? this.photoUrl,
+    office: office,
+    extension: extension,
+    canBeSummoned: canBeSummoned,
+    active: active ?? this.active,
+  );
 
   Map<String, Object?> toMap() => {
-        'fullName': fullName,
-        'titleFr': titleFr,
-        'titleAr': titleAr,
-        'categoryId': categoryId,
-        'role': role.name,
-        'directorateId': directorateId,
-        'photoUrl': photoUrl,
-        'office': office,
-        'extension': extension,
-        'canBeSummoned': canBeSummoned,
-        'active': active,
-      };
+    'fullName': fullName,
+    'titleFr': titleFr,
+    'titleAr': titleAr,
+    'categoryId': categoryId,
+    'role': role.name,
+    'directorateId': directorateId,
+    'photoUrl': photoUrl,
+    'office': office,
+    'extension': extension,
+    'canBeSummoned': canBeSummoned,
+    'active': active,
+  };
 
   factory Person.fromMap(String id, Map<String, Object?> m) => Person(
-        id: id,
-        fullName: m['fullName'] as String,
-        titleFr: m['titleFr'] as String,
-        titleAr: m['titleAr'] as String,
-        categoryId: m['categoryId'] as String,
-        role: Role.values.byName(m['role'] as String),
-        directorateId: m['directorateId'] as String?,
-        photoUrl: m['photoUrl'] as String?,
-        office: m['office'] as String?,
-        extension: m['extension'] as String?,
-        canBeSummoned: (m['canBeSummoned'] as bool?) ?? true,
-        active: (m['active'] as bool?) ?? true,
-      );
+    id: id,
+    fullName: m['fullName'] as String,
+    titleFr: m['titleFr'] as String,
+    titleAr: m['titleAr'] as String,
+    categoryId: m['categoryId'] as String,
+    role: Role.values.byName(m['role'] as String),
+    directorateId: m['directorateId'] as String?,
+    photoUrl: m['photoUrl'] as String?,
+    office: m['office'] as String?,
+    extension: m['extension'] as String?,
+    canBeSummoned: (m['canBeSummoned'] as bool?) ?? true,
+    active: (m['active'] as bool?) ?? true,
+  );
 }
 
 /// How the Minister is alerted when a visitor of a category arrives.
@@ -165,25 +165,25 @@ class VisitorCategory {
   final bool notifySecretariatOnReschedule;
 
   Map<String, Object?> toMap() => {
-        'nameFr': nameFr,
-        'nameAr': nameAr,
-        'priority': priority,
-        'alert': alert.name,
-        'sound': sound,
-        'bypassDoNotDisturb': bypassDoNotDisturb,
-        'notifySecretariatOnReschedule': notifySecretariatOnReschedule,
-      };
+    'nameFr': nameFr,
+    'nameAr': nameAr,
+    'priority': priority,
+    'alert': alert.name,
+    'sound': sound,
+    'bypassDoNotDisturb': bypassDoNotDisturb,
+    'notifySecretariatOnReschedule': notifySecretariatOnReschedule,
+  };
 
   factory VisitorCategory.fromMap(String id, Map<String, Object?> m) => VisitorCategory(
-        id: id,
-        nameFr: m['nameFr'] as String,
-        nameAr: m['nameAr'] as String,
-        priority: (m['priority'] as num).toInt(),
-        alert: AlertStyle.values.byName(m['alert'] as String),
-        sound: (m['sound'] as String?) ?? 'standard',
-        bypassDoNotDisturb: (m['bypassDoNotDisturb'] as bool?) ?? false,
-        notifySecretariatOnReschedule: (m['notifySecretariatOnReschedule'] as bool?) ?? false,
-      );
+    id: id,
+    nameFr: m['nameFr'] as String,
+    nameAr: m['nameAr'] as String,
+    priority: (m['priority'] as num).toInt(),
+    alert: AlertStyle.values.byName(m['alert'] as String),
+    sound: (m['sound'] as String?) ?? 'standard',
+    bypassDoNotDisturb: (m['bypassDoNotDisturb'] as bool?) ?? false,
+    notifySecretariatOnReschedule: (m['notifySecretariatOnReschedule'] as bool?) ?? false,
+  );
 }
 
 /// The signed-in user.

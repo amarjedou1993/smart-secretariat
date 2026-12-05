@@ -44,6 +44,9 @@ abstract interface class DirectoryRepository {
 
   Future<void> savePerson(Person person);
   Future<void> setActive(String personId, bool active);
+
+  Future<void> saveCategory(StaffCategory category);
+  Future<void> deleteCategory(String id);
 }
 
 abstract interface class VisitorCategoryRepository {

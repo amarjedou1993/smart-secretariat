@@ -25,7 +25,10 @@ class GoldAvatar extends StatelessWidget {
         width: size,
         height: size,
         padding: EdgeInsets.all(ring),
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Palette.gold)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: Palette.gold),
+        ),
         child: ClipOval(
           child: photo != null
               ? Image(image: photo!, fit: BoxFit.cover)
@@ -76,7 +79,9 @@ class PillButton extends StatelessWidget {
       minimumSize: WidgetStatePropertyAll(Size(expand ? double.infinity : kMinTouch, height)),
       padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? bg.withValues(alpha: .4) : (s.contains(WidgetState.pressed) && kind == PillKind.gold ? Palette.goldLight : bg),
+        (s) => s.contains(WidgetState.disabled)
+            ? bg.withValues(alpha: .4)
+            : (s.contains(WidgetState.pressed) && kind == PillKind.gold ? Palette.goldLight : bg),
       ),
       foregroundColor: WidgetStatePropertyAll(fg),
       overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: .08)),
@@ -84,7 +89,9 @@ class PillButton extends StatelessWidget {
       textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
       elevation: const WidgetStatePropertyAll(0),
     );
-    final child = icon == null ? Text(label) : Row(mainAxisSize: MainAxisSize.min, children: [icon!, const SizedBox(width: 8), Text(label)]);
+    final child = icon == null
+        ? Text(label)
+        : Row(mainAxisSize: MainAxisSize.min, children: [icon!, const SizedBox(width: 8), Text(label)]);
     return TextButton(onPressed: onPressed, style: style, child: child);
   }
 }
@@ -144,8 +151,8 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: CustomPaint(size: Size.square(size), painter: _MarkPainter(color)),
-      );
+    child: CustomPaint(size: Size.square(size), painter: _MarkPainter(color)),
+  );
 }
 
 class _MarkPainter extends CustomPainter {
@@ -193,9 +200,9 @@ class SunArc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: semanticLabel,
-        child: CustomPaint(size: Size(width, width * .3), painter: _SunArcPainter(sunProgress(time))),
-      );
+    label: semanticLabel,
+    child: CustomPaint(size: Size(width, width * .3), painter: _SunArcPainter(sunProgress(time))),
+  );
 }
 
 class _SunArcPainter extends CustomPainter {

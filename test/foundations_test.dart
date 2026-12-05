@@ -50,10 +50,19 @@ void main() {
       var now = DateTime(2026, 12, 5, 9);
       final auth = FakeAuthRepository(clock: () => now);
       for (var i = 0; i < 4; i++) {
-        await expectLater(auth.signInWithPin(DemoData.ministerProfile, '0000'), throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'wrong-pin')));
+        await expectLater(
+          auth.signInWithPin(DemoData.ministerProfile, '0000'),
+          throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'wrong-pin')),
+        );
       }
-      await expectLater(auth.signInWithPin(DemoData.ministerProfile, '0000'), throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'locked')));
-      await expectLater(auth.signInWithPin(DemoData.ministerProfile, '1234'), throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'locked')));
+      await expectLater(
+        auth.signInWithPin(DemoData.ministerProfile, '0000'),
+        throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'locked')),
+      );
+      await expectLater(
+        auth.signInWithPin(DemoData.ministerProfile, '1234'),
+        throwsA(isA<AuthFailure>().having((e) => e.code, 'code', 'locked')),
+      );
       now = now.add(const Duration(minutes: 2));
       expect((await auth.signInWithPin(DemoData.ministerProfile, '1234')).role, Role.minister);
     });
