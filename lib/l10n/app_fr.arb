@@ -9,7 +9,13 @@
   "wrongPin": "Code incorrect, réessayez",
   "deletePinDigit": "Effacer un chiffre",
   "pinDigitsEntered": "{count} chiffres saisis sur 4",
-  "@pinDigitsEntered": { "placeholders": { "count": { "type": "int" } } },
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "signInTitle": "Administration",
   "signInSubtitle": "Connectez-vous pour gérer l'annuaire, l'agenda et les écrans.",
   "emailLabel": "Adresse e-mail",
@@ -18,9 +24,22 @@
   "signInError": "E-mail ou mot de passe incorrect",
   "signOut": "Se déconnecter",
   "welcomeTitle": "Bienvenue, {name}",
-  "@welcomeTitle": { "placeholders": { "name": { "type": "String" } } },
+  "@welcomeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "welcomeBody": "Les fondations sont prêtes. L'annuaire du personnel arrive à la phase 1.",
   "sunArcLabel": "Course du soleil, {time}",
-  "@sunArcLabel": { "placeholders": { "time": { "type": "String" } } },
-  "demoHint": "Démo : code 1234"
+  "@sunArcLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "demoHint": "Démo : code 1234",
+  "notAuthorized": "Ce compte n'a pas encore accès au tableau de bord."
 }

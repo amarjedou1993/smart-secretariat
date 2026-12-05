@@ -75,4 +75,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoHint => 'عرض تجريبي: الرمز 1234';
+
+  @override
+  String get notAuthorized =>
+      'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.';
 }

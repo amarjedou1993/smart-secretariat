@@ -343,8 +343,8 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
     });
     try {
       await ref.read(authRepositoryProvider).signInWithEmail(_email.text, _password.text);
-    } on AuthFailure {
-      if (mounted) setState(() => _error = l.signInError);
+    } on AuthFailure catch (e) {
+      if (mounted) setState(() => _error = e.code == 'not-authorized' ? l.notAuthorized : l.signInError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

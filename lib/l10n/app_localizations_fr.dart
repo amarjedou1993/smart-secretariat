@@ -76,4 +76,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get demoHint => 'Démo : code 1234';
+
+  @override
+  String get notAuthorized =>
+      'Ce compte n\'a pas encore accès au tableau de bord.';
 }

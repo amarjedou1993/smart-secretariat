@@ -214,6 +214,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Démo : code 1234'**
   String get demoHint;
+
+  /// No description provided for @notAuthorized.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce compte n\'a pas encore accès au tableau de bord.'**
+  String get notAuthorized;
 }
 
 class _AppLocalizationsDelegate

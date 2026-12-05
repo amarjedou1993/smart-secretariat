@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/fake/fake_repositories.dart';
+import '../data/firebase/firebase_repositories.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
 
@@ -22,9 +23,17 @@ final surfaceProvider = Provider<Surface>((ref) {
 /// Data layer. Phase 0 wires the in-memory implementations; the Firebase
 /// implementations replace them here once the demo project exists, and the
 /// on-premise ones in phase 6. Screens never change.
-final authRepositoryProvider = Provider<AuthRepository>((ref) => FakeAuthRepository());
-final directoryRepositoryProvider = Provider<DirectoryRepository>((ref) => FakeDirectoryRepository());
-final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>((ref) => FakeVisitorCategoryRepository());
+enum Backend { fake, firebase }
+
+/// Set in main() once Firebase is initialised; tests keep the default.
+final backendProvider = Provider<Backend>((ref) => Backend.fake);
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) =>
+    ref.watch(backendProvider) == Backend.firebase ? FirebaseAuthRepository() : FakeAuthRepository());
+final directoryRepositoryProvider = Provider<DirectoryRepository>((ref) =>
+    ref.watch(backendProvider) == Backend.firebase ? FirebaseDirectoryRepository() : FakeDirectoryRepository());
+final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>((ref) =>
+    ref.watch(backendProvider) == Backend.firebase ? FirebaseVisitorCategoryRepository() : FakeVisitorCategoryRepository());
 
 final currentUserProvider = StreamProvider<AppUser?>((ref) => ref.watch(authRepositoryProvider).watchUser());
 
