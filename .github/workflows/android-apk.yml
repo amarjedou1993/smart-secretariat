@@ -1,0 +1,44 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk smart-secretariat.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-secretariat-apk
+          path: smart-secretariat.apk
+      - name: Publish as the "latest demo" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: demo-latest
+          name: Démo (dernière version)
+          body: "APK de démonstration construit depuis ${{ github.sha }}. Installer sur la tablette : télécharger smart-secretariat.apk puis l'ouvrir."
+          prerelease: true
+          make_latest: true
+          files: smart-secretariat.apk
