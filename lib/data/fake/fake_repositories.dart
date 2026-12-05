@@ -11,7 +11,7 @@ import 'demo_data.dart';
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({this.profile = DemoData.ministerProfile, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
-  final DeviceProfile? profile;
+  DeviceProfile? profile;
   final DateTime Function() _clock;
   final _controller = StreamController<AppUser?>.broadcast();
   AppUser? _user;
@@ -56,6 +56,15 @@ class FakeAuthRepository implements AuthRepository {
     _set(account.user);
     return account.user;
   }
+
+  @override
+  Future<DeviceProfile> enrolDevice(String code) async {
+    if (code.trim().toUpperCase() != DemoData.enrolmentCode) throw const AuthFailure('wrong-code');
+    return profile = DemoData.ministerProfile;
+  }
+
+  @override
+  Future<void> forgetDevice() async => profile = null;
 
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
@@ -145,6 +154,87 @@ class FakeVisitorCategoryRepository implements VisitorCategoryRepository {
   @override
   Future<void> delete(String id) async {
     _items.remove(id);
+    _changes.add(null);
+  }
+}
+
+class FakeAccountRepository implements AccountRepository {
+  final _items = <String, Account>{for (final a in DemoData.accounts) a.uid: a};
+  final _changes = StreamController<void>.broadcast();
+  int _next = 0;
+
+  List<Account> _sorted() => _items.values.toList()..sort((a, b) => a.displayName.compareTo(b.displayName));
+
+  @override
+  Stream<List<Account>> watchAll() async* {
+    yield _sorted();
+    yield* _changes.stream.map((_) => _sorted());
+  }
+
+  Account _add(Account a) {
+    _items[a.uid] = a;
+    _changes.add(null);
+    return a;
+  }
+
+  @override
+  Future<Account> createDeviceAccount({required Person person, required Role role, required String pin}) async => _add(
+    Account(
+      uid: 'u-${_next++}',
+      displayName: person.fullName,
+      initials: person.initials,
+      role: role,
+      kind: AccountKind.device,
+      personId: person.id,
+      enrolmentCode: 'CODE${_next.toString().padLeft(2, '0')}',
+    ),
+  );
+
+  @override
+  Future<Account> createDashboardAccount({
+    required String displayName,
+    required Role role,
+    required String email,
+    required String password,
+    String? personId,
+  }) async {
+    if (_items.values.any((a) => a.email == email.trim().toLowerCase())) throw const AuthFailure('email-in-use');
+    if (password.length < 8) throw const AuthFailure('weak-password');
+    final initials = Person(id: '', fullName: displayName, titleFr: '', titleAr: '', categoryId: '', role: role).initials;
+    return _add(
+      Account(
+        uid: 'u-${_next++}',
+        displayName: displayName,
+        initials: initials,
+        role: role,
+        kind: AccountKind.dashboard,
+        personId: personId,
+        email: email.trim().toLowerCase(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> setRole(String uid, Role role) async {
+    final a = _items[uid];
+    if (a == null) return;
+    _add(
+      Account(
+        uid: a.uid,
+        displayName: a.displayName,
+        initials: a.initials,
+        role: role,
+        kind: a.kind,
+        personId: a.personId,
+        email: a.email,
+        enrolmentCode: a.enrolmentCode,
+      ),
+    );
+  }
+
+  @override
+  Future<void> revoke(String uid) async {
+    _items.remove(uid);
     _changes.add(null);
   }
 }

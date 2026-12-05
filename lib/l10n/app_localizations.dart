@@ -442,6 +442,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette image n\'a pas pu être lue. Essayez une photo JPG ou PNG.'**
   String get photoError;
+
+  /// No description provided for @enrolTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attribuer cette tablette'**
+  String get enrolTitle;
+
+  /// No description provided for @enrolSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code d\'attribution affiché dans le tableau de bord (Comptes).'**
+  String get enrolSubtitle;
+
+  /// No description provided for @enrolCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d\'attribution'**
+  String get enrolCodeLabel;
+
+  /// No description provided for @enrolButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attribuer'**
+  String get enrolButton;
+
+  /// No description provided for @wrongCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code inconnu. Vérifiez-le dans le tableau de bord.'**
+  String get wrongCode;
+
+  /// No description provided for @networkError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion au serveur. Réessayez.'**
+  String get networkError;
+
+  /// No description provided for @notThisPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce n\'est pas vous ? Changer de personne'**
+  String get notThisPerson;
+
+  /// No description provided for @accountsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes et rôles'**
+  String get accountsTitle;
+
+  /// No description provided for @manageAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes et rôles'**
+  String get manageAccounts;
+
+  /// No description provided for @addAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get addAccount;
+
+  /// No description provided for @accountKindDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tablette (code PIN)'**
+  String get accountKindDevice;
+
+  /// No description provided for @accountKindDashboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord (e-mail)'**
+  String get accountKindDashboard;
+
+  /// No description provided for @personLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne de l\'annuaire'**
+  String get personLabel;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle'**
+  String get roleLabel;
+
+  /// No description provided for @pinLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code PIN (4 chiffres)'**
+  String get pinLabel;
+
+  /// No description provided for @pinFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'4 chiffres'**
+  String get pinFormat;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom affiché'**
+  String get displayNameLabel;
+
+  /// No description provided for @temporaryPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe (8 caractères minimum)'**
+  String get temporaryPasswordLabel;
+
+  /// No description provided for @emailInUse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse e-mail a déjà un compte.'**
+  String get emailInUse;
+
+  /// No description provided for @weakPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe trop court (8 caractères minimum).'**
+  String get weakPassword;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail invalide.'**
+  String get invalidEmail;
+
+  /// No description provided for @enrolmentCodeIs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code d\'attribution : {code}'**
+  String enrolmentCodeIs(String code);
+
+  /// No description provided for @enrolmentHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur la tablette, ouvrez l\'application et saisissez ce code une seule fois.'**
+  String get enrolmentHelp;
+
+  /// No description provided for @revoke.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer l\'accès'**
+  String get revoke;
+
+  /// No description provided for @revokeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer l\'accès de {name} ? Le compte ne pourra plus se connecter.'**
+  String revokeConfirm(String name);
+
+  /// No description provided for @roleMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ministre'**
+  String get roleMinister;
+
+  /// No description provided for @roleSecretariat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétariat'**
+  String get roleSecretariat;
+
+  /// No description provided for @roleReception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get roleReception;
+
+  /// No description provided for @roleSecretaryGeneral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétaire général'**
+  String get roleSecretaryGeneral;
+
+  /// No description provided for @roleDirector.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directeur'**
+  String get roleDirector;
+
+  /// No description provided for @roleDeputyDirector.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directeur adjoint'**
+  String get roleDeputyDirector;
+
+  /// No description provided for @roleAdviser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conseiller'**
+  String get roleAdviser;
+
+  /// No description provided for @roleChargeDeMission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargé de mission'**
+  String get roleChargeDeMission;
+
+  /// No description provided for @roleSuperAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Super-administrateur'**
+  String get roleSuperAdmin;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

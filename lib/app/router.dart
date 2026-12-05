@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/models.dart';
 import '../data/repositories.dart';
+import '../features/admin/accounts_screen.dart';
 import '../features/admin/directory_admin_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
@@ -39,7 +41,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final atLogin = state.matchedLocation == '/login';
       if (!signedIn && !atLogin) return '/login';
       if (signedIn && atLogin) return '/';
-      if (state.matchedLocation.startsWith('/admin') && !(auth.currentUser?.role.canManageDirectory ?? false)) return '/';
+      final role = auth.currentUser?.role;
+      if (state.matchedLocation == '/admin/accounts' && role != Role.superAdmin) return '/';
+      if (state.matchedLocation.startsWith('/admin') && !(role?.canManageDirectory ?? false)) return '/';
       return null;
     },
     routes: [
@@ -47,6 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/directory', builder: (_, _) => const DirectoryScreen()),
       GoRoute(path: '/admin/directory', builder: (_, _) => const DirectoryAdminScreen()),
+      GoRoute(path: '/admin/accounts', builder: (_, _) => const AccountsScreen()),
     ],
   );
 });

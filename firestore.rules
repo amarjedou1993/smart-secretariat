@@ -26,6 +26,13 @@ service cloud.firestore {
       allow update, delete: if isSuperAdmin();
     }
 
+    // Enrolment codes: a tablet reads its own code once, before sign-in.
+    match /deviceCodes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isSuperAdmin();
+    }
+
     match /people/{id} {
       allow read: if hasProfile();
       allow write: if canManageDirectory();

@@ -1,5 +1,10 @@
+import 'dart:convert';
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake/demo_data.dart';
 import '../models.dart';
@@ -12,6 +17,16 @@ import '../repositories.dart';
 /// The on-premise trial replaces this file; screens never see Firebase.
 
 Role _role(Object? name) => Role.values.firstWhere((r) => r.name == name, orElse: () => Role.reception);
+
+/// Password of a device account, derived from the person and the PIN. The
+/// demo relies on Firebase's sign-in throttling; the on-premise server (phase
+/// 6) checks PINs itself with a proper lockout.
+String devicePassword(String personId, String pin) => 'pin:$pin:$personId:smart-secretariat';
+
+const _codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+String _randomCode(Random r, int n) => List.generate(n, (_) => _codeAlphabet[r.nextInt(_codeAlphabet.length)]).join();
+
+const _profileKey = 'deviceProfile';
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? db})
@@ -44,12 +59,55 @@ class FirebaseAuthRepository implements AuthRepository {
     );
   }
 
-  /// Device (PIN) accounts arrive in phase 1 with device enrolment.
   @override
-  Future<DeviceProfile?> deviceProfile() async => null;
+  Future<DeviceProfile?> deviceProfile() async {
+    final raw = (await SharedPreferences.getInstance()).getString(_profileKey);
+    return raw == null ? null : DeviceProfile.fromMap((jsonDecode(raw) as Map).cast<String, Object?>());
+  }
 
   @override
-  Future<AppUser> signInWithPin(DeviceProfile profile, String pin) => throw const AuthFailure('wrong-pin');
+  Future<DeviceProfile> enrolDevice(String code) async {
+    final id = code.trim().toUpperCase();
+    if (id.isEmpty) throw const AuthFailure('wrong-code');
+    try {
+      final doc = await _db.collection('deviceCodes').doc(id).get();
+      final m = doc.data();
+      if (m == null) throw const AuthFailure('wrong-code');
+      final profile = DeviceProfile.fromMap(m);
+      await (await SharedPreferences.getInstance()).setString(_profileKey, jsonEncode(profile.toMap()));
+      return profile;
+    } on FirebaseException catch (e) {
+      throw AuthFailure(e.code == 'unavailable' ? 'network' : 'wrong-code');
+    }
+  }
+
+  @override
+  Future<void> forgetDevice() async {
+    await _auth.signOut();
+    await (await SharedPreferences.getInstance()).remove(_profileKey);
+  }
+
+  @override
+  Future<AppUser> signInWithPin(DeviceProfile profile, String pin) async {
+    final email = profile.authEmail;
+    if (email == null) throw const AuthFailure('wrong-code');
+    try {
+      final cred = await _auth.signInWithEmailAndPassword(email: email, password: devicePassword(profile.personId, pin));
+      final app = await _load(cred.user!);
+      if (app == null) {
+        await _auth.signOut();
+        throw const AuthFailure('not-authorized');
+      }
+      _current = app;
+      return app;
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(switch (e.code) {
+        'too-many-requests' => 'locked',
+        'network-request-failed' => 'network',
+        _ => 'wrong-pin',
+      });
+    }
+  }
 
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
@@ -164,4 +222,126 @@ class FirebaseVisitorCategoryRepository implements VisitorCategoryRepository {
 
   @override
   Future<void> delete(String id) => _db.collection('visitorCategories').doc(id).delete();
+}
+
+class FirebaseAccountRepository implements AccountRepository {
+  FirebaseAccountRepository({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+  final _random = Random.secure();
+
+  /// A second Firebase app creates the new sign-in identities, so that the
+  /// super-admin stays signed in on the main one.
+  Future<FirebaseAuth> _creatorAuth() async {
+    final main = Firebase.app();
+    final app =
+        Firebase.apps.where((a) => a.name == 'accounts').firstOrNull ??
+        await Firebase.initializeApp(name: 'accounts', options: main.options);
+    return FirebaseAuth.instanceFor(app: app);
+  }
+
+  Account _fromDoc(String uid, Map<String, dynamic> m) => Account(
+    uid: uid,
+    displayName: (m['displayName'] as String?) ?? '',
+    initials: (m['initials'] as String?) ?? '',
+    role: _role(m['role']),
+    kind: m['kind'] == 'device' ? AccountKind.device : AccountKind.dashboard,
+    personId: m['personId'] as String?,
+    email: m['kind'] == 'device' ? null : m['email'] as String?,
+    enrolmentCode: m['enrolmentCode'] as String?,
+  );
+
+  @override
+  Stream<List<Account>> watchAll() => _db
+      .collection('users')
+      .snapshots()
+      .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList()..sort((a, b) => a.displayName.compareTo(b.displayName)));
+
+  Future<String> _createIdentity(String email, String password) async {
+    final auth = await _creatorAuth();
+    try {
+      final cred = await auth.createUserWithEmailAndPassword(email: email, password: password);
+      return cred.user!.uid;
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(switch (e.code) {
+        'email-already-in-use' => 'email-in-use',
+        'weak-password' => 'weak-password',
+        'invalid-email' => 'wrong-credentials',
+        'network-request-failed' => 'network',
+        _ => 'wrong-credentials',
+      });
+    } finally {
+      await auth.signOut();
+    }
+  }
+
+  @override
+  Future<Account> createDeviceAccount({required Person person, required Role role, required String pin}) async {
+    final email = 'device-${person.id.toLowerCase()}-${_randomCode(_random, 4).toLowerCase()}@devices.smart-secretariat.app';
+    final uid = await _createIdentity(email, devicePassword(person.id, pin));
+    final code = _randomCode(_random, 6);
+    final profile = DeviceProfile(personId: person.id, displayName: person.fullName, initials: person.initials, authEmail: email);
+    final batch = _db.batch()
+      ..set(_db.collection('users').doc(uid), {
+        'role': role.name,
+        'personId': person.id,
+        'displayName': person.fullName,
+        'initials': person.initials,
+        'email': email,
+        'kind': 'device',
+        'enrolmentCode': code,
+      })
+      ..set(_db.collection('deviceCodes').doc(code), profile.toMap());
+    await batch.commit();
+    return Account(
+      uid: uid,
+      displayName: person.fullName,
+      initials: person.initials,
+      role: role,
+      kind: AccountKind.device,
+      personId: person.id,
+      enrolmentCode: code,
+    );
+  }
+
+  @override
+  Future<Account> createDashboardAccount({
+    required String displayName,
+    required Role role,
+    required String email,
+    required String password,
+    String? personId,
+  }) async {
+    final clean = email.trim().toLowerCase();
+    final uid = await _createIdentity(clean, password);
+    final initials = Person(id: '', fullName: displayName, titleFr: '', titleAr: '', categoryId: '', role: role).initials;
+    await _db.collection('users').doc(uid).set({
+      'role': role.name,
+      'personId': personId ?? '',
+      'displayName': displayName,
+      'initials': initials,
+      'email': clean,
+      'kind': 'dashboard',
+    });
+    return Account(
+      uid: uid,
+      displayName: displayName,
+      initials: initials,
+      role: role,
+      kind: AccountKind.dashboard,
+      personId: personId,
+      email: clean,
+    );
+  }
+
+  @override
+  Future<void> setRole(String uid, Role role) => _db.collection('users').doc(uid).update({'role': role.name});
+
+  @override
+  Future<void> revoke(String uid) async {
+    final doc = await _db.collection('users').doc(uid).get();
+    final code = doc.data()?['enrolmentCode'] as String?;
+    final batch = _db.batch()..delete(_db.collection('users').doc(uid));
+    if (code != null) batch.delete(_db.collection('deviceCodes').doc(code));
+    await batch.commit();
+  }
 }

@@ -161,20 +161,19 @@ class _PeopleTab extends ConsumerWidget {
 Future<void> showPersonEditor(BuildContext context, WidgetRef ref, Person? person) => showDialog<void>(
   context: context,
   barrierColor: const Color(0xCC03130E),
-  builder: (_) => _PersonEditor(person: person, ref: ref),
+  builder: (_) => _PersonEditor(person: person),
 );
 
-class _PersonEditor extends StatefulWidget {
-  const _PersonEditor({required this.person, required this.ref});
+class _PersonEditor extends ConsumerStatefulWidget {
+  const _PersonEditor({required this.person});
 
   final Person? person;
-  final WidgetRef ref;
 
   @override
-  State<_PersonEditor> createState() => _PersonEditorState();
+  ConsumerState<_PersonEditor> createState() => _PersonEditorState();
 }
 
-class _PersonEditorState extends State<_PersonEditor> {
+class _PersonEditorState extends ConsumerState<_PersonEditor> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.person?.fullName);
   late final _titleFr = TextEditingController(text: widget.person?.titleFr);
@@ -229,7 +228,7 @@ class _PersonEditorState extends State<_PersonEditor> {
       canBeSummoned: old?.canBeSummoned ?? true,
       active: old?.active ?? true,
     );
-    await widget.ref.read(directoryRepositoryProvider).savePerson(person);
+    await ref.read(directoryRepositoryProvider).savePerson(person);
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -238,8 +237,8 @@ class _PersonEditorState extends State<_PersonEditor> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final categories = widget.ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
-    final directorates = widget.ref.watch(_directoratesProvider).value ?? const <Directorate>[];
+    final categories = ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
+    final directorates = ref.watch(_directoratesProvider).value ?? const <Directorate>[];
     String? required(String? v) => (v == null || v.trim().isEmpty) ? l.requiredField : null;
     final initials = Person(id: '', fullName: _name.text, titleFr: '', titleAr: '', categoryId: '', role: Role.adviser).initials;
 

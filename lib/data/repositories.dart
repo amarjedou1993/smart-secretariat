@@ -10,7 +10,8 @@ import 'models.dart';
 class AuthFailure implements Exception {
   const AuthFailure(this.code);
 
-  /// 'wrong-pin', 'wrong-credentials', 'locked', 'network'.
+  /// 'wrong-pin', 'wrong-credentials', 'wrong-code', 'not-authorized',
+  /// 'email-in-use', 'weak-password', 'locked', 'network'.
   final String code;
 
   @override
@@ -30,6 +31,13 @@ abstract interface class AuthRepository {
   /// Tablet and phone sign-in with the 4-digit PIN of [profile].
   /// Throws [AuthFailure] ('wrong-pin' or 'locked').
   Future<AppUser> signInWithPin(DeviceProfile profile, String pin);
+
+  /// Assigns this tablet to a person with the code shown in the dashboard.
+  /// Throws [AuthFailure] ('wrong-code').
+  Future<DeviceProfile> enrolDevice(String code);
+
+  /// Forgets the person assigned to this device.
+  Future<void> forgetDevice();
 
   /// Web dashboard sign-in. Throws [AuthFailure] ('wrong-credentials').
   Future<AppUser> signInWithEmail(String email, String password);
@@ -53,4 +61,28 @@ abstract interface class VisitorCategoryRepository {
   Stream<List<VisitorCategory>> watchAll();
   Future<void> save(VisitorCategory category);
   Future<void> delete(String id);
+}
+
+/// Accounts and roles, managed by the super-admin.
+abstract interface class AccountRepository {
+  Stream<List<Account>> watchAll();
+
+  /// Tablet or phone account signed in with a 4-digit [pin]. Returns the
+  /// account with its enrolment code.
+  Future<Account> createDeviceAccount({required Person person, required Role role, required String pin});
+
+  /// Dashboard account signed in with e-mail and password.
+  Future<Account> createDashboardAccount({
+    required String displayName,
+    required Role role,
+    required String email,
+    required String password,
+    String? personId,
+  });
+
+  Future<void> setRole(String uid, Role role);
+
+  /// Removes the account's access (the sign-in identity remains but has no
+  /// profile, so every screen refuses it).
+  Future<void> revoke(String uid);
 }

@@ -86,5 +86,53 @@
   "moveUp": "Monter",
   "moveDown": "Descendre",
   "saved": "Enregistré.",
-  "photoError": "Cette image n'a pas pu être lue. Essayez une photo JPG ou PNG."
+  "photoError": "Cette image n'a pas pu être lue. Essayez une photo JPG ou PNG.",
+  "enrolTitle": "Attribuer cette tablette",
+  "enrolSubtitle": "Saisissez le code d'attribution affiché dans le tableau de bord (Comptes).",
+  "enrolCodeLabel": "Code d'attribution",
+  "enrolButton": "Attribuer",
+  "wrongCode": "Code inconnu. Vérifiez-le dans le tableau de bord.",
+  "networkError": "Pas de connexion au serveur. Réessayez.",
+  "notThisPerson": "Ce n'est pas vous ? Changer de personne",
+  "accountsTitle": "Comptes et rôles",
+  "manageAccounts": "Comptes et rôles",
+  "addAccount": "Créer un compte",
+  "accountKindDevice": "Tablette (code PIN)",
+  "accountKindDashboard": "Tableau de bord (e-mail)",
+  "personLabel": "Personne de l'annuaire",
+  "roleLabel": "Rôle",
+  "pinLabel": "Code PIN (4 chiffres)",
+  "pinFormat": "4 chiffres",
+  "displayNameLabel": "Nom affiché",
+  "temporaryPasswordLabel": "Mot de passe (8 caractères minimum)",
+  "emailInUse": "Cette adresse e-mail a déjà un compte.",
+  "weakPassword": "Mot de passe trop court (8 caractères minimum).",
+  "invalidEmail": "Adresse e-mail invalide.",
+  "enrolmentCodeIs": "Code d'attribution : {code}",
+  "@enrolmentCodeIs": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "enrolmentHelp": "Sur la tablette, ouvrez l'application et saisissez ce code une seule fois.",
+  "revoke": "Retirer l'accès",
+  "revokeConfirm": "Retirer l'accès de {name} ? Le compte ne pourra plus se connecter.",
+  "@revokeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleMinister": "Ministre",
+  "roleSecretariat": "Secrétariat",
+  "roleReception": "Accueil",
+  "roleSecretaryGeneral": "Secrétaire général",
+  "roleDirector": "Directeur",
+  "roleDeputyDirector": "Directeur adjoint",
+  "roleAdviser": "Conseiller",
+  "roleChargeDeMission": "Chargé de mission",
+  "roleSuperAdmin": "Super-administrateur"
 }

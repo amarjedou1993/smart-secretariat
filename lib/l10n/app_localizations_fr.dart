@@ -194,4 +194,110 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get photoError => 'Cette image n\'a pas pu être lue. Essayez une photo JPG ou PNG.';
+
+  @override
+  String get enrolTitle => 'Attribuer cette tablette';
+
+  @override
+  String get enrolSubtitle => 'Saisissez le code d\'attribution affiché dans le tableau de bord (Comptes).';
+
+  @override
+  String get enrolCodeLabel => 'Code d\'attribution';
+
+  @override
+  String get enrolButton => 'Attribuer';
+
+  @override
+  String get wrongCode => 'Code inconnu. Vérifiez-le dans le tableau de bord.';
+
+  @override
+  String get networkError => 'Pas de connexion au serveur. Réessayez.';
+
+  @override
+  String get notThisPerson => 'Ce n\'est pas vous ? Changer de personne';
+
+  @override
+  String get accountsTitle => 'Comptes et rôles';
+
+  @override
+  String get manageAccounts => 'Comptes et rôles';
+
+  @override
+  String get addAccount => 'Créer un compte';
+
+  @override
+  String get accountKindDevice => 'Tablette (code PIN)';
+
+  @override
+  String get accountKindDashboard => 'Tableau de bord (e-mail)';
+
+  @override
+  String get personLabel => 'Personne de l\'annuaire';
+
+  @override
+  String get roleLabel => 'Rôle';
+
+  @override
+  String get pinLabel => 'Code PIN (4 chiffres)';
+
+  @override
+  String get pinFormat => '4 chiffres';
+
+  @override
+  String get displayNameLabel => 'Nom affiché';
+
+  @override
+  String get temporaryPasswordLabel => 'Mot de passe (8 caractères minimum)';
+
+  @override
+  String get emailInUse => 'Cette adresse e-mail a déjà un compte.';
+
+  @override
+  String get weakPassword => 'Mot de passe trop court (8 caractères minimum).';
+
+  @override
+  String get invalidEmail => 'Adresse e-mail invalide.';
+
+  @override
+  String enrolmentCodeIs(String code) {
+    return 'Code d\'attribution : $code';
+  }
+
+  @override
+  String get enrolmentHelp => 'Sur la tablette, ouvrez l\'application et saisissez ce code une seule fois.';
+
+  @override
+  String get revoke => 'Retirer l\'accès';
+
+  @override
+  String revokeConfirm(String name) {
+    return 'Retirer l\'accès de $name ? Le compte ne pourra plus se connecter.';
+  }
+
+  @override
+  String get roleMinister => 'Ministre';
+
+  @override
+  String get roleSecretariat => 'Secrétariat';
+
+  @override
+  String get roleReception => 'Accueil';
+
+  @override
+  String get roleSecretaryGeneral => 'Secrétaire général';
+
+  @override
+  String get roleDirector => 'Directeur';
+
+  @override
+  String get roleDeputyDirector => 'Directeur adjoint';
+
+  @override
+  String get roleAdviser => 'Conseiller';
+
+  @override
+  String get roleChargeDeMission => 'Chargé de mission';
+
+  @override
+  String get roleSuperAdmin => 'Super-administrateur';
 }

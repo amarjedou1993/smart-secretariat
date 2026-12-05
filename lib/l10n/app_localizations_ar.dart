@@ -203,4 +203,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get photoError => 'تعذرت قراءة هذه الصورة. جرّب صورة JPG أو PNG.';
+
+  @override
+  String get enrolTitle => 'تخصيص هذا الجهاز اللوحي';
+
+  @override
+  String get enrolSubtitle => 'أدخل رمز التخصيص الظاهر في لوحة التحكم (الحسابات).';
+
+  @override
+  String get enrolCodeLabel => 'رمز التخصيص';
+
+  @override
+  String get enrolButton => 'تخصيص';
+
+  @override
+  String get wrongCode => 'رمز غير معروف. تحقق منه في لوحة التحكم.';
+
+  @override
+  String get networkError => 'لا يوجد اتصال بالخادم. أعد المحاولة.';
+
+  @override
+  String get notThisPerson => 'لست هذا الشخص؟ تغيير الشخص';
+
+  @override
+  String get accountsTitle => 'الحسابات والأدوار';
+
+  @override
+  String get manageAccounts => 'الحسابات والأدوار';
+
+  @override
+  String get addAccount => 'إنشاء حساب';
+
+  @override
+  String get accountKindDevice => 'جهاز لوحي (رمز سري)';
+
+  @override
+  String get accountKindDashboard => 'لوحة التحكم (بريد إلكتروني)';
+
+  @override
+  String get personLabel => 'شخص من الدليل';
+
+  @override
+  String get roleLabel => 'الدور';
+
+  @override
+  String get pinLabel => 'الرمز السري (4 أرقام)';
+
+  @override
+  String get pinFormat => '4 أرقام';
+
+  @override
+  String get displayNameLabel => 'الاسم المعروض';
+
+  @override
+  String get temporaryPasswordLabel => 'كلمة المرور (8 أحرف على الأقل)';
+
+  @override
+  String get emailInUse => 'هذا البريد الإلكتروني لديه حساب بالفعل.';
+
+  @override
+  String get weakPassword => 'كلمة المرور قصيرة جدًا (8 أحرف على الأقل).';
+
+  @override
+  String get invalidEmail => 'بريد إلكتروني غير صالح.';
+
+  @override
+  String enrolmentCodeIs(String code) {
+    return 'رمز التخصيص: $code';
+  }
+
+  @override
+  String get enrolmentHelp => 'على الجهاز اللوحي، افتح التطبيق وأدخل هذا الرمز مرة واحدة فقط.';
+
+  @override
+  String get revoke => 'سحب الصلاحية';
+
+  @override
+  String revokeConfirm(String name) {
+    return 'سحب صلاحية $name؟ لن يتمكن الحساب من الدخول بعد الآن.';
+  }
+
+  @override
+  String get roleMinister => 'الوزير';
+
+  @override
+  String get roleSecretariat => 'الأمانة';
+
+  @override
+  String get roleReception => 'الاستقبال';
+
+  @override
+  String get roleSecretaryGeneral => 'الأمين العام';
+
+  @override
+  String get roleDirector => 'مدير';
+
+  @override
+  String get roleDeputyDirector => 'مدير مساعد';
+
+  @override
+  String get roleAdviser => 'مستشار';
+
+  @override
+  String get roleChargeDeMission => 'مكلف بمهمة';
+
+  @override
+  String get roleSuperAdmin => 'المشرف العام';
 }

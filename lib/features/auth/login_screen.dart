@@ -28,6 +28,7 @@ class LoginScreen extends ConsumerWidget {
     final Widget form = switch ((surface, profile)) {
       (Surface.device, AsyncData(value: final DeviceProfile p)) => PinPad(profile: p),
       (Surface.device, AsyncLoading()) => const SizedBox.shrink(),
+      (Surface.device, AsyncData(value: null)) => const EnrolForm(),
       _ => const EmailSignInForm(),
     };
 
@@ -205,7 +206,12 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
       if (!mounted) return;
       setState(() {
         _pin = '';
-        _error = e.code == 'locked' ? '${l.wrongPin} (1 min)' : l.wrongPin;
+        _error = switch (e.code) {
+          'locked' => '${l.wrongPin} (1 min)',
+          'network' => l.networkError,
+          'not-authorized' => l.notAuthorized,
+          _ => l.wrongPin,
+        };
       });
       SemanticsService.sendAnnouncement(View.of(context), _error!, Directionality.of(context));
     } finally {
@@ -292,10 +298,21 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
               ),
             ),
           ),
-          if (const bool.fromEnvironment('DEMO_HINTS', defaultValue: true)) ...[
+          if (ref.watch(backendProvider) == Backend.fake && const bool.fromEnvironment('DEMO_HINTS', defaultValue: true)) ...[
             const SizedBox(height: Space.m),
             Text(l.demoHint, style: text.bodySmall),
           ],
+          const SizedBox(height: Space.s),
+          TextButton(
+            onPressed: () async {
+              await ref.read(authRepositoryProvider).forgetDevice();
+              ref.invalidate(deviceProfileProvider);
+            },
+            child: Text(
+              l.notThisPerson,
+              style: text.bodySmall?.copyWith(color: Palette.muted, decoration: TextDecoration.underline),
+            ),
+          ),
         ],
       ),
     );
@@ -371,7 +388,15 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
     try {
       await ref.read(authRepositoryProvider).signInWithEmail(_email.text, _password.text);
     } on AuthFailure catch (e) {
-      if (mounted) setState(() => _error = e.code == 'not-authorized' ? l.notAuthorized : l.signInError);
+      if (mounted) {
+        setState(
+          () => _error = switch (e.code) {
+            'not-authorized' => l.notAuthorized,
+            'network' => l.networkError,
+            _ => l.signInError,
+          },
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -420,6 +445,76 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
               PillButton(label: l.signInButton, onPressed: _busy ? null : _submit, expand: true),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// First start on a tablet: assign it to a person with the code shown in the
+/// dashboard (Comptes et rôles). Asked once; the PIN pad follows.
+class EnrolForm extends ConsumerStatefulWidget {
+  const EnrolForm({super.key});
+
+  @override
+  ConsumerState<EnrolForm> createState() => _EnrolFormState();
+}
+
+class _EnrolFormState extends ConsumerState<EnrolForm> {
+  final _code = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authRepositoryProvider).enrolDevice(_code.text);
+      ref.invalidate(deviceProfileProvider);
+    } on AuthFailure catch (e) {
+      if (mounted) setState(() => _error = e.code == 'network' ? l.networkError : l.wrongCode);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: GlassCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SectionLabel(l.enrolTitle, color: Palette.gold),
+            const SizedBox(height: Space.s),
+            Text(l.enrolSubtitle, style: text.bodySmall),
+            const SizedBox(height: Space.l),
+            TextField(
+              controller: _code,
+              textCapitalization: TextCapitalization.characters,
+              autocorrect: false,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 28, letterSpacing: 8, color: Palette.text),
+              decoration: InputDecoration(labelText: l.enrolCodeLabel),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_error != null) ...[const SizedBox(height: Space.s), Text(_error!, style: text.bodySmall?.copyWith(color: Palette.alert))],
+            const SizedBox(height: Space.l),
+            PillButton(label: l.enrolButton, expand: true, onPressed: _busy ? null : _submit),
+          ],
         ),
       ),
     );

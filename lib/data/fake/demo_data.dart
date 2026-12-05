@@ -150,6 +150,37 @@ abstract final class DemoData {
     ),
   };
 
+  /// Enrolment code that assigns a demo tablet to the minister.
+  static const enrolmentCode = 'DEMO01';
+
+  static const accounts = [
+    Account(
+      uid: 'u-minister',
+      displayName: 'Monsieur le Ministre',
+      initials: 'MC',
+      role: Role.minister,
+      kind: AccountKind.device,
+      personId: 'minister',
+      enrolmentCode: enrolmentCode,
+    ),
+    Account(
+      uid: 'u-sec',
+      displayName: 'Secrétariat',
+      initials: 'SM',
+      role: Role.secretariat,
+      kind: AccountKind.dashboard,
+      email: 'secretariat@demo.mr',
+    ),
+    Account(
+      uid: 'u-admin',
+      displayName: 'Super-administrateur',
+      initials: 'SA',
+      role: Role.superAdmin,
+      kind: AccountKind.dashboard,
+      email: 'admin@demo.mr',
+    ),
+  ];
+
   static final emailAccounts = <String, ({String password, AppUser user})>{
     'secretariat@demo.mr': (
       password: 'demo1234',

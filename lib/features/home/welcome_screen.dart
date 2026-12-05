@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Temporary landing screen after sign-in. Phase 1 replaces it with the
@@ -60,6 +61,8 @@ class WelcomeScreen extends ConsumerWidget {
                     PillButton(label: l.openDirectory, onPressed: () => context.go('/directory')),
                     if (user?.role.canManageDirectory ?? false)
                       PillButton(label: l.manageDirectory, kind: PillKind.outline, onPressed: () => context.go('/admin/directory')),
+                    if (user?.role == Role.superAdmin)
+                      PillButton(label: l.manageAccounts, kind: PillKind.outline, onPressed: () => context.go('/admin/accounts')),
                     PillButton(label: l.signOut, kind: PillKind.ghost, onPressed: () => ref.read(authRepositoryProvider).signOut()),
                   ],
                 ),

@@ -202,9 +202,50 @@ class AppUser {
 /// a 4-digit PIN instead of a password. Set when the device is enrolled.
 @immutable
 class DeviceProfile {
-  const DeviceProfile({required this.personId, required this.displayName, required this.initials});
+  const DeviceProfile({required this.personId, required this.displayName, required this.initials, this.authEmail});
 
   final String personId;
   final String displayName;
   final String initials;
+
+  /// Internal sign-in identity of the device account (never shown).
+  final String? authEmail;
+
+  Map<String, Object?> toMap() => {'personId': personId, 'displayName': displayName, 'initials': initials, 'authEmail': authEmail};
+  factory DeviceProfile.fromMap(Map<String, Object?> m) => DeviceProfile(
+    personId: m['personId'] as String,
+    displayName: m['displayName'] as String,
+    initials: m['initials'] as String,
+    authEmail: m['authEmail'] as String?,
+  );
+}
+
+enum AccountKind { device, dashboard }
+
+/// An account as the super-admin sees it in the dashboard.
+@immutable
+class Account {
+  const Account({
+    required this.uid,
+    required this.displayName,
+    required this.initials,
+    required this.role,
+    required this.kind,
+    this.personId,
+    this.email,
+    this.enrolmentCode,
+  });
+
+  final String uid;
+  final String displayName;
+  final String initials;
+  final Role role;
+  final AccountKind kind;
+  final String? personId;
+
+  /// Sign-in e-mail of a dashboard account.
+  final String? email;
+
+  /// Code typed once on a tablet to assign it to this person.
+  final String? enrolmentCode;
 }

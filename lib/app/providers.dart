@@ -38,6 +38,10 @@ final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>(
   (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseVisitorCategoryRepository() : FakeVisitorCategoryRepository(),
 );
 
+final accountRepositoryProvider = Provider<AccountRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseAccountRepository() : FakeAccountRepository(),
+);
+
 final currentUserProvider = StreamProvider<AppUser?>((ref) => ref.watch(authRepositoryProvider).watchUser());
 
 final deviceProfileProvider = FutureProvider<DeviceProfile?>((ref) => ref.watch(authRepositoryProvider).deviceProfile());
