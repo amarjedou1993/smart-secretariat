@@ -1,0 +1,135 @@
+import 'dart:async';
+
+import '../models.dart';
+import '../repositories.dart';
+import 'demo_data.dart';
+
+/// In-memory implementations used before Firebase is connected, in tests and
+/// for offline design review. They behave like the real ones (streams that
+/// update live), with fictional demo data.
+
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({this.profile = DemoData.ministerProfile, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  final DeviceProfile? profile;
+  final DateTime Function() _clock;
+  final _controller = StreamController<AppUser?>.broadcast();
+  AppUser? _user;
+  int _failures = 0;
+  DateTime? _lockedUntil;
+
+  static const maxAttempts = 5;
+  static const lockDuration = Duration(minutes: 1);
+
+  @override
+  AppUser? get currentUser => _user;
+
+  @override
+  Stream<AppUser?> watchUser() async* {
+    yield _user;
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<DeviceProfile?> deviceProfile() async => profile;
+
+  void _set(AppUser? user) {
+    _user = user;
+    _controller.add(user);
+  }
+
+  @override
+  Future<AppUser> signInWithPin(DeviceProfile profile, String pin) async {
+    final now = _clock();
+    if (_lockedUntil != null && now.isBefore(_lockedUntil!)) throw const AuthFailure('locked');
+    final account = DemoData.pinAccounts[profile.personId];
+    if (account == null || account.pin != pin) {
+      _failures++;
+      if (_failures >= maxAttempts) {
+        _lockedUntil = now.add(lockDuration);
+        _failures = 0;
+        throw const AuthFailure('locked');
+      }
+      throw const AuthFailure('wrong-pin');
+    }
+    _failures = 0;
+    _set(account.user);
+    return account.user;
+  }
+
+  @override
+  Future<AppUser> signInWithEmail(String email, String password) async {
+    final account = DemoData.emailAccounts[email.trim().toLowerCase()];
+    if (account == null || account.password != password) throw const AuthFailure('wrong-credentials');
+    _set(account.user);
+    return account.user;
+  }
+
+  @override
+  Future<void> signOut() async => _set(null);
+}
+
+class FakeDirectoryRepository implements DirectoryRepository {
+  final _people = {for (final p in DemoData.people) p.id: p};
+  final _changes = StreamController<void>.broadcast();
+
+  Stream<T> _watch<T>(T Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
+
+  List<Person> _sorted(bool includeInactive) => _people.values.where((p) => includeInactive || p.active).toList()
+    ..sort((a, b) {
+      final ca = DemoData.categories.indexWhere((c) => c.id == a.categoryId);
+      final cb = DemoData.categories.indexWhere((c) => c.id == b.categoryId);
+      return ca != cb ? ca.compareTo(cb) : a.fullName.compareTo(b.fullName);
+    });
+
+  @override
+  Stream<List<Person>> watchPeople({bool includeInactive = false}) => _watch(() => _sorted(includeInactive));
+
+  @override
+  Stream<List<StaffCategory>> watchCategories() => _watch(() => DemoData.categories);
+
+  @override
+  Stream<List<Directorate>> watchDirectorates() => _watch(() => DemoData.directorates);
+
+  @override
+  Future<void> savePerson(Person person) async {
+    _people[person.id] = person;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> setActive(String personId, bool active) async {
+    final p = _people[personId];
+    if (p == null) return;
+    _people[personId] = p.copyWith(active: active);
+    _changes.add(null);
+  }
+}
+
+class FakeVisitorCategoryRepository implements VisitorCategoryRepository {
+  final _items = {for (final c in DemoData.visitorCategories) c.id: c};
+  final _changes = StreamController<void>.broadcast();
+
+  List<VisitorCategory> _sorted() => _items.values.toList()..sort((a, b) => b.priority.compareTo(a.priority));
+
+  @override
+  Stream<List<VisitorCategory>> watchAll() async* {
+    yield _sorted();
+    yield* _changes.stream.map((_) => _sorted());
+  }
+
+  @override
+  Future<void> save(VisitorCategory category) async {
+    _items[category.id] = category;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _items.remove(id);
+    _changes.add(null);
+  }
+}

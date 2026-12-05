@@ -1,0 +1,23 @@
+{
+  "@@locale": "ar",
+  "appName": "الأمانة الذكية",
+  "ministryName": "وزارة الثقافة",
+  "cabinetOfMinister": "ديوان وزير الثقافة",
+  "languageFrench": "Français",
+  "languageArabic": "العربية",
+  "enterPin": "أدخل رمزك الشخصي",
+  "wrongPin": "الرمز غير صحيح، حاول مرة أخرى",
+  "deletePinDigit": "حذف رقم",
+  "pinDigitsEntered": "تم إدخال {count} من 4 أرقام",
+  "signInTitle": "الإدارة",
+  "signInSubtitle": "سجّل الدخول لإدارة الدليل والأجندة والشاشات.",
+  "emailLabel": "البريد الإلكتروني",
+  "passwordLabel": "كلمة المرور",
+  "signInButton": "تسجيل الدخول",
+  "signInError": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+  "signOut": "تسجيل الخروج",
+  "welcomeTitle": "مرحبًا، {name}",
+  "welcomeBody": "الأسس جاهزة. دليل الموظفين يأتي في المرحلة الأولى.",
+  "sunArcLabel": "مسار الشمس، {time}",
+  "demoHint": "عرض تجريبي: الرمز 1234"
+}
