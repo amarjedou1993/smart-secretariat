@@ -69,7 +69,11 @@ abstract interface class AccountRepository {
 
   /// Tablet or phone account signed in with a 4-digit [pin]. Returns the
   /// account with its enrolment code.
-  Future<Account> createDeviceAccount({required Person person, required Role role, required String pin});
+  Future<Account> createDeviceAccount({
+    required Person person,
+    required Role role,
+    required String pin,
+  });
 
   /// Dashboard account signed in with e-mail and password.
   Future<Account> createDashboardAccount({

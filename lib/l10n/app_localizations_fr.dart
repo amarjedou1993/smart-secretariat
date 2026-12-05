@@ -42,7 +42,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signInTitle => 'Administration';
 
   @override
-  String get signInSubtitle => 'Connectez-vous pour gérer l\'annuaire, l\'agenda et les écrans.';
+  String get signInSubtitle =>
+      'Connectez-vous pour gérer l\'annuaire, l\'agenda et les écrans.';
 
   @override
   String get emailLabel => 'Adresse e-mail';
@@ -65,7 +66,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get welcomeBody => 'Les fondations sont prêtes. L\'annuaire du personnel arrive à la phase 1.';
+  String get welcomeBody =>
+      'Les fondations sont prêtes. L\'annuaire du personnel arrive à la phase 1.';
 
   @override
   String sunArcLabel(String time) {
@@ -76,7 +78,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get demoHint => 'Démo : code 1234';
 
   @override
-  String get notAuthorized => 'Ce compte n\'a pas encore accès au tableau de bord.';
+  String get notAuthorized =>
+      'Ce compte n\'a pas encore accès au tableau de bord.';
 
   @override
   String get directoryTitle => 'Annuaire';
@@ -95,7 +98,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String peopleCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count personnes', one: '1 personne', zero: 'Aucune personne');
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes',
+      one: '1 personne',
+      zero: 'Aucune personne',
+    );
     return '$_temp0';
   }
 
@@ -181,7 +190,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteCategory => 'Supprimer';
 
   @override
-  String get categoryInUse => 'Impossible : des personnes sont encore dans cette catégorie.';
+  String get categoryInUse =>
+      'Impossible : des personnes sont encore dans cette catégorie.';
 
   @override
   String get moveUp => 'Monter';
@@ -193,13 +203,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saved => 'Enregistré.';
 
   @override
-  String get photoError => 'Cette image n\'a pas pu être lue. Essayez une photo JPG ou PNG.';
+  String get photoError =>
+      'Cette image n\'a pas pu être lue. Essayez une photo JPG ou PNG.';
 
   @override
   String get enrolTitle => 'Attribuer cette tablette';
 
   @override
-  String get enrolSubtitle => 'Saisissez le code d\'attribution affiché dans le tableau de bord (Comptes).';
+  String get enrolSubtitle =>
+      'Saisissez le code d\'attribution affiché dans le tableau de bord (Comptes).';
 
   @override
   String get enrolCodeLabel => 'Code d\'attribution';
@@ -264,7 +276,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get enrolmentHelp => 'Sur la tablette, ouvrez l\'application et saisissez ce code une seule fois.';
+  String get enrolmentHelp =>
+      'Sur la tablette, ouvrez l\'application et saisissez ce code une seule fois.';
 
   @override
   String get revoke => 'Retirer l\'accès';
@@ -338,13 +351,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quickAccess => 'Accès rapide';
 
   @override
-  String get quickDirectoryBody => 'Trouver un responsable, son bureau et son poste.';
+  String get quickDirectoryBody =>
+      'Trouver un responsable, son bureau et son poste.';
 
   @override
-  String get quickManageBody => 'Ajouter une personne, une photo, une catégorie.';
+  String get quickManageBody =>
+      'Ajouter une personne, une photo, une catégorie.';
 
   @override
-  String get quickAccountsBody => 'Créer un compte, attribuer une tablette, changer un rôle.';
+  String get quickAccountsBody =>
+      'Créer un compte, attribuer une tablette, changer un rôle.';
 
   @override
   String get recentlyAdded => 'Dans l\'annuaire';
@@ -353,13 +369,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seeAll => 'Tout voir';
 
   @override
-  String get directorySubtitle => 'Les responsables du ministère, par catégorie.';
+  String get directorySubtitle =>
+      'Les responsables du ministère, par catégorie.';
 
   @override
-  String get manageSubtitle => 'Tenez l\'annuaire à jour : personnes, photos et catégories.';
+  String get manageSubtitle =>
+      'Tenez l\'annuaire à jour : personnes, photos et catégories.';
 
   @override
-  String get accountsSubtitle => 'Qui peut se connecter, sur quel appareil et avec quel rôle.';
+  String get accountsSubtitle =>
+      'Qui peut se connecter, sur quel appareil et avec quel rôle.';
 
   @override
   String get colPerson => 'Personne';

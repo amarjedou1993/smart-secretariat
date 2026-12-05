@@ -9,7 +9,10 @@ import 'demo_data.dart';
 /// update live), with fictional demo data.
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.profile = DemoData.ministerProfile, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+  FakeAuthRepository({
+    this.profile = DemoData.ministerProfile,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   DeviceProfile? profile;
   final DateTime Function() _clock;
@@ -41,7 +44,8 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<AppUser> signInWithPin(DeviceProfile profile, String pin) async {
     final now = _clock();
-    if (_lockedUntil != null && now.isBefore(_lockedUntil!)) throw const AuthFailure('locked');
+    if (_lockedUntil != null && now.isBefore(_lockedUntil!))
+      throw const AuthFailure('locked');
     final account = DemoData.pinAccounts[profile.personId];
     if (account == null || account.pin != pin) {
       _failures++;
@@ -59,7 +63,8 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<DeviceProfile> enrolDevice(String code) async {
-    if (code.trim().toUpperCase() != DemoData.enrolmentCode) throw const AuthFailure('wrong-code');
+    if (code.trim().toUpperCase() != DemoData.enrolmentCode)
+      throw const AuthFailure('wrong-code');
     return profile = DemoData.ministerProfile;
   }
 
@@ -69,7 +74,8 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
     final account = DemoData.emailAccounts[email.trim().toLowerCase()];
-    if (account == null || account.password != password) throw const AuthFailure('wrong-credentials');
+    if (account == null || account.password != password)
+      throw const AuthFailure('wrong-credentials');
     _set(account.user);
     return account.user;
   }
@@ -82,7 +88,8 @@ class FakeDirectoryRepository implements DirectoryRepository {
   final _people = {for (final p in DemoData.people) p.id: p};
   final _categories = {for (final c in DemoData.categories) c.id: c};
 
-  List<StaffCategory> _sortedCategories() => _categories.values.toList()..sort((a, b) => a.order.compareTo(b.order));
+  List<StaffCategory> _sortedCategories() =>
+      _categories.values.toList()..sort((a, b) => a.order.compareTo(b.order));
   final _changes = StreamController<void>.broadcast();
 
   Stream<T> _watch<T>(T Function() read) async* {
@@ -90,21 +97,24 @@ class FakeDirectoryRepository implements DirectoryRepository {
     yield* _changes.stream.map((_) => read());
   }
 
-  List<Person> _sorted(bool includeInactive) => _people.values.where((p) => includeInactive || p.active).toList()
-    ..sort((a, b) {
-      final ca = _categories[a.categoryId]?.order ?? 99;
-      final cb = _categories[b.categoryId]?.order ?? 99;
-      return ca != cb ? ca.compareTo(cb) : a.fullName.compareTo(b.fullName);
-    });
+  List<Person> _sorted(bool includeInactive) =>
+      _people.values.where((p) => includeInactive || p.active).toList()
+        ..sort((a, b) {
+          final ca = _categories[a.categoryId]?.order ?? 99;
+          final cb = _categories[b.categoryId]?.order ?? 99;
+          return ca != cb ? ca.compareTo(cb) : a.fullName.compareTo(b.fullName);
+        });
 
   @override
-  Stream<List<Person>> watchPeople({bool includeInactive = false}) => _watch(() => _sorted(includeInactive));
+  Stream<List<Person>> watchPeople({bool includeInactive = false}) =>
+      _watch(() => _sorted(includeInactive));
 
   @override
   Stream<List<StaffCategory>> watchCategories() => _watch(_sortedCategories);
 
   @override
-  Stream<List<Directorate>> watchDirectorates() => _watch(() => DemoData.directorates);
+  Stream<List<Directorate>> watchDirectorates() =>
+      _watch(() => DemoData.directorates);
 
   @override
   Future<void> savePerson(Person person) async {
@@ -137,7 +147,8 @@ class FakeVisitorCategoryRepository implements VisitorCategoryRepository {
   final _items = {for (final c in DemoData.visitorCategories) c.id: c};
   final _changes = StreamController<void>.broadcast();
 
-  List<VisitorCategory> _sorted() => _items.values.toList()..sort((a, b) => b.priority.compareTo(a.priority));
+  List<VisitorCategory> _sorted() =>
+      _items.values.toList()..sort((a, b) => b.priority.compareTo(a.priority));
 
   @override
   Stream<List<VisitorCategory>> watchAll() async* {
@@ -163,7 +174,9 @@ class FakeAccountRepository implements AccountRepository {
   final _changes = StreamController<void>.broadcast();
   int _next = 0;
 
-  List<Account> _sorted() => _items.values.toList()..sort((a, b) => a.displayName.compareTo(b.displayName));
+  List<Account> _sorted() =>
+      _items.values.toList()
+        ..sort((a, b) => a.displayName.compareTo(b.displayName));
 
   @override
   Stream<List<Account>> watchAll() async* {
@@ -178,7 +191,11 @@ class FakeAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<Account> createDeviceAccount({required Person person, required Role role, required String pin}) async => _add(
+  Future<Account> createDeviceAccount({
+    required Person person,
+    required Role role,
+    required String pin,
+  }) async => _add(
     Account(
       uid: 'u-${_next++}',
       displayName: person.fullName,
@@ -198,9 +215,17 @@ class FakeAccountRepository implements AccountRepository {
     required String password,
     String? personId,
   }) async {
-    if (_items.values.any((a) => a.email == email.trim().toLowerCase())) throw const AuthFailure('email-in-use');
+    if (_items.values.any((a) => a.email == email.trim().toLowerCase()))
+      throw const AuthFailure('email-in-use');
     if (password.length < 8) throw const AuthFailure('weak-password');
-    final initials = Person(id: '', fullName: displayName, titleFr: '', titleAr: '', categoryId: '', role: role).initials;
+    final initials = Person(
+      id: '',
+      fullName: displayName,
+      titleFr: '',
+      titleAr: '',
+      categoryId: '',
+      role: role,
+    ).initials;
     return _add(
       Account(
         uid: 'u-${_next++}',

@@ -1,0 +1,238 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/tokens.dart';
+
+/// Decorative elements drawn from Mauritanian architecture: the carved
+/// lozenge friezes of Chinguetti and Ouadane doors, and the painted
+/// triangles and nested diamonds of Oualata walls. Gold hairlines only.
+
+/// Horizontal frieze: nested lozenges linked by small triangles.
+class Frieze extends StatelessWidget {
+  const Frieze({
+    super.key,
+    this.height = 14,
+    this.color = Palette.gold,
+    this.opacity = .55,
+  });
+
+  final double height;
+  final Color color;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: height,
+      width: double.infinity,
+      child: CustomPaint(
+        painter: _FriezePainter(color.withValues(alpha: opacity)),
+      ),
+    ),
+  );
+}
+
+class _FriezePainter extends CustomPainter {
+  _FriezePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final h = size.height;
+    final cell = h * 2.2;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final fill = Paint()..color = color;
+    final mid = h / 2;
+    canvas.drawLine(Offset(0, 0.5), Offset(size.width, 0.5), stroke);
+    canvas.drawLine(Offset(0, h - .5), Offset(size.width, h - .5), stroke);
+    for (double x = cell / 2; x < size.width; x += cell) {
+      final outer = Path()
+        ..moveTo(x, 2)
+        ..lineTo(x + mid - 1, mid)
+        ..lineTo(x, h - 2)
+        ..lineTo(x - mid + 1, mid)
+        ..close();
+      canvas.drawPath(outer, stroke);
+      canvas.drawCircle(Offset(x, mid), 1.4, fill);
+      // Small triangles between lozenges, pointing up and down alternately.
+      final tx = x + cell / 2;
+      final tri = Path()
+        ..moveTo(tx - 2.5, h - 1)
+        ..lineTo(tx, h - 4.5)
+        ..lineTo(tx + 2.5, h - 1)
+        ..close()
+        ..moveTo(tx - 2.5, 1)
+        ..lineTo(tx, 4.5)
+        ..lineTo(tx + 2.5, 1)
+        ..close();
+      canvas.drawPath(tri, fill);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FriezePainter old) => old.color != color;
+}
+
+/// Short centred ornament: hairline, lozenge, hairline.
+class OrnamentDivider extends StatelessWidget {
+  const OrnamentDivider({
+    super.key,
+    this.width = 120,
+    this.color = Palette.gold,
+  });
+
+  final double width;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      width: width,
+      height: 10,
+      child: CustomPaint(painter: _OrnamentPainter(color)),
+    ),
+  );
+}
+
+class _OrnamentPainter extends CustomPainter {
+  _OrnamentPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final line = Paint()
+      ..shader = LinearGradient(
+        colors: [color.withValues(alpha: 0), color, color.withValues(alpha: 0)],
+      ).createShader(Offset.zero & size)
+      ..strokeWidth = 1;
+    canvas.drawLine(Offset(0, c.dy), Offset(c.dx - 9, c.dy), line);
+    canvas.drawLine(Offset(c.dx + 9, c.dy), Offset(size.width, c.dy), line);
+    final d = Path()
+      ..moveTo(c.dx, c.dy - 4.5)
+      ..lineTo(c.dx + 4.5, c.dy)
+      ..lineTo(c.dx, c.dy + 4.5)
+      ..lineTo(c.dx - 4.5, c.dy)
+      ..close();
+    canvas.drawPath(
+      d,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+    canvas.drawCircle(c, 1.2, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_OrnamentPainter old) => old.color != color;
+}
+
+/// Eight-pointed star lattice (khatam), very faint, for card headers.
+class StarLattice extends StatelessWidget {
+  const StarLattice({
+    super.key,
+    this.cell = 36,
+    this.color = const Color(0x14D4B25A),
+  });
+
+  final double cell;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.expand(
+      child: CustomPaint(painter: _StarLatticePainter(cell, color)),
+    ),
+  );
+}
+
+class _StarLatticePainter extends CustomPainter {
+  _StarLatticePainter(this.cell, this.color);
+  final double cell;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final r = cell * .32;
+    for (double y = 0; y < size.height + cell; y += cell) {
+      for (double x = 0; x < size.width + cell; x += cell) {
+        final c = Offset(x, y);
+        // Two overlapping squares = eight-pointed star.
+        for (final rot in [0.0, math.pi / 4]) {
+          final path = Path();
+          for (var i = 0; i < 4; i++) {
+            final a = rot + i * math.pi / 2;
+            final pt = c + Offset(math.cos(a) * r, math.sin(a) * r);
+            i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+          }
+          path.close();
+          canvas.drawPath(path, p);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarLatticePainter old) =>
+      old.cell != cell || old.color != color;
+}
+
+/// Fades and lifts its child in, after [index] × 50 ms.
+class Reveal extends StatefulWidget {
+  const Reveal({super.key, required this.child, this.index = 0});
+
+  final Widget child;
+  final int index;
+
+  @override
+  State<Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(
+      Duration(milliseconds: 50 * widget.index.clamp(0, 10)),
+      () {
+        if (mounted) _c.forward();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    final curve = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+    return FadeTransition(
+      opacity: curve,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, .04),
+          end: Offset.zero,
+        ).animate(curve),
+        child: widget.child,
+      ),
+    );
+  }
+}

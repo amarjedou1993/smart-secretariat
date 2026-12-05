@@ -6,10 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
 
-/// Round portrait with the thin gold ring of the design. Shows [initials]
-/// until a photo is available.
+/// Round portrait with a gold ring. Shows [initials] on a deep green
+/// gradient until a photo is available.
 class GoldAvatar extends StatelessWidget {
-  const GoldAvatar({super.key, required this.initials, this.size = 48, this.photo, this.semanticLabel});
+  const GoldAvatar({
+    super.key,
+    required this.initials,
+    this.size = 48,
+    this.photo,
+    this.semanticLabel,
+  });
 
   final String initials;
   final double size;
@@ -18,7 +24,8 @@ class GoldAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ring = (size / 22).clamp(3.0, 12.0);
+    final ring = (size / 30).clamp(1.5, 4.0);
+    final gap = (size / 22).clamp(2.0, 6.0);
     return Semantics(
       label: semanticLabel,
       image: true,
@@ -28,20 +35,62 @@ class GoldAvatar extends StatelessWidget {
         padding: EdgeInsets.all(ring),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Palette.gold),
+          gradient: const SweepGradient(
+            colors: [
+              Color(0xFFF3DC95),
+              Palette.gold,
+              Color(0xFF8C6E2A),
+              Palette.gold,
+              Color(0xFFF3DC95),
+            ],
+            stops: [0, .3, .55, .8, 1],
+          ),
+          boxShadow: [
+            if (size >= 72)
+              BoxShadow(
+                color: Palette.gold.withValues(alpha: .18),
+                blurRadius: size / 4,
+              ),
+          ],
         ),
-        child: ClipOval(
-          child: photo != null
-              ? Image(image: photo!, fit: BoxFit.cover)
-              : ColoredBox(
-                  color: Palette.avatar,
-                  child: Center(
-                    child: Text(
-                      initials,
-                      style: TextStyle(fontFamily: Fonts.serif, fontSize: size * .32, color: Palette.gold),
+        child: Container(
+          padding: EdgeInsets.all(gap),
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Palette.midnight,
+          ),
+          child: ClipOval(
+            child: photo != null
+                ? Image(image: photo!, fit: BoxFit.cover)
+                : DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment(-.35, -.45),
+                        radius: 1.1,
+                        colors: [Color(0xFF1F5A44), Color(0xFF0C2E22)],
+                      ),
+                    ),
+                    child: Center(
+                      child: ShaderMask(
+                        shaderCallback: (r) => const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFF3DC95), Palette.gold],
+                        ).createShader(r),
+                        child: Text(
+                          initials,
+                          style: TextStyle(
+                            fontFamily: Fonts.serif,
+                            fontSize: size * .3,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: size * .01,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
+          ),
         ),
       ),
     );
@@ -77,29 +126,47 @@ class PillButton extends StatelessWidget {
       PillKind.outline => (Colors.transparent, Palette.gold, Palette.gold),
     };
     final style = ButtonStyle(
-      minimumSize: WidgetStatePropertyAll(Size(expand ? double.infinity : kMinTouch, height)),
-      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)),
+      minimumSize: WidgetStatePropertyAll(
+        Size(expand ? double.infinity : kMinTouch, height),
+      ),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 24),
+      ),
       backgroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled)
             ? bg.withValues(alpha: .4)
-            : (s.contains(WidgetState.pressed) && kind == PillKind.gold ? Palette.goldLight : bg),
+            : (s.contains(WidgetState.pressed) && kind == PillKind.gold
+                  ? Palette.goldLight
+                  : bg),
       ),
       foregroundColor: WidgetStatePropertyAll(fg),
       overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: .08)),
-      shape: WidgetStatePropertyAll(StadiumBorder(side: border == null ? BorderSide.none : BorderSide(color: border))),
+      shape: WidgetStatePropertyAll(
+        StadiumBorder(
+          side: border == null ? BorderSide.none : BorderSide(color: border),
+        ),
+      ),
       textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
       elevation: const WidgetStatePropertyAll(0),
     );
     final child = icon == null
         ? Text(label)
-        : Row(mainAxisSize: MainAxisSize.min, children: [icon!, const SizedBox(width: 8), Text(label)]);
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [icon!, const SizedBox(width: 8), Text(label)],
+          );
     return TextButton(onPressed: onPressed, style: style, child: child);
   }
 }
 
 /// The card of the design: thin gold border, very light glass effect.
 class GlassCard extends StatelessWidget {
-  const GlassCard({super.key, required this.child, this.padding = const EdgeInsets.all(Space.xl), this.highlight = false});
+  const GlassCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(Space.xl),
+    this.highlight = false,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -114,7 +181,9 @@ class GlassCard extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: highlight ? Palette.gold : Palette.cardBorder),
+            border: Border.all(
+              color: highlight ? Palette.gold : Palette.cardBorder,
+            ),
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -138,8 +207,12 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    final style = Theme.of(context).textTheme.labelSmall!.copyWith(color: color);
-    return Semantics(header: true, child: Text(isArabic ? text : text.toUpperCase(), style: style));
+    final style = Theme.of(context).textTheme.labelSmall!
+        .copyWith(color: color);
+    return Semantics(
+      header: true,
+      child: Text(isArabic ? text : text.toUpperCase(), style: style),
+    );
   }
 }
 
@@ -170,8 +243,10 @@ class _MarkPainter extends CustomPainter {
     // Crescent opening upwards: a disc minus a slightly smaller disc above it.
     final crescent = Path.combine(
       PathOperation.difference,
-      Path()..addOval(Rect.fromCircle(center: const Offset(22, 24), radius: 15)),
-      Path()..addOval(Rect.fromCircle(center: const Offset(22, 18.5), radius: 13)),
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(22, 24), radius: 15)),
+      Path()
+        ..addOval(Rect.fromCircle(center: const Offset(22, 18.5), radius: 13)),
     );
     // Five-pointed star centred above the crescent.
     final star = Path();
@@ -194,7 +269,12 @@ class _MarkPainter extends CustomPainter {
 
 /// The small arc in the header showing where the sun is in the day.
 class SunArc extends StatelessWidget {
-  const SunArc({super.key, required this.time, required this.semanticLabel, this.width = 96});
+  const SunArc({
+    super.key,
+    required this.time,
+    required this.semanticLabel,
+    this.width = 96,
+  });
 
   final DateTime time;
   final String semanticLabel;
@@ -203,7 +283,10 @@ class SunArc extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: semanticLabel,
-    child: CustomPaint(size: Size(width, width * .3), painter: _SunArcPainter(sunProgress(time))),
+    child: CustomPaint(
+      size: Size(width, width * .3),
+      painter: _SunArcPainter(sunProgress(time)),
+    ),
   );
 }
 
@@ -215,7 +298,8 @@ class _SunArcPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 120, size.height / 36);
     const p0 = Offset(4, 32), c = Offset(60, -12), p2 = Offset(116, 32);
-    Offset at(double u) => p0 * ((1 - u) * (1 - u)) + c * (2 * (1 - u) * u) + p2 * (u * u);
+    Offset at(double u) =>
+        p0 * ((1 - u) * (1 - u)) + c * (2 * (1 - u) * u) + p2 * (u * u);
     final dash = Paint()
       ..color = Palette.gold.withValues(alpha: .45)
       ..strokeWidth = 1;
@@ -224,7 +308,11 @@ class _SunArcPainter extends CustomPainter {
     }
     final sun = at(t);
     canvas
-      ..drawCircle(sun, 10, Paint()..color = Palette.gold.withValues(alpha: .25))
+      ..drawCircle(
+        sun,
+        10,
+        Paint()..color = Palette.gold.withValues(alpha: .25),
+      )
       ..drawCircle(sun, 5, Paint()..color = Palette.gold);
   }
 

@@ -9,7 +9,13 @@ import 'tokens.dart';
 /// falls on it.
 @immutable
 class DaylightKey {
-  const DaylightKey(this.hour, this.base, this.glow, this.glowCenter, this.glowRadius);
+  const DaylightKey(
+    this.hour,
+    this.base,
+    this.glow,
+    this.glowCenter,
+    this.glowRadius,
+  );
 
   /// Hour of the day, 0 to 24 (fractional).
   final double hour;
@@ -30,10 +36,34 @@ const List<DaylightKey> kDaylightKeys = [
   DaylightKey(0, Color(0xFF03130E), Color(0x4D485CAA), Alignment(-1, -1), 1.4),
   DaylightKey(6, Color(0xFF06201A), Color(0x33EC965A), Alignment(1, -1.1), 1.3),
   DaylightKey(7.5, Color(0xFF0A2B22), Color(0x52EC965A), Alignment(1, -1), 1.4),
-  DaylightKey(10.75, Palette.night, Color(0x3DF0BE6E), Alignment(0.7, -1.3), 1.6),
-  DaylightKey(13, Color(0xFF0E3D2D), Color(0x3DF6E2AA), Alignment(0, -1.5), 1.8),
-  DaylightKey(17.5, Color(0xFF0B3226), Color(0x38ECAA5A), Alignment(-0.8, -1), 1.5),
-  DaylightKey(19.5, Palette.midnight, Color(0x4D485CAA), Alignment(-1, -1), 1.4),
+  DaylightKey(
+    10.75,
+    Palette.night,
+    Color(0x3DF0BE6E),
+    Alignment(0.7, -1.3),
+    1.6,
+  ),
+  DaylightKey(
+    13,
+    Color(0xFF0E3D2D),
+    Color(0x3DF6E2AA),
+    Alignment(0, -1.5),
+    1.8,
+  ),
+  DaylightKey(
+    17.5,
+    Color(0xFF0B3226),
+    Color(0x38ECAA5A),
+    Alignment(-0.8, -1),
+    1.5,
+  ),
+  DaylightKey(
+    19.5,
+    Palette.midnight,
+    Color(0x4D485CAA),
+    Alignment(-1, -1),
+    1.4,
+  ),
   DaylightKey(24, Color(0xFF03130E), Color(0x4D485CAA), Alignment(-1, -1), 1.4),
 ];
 
@@ -104,7 +134,11 @@ class _DaylightBackgroundState extends State<DaylightBackground> {
           LayoutBuilder(
             builder: (context, box) {
               final side = math.min(box.maxWidth, box.maxHeight);
-              final ratio = side / math.max(box.maxWidth, box.maxHeight).clamp(1, double.infinity);
+              final ratio =
+                  side /
+                  math
+                      .max(box.maxWidth, box.maxHeight)
+                      .clamp(1, double.infinity);
               return DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
@@ -117,7 +151,9 @@ class _DaylightBackgroundState extends State<DaylightBackground> {
               );
             },
           ),
-          const RepaintBoundary(child: CustomPaint(painter: DiamondPatternPainter())),
+          const RepaintBoundary(
+            child: CustomPaint(painter: DiamondPatternPainter()),
+          ),
           widget.child,
         ],
       ),
@@ -127,7 +163,10 @@ class _DaylightBackgroundState extends State<DaylightBackground> {
 
 /// The faint gold diamond lattice of the design (5 % gold, 28 px cells).
 class DiamondPatternPainter extends CustomPainter {
-  const DiamondPatternPainter({this.cell = 28, this.color = const Color(0x0DD4B25A)});
+  const DiamondPatternPainter({
+    this.cell = 28,
+    this.color = const Color(0x0DD4B25A),
+  });
 
   final double cell;
   final Color color;
@@ -153,5 +192,6 @@ class DiamondPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DiamondPatternPainter oldDelegate) => oldDelegate.cell != cell || oldDelegate.color != color;
+  bool shouldRepaint(DiamondPatternPainter oldDelegate) =>
+      oldDelegate.cell != cell || oldDelegate.color != color;
 }

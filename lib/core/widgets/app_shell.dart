@@ -8,6 +8,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
+import 'ornaments.dart';
 import 'ui.dart';
 
 /// One destination of the main navigation.
@@ -20,20 +21,48 @@ class NavDest {
 }
 
 List<NavDest> navFor(AppLocalizations l, Role? role) => [
-  NavDest('/', Icons.space_dashboard_outlined, Icons.space_dashboard, l.navHome),
+  NavDest(
+    '/',
+    Icons.space_dashboard_outlined,
+    Icons.space_dashboard,
+    l.navHome,
+  ),
   NavDest('/directory', Icons.people_outline, Icons.people, l.navDirectory),
-  if (role?.canManageDirectory ?? false) NavDest('/admin/directory', Icons.edit_note_outlined, Icons.edit_note, l.navManageDirectory),
-  if (role == Role.superAdmin) NavDest('/admin/accounts', Icons.admin_panel_settings_outlined, Icons.admin_panel_settings, l.navAccounts),
+  if (role?.canManageDirectory ?? false)
+    NavDest(
+      '/admin/directory',
+      Icons.edit_note_outlined,
+      Icons.edit_note,
+      l.navManageDirectory,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/accounts',
+      Icons.admin_panel_settings_outlined,
+      Icons.admin_panel_settings,
+      l.navAccounts,
+    ),
 ];
 
 /// Frame of every signed-in screen: daylight background, navigation
 /// (sidebar on wide screens, bottom bar on phones), and a page header with
 /// title, live clock and date.
 class AppShell extends ConsumerWidget {
-  const AppShell({super.key, required this.location, required this.title, this.subtitle, this.actions = const [], required this.child});
+  const AppShell({
+    super.key,
+    required this.location,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+    this.showHeader = true,
+    required this.child,
+  });
 
   final String location;
   final String title;
+
+  /// False when the page draws its own header (home banner).
+  final bool showHeader;
   final String? subtitle;
   final List<Widget> actions;
   final Widget child;
@@ -43,7 +72,9 @@ class AppShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
     final dests = navFor(l, user?.role);
-    final selected = dests.indexWhere((d) => d.path == location).clamp(0, dests.length - 1);
+    final selected = dests
+        .indexWhere((d) => d.path == location)
+        .clamp(0, dests.length - 1);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -52,7 +83,14 @@ class AppShell extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             final wide = box.maxWidth >= 1000;
-            final page = _Page(title: title, subtitle: subtitle, actions: actions, compact: box.maxWidth < 700, child: child);
+            final page = _Page(
+              title: title,
+              subtitle: subtitle,
+              actions: actions,
+              showHeader: showHeader,
+              compact: box.maxWidth < 700,
+              child: child,
+            );
             if (wide) {
               return Row(
                 children: [
@@ -75,8 +113,16 @@ class AppShell extends ConsumerWidget {
 }
 
 class _Page extends StatelessWidget {
-  const _Page({required this.title, required this.subtitle, required this.actions, required this.compact, required this.child});
+  const _Page({
+    required this.title,
+    required this.subtitle,
+    required this.actions,
+    required this.showHeader,
+    required this.compact,
+    required this.child,
+  });
 
+  final bool showHeader;
   final String title;
   final String? subtitle;
   final List<Widget> actions;
@@ -92,27 +138,48 @@ class _Page extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: compact ? text.headlineMedium : text.displaySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: Space.xs),
-                      Text(subtitle!, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+          if (showHeader) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: compact
+                            ? text.headlineMedium
+                            : text.displaySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          subtitle!,
+                          style: text.bodyMedium?.copyWith(
+                            color: Palette.muted,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              if (!compact) const HeaderClock(),
-            ],
-          ),
+                if (!compact) const HeaderClock(),
+              ],
+            ),
+            const SizedBox(height: Space.m),
+            const Frieze(height: 10, opacity: .3),
+          ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: Space.l),
-            Wrap(spacing: Space.s, runSpacing: Space.s, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: actions,
+            ),
           ],
           SizedBox(height: compact ? Space.m : Space.l),
           Expanded(child: child),
@@ -131,8 +198,8 @@ class HeaderClock extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider)();
-    final hhmm = DateFormat.Hm(locale).format(now);
-    final date = DateFormat.yMMMMEEEEd(locale).format(now);
+    final hhmm = latinDigits(DateFormat.Hm(locale).format(now));
+    final date = latinDigits(DateFormat.yMMMMEEEEd(locale).format(now));
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -149,11 +216,17 @@ class HeaderClock extends ConsumerWidget {
                 fontWeight: FontWeight.w200,
                 height: 1,
                 color: Palette.text,
-                fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()],
+                fontFeatures: [
+                  FontFeature.liningFigures(),
+                  FontFeature.tabularFigures(),
+                ],
               ),
             ),
             const SizedBox(height: 6),
-            Text(date[0].toUpperCase() + date.substring(1), style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              date[0].toUpperCase() + date.substring(1),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
         ),
       ],
@@ -179,73 +252,114 @@ class _Sidebar extends ConsumerWidget {
         color: const Color(0x33000000),
         border: BorderDirectional(end: const BorderSide(color: Palette.line)),
       ),
-      child: SafeArea(
-        right: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.s),
-                child: Row(
-                  children: [
-                    const BrandMark(size: 34),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: StarLattice(cell: 44, color: Color(0x0BD4B25A)),
+          ),
+          SafeArea(
+            right: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.m,
+                Space.l,
+                Space.m,
+                Space.m,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.s),
+                    child: Row(
+                      children: [
+                        const BrandMark(size: 34),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                ar ? l.appName : 'Smart Secretariat',
+                                style: text.titleLarge,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                l.ministryName,
+                                style: text.bodySmall?.copyWith(fontSize: 11),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Space.l),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: Space.s),
+                    child: Frieze(height: 10, opacity: .35),
+                  ),
+                  const SizedBox(height: Space.l),
+                  for (var i = 0; i < dests.length; i++)
+                    _NavItem(dest: dests[i], selected: i == selected),
+                  const Spacer(),
+                  const _LanguageToggle(),
+                  const SizedBox(height: Space.m),
+                  if (user != null)
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Palette.line),
+                        color: const Color(0x0AFFFFFF),
+                      ),
+                      child: Row(
                         children: [
-                          Text(ar ? l.appName : 'Smart Secretariat', style: text.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          Text(l.ministryName, style: text.bodySmall?.copyWith(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          GoldAvatar(initials: user.initials, size: 40),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  user.displayName,
+                                  style: text.titleMedium?.copyWith(
+                                    fontSize: 14,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  roleName(l, user.role),
+                                  style: text.bodySmall?.copyWith(
+                                    fontSize: 12,
+                                    color: Palette.gold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: l.signOut,
+                            icon: const Icon(
+                              Icons.logout,
+                              size: 20,
+                              color: Palette.muted,
+                            ),
+                            onPressed: () =>
+                                ref.read(authRepositoryProvider).signOut(),
+                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
-              const SizedBox(height: Space.xl),
-              for (var i = 0; i < dests.length; i++) _NavItem(dest: dests[i], selected: i == selected),
-              const Spacer(),
-              const _LanguageToggle(),
-              const SizedBox(height: Space.m),
-              if (user != null)
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Palette.line),
-                    color: const Color(0x0AFFFFFF),
-                  ),
-                  child: Row(
-                    children: [
-                      GoldAvatar(initials: user.initials, size: 40),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              user.displayName,
-                              style: text.titleMedium?.copyWith(fontSize: 14),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(roleName(l, user.role), style: text.bodySmall?.copyWith(fontSize: 12, color: Palette.gold)),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: l.signOut,
-                        icon: const Icon(Icons.logout, size: 20, color: Palette.muted),
-                        onPressed: () => ref.read(authRepositoryProvider).signOut(),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -273,11 +387,17 @@ class _NavItem extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               color: selected ? Palette.selected : Colors.transparent,
-              border: Border.all(color: selected ? Palette.cardBorder : Colors.transparent),
+              border: Border.all(
+                color: selected ? Palette.cardBorder : Colors.transparent,
+              ),
             ),
             child: Row(
               children: [
-                Icon(selected ? dest.selectedIcon : dest.icon, size: 22, color: selected ? Palette.gold : Palette.muted),
+                Icon(
+                  selected ? dest.selectedIcon : dest.icon,
+                  size: 22,
+                  color: selected ? Palette.gold : Palette.muted,
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
@@ -293,7 +413,10 @@ class _NavItem extends StatelessWidget {
                   Container(
                     width: 6,
                     height: 6,
-                    decoration: const BoxDecoration(color: Palette.gold, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: Palette.gold,
+                      shape: BoxShape.circle,
+                    ),
                   ),
               ],
             ),
@@ -330,13 +453,19 @@ class _BottomNav extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(i == selected ? dests[i].selectedIcon : dests[i].icon, color: i == selected ? Palette.gold : Palette.muted),
+                        Icon(
+                          i == selected ? dests[i].selectedIcon : dests[i].icon,
+                          color: i == selected ? Palette.gold : Palette.muted,
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           dests[i].label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, color: i == selected ? Palette.gold : Palette.muted),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: i == selected ? Palette.gold : Palette.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -367,10 +496,17 @@ class _LanguageToggle extends ConsumerWidget {
             duration: const Duration(milliseconds: 180),
             height: 38,
             alignment: Alignment.center,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: on ? Palette.selected : Colors.transparent),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: on ? Palette.selected : Colors.transparent,
+            ),
             child: Text(
               label,
-              style: TextStyle(fontFamily: family, fontSize: 13, color: on ? Palette.gold : Palette.muted),
+              style: TextStyle(
+                fontFamily: family,
+                fontSize: 13,
+                color: on ? Palette.gold : Palette.muted,
+              ),
             ),
           ),
         ),
@@ -383,7 +519,12 @@ class _LanguageToggle extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Palette.line),
       ),
-      child: Row(children: [seg('fr', l.languageFrench, Fonts.sans), seg('ar', l.languageArabic, Fonts.arabic)]),
+      child: Row(
+        children: [
+          seg('fr', l.languageFrench, Fonts.sans),
+          seg('ar', l.languageArabic, Fonts.arabic),
+        ],
+      ),
     );
   }
 }
@@ -402,7 +543,13 @@ String roleName(AppLocalizations l, Role r) => switch (r) {
 
 /// Small rounded status label ("Visible", "Tablette").
 class Pill extends StatelessWidget {
-  const Pill({super.key, required this.label, this.color = Palette.gold, this.icon, this.filled = false});
+  const Pill({
+    super.key,
+    required this.label,
+    this.color = Palette.gold,
+    this.icon,
+    this.filled = false,
+  });
 
   final String label;
   final Color color;
@@ -421,13 +568,20 @@ class Pill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 6)],
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 6),
+          ],
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: color),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: color,
+              ),
             ),
           ),
         ],
@@ -438,7 +592,13 @@ class Pill extends StatelessWidget {
 
 /// Rounded search field used above lists.
 class SearchField extends StatelessWidget {
-  const SearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.width = 380});
+  const SearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    this.width = 380,
+  });
 
   final TextEditingController controller;
   final String hint;
@@ -497,7 +657,14 @@ class TCol {
 /// Glass table with a header row and hairline-separated rows. Cells of
 /// columns whose [TCol.minWidth] exceeds the width are dropped.
 class TableFrame extends StatelessWidget {
-  const TableFrame({super.key, required this.columns, required this.rowCount, required this.cell, this.onTapRow, this.empty});
+  const TableFrame({
+    super.key,
+    required this.columns,
+    required this.rowCount,
+    required this.cell,
+    this.onTapRow,
+    this.empty,
+  });
 
   final List<TCol> columns;
   final int rowCount;
@@ -516,53 +683,207 @@ class TableFrame extends StatelessWidget {
         Widget line(List<Widget> cells) => Row(children: cells);
         Widget wrapCell(int c, Widget w) => Expanded(
           flex: columns[c].flex,
-          child: Align(alignment: columns[c].end ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart, child: w),
-        );
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Palette.line),
-            color: const Color(0x0DFFFFFF),
+          child: Align(
+            alignment: columns[c].end
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: w,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: Space.l),
-                decoration: const BoxDecoration(
-                  color: Color(0x14D4B25A),
-                  border: Border(bottom: BorderSide(color: Palette.line)),
+        );
+        return Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Palette.line),
+              color: const Color(0x0DFFFFFF),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                  decoration: const BoxDecoration(
+                    color: Color(0x14D4B25A),
+                    border: Border(bottom: BorderSide(color: Palette.line)),
+                  ),
+                  child: line([
+                    for (final c in visible)
+                      wrapCell(
+                        c,
+                        Text(
+                          columns[c].label,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: Palette.gold),
+                        ),
+                      ),
+                  ]),
                 ),
-                child: line([
-                  for (final c in visible)
-                    wrapCell(c, Text(columns[c].label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Palette.gold))),
-                ]),
-              ),
-              Expanded(
-                child: rowCount == 0 && empty != null
-                    ? Center(child: empty)
-                    : Material(
-                        type: MaterialType.transparency,
-                        child: ListView.separated(
-                          itemCount: rowCount,
-                          separatorBuilder: (_, _) => const Divider(height: 1, color: Palette.line),
-                          itemBuilder: (context, r) => InkWell(
-                            onTap: onTapRow == null ? null : () => onTapRow!(r),
-                            hoverColor: const Color(0x0FD4B25A),
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 72),
-                              padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 10),
-                              child: line([for (final c in visible) wrapCell(c, cell(context, r, c))]),
+                Flexible(
+                  child: rowCount == 0 && empty != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(Space.xl),
+                          child: Center(child: empty),
+                        )
+                      : Material(
+                          type: MaterialType.transparency,
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: rowCount,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1, color: Palette.line),
+                            itemBuilder: (context, r) => InkWell(
+                              onTap: onTapRow == null
+                                  ? null
+                                  : () => onTapRow!(r),
+                              hoverColor: const Color(0x0FD4B25A),
+                              child: Container(
+                                constraints: const BoxConstraints(
+                                  minHeight: 72,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.l,
+                                  vertical: 10,
+                                ),
+                                child: line([
+                                  for (final c in visible)
+                                    wrapCell(c, cell(context, r, c)),
+                                ]),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
+}
+
+/// Standard dialog: icon badge, title, ornament, body, actions.
+class FormDialog extends StatelessWidget {
+  const FormDialog({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.child,
+    this.actions = const [],
+    this.maxWidth = 560,
+  });
+
+  final String title;
+  final IconData icon;
+  final Widget child;
+  final List<Widget> actions;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(Space.m),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: const Color(0xFF0B2D23),
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: Palette.cardBorder),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66000000),
+                blurRadius: 40,
+                offset: Offset(0, 20),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Stack(
+                children: [
+                  const Positioned.fill(
+                    child: StarLattice(cell: 32, color: Color(0x12D4B25A)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.l,
+                      Space.l,
+                      Space.l,
+                      Space.m,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Palette.selected,
+                            border: Border.all(color: Palette.cardBorder),
+                          ),
+                          child: Icon(icon, color: Palette.gold, size: 22),
+                        ),
+                        const SizedBox(width: Space.m),
+                        Expanded(child: Text(title, style: text.headlineSmall)),
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .closeButtonTooltip,
+                          icon: const Icon(Icons.close, color: Palette.muted),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Frieze(height: 8, opacity: .3),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(Space.l),
+                  child: child,
+                ),
+              ),
+              if (actions.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.l,
+                    vertical: Space.m,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: Color(0x0FFFFFFF),
+                    border: Border(top: BorderSide(color: Palette.line)),
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: Space.s,
+                    runSpacing: Space.s,
+                    children: actions,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Mauritania writes Western digits, also in Arabic text: "١٩:١٦" → "19:16".
+String latinDigits(String s) {
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  final b = StringBuffer();
+  for (final r in s.runes) {
+    final i = eastern.indexOf(String.fromCharCode(r));
+    b.write(i >= 0 ? '$i' : String.fromCharCode(r));
+  }
+  return b.toString();
 }

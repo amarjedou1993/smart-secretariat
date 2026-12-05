@@ -10,8 +10,12 @@ import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../l10n/app_localizations.dart';
 
-final _accountsProvider = StreamProvider<List<Account>>((ref) => ref.watch(accountRepositoryProvider).watchAll());
-final _peopleProvider = StreamProvider<List<Person>>((ref) => ref.watch(directoryRepositoryProvider).watchPeople());
+final _accountsProvider = StreamProvider<List<Account>>(
+  (ref) => ref.watch(accountRepositoryProvider).watchAll(),
+);
+final _peopleProvider = StreamProvider<List<Person>>(
+  (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
+);
 
 String roleLabel(AppLocalizations l, Role r) => roleName(l, r);
 
@@ -38,7 +42,12 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     final text = Theme.of(context).textTheme;
     final q = _search.text.trim().toLowerCase();
     final accounts = (ref.watch(_accountsProvider).value ?? const <Account>[])
-        .where((a) => q.isEmpty || a.displayName.toLowerCase().contains(q) || (a.email ?? '').contains(q))
+        .where(
+          (a) =>
+              q.isEmpty ||
+              a.displayName.toLowerCase().contains(q) ||
+              (a.email ?? '').contains(q),
+        )
         .toList();
     final me = ref.watch(currentUserProvider).value;
 
@@ -47,8 +56,17 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       title: l.accountsTitle,
       subtitle: l.accountsSubtitle,
       actions: [
-        SearchField(controller: _search, hint: l.filterSearchAccounts, width: 340, onChanged: (_) => setState(() {})),
-        PillButton(label: l.addAccount, icon: const Icon(Icons.add, size: 20), onPressed: () => _showCreate(context, ref)),
+        SearchField(
+          controller: _search,
+          hint: l.filterSearchAccounts,
+          width: 340,
+          onChanged: (_) => setState(() {}),
+        ),
+        PillButton(
+          label: l.addAccount,
+          icon: const Icon(Icons.add, size: 20),
+          onPressed: () => _showCreate(context, ref),
+        ),
       ],
       child: Padding(
         padding: const EdgeInsets.only(bottom: Space.l),
@@ -61,7 +79,10 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             TCol(l.colActions, flex: 1, end: true),
           ],
           rowCount: accounts.length,
-          empty: Text(l.noResults, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+          empty: Text(
+            l.noResults,
+            style: text.bodyMedium?.copyWith(color: Palette.muted),
+          ),
           cell: (context, r, c) {
             final a = accounts[r];
             final isMe = a.uid == me?.uid;
@@ -76,8 +97,19 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(a.displayName, style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          if (a.email != null) Text(a.email!, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(
+                            a.displayName,
+                            style: text.titleMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (a.email != null)
+                            Text(
+                              a.email!,
+                              style: text.bodySmall,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                         ],
                       ),
                     ),
@@ -85,16 +117,34 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 );
               case 1:
                 return a.kind == AccountKind.device
-                    ? Pill(label: l.accountKindDevice, icon: Icons.tablet_android_outlined)
-                    : Pill(label: l.accountKindDashboard, icon: Icons.desktop_windows_outlined, color: const Color(0xFF9EC5E8));
+                    ? Pill(
+                        label: l.accountKindDevice,
+                        icon: Icons.tablet_android_outlined,
+                      )
+                    : Pill(
+                        label: l.accountKindDashboard,
+                        icon: Icons.desktop_windows_outlined,
+                        color: const Color(0xFF9EC5E8),
+                      );
               case 2:
-                if (a.enrolmentCode == null) return Text('—', style: text.bodySmall);
+                if (a.enrolmentCode == null)
+                  return Text('—', style: text.bodySmall);
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: const Color(0x14FFFFFF)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0x14FFFFFF),
+                  ),
                   child: SelectableText(
                     a.enrolmentCode!,
-                    style: const TextStyle(letterSpacing: 3, fontWeight: FontWeight.w600, color: Palette.gold),
+                    style: const TextStyle(
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.w600,
+                      color: Palette.gold,
+                    ),
                   ),
                 );
               case 3:
@@ -105,14 +155,26 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   underline: const SizedBox.shrink(),
                   borderRadius: BorderRadius.circular(14),
                   style: text.bodyMedium,
-                  items: [for (final r in Role.values) DropdownMenuItem(value: r, child: Text(roleLabel(l, r)))],
-                  onChanged: isMe ? null : (r) => ref.read(accountRepositoryProvider).setRole(a.uid, r!),
+                  items: [
+                    for (final r in Role.values)
+                      DropdownMenuItem(value: r, child: Text(roleLabel(l, r))),
+                  ],
+                  onChanged: isMe
+                      ? null
+                      : (r) => ref
+                            .read(accountRepositoryProvider)
+                            .setRole(a.uid, r!),
                 );
               default:
                 return IconButton(
                   tooltip: l.revoke,
-                  icon: Icon(Icons.person_off_outlined, color: isMe ? Palette.ghost : Palette.alert),
-                  onPressed: isMe ? null : () => _confirmRevoke(context, ref, a),
+                  icon: Icon(
+                    Icons.person_off_outlined,
+                    color: isMe ? Palette.ghost : Palette.alert,
+                  ),
+                  onPressed: isMe
+                      ? null
+                      : () => _confirmRevoke(context, ref, a),
                 );
             }
           },
@@ -122,33 +184,33 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   }
 }
 
-Future<void> _confirmRevoke(BuildContext context, WidgetRef ref, Account a) async {
+Future<void> _confirmRevoke(
+  BuildContext context,
+  WidgetRef ref,
+  Account a,
+) async {
   final l = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
     context: context,
     barrierColor: const Color(0xCC03130E),
-    builder: (context) => Dialog(
-      backgroundColor: Colors.transparent,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 440),
-        child: GlassCard(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l.revokeConfirm(a.displayName), style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: Space.l),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: Space.s,
-                children: [
-                  PillButton(label: l.cancel, kind: PillKind.ghost, onPressed: () => Navigator.of(context).pop(false)),
-                  PillButton(label: l.revoke, onPressed: () => Navigator.of(context).pop(true)),
-                ],
-              ),
-            ],
-          ),
+    builder: (context) => FormDialog(
+      title: l.revoke,
+      icon: Icons.person_off_outlined,
+      maxWidth: 460,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(false),
         ),
+        PillButton(
+          label: l.revoke,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+      child: Text(
+        l.revokeConfirm(a.displayName),
+        style: Theme.of(context).textTheme.bodyLarge,
       ),
     ),
   );
@@ -156,13 +218,18 @@ Future<void> _confirmRevoke(BuildContext context, WidgetRef ref, Account a) asyn
 }
 
 Future<void> _showCreate(BuildContext context, WidgetRef ref) =>
-    showDialog<void>(context: context, barrierColor: const Color(0xCC03130E), builder: (_) => const _CreateAccountDialog());
+    showDialog<void>(
+      context: context,
+      barrierColor: const Color(0xCC03130E),
+      builder: (_) => const _CreateAccountDialog(),
+    );
 
 class _CreateAccountDialog extends ConsumerStatefulWidget {
   const _CreateAccountDialog();
 
   @override
-  ConsumerState<_CreateAccountDialog> createState() => _CreateAccountDialogState();
+  ConsumerState<_CreateAccountDialog> createState() =>
+      _CreateAccountDialogState();
 }
 
 class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
@@ -198,7 +265,11 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
       final Account created;
       if (_kind == AccountKind.device) {
         final person = people.firstWhere((p) => p.id == _personId);
-        created = await repo.createDeviceAccount(person: person, role: _role, pin: _pin.text);
+        created = await repo.createDeviceAccount(
+          person: person,
+          role: _role,
+          pin: _pin.text,
+        );
       } else {
         created = await repo.createDashboardAccount(
           displayName: _name.text.trim(),
@@ -228,7 +299,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final people = ref.watch(_peopleProvider).value ?? const <Person>[];
-    String? required(String? v) => (v == null || v.trim().isEmpty) ? l.requiredField : null;
+    String? required(String? v) =>
+        (v == null || v.trim().isEmpty) ? l.requiredField : null;
 
     final Widget body;
     if (_created case final a?) {
@@ -242,14 +314,25 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
             SelectableText(
               a.enrolmentCode!,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 40, letterSpacing: 10, color: Palette.gold),
+              style: const TextStyle(
+                fontSize: 40,
+                letterSpacing: 10,
+                color: Palette.gold,
+              ),
             ),
             const SizedBox(height: Space.s),
-            Text(l.enrolmentHelp, textAlign: TextAlign.center, style: text.bodyMedium),
+            Text(
+              l.enrolmentHelp,
+              textAlign: TextAlign.center,
+              style: text.bodyMedium,
+            ),
           ] else
             Text(a.email ?? '', style: text.titleMedium),
           const SizedBox(height: Space.l),
-          PillButton(label: l.close, onPressed: () => Navigator.of(context).pop()),
+          PillButton(
+            label: l.close,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ],
       );
     } else {
@@ -259,34 +342,53 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.addAccount, style: text.headlineSmall),
-            const SizedBox(height: Space.m),
             SegmentedButton<AccountKind>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(
+                selectedBackgroundColor: Palette.gold,
+                selectedForegroundColor: Palette.night,
+                foregroundColor: Palette.text,
+                side: const BorderSide(color: Palette.cardBorder),
+                minimumSize: const Size(0, 48),
+              ),
               segments: [
-                ButtonSegment(value: AccountKind.device, label: Text(l.accountKindDevice)),
-                ButtonSegment(value: AccountKind.dashboard, label: Text(l.accountKindDashboard)),
+                ButtonSegment(
+                  value: AccountKind.device,
+                  label: Text(l.accountKindDevice),
+                  icon: const Icon(Icons.tablet_android_outlined),
+                ),
+                ButtonSegment(
+                  value: AccountKind.dashboard,
+                  label: Text(l.accountKindDashboard),
+                  icon: const Icon(Icons.desktop_windows_outlined),
+                ),
               ],
               selected: {_kind},
               onSelectionChanged: (s) => setState(() {
                 _kind = s.first;
-                _role = _kind == AccountKind.device ? Role.minister : Role.secretariat;
+                _role = _kind == AccountKind.device
+                    ? Role.minister
+                    : Role.secretariat;
               }),
             ),
-            const SizedBox(height: Space.s),
+            const SizedBox(height: Space.l),
             DropdownButtonFormField<String?>(
               initialValue: _personId,
               isExpanded: true,
               dropdownColor: Palette.night,
               decoration: InputDecoration(labelText: l.personLabel),
               items: [
-                if (_kind == AccountKind.dashboard) DropdownMenuItem(value: null, child: Text(l.noneOption)),
+                if (_kind == AccountKind.dashboard)
+                  DropdownMenuItem(value: null, child: Text(l.noneOption)),
                 for (final p in people)
                   DropdownMenuItem(
                     value: p.id,
                     child: Text(p.fullName, overflow: TextOverflow.ellipsis),
                   ),
               ],
-              validator: (v) => _kind == AccountKind.device && v == null ? l.requiredField : null,
+              validator: (v) => _kind == AccountKind.device && v == null
+                  ? l.requiredField
+                  : null,
               onChanged: (v) => setState(() {
                 _personId = v;
                 final p = people.where((p) => p.id == v).firstOrNull;
@@ -296,15 +398,20 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 }
               }),
             ),
+            const SizedBox(height: Space.m),
             DropdownButtonFormField<Role>(
               key: ValueKey(_role),
               initialValue: _role,
               isExpanded: true,
               dropdownColor: Palette.night,
               decoration: InputDecoration(labelText: l.roleLabel),
-              items: [for (final r in Role.values) DropdownMenuItem(value: r, child: Text(roleLabel(l, r)))],
+              items: [
+                for (final r in Role.values)
+                  DropdownMenuItem(value: r, child: Text(roleLabel(l, r))),
+              ],
               onChanged: (r) => setState(() => _role = r!),
             ),
+            const SizedBox(height: Space.m),
             if (_kind == AccountKind.device)
               TextFormField(
                 controller: _pin,
@@ -312,8 +419,13 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 obscureText: true,
                 maxLength: 4,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l.pinLabel, counterText: ''),
-                validator: (v) => (v == null || !RegExp(r'^\d{4}$').hasMatch(v)) ? l.pinFormat : null,
+                decoration: InputDecoration(
+                  labelText: l.pinLabel,
+                  counterText: '',
+                ),
+                validator: (v) => (v == null || !RegExp(r'^\d{4}$').hasMatch(v))
+                    ? l.pinFormat
+                    : null,
               )
             else ...[
               TextFormField(
@@ -321,29 +433,48 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 decoration: InputDecoration(labelText: l.displayNameLabel),
                 validator: required,
               ),
+              const SizedBox(height: Space.m),
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 decoration: InputDecoration(labelText: l.emailLabel),
-                validator: (v) => (v == null || !v.contains('@')) ? l.invalidEmail : null,
+                validator: (v) =>
+                    (v == null || !v.contains('@')) ? l.invalidEmail : null,
               ),
+              const SizedBox(height: Space.m),
               TextFormField(
                 controller: _password,
                 obscureText: true,
-                decoration: InputDecoration(labelText: l.temporaryPasswordLabel),
-                validator: (v) => (v == null || v.length < 8) ? l.weakPassword : null,
+                decoration: InputDecoration(
+                  labelText: l.temporaryPasswordLabel,
+                ),
+                validator: (v) =>
+                    (v == null || v.length < 8) ? l.weakPassword : null,
               ),
             ],
-            if (_error != null) ...[const SizedBox(height: Space.s), Text(_error!, style: text.bodySmall?.copyWith(color: Palette.alert))],
+            if (_error != null) ...[
+              const SizedBox(height: Space.s),
+              Text(
+                _error!,
+                style: text.bodySmall?.copyWith(color: Palette.alert),
+              ),
+            ],
             const SizedBox(height: Space.l),
             Wrap(
               alignment: WrapAlignment.end,
               spacing: Space.s,
               runSpacing: Space.s,
               children: [
-                PillButton(label: l.cancel, kind: PillKind.ghost, onPressed: () => Navigator.of(context).pop()),
-                PillButton(label: l.save, onPressed: _busy ? null : () => _save(people)),
+                PillButton(
+                  label: l.cancel,
+                  kind: PillKind.ghost,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                PillButton(
+                  label: l.save,
+                  onPressed: _busy ? null : () => _save(people),
+                ),
               ],
             ),
           ],
@@ -351,13 +482,13 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
       );
     }
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(Space.m),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: GlassCard(highlight: true, child: SingleChildScrollView(child: body)),
-      ),
+    return FormDialog(
+      title: _created == null ? l.addAccount : l.accountsTitle,
+      icon: _created == null
+          ? Icons.person_add_alt_outlined
+          : Icons.verified_outlined,
+      maxWidth: 560,
+      child: body,
     );
   }
 }

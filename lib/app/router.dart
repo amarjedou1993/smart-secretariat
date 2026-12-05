@@ -42,16 +42,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!signedIn && !atLogin) return '/login';
       if (signedIn && atLogin) return '/';
       final role = auth.currentUser?.role;
-      if (state.matchedLocation == '/admin/accounts' && role != Role.superAdmin) return '/';
-      if (state.matchedLocation.startsWith('/admin') && !(role?.canManageDirectory ?? false)) return '/';
+      if (state.matchedLocation == '/admin/accounts' && role != Role.superAdmin)
+        return '/';
+      if (state.matchedLocation.startsWith('/admin') &&
+          !(role?.canManageDirectory ?? false))
+        return '/';
       return null;
     },
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/directory', builder: (_, _) => const DirectoryScreen()),
-      GoRoute(path: '/admin/directory', builder: (_, _) => const DirectoryAdminScreen()),
-      GoRoute(path: '/admin/accounts', builder: (_, _) => const AccountsScreen()),
+      GoRoute(
+        path: '/admin/directory',
+        builder: (_, _) => const DirectoryAdminScreen(),
+      ),
+      GoRoute(
+        path: '/admin/accounts',
+        builder: (_, _) => const AccountsScreen(),
+      ),
     ],
   );
 });

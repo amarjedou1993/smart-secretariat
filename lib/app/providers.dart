@@ -29,32 +29,47 @@ enum Backend { fake, firebase }
 final backendProvider = Provider<Backend>((ref) => Backend.fake);
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseAuthRepository() : FakeAuthRepository(),
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseAuthRepository()
+      : FakeAuthRepository(),
 );
 final directoryRepositoryProvider = Provider<DirectoryRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseDirectoryRepository() : FakeDirectoryRepository(),
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseDirectoryRepository()
+      : FakeDirectoryRepository(),
 );
 final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseVisitorCategoryRepository() : FakeVisitorCategoryRepository(),
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseVisitorCategoryRepository()
+      : FakeVisitorCategoryRepository(),
 );
 
 final accountRepositoryProvider = Provider<AccountRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase ? FirebaseAccountRepository() : FakeAccountRepository(),
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseAccountRepository()
+      : FakeAccountRepository(),
 );
 
-final currentUserProvider = StreamProvider<AppUser?>((ref) => ref.watch(authRepositoryProvider).watchUser());
+final currentUserProvider = StreamProvider<AppUser?>(
+  (ref) => ref.watch(authRepositoryProvider).watchUser(),
+);
 
-final deviceProfileProvider = FutureProvider<DeviceProfile?>((ref) => ref.watch(authRepositoryProvider).deviceProfile());
+final deviceProfileProvider = FutureProvider<DeviceProfile?>(
+  (ref) => ref.watch(authRepositoryProvider).deviceProfile(),
+);
 
 /// The interface language: French by default, Arabic on demand.
 class LocaleController extends Notifier<Locale> {
   @override
-  Locale build() => const Locale('fr');
+  Locale build() =>
+      const Locale(String.fromEnvironment('LOCALE', defaultValue: 'fr'));
 
   void set(Locale locale) => state = locale;
 }
 
-final localeProvider = NotifierProvider<LocaleController, Locale>(LocaleController.new);
+final localeProvider = NotifierProvider<LocaleController, Locale>(
+  LocaleController.new,
+);
 
 /// The clock used by time-dependent widgets (daylight, sun arc). Tests and
 /// demo rehearsals override it to freeze the time.

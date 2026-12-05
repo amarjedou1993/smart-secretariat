@@ -3,21 +3,66 @@ import '../models.dart';
 /// Fictional demo data. Every name here is invented; the real Ministry of
 /// Culture staff list replaces it in phase 5, with each person's consent.
 abstract final class DemoData {
-  static const ministerProfile = DeviceProfile(personId: 'minister', displayName: 'Monsieur le Ministre', initials: 'MC');
+  static const ministerProfile = DeviceProfile(
+    personId: 'minister',
+    displayName: 'Monsieur le Ministre',
+    initials: 'MC',
+  );
 
   static const categories = [
-    StaffCategory(id: 'sg', nameFr: 'Secrétaire général', nameAr: 'الأمين العام', order: 0),
-    StaffCategory(id: 'director', nameFr: 'Directeurs', nameAr: 'المديرون', order: 1),
-    StaffCategory(id: 'deputy', nameFr: 'Directeurs adjoints', nameAr: 'المديرون المساعدون', order: 2),
-    StaffCategory(id: 'adviser', nameFr: 'Conseillers', nameAr: 'المستشارون', order: 3),
-    StaffCategory(id: 'mission', nameFr: 'Chargés de mission', nameAr: 'المكلفون بمهمة', order: 4),
+    StaffCategory(
+      id: 'sg',
+      nameFr: 'Secrétaire général',
+      nameAr: 'الأمين العام',
+      order: 0,
+    ),
+    StaffCategory(
+      id: 'director',
+      nameFr: 'Directeurs',
+      nameAr: 'المديرون',
+      order: 1,
+    ),
+    StaffCategory(
+      id: 'deputy',
+      nameFr: 'Directeurs adjoints',
+      nameAr: 'المديرون المساعدون',
+      order: 2,
+    ),
+    StaffCategory(
+      id: 'adviser',
+      nameFr: 'Conseillers',
+      nameAr: 'المستشارون',
+      order: 3,
+    ),
+    StaffCategory(
+      id: 'mission',
+      nameFr: 'Chargés de mission',
+      nameAr: 'المكلفون بمهمة',
+      order: 4,
+    ),
   ];
 
   static const directorates = [
-    Directorate(id: 'cabinet', nameFr: 'Cabinet du Ministre', nameAr: 'ديوان الوزير'),
-    Directorate(id: 'heritage', nameFr: 'Direction du Patrimoine culturel', nameAr: 'مديرية التراث الثقافي'),
-    Directorate(id: 'arts', nameFr: 'Direction des Arts et du Spectacle', nameAr: 'مديرية الفنون والعروض'),
-    Directorate(id: 'books', nameFr: 'Direction du Livre et de la Lecture', nameAr: 'مديرية الكتاب والمطالعة'),
+    Directorate(
+      id: 'cabinet',
+      nameFr: 'Cabinet du Ministre',
+      nameAr: 'ديوان الوزير',
+    ),
+    Directorate(
+      id: 'heritage',
+      nameFr: 'Direction du Patrimoine culturel',
+      nameAr: 'مديرية التراث الثقافي',
+    ),
+    Directorate(
+      id: 'arts',
+      nameFr: 'Direction des Arts et du Spectacle',
+      nameAr: 'مديرية الفنون والعروض',
+    ),
+    Directorate(
+      id: 'books',
+      nameFr: 'Direction du Livre et de la Lecture',
+      nameAr: 'مديرية الكتاب والمطالعة',
+    ),
   ];
 
   static const people = [
@@ -131,10 +176,34 @@ abstract final class DemoData {
       bypassDoNotDisturb: true,
       notifySecretariatOnReschedule: true,
     ),
-    VisitorCategory(id: 'official', nameFr: 'Officiel', nameAr: 'رسمي', priority: 4, alert: AlertStyle.priority),
-    VisitorCategory(id: 'press', nameFr: 'Presse', nameAr: 'صحافة', priority: 3, alert: AlertStyle.standard),
-    VisitorCategory(id: 'artist', nameFr: 'Artiste', nameAr: 'فنان', priority: 3, alert: AlertStyle.standard),
-    VisitorCategory(id: 'citizen', nameFr: 'Citoyen', nameAr: 'مواطن', priority: 2, alert: AlertStyle.standard),
+    VisitorCategory(
+      id: 'official',
+      nameFr: 'Officiel',
+      nameAr: 'رسمي',
+      priority: 4,
+      alert: AlertStyle.priority,
+    ),
+    VisitorCategory(
+      id: 'press',
+      nameFr: 'Presse',
+      nameAr: 'صحافة',
+      priority: 3,
+      alert: AlertStyle.standard,
+    ),
+    VisitorCategory(
+      id: 'artist',
+      nameFr: 'Artiste',
+      nameAr: 'فنان',
+      priority: 3,
+      alert: AlertStyle.standard,
+    ),
+    VisitorCategory(
+      id: 'citizen',
+      nameFr: 'Citoyen',
+      nameAr: 'مواطن',
+      priority: 2,
+      alert: AlertStyle.standard,
+    ),
   ];
 
   static final pinAccounts = <String, ({String pin, AppUser user})>{
@@ -184,11 +253,23 @@ abstract final class DemoData {
   static final emailAccounts = <String, ({String password, AppUser user})>{
     'secretariat@demo.mr': (
       password: 'demo1234',
-      user: const AppUser(uid: 'u-sec', personId: 'secretariat', displayName: 'Secrétariat', initials: 'SM', role: Role.secretariat),
+      user: const AppUser(
+        uid: 'u-sec',
+        personId: 'secretariat',
+        displayName: 'Secrétariat',
+        initials: 'SM',
+        role: Role.secretariat,
+      ),
     ),
     'admin@demo.mr': (
       password: 'demo1234',
-      user: const AppUser(uid: 'u-admin', personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: Role.superAdmin),
+      user: const AppUser(
+        uid: 'u-admin',
+        personId: 'admin',
+        displayName: 'Super-administrateur',
+        initials: 'SA',
+        role: Role.superAdmin,
+      ),
     ),
   };
 }

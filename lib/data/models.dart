@@ -23,29 +23,50 @@ enum Role {
 /// The list itself is managed by the secretariat.
 @immutable
 class StaffCategory {
-  const StaffCategory({required this.id, required this.nameFr, required this.nameAr, required this.order});
+  const StaffCategory({
+    required this.id,
+    required this.nameFr,
+    required this.nameAr,
+    required this.order,
+  });
 
   final String id;
   final String nameFr;
   final String nameAr;
   final int order;
 
-  Map<String, Object?> toMap() => {'nameFr': nameFr, 'nameAr': nameAr, 'order': order};
+  Map<String, Object?> toMap() => {
+    'nameFr': nameFr,
+    'nameAr': nameAr,
+    'order': order,
+  };
   factory StaffCategory.fromMap(String id, Map<String, Object?> m) =>
-      StaffCategory(id: id, nameFr: m['nameFr'] as String, nameAr: m['nameAr'] as String, order: (m['order'] as num).toInt());
+      StaffCategory(
+        id: id,
+        nameFr: m['nameFr'] as String,
+        nameAr: m['nameAr'] as String,
+        order: (m['order'] as num).toInt(),
+      );
 }
 
 @immutable
 class Directorate {
-  const Directorate({required this.id, required this.nameFr, required this.nameAr});
+  const Directorate({
+    required this.id,
+    required this.nameFr,
+    required this.nameAr,
+  });
 
   final String id;
   final String nameFr;
   final String nameAr;
 
   Map<String, Object?> toMap() => {'nameFr': nameFr, 'nameAr': nameAr};
-  factory Directorate.fromMap(String id, Map<String, Object?> m) =>
-      Directorate(id: id, nameFr: m['nameFr'] as String, nameAr: m['nameAr'] as String);
+  factory Directorate.fromMap(String id, Map<String, Object?> m) => Directorate(
+    id: id,
+    nameFr: m['nameFr'] as String,
+    nameAr: m['nameAr'] as String,
+  );
 }
 
 /// A member of staff, as shown in the directory.
@@ -83,14 +104,24 @@ class Person {
   /// and last words, ignoring "Ould" / "Mint" particles.
   String get initials {
     const particles = {'ould', 'mint', 'ben', 'bint', 'el', 'al'};
-    final words = fullName.split(RegExp(r'\s+')).where((w) => w.isNotEmpty && !particles.contains(w.toLowerCase())).toList();
+    final words = fullName
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty && !particles.contains(w.toLowerCase()))
+        .toList();
     if (words.isEmpty) return '?';
     final first = words.first[0];
     final last = words.length > 1 ? words.last[0] : '';
     return (first + last).toUpperCase();
   }
 
-  Person copyWith({String? photoUrl, bool? active, String? titleFr, String? titleAr, String? categoryId, String? directorateId}) => Person(
+  Person copyWith({
+    String? photoUrl,
+    bool? active,
+    String? titleFr,
+    String? titleAr,
+    String? categoryId,
+    String? directorateId,
+  }) => Person(
     id: id,
     fullName: fullName,
     titleFr: titleFr ?? this.titleFr,
@@ -174,22 +205,30 @@ class VisitorCategory {
     'notifySecretariatOnReschedule': notifySecretariatOnReschedule,
   };
 
-  factory VisitorCategory.fromMap(String id, Map<String, Object?> m) => VisitorCategory(
-    id: id,
-    nameFr: m['nameFr'] as String,
-    nameAr: m['nameAr'] as String,
-    priority: (m['priority'] as num).toInt(),
-    alert: AlertStyle.values.byName(m['alert'] as String),
-    sound: (m['sound'] as String?) ?? 'standard',
-    bypassDoNotDisturb: (m['bypassDoNotDisturb'] as bool?) ?? false,
-    notifySecretariatOnReschedule: (m['notifySecretariatOnReschedule'] as bool?) ?? false,
-  );
+  factory VisitorCategory.fromMap(String id, Map<String, Object?> m) =>
+      VisitorCategory(
+        id: id,
+        nameFr: m['nameFr'] as String,
+        nameAr: m['nameAr'] as String,
+        priority: (m['priority'] as num).toInt(),
+        alert: AlertStyle.values.byName(m['alert'] as String),
+        sound: (m['sound'] as String?) ?? 'standard',
+        bypassDoNotDisturb: (m['bypassDoNotDisturb'] as bool?) ?? false,
+        notifySecretariatOnReschedule:
+            (m['notifySecretariatOnReschedule'] as bool?) ?? false,
+      );
 }
 
 /// The signed-in user.
 @immutable
 class AppUser {
-  const AppUser({required this.uid, required this.personId, required this.displayName, required this.initials, required this.role});
+  const AppUser({
+    required this.uid,
+    required this.personId,
+    required this.displayName,
+    required this.initials,
+    required this.role,
+  });
 
   final String uid;
   final String personId;
@@ -202,7 +241,12 @@ class AppUser {
 /// a 4-digit PIN instead of a password. Set when the device is enrolled.
 @immutable
 class DeviceProfile {
-  const DeviceProfile({required this.personId, required this.displayName, required this.initials, this.authEmail});
+  const DeviceProfile({
+    required this.personId,
+    required this.displayName,
+    required this.initials,
+    this.authEmail,
+  });
 
   final String personId;
   final String displayName;
@@ -211,7 +255,12 @@ class DeviceProfile {
   /// Internal sign-in identity of the device account (never shown).
   final String? authEmail;
 
-  Map<String, Object?> toMap() => {'personId': personId, 'displayName': displayName, 'initials': initials, 'authEmail': authEmail};
+  Map<String, Object?> toMap() => {
+    'personId': personId,
+    'displayName': displayName,
+    'initials': initials,
+    'authEmail': authEmail,
+  };
   factory DeviceProfile.fromMap(Map<String, Object?> m) => DeviceProfile(
     personId: m['personId'] as String,
     displayName: m['displayName'] as String,

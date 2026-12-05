@@ -26,5 +26,7 @@ Future<void> main() async {
     await auth.signInWithEmail(autologin, 'demo1234');
     overrides.add(authRepositoryProvider.overrideWithValue(auth));
   }
-  runApp(ProviderScope(overrides: overrides, child: const SmartSecretariatApp()));
+  runApp(
+    ProviderScope(overrides: overrides, child: const SmartSecretariatApp()),
+  );
 }

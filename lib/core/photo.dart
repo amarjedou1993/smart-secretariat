@@ -25,9 +25,22 @@ String? portraitDataUri(Uint8List bytes, {int size = 320, int quality = 82}) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
   final oriented = img.bakeOrientation(decoded);
-  final side = oriented.width < oriented.height ? oriented.width : oriented.height;
-  final square = img.copyCrop(oriented, x: (oriented.width - side) ~/ 2, y: (oriented.height - side) ~/ 2, width: side, height: side);
-  final small = img.copyResize(square, width: size, height: size, interpolation: img.Interpolation.average);
+  final side = oriented.width < oriented.height
+      ? oriented.width
+      : oriented.height;
+  final square = img.copyCrop(
+    oriented,
+    x: (oriented.width - side) ~/ 2,
+    y: (oriented.height - side) ~/ 2,
+    width: side,
+    height: side,
+  );
+  final small = img.copyResize(
+    square,
+    width: size,
+    height: size,
+    interpolation: img.Interpolation.average,
+  );
   return 'data:image/jpeg;base64,${base64Encode(img.encodeJpg(small, quality: quality))}';
 }
 

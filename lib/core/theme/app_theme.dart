@@ -17,7 +17,14 @@ ThemeData buildTheme(Locale locale) {
   // Lining, tabular figures everywhere: old-style digits
   // make times and PINs look like letters ("I8:36", "o").
   const figures = [FontFeature.liningFigures(), FontFeature.tabularFigures()];
-  TextStyle t(String family, double size, FontWeight weight, {double? height, double? spacing, Color color = Palette.text}) => TextStyle(
+  TextStyle t(
+    String family,
+    double size,
+    FontWeight weight, {
+    double? height,
+    double? spacing,
+    Color color = Palette.text,
+  }) => TextStyle(
     fontFamily: family,
     fontSize: size,
     fontWeight: weight,
@@ -40,7 +47,13 @@ ThemeData buildTheme(Locale locale) {
     bodySmall: t(body, 13, FontWeight.w400, height: 1.4, color: Palette.muted),
     labelLarge: t(body, 15, FontWeight.w600),
     labelMedium: t(body, 13, FontWeight.w500),
-    labelSmall: t(body, 11, FontWeight.w600, spacing: isArabic ? 0 : 1.4, color: Palette.muted),
+    labelSmall: t(
+      body,
+      11,
+      FontWeight.w600,
+      spacing: isArabic ? 0 : 1.4,
+      color: Palette.muted,
+    ),
   );
 
   final scheme = const ColorScheme.dark(
@@ -66,12 +79,57 @@ ThemeData buildTheme(Locale locale) {
     dividerColor: Palette.line,
     splashFactory: InkSparkle.splashFactory,
     inputDecorationTheme: InputDecorationTheme(
-      labelStyle: textTheme.bodySmall,
+      filled: true,
+      fillColor: const Color(0x12FFFFFF),
+      isDense: false,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      labelStyle: textTheme.bodyMedium?.copyWith(color: Palette.muted),
+      floatingLabelStyle: textTheme.bodyMedium?.copyWith(color: Palette.gold),
       hintStyle: textTheme.bodyMedium?.copyWith(color: Palette.placeholder),
-      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Palette.cardBorder)),
-      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Palette.gold, width: 1.5)),
-      errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Palette.alert)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.field),
+        borderSide: const BorderSide(color: Palette.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.field),
+        borderSide: const BorderSide(color: Palette.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.field),
+        borderSide: const BorderSide(color: Palette.gold, width: 1.4),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.field),
+        borderSide: const BorderSide(color: Palette.alert),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.field),
+        borderSide: const BorderSide(color: Palette.alert, width: 1.4),
+      ),
     ),
-    textSelectionTheme: const TextSelectionThemeData(cursorColor: Palette.gold, selectionColor: Palette.selected),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Palette.night,
+      contentTextStyle: textTheme.bodyMedium,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Palette.cardBorder),
+      ),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: Palette.midnight,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Palette.cardBorder),
+      ),
+      textStyle: textTheme.bodySmall?.copyWith(color: Palette.text),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
+    ),
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: Palette.gold,
+      selectionColor: Palette.selected,
+    ),
   );
 }

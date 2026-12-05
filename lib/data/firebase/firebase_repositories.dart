@@ -16,15 +16,20 @@ import '../repositories.dart';
 /// people, staffCategories, directorates, visitorCategories, meta/bootstrap.
 /// The on-premise trial replaces this file; screens never see Firebase.
 
-Role _role(Object? name) => Role.values.firstWhere((r) => r.name == name, orElse: () => Role.reception);
+Role _role(Object? name) =>
+    Role.values.firstWhere((r) => r.name == name, orElse: () => Role.reception);
 
 /// Password of a device account, derived from the person and the PIN. The
 /// demo relies on Firebase's sign-in throttling; the on-premise server (phase
 /// 6) checks PINs itself with a proper lockout.
-String devicePassword(String personId, String pin) => 'pin:$pin:$personId:smart-secretariat';
+String devicePassword(String personId, String pin) =>
+    'pin:$pin:$personId:smart-secretariat';
 
 const _codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-String _randomCode(Random r, int n) => List.generate(n, (_) => _codeAlphabet[r.nextInt(_codeAlphabet.length)]).join();
+String _randomCode(Random r, int n) => List.generate(
+  n,
+  (_) => _codeAlphabet[r.nextInt(_codeAlphabet.length)],
+).join();
 
 const _profileKey = 'deviceProfile';
 
@@ -62,7 +67,11 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<DeviceProfile?> deviceProfile() async {
     final raw = (await SharedPreferences.getInstance()).getString(_profileKey);
-    return raw == null ? null : DeviceProfile.fromMap((jsonDecode(raw) as Map).cast<String, Object?>());
+    return raw == null
+        ? null
+        : DeviceProfile.fromMap(
+            (jsonDecode(raw) as Map).cast<String, Object?>(),
+          );
   }
 
   @override
@@ -74,7 +83,10 @@ class FirebaseAuthRepository implements AuthRepository {
       final m = doc.data();
       if (m == null) throw const AuthFailure('wrong-code');
       final profile = DeviceProfile.fromMap(m);
-      await (await SharedPreferences.getInstance()).setString(_profileKey, jsonEncode(profile.toMap()));
+      await (await SharedPreferences.getInstance()).setString(
+        _profileKey,
+        jsonEncode(profile.toMap()),
+      );
       return profile;
     } on FirebaseException catch (e) {
       throw AuthFailure(e.code == 'unavailable' ? 'network' : 'wrong-code');
@@ -92,7 +104,10 @@ class FirebaseAuthRepository implements AuthRepository {
     final email = profile.authEmail;
     if (email == null) throw const AuthFailure('wrong-code');
     try {
-      final cred = await _auth.signInWithEmailAndPassword(email: email, password: devicePassword(profile.personId, pin));
+      final cred = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: devicePassword(profile.personId, pin),
+      );
       final app = await _load(cred.user!);
       if (app == null) {
         await _auth.signOut();
@@ -112,7 +127,10 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
     try {
-      final cred = await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+      final cred = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
       final user = cred.user!;
       var app = await _load(user);
       app ??= await _bootstrap(user);
@@ -123,7 +141,9 @@ class FirebaseAuthRepository implements AuthRepository {
       _current = app;
       return app;
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(e.code == 'network-request-failed' ? 'network' : 'wrong-credentials');
+      throw AuthFailure(
+        e.code == 'network-request-failed' ? 'network' : 'wrong-credentials',
+      );
     }
   }
 
@@ -134,7 +154,13 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       final boot = await _db.collection('meta').doc('bootstrap').get();
       if (boot.exists) return null;
-      final app = AppUser(uid: user.uid, personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: Role.superAdmin);
+      final app = AppUser(
+        uid: user.uid,
+        personId: 'admin',
+        displayName: 'Super-administrateur',
+        initials: 'SA',
+        role: Role.superAdmin,
+      );
       final batch = _db.batch()
         ..set(_db.collection('users').doc(user.uid), {
           'role': app.role.name,
@@ -143,7 +169,10 @@ class FirebaseAuthRepository implements AuthRepository {
           'initials': app.initials,
           'email': user.email,
         })
-        ..set(_db.collection('meta').doc('bootstrap'), {'by': user.uid, 'at': FieldValue.serverTimestamp()});
+        ..set(_db.collection('meta').doc('bootstrap'), {
+          'by': user.uid,
+          'at': FieldValue.serverTimestamp(),
+        });
       await batch.commit();
       final seed = _db.batch();
       for (final c in DemoData.categories) {
@@ -170,7 +199,8 @@ class FirebaseAuthRepository implements AuthRepository {
 }
 
 class FirebaseDirectoryRepository implements DirectoryRepository {
-  FirebaseDirectoryRepository({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
+  FirebaseDirectoryRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
   final FirebaseFirestore _db;
 
   @override
@@ -178,7 +208,9 @@ class FirebaseDirectoryRepository implements DirectoryRepository {
     Query<Map<String, dynamic>> q = _db.collection('people');
     if (!includeInactive) q = q.where('active', isEqualTo: true);
     return q.snapshots().map(
-      (s) => s.docs.map((d) => Person.fromMap(d.id, d.data())).toList()..sort((a, b) => a.fullName.compareTo(b.fullName)),
+      (s) =>
+          s.docs.map((d) => Person.fromMap(d.id, d.data())).toList()
+            ..sort((a, b) => a.fullName.compareTo(b.fullName)),
     );
   }
 
@@ -187,27 +219,39 @@ class FirebaseDirectoryRepository implements DirectoryRepository {
       .collection('staffCategories')
       .orderBy('order')
       .snapshots()
-      .map((s) => s.docs.map((d) => StaffCategory.fromMap(d.id, d.data())).toList());
+      .map(
+        (s) =>
+            s.docs.map((d) => StaffCategory.fromMap(d.id, d.data())).toList(),
+      );
 
   @override
-  Stream<List<Directorate>> watchDirectorates() =>
-      _db.collection('directorates').snapshots().map((s) => s.docs.map((d) => Directorate.fromMap(d.id, d.data())).toList());
+  Stream<List<Directorate>> watchDirectorates() => _db
+      .collection('directorates')
+      .snapshots()
+      .map(
+        (s) => s.docs.map((d) => Directorate.fromMap(d.id, d.data())).toList(),
+      );
 
   @override
-  Future<void> savePerson(Person person) => _db.collection('people').doc(person.id).set(person.toMap());
+  Future<void> savePerson(Person person) =>
+      _db.collection('people').doc(person.id).set(person.toMap());
 
   @override
-  Future<void> setActive(String personId, bool active) => _db.collection('people').doc(personId).update({'active': active});
+  Future<void> setActive(String personId, bool active) =>
+      _db.collection('people').doc(personId).update({'active': active});
 
   @override
-  Future<void> saveCategory(StaffCategory category) => _db.collection('staffCategories').doc(category.id).set(category.toMap());
+  Future<void> saveCategory(StaffCategory category) =>
+      _db.collection('staffCategories').doc(category.id).set(category.toMap());
 
   @override
-  Future<void> deleteCategory(String id) => _db.collection('staffCategories').doc(id).delete();
+  Future<void> deleteCategory(String id) =>
+      _db.collection('staffCategories').doc(id).delete();
 }
 
 class FirebaseVisitorCategoryRepository implements VisitorCategoryRepository {
-  FirebaseVisitorCategoryRepository({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
+  FirebaseVisitorCategoryRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
   final FirebaseFirestore _db;
 
   @override
@@ -215,17 +259,25 @@ class FirebaseVisitorCategoryRepository implements VisitorCategoryRepository {
       .collection('visitorCategories')
       .orderBy('priority', descending: true)
       .snapshots()
-      .map((s) => s.docs.map((d) => VisitorCategory.fromMap(d.id, d.data())).toList());
+      .map(
+        (s) =>
+            s.docs.map((d) => VisitorCategory.fromMap(d.id, d.data())).toList(),
+      );
 
   @override
-  Future<void> save(VisitorCategory category) => _db.collection('visitorCategories').doc(category.id).set(category.toMap());
+  Future<void> save(VisitorCategory category) => _db
+      .collection('visitorCategories')
+      .doc(category.id)
+      .set(category.toMap());
 
   @override
-  Future<void> delete(String id) => _db.collection('visitorCategories').doc(id).delete();
+  Future<void> delete(String id) =>
+      _db.collection('visitorCategories').doc(id).delete();
 }
 
 class FirebaseAccountRepository implements AccountRepository {
-  FirebaseAccountRepository({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
+  FirebaseAccountRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
   final FirebaseFirestore _db;
   final _random = Random.secure();
 
@@ -254,12 +306,19 @@ class FirebaseAccountRepository implements AccountRepository {
   Stream<List<Account>> watchAll() => _db
       .collection('users')
       .snapshots()
-      .map((s) => s.docs.map((d) => _fromDoc(d.id, d.data())).toList()..sort((a, b) => a.displayName.compareTo(b.displayName)));
+      .map(
+        (s) =>
+            s.docs.map((d) => _fromDoc(d.id, d.data())).toList()
+              ..sort((a, b) => a.displayName.compareTo(b.displayName)),
+      );
 
   Future<String> _createIdentity(String email, String password) async {
     final auth = await _creatorAuth();
     try {
-      final cred = await auth.createUserWithEmailAndPassword(email: email, password: password);
+      final cred = await auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
       return cred.user!.uid;
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(switch (e.code) {
@@ -275,11 +334,21 @@ class FirebaseAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<Account> createDeviceAccount({required Person person, required Role role, required String pin}) async {
-    final email = 'device-${person.id.toLowerCase()}-${_randomCode(_random, 4).toLowerCase()}@devices.smart-secretariat.app';
+  Future<Account> createDeviceAccount({
+    required Person person,
+    required Role role,
+    required String pin,
+  }) async {
+    final email =
+        'device-${person.id.toLowerCase()}-${_randomCode(_random, 4).toLowerCase()}@devices.smart-secretariat.app';
     final uid = await _createIdentity(email, devicePassword(person.id, pin));
     final code = _randomCode(_random, 6);
-    final profile = DeviceProfile(personId: person.id, displayName: person.fullName, initials: person.initials, authEmail: email);
+    final profile = DeviceProfile(
+      personId: person.id,
+      displayName: person.fullName,
+      initials: person.initials,
+      authEmail: email,
+    );
     final batch = _db.batch()
       ..set(_db.collection('users').doc(uid), {
         'role': role.name,
@@ -313,7 +382,14 @@ class FirebaseAccountRepository implements AccountRepository {
   }) async {
     final clean = email.trim().toLowerCase();
     final uid = await _createIdentity(clean, password);
-    final initials = Person(id: '', fullName: displayName, titleFr: '', titleAr: '', categoryId: '', role: role).initials;
+    final initials = Person(
+      id: '',
+      fullName: displayName,
+      titleFr: '',
+      titleAr: '',
+      categoryId: '',
+      role: role,
+    ).initials;
     await _db.collection('users').doc(uid).set({
       'role': role.name,
       'personId': personId ?? '',
@@ -334,7 +410,8 @@ class FirebaseAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<void> setRole(String uid, Role role) => _db.collection('users').doc(uid).update({'role': role.name});
+  Future<void> setRole(String uid, Role role) =>
+      _db.collection('users').doc(uid).update({'role': role.name});
 
   @override
   Future<void> revoke(String uid) async {

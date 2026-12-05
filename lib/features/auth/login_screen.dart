@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -26,7 +27,9 @@ class LoginScreen extends ConsumerWidget {
     final clock = ref.watch(clockProvider);
 
     final Widget form = switch ((surface, profile)) {
-      (Surface.device, AsyncData(value: final DeviceProfile p)) => PinPad(profile: p),
+      (Surface.device, AsyncData(value: final DeviceProfile p)) => PinPad(
+        profile: p,
+      ),
       (Surface.device, AsyncLoading()) => const SizedBox.shrink(),
       (Surface.device, AsyncData(value: null)) => const EnrolForm(),
       _ => const EmailSignInForm(),
@@ -43,7 +46,10 @@ class LoginScreen extends ConsumerWidget {
               final brand = _Brand(compact: !wide);
               if (!wide) {
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xl),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.l,
+                    vertical: Space.xl,
+                  ),
                   child: Column(
                     children: [
                       brand,
@@ -54,12 +60,17 @@ class LoginScreen extends ConsumerWidget {
                 );
               }
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.xxl, vertical: Space.xl),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.xxl,
+                  vertical: Space.xl,
+                ),
                 child: Row(
                   children: [
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: Space.xl),
+                        padding: const EdgeInsetsDirectional.only(
+                          start: Space.xl,
+                        ),
                         child: brand,
                       ),
                     ),
@@ -94,7 +105,9 @@ class _Brand extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Column(
-      crossAxisAlignment: compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: compact
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         BrandMark(size: compact ? 48 : 64),
@@ -116,7 +129,12 @@ class _Brand extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: Space.m),
-        Text(l.cabinetOfMinister, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+        const OrnamentDivider(width: 160),
+        const SizedBox(height: Space.m),
+        Text(
+          l.cabinetOfMinister,
+          style: text.bodyMedium?.copyWith(color: Palette.muted),
+        ),
         const SizedBox(height: Space.l),
         const LanguageSwitch(),
       ],
@@ -145,14 +163,24 @@ class LanguageSwitch extends ConsumerWidget {
             side: BorderSide(color: on ? Palette.gold : Palette.cardBorder),
             backgroundColor: on ? Palette.selected : Colors.transparent,
             foregroundColor: on ? Palette.text : Palette.muted,
-            textStyle: TextStyle(fontFamily: family, fontSize: 13, fontWeight: FontWeight.w500),
+            textStyle: TextStyle(
+              fontFamily: family,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           child: Text(label),
         ),
       );
     }
 
-    return Wrap(spacing: Space.s, children: [option('fr', l.languageFrench, Fonts.sans), option('ar', l.languageArabic, Fonts.arabic)]);
+    return Wrap(
+      spacing: Space.s,
+      children: [
+        option('fr', l.languageFrench, Fonts.sans),
+        option('ar', l.languageArabic, Fonts.arabic),
+      ],
+    );
   }
 }
 
@@ -166,12 +194,16 @@ class PinPad extends ConsumerStatefulWidget {
   ConsumerState<PinPad> createState() => _PinPadState();
 }
 
-class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateMixin {
+class _PinPadState extends ConsumerState<PinPad>
+    with SingleTickerProviderStateMixin {
   static const length = 4;
   String _pin = '';
   String? _error;
   bool _busy = false;
-  late final AnimationController _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
   final _focus = FocusNode();
 
   @override
@@ -199,7 +231,9 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
     final l = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
-      await ref.read(authRepositoryProvider).signInWithPin(widget.profile, _pin);
+      await ref
+          .read(authRepositoryProvider)
+          .signInWithPin(widget.profile, _pin);
     } on AuthFailure catch (e) {
       HapticFeedback.heavyImpact();
       _shake.forward(from: 0);
@@ -213,7 +247,11 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
           _ => l.wrongPin,
         };
       });
-      SemanticsService.sendAnnouncement(View.of(context), _error!, Directionality.of(context));
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        _error!,
+        Directionality.of(context),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -245,16 +283,30 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          GoldAvatar(initials: widget.profile.initials, size: 96, semanticLabel: widget.profile.displayName),
+          GoldAvatar(
+            initials: widget.profile.initials,
+            size: 96,
+            semanticLabel: widget.profile.displayName,
+          ),
           const SizedBox(height: Space.s + 2),
           Text(widget.profile.displayName, style: text.headlineMedium),
           const SizedBox(height: Space.xs),
-          Text(_error ?? l.enterPin, style: text.bodySmall?.copyWith(color: _error != null ? Palette.alert : Palette.muted)),
+          Text(
+            _error ?? l.enterPin,
+            style: text.bodySmall?.copyWith(
+              color: _error != null ? Palette.alert : Palette.muted,
+            ),
+          ),
           const SizedBox(height: Space.l),
           AnimatedBuilder(
             animation: _shake,
-            builder: (context, child) =>
-                Transform.translate(offset: Offset(math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value), 0), child: child),
+            builder: (context, child) => Transform.translate(
+              offset: Offset(
+                math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value),
+                0,
+              ),
+              child: child,
+            ),
             child: Semantics(
               label: l.pinDigitsEntered(_pin.length),
               liveRegion: true,
@@ -269,7 +321,9 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
                       margin: const EdgeInsets.symmetric(horizontal: 9),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: i < _pin.length ? Palette.gold : Colors.transparent,
+                        color: i < _pin.length
+                            ? Palette.gold
+                            : Colors.transparent,
                         border: Border.all(color: Palette.gold),
                       ),
                     ),
@@ -290,15 +344,21 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 28,
                 children: [
-                  for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9']) _Key(label: d, onTap: () => _type(d)),
+                  for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
+                    _Key(label: d, onTap: () => _type(d)),
                   const SizedBox.shrink(),
                   _Key(label: '0', onTap: () => _type('0')),
-                  _Key(icon: Icons.backspace_outlined, semantic: l.deletePinDigit, onTap: _erase),
+                  _Key(
+                    icon: Icons.backspace_outlined,
+                    semantic: l.deletePinDigit,
+                    onTap: _erase,
+                  ),
                 ],
               ),
             ),
           ),
-          if (ref.watch(backendProvider) == Backend.fake && const bool.fromEnvironment('DEMO_HINTS', defaultValue: true)) ...[
+          if (ref.watch(backendProvider) == Backend.fake &&
+              const bool.fromEnvironment('DEMO_HINTS', defaultValue: true)) ...[
             const SizedBox(height: Space.m),
             Text(l.demoHint, style: text.bodySmall),
           ],
@@ -310,7 +370,10 @@ class _PinPadState extends ConsumerState<PinPad> with SingleTickerProviderStateM
             },
             child: Text(
               l.notThisPerson,
-              style: text.bodySmall?.copyWith(color: Palette.muted, decoration: TextDecoration.underline),
+              style: text.bodySmall?.copyWith(
+                color: Palette.muted,
+                decoration: TextDecoration.underline,
+              ),
             ),
           ),
         ],
@@ -392,7 +455,9 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).signInWithEmail(_email.text, _password.text);
+      await ref
+          .read(authRepositoryProvider)
+          .signInWithEmail(_email.text, _password.text);
     } on AuthFailure catch (e) {
       if (mounted) {
         setState(
@@ -444,11 +509,18 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
                 const SizedBox(height: Space.m),
                 Semantics(
                   liveRegion: true,
-                  child: Text(_error!, style: text.bodySmall?.copyWith(color: Palette.alert)),
+                  child: Text(
+                    _error!,
+                    style: text.bodySmall?.copyWith(color: Palette.alert),
+                  ),
                 ),
               ],
               const SizedBox(height: Space.l),
-              PillButton(label: l.signInButton, onPressed: _busy ? null : _submit, expand: true),
+              PillButton(
+                label: l.signInButton,
+                onPressed: _busy ? null : _submit,
+                expand: true,
+              ),
             ],
           ),
         ),
@@ -487,7 +559,10 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
       await ref.read(authRepositoryProvider).enrolDevice(_code.text);
       ref.invalidate(deviceProfileProvider);
     } on AuthFailure catch (e) {
-      if (mounted) setState(() => _error = e.code == 'network' ? l.networkError : l.wrongCode);
+      if (mounted)
+        setState(
+          () => _error = e.code == 'network' ? l.networkError : l.wrongCode,
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -513,13 +588,27 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 28, letterSpacing: 8, color: Palette.text),
+              style: const TextStyle(
+                fontSize: 28,
+                letterSpacing: 8,
+                color: Palette.text,
+              ),
               decoration: InputDecoration(labelText: l.enrolCodeLabel),
               onSubmitted: (_) => _submit(),
             ),
-            if (_error != null) ...[const SizedBox(height: Space.s), Text(_error!, style: text.bodySmall?.copyWith(color: Palette.alert))],
+            if (_error != null) ...[
+              const SizedBox(height: Space.s),
+              Text(
+                _error!,
+                style: text.bodySmall?.copyWith(color: Palette.alert),
+              ),
+            ],
             const SizedBox(height: Space.l),
-            PillButton(label: l.enrolButton, expand: true, onPressed: _busy ? null : _submit),
+            PillButton(
+              label: l.enrolButton,
+              expand: true,
+              onPressed: _busy ? null : _submit,
+            ),
           ],
         ),
       ),

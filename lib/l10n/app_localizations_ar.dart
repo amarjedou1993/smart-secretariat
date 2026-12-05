@@ -65,7 +65,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get welcomeBody => 'الأسس جاهزة. دليل الموظفين يأتي في المرحلة الأولى.';
+  String get welcomeBody =>
+      'الأسس جاهزة. دليل الموظفين يأتي في المرحلة الأولى.';
 
   @override
   String sunArcLabel(String time) {
@@ -76,7 +77,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get demoHint => 'عرض تجريبي: الرمز 1234';
 
   @override
-  String get notAuthorized => 'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.';
+  String get notAuthorized =>
+      'هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم بعد.';
 
   @override
   String get directoryTitle => 'الدليل';
@@ -208,7 +210,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enrolTitle => 'تخصيص هذا الجهاز اللوحي';
 
   @override
-  String get enrolSubtitle => 'أدخل رمز التخصيص الظاهر في لوحة التحكم (الحسابات).';
+  String get enrolSubtitle =>
+      'أدخل رمز التخصيص الظاهر في لوحة التحكم (الحسابات).';
 
   @override
   String get enrolCodeLabel => 'رمز التخصيص';
@@ -273,7 +276,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get enrolmentHelp => 'على الجهاز اللوحي، افتح التطبيق وأدخل هذا الرمز مرة واحدة فقط.';
+  String get enrolmentHelp =>
+      'على الجهاز اللوحي، افتح التطبيق وأدخل هذا الرمز مرة واحدة فقط.';
 
   @override
   String get revoke => 'سحب الصلاحية';
@@ -353,7 +357,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickManageBody => 'أضف شخصًا أو صورة أو فئة.';
 
   @override
-  String get quickAccountsBody => 'أنشئ حسابًا أو خصص جهازًا لوحيًا أو غيّر دورًا.';
+  String get quickAccountsBody =>
+      'أنشئ حسابًا أو خصص جهازًا لوحيًا أو غيّر دورًا.';
 
   @override
   String get recentlyAdded => 'في الدليل';

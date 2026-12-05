@@ -68,7 +68,7 @@ void main() {
 
     await tester.tap(find.byType(PersonCard));
     await tester.pumpAndSettle();
-    expect(find.text('Fermer'), findsOneWidget);
+    expect(find.byTooltip('Fermer'), findsOneWidget);
   });
 
   test('portrait is cropped square, resized and stored as JPEG', () {
