@@ -15,7 +15,7 @@ abstract final class DefaultFirebaseOptions {
   );
 
   /// From android/app/google-services.json.
-  static const FirebaseOptions? android = FirebaseOptions(
+  static const android = FirebaseOptions(
     apiKey: 'AIzaSyAosHMbOwJpRk8D9a47UdIfL4mkf_REC0Y',
     appId: '1:730754396993:android:9e421ed26d802afc0d27c0',
     messagingSenderId: '730754396993',
