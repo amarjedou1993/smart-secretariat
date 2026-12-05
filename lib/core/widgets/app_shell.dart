@@ -1,0 +1,568 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../theme/daylight.dart';
+import '../theme/tokens.dart';
+import 'ui.dart';
+
+/// One destination of the main navigation.
+class NavDest {
+  const NavDest(this.path, this.icon, this.selectedIcon, this.label);
+  final String path;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
+List<NavDest> navFor(AppLocalizations l, Role? role) => [
+  NavDest('/', Icons.space_dashboard_outlined, Icons.space_dashboard, l.navHome),
+  NavDest('/directory', Icons.people_outline, Icons.people, l.navDirectory),
+  if (role?.canManageDirectory ?? false) NavDest('/admin/directory', Icons.edit_note_outlined, Icons.edit_note, l.navManageDirectory),
+  if (role == Role.superAdmin) NavDest('/admin/accounts', Icons.admin_panel_settings_outlined, Icons.admin_panel_settings, l.navAccounts),
+];
+
+/// Frame of every signed-in screen: daylight background, navigation
+/// (sidebar on wide screens, bottom bar on phones), and a page header with
+/// title, live clock and date.
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.location, required this.title, this.subtitle, this.actions = const [], required this.child});
+
+  final String location;
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    final dests = navFor(l, user?.role);
+    final selected = dests.indexWhere((d) => d.path == location).clamp(0, dests.length - 1);
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DaylightBackground(
+        clock: ref.watch(clockProvider),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= 1000;
+            final page = _Page(title: title, subtitle: subtitle, actions: actions, compact: box.maxWidth < 700, child: child);
+            if (wide) {
+              return Row(
+                children: [
+                  _Sidebar(dests: dests, selected: selected),
+                  Expanded(child: SafeArea(left: false, child: page)),
+                ],
+              );
+            }
+            return Column(
+              children: [
+                Expanded(child: SafeArea(bottom: false, child: page)),
+                _BottomNav(dests: dests, selected: selected),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Page extends StatelessWidget {
+  const _Page({required this.title, required this.subtitle, required this.actions, required this.compact, required this.child});
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final bool compact;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final pad = compact ? Space.m : Space.xl;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(pad, compact ? Space.m : Space.l, pad, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: compact ? text.headlineMedium : text.displaySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: Space.xs),
+                      Text(subtitle!, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+                    ],
+                  ],
+                ),
+              ),
+              if (!compact) const HeaderClock(),
+            ],
+          ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: Space.l),
+            Wrap(spacing: Space.s, runSpacing: Space.s, crossAxisAlignment: WrapCrossAlignment.center, children: actions),
+          ],
+          SizedBox(height: compact ? Space.m : Space.l),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// Live time (updates every second), full date and the sun arc.
+class HeaderClock extends ConsumerWidget {
+  const HeaderClock({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider)();
+    final hhmm = DateFormat.Hm(locale).format(now);
+    final date = DateFormat.yMMMMEEEEd(locale).format(now);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SunArc(time: now, semanticLabel: l.sunArcLabel(hhmm), width: 84),
+        const SizedBox(width: Space.m),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              hhmm,
+              style: const TextStyle(
+                fontFamily: Fonts.sans,
+                fontSize: 30,
+                fontWeight: FontWeight.w200,
+                height: 1,
+                color: Palette.text,
+                fontFeatures: [FontFeature.liningFigures(), FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(date[0].toUpperCase() + date.substring(1), style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Sidebar extends ConsumerWidget {
+  const _Sidebar({required this.dests, required this.selected});
+
+  final List<NavDest> dests;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final user = ref.watch(currentUserProvider).value;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Container(
+      width: 264,
+      decoration: BoxDecoration(
+        color: const Color(0x33000000),
+        border: BorderDirectional(end: const BorderSide(color: Palette.line)),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s),
+                child: Row(
+                  children: [
+                    const BrandMark(size: 34),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(ar ? l.appName : 'Smart Secretariat', style: text.titleLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(l.ministryName, style: text.bodySmall?.copyWith(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.xl),
+              for (var i = 0; i < dests.length; i++) _NavItem(dest: dests[i], selected: i == selected),
+              const Spacer(),
+              const _LanguageToggle(),
+              const SizedBox(height: Space.m),
+              if (user != null)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: Palette.line),
+                    color: const Color(0x0AFFFFFF),
+                  ),
+                  child: Row(
+                    children: [
+                      GoldAvatar(initials: user.initials, size: 40),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user.displayName,
+                              style: text.titleMedium?.copyWith(fontSize: 14),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(roleName(l, user.role), style: text.bodySmall?.copyWith(fontSize: 12, color: Palette.gold)),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l.signOut,
+                        icon: const Icon(Icons.logout, size: 20, color: Palette.muted),
+                        onPressed: () => ref.read(authRepositoryProvider).signOut(),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({required this.dest, required this.selected});
+
+  final NavDest dest;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => context.go(dest.path),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: selected ? Palette.selected : Colors.transparent,
+              border: Border.all(color: selected ? Palette.cardBorder : Colors.transparent),
+            ),
+            child: Row(
+              children: [
+                Icon(selected ? dest.selectedIcon : dest.icon, size: 22, color: selected ? Palette.gold : Palette.muted),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    dest.label,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: selected ? Palette.text : Palette.muted,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(color: Palette.gold, shape: BoxShape.circle),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({required this.dests, required this.selected});
+
+  final List<NavDest> dests;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0x66000000),
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var i = 0; i < dests.length; i++)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => context.go(dests[i].path),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(i == selected ? dests[i].selectedIcon : dests[i].icon, color: i == selected ? Palette.gold : Palette.muted),
+                        const SizedBox(height: 4),
+                        Text(
+                          dests[i].label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, color: i == selected ? Palette.gold : Palette.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageToggle extends ConsumerWidget {
+  const _LanguageToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final current = ref.watch(localeProvider).languageCode;
+    Widget seg(String code, String label, String family) {
+      final on = current == code;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => ref.read(localeProvider.notifier).set(Locale(code)),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: on ? Palette.selected : Colors.transparent),
+            child: Text(
+              label,
+              style: TextStyle(fontFamily: family, fontSize: 13, color: on ? Palette.gold : Palette.muted),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Palette.line),
+      ),
+      child: Row(children: [seg('fr', l.languageFrench, Fonts.sans), seg('ar', l.languageArabic, Fonts.arabic)]),
+    );
+  }
+}
+
+String roleName(AppLocalizations l, Role r) => switch (r) {
+  Role.minister => l.roleMinister,
+  Role.secretariat => l.roleSecretariat,
+  Role.reception => l.roleReception,
+  Role.secretaryGeneral => l.roleSecretaryGeneral,
+  Role.director => l.roleDirector,
+  Role.deputyDirector => l.roleDeputyDirector,
+  Role.adviser => l.roleAdviser,
+  Role.chargeDeMission => l.roleChargeDeMission,
+  Role.superAdmin => l.roleSuperAdmin,
+};
+
+/// Small rounded status label ("Visible", "Tablette").
+class Pill extends StatelessWidget {
+  const Pill({super.key, required this.label, this.color = Palette.gold, this.icon, this.filled = false});
+
+  final String label;
+  final Color color;
+  final IconData? icon;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        color: color.withValues(alpha: filled ? .16 : .06),
+        border: Border.all(color: color.withValues(alpha: .45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 6)],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rounded search field used above lists.
+class SearchField extends StatelessWidget {
+  const SearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.width = 380});
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        style: const TextStyle(fontSize: 15),
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: hint,
+          prefixIcon: const Icon(Icons.search, color: Palette.gold, size: 20),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.close, size: 18, color: Palette.muted),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged('');
+                  },
+                ),
+          filled: true,
+          fillColor: const Color(0x14FFFFFF),
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Palette.line),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: const BorderSide(color: Palette.gold),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One column of [TableFrame]: header label and relative width.
+class TCol {
+  const TCol(this.label, {this.flex = 1, this.minWidth = 0, this.end = false});
+  final String label;
+  final int flex;
+
+  /// Hidden when the table is narrower than this.
+  final double minWidth;
+  final bool end;
+}
+
+/// Glass table with a header row and hairline-separated rows. Cells of
+/// columns whose [TCol.minWidth] exceeds the width are dropped.
+class TableFrame extends StatelessWidget {
+  const TableFrame({super.key, required this.columns, required this.rowCount, required this.cell, this.onTapRow, this.empty});
+
+  final List<TCol> columns;
+  final int rowCount;
+  final Widget Function(BuildContext context, int row, int col) cell;
+  final ValueChanged<int>? onTapRow;
+  final Widget? empty;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final visible = [
+          for (var i = 0; i < columns.length; i++)
+            if (box.maxWidth >= columns[i].minWidth) i,
+        ];
+        Widget line(List<Widget> cells) => Row(children: cells);
+        Widget wrapCell(int c, Widget w) => Expanded(
+          flex: columns[c].flex,
+          child: Align(alignment: columns[c].end ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart, child: w),
+        );
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Palette.line),
+            color: const Color(0x0DFFFFFF),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                decoration: const BoxDecoration(
+                  color: Color(0x14D4B25A),
+                  border: Border(bottom: BorderSide(color: Palette.line)),
+                ),
+                child: line([
+                  for (final c in visible)
+                    wrapCell(c, Text(columns[c].label, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Palette.gold))),
+                ]),
+              ),
+              Expanded(
+                child: rowCount == 0 && empty != null
+                    ? Center(child: empty)
+                    : Material(
+                        type: MaterialType.transparency,
+                        child: ListView.separated(
+                          itemCount: rowCount,
+                          separatorBuilder: (_, _) => const Divider(height: 1, color: Palette.line),
+                          itemBuilder: (context, r) => InkWell(
+                            onTap: onTapRow == null ? null : () => onTapRow!(r),
+                            hoverColor: const Color(0x0FD4B25A),
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 72),
+                              padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 10),
+                              child: line([for (final c in visible) wrapCell(c, cell(context, r, c))]),
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

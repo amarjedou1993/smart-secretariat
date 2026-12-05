@@ -48,15 +48,19 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text("Ouvrir l'annuaire"));
+    await tester.tap(find.text('Annuaire').first);
     await tester.pumpAndSettle();
-    expect(find.text('Annuaire'), findsOneWidget);
+    expect(find.byType(DirectoryScreen), findsOneWidget);
     expect(find.byType(PersonCard), findsWidgets);
 
+    await tester.ensureVisible(find.text('Conseillers').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Conseillers').first);
     await tester.pumpAndSettle();
     expect(find.byType(PersonCard), findsNWidgets(2));
 
+    await tester.ensureVisible(find.text('Tous'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tous'));
     await tester.enterText(find.byType(TextField), 'mint ahmed');
     await tester.pumpAndSettle();
@@ -95,7 +99,7 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text("Gérer l'annuaire"));
+    await tester.tap(find.text("Gérer l'annuaire").first);
     await tester.pumpAndSettle();
     expect(find.byType(DirectoryAdminScreen), findsOneWidget);
 
@@ -114,6 +118,8 @@ void main() {
     await tester.tap(find.text('Conseillers').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'zeinebou');
     await tester.pumpAndSettle();
     expect(find.text('Zeinebou Mint Test'), findsOneWidget);
   });

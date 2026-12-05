@@ -5,17 +5,30 @@ import 'tokens.dart';
 /// Builds the single (dark) theme of the app for a given locale.
 ///
 /// Arabic uses Noto Kufi Arabic for all text; French uses Inter for text and
-/// Cormorant for display styles.
+/// EB Garamond for display styles.
+/// Font features for the display serif: lining figures for times.
+const serifFeatures = [FontFeature.liningFigures()];
+
 ThemeData buildTheme(Locale locale) {
   final isArabic = locale.languageCode == 'ar';
   final body = isArabic ? Fonts.arabic : Fonts.sans;
   final display = isArabic ? Fonts.arabic : Fonts.serif;
 
-  TextStyle t(String family, double size, FontWeight weight, {double? height, double? spacing, Color color = Palette.text}) =>
-      TextStyle(fontFamily: family, fontSize: size, fontWeight: weight, height: height, letterSpacing: spacing, color: color);
+  // Lining, tabular figures everywhere: old-style digits
+  // make times and PINs look like letters ("I8:36", "o").
+  const figures = [FontFeature.liningFigures(), FontFeature.tabularFigures()];
+  TextStyle t(String family, double size, FontWeight weight, {double? height, double? spacing, Color color = Palette.text}) => TextStyle(
+    fontFamily: family,
+    fontSize: size,
+    fontWeight: weight,
+    height: height,
+    letterSpacing: spacing,
+    color: color,
+    fontFeatures: family == Fonts.serif ? serifFeatures : figures,
+  );
 
   final textTheme = TextTheme(
-    displayLarge: t(display, 72, FontWeight.w300, height: 1),
+    displayLarge: t(display, 72, FontWeight.w400, height: 1),
     displayMedium: t(display, 46, FontWeight.w400, height: 1.05),
     displaySmall: t(display, 38, FontWeight.w400, height: 1.1),
     headlineMedium: t(display, 30, FontWeight.w400, height: 1.15),
@@ -27,7 +40,7 @@ ThemeData buildTheme(Locale locale) {
     bodySmall: t(body, 13, FontWeight.w400, height: 1.4, color: Palette.muted),
     labelLarge: t(body, 15, FontWeight.w600),
     labelMedium: t(body, 13, FontWeight.w500),
-    labelSmall: t(body, 11, FontWeight.w500, spacing: isArabic ? 0 : 2.6, color: Palette.muted),
+    labelSmall: t(body, 11, FontWeight.w600, spacing: isArabic ? 0 : 1.4, color: Palette.muted),
   );
 
   final scheme = const ColorScheme.dark(

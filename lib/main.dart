@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'app/providers.dart';
+import 'data/fake/fake_repositories.dart';
 import 'firebase_options.dart';
 
 /// `--dart-define=BACKEND=fake` forces the in-memory demo data.
@@ -17,5 +18,13 @@ Future<void> main() async {
     await Firebase.initializeApp(options: options);
     backend = Backend.firebase;
   }
-  runApp(ProviderScope(overrides: [backendProvider.overrideWithValue(backend)], child: const SmartSecretariatApp()));
+  // Design review builds only: `--dart-define=BACKEND=fake --dart-define=AUTOLOGIN=admin@demo.mr`.
+  const autologin = String.fromEnvironment('AUTOLOGIN');
+  final overrides = [backendProvider.overrideWithValue(backend)];
+  if (backend == Backend.fake && autologin.isNotEmpty) {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail(autologin, 'demo1234');
+    overrides.add(authRepositoryProvider.overrideWithValue(auth));
+  }
+  runApp(ProviderScope(overrides: overrides, child: const SmartSecretariatApp()));
 }

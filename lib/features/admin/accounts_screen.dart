@@ -1,10 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
-import '../../core/theme/daylight.dart';
+import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -14,109 +13,109 @@ import '../../l10n/app_localizations.dart';
 final _accountsProvider = StreamProvider<List<Account>>((ref) => ref.watch(accountRepositoryProvider).watchAll());
 final _peopleProvider = StreamProvider<List<Person>>((ref) => ref.watch(directoryRepositoryProvider).watchPeople());
 
-String roleLabel(AppLocalizations l, Role r) => switch (r) {
-  Role.minister => l.roleMinister,
-  Role.secretariat => l.roleSecretariat,
-  Role.reception => l.roleReception,
-  Role.secretaryGeneral => l.roleSecretaryGeneral,
-  Role.director => l.roleDirector,
-  Role.deputyDirector => l.roleDeputyDirector,
-  Role.adviser => l.roleAdviser,
-  Role.chargeDeMission => l.roleChargeDeMission,
-  Role.superAdmin => l.roleSuperAdmin,
-};
+String roleLabel(AppLocalizations l, Role r) => roleName(l, r);
 
 /// Super-admin only: who can sign in, on which kind of device, with which role.
-class AccountsScreen extends ConsumerWidget {
+class AccountsScreen extends ConsumerStatefulWidget {
   const AccountsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccountsScreen> createState() => _AccountsScreenState();
+}
+
+class _AccountsScreenState extends ConsumerState<AccountsScreen> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final accounts = ref.watch(_accountsProvider).value ?? const <Account>[];
+    final q = _search.text.trim().toLowerCase();
+    final accounts = (ref.watch(_accountsProvider).value ?? const <Account>[])
+        .where((a) => q.isEmpty || a.displayName.toLowerCase().contains(q) || (a.email ?? '').contains(q))
+        .toList();
     final me = ref.watch(currentUserProvider).value;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DaylightBackground(
-        clock: ref.watch(clockProvider),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1100),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return AppShell(
+      location: '/admin/accounts',
+      title: l.accountsTitle,
+      subtitle: l.accountsSubtitle,
+      actions: [
+        SearchField(controller: _search, hint: l.filterSearchAccounts, width: 340, onChanged: (_) => setState(() {})),
+        PillButton(label: l.addAccount, icon: const Icon(Icons.add, size: 20), onPressed: () => _showCreate(context, ref)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: Space.l),
+        child: TableFrame(
+          columns: [
+            TCol(l.colPerson, flex: 4),
+            TCol(l.colType, flex: 3, minWidth: 700),
+            TCol(l.colCode, flex: 2, minWidth: 900),
+            TCol(l.colRole, flex: 3, minWidth: 520),
+            TCol(l.colActions, flex: 1, end: true),
+          ],
+          rowCount: accounts.length,
+          empty: Text(l.noResults, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+          cell: (context, r, c) {
+            final a = accounts[r];
+            final isMe = a.uid == me?.uid;
+            switch (c) {
+              case 0:
+                return Row(
                   children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          tooltip: l.back,
-                          onPressed: () => context.go('/'),
-                          icon: Icon(ar ? Icons.arrow_forward : Icons.arrow_back, color: Palette.gold),
-                        ),
-                        const SizedBox(width: Space.s),
-                        const BrandMark(size: 26),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(l.accountsTitle, style: text.headlineMedium, overflow: TextOverflow.ellipsis),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Space.l),
-                    PillButton(label: l.addAccount, icon: const Icon(Icons.add, size: 20), onPressed: () => _showCreate(context, ref)),
-                    const SizedBox(height: Space.m),
-                    Expanded(
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: ListView.separated(
-                          itemCount: accounts.length,
-                          separatorBuilder: (_, _) => const Divider(color: Palette.line, height: 1),
-                          itemBuilder: (context, i) {
-                            final a = accounts[i];
-                            final isMe = a.uid == me?.uid;
-                            return ListTile(
-                              contentPadding: const EdgeInsets.symmetric(vertical: Space.xs),
-                              leading: GoldAvatar(initials: a.initials, size: 44),
-                              title: Text(a.displayName, style: text.titleMedium),
-                              subtitle: Text(
-                                [
-                                  a.kind == AccountKind.device ? l.accountKindDevice : l.accountKindDashboard,
-                                  if (a.email != null) a.email!,
-                                  if (a.enrolmentCode != null) l.enrolmentCodeIs(a.enrolmentCode!),
-                                ].join(' · '),
-                                style: text.bodySmall?.copyWith(color: Palette.muted),
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  DropdownButton<Role>(
-                                    value: a.role,
-                                    dropdownColor: Palette.night,
-                                    underline: const SizedBox.shrink(),
-                                    items: [for (final r in Role.values) DropdownMenuItem(value: r, child: Text(roleLabel(l, r)))],
-                                    onChanged: isMe ? null : (r) => ref.read(accountRepositoryProvider).setRole(a.uid, r!),
-                                  ),
-                                  IconButton(
-                                    tooltip: l.revoke,
-                                    icon: const Icon(Icons.person_off_outlined, color: Palette.alert),
-                                    onPressed: isMe ? null : () => _confirmRevoke(context, ref, a),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                    GoldAvatar(initials: a.initials, size: 44),
+                    const SizedBox(width: Space.m),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(a.displayName, style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          if (a.email != null) Text(a.email!, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-          ),
+                );
+              case 1:
+                return a.kind == AccountKind.device
+                    ? Pill(label: l.accountKindDevice, icon: Icons.tablet_android_outlined)
+                    : Pill(label: l.accountKindDashboard, icon: Icons.desktop_windows_outlined, color: const Color(0xFF9EC5E8));
+              case 2:
+                if (a.enrolmentCode == null) return Text('—', style: text.bodySmall);
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: const Color(0x14FFFFFF)),
+                  child: SelectableText(
+                    a.enrolmentCode!,
+                    style: const TextStyle(letterSpacing: 3, fontWeight: FontWeight.w600, color: Palette.gold),
+                  ),
+                );
+              case 3:
+                return DropdownButton<Role>(
+                  value: a.role,
+                  isExpanded: true,
+                  dropdownColor: Palette.night,
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(14),
+                  style: text.bodyMedium,
+                  items: [for (final r in Role.values) DropdownMenuItem(value: r, child: Text(roleLabel(l, r)))],
+                  onChanged: isMe ? null : (r) => ref.read(accountRepositoryProvider).setRole(a.uid, r!),
+                );
+              default:
+                return IconButton(
+                  tooltip: l.revoke,
+                  icon: Icon(Icons.person_off_outlined, color: isMe ? Palette.ghost : Palette.alert),
+                  onPressed: isMe ? null : () => _confirmRevoke(context, ref, a),
+                );
+            }
+          },
         ),
       ),
     );

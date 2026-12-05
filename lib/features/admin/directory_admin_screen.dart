@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/photo.dart';
-import '../../core/theme/daylight.dart';
+import '../../core/widgets/app_shell.dart';
+import '../directory/directory_screen.dart' show matchesPerson;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -25,134 +25,217 @@ Role roleForCategory(String categoryId) => switch (categoryId) {
 
 /// Dashboard space where the secretariat and the super-admin keep the
 /// directory up to date: people, photos and categories. Kept deliberately
-/// simple: one list, one form, no technical words.
-class DirectoryAdminScreen extends ConsumerWidget {
+/// simple: one table, one form, no technical words.
+class DirectoryAdminScreen extends ConsumerStatefulWidget {
   const DirectoryAdminScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DirectoryAdminScreen> createState() => _DirectoryAdminScreenState();
+}
+
+class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
+  int _tab = 0;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: DaylightBackground(
-          clock: ref.watch(clockProvider),
-          child: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            tooltip: l.back,
-                            onPressed: () => context.go('/'),
-                            icon: Icon(ar ? Icons.arrow_forward : Icons.arrow_back, color: Palette.gold),
-                          ),
-                          const SizedBox(width: Space.s),
-                          const BrandMark(size: 26),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(l.manageDirectory, style: text.headlineMedium, overflow: TextOverflow.ellipsis),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Space.m),
-                      TabBar(
-                        isScrollable: true,
-                        tabAlignment: TabAlignment.start,
-                        indicatorColor: Palette.gold,
-                        labelColor: Palette.gold,
-                        unselectedLabelColor: Palette.muted,
-                        dividerColor: Palette.line,
-                        tabs: [
-                          Tab(text: l.peopleTab),
-                          Tab(text: l.categoriesTab),
-                        ],
-                      ),
-                      const SizedBox(height: Space.m),
-                      const Expanded(
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: TabBarView(children: [_PeopleTab(), _CategoriesTab()]),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+    final cats = ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
+    return AppShell(
+      location: '/admin/directory',
+      title: l.navManageDirectory,
+      subtitle: l.manageSubtitle,
+      actions: [
+        SegmentedButton<int>(
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            selectedBackgroundColor: Palette.gold,
+            selectedForegroundColor: Palette.night,
+            foregroundColor: Palette.text,
+            side: const BorderSide(color: Palette.cardBorder),
+            minimumSize: const Size(0, 48),
           ),
+          segments: [
+            ButtonSegment(value: 0, label: Text(l.peopleTab), icon: const Icon(Icons.people_outline)),
+            ButtonSegment(value: 1, label: Text(l.categoriesTab), icon: const Icon(Icons.category_outlined)),
+          ],
+          selected: {_tab},
+          onSelectionChanged: (v) => setState(() => _tab = v.first),
         ),
+        if (_tab == 0) SearchField(controller: _search, hint: l.filterSearchPeople, width: 340, onChanged: (_) => setState(() {})),
+        if (_tab == 0)
+          PillButton(label: l.addPerson, icon: const Icon(Icons.add, size: 20), onPressed: () => showPersonEditor(context, ref, null))
+        else
+          PillButton(
+            label: l.addCategory,
+            icon: const Icon(Icons.add, size: 20),
+            onPressed: () => _showCategoryEditor(context, ref, null, cats.isEmpty ? 0 : cats.last.order + 1),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: Space.l),
+        child: _tab == 0 ? _PeopleTable(query: _search.text) : const _CategoriesTable(),
       ),
     );
   }
 }
 
-class _PeopleTab extends ConsumerWidget {
-  const _PeopleTab();
+class _PeopleTable extends ConsumerWidget {
+  const _PeopleTable({required this.query});
+  final String query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
     final categories = {for (final c in ref.watch(_categoriesProvider).value ?? const <StaffCategory>[]) c.id: c};
+    final directorates = {for (final d in ref.watch(_directoratesProvider).value ?? const <Directorate>[]) d.id: d};
+    final people = (ref.watch(_allPeopleProvider).value ?? const <Person>[]).where((p) => matchesPerson(p, query, directorates)).toList();
     final repo = ref.read(directoryRepositoryProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PillButton(label: l.addPerson, icon: const Icon(Icons.add, size: 20), onPressed: () => showPersonEditor(context, ref, null)),
-        const SizedBox(height: Space.m),
-        Expanded(
-          child: ListView.separated(
-            itemCount: people.length,
-            separatorBuilder: (_, _) => const Divider(color: Palette.line, height: 1),
-            itemBuilder: (context, i) {
-              final p = people[i];
-              final cat = categories[p.categoryId];
-              return Opacity(
-                opacity: p.active ? 1 : .5,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(vertical: Space.xs),
-                  leading: GoldAvatar(initials: p.initials, size: 48, photo: photoProvider(p.photoUrl)),
-                  title: Text(p.fullName, style: text.titleMedium),
-                  subtitle: Text(
-                    [ar ? p.titleAr : p.titleFr, if (cat != null) (ar ? cat.nameAr : cat.nameFr)].join(' · '),
-                    style: text.bodySmall?.copyWith(color: Palette.muted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Tooltip(
-                        message: l.activeLabel,
-                        child: Switch(value: p.active, activeThumbColor: Palette.gold, onChanged: (v) => repo.setActive(p.id, v)),
-                      ),
-                      IconButton(
-                        tooltip: l.edit,
-                        icon: const Icon(Icons.edit_outlined, color: Palette.gold),
-                        onPressed: () => showPersonEditor(context, ref, p),
-                      ),
-                    ],
-                  ),
-                  onTap: () => showPersonEditor(context, ref, p),
-                ),
-              );
-            },
-          ),
-        ),
+    return TableFrame(
+      columns: [
+        TCol(l.colPerson, flex: 4),
+        TCol(l.colCategory, flex: 2, minWidth: 720),
+        TCol(l.colDirectorate, flex: 3, minWidth: 980),
+        TCol(l.colStatus, flex: 2, minWidth: 560),
+        TCol(l.colActions, flex: 1, end: true),
       ],
+      rowCount: people.length,
+      empty: Text(l.noResults, style: text.bodyMedium?.copyWith(color: Palette.muted)),
+      onTapRow: (r) => showPersonEditor(context, ref, people[r]),
+      cell: (context, r, c) {
+        final p = people[r];
+        switch (c) {
+          case 0:
+            return Opacity(
+              opacity: p.active ? 1 : .55,
+              child: Row(
+                children: [
+                  GoldAvatar(initials: p.initials, size: 48, photo: photoProvider(p.photoUrl)),
+                  const SizedBox(width: Space.m),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(p.fullName, style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(ar ? p.titleAr : p.titleFr, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          case 1:
+            final cat = categories[p.categoryId];
+            return Pill(label: cat == null ? '—' : (ar ? cat.nameAr : cat.nameFr));
+          case 2:
+            final d = directorates[p.directorateId];
+            return Text(d == null ? '—' : (ar ? d.nameAr : d.nameFr), style: text.bodySmall, maxLines: 2);
+          case 3:
+            return Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(99),
+                onTap: () => repo.setActive(p.id, !p.active),
+                child: Pill(
+                  label: p.active ? l.statusVisible : l.statusHidden,
+                  icon: p.active ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  color: p.active ? const Color(0xFF8FD1A8) : Palette.muted,
+                  filled: p.active,
+                ),
+              ),
+            );
+          default:
+            return IconButton(
+              tooltip: l.edit,
+              icon: const Icon(Icons.edit_outlined, color: Palette.gold),
+              onPressed: () => showPersonEditor(context, ref, p),
+            );
+        }
+      },
+    );
+  }
+}
+
+class _CategoriesTable extends ConsumerWidget {
+  const _CategoriesTable();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final cats = ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
+    final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
+    final repo = ref.read(directoryRepositoryProvider);
+
+    Future<void> swap(int i, int j) async {
+      final a = cats[i], b = cats[j];
+      await repo.saveCategory(StaffCategory(id: a.id, nameFr: a.nameFr, nameAr: a.nameAr, order: b.order));
+      await repo.saveCategory(StaffCategory(id: b.id, nameFr: b.nameFr, nameAr: b.nameAr, order: a.order));
+    }
+
+    return TableFrame(
+      columns: [
+        TCol(l.nameFrLabel, flex: 3),
+        TCol(l.nameArLabel, flex: 3, minWidth: 640),
+        TCol(l.peopleTab, flex: 2, minWidth: 520),
+        TCol(l.colActions, flex: 3, end: true),
+      ],
+      rowCount: cats.length,
+      onTapRow: (r) => _showCategoryEditor(context, ref, cats[r], cats[r].order),
+      cell: (context, i, col) {
+        final c = cats[i];
+        final count = people.where((p) => p.categoryId == c.id).length;
+        return switch (col) {
+          0 => Text(c.nameFr, style: text.titleMedium),
+          1 => Text(
+            c.nameAr,
+            style: text.titleMedium?.copyWith(fontFamily: Fonts.arabic),
+            textDirection: TextDirection.rtl,
+          ),
+          2 => Text(l.peopleCount(count), style: text.bodySmall),
+          _ => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: l.moveUp,
+                icon: const Icon(Icons.arrow_upward, color: Palette.gold),
+                onPressed: i == 0 ? null : () => swap(i, i - 1),
+              ),
+              IconButton(
+                tooltip: l.moveDown,
+                icon: const Icon(Icons.arrow_downward, color: Palette.gold),
+                onPressed: i == cats.length - 1 ? null : () => swap(i, i + 1),
+              ),
+              IconButton(
+                tooltip: l.edit,
+                icon: const Icon(Icons.edit_outlined, color: Palette.gold),
+                onPressed: () => _showCategoryEditor(context, ref, c, c.order),
+              ),
+              IconButton(
+                tooltip: l.deleteCategory,
+                icon: const Icon(Icons.delete_outline, color: Palette.alert),
+                onPressed: () {
+                  if (count > 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.categoryInUse)));
+                  } else {
+                    repo.deleteCategory(c.id);
+                  }
+                },
+              ),
+            ],
+          ),
+        };
+      },
     );
   }
 }
@@ -357,82 +440,6 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _CategoriesTab extends ConsumerWidget {
-  const _CategoriesTab();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final cats = ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
-    final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
-    final repo = ref.read(directoryRepositoryProvider);
-
-    Future<void> swap(int i, int j) async {
-      final a = cats[i], b = cats[j];
-      await repo.saveCategory(StaffCategory(id: a.id, nameFr: a.nameFr, nameAr: a.nameAr, order: b.order));
-      await repo.saveCategory(StaffCategory(id: b.id, nameFr: b.nameFr, nameAr: b.nameAr, order: a.order));
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        PillButton(
-          label: l.addCategory,
-          icon: const Icon(Icons.add, size: 20),
-          onPressed: () => _showCategoryEditor(context, ref, null, cats.isEmpty ? 0 : cats.last.order + 1),
-        ),
-        const SizedBox(height: Space.m),
-        Expanded(
-          child: ListView.separated(
-            itemCount: cats.length,
-            separatorBuilder: (_, _) => const Divider(color: Palette.line, height: 1),
-            itemBuilder: (context, i) {
-              final c = cats[i];
-              final count = people.where((p) => p.categoryId == c.id).length;
-              return ListTile(
-                title: Text(c.nameFr, style: text.titleMedium),
-                subtitle: Text('${c.nameAr} · ${l.peopleCount(count)}', style: text.bodySmall?.copyWith(color: Palette.muted)),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: l.moveUp,
-                      icon: const Icon(Icons.arrow_upward, color: Palette.gold),
-                      onPressed: i == 0 ? null : () => swap(i, i - 1),
-                    ),
-                    IconButton(
-                      tooltip: l.moveDown,
-                      icon: const Icon(Icons.arrow_downward, color: Palette.gold),
-                      onPressed: i == cats.length - 1 ? null : () => swap(i, i + 1),
-                    ),
-                    IconButton(
-                      tooltip: l.edit,
-                      icon: const Icon(Icons.edit_outlined, color: Palette.gold),
-                      onPressed: () => _showCategoryEditor(context, ref, c, c.order),
-                    ),
-                    IconButton(
-                      tooltip: l.deleteCategory,
-                      icon: const Icon(Icons.delete_outline, color: Palette.alert),
-                      onPressed: () {
-                        if (count > 0) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.categoryInUse)));
-                        } else {
-                          repo.deleteCategory(c.id);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      ],
     );
   }
 }

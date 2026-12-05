@@ -59,3 +59,10 @@ final localeProvider = NotifierProvider<LocaleController, Locale>(LocaleControll
 /// The clock used by time-dependent widgets (daylight, sun arc). Tests and
 /// demo rehearsals override it to freeze the time.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+/// Current time, ticking every second (header clocks, greetings).
+final nowProvider = StreamProvider<DateTime>((ref) async* {
+  final clock = ref.watch(clockProvider);
+  yield clock();
+  yield* Stream<DateTime>.periodic(const Duration(seconds: 1), (_) => clock());
+});

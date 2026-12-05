@@ -300,4 +300,106 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get roleSuperAdmin => 'Super-administrateur';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navDirectory => 'Annuaire';
+
+  @override
+  String get navManageDirectory => 'Gérer l\'annuaire';
+
+  @override
+  String get navAccounts => 'Comptes et rôles';
+
+  @override
+  String get goodMorning => 'Bonjour';
+
+  @override
+  String get goodEvening => 'Bonsoir';
+
+  @override
+  String get homeSubtitle => 'Voici l\'essentiel du cabinet aujourd\'hui.';
+
+  @override
+  String get statPeople => 'Personnes dans l\'annuaire';
+
+  @override
+  String get statCategories => 'Catégories';
+
+  @override
+  String get statAccounts => 'Comptes actifs';
+
+  @override
+  String get statTablets => 'Tablettes attribuées';
+
+  @override
+  String get quickAccess => 'Accès rapide';
+
+  @override
+  String get quickDirectoryBody => 'Trouver un responsable, son bureau et son poste.';
+
+  @override
+  String get quickManageBody => 'Ajouter une personne, une photo, une catégorie.';
+
+  @override
+  String get quickAccountsBody => 'Créer un compte, attribuer une tablette, changer un rôle.';
+
+  @override
+  String get recentlyAdded => 'Dans l\'annuaire';
+
+  @override
+  String get seeAll => 'Tout voir';
+
+  @override
+  String get directorySubtitle => 'Les responsables du ministère, par catégorie.';
+
+  @override
+  String get manageSubtitle => 'Tenez l\'annuaire à jour : personnes, photos et catégories.';
+
+  @override
+  String get accountsSubtitle => 'Qui peut se connecter, sur quel appareil et avec quel rôle.';
+
+  @override
+  String get colPerson => 'Personne';
+
+  @override
+  String get colFunction => 'Fonction';
+
+  @override
+  String get colCategory => 'Catégorie';
+
+  @override
+  String get colDirectorate => 'Direction';
+
+  @override
+  String get colStatus => 'Statut';
+
+  @override
+  String get colActions => 'Actions';
+
+  @override
+  String get colType => 'Accès';
+
+  @override
+  String get colRole => 'Rôle';
+
+  @override
+  String get colCode => 'Code tablette';
+
+  @override
+  String get statusVisible => 'Visible';
+
+  @override
+  String get statusHidden => 'Masqué';
+
+  @override
+  String get filterSearchPeople => 'Filtrer par nom ou fonction';
+
+  @override
+  String get filterSearchAccounts => 'Filtrer par nom ou e-mail';
+
+  @override
+  String get menu => 'Menu';
 }

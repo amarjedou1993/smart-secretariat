@@ -348,7 +348,13 @@ class _Key extends StatelessWidget {
             child: isDigit
                 ? Text(
                     label!,
-                    style: const TextStyle(fontFamily: Fonts.serif, fontSize: 30, color: Palette.text),
+                    style: const TextStyle(
+                      fontFamily: Fonts.sans,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w300,
+                      color: Palette.text,
+                      fontFeatures: [FontFeature.liningFigures()],
+                    ),
                   )
                 : Icon(icon, color: Palette.muted, size: 22),
           ),

@@ -32,9 +32,9 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.textContaining('Bienvenue'), findsOneWidget);
+    expect(find.textContaining('Bonjour'), findsOneWidget);
 
-    await tester.tap(find.text('Se déconnecter'));
+    await tester.tap(find.byTooltip('Se déconnecter'));
     await tester.pumpAndSettle();
     expect(find.text('Entrez votre code personnel'), findsOneWidget);
   });
@@ -64,6 +64,6 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), 'demo1234');
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Bienvenue'), findsOneWidget);
+    expect(find.textContaining('Bonjour'), findsOneWidget);
   });
 }

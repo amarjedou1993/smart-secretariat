@@ -309,4 +309,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roleSuperAdmin => 'المشرف العام';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navDirectory => 'الدليل';
+
+  @override
+  String get navManageDirectory => 'إدارة الدليل';
+
+  @override
+  String get navAccounts => 'الحسابات والأدوار';
+
+  @override
+  String get goodMorning => 'صباح الخير';
+
+  @override
+  String get goodEvening => 'مساء الخير';
+
+  @override
+  String get homeSubtitle => 'إليك أهم ما في الديوان اليوم.';
+
+  @override
+  String get statPeople => 'شخص في الدليل';
+
+  @override
+  String get statCategories => 'الفئات';
+
+  @override
+  String get statAccounts => 'الحسابات النشطة';
+
+  @override
+  String get statTablets => 'الأجهزة اللوحية المخصصة';
+
+  @override
+  String get quickAccess => 'وصول سريع';
+
+  @override
+  String get quickDirectoryBody => 'ابحث عن مسؤول ومكتبه ورقمه الداخلي.';
+
+  @override
+  String get quickManageBody => 'أضف شخصًا أو صورة أو فئة.';
+
+  @override
+  String get quickAccountsBody => 'أنشئ حسابًا أو خصص جهازًا لوحيًا أو غيّر دورًا.';
+
+  @override
+  String get recentlyAdded => 'في الدليل';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get directorySubtitle => 'مسؤولو الوزارة حسب الفئة.';
+
+  @override
+  String get manageSubtitle => 'حافظ على تحديث الدليل: الأشخاص والصور والفئات.';
+
+  @override
+  String get accountsSubtitle => 'من يمكنه الدخول، وعلى أي جهاز، وبأي دور.';
+
+  @override
+  String get colPerson => 'الشخص';
+
+  @override
+  String get colFunction => 'الوظيفة';
+
+  @override
+  String get colCategory => 'الفئة';
+
+  @override
+  String get colDirectorate => 'المديرية';
+
+  @override
+  String get colStatus => 'الحالة';
+
+  @override
+  String get colActions => 'إجراءات';
+
+  @override
+  String get colType => 'نوع الدخول';
+
+  @override
+  String get colRole => 'الدور';
+
+  @override
+  String get colCode => 'رمز الجهاز';
+
+  @override
+  String get statusVisible => 'ظاهر';
+
+  @override
+  String get statusHidden => 'مخفي';
+
+  @override
+  String get filterSearchPeople => 'تصفية بالاسم أو الوظيفة';
+
+  @override
+  String get filterSearchAccounts => 'تصفية بالاسم أو البريد';
+
+  @override
+  String get menu => 'القائمة';
 }

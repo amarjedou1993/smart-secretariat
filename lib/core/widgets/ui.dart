@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -163,24 +164,25 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final s = size.width / 44;
     canvas.scale(s);
-    final paint = Paint()..color = color;
-    final crescent = Path()
-      ..moveTo(12, 20)
-      ..arcToPoint(const Offset(32, 20), radius: const Radius.circular(10), clockwise: false)
-      ..arcToPoint(const Offset(12, 20), radius: const Radius.circular(8.5), clockwise: true)
-      ..close();
-    final star = Path()
-      ..moveTo(22, 9)
-      ..lineTo(23.6, 13.4)
-      ..lineTo(28.2, 13.4)
-      ..lineTo(24.5, 16.2)
-      ..lineTo(25.9, 20.7)
-      ..lineTo(22, 18)
-      ..lineTo(18.1, 20.7)
-      ..lineTo(19.5, 16.2)
-      ..lineTo(15.8, 13.4)
-      ..lineTo(20.4, 13.4)
-      ..close();
+    final paint = Paint()
+      ..color = color
+      ..isAntiAlias = true;
+    // Crescent opening upwards: a disc minus a slightly smaller disc above it.
+    final crescent = Path.combine(
+      PathOperation.difference,
+      Path()..addOval(Rect.fromCircle(center: const Offset(22, 24), radius: 15)),
+      Path()..addOval(Rect.fromCircle(center: const Offset(22, 18.5), radius: 13)),
+    );
+    // Five-pointed star centred above the crescent.
+    final star = Path();
+    const c = Offset(22, 14);
+    for (var i = 0; i < 10; i++) {
+      final r = i.isEven ? 6.2 : 2.5;
+      final a = -math.pi / 2 + i * math.pi / 5;
+      final p = c + Offset(math.cos(a) * r, math.sin(a) * r);
+      i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
+    }
+    star.close();
     canvas
       ..drawPath(crescent, paint)
       ..drawPath(star, paint);

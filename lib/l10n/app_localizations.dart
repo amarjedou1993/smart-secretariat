@@ -646,6 +646,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Super-administrateur'**
   String get roleSuperAdmin;
+
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// No description provided for @navDirectory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuaire'**
+  String get navDirectory;
+
+  /// No description provided for @navManageDirectory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer l\'annuaire'**
+  String get navManageDirectory;
+
+  /// No description provided for @navAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes et rôles'**
+  String get navAccounts;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour'**
+  String get goodMorning;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonsoir'**
+  String get goodEvening;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voici l\'essentiel du cabinet aujourd\'hui.'**
+  String get homeSubtitle;
+
+  /// No description provided for @statPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes dans l\'annuaire'**
+  String get statPeople;
+
+  /// No description provided for @statCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégories'**
+  String get statCategories;
+
+  /// No description provided for @statAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes actifs'**
+  String get statAccounts;
+
+  /// No description provided for @statTablets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tablettes attribuées'**
+  String get statTablets;
+
+  /// No description provided for @quickAccess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès rapide'**
+  String get quickAccess;
+
+  /// No description provided for @quickDirectoryBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trouver un responsable, son bureau et son poste.'**
+  String get quickDirectoryBody;
+
+  /// No description provided for @quickManageBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une personne, une photo, une catégorie.'**
+  String get quickManageBody;
+
+  /// No description provided for @quickAccountsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte, attribuer une tablette, changer un rôle.'**
+  String get quickAccountsBody;
+
+  /// No description provided for @recentlyAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l\'annuaire'**
+  String get recentlyAdded;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get seeAll;
+
+  /// No description provided for @directorySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les responsables du ministère, par catégorie.'**
+  String get directorySubtitle;
+
+  /// No description provided for @manageSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tenez l\'annuaire à jour : personnes, photos et catégories.'**
+  String get manageSubtitle;
+
+  /// No description provided for @accountsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui peut se connecter, sur quel appareil et avec quel rôle.'**
+  String get accountsSubtitle;
+
+  /// No description provided for @colPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne'**
+  String get colPerson;
+
+  /// No description provided for @colFunction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction'**
+  String get colFunction;
+
+  /// No description provided for @colCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get colCategory;
+
+  /// No description provided for @colDirectorate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direction'**
+  String get colDirectorate;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get colStatus;
+
+  /// No description provided for @colActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions'**
+  String get colActions;
+
+  /// No description provided for @colType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès'**
+  String get colType;
+
+  /// No description provided for @colRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle'**
+  String get colRole;
+
+  /// No description provided for @colCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code tablette'**
+  String get colCode;
+
+  /// No description provided for @statusVisible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible'**
+  String get statusVisible;
+
+  /// No description provided for @statusHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué'**
+  String get statusHidden;
+
+  /// No description provided for @filterSearchPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer par nom ou fonction'**
+  String get filterSearchPeople;
+
+  /// No description provided for @filterSearchAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer par nom ou e-mail'**
+  String get filterSearchAccounts;
+
+  /// No description provided for @menu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Menu'**
+  String get menu;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

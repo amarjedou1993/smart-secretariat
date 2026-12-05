@@ -51,7 +51,7 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Comptes et rôles'));
+    await tester.tap(find.text('Comptes et rôles').first);
     await tester.pumpAndSettle();
     expect(find.text('Secrétariat'), findsWidgets);
 

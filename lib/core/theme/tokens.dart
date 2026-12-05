@@ -46,7 +46,7 @@ abstract final class Palette {
 
 abstract final class Fonts {
   /// Display serif for titles, times and names.
-  static const serif = 'Cormorant';
+  static const serif = 'EBGaramond';
 
   /// Interface text.
   static const sans = 'Inter';

@@ -32,11 +32,14 @@ flutter:
   uses-material-design: true
   generate: true
   fonts:
-    - family: Cormorant
+    - family: EBGaramond
       fonts:
-        - asset: assets/fonts/CormorantGaramond.ttf
-        - asset: assets/fonts/CormorantGaramond-Italic.ttf
-          style: italic
+        - asset: assets/fonts/EBGaramond-400.ttf
+          weight: 400
+        - asset: assets/fonts/EBGaramond-500.ttf
+          weight: 500
+        - asset: assets/fonts/EBGaramond-600.ttf
+          weight: 600
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf

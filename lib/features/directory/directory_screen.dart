@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../core/photo.dart';
-import '../../core/theme/daylight.dart';
+import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -60,137 +58,101 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final clock = ref.watch(clockProvider);
-    final now = clock();
-    final hhmm = DateFormat.Hm().format(now);
     final people = ref.watch(_peopleProvider).value ?? const <Person>[];
     final categories = ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final directorates = {for (final d in ref.watch(_directoratesProvider).value ?? const <Directorate>[]) d.id: d};
 
     final query = _search.text;
-    final visible = people.where((p) => (_category == null || p.categoryId == _category) && matchesPerson(p, query, directorates)).toList();
+    final matching = people.where((p) => matchesPerson(p, query, directorates)).toList();
+    final visible = matching.where((p) => _category == null || p.categoryId == _category).toList();
     final groups = [
       for (final c in categories)
         if (visible.any((p) => p.categoryId == c.id)) (c, visible.where((p) => p.categoryId == c.id).toList()),
     ];
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DaylightBackground(
-        clock: clock,
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final pad = box.maxWidth < 600 ? Space.m : Space.xl;
-              return CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(pad, Space.l, pad, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              IconButton(
-                                tooltip: l.back,
-                                onPressed: () => context.go('/'),
-                                icon: Icon(ar ? Icons.arrow_forward : Icons.arrow_back, color: Palette.gold),
-                              ),
-                              const SizedBox(width: Space.s),
-                              const BrandMark(size: 26),
-                              const SizedBox(width: 12),
-                              Flexible(
-                                child: Text(l.directoryTitle, style: text.headlineMedium, overflow: TextOverflow.ellipsis),
-                              ),
-                              const Spacer(),
-                              if (box.maxWidth >= 600) ...[
-                                SunArc(time: now, semanticLabel: l.sunArcLabel(hhmm)),
-                                const SizedBox(width: Space.s),
-                              ],
-                              Text(hhmm, style: text.titleLarge),
-                            ],
-                          ),
-                          const SizedBox(height: Space.l),
-                          TextField(
-                            controller: _search,
-                            onChanged: (_) => setState(() {}),
-                            decoration: InputDecoration(
-                              hintText: l.searchHint,
-                              prefixIcon: const Icon(Icons.search, color: Palette.gold),
-                              suffixIcon: query.isEmpty
-                                  ? null
-                                  : IconButton(
-                                      tooltip: l.close,
-                                      icon: const Icon(Icons.close, color: Palette.muted),
-                                      onPressed: () => setState(_search.clear),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: Space.m),
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                _Chip(label: l.allCategories, selected: _category == null, onTap: () => setState(() => _category = null)),
-                                for (final c in categories)
-                                  _Chip(
-                                    label: ar ? c.nameAr : c.nameFr,
-                                    selected: _category == c.id,
-                                    onTap: () => setState(() => _category = _category == c.id ? null : c.id),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: Space.s),
-                          Text(l.peopleCount(visible.length), style: text.bodySmall?.copyWith(color: Palette.muted)),
-                        ],
-                      ),
-                    ),
+    return AppShell(
+      location: '/directory',
+      title: l.directoryTitle,
+      subtitle: l.directorySubtitle,
+      actions: [SearchField(controller: _search, hint: l.searchHint, width: 520, onChanged: (_) => setState(() {}))],
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _Chip(
+                    label: l.allCategories,
+                    count: matching.length,
+                    selected: _category == null,
+                    onTap: () => setState(() => _category = null),
                   ),
-                  if (visible.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Text(l.noResults, style: text.bodyLarge?.copyWith(color: Palette.muted)),
-                      ),
+                  for (final c in categories)
+                    _Chip(
+                      label: ar ? c.nameAr : c.nameFr,
+                      count: matching.where((p) => p.categoryId == c.id).length,
+                      selected: _category == c.id,
+                      onTap: () => setState(() => _category = _category == c.id ? null : c.id),
                     ),
-                  for (final (cat, members) in groups) ...[
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(pad, Space.l, pad, Space.m),
-                      sliver: SliverToBoxAdapter(child: SectionLabel(ar ? cat.nameAr : cat.nameFr, color: Palette.gold)),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: pad),
-                      sliver: SliverGrid(
-                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 280,
-                          mainAxisExtent: 250,
-                          mainAxisSpacing: Space.m,
-                          crossAxisSpacing: Space.m,
-                        ),
-                        delegate: SliverChildBuilderDelegate(
-                          (context, i) => PersonCard(person: members[i], directorate: directorates[members[i].directorateId]),
-                          childCount: members.length,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
                 ],
-              );
-            },
+              ),
+            ),
           ),
-        ),
+          if (visible.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.person_search_outlined, size: 48, color: Palette.cardBorder),
+                    const SizedBox(height: Space.m),
+                    Text(l.noResults, style: text.bodyLarge?.copyWith(color: Palette.muted)),
+                  ],
+                ),
+              ),
+            ),
+          for (final (cat, members) in groups) ...[
+            SliverPadding(
+              padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m),
+              sliver: SliverToBoxAdapter(
+                child: Row(
+                  children: [
+                    Text(ar ? cat.nameAr : cat.nameFr, style: text.headlineSmall),
+                    const SizedBox(width: Space.m),
+                    Text('${members.length}', style: text.bodySmall?.copyWith(color: Palette.gold)),
+                    const SizedBox(width: Space.m),
+                    const Expanded(child: Divider(color: Palette.line)),
+                  ],
+                ),
+              ),
+            ),
+            SliverGrid(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 300,
+                mainAxisExtent: 300,
+                mainAxisSpacing: Space.m,
+                crossAxisSpacing: Space.m,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, i) => PersonCard(person: members[i], directorate: directorates[members[i].directorateId]),
+                childCount: members.length,
+              ),
+            ),
+          ],
+          const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
+        ],
       ),
     );
   }
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap});
+  const _Chip({required this.label, required this.count, required this.selected, required this.onTap});
 
   final String label;
+  final int count;
   final bool selected;
   final VoidCallback onTap;
 
@@ -201,19 +163,44 @@ class _Chip extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Radii.chip),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: kMinTouch),
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? Palette.selected : null,
-              borderRadius: BorderRadius.circular(Radii.chip),
-              border: Border.all(color: selected ? Palette.gold : Palette.line),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(99),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              constraints: const BoxConstraints(minHeight: kMinTouch),
+              padding: const EdgeInsetsDirectional.only(start: 18, end: 8),
+              decoration: BoxDecoration(
+                color: selected ? Palette.gold : const Color(0x0DFFFFFF),
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: selected ? Palette.gold : Palette.line),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(color: selected ? Palette.night : Palette.text, fontSize: 14, fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 26),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(99),
+                      color: selected ? const Color(0x33000000) : Palette.selected,
+                    ),
+                    child: Text(
+                      '$count',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: selected ? Palette.night : Palette.gold),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Text(label, style: TextStyle(color: selected ? Palette.gold : Palette.text, fontSize: 14)),
           ),
         ),
       ),
@@ -222,56 +209,95 @@ class _Chip extends StatelessWidget {
 }
 
 /// One person: portrait in a gold ring, name, function, directorate.
-class PersonCard extends StatelessWidget {
+class PersonCard extends StatefulWidget {
   const PersonCard({super.key, required this.person, this.directorate});
 
   final Person person;
   final Directorate? directorate;
 
   @override
+  State<PersonCard> createState() => _PersonCardState();
+}
+
+class _PersonCardState extends State<PersonCard> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final photo = photoProvider(person.photoUrl);
+    final person = widget.person;
+    final directorate = widget.directorate;
     return Semantics(
       button: true,
       label: '${person.fullName}, ${ar ? person.titleAr : person.titleFr}',
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.card),
-        onTap: () => showPersonDetails(context, person, directorate),
-        child: GlassCard(
-          padding: const EdgeInsets.all(Space.m),
-          child: Column(
-            children: [
-              GoldAvatar(initials: person.initials, size: 96, photo: photo),
-              const SizedBox(height: Space.m),
-              Text(
-                person.fullName,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleLarge?.copyWith(height: 1.15),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          onTap: () => showPersonDetails(context, person, directorate),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            transform: Matrix4.translationValues(0, _hover ? -4 : 0, 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(color: _hover ? Palette.gold : Palette.line),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x1AD4B25A), Color(0x08FFFFFF), Color(0x03FFFFFF)],
+                stops: [0, .45, 1],
               ),
-              const SizedBox(height: Space.xs),
-              Text(
-                ar ? person.titleAr : person.titleFr,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodySmall?.copyWith(color: Palette.gold),
-              ),
-              if (directorate != null) ...[
-                const Spacer(),
+              boxShadow: [if (_hover) const BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 12))],
+            ),
+            padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m),
+            child: Column(
+              children: [
+                GoldAvatar(initials: person.initials, size: 112, photo: photoProvider(person.photoUrl)),
+                const SizedBox(height: Space.m),
                 Text(
-                  ar ? directorate!.nameAr : directorate!.nameFr,
+                  person.fullName,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: Palette.muted, fontSize: 13),
+                  style: text.titleLarge?.copyWith(fontSize: 22, height: 1.1),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  ar ? person.titleAr : person.titleFr,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: Palette.gold, fontSize: 13, height: 1.3),
+                ),
+                const Spacer(),
+                const Divider(color: Palette.line, height: Space.m),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.account_balance_outlined, size: 14, color: Palette.muted),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        directorate == null ? '—' : (ar ? directorate.nameAr : directorate.nameFr),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall?.copyWith(fontSize: 12),
+                      ),
+                    ),
+                    if (person.extension != null) ...[
+                      const SizedBox(width: Space.s),
+                      const Icon(Icons.call_outlined, size: 14, color: Palette.muted),
+                      const SizedBox(width: 4),
+                      Text(person.extension!, style: text.bodySmall?.copyWith(fontSize: 12)),
+                    ],
+                  ],
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),
