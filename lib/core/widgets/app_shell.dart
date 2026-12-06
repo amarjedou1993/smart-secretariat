@@ -520,23 +520,34 @@ class _UserCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  user.displayName,
-                  style: text.titleMedium?.copyWith(fontSize: 14),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                // One line each: long words shrink a little rather than
+                // break or get cut ("Super-administrateur").
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    user.displayName.replaceAll('-', '\u2011'),
+                    style: text.titleMedium?.copyWith(fontSize: 14),
+                    maxLines: 1,
+                  ),
                 ),
-                Text(
-                  roleName(l, user.role),
-                  style: text.bodySmall?.copyWith(
-                    fontSize: 12,
-                    color: Palette.gold,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    roleName(l, user.role).replaceAll('-', '\u2011'),
+                    style: text.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: Palette.gold,
+                    ),
+                    maxLines: 1,
                   ),
                 ),
               ],
             ),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: l.signOut,
             icon: const Icon(
               PhosphorIconsLight.signOut,
