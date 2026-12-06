@@ -7,6 +7,8 @@ import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/features/agenda/agenda_screen.dart';
 import 'package:smart_secretariat/features/auth/login_screen.dart';
 
+import 'helpers.dart';
+
 Future<ProviderContainer> _start(
   WidgetTester tester,
   FakeAuthRepository auth, {
@@ -71,15 +73,15 @@ void main() {
     await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
     await _start(tester, auth, size: const Size(390, 844));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Menu'));
+    await tester.tap(findText('Menu'));
     await tester.pumpAndSettle();
-    expect(find.text('Annuaire'), findsOneWidget);
+    expect(findText('Annuaire'), findsOneWidget);
     // The running build is named at the bottom of the menu.
-    expect(find.text('Version dev', skipOffstage: false), findsOneWidget);
-    await tester.tap(find.text('العربية'));
+    expect(findText('Version dev', skipOffstage: false), findsOneWidget);
+    await tester.tap(findText('العربية'));
     await tester.pumpAndSettle();
-    expect(find.text('Annuaire'), findsNothing);
-    expect(find.text('الدليل'), findsOneWidget);
-    expect(find.text('القائمة'), findsOneWidget);
+    expect(findText('Annuaire'), findsNothing);
+    expect(findText('الدليل'), findsOneWidget);
+    expect(findText('القائمة'), findsOneWidget);
   });
 }

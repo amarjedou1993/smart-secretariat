@@ -5,6 +5,8 @@ import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 
+import 'helpers.dart';
+
 void main() {
   Future<void> pumpApp(WidgetTester tester, Surface surface) async {
     tester.view.physicalSize = const Size(1280, 800);
@@ -27,7 +29,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, Surface.device);
-    expect(find.text('Entrez votre code personnel'), findsOneWidget);
+    expect(findText('Entrez votre code personnel'), findsOneWidget);
 
     for (final d in ['1', '2', '3', '4']) {
       await tester.tap(find.bySemanticsLabel(d));
@@ -38,7 +40,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Se déconnecter'));
     await tester.pumpAndSettle();
-    expect(find.text('Entrez votre code personnel'), findsOneWidget);
+    expect(findText('Entrez votre code personnel'), findsOneWidget);
   });
 
   testWidgets('tablet: a wrong PIN shows the error and clears', (tester) async {
@@ -48,14 +50,14 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
-    expect(find.text('Code incorrect, réessayez'), findsOneWidget);
+    expect(findText('Code incorrect, réessayez'), findsOneWidget);
   });
 
   testWidgets('switches to Arabic with right-to-left layout', (tester) async {
     await pumpApp(tester, Surface.device);
-    await tester.tap(find.text('العربية').first);
+    await tester.tap(findText('العربية').first);
     await tester.pumpAndSettle();
-    expect(find.text('أدخل رمزك الشخصي'), findsOneWidget);
+    expect(findText('أدخل رمزك الشخصي'), findsOneWidget);
     final dir = tester.widget<Directionality>(
       find.byType(Directionality).first,
     );
@@ -66,7 +68,7 @@ void main() {
     await pumpApp(tester, Surface.dashboard);
     await tester.enterText(find.byType(TextField).at(0), 'secretariat@demo.mr');
     await tester.enterText(find.byType(TextField).at(1), 'demo1234');
-    await tester.tap(find.text('Se connecter'));
+    await tester.tap(findText('Se connecter'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Bonjour'), findsOneWidget);
   });

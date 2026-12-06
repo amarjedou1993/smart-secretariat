@@ -386,7 +386,10 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 for (final p in people)
                   DropdownMenuItem(
                     value: p.id,
-                    child: Text(p.fullName, overflow: TextOverflow.ellipsis),
+                    child: Text(
+                      isolate(p.fullName),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               validator: (v) => _kind == AccountKind.device && v == null

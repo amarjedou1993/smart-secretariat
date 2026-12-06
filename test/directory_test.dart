@@ -13,6 +13,8 @@ import 'package:image/image.dart' as img;
 
 import 'dart:typed_data';
 
+import 'helpers.dart';
+
 void main() {
   final dirs = {for (final d in DemoData.directorates) d.id: d};
   Person byId(String id) => DemoData.people.firstWhere((p) => p.id == id);
@@ -49,23 +51,23 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).at(0), 'admin@demo.mr');
       await tester.enterText(find.byType(TextField).at(1), 'demo1234');
-      await tester.tap(find.text('Se connecter'));
+      await tester.tap(findText('Se connecter'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Annuaire').first);
+      await tester.tap(findText('Annuaire').first);
       await tester.pumpAndSettle();
       expect(find.byType(DirectoryScreen), findsOneWidget);
       expect(find.byType(PersonCard), findsWidgets);
 
-      await tester.ensureVisible(find.text('Conseillers').first);
+      await tester.ensureVisible(findText('Conseillers').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Conseillers').first);
+      await tester.tap(findText('Conseillers').first);
       await tester.pumpAndSettle();
       expect(find.byType(PersonCard), findsNWidgets(2));
 
-      await tester.ensureVisible(find.text('Tous'));
+      await tester.ensureVisible(findText('Tous'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tous'));
+      await tester.tap(findText('Tous'));
       await tester.enterText(find.byType(TextField), 'mint ahmed');
       await tester.pumpAndSettle();
       expect(find.byType(PersonCard), findsOneWidget);
@@ -106,18 +108,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'secretariat@demo.mr');
     await tester.enterText(find.byType(TextField).at(1), 'demo1234');
-    await tester.tap(find.text('Se connecter'));
+    await tester.tap(findText('Se connecter'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text("Gérer l'annuaire").first);
+    await tester.tap(findText("Gérer l'annuaire").first);
     await tester.pumpAndSettle();
     expect(find.byType(DirectoryAdminScreen), findsOneWidget);
 
-    await tester.tap(find.text('Ajouter une personne'));
+    await tester.tap(findText('Ajouter une personne'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enregistrer'));
+    await tester.tap(findText('Enregistrer'));
     await tester.pumpAndSettle();
-    expect(find.text('Champ obligatoire'), findsWidgets);
+    expect(findText('Champ obligatoire'), findsWidgets);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Zeinebou Mint Test');
@@ -125,12 +127,12 @@ void main() {
     await tester.enterText(fields.at(2), 'مستشارة ثقافية');
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Conseillers').last);
+    await tester.tap(findText('Conseillers').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enregistrer'));
+    await tester.tap(findText('Enregistrer'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'zeinebou');
     await tester.pumpAndSettle();
-    expect(find.text('Zeinebou Mint Test'), findsOneWidget);
+    expect(findText('Zeinebou Mint Test'), findsOneWidget);
   });
 }

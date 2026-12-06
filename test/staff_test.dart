@@ -11,6 +11,8 @@ import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/staff/my_space_screen.dart';
 
+import 'helpers.dart';
+
 final _clock = DateTime(2026, 12, 7, 10, 47);
 
 Future<(ProviderContainer, SilentAnnouncer)> _pump(
@@ -52,8 +54,8 @@ void main() {
   ) async {
     final (container, _) = await _pump(tester, _director);
     expect(find.byType(MySpaceScreen), findsOneWidget);
-    expect(find.text('Annuaire'), findsNothing);
-    expect(find.text('Sidi Mohamed Ould Brahim'), findsWidgets);
+    expect(findText('Annuaire'), findsNothing);
+    expect(findText('Sidi Mohamed Ould Brahim'), findsWidgets);
 
     // The directory is refused even by address.
     container.read(routerProvider).go('/directory');
@@ -61,7 +63,7 @@ void main() {
     expect(find.byType(MySpaceScreen), findsOneWidget);
 
     // Availability, seen by everyone else.
-    await tester.tap(find.text('En réunion'));
+    await tester.tap(findText('En réunion'));
     await tester.pumpAndSettle();
     expect(container.read(presenceProvider).value?['p-sb'], Presence.meeting);
   });
@@ -70,15 +72,15 @@ void main() {
     tester,
   ) async {
     final (container, announcer) = await _pump(tester, _director);
-    await tester.tap(find.text('Demander une audience').first);
+    await tester.tap(findText('Demander une audience').first);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField).first,
       'Programme du festival des villes anciennes',
     );
-    await tester.tap(find.text('Urgent'));
+    await tester.tap(findText('Urgent'));
     await tester.pump();
-    await tester.tap(find.text('Envoyer la demande'));
+    await tester.tap(findText('Envoyer la demande'));
     await tester.pumpAndSettle();
 
     final mine = container.read(myAudiencesProvider).value!;
@@ -99,7 +101,7 @@ void main() {
         );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Réponse à votre demande'.toUpperCase()), findsOneWidget);
+    expect(findText('Réponse à votre demande'.toUpperCase()), findsOneWidget);
     expect(announcer.chimes, greaterThan(0));
     await tester.pump(const Duration(seconds: 21));
     await tester.pumpAndSettle();
@@ -109,9 +111,9 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pump(tester, _director);
-    await tester.ensureVisible(find.text('Confirmer ce moment'));
+    await tester.ensureVisible(findText('Confirmer ce moment'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirmer ce moment'));
+    await tester.tap(findText('Confirmer ce moment'));
     await tester.pumpAndSettle();
 
     final r = container
@@ -137,15 +139,15 @@ void main() {
       tester,
       (a) => a.signInWithPin(DemoData.ministerProfile, '1234'),
     );
-    await tester.tap(find.text('Audiences').first);
+    await tester.tap(findText('Audiences').first);
     await tester.pumpAndSettle();
     expect(
-      find.text('Préparation du Conseil des ministres de jeudi'),
+      find.textContaining('Préparation du Conseil des ministres de jeudi'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Accepter').first);
+    await tester.tap(findText('Accepter').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Accepter').last);
+    await tester.tap(findText('Accepter').last);
     await tester.pumpAndSettle();
 
     final r = container

@@ -13,6 +13,8 @@ import 'package:smart_secretariat/features/agenda/agenda_screen.dart';
 import 'package:smart_secretariat/features/reception/alerts.dart';
 import 'package:smart_secretariat/features/reception/visitors_screen.dart';
 
+import 'helpers.dart';
+
 final _clock = DateTime(2026, 12, 7, 10, 47);
 late SilentAnnouncer _lastAnnouncer;
 DateTime _now() => _clock;
@@ -82,17 +84,17 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester, signIn: _asAdmin);
-    await tester.tap(find.text('Agenda').first);
+    await tester.tap(findText('Agenda').first);
     await tester.pumpAndSettle();
     expect(find.byType(AgendaScreen), findsOneWidget);
-    final ambassador = find.text("S.E. l'Ambassadeur du Japon");
+    final ambassador = findText("S.E. l'Ambassadeur du Japon");
     expect(ambassador, findsOneWidget);
     await tester.tap(ambassador);
     await tester.pumpAndSettle();
     expect(find.byType(AppointmentDetails), findsOneWidget);
-    expect(find.text('Reporter'), findsOneWidget);
+    expect(findText('Reporter'), findsOneWidget);
     expect(
-      find.text('Coopération pour les bibliothèques de Chinguetti'),
+      findText('Coopération pour les bibliothèques de Chinguetti'),
       findsOneWidget,
     );
   });
@@ -101,13 +103,13 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester, signIn: _asAdmin);
-    await tester.tap(find.text("Salle d'attente").first);
+    await tester.tap(findText("Salle d'attente").first);
     await tester.pumpAndSettle();
     expect(find.byType(VisitCard), findsWidgets);
-    await tester.tap(find.text('Enregistrer un visiteur').first);
+    await tester.tap(findText('Enregistrer un visiteur').first);
     await tester.pumpAndSettle();
     // Today's appointments are offered; the UNESCO delegation is a VIP.
-    final unesco = find.text('Délégation de l’UNESCO');
+    final unesco = findText('Délégation de l’UNESCO');
     await tester.scrollUntilVisible(
       unesco,
       300,
@@ -120,7 +122,7 @@ void main() {
     );
     await tester.tap(unesco);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Enregistrer un visiteur').last);
+    await tester.tap(findText('Enregistrer un visiteur').last);
     await tester.pumpAndSettle();
     // VIP priority puts the delegation first in the queue.
     final first = tester.widget<VisitCard>(find.byType(VisitCard).first);
@@ -140,9 +142,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SpecialArrival), findsOneWidget);
-    expect(find.text('S.E. Ambassadeur'), findsOneWidget);
+    expect(findText('S.E. Ambassadeur'), findsOneWidget);
     expect(_lastAnnouncer.spoken, ['fr:Visiteur Diplomate']);
-    await tester.tap(find.text('Faire entrer').last);
+    await tester.tap(findText('Faire entrer').last);
     await tester.pumpAndSettle();
     expect(find.byType(SpecialArrival), findsNothing);
     final visits = container.read(todayVisitsProvider).value!;
@@ -220,9 +222,9 @@ void main() {
       signIn: _asMinister,
       size: const Size(800, 1280),
     );
-    await tester.tap(find.text('Menu'));
+    await tester.tap(findText('Menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('العربية'));
+    await tester.tap(findText('العربية'));
     await tester.pumpAndSettle();
     expect(container.read(localeProvider).languageCode, 'ar');
     await tester.tap(find.byIcon(PhosphorIconsLight.signOut));

@@ -290,42 +290,32 @@ class InstructionCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Who and where it stands on one line; the instruction itself
+          // gets the full width below, so it never wraps word by word.
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (decider) ...[
+              if (decider)
                 GoldAvatar(
                   initials: person?.initials ?? '?',
-                  size: 48,
+                  size: 40,
                   photo: photoProvider(person?.photoUrl),
-                ),
-                const SizedBox(width: Space.m),
-              ] else ...[
+                )
+              else
                 IconBadge(
                   PhosphorIconsLight.clipboardText,
                   color: color,
-                  size: 44,
+                  size: 40,
                 ),
-                const SizedBox(width: Space.m),
-              ],
+              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (decider)
-                      Text(
-                        i.toName,
-                        style: text.bodyMedium?.copyWith(color: Palette.gold),
-                      ),
-                    Text(i.title, style: text.titleLarge),
-                    if (i.details != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        i.details!,
-                        style: text.bodyMedium?.copyWith(color: Palette.muted),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  isolate(decider ? i.toName : i.fromName),
+                  style: text.bodyMedium?.copyWith(
+                    color: Palette.gold,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: Space.s),
@@ -339,6 +329,21 @@ class InstructionCard extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Text(
+            isolate(i.title),
+            style: text.titleLarge?.copyWith(height: 1.25),
+          ),
+          if (i.details != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              isolate(i.details!),
+              style: text.bodyMedium?.copyWith(
+                color: Palette.muted,
+                height: 1.45,
+              ),
+            ),
+          ],
           const SizedBox(height: Space.m),
           Wrap(
             spacing: Space.s,
@@ -355,12 +360,6 @@ class InstructionCard extends ConsumerWidget {
                   label: l.dueOn(when(context, i.dueAt!)),
                   icon: PhosphorIconsLight.calendarBlank,
                   color: late ? Palette.alert : Palette.text,
-                ),
-              if (!decider)
-                Pill(
-                  label: i.fromName,
-                  icon: PhosphorIconsLight.user,
-                  color: Palette.muted,
                 ),
             ],
           ),
@@ -412,7 +411,10 @@ class _Note extends StatelessWidget {
         Icon(icon, size: 18, color: color),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          child: Text(
+            isolate(text),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         ),
       ],
     ),

@@ -10,6 +10,8 @@ import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/summons/summons_screen.dart';
 
+import 'helpers.dart';
+
 final _clock = DateTime(2026, 12, 7, 10, 47);
 
 Future<(ProviderContainer, SilentAnnouncer)> _pump(
@@ -58,22 +60,22 @@ void main() {
       tester,
       (a) => a.signInWithPin(DemoData.ministerProfile, '1234'),
     );
-    await tester.tap(find.text('Annuaire').first);
+    await tester.tap(findText('Annuaire').first);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Sidi Mohamed Ould Brahim').first);
+    await tester.ensureVisible(findText('Sidi Mohamed Ould Brahim').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sidi Mohamed Ould Brahim').first);
+    await tester.tap(findText('Sidi Mohamed Ould Brahim').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Convoquer'));
+    await tester.tap(findText('Convoquer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Immédiate'));
-    await tester.tap(find.text('Envoyer la convocation'));
+    await tester.tap(findText('Immédiate'));
+    await tester.tap(findText('Envoyer la convocation'));
     await tester.pumpAndSettle();
     final sent = container.read(todaySummonsProvider).value!;
     expect(sent.single.toPersonId, 'p-sb');
     expect(sent.single.urgency, SummonUrgency.immediate);
 
-    await tester.tap(find.text('Convocations').first);
+    await tester.tap(findText('Convocations').first);
     await tester.pumpAndSettle();
     expect(find.byType(SummonCard), findsOneWidget);
 
@@ -83,9 +85,9 @@ void main() {
         .setStatus(sent.single.id, SummonStatus.coming, at: _clock);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Réponse à la convocation'.toUpperCase()), findsOneWidget);
+    expect(findText('Réponse à la convocation'.toUpperCase()), findsOneWidget);
     expect(announcer.chimes, greaterThan(0));
-    await tester.tap(find.text('Marquer arrivé'));
+    await tester.tap(findText('Marquer arrivé'));
     await tester.pump(const Duration(seconds: 11));
     await tester.pumpAndSettle();
     expect(
@@ -106,7 +108,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(SummonAlert), findsOneWidget);
     expect(announcer.spoken, ['fr:Convocation du Ministre']);
-    await tester.tap(find.text("J'arrive"));
+    await tester.tap(findText("J'arrive"));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SummonAlert), findsNothing);

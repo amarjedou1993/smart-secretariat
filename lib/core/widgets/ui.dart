@@ -579,3 +579,9 @@ class PersonPortrait extends StatelessWidget {
     );
   }
 }
+
+/// Wraps text typed by people (names, subjects, notes) in a Unicode
+/// first-strong isolate: French inside the Arabic interface keeps its own
+/// direction, so punctuation stays where it was typed ("FR et AR." and not
+/// ".FR et AR"), and Arabic inside the French interface too.
+String isolate(String s) => s.isEmpty ? s : '\u2068$s\u2069';

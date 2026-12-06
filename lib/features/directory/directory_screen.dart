@@ -389,7 +389,7 @@ class PersonCard extends ConsumerWidget {
             ),
             SizedBox(height: phone ? 10 : 12),
             Text(
-              person.fullName,
+              isolate(person.fullName),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
@@ -515,7 +515,7 @@ Future<void> showPersonDetails(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                person.fullName,
+                                isolate(person.fullName),
                                 style: text.headlineMedium?.copyWith(
                                   shadows: const [
                                     Shadow(

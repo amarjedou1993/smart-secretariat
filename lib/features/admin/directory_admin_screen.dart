@@ -190,7 +190,7 @@ class _PeopleTable extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          p.fullName,
+                          isolate(p.fullName),
                           style: text.titleMedium,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

@@ -11,6 +11,8 @@ import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/staff/instructions_screen.dart';
 
+import 'helpers.dart';
+
 final _clock = DateTime(2026, 12, 7, 10, 47);
 
 Future<(ProviderContainer, SilentAnnouncer)> _pump(
@@ -55,7 +57,7 @@ void main() {
   ) async {
     final (container, _) = await _pump(tester, _minister);
     // The home figures open their page.
-    await tester.tap(find.text('Instructions en cours'));
+    await tester.tap(findText('Instructions en cours'));
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsOneWidget);
     expect(find.byType(InstructionCard), findsWidgets);
@@ -65,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsNothing);
     expect(find.byIcon(PhosphorIconsBold.arrowLeft), findsNothing);
-    await tester.tap(find.text('Instructions en cours'));
+    await tester.tap(findText('Instructions en cours'));
     await tester.pumpAndSettle();
 
     final sb = DemoData.people.firstWhere((p) => p.id == 'p-sb');
@@ -82,7 +84,7 @@ void main() {
     expect(sent.status, InstructionStatus.sent);
     expect(sent.toPersonId, 'p-sb');
     expect(
-      find.text('Inventaire des manuscrits de Chinguetti'),
+      find.textContaining('Inventaire des manuscrits de Chinguetti'),
       findsOneWidget,
     );
   });
@@ -91,7 +93,7 @@ void main() {
     tester,
   ) async {
     final (container, announcer) = await _pump(tester, _director);
-    expect(find.text('Mes instructions', skipOffstage: false), findsWidgets);
+    expect(findText('Mes instructions', skipOffstage: false), findsWidgets);
 
     // A new instruction arrives while the director is signed in.
     await container.read(instructionRepositoryProvider).send([
@@ -110,7 +112,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      find.text('Nouvelle instruction du Ministre'.toUpperCase()),
+      findText('Nouvelle instruction du Ministre'.toUpperCase()),
       findsOneWidget,
     );
     expect(announcer.chimes, greaterThan(0));

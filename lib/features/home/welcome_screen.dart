@@ -273,7 +273,7 @@ class WelcomeScreen extends ConsumerWidget {
                       separatorBuilder: (_, _) =>
                           const SizedBox(width: Space.m),
                       itemBuilder: (context, i) => SizedBox(
-                        width: phone ? 260 : 300,
+                        width: phone ? page.maxWidth * .8 : 300,
                         child: _UpcomingCard(
                           appointment: upcoming[i],
                           category: catMap[upcoming[i].categoryId],
@@ -360,7 +360,7 @@ class WelcomeScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 10),
                             Text(
-                              p.fullName,
+                              isolate(p.fullName),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.titleMedium?.copyWith(
@@ -612,7 +612,7 @@ class _UpcomingCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              a.visitorName,
+              isolate(a.visitorName),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.titleLarge,

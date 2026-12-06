@@ -196,8 +196,9 @@ class AudienceCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Person and status on one line; the subject below at full
+          // width, so it reads as a sentence and not a column of words.
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (decider) ...[
                 Stack(
@@ -205,7 +206,7 @@ class AudienceCard extends ConsumerWidget {
                   children: [
                     GoldAvatar(
                       initials: person?.initials ?? '?',
-                      size: 52,
+                      size: 44,
                       photo: photoProvider(person?.photoUrl),
                     ),
                     if (presence != null)
@@ -216,27 +217,36 @@ class AudienceCard extends ConsumerWidget {
                       ),
                   ],
                 ),
-                const SizedBox(width: Space.m),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (decider) ...[
-                      Text(r.fromName, style: text.titleLarge),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isolate(r.fromName),
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       Text(
                         ar ? r.fromTitleAr : r.fromTitleFr,
-                        style: text.bodyMedium?.copyWith(color: Palette.gold),
+                        style: text.bodySmall?.copyWith(color: Palette.gold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: Space.s),
                     ],
-                    Text(
-                      r.subject,
-                      style: decider ? text.bodyLarge : text.titleLarge,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ] else ...[
+                IconBadge(
+                  PhosphorIconsLight.handWaving,
+                  color: color,
+                  size: 40,
+                ),
+                const Spacer(),
+              ],
               const SizedBox(width: Space.s),
               Pill(
                 label: audienceStatusName(l, r.status),
@@ -245,6 +255,11 @@ class AudienceCard extends ConsumerWidget {
                 filled: true,
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            isolate(r.subject),
+            style: text.titleLarge?.copyWith(height: 1.25),
           ),
           const SizedBox(height: Space.m),
           Wrap(
@@ -336,7 +351,7 @@ class _Quote extends StatelessWidget {
         children: [
           Text(label, style: t.labelSmall?.copyWith(color: Palette.gold)),
           const SizedBox(height: 4),
-          Text(text, style: t.bodyMedium),
+          Text(isolate(text), style: t.bodyMedium),
         ],
       ),
     );

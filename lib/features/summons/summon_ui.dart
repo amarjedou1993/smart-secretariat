@@ -159,7 +159,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.fullName, style: text.titleLarge),
+                    Text(isolate(p.fullName), style: text.titleLarge),
                     Text(
                       ar ? p.titleAr : p.titleFr,
                       style: text.bodyMedium?.copyWith(color: Palette.gold),

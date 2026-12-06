@@ -167,31 +167,60 @@ class EmptyState extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.xl),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Palette.line),
-            color: const Color(0x0AD4B25A),
+  Widget build(BuildContext context) {
+    // First line reads as the title, the rest as a hint.
+    final lines = message.split('\n');
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.l,
+        vertical: Space.xl,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.stroke),
+        color: Palette.surfaceLow.withValues(alpha: .6),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  Palette.gold.withValues(alpha: .22),
+                  Palette.gold.withValues(alpha: .04),
+                ],
+              ),
+              border: Border.all(color: Palette.gold.withValues(alpha: .25)),
+            ),
+            child: Icon(icon, color: Palette.gold, size: 36),
           ),
-          child: Icon(icon, color: Palette.gold, size: 28),
-        ),
-        const SizedBox(height: Space.m),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: Palette.muted),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: Space.l),
+          Text(
+            lines.first,
+            textAlign: TextAlign.center,
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (lines.length > 1) ...[
+            const SizedBox(height: 6),
+            Text(
+              lines.skip(1).join('\n'),
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(
+                color: Palette.muted,
+                height: 1.45,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// Section title with a count, used in side columns.

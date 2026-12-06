@@ -1,0 +1,13 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Like find.text, but ignores the invisible direction isolates the app puts
+/// around names and notes typed by people (see isolate() in ui.dart).
+Finder findText(String text, {bool skipOffstage = true}) =>
+    find.byWidgetPredicate((w) {
+      String? data;
+      if (w is Text) data = w.data ?? w.textSpan?.toPlainText();
+      if (w is EditableText) data = w.controller.text;
+      if (data == null) return false;
+      return data.replaceAll(RegExp('[\\u2068\\u2069]'), '') == text;
+    }, skipOffstage: skipOffstage);

@@ -6,6 +6,8 @@ import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/features/auth/login_screen.dart';
 
+import 'helpers.dart';
+
 Future<void> pumpApp(
   WidgetTester tester,
   Surface surface,
@@ -34,12 +36,12 @@ void main() {
     expect(find.byType(EnrolForm), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'nope');
-    await tester.tap(find.text('Attribuer'));
+    await tester.tap(findText('Attribuer'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Code inconnu'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'demo01');
-    await tester.tap(find.text('Attribuer'));
+    await tester.tap(findText('Attribuer'));
     await tester.pumpAndSettle();
     expect(find.byType(PinPad), findsOneWidget);
 
@@ -54,21 +56,21 @@ void main() {
     await pumpApp(tester, Surface.dashboard, FakeAuthRepository());
     await tester.enterText(find.byType(TextField).at(0), 'admin@demo.mr');
     await tester.enterText(find.byType(TextField).at(1), 'demo1234');
-    await tester.tap(find.text('Se connecter'));
+    await tester.tap(findText('Se connecter'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Comptes et rôles').first);
+    await tester.tap(findText('Comptes et rôles').first);
     await tester.pumpAndSettle();
-    expect(find.text('Secrétariat'), findsWidgets);
+    expect(findText('Secrétariat'), findsWidgets);
 
-    await tester.tap(find.text('Créer un compte'));
+    await tester.tap(findText('Créer un compte'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("Personne de l'annuaire"));
+    await tester.tap(findText("Personne de l'annuaire"));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sidi Mohamed Ould Brahim').last);
+    await tester.tap(findText('Sidi Mohamed Ould Brahim').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).last, '4321');
-    await tester.tap(find.text('Enregistrer'));
+    await tester.tap(findText('Enregistrer'));
     await tester.pumpAndSettle();
     expect(find.textContaining('saisissez ce code'), findsOneWidget);
   });
@@ -77,8 +79,8 @@ void main() {
     await pumpApp(tester, Surface.dashboard, FakeAuthRepository());
     await tester.enterText(find.byType(TextField).at(0), 'secretariat@demo.mr');
     await tester.enterText(find.byType(TextField).at(1), 'demo1234');
-    await tester.tap(find.text('Se connecter'));
+    await tester.tap(findText('Se connecter'));
     await tester.pumpAndSettle();
-    expect(find.text('Comptes et rôles'), findsNothing);
+    expect(findText('Comptes et rôles'), findsNothing);
   });
 }

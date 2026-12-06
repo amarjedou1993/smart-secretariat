@@ -388,12 +388,12 @@ class VisitCard extends ConsumerWidget {
                           ),
                         ),
                       Text(
-                        v.visitorName,
+                        isolate(v.visitorName),
                         style: text.headlineSmall?.copyWith(fontSize: 22),
                       ),
                       if (v.organisation != null)
                         Text(
-                          v.organisation!,
+                          isolate(v.organisation!),
                           style: text.bodyMedium?.copyWith(color: Palette.gold),
                         ),
                       const SizedBox(height: Space.s),
@@ -420,7 +420,7 @@ class VisitCard extends ConsumerWidget {
                       if (v.purpose != null) ...[
                         const SizedBox(height: Space.s),
                         Text(
-                          v.purpose!,
+                          isolate(v.purpose!),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodySmall,

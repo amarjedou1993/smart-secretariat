@@ -260,26 +260,36 @@ class _WeekNavigator extends StatelessWidget {
           '${DateFormat.MMMMd(locale).format(weekStart)} – '
           '${DateFormat.yMMMMd(locale).format(end)}';
     }
+    // Arrows follow the reading direction: "previous" points back.
+    final rtl = Localizations.localeOf(context).languageCode == 'ar';
     return Row(
       children: [
         RoundIconButton(
-          icon: PhosphorIconsLight.caretLeft,
+          icon: rtl
+              ? PhosphorIconsLight.caretRight
+              : PhosphorIconsLight.caretLeft,
           tooltip: l.previousWeek,
           onPressed: onPrevious,
         ),
         const SizedBox(width: Space.s),
         RoundIconButton(
-          icon: PhosphorIconsLight.caretRight,
+          icon: rtl
+              ? PhosphorIconsLight.caretLeft
+              : PhosphorIconsLight.caretRight,
           tooltip: l.nextWeek,
           onPressed: onNext,
         ),
         const SizedBox(width: Space.m),
         Flexible(
-          child: Text(
-            latinDigits(label),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleLarge,
+          // The whole week always shows; it shrinks a little on phones.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              latinDigits(label),
+              maxLines: 1,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
           ),
         ),
         if (!isCurrentWeek) ...[
@@ -800,7 +810,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                 final tall = box.maxHeight >= 60;
                 final roomy = box.maxWidth >= 360;
                 final name = Text(
-                  a.visitorName,
+                  isolate(a.visitorName),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -855,7 +865,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                     Padding(
                                       padding: const EdgeInsets.only(top: 2),
                                       child: Text(
-                                        a.organisation!,
+                                        isolate(a.organisation!),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)
@@ -1054,9 +1064,9 @@ class _NextCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Space.xs),
-              Text(a.visitorName, style: text.titleLarge),
+              Text(isolate(a.visitorName), style: text.titleLarge),
               if (a.organisation != null)
-                Text(a.organisation!, style: text.bodySmall),
+                Text(isolate(a.organisation!), style: text.bodySmall),
             ],
           ),
         ),
@@ -1212,11 +1222,11 @@ class AppointmentDetails extends ConsumerWidget {
             style: text.bodyMedium?.copyWith(color: Palette.muted),
           ),
           const SizedBox(height: Space.l),
-          Text(a.visitorName, style: text.headlineSmall),
+          Text(isolate(a.visitorName), style: text.headlineSmall),
           if (a.organisation != null) ...[
             const SizedBox(height: 2),
             Text(
-              a.organisation!,
+              isolate(a.organisation!),
               style: text.bodyMedium?.copyWith(color: Palette.gold),
             ),
           ],
@@ -1417,11 +1427,12 @@ class _DayList extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              a.visitorName,
-                              maxLines: 1,
+                              isolate(a.visitorName),
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.titleLarge?.copyWith(
                                 fontSize: 18,
+                                height: 1.2,
                                 decoration:
                                     a.status == AppointmentStatus.cancelled
                                     ? TextDecoration.lineThrough
@@ -1436,8 +1447,10 @@ class _DayList extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const Icon(
-                        PhosphorIconsLight.caretRight,
+                      Icon(
+                        Localizations.localeOf(context).languageCode == 'ar'
+                            ? PhosphorIconsLight.caretLeft
+                            : PhosphorIconsLight.caretRight,
                         color: Palette.muted,
                       ),
                     ],

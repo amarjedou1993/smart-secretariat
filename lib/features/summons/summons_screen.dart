@@ -127,7 +127,7 @@ class SummonCard extends ConsumerWidget {
             const SizedBox(width: Space.m),
             Expanded(
               child: Text(
-                s.toName,
+                isolate(s.toName),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.bodyLarge,
@@ -169,7 +169,7 @@ class SummonCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      s.toName,
+                      isolate(s.toName),
                       style: text.headlineSmall?.copyWith(fontSize: 22),
                     ),
                     if (person != null)
