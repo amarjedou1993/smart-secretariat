@@ -16,6 +16,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../directory/directory_screen.dart' show showPersonDetails, personHero;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
 import '../reception/availability.dart';
@@ -23,6 +24,9 @@ import '../reception/alerts.dart' show NoticeBell;
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
+);
+final _directoratesProvider = StreamProvider<List<Directorate>>(
+  (ref) => ref.watch(directoryRepositoryProvider).watchDirectorates(),
 );
 final _categoriesProvider = StreamProvider<List<StaffCategory>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchCategories(),
@@ -54,6 +58,11 @@ class WelcomeScreen extends ConsumerWidget {
     final waitingCount = role?.seesVisitors ?? false
         ? ref.watch(waitingVisitsProvider).length
         : null;
+    final directorates = {
+      for (final d
+          in ref.watch(_directoratesProvider).value ?? const <Directorate>[])
+        d.id: d,
+    };
     final people = [
       for (final p in ref.watch(_peopleProvider).value ?? const <Person>[])
         if (p.role != Role.minister) p,
@@ -367,7 +376,12 @@ class WelcomeScreen extends ConsumerWidget {
                       child: Pressable(
                         radius: 22,
                         semanticLabel: p.fullName,
-                        onTap: () => context.go('/directory'),
+                        // Straight to this person's card, not the list.
+                        onTap: () => showPersonDetails(
+                          context,
+                          p,
+                          directorates[p.directorateId],
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -377,10 +391,13 @@ class WelcomeScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(22),
                                   boxShadow: Elevation.card,
                                 ),
-                                child: PersonPortrait(
-                                  name: p.fullName,
-                                  initials: p.initials,
-                                  photo: photoProvider(p.photoUrl),
+                                child: personHero(
+                                  p,
+                                  child: PersonPortrait(
+                                    name: p.fullName,
+                                    initials: p.initials,
+                                    photo: photoProvider(p.photoUrl),
+                                  ),
                                 ),
                               ),
                             ),

@@ -12,6 +12,8 @@ import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/staff/instructions_screen.dart';
 
+import 'package:smart_secretariat/core/widgets/ui.dart';
+
 import 'helpers.dart';
 
 Future<ProviderContainer> _start(
@@ -109,6 +111,32 @@ void main() {
     await tester.fling(findText('Bureau 201'), const Offset(0, 400), 1500);
     await tester.pumpAndSettle();
     expect(findText('Bureau 201'), findsNothing);
+  });
+
+  testWidgets('phone home: tapping a person opens their card directly', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    await tester.pumpAndSettle();
+    expect(container.read(routerProvider).state.uri.path, '/');
+    await tester.scrollUntilVisible(
+      findText("Dans l'annuaire"),
+      300,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
+    await tester.drag(findText("Dans l'annuaire"), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PersonPortrait).first);
+    await tester.pumpAndSettle();
+    // The person sheet, with its summon button, over the home screen.
+    expect(findText('Convoquer'), findsOneWidget);
+    expect(container.read(routerProvider).state.uri.path, '/');
   });
 
   testWidgets('phone: swiping a visitor admits them', (tester) async {
