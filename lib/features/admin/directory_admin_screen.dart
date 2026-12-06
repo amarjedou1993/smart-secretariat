@@ -5,6 +5,7 @@ import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
 import '../../core/photo.dart';
+import '../staff/audiences_screen.dart' show PhotoApprovals;
 import '../../core/widgets/app_shell.dart';
 import '../directory/directory_screen.dart' show matchesPerson;
 import '../../core/theme/tokens.dart';
@@ -114,9 +115,17 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
       ],
       child: Padding(
         padding: const EdgeInsets.only(bottom: Space.l),
-        child: _tab == 0
-            ? _PeopleTable(query: _search.text)
-            : const _CategoriesTable(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const PhotoApprovals(),
+            Expanded(
+              child: _tab == 0
+                  ? _PeopleTable(query: _search.text)
+                  : const _CategoriesTable(),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -241,6 +241,15 @@ abstract final class DemoData {
       email: 'secretariat@demo.mr',
     ),
     Account(
+      uid: 'u-dir',
+      displayName: 'Sidi Mohamed Ould Brahim',
+      initials: 'SB',
+      role: Role.director,
+      kind: AccountKind.dashboard,
+      personId: 'p-sb',
+      email: 'directeur@demo.mr',
+    ),
+    Account(
       uid: 'u-admin',
       displayName: 'Super-administrateur',
       initials: 'SA',
@@ -261,6 +270,16 @@ abstract final class DemoData {
         role: Role.secretariat,
       ),
     ),
+    'directeur@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(
+        uid: 'u-dir',
+        personId: 'p-sb',
+        displayName: 'Sidi Mohamed Ould Brahim',
+        initials: 'SB',
+        role: Role.director,
+      ),
+    ),
     'admin@demo.mr': (
       password: 'demo1234',
       user: const AppUser(
@@ -272,4 +291,45 @@ abstract final class DemoData {
       ),
     ),
   };
+
+  /// Two audience requests around [now]: one waiting for the minister, one
+  /// where another time was proposed to the demo director.
+  static List<AudienceRequest> audiences(DateTime now) {
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    return [
+      AudienceRequest(
+        id: 'aud-sg',
+        fromUid: 'u-sg',
+        fromPersonId: 'p-as',
+        fromName: 'Ahmed Salem Ould Mohamed',
+        fromTitleFr: 'Secrétaire général',
+        fromTitleAr: 'الأمين العام',
+        subject: 'Préparation du Conseil des ministres de jeudi',
+        urgent: true,
+        minutes: 30,
+        preferred: [
+          tomorrow.add(const Duration(hours: 9)),
+          tomorrow.add(const Duration(hours: 15, minutes: 30)),
+        ],
+        createdAt: now.subtract(const Duration(minutes: 25)),
+      ),
+      AudienceRequest(
+        id: 'aud-dir',
+        fromUid: 'u-dir',
+        fromPersonId: 'p-sb',
+        fromName: 'Sidi Mohamed Ould Brahim',
+        fromTitleFr: 'Directeur du Patrimoine culturel',
+        fromTitleAr: 'مدير التراث الثقافي',
+        subject: 'Budget de restauration des manuscrits de Chinguetti',
+        minutes: 45,
+        preferred: [tomorrow.add(const Duration(hours: 10))],
+        createdAt: now.subtract(const Duration(hours: 3)),
+        status: AudienceStatus.proposed,
+        scheduledStart: tomorrow.add(const Duration(hours: 11, minutes: 30)),
+        note: 'Le Ministre préfère en fin de matinée, avec le dossier chiffré.',
+        decidedBy: 'Monsieur le Ministre',
+        decidedAt: now.subtract(const Duration(hours: 1)),
+      ),
+    ];
+  }
 }

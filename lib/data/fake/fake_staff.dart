@@ -1,0 +1,125 @@
+import 'dart:async';
+
+import '../models.dart';
+import '../repositories.dart';
+import 'demo_data.dart';
+
+/// In-memory presence, photo requests and audience requests.
+
+class _Bus {
+  final _changes = StreamController<void>.broadcast();
+  void ping() => _changes.add(null);
+  Stream<R> watch<R>(R Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
+}
+
+class FakePresenceRepository implements PresenceRepository {
+  FakePresenceRepository({Map<String, Presence>? initial})
+    : _map = {...?initial};
+  final Map<String, Presence> _map;
+  final _bus = _Bus();
+
+  @override
+  Stream<Map<String, Presence>> watchAll() => _bus.watch(() => {..._map});
+
+  @override
+  Future<void> set(String personId, Presence presence) async {
+    _map[personId] = presence;
+    _bus.ping();
+  }
+}
+
+class FakePhotoRequestRepository implements PhotoRequestRepository {
+  FakePhotoRequestRepository(this._directory);
+  final DirectoryRepository _directory;
+  final _map = <String, PhotoRequest>{};
+  final _bus = _Bus();
+
+  @override
+  Stream<List<PhotoRequest>> watchAll() => _bus.watch(
+    () =>
+        _map.values.toList()
+          ..sort((a, b) => a.requestedAt.compareTo(b.requestedAt)),
+  );
+
+  @override
+  Stream<PhotoRequest?> watch(String personId) =>
+      _bus.watch(() => _map[personId]);
+
+  @override
+  Future<void> submit(PhotoRequest request) async {
+    _map[request.personId] = request;
+    _bus.ping();
+  }
+
+  @override
+  Future<void> approve(PhotoRequest request) async {
+    final people = await _directory.watchPeople(includeInactive: true).first;
+    final p = people.where((p) => p.id == request.personId).firstOrNull;
+    if (p != null)
+      await _directory.savePerson(p.copyWith(photoUrl: request.photo));
+    _map.remove(request.personId);
+    _bus.ping();
+  }
+
+  @override
+  Future<void> reject(String personId) async {
+    _map.remove(personId);
+    _bus.ping();
+  }
+}
+
+class FakeAudienceRepository implements AudienceRepository {
+  FakeAudienceRepository(
+    this._agenda, {
+    DateTime Function()? clock,
+    bool demo = true,
+  }) : _map = {
+         if (demo)
+           for (final r in DemoData.audiences((clock ?? DateTime.now)()))
+             r.id: r,
+       };
+  final AgendaRepository _agenda;
+  final Map<String, AudienceRequest> _map;
+  final _bus = _Bus();
+  int _next = 0;
+
+  List<AudienceRequest> _sorted(bool Function(AudienceRequest) keep) =>
+      _map.values.where(keep).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  @override
+  Stream<List<AudienceRequest>> watchAll() =>
+      _bus.watch(() => _sorted((_) => true));
+
+  @override
+  Stream<List<AudienceRequest>> watchMine(String uid) =>
+      _bus.watch(() => _sorted((r) => r.fromUid == uid));
+
+  @override
+  Future<AudienceRequest> create(AudienceRequest request) async {
+    final r = request.copyWith(id: 'aud-${_next++}');
+    _map[r.id] = r;
+    _bus.ping();
+    return r;
+  }
+
+  @override
+  Future<void> update(AudienceRequest request) async {
+    _map[request.id] = request;
+    _bus.ping();
+  }
+
+  @override
+  Future<Appointment> schedule(
+    AudienceRequest request,
+    Appointment appointment,
+  ) async {
+    final a = await _agenda.save(appointment);
+    _map[request.id] = request.copyWith(appointmentId: a.id);
+    _bus.ping();
+    return a;
+  }
+}

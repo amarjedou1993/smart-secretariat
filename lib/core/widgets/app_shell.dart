@@ -25,12 +25,20 @@ class NavDest {
 }
 
 List<NavDest> navFor(AppLocalizations l, Role? role) => [
-  NavDest(
-    '/',
-    PhosphorIconsLight.squaresFour,
-    PhosphorIconsFill.squaresFour,
-    l.navHome,
-  ),
+  if (role?.isStaff ?? false)
+    NavDest(
+      '/',
+      PhosphorIconsLight.userCircle,
+      PhosphorIconsFill.userCircle,
+      l.navMySpace,
+    )
+  else
+    NavDest(
+      '/',
+      PhosphorIconsLight.squaresFour,
+      PhosphorIconsFill.squaresFour,
+      l.navHome,
+    ),
   if (role?.seesAgenda ?? false)
     NavDest(
       '/agenda',
@@ -52,12 +60,20 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsFill.megaphoneSimple,
       l.navSummons,
     ),
-  NavDest(
-    '/directory',
-    PhosphorIconsLight.usersThree,
-    PhosphorIconsFill.usersThree,
-    l.navDirectory,
-  ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/audiences',
+      PhosphorIconsLight.handWaving,
+      PhosphorIconsFill.handWaving,
+      l.navAudiences,
+    ),
+  if (role?.seesDirectory ?? true)
+    NavDest(
+      '/directory',
+      PhosphorIconsLight.usersThree,
+      PhosphorIconsFill.usersThree,
+      l.navDirectory,
+    ),
   if (role?.canManageDirectory ?? false)
     NavDest(
       '/admin/directory',

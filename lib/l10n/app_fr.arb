@@ -441,5 +441,128 @@
   },
   "upNext": "Programme du jour",
   "noMoreToday": "Plus aucun rendez-vous aujourd'hui.",
-  "now": "Maintenant"
+  "now": "Maintenant",
+  "navMySpace": "Mon espace",
+  "navAudiences": "Audiences",
+  "mySpaceSubtitle": "Votre profil, votre disponibilité et vos demandes.",
+  "myStatus": "Ma disponibilité",
+  "presenceOffice": "Au bureau",
+  "presenceMeeting": "En réunion",
+  "presenceAway": "Absent",
+  "presenceUnknown": "Disponibilité inconnue",
+  "changePhoto": "Changer ma photo",
+  "photoPending": "Nouvelle photo en attente de validation",
+  "photoPendingShort": "En validation",
+  "withdraw": "Retirer",
+  "photoSent": "Photo envoyée au secrétariat pour validation.",
+  "myCalls": "Convocations",
+  "noCallsToday": "Aucune convocation pour le moment. Vous serez alerté ici, en plein écran.",
+  "requestAudience": "Demander une audience",
+  "requestAudienceBody": "Demandez à voir le Ministre : il reçoit votre demande et son objet.",
+  "myRequests": "Mes demandes",
+  "noRequests": "Vous n'avez fait aucune demande.",
+  "audienceSubject": "Objet de l'audience",
+  "audienceSubjectHint": "Ex. : validation du programme du festival",
+  "audienceUrgent": "Urgent",
+  "audienceNormal": "Normal",
+  "audienceDuration": "Durée souhaitée",
+  "preferredTimes": "Moments qui vous conviennent",
+  "addTime": "Ajouter un moment",
+  "sendRequest": "Envoyer la demande",
+  "requestSent": "Demande envoyée au Ministre.",
+  "audiencePending": "En attente",
+  "audienceAccepted": "Acceptée",
+  "audienceProposed": "Autre moment proposé",
+  "audienceDeclined": "Refusée",
+  "audienceCancelled": "Retirée",
+  "acceptedFor": "Reçu le {when}",
+  "@acceptedFor": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "proposedFor": "Proposé : {when}",
+  "@proposedFor": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFrom": "Note de {name}",
+  "@noteFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmTime": "Confirmer ce moment",
+  "askAnotherTime": "Demander un autre moment",
+  "cancelRequest": "Retirer la demande",
+  "accept": "Accepter",
+  "proposeTime": "Proposer un autre moment",
+  "decline": "Refuser",
+  "optionalNote": "Note (facultative)",
+  "optionalNoteHint": "Visible par la personne",
+  "chooseTime": "Choisir le moment",
+  "otherTime": "Autre moment…",
+  "acceptAudienceTitle": "Accepter l'audience",
+  "proposeAudienceTitle": "Proposer un autre moment",
+  "declineAudienceTitle": "Refuser l'audience",
+  "audiencesSubtitle": "Les demandes des responsables pour voir le Ministre.",
+  "toDecide": "À traiter",
+  "answered": "Traitées",
+  "noPendingAudiences": "Aucune demande en attente.",
+  "requestedAt": "Demandé {when}",
+  "@requestedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "newAudienceAlert": "Demande d'audience",
+  "audienceAnswerAlert": "Réponse à votre demande",
+  "audienceAcceptedBody": "Votre audience est confirmée : {when}.",
+  "@audienceAcceptedBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceProposedBody": "Le Ministre propose : {when}.",
+  "@audienceProposedBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceDeclinedBody": "Votre demande n'a pas été retenue.",
+  "photosToApprove": "Photos à valider",
+  "approve": "Valider",
+  "reject": "Refuser",
+  "statPendingAudiences": "Demandes d'audience",
+  "requesterAsks": "Demande un autre moment",
+  "currentlyAway": "{name} est absent(e) actuellement.",
+  "@currentlyAway": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "currentlyInMeeting": "{name} est en réunion actuellement.",
+  "@currentlyInMeeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "audiencesTitle": "Demandes d'audience"
 }

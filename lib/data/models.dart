@@ -29,6 +29,22 @@ enum Role {
   /// Calls staff to the minister's office.
   bool get canSummon =>
       this == minister || this == secretariat || this == superAdmin;
+
+  /// Members of staff (secretary general, directors, advisers...). Their
+  /// app is "Mon espace": profile, status, calls and audience requests.
+  bool get isStaff =>
+      this == secretaryGeneral ||
+      this == director ||
+      this == deputyDirector ||
+      this == adviser ||
+      this == chargeDeMission;
+
+  bool get seesDirectory => !isStaff;
+
+  /// Answers audience requests (the secretariat prepares, the minister
+  /// has the last word).
+  bool get handlesAudiences =>
+      this == minister || this == secretariat || this == superAdmin;
 }
 
 /// Directory grouping shown as tabs and sections in the staff directory.
@@ -339,6 +355,7 @@ class Appointment {
     this.status = AppointmentStatus.scheduled,
     this.rescheduledFrom,
     this.createdBy,
+    this.audienceId,
   });
 
   final String id;
@@ -357,6 +374,9 @@ class Appointment {
   /// Previous start time, kept when the appointment was moved.
   final DateTime? rescheduledFrom;
   final String? createdBy;
+
+  /// The audience request this appointment answers, if any.
+  final String? audienceId;
 
   DateTime get end => start.add(Duration(minutes: minutes));
   bool get isActive => status == AppointmentStatus.scheduled;
@@ -385,6 +405,7 @@ class Appointment {
     status: status ?? this.status,
     rescheduledFrom: rescheduledFrom ?? this.rescheduledFrom,
     createdBy: createdBy,
+    audienceId: audienceId,
   );
 
   Map<String, Object?> toMap() => {
@@ -399,6 +420,7 @@ class Appointment {
     'status': status.name,
     'rescheduledFrom': rescheduledFrom,
     'createdBy': createdBy,
+    'audienceId': ?audienceId,
   };
 
   factory Appointment.fromMap(String id, Map<String, Object?> m) => Appointment(
@@ -416,6 +438,7 @@ class Appointment {
     ),
     rescheduledFrom: _date(m['rescheduledFrom']),
     createdBy: m['createdBy'] as String?,
+    audienceId: m['audienceId'] as String?,
   );
 }
 
@@ -658,4 +681,186 @@ class Summon {
     respondedAt: respondedAt ?? this.respondedAt,
     etaMinutes: etaMinutes ?? this.etaMinutes,
   );
+}
+
+/// Where a member of staff is, set by themselves from "Mon espace".
+enum Presence { office, meeting, away }
+
+/// A new portrait sent by a member of staff, waiting for the secretariat.
+@immutable
+class PhotoRequest {
+  const PhotoRequest({
+    required this.personId,
+    required this.personName,
+    required this.photo,
+    required this.requestedAt,
+  });
+
+  final String personId;
+  final String personName;
+
+  /// Data URI of the proposed portrait.
+  final String photo;
+  final DateTime requestedAt;
+
+  Map<String, Object?> toMap() => {
+    'personId': personId,
+    'personName': personName,
+    'photo': photo,
+    'requestedAt': requestedAt,
+  };
+
+  factory PhotoRequest.fromMap(Map<String, Object?> m) => PhotoRequest(
+    personId: m['personId'] as String,
+    personName: (m['personName'] as String?) ?? '',
+    photo: m['photo'] as String,
+    requestedAt: _date(m['requestedAt'])!,
+  );
+}
+
+enum AudienceStatus {
+  /// Waiting for the minister (or the secretariat).
+  pending,
+
+  /// Accepted: an appointment exists at [AudienceRequest.scheduledStart].
+  accepted,
+
+  /// Another time was proposed; the requester confirms or asks again.
+  proposed,
+  declined,
+
+  /// Withdrawn by the requester.
+  cancelled,
+}
+
+/// A member of staff asks to see the minister.
+@immutable
+class AudienceRequest {
+  const AudienceRequest({
+    required this.id,
+    required this.fromUid,
+    required this.fromPersonId,
+    required this.fromName,
+    required this.fromTitleFr,
+    required this.fromTitleAr,
+    required this.subject,
+    required this.minutes,
+    required this.createdAt,
+    this.urgent = false,
+    this.preferred = const [],
+    this.requesterNote,
+    this.status = AudienceStatus.pending,
+    this.scheduledStart,
+    this.note,
+    this.decidedBy,
+    this.decidedAt,
+    this.appointmentId,
+  });
+
+  final String id;
+  final String fromUid;
+  final String fromPersonId;
+  final String fromName;
+  final String fromTitleFr;
+  final String fromTitleAr;
+  final String subject;
+  final bool urgent;
+  final int minutes;
+
+  /// Times that suit the requester (one or two).
+  final List<DateTime> preferred;
+
+  /// Message from the requester when asking for another time.
+  final String? requesterNote;
+  final DateTime createdAt;
+  final AudienceStatus status;
+
+  /// Time of the accepted appointment, or the time proposed.
+  final DateTime? scheduledStart;
+
+  /// Optional note from the minister or the secretariat.
+  final String? note;
+  final String? decidedBy;
+  final DateTime? decidedAt;
+  final String? appointmentId;
+
+  bool get isOpen =>
+      status == AudienceStatus.pending || status == AudienceStatus.proposed;
+
+  AudienceRequest copyWith({
+    String? id,
+    AudienceStatus? status,
+    DateTime? scheduledStart,
+    String? note,
+    String? decidedBy,
+    DateTime? decidedAt,
+    String? appointmentId,
+    List<DateTime>? preferred,
+    String? requesterNote,
+  }) => AudienceRequest(
+    id: id ?? this.id,
+    fromUid: fromUid,
+    fromPersonId: fromPersonId,
+    fromName: fromName,
+    fromTitleFr: fromTitleFr,
+    fromTitleAr: fromTitleAr,
+    subject: subject,
+    urgent: urgent,
+    minutes: minutes,
+    preferred: preferred ?? this.preferred,
+    requesterNote: requesterNote ?? this.requesterNote,
+    createdAt: createdAt,
+    status: status ?? this.status,
+    scheduledStart: scheduledStart ?? this.scheduledStart,
+    note: note ?? this.note,
+    decidedBy: decidedBy ?? this.decidedBy,
+    decidedAt: decidedAt ?? this.decidedAt,
+    appointmentId: appointmentId ?? this.appointmentId,
+  );
+
+  Map<String, Object?> toMap() => {
+    'fromUid': fromUid,
+    'fromPersonId': fromPersonId,
+    'fromName': fromName,
+    'fromTitleFr': fromTitleFr,
+    'fromTitleAr': fromTitleAr,
+    'subject': subject,
+    'urgent': urgent,
+    'minutes': minutes,
+    'preferred': preferred,
+    'requesterNote': requesterNote,
+    'createdAt': createdAt,
+    'status': status.name,
+    'scheduledStart': scheduledStart,
+    'note': note,
+    'decidedBy': decidedBy,
+    'decidedAt': decidedAt,
+    'appointmentId': appointmentId,
+  };
+
+  factory AudienceRequest.fromMap(String id, Map<String, Object?> m) =>
+      AudienceRequest(
+        id: id,
+        fromUid: m['fromUid'] as String,
+        fromPersonId: m['fromPersonId'] as String,
+        fromName: m['fromName'] as String,
+        fromTitleFr: (m['fromTitleFr'] as String?) ?? '',
+        fromTitleAr: (m['fromTitleAr'] as String?) ?? '',
+        subject: m['subject'] as String,
+        urgent: (m['urgent'] as bool?) ?? false,
+        minutes: (m['minutes'] as num?)?.toInt() ?? 30,
+        preferred: [
+          for (final p in (m['preferred'] as List?) ?? const []) _date(p)!,
+        ],
+        requesterNote: m['requesterNote'] as String?,
+        createdAt: _date(m['createdAt'])!,
+        status: AudienceStatus.values.byName(
+          (m['status'] as String?) ?? 'pending',
+        ),
+        scheduledStart: _date(m['scheduledStart']),
+        note: m['note'] as String?,
+        decidedBy: m['decidedBy'] as String?,
+        decidedAt: _date(m['decidedAt']),
+        appointmentId: m['appointmentId'] as String?,
+      );
 }

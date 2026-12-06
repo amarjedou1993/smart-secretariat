@@ -12,6 +12,8 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../summons/summon_ui.dart';
+import '../../app/staff.dart' show presenceProvider;
+import '../staff/staff_ui.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -332,14 +334,17 @@ class _Chip extends StatelessWidget {
 
 /// One person, like a listing: a large portrait, then name, function and
 /// directorate underneath. No frame: the portrait carries the card.
-class PersonCard extends StatelessWidget {
+class PersonCard extends ConsumerWidget {
   const PersonCard({super.key, required this.person, this.directorate});
 
   final Person person;
   final Directorate? directorate;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final presence = ref.watch(
+      presenceProvider.select((m) => m.value?[person.id]),
+    );
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final phone = MediaQuery.sizeOf(context).width < 600;
@@ -362,13 +367,22 @@ class PersonCard extends StatelessWidget {
                   name: person.fullName,
                   initials: person.initials,
                   photo: photoProvider(person.photoUrl),
-                  child: person.extension == null
-                      ? null
-                      : PositionedDirectional(
+                  child: Stack(
+                    children: [
+                      if (person.extension != null)
+                        PositionedDirectional(
                           top: 10,
                           end: 10,
                           child: _ExtensionTag(person.extension!),
                         ),
+                      if (presence != null)
+                        PositionedDirectional(
+                          start: 10,
+                          bottom: 10,
+                          child: PresencePill(presence),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -1624,6 +1624,408 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Maintenant'**
   String get now;
+
+  /// No description provided for @navMySpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon espace'**
+  String get navMySpace;
+
+  /// No description provided for @navAudiences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audiences'**
+  String get navAudiences;
+
+  /// No description provided for @mySpaceSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre profil, votre disponibilité et vos demandes.'**
+  String get mySpaceSubtitle;
+
+  /// No description provided for @myStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma disponibilité'**
+  String get myStatus;
+
+  /// No description provided for @presenceOffice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au bureau'**
+  String get presenceOffice;
+
+  /// No description provided for @presenceMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'En réunion'**
+  String get presenceMeeting;
+
+  /// No description provided for @presenceAway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absent'**
+  String get presenceAway;
+
+  /// No description provided for @presenceUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité inconnue'**
+  String get presenceUnknown;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer ma photo'**
+  String get changePhoto;
+
+  /// No description provided for @photoPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle photo en attente de validation'**
+  String get photoPending;
+
+  /// No description provided for @photoPendingShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'En validation'**
+  String get photoPendingShort;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get withdraw;
+
+  /// No description provided for @photoSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo envoyée au secrétariat pour validation.'**
+  String get photoSent;
+
+  /// No description provided for @myCalls.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocations'**
+  String get myCalls;
+
+  /// No description provided for @noCallsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune convocation pour le moment. Vous serez alerté ici, en plein écran.'**
+  String get noCallsToday;
+
+  /// No description provided for @requestAudience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander une audience'**
+  String get requestAudience;
+
+  /// No description provided for @requestAudienceBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez à voir le Ministre : il reçoit votre demande et son objet.'**
+  String get requestAudienceBody;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes'**
+  String get myRequests;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez fait aucune demande.'**
+  String get noRequests;
+
+  /// No description provided for @audienceSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet de l\'audience'**
+  String get audienceSubject;
+
+  /// No description provided for @audienceSubjectHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : validation du programme du festival'**
+  String get audienceSubjectHint;
+
+  /// No description provided for @audienceUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgent'**
+  String get audienceUrgent;
+
+  /// No description provided for @audienceNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normal'**
+  String get audienceNormal;
+
+  /// No description provided for @audienceDuration.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée souhaitée'**
+  String get audienceDuration;
+
+  /// No description provided for @preferredTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moments qui vous conviennent'**
+  String get preferredTimes;
+
+  /// No description provided for @addTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un moment'**
+  String get addTime;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la demande'**
+  String get sendRequest;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée au Ministre.'**
+  String get requestSent;
+
+  /// No description provided for @audiencePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get audiencePending;
+
+  /// No description provided for @audienceAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get audienceAccepted;
+
+  /// No description provided for @audienceProposed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre moment proposé'**
+  String get audienceProposed;
+
+  /// No description provided for @audienceDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get audienceDeclined;
+
+  /// No description provided for @audienceCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirée'**
+  String get audienceCancelled;
+
+  /// No description provided for @acceptedFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu le {when}'**
+  String acceptedFor(String when);
+
+  /// No description provided for @proposedFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposé : {when}'**
+  String proposedFor(String when);
+
+  /// No description provided for @noteFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note de {name}'**
+  String noteFrom(String name);
+
+  /// No description provided for @confirmTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer ce moment'**
+  String get confirmTime;
+
+  /// No description provided for @askAnotherTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander un autre moment'**
+  String get askAnotherTime;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la demande'**
+  String get cancelRequest;
+
+  /// No description provided for @accept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get accept;
+
+  /// No description provided for @proposeTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un autre moment'**
+  String get proposeTime;
+
+  /// No description provided for @decline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get decline;
+
+  /// No description provided for @optionalNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note (facultative)'**
+  String get optionalNote;
+
+  /// No description provided for @optionalNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible par la personne'**
+  String get optionalNoteHint;
+
+  /// No description provided for @chooseTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le moment'**
+  String get chooseTime;
+
+  /// No description provided for @otherTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre moment…'**
+  String get otherTime;
+
+  /// No description provided for @acceptAudienceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter l\'audience'**
+  String get acceptAudienceTitle;
+
+  /// No description provided for @proposeAudienceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer un autre moment'**
+  String get proposeAudienceTitle;
+
+  /// No description provided for @declineAudienceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser l\'audience'**
+  String get declineAudienceTitle;
+
+  /// No description provided for @audiencesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les demandes des responsables pour voir le Ministre.'**
+  String get audiencesSubtitle;
+
+  /// No description provided for @toDecide.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get toDecide;
+
+  /// No description provided for @answered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traitées'**
+  String get answered;
+
+  /// No description provided for @noPendingAudiences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande en attente.'**
+  String get noPendingAudiences;
+
+  /// No description provided for @requestedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandé {when}'**
+  String requestedAt(String when);
+
+  /// No description provided for @newAudienceAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande d\'audience'**
+  String get newAudienceAlert;
+
+  /// No description provided for @audienceAnswerAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse à votre demande'**
+  String get audienceAnswerAlert;
+
+  /// No description provided for @audienceAcceptedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre audience est confirmée : {when}.'**
+  String audienceAcceptedBody(String when);
+
+  /// No description provided for @audienceProposedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Ministre propose : {when}.'**
+  String audienceProposedBody(String when);
+
+  /// No description provided for @audienceDeclinedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande n\'a pas été retenue.'**
+  String get audienceDeclinedBody;
+
+  /// No description provided for @photosToApprove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos à valider'**
+  String get photosToApprove;
+
+  /// No description provided for @approve.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get reject;
+
+  /// No description provided for @statPendingAudiences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes d\'audience'**
+  String get statPendingAudiences;
+
+  /// No description provided for @requesterAsks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande un autre moment'**
+  String get requesterAsks;
+
+  /// No description provided for @currentlyAway.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est absent(e) actuellement.'**
+  String currentlyAway(String name);
+
+  /// No description provided for @currentlyInMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est en réunion actuellement.'**
+  String currentlyInMeeting(String name);
+
+  /// No description provided for @audiencesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes d\'audience'**
+  String get audiencesTitle;
 }
 
 class _AppLocalizationsDelegate

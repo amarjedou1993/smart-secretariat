@@ -7,6 +7,8 @@ import '../../core/theme/phosphor.dart';
 import '../../app/providers.dart';
 import '../../app/summons.dart';
 import '../../core/photo.dart';
+import '../../app/staff.dart' show presenceProvider;
+import '../staff/staff_ui.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
@@ -165,6 +167,46 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                 ),
               ),
             ],
+          ),
+          Builder(
+            builder: (context) {
+              final presence = ref.watch(presenceProvider).value?[p.id];
+              if (presence == null) return const SizedBox.shrink();
+              final warn = presence != Presence.office;
+              return Padding(
+                padding: const EdgeInsets.only(top: Space.m),
+                child: warn
+                    ? Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: presenceColor(presence).withValues(alpha: .14),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              presenceIcon(presence),
+                              size: 18,
+                              color: presenceColor(presence),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                presence == Presence.away
+                                    ? l.currentlyAway(p.fullName)
+                                    : l.currentlyInMeeting(p.fullName),
+                                style: text.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: PresencePill(presence),
+                      ),
+              );
+            },
           ),
           const SizedBox(height: Space.l),
           Text(l.urgencyLabel, style: text.labelMedium),

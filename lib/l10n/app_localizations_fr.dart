@@ -867,4 +867,225 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get now => 'Maintenant';
+
+  @override
+  String get navMySpace => 'Mon espace';
+
+  @override
+  String get navAudiences => 'Audiences';
+
+  @override
+  String get mySpaceSubtitle =>
+      'Votre profil, votre disponibilité et vos demandes.';
+
+  @override
+  String get myStatus => 'Ma disponibilité';
+
+  @override
+  String get presenceOffice => 'Au bureau';
+
+  @override
+  String get presenceMeeting => 'En réunion';
+
+  @override
+  String get presenceAway => 'Absent';
+
+  @override
+  String get presenceUnknown => 'Disponibilité inconnue';
+
+  @override
+  String get changePhoto => 'Changer ma photo';
+
+  @override
+  String get photoPending => 'Nouvelle photo en attente de validation';
+
+  @override
+  String get photoPendingShort => 'En validation';
+
+  @override
+  String get withdraw => 'Retirer';
+
+  @override
+  String get photoSent => 'Photo envoyée au secrétariat pour validation.';
+
+  @override
+  String get myCalls => 'Convocations';
+
+  @override
+  String get noCallsToday =>
+      'Aucune convocation pour le moment. Vous serez alerté ici, en plein écran.';
+
+  @override
+  String get requestAudience => 'Demander une audience';
+
+  @override
+  String get requestAudienceBody =>
+      'Demandez à voir le Ministre : il reçoit votre demande et son objet.';
+
+  @override
+  String get myRequests => 'Mes demandes';
+
+  @override
+  String get noRequests => 'Vous n\'avez fait aucune demande.';
+
+  @override
+  String get audienceSubject => 'Objet de l\'audience';
+
+  @override
+  String get audienceSubjectHint => 'Ex. : validation du programme du festival';
+
+  @override
+  String get audienceUrgent => 'Urgent';
+
+  @override
+  String get audienceNormal => 'Normal';
+
+  @override
+  String get audienceDuration => 'Durée souhaitée';
+
+  @override
+  String get preferredTimes => 'Moments qui vous conviennent';
+
+  @override
+  String get addTime => 'Ajouter un moment';
+
+  @override
+  String get sendRequest => 'Envoyer la demande';
+
+  @override
+  String get requestSent => 'Demande envoyée au Ministre.';
+
+  @override
+  String get audiencePending => 'En attente';
+
+  @override
+  String get audienceAccepted => 'Acceptée';
+
+  @override
+  String get audienceProposed => 'Autre moment proposé';
+
+  @override
+  String get audienceDeclined => 'Refusée';
+
+  @override
+  String get audienceCancelled => 'Retirée';
+
+  @override
+  String acceptedFor(String when) {
+    return 'Reçu le $when';
+  }
+
+  @override
+  String proposedFor(String when) {
+    return 'Proposé : $when';
+  }
+
+  @override
+  String noteFrom(String name) {
+    return 'Note de $name';
+  }
+
+  @override
+  String get confirmTime => 'Confirmer ce moment';
+
+  @override
+  String get askAnotherTime => 'Demander un autre moment';
+
+  @override
+  String get cancelRequest => 'Retirer la demande';
+
+  @override
+  String get accept => 'Accepter';
+
+  @override
+  String get proposeTime => 'Proposer un autre moment';
+
+  @override
+  String get decline => 'Refuser';
+
+  @override
+  String get optionalNote => 'Note (facultative)';
+
+  @override
+  String get optionalNoteHint => 'Visible par la personne';
+
+  @override
+  String get chooseTime => 'Choisir le moment';
+
+  @override
+  String get otherTime => 'Autre moment…';
+
+  @override
+  String get acceptAudienceTitle => 'Accepter l\'audience';
+
+  @override
+  String get proposeAudienceTitle => 'Proposer un autre moment';
+
+  @override
+  String get declineAudienceTitle => 'Refuser l\'audience';
+
+  @override
+  String get audiencesSubtitle =>
+      'Les demandes des responsables pour voir le Ministre.';
+
+  @override
+  String get toDecide => 'À traiter';
+
+  @override
+  String get answered => 'Traitées';
+
+  @override
+  String get noPendingAudiences => 'Aucune demande en attente.';
+
+  @override
+  String requestedAt(String when) {
+    return 'Demandé $when';
+  }
+
+  @override
+  String get newAudienceAlert => 'Demande d\'audience';
+
+  @override
+  String get audienceAnswerAlert => 'Réponse à votre demande';
+
+  @override
+  String audienceAcceptedBody(String when) {
+    return 'Votre audience est confirmée : $when.';
+  }
+
+  @override
+  String audienceProposedBody(String when) {
+    return 'Le Ministre propose : $when.';
+  }
+
+  @override
+  String get audienceDeclinedBody => 'Votre demande n\'a pas été retenue.';
+
+  @override
+  String get photosToApprove => 'Photos à valider';
+
+  @override
+  String get approve => 'Valider';
+
+  @override
+  String get reject => 'Refuser';
+
+  @override
+  String get statPendingAudiences => 'Demandes d\'audience';
+
+  @override
+  String get requesterAsks => 'Demande un autre moment';
+
+  @override
+  String currentlyAway(String name) {
+    return '$name est absent(e) actuellement.';
+  }
+
+  @override
+  String currentlyInMeeting(String name) {
+    return '$name est en réunion actuellement.';
+  }
+
+  @override
+  String get audiencesTitle => 'Demandes d\'audience';
 }

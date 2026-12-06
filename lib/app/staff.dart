@@ -1,0 +1,228 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/models.dart';
+import 'providers.dart';
+import 'reception.dart' show pilotHostId;
+
+/// State and actions of "Mon espace" (members of staff) and of the audience
+/// requests handled by the minister and the secretariat.
+
+final _sessionProvider = Provider<AppUser?>(
+  (ref) => ref.watch(currentUserProvider).value,
+);
+
+/// The active directory (also for staff, who do not see the directory
+/// screen but need names and portraits).
+final staffPeopleProvider = StreamProvider<List<Person>>((ref) {
+  if (ref.watch(_sessionProvider.select((u) => u?.uid)) == null) {
+    return Stream.value(const []);
+  }
+  return ref.watch(directoryRepositoryProvider).watchPeople();
+});
+
+/// The directory record of the signed-in person, if any.
+final myPersonProvider = Provider<Person?>((ref) {
+  final id = ref.watch(_sessionProvider.select((u) => u?.personId));
+  if (id == null) return null;
+  return (ref.watch(staffPeopleProvider).value ?? const <Person>[])
+      .where((p) => p.id == id)
+      .firstOrNull;
+});
+
+final presenceProvider = StreamProvider<Map<String, Presence>>((ref) {
+  if (ref.watch(_sessionProvider.select((u) => u?.uid)) == null) {
+    return Stream.value(const {});
+  }
+  return ref.watch(presenceRepositoryProvider).watchAll();
+});
+
+/// The pending portrait of the signed-in person.
+final myPhotoRequestProvider = StreamProvider<PhotoRequest?>((ref) {
+  final id = ref.watch(_sessionProvider.select((u) => u?.personId));
+  if (id == null || id.isEmpty) return Stream.value(null);
+  return ref.watch(photoRequestRepositoryProvider).watch(id);
+});
+
+/// Portraits waiting for the secretariat.
+final photoRequestsProvider = StreamProvider<List<PhotoRequest>>((ref) {
+  final role = ref.watch(_sessionProvider.select((u) => u?.role));
+  if (!(role?.canManageDirectory ?? false)) return Stream.value(const []);
+  return ref.watch(photoRequestRepositoryProvider).watchAll();
+});
+
+/// Every audience request (minister, secretariat).
+final audiencesProvider = StreamProvider<List<AudienceRequest>>((ref) {
+  final role = ref.watch(_sessionProvider.select((u) => u?.role));
+  // Signed out: stay loading, so that live alerts only start counting
+  // from the first real list.
+  if (role == null) return const Stream.empty();
+  if (!role.handlesAudiences) return Stream.value(const []);
+  return ref.watch(audienceRepositoryProvider).watchAll();
+});
+
+/// Requests waiting for an answer from the minister's side.
+final pendingAudiencesProvider = Provider<List<AudienceRequest>>(
+  (ref) => [
+    for (final r in ref.watch(audiencesProvider).value ?? const [])
+      if (r.status == AudienceStatus.pending) r,
+  ],
+);
+
+/// The signed-in person's own requests.
+final myAudiencesProvider = StreamProvider<List<AudienceRequest>>((ref) {
+  final uid = ref.watch(_sessionProvider.select((u) => u?.uid));
+  if (uid == null) return const Stream.empty();
+  return ref.watch(audienceRepositoryProvider).watchMine(uid);
+});
+
+final staffServiceProvider = Provider<StaffService>(StaffService.new);
+
+class StaffService {
+  StaffService(this._ref);
+  final Ref _ref;
+
+  DateTime _now() => _ref.read(clockProvider)();
+  AppUser? get _me => _ref.read(currentUserProvider).value;
+
+  Future<void> setPresence(Presence p) {
+    final id = _me?.personId;
+    if (id == null || id.isEmpty) return Future.value();
+    return _ref.read(presenceRepositoryProvider).set(id, p);
+  }
+
+  Future<void> submitPhoto(Person me, String photo) => _ref
+      .read(photoRequestRepositoryProvider)
+      .submit(
+        PhotoRequest(
+          personId: me.id,
+          personName: me.fullName,
+          photo: photo,
+          requestedAt: _now(),
+        ),
+      );
+
+  Future<void> withdrawPhoto(String personId) =>
+      _ref.read(photoRequestRepositoryProvider).reject(personId);
+
+  Future<void> approvePhoto(PhotoRequest r) =>
+      _ref.read(photoRequestRepositoryProvider).approve(r);
+
+  Future<void> rejectPhoto(PhotoRequest r) =>
+      _ref.read(photoRequestRepositoryProvider).reject(r.personId);
+
+  // ---- Audience requests: the requester -------------------------------
+
+  Future<AudienceRequest> requestAudience({
+    required Person me,
+    required String subject,
+    required bool urgent,
+    required int minutes,
+    required List<DateTime> preferred,
+  }) => _ref
+      .read(audienceRepositoryProvider)
+      .create(
+        AudienceRequest(
+          id: '',
+          fromUid: _me!.uid,
+          fromPersonId: me.id,
+          fromName: me.fullName,
+          fromTitleFr: me.titleFr,
+          fromTitleAr: me.titleAr,
+          subject: subject.trim(),
+          urgent: urgent,
+          minutes: minutes,
+          preferred: preferred,
+          createdAt: _now(),
+        ),
+      );
+
+  /// Accepts the time proposed by the minister: the appointment is created.
+  Future<void> confirmProposal(AudienceRequest r) =>
+      _schedule(r.copyWith(status: AudienceStatus.accepted), r.scheduledStart!);
+
+  /// Asks for another time instead of the one proposed.
+  Future<void> askAnotherTime(AudienceRequest r, DateTime time, String? note) =>
+      _ref
+          .read(audienceRepositoryProvider)
+          .update(
+            AudienceRequest(
+              id: r.id,
+              fromUid: r.fromUid,
+              fromPersonId: r.fromPersonId,
+              fromName: r.fromName,
+              fromTitleFr: r.fromTitleFr,
+              fromTitleAr: r.fromTitleAr,
+              subject: r.subject,
+              urgent: r.urgent,
+              minutes: r.minutes,
+              createdAt: r.createdAt,
+              preferred: [time],
+              requesterNote: _clean(note),
+              note: r.note,
+              decidedBy: r.decidedBy,
+              decidedAt: r.decidedAt,
+            ),
+          );
+
+  Future<void> cancel(AudienceRequest r) => _ref
+      .read(audienceRepositoryProvider)
+      .update(r.copyWith(status: AudienceStatus.cancelled));
+
+  // ---- Audience requests: the minister and the secretariat --------------
+
+  Future<void> accept(AudienceRequest r, DateTime start, {String? note}) =>
+      _schedule(
+        r.copyWith(
+          status: AudienceStatus.accepted,
+          note: _clean(note),
+          decidedBy: _me?.displayName,
+          decidedAt: _now(),
+        ),
+        start,
+      );
+
+  Future<void> propose(AudienceRequest r, DateTime start, {String? note}) =>
+      _ref
+          .read(audienceRepositoryProvider)
+          .update(
+            r.copyWith(
+              status: AudienceStatus.proposed,
+              scheduledStart: start,
+              note: _clean(note),
+              decidedBy: _me?.displayName,
+              decidedAt: _now(),
+            ),
+          );
+
+  Future<void> decline(AudienceRequest r, {String? note}) => _ref
+      .read(audienceRepositoryProvider)
+      .update(
+        r.copyWith(
+          status: AudienceStatus.declined,
+          note: _clean(note),
+          decidedBy: _me?.displayName,
+          decidedAt: _now(),
+        ),
+      );
+
+  Future<void> _schedule(AudienceRequest r, DateTime start) => _ref
+      .read(audienceRepositoryProvider)
+      .schedule(
+        r.copyWith(scheduledStart: start),
+        Appointment(
+          id: '',
+          hostId: pilotHostId,
+          visitorName: r.fromName,
+          organisation: r.fromTitleFr,
+          categoryId: 'staff',
+          subject: r.subject,
+          start: start,
+          minutes: r.minutes,
+          createdBy: _me?.displayName,
+          audienceId: r.id,
+        ),
+      );
+
+  String? _clean(String? s) =>
+      (s == null || s.trim().isEmpty) ? null : s.trim();
+}

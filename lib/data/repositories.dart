@@ -141,3 +141,43 @@ abstract interface class SummonRepository {
     int? etaMinutes,
   });
 }
+
+/// Where each member of staff is (Au bureau / En réunion / Absent).
+abstract interface class PresenceRepository {
+  /// personId → presence. People who never set it are absent from the map.
+  Stream<Map<String, Presence>> watchAll();
+  Future<void> set(String personId, Presence presence);
+}
+
+/// Portraits proposed by staff, approved by the secretariat.
+abstract interface class PhotoRequestRepository {
+  Stream<List<PhotoRequest>> watchAll();
+
+  /// The pending request of one person, or null.
+  Stream<PhotoRequest?> watch(String personId);
+  Future<void> submit(PhotoRequest request);
+
+  /// Puts the photo in the directory and closes the request.
+  Future<void> approve(PhotoRequest request);
+  Future<void> reject(String personId);
+}
+
+/// Audience requests from staff to the minister.
+abstract interface class AudienceRepository {
+  /// All requests, newest first (minister and secretariat).
+  Stream<List<AudienceRequest>> watchAll();
+
+  /// Requests made by the account [uid], newest first.
+  Stream<List<AudienceRequest>> watchMine(String uid);
+
+  Future<AudienceRequest> create(AudienceRequest request);
+  Future<void> update(AudienceRequest request);
+
+  /// Creates [appointment] and saves [request] (accepted, pointing to it) in
+  /// one step: when the minister accepts, or the requester confirms a
+  /// proposed time. Returns the appointment with its id.
+  Future<Appointment> schedule(
+    AudienceRequest request,
+    Appointment appointment,
+  );
+}

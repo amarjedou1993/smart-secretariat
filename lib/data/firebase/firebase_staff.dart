@@ -1,0 +1,123 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../models.dart';
+import '../repositories.dart';
+
+/// Firebase presence, photo requests and audience requests (demo backend).
+/// Collections: presence/{personId}, photoRequests/{personId}, audiences.
+
+class FirebasePresenceRepository implements PresenceRepository {
+  FirebasePresenceRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  @override
+  Stream<Map<String, Presence>> watchAll() => _db
+      .collection('presence')
+      .snapshots()
+      .map(
+        (s) => {
+          for (final d in s.docs)
+            if (Presence.values.any((p) => p.name == d.data()['status']))
+              d.id: Presence.values.byName(d.data()['status'] as String),
+        },
+      );
+
+  @override
+  Future<void> set(String personId, Presence presence) =>
+      _db.collection('presence').doc(personId).set({
+        'status': presence.name,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+}
+
+class FirebasePhotoRequestRepository implements PhotoRequestRepository {
+  FirebasePhotoRequestRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('photoRequests');
+
+  @override
+  Stream<List<PhotoRequest>> watchAll() => _col.snapshots().map(
+    (s) =>
+        s.docs.map((d) => PhotoRequest.fromMap(d.data())).toList()
+          ..sort((a, b) => a.requestedAt.compareTo(b.requestedAt)),
+  );
+
+  @override
+  Stream<PhotoRequest?> watch(String personId) => _col
+      .doc(personId)
+      .snapshots()
+      .map((d) => d.exists ? PhotoRequest.fromMap(d.data()!) : null);
+
+  @override
+  Future<void> submit(PhotoRequest request) =>
+      _col.doc(request.personId).set(request.toMap());
+
+  @override
+  Future<void> approve(PhotoRequest request) {
+    final batch = _db.batch()
+      ..update(_db.collection('people').doc(request.personId), {
+        'photoUrl': request.photo,
+      })
+      ..delete(_col.doc(request.personId));
+    return batch.commit();
+  }
+
+  @override
+  Future<void> reject(String personId) => _col.doc(personId).delete();
+}
+
+class FirebaseAudienceRepository implements AudienceRepository {
+  FirebaseAudienceRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('audiences');
+
+  List<AudienceRequest> _read(QuerySnapshot<Map<String, Object?>> s) =>
+      s.docs.map((d) => AudienceRequest.fromMap(d.id, d.data())).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  @override
+  Stream<List<AudienceRequest>> watchAll() => _col
+      .orderBy('createdAt', descending: true)
+      .limit(200)
+      .snapshots()
+      .map(_read);
+
+  @override
+  Stream<List<AudienceRequest>> watchMine(String uid) =>
+      _col.where('fromUid', isEqualTo: uid).snapshots().map(_read);
+
+  @override
+  Future<AudienceRequest> create(AudienceRequest request) async {
+    final ref = _col.doc();
+    await ref.set(request.toMap());
+    return request.copyWith(id: ref.id);
+  }
+
+  @override
+  Future<void> update(AudienceRequest request) =>
+      _col.doc(request.id).set(request.toMap());
+
+  @override
+  Future<Appointment> schedule(
+    AudienceRequest request,
+    Appointment appointment,
+  ) async {
+    final ref = _db.collection('appointments').doc();
+    final a = appointment.copyWith(id: ref.id);
+    final batch = _db.batch()
+      ..set(ref, a.toMap())
+      ..set(
+        _col.doc(request.id),
+        request.copyWith(appointmentId: ref.id).toMap(),
+      );
+    await batch.commit();
+    return a;
+  }
+}

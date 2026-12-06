@@ -10,6 +10,7 @@ import '../../core/theme/phosphor.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
+import '../../app/staff.dart';
 import '../summons/summon_ui.dart';
 import '../summons/summons_screen.dart' show SummonAlert;
 import '../../core/announcer.dart';
@@ -64,6 +65,10 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   final _seenSummons = <String>{};
   final _summonStatus = <String, SummonStatus>{};
   bool _summonsPrimed = false;
+  final _audienceStatus = <String, AudienceStatus>{};
+  bool _audiencesPrimed = false;
+  final _myAudienceStatus = <String, AudienceStatus>{};
+  bool _myAudiencesPrimed = false;
   final _banners = <_Banner>[];
   final _timers = <String, Timer>{};
 
@@ -208,6 +213,95 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
+  /// Minister and secretariat: a new request, or a requester asking for
+  /// another time.
+  void _onAudiences(List<AudienceRequest>? all) {
+    if (all == null) return;
+    if (!_audiencesPrimed) {
+      _audiencesPrimed = true;
+      for (final r in all) {
+        _audienceStatus[r.id] = r.status;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    for (final r in all) {
+      final before = _audienceStatus[r.id];
+      _audienceStatus[r.id] = r.status;
+      if (r.status != AudienceStatus.pending ||
+          before == AudienceStatus.pending) {
+        continue;
+      }
+      ref.read(announcerProvider).chime();
+      final body = '${r.fromName} · ${r.subject}';
+      ref.read(devicePresenceProvider).notify(l.newAudienceAlert, body);
+      _show(
+        _Banner(
+          id: 'aud-${r.id}-${all.length}-${_timers.length}',
+          title: l.newAudienceAlert,
+          body: body,
+          color: r.urgent ? Palette.alert : Palette.gold,
+          icon: PhosphorIconsLight.handWaving,
+        ),
+        seconds: 14,
+      );
+    }
+  }
+
+  /// The requester: the minister's answer comes back.
+  void _onMyAudiences(List<AudienceRequest>? mine) {
+    if (mine == null) return;
+    if (!_myAudiencesPrimed) {
+      _myAudiencesPrimed = true;
+      for (final r in mine) {
+        _myAudienceStatus[r.id] = r.status;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    for (final r in mine) {
+      final before = _myAudienceStatus[r.id];
+      _myAudienceStatus[r.id] = r.status;
+      if (before != AudienceStatus.pending || r.status == before) continue;
+      final at = r.scheduledStart == null
+          ? ''
+          : '\u2068${dayAndTime(context, r.scheduledStart!)}\u2069';
+      final String body;
+      switch (r.status) {
+        case AudienceStatus.accepted:
+          body = l.audienceAcceptedBody(at);
+        case AudienceStatus.proposed:
+          body = l.audienceProposedBody(at);
+        case AudienceStatus.declined:
+          body = l.audienceDeclinedBody;
+        default:
+          continue;
+      }
+      final full = r.note == null ? body : '$body\n« ${r.note} »';
+      HapticFeedback.heavyImpact();
+      ref.read(announcerProvider).chime();
+      ref.read(devicePresenceProvider).notify(l.audienceAnswerAlert, full);
+      _show(
+        _Banner(
+          id: 'myaud-${r.id}-${r.status.name}',
+          title: l.audienceAnswerAlert,
+          body: full,
+          color: r.status == AudienceStatus.declined
+              ? Palette.alert
+              : (r.status == AudienceStatus.accepted
+                    ? const Color(0xFF7FD1A5)
+                    : const Color(0xFF8FB8D0)),
+          icon: r.status == AudienceStatus.accepted
+              ? PhosphorIconsLight.calendarCheck
+              : (r.status == AudienceStatus.declined
+                    ? PhosphorIconsLight.prohibit
+                    : PhosphorIconsLight.clockClockwise),
+        ),
+        seconds: 20,
+      );
+    }
+  }
+
   _Banner _arrivalBanner(Visit v, VisitorCategory? c) {
     final l = AppLocalizations.of(context);
     return _Banner(
@@ -244,11 +338,15 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     ref.listen(todayVisitsProvider, (_, next) => _onVisits(next.value));
     ref.listen(noticesProvider, (_, next) => _onNotices(next.value));
     ref.listen(todaySummonsProvider, (_, next) => _onSummons(next.value));
+    ref.listen(audiencesProvider, (_, next) => _onAudiences(next.value));
+    ref.listen(myAudiencesProvider, (_, next) => _onMyAudiences(next.value));
     ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
       // A different person: start again without replaying old events.
       _visitsPrimed = false;
       _noticesPrimed = false;
       _summonsPrimed = false;
+      _audiencesPrimed = false;
+      _myAudiencesPrimed = false;
       setState(() {
         _special = null;
         _summon = null;

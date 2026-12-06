@@ -12,6 +12,7 @@ import '../features/admin/visitor_categories_screen.dart';
 import '../features/agenda/agenda_screen.dart';
 import '../features/reception/visitors_screen.dart';
 import '../features/summons/summons_screen.dart';
+import '../features/staff/audiences_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
@@ -54,6 +55,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/agenda' && !(role?.seesAgenda ?? false)) return '/';
       if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
+      if (path == '/audiences' && !(role?.handlesAudiences ?? false)) {
+        return '/';
+      }
+      if (path == '/directory' && !(role?.seesDirectory ?? false)) return '/';
       if (state.matchedLocation.startsWith('/admin') &&
           !(role?.canManageDirectory ?? false))
         return '/';
@@ -65,6 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/agenda', builder: (_, _) => const AgendaScreen()),
       GoRoute(path: '/visitors', builder: (_, _) => const VisitorsScreen()),
       GoRoute(path: '/summons', builder: (_, _) => const SummonsScreen()),
+      GoRoute(path: '/audiences', builder: (_, _) => const AudiencesScreen()),
       GoRoute(
         path: '/admin/visitor-categories',
         builder: (_, _) => const VisitorCategoriesScreen(),

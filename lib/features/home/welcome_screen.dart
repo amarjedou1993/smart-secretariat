@@ -16,6 +16,8 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../staff/my_space_screen.dart';
+import '../../app/staff.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -38,6 +40,7 @@ class WelcomeScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
+    if (user?.role.isStaff ?? false) return const MySpaceScreen();
     // Minute precision is enough here: no rebuild of the page every second.
     final now = ref.watch(minuteProvider);
     final role = user?.role;
@@ -63,7 +66,14 @@ class WelcomeScreen extends ConsumerWidget {
         (PhosphorIconsFill.calendarBlank, todayCount, l.statAppointmentsToday),
       if (waitingCount != null)
         (PhosphorIconsFill.armchair, waitingCount, l.statWaiting),
-      (PhosphorIconsFill.usersThree, people.length, l.statPeople),
+      if (role?.handlesAudiences ?? false)
+        (
+          PhosphorIconsFill.handWaving,
+          ref.watch(pendingAudiencesProvider).length,
+          l.statPendingAudiences,
+        ),
+      if (!(role?.handlesAudiences ?? false) || todayCount == null)
+        (PhosphorIconsFill.usersThree, people.length, l.statPeople),
       if (todayCount == null)
         (PhosphorIconsFill.squaresFour, categories.length, l.statCategories),
       if (isAdmin && todayCount == null)

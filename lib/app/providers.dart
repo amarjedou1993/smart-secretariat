@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/fake/fake_reception.dart';
 import '../data/fake/fake_repositories.dart';
+import '../data/fake/fake_staff.dart';
 import '../data/firebase/firebase_reception.dart';
 import '../data/firebase/firebase_repositories.dart';
+import '../data/firebase/firebase_staff.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
 
@@ -75,6 +77,29 @@ final summonRepositoryProvider = Provider<SummonRepository>(
   (ref) => ref.watch(backendProvider) == Backend.firebase
       ? FirebaseSummonRepository()
       : FakeSummonRepository(),
+);
+
+final presenceRepositoryProvider = Provider<PresenceRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebasePresenceRepository()
+      : FakePresenceRepository(
+          initial: const {'p-as': Presence.office, 'p-ma': Presence.meeting},
+        ),
+);
+
+final photoRequestRepositoryProvider = Provider<PhotoRequestRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebasePhotoRequestRepository()
+      : FakePhotoRequestRepository(ref.watch(directoryRepositoryProvider)),
+);
+
+final audienceRepositoryProvider = Provider<AudienceRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseAudienceRepository()
+      : FakeAudienceRepository(
+          ref.watch(agendaRepositoryProvider),
+          clock: ref.read(clockProvider),
+        ),
 );
 
 final currentUserProvider = StreamProvider<AppUser?>(

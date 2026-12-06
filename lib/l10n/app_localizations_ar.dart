@@ -859,4 +859,222 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get now => 'الآن';
+
+  @override
+  String get navMySpace => 'فضائي';
+
+  @override
+  String get navAudiences => 'المقابلات';
+
+  @override
+  String get mySpaceSubtitle => 'ملفك وحالتك وطلباتك.';
+
+  @override
+  String get myStatus => 'حالتي';
+
+  @override
+  String get presenceOffice => 'في المكتب';
+
+  @override
+  String get presenceMeeting => 'في اجتماع';
+
+  @override
+  String get presenceAway => 'غائب';
+
+  @override
+  String get presenceUnknown => 'الحالة غير معروفة';
+
+  @override
+  String get changePhoto => 'تغيير صورتي';
+
+  @override
+  String get photoPending => 'صورة جديدة في انتظار المصادقة';
+
+  @override
+  String get photoPendingShort => 'قيد المصادقة';
+
+  @override
+  String get withdraw => 'سحب';
+
+  @override
+  String get photoSent => 'أُرسلت الصورة إلى الأمانة للمصادقة.';
+
+  @override
+  String get myCalls => 'الاستدعاءات';
+
+  @override
+  String get noCallsToday =>
+      'لا يوجد استدعاء حاليًا. ستصلك التنبيهات هنا بملء الشاشة.';
+
+  @override
+  String get requestAudience => 'طلب مقابلة';
+
+  @override
+  String get requestAudienceBody => 'اطلب مقابلة الوزير: يصله طلبك وموضوعه.';
+
+  @override
+  String get myRequests => 'طلباتي';
+
+  @override
+  String get noRequests => 'لم تقدم أي طلب بعد.';
+
+  @override
+  String get audienceSubject => 'موضوع المقابلة';
+
+  @override
+  String get audienceSubjectHint => 'مثال: المصادقة على برنامج المهرجان';
+
+  @override
+  String get audienceUrgent => 'عاجل';
+
+  @override
+  String get audienceNormal => 'عادي';
+
+  @override
+  String get audienceDuration => 'المدة المطلوبة';
+
+  @override
+  String get preferredTimes => 'الأوقات المناسبة لك';
+
+  @override
+  String get addTime => 'إضافة وقت';
+
+  @override
+  String get sendRequest => 'إرسال الطلب';
+
+  @override
+  String get requestSent => 'أُرسل الطلب إلى الوزير.';
+
+  @override
+  String get audiencePending => 'في الانتظار';
+
+  @override
+  String get audienceAccepted => 'مقبولة';
+
+  @override
+  String get audienceProposed => 'اقتُرح وقت آخر';
+
+  @override
+  String get audienceDeclined => 'مرفوضة';
+
+  @override
+  String get audienceCancelled => 'مسحوبة';
+
+  @override
+  String acceptedFor(String when) {
+    return 'الموعد: $when';
+  }
+
+  @override
+  String proposedFor(String when) {
+    return 'المقترح: $when';
+  }
+
+  @override
+  String noteFrom(String name) {
+    return 'ملاحظة من $name';
+  }
+
+  @override
+  String get confirmTime => 'تأكيد هذا الوقت';
+
+  @override
+  String get askAnotherTime => 'طلب وقت آخر';
+
+  @override
+  String get cancelRequest => 'سحب الطلب';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get proposeTime => 'اقتراح وقت آخر';
+
+  @override
+  String get decline => 'رفض';
+
+  @override
+  String get optionalNote => 'ملاحظة (اختيارية)';
+
+  @override
+  String get optionalNoteHint => 'يراها صاحب الطلب';
+
+  @override
+  String get chooseTime => 'اختيار الوقت';
+
+  @override
+  String get otherTime => 'وقت آخر…';
+
+  @override
+  String get acceptAudienceTitle => 'قبول المقابلة';
+
+  @override
+  String get proposeAudienceTitle => 'اقتراح وقت آخر';
+
+  @override
+  String get declineAudienceTitle => 'رفض المقابلة';
+
+  @override
+  String get audiencesSubtitle => 'طلبات المسؤولين لمقابلة الوزير.';
+
+  @override
+  String get toDecide => 'للمعالجة';
+
+  @override
+  String get answered => 'تمت معالجتها';
+
+  @override
+  String get noPendingAudiences => 'لا توجد طلبات في الانتظار.';
+
+  @override
+  String requestedAt(String when) {
+    return 'طُلبت $when';
+  }
+
+  @override
+  String get newAudienceAlert => 'طلب مقابلة';
+
+  @override
+  String get audienceAnswerAlert => 'رد على طلبك';
+
+  @override
+  String audienceAcceptedBody(String when) {
+    return 'تم تأكيد مقابلتك: $when.';
+  }
+
+  @override
+  String audienceProposedBody(String when) {
+    return 'يقترح الوزير: $when.';
+  }
+
+  @override
+  String get audienceDeclinedBody => 'لم يُقبل طلبك.';
+
+  @override
+  String get photosToApprove => 'صور للمصادقة';
+
+  @override
+  String get approve => 'مصادقة';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get statPendingAudiences => 'طلبات المقابلة';
+
+  @override
+  String get requesterAsks => 'يطلب وقتًا آخر';
+
+  @override
+  String currentlyAway(String name) {
+    return '$name غائب حاليًا.';
+  }
+
+  @override
+  String currentlyInMeeting(String name) {
+    return '$name في اجتماع حاليًا.';
+  }
+
+  @override
+  String get audiencesTitle => 'طلبات المقابلة';
 }

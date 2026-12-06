@@ -1,0 +1,574 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/reception.dart' show minuteProvider;
+import '../../app/staff.dart';
+import '../../app/summons.dart';
+import '../../core/photo.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
+import '../summons/summon_ui.dart';
+import 'staff_ui.dart';
+
+/// "Mon espace": the whole app of a member of staff. Their profile and
+/// photo, their availability, the minister's calls, and their audience
+/// requests.
+class MySpaceScreen extends ConsumerWidget {
+  const MySpaceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    final me = ref.watch(myPersonProvider);
+    final now = ref.watch(minuteProvider);
+    final greeting = now.hour < 13 ? l.goodMorning : l.goodEvening;
+    final requests = ref.watch(myAudiencesProvider).value ?? const [];
+    final open = requests
+        .where(
+          (r) =>
+              r.isOpen ||
+              r.status == AudienceStatus.accepted &&
+                  (r.scheduledStart?.isAfter(now) ?? false),
+        )
+        .toList();
+    final past = requests.where((r) => !open.contains(r)).toList();
+
+    return AppShell(
+      location: '/',
+      title: l.navMySpace,
+      subtitle: l.mySpaceSubtitle,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 900;
+          final profile = Reveal(
+            child: _ProfileCard(
+              me: me,
+              fallbackName: user?.displayName ?? '',
+              greeting: greeting,
+            ),
+          );
+          final calls = const Reveal(index: 2, child: _Calls());
+          final requestCta = Reveal(
+            index: 3,
+            child: _RequestCta(
+              onTap: me == null
+                  ? null
+                  : () => showAudienceRequestForm(context, me),
+            ),
+          );
+          final list = <Widget>[
+            const SizedBox(height: Space.xl),
+            SectionHeading(
+              label: l.myRequests,
+              count: requests.isEmpty ? null : requests.length,
+            ),
+            const SizedBox(height: Space.m),
+            if (requests.isEmpty)
+              EmptyState(
+                icon: PhosphorIconsLight.handWaving,
+                message: l.noRequests,
+              ),
+            for (final r in [...open, ...past]) ...[
+              AudienceCard(request: r, decider: false),
+              const SizedBox(height: Space.m),
+            ],
+          ];
+          final bottom = MediaQuery.paddingOf(context).bottom + Space.xl;
+          if (!wide) {
+            return ListView(
+              padding: EdgeInsets.only(bottom: bottom),
+              children: [
+                profile,
+                const SizedBox(height: Space.l),
+                requestCta,
+                const SizedBox(height: Space.l),
+                calls,
+                ...list,
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 400,
+                child: ListView(
+                  padding: EdgeInsets.only(bottom: bottom),
+                  children: [
+                    profile,
+                    const SizedBox(height: Space.l),
+                    calls,
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.xl),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.only(bottom: bottom),
+                  children: [requestCta, ...list],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProfileCard extends ConsumerWidget {
+  const _ProfileCard({
+    required this.me,
+    required this.fallbackName,
+    required this.greeting,
+  });
+  final Person? me;
+  final String fallbackName;
+  final String greeting;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final pending = ref.watch(myPhotoRequestProvider).value;
+    final presence = me == null
+        ? null
+        : ref.watch(presenceProvider).value?[me!.id];
+    final service = ref.read(staffServiceProvider);
+    final name = me?.fullName ?? fallbackName;
+
+    Future<void> changePhoto() async {
+      try {
+        final uri = await pickPortrait();
+        if (uri == null || me == null) return;
+        await service.submitPhoto(me!, uri);
+        if (context.mounted)
+          toast(context, l.photoSent, icon: PhosphorIconsLight.camera);
+      } on FormatException {
+        if (context.mounted)
+          toast(context, l.photoError, icon: PhosphorIconsLight.warningCircle);
+      }
+    }
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: Palette.gold.withValues(alpha: .28)),
+        boxShadow: Elevation.lifted,
+        color: Palette.surfaceLow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 300,
+            child: PersonPortrait(
+              name: name,
+              initials: me?.initials ?? '?',
+              photo: photoProvider(pending?.photo ?? me?.photoUrl),
+              radius: 0,
+              initialsAlignment: const Alignment(0, -.4),
+              child: Stack(
+                children: [
+                  PositionedDirectional(
+                    top: Space.m,
+                    end: Space.m,
+                    child: _GlassButton(
+                      icon: PhosphorIconsLight.camera,
+                      label: l.changePhoto,
+                      onTap: me == null ? null : changePhoto,
+                    ),
+                  ),
+                  if (pending != null)
+                    PositionedDirectional(
+                      top: Space.m,
+                      start: Space.m,
+                      child: Pill(
+                        label: l.photoPendingShort,
+                        icon: PhosphorIconsLight.hourglassMedium,
+                        color: Palette.goldLight,
+                        filled: true,
+                      ),
+                    ),
+                  PositionedDirectional(
+                    start: Space.l,
+                    end: Space.l,
+                    bottom: Space.l,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          greeting,
+                          style: text.labelSmall?.copyWith(
+                            color: Palette.goldLight,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          name,
+                          style: text.headlineMedium?.copyWith(
+                            shadows: const [
+                              Shadow(color: Color(0x99000000), blurRadius: 12),
+                            ],
+                          ),
+                        ),
+                        if (me != null)
+                          Text(
+                            ar ? me!.titleAr : me!.titleFr,
+                            style: text.bodyLarge?.copyWith(
+                              color: Palette.goldLight,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (pending != null)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.l,
+                vertical: 10,
+              ),
+              color: Palette.gold.withValues(alpha: .12),
+              child: Row(
+                children: [
+                  const Icon(
+                    PhosphorIconsLight.hourglassMedium,
+                    size: 18,
+                    color: Palette.gold,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l.photoPending,
+                      style: text.bodySmall?.copyWith(color: Palette.text),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => service.withdrawPhoto(pending.personId),
+                    child: Text(
+                      l.withdraw,
+                      style: const TextStyle(color: Palette.gold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(Space.l),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.myStatus, style: text.labelSmall),
+                const SizedBox(height: Space.s),
+                Row(
+                  children: [
+                    for (final p in Presence.values) ...[
+                      if (p != Presence.office) const SizedBox(width: Space.s),
+                      Expanded(
+                        child: _PresenceOption(
+                          presence: p,
+                          selected: presence == p,
+                          onTap: me == null
+                              ? null
+                              : () {
+                                  HapticFeedback.selectionClick();
+                                  service.setPresence(p);
+                                },
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PresenceOption extends StatelessWidget {
+  const _PresenceOption({
+    required this.presence,
+    required this.selected,
+    required this.onTap,
+  });
+  final Presence presence;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = presenceColor(presence);
+    return Pressable(
+      radius: 18,
+      onTap: onTap,
+      semanticLabel: presenceName(l, presence),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        height: 76,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          color: selected ? c.withValues(alpha: .2) : Palette.surface,
+          border: Border.all(
+            color: selected ? c : Palette.stroke,
+            width: selected ? 1.5 : 1,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: c.withValues(alpha: .25),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              presenceIcon(presence),
+              color: selected ? c : Palette.muted,
+              size: 22,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              presenceName(l, presence),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? Palette.text : Palette.muted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassButton extends StatelessWidget {
+  const _GlassButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    radius: 99,
+    onTap: onTap,
+    semanticLabel: label,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: const Color(0xE6F2EDE1),
+        borderRadius: BorderRadius.circular(99),
+        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12)],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: Palette.night),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Palette.night,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _RequestCta extends StatelessWidget {
+  const _RequestCta({required this.onTap});
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: l.requestAudience,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          gradient: const LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [Color(0xFFF0D78C), Palette.gold, Color(0xFFB8933F)],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Palette.gold.withValues(alpha: .3),
+              blurRadius: 30,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              end: -10,
+              bottom: -26,
+              child: Icon(
+                PhosphorIconsFill.handWaving,
+                size: 130,
+                color: Palette.night.withValues(alpha: .08),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: Palette.night.withValues(alpha: .9),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(
+                      PhosphorIconsFill.handWaving,
+                      color: Palette.gold,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.requestAudience,
+                          style: text.titleLarge?.copyWith(
+                            color: Palette.night,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l.requestAudienceBody,
+                          style: text.bodySmall?.copyWith(
+                            color: Palette.night.withValues(alpha: .75),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? PhosphorIconsBold.arrowLeft
+                        : PhosphorIconsBold.arrowRight,
+                    color: Palette.night,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Today's calls for this person. The full-screen alert itself comes from
+/// LiveAlerts; this list keeps the latest ones in view.
+class _Calls extends ConsumerWidget {
+  const _Calls();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final personId = ref.watch(
+      currentUserProvider.select((u) => u.value?.personId),
+    );
+    final calls = [
+      for (final s in ref.watch(todaySummonsProvider).value ?? const <Summon>[])
+        if (s.toPersonId == personId) s,
+    ];
+    return GlassCard(
+      padding: const EdgeInsets.all(Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const IconBadge(PhosphorIconsLight.megaphoneSimple, size: 40),
+              const SizedBox(width: Space.m),
+              Expanded(child: Text(l.myCalls, style: text.titleLarge)),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          if (calls.isEmpty)
+            Text(
+              l.noCallsToday,
+              style: text.bodyMedium?.copyWith(color: Palette.muted),
+            )
+          else
+            for (final s in calls.take(4))
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s),
+                child: Row(
+                  children: [
+                    Icon(
+                      summonStatusIcon(s.status),
+                      size: 18,
+                      color: summonStatusColor(s.status),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${hm(context, s.createdAt)} · ${s.fromName}',
+                        style: text.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      summonStatusName(l, s),
+                      style: text.bodySmall?.copyWith(
+                        color: summonStatusColor(s.status),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}

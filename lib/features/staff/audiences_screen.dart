@@ -1,0 +1,158 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/staff.dart';
+import '../../core/photo.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
+import 'staff_ui.dart';
+
+/// Audience requests from staff, for the minister and the secretariat:
+/// the ones to decide first, then the ones already answered.
+class AudiencesScreen extends ConsumerWidget {
+  const AudiencesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final all = ref.watch(audiencesProvider).value ?? const <AudienceRequest>[];
+    final pending =
+        [
+          for (final r in all)
+            if (r.status == AudienceStatus.pending) r,
+        ]..sort((a, b) {
+          if (a.urgent != b.urgent) return a.urgent ? -1 : 1;
+          return a.createdAt.compareTo(b.createdAt);
+        });
+    final answered = [
+      for (final r in all)
+        if (r.status != AudienceStatus.pending) r,
+    ];
+    return AppShell(
+      location: '/audiences',
+      title: l.audiencesTitle,
+      subtitle: l.audiencesSubtitle,
+      child: ListView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeading(label: l.toDecide, count: pending.length),
+                  const SizedBox(height: Space.m),
+                  if (pending.isEmpty)
+                    EmptyState(
+                      icon: PhosphorIconsLight.checkCircle,
+                      message: l.noPendingAudiences,
+                    ),
+                  for (var i = 0; i < pending.length; i++) ...[
+                    Reveal(
+                      index: i,
+                      child: AudienceCard(request: pending[i], decider: true),
+                    ),
+                    const SizedBox(height: Space.m),
+                  ],
+                  if (answered.isNotEmpty) ...[
+                    const SizedBox(height: Space.l),
+                    SectionHeading(label: l.answered, count: answered.length),
+                    const SizedBox(height: Space.m),
+                    for (final r in answered.take(30)) ...[
+                      AudienceCard(request: r, decider: true),
+                      const SizedBox(height: Space.m),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Portraits sent by staff, waiting for the secretariat. Hidden when empty.
+class PhotoApprovals extends ConsumerWidget {
+  const PhotoApprovals({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final requests = ref.watch(photoRequestsProvider).value ?? const [];
+    if (requests.isEmpty) return const SizedBox.shrink();
+    final service = ref.read(staffServiceProvider);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.l),
+      child: GlassCard(
+        highlight: true,
+        padding: const EdgeInsets.all(Space.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const IconBadge(PhosphorIconsLight.camera, size: 40),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Text(l.photosToApprove, style: text.titleLarge),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.m),
+            for (final r in requests)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.s),
+                child: Row(
+                  children: [
+                    GoldAvatar(
+                      initials: '',
+                      size: 56,
+                      photo: photoProvider(r.photo),
+                    ),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(r.personName, style: text.titleMedium),
+                          Text(
+                            when(context, r.requestedAt),
+                            style: text.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    PillButton(
+                      label: l.reject,
+                      kind: PillKind.ghost,
+                      height: 40,
+                      onPressed: () => service.rejectPhoto(r),
+                    ),
+                    const SizedBox(width: Space.s),
+                    PillButton(
+                      label: l.approve,
+                      height: 40,
+                      icon: const Icon(PhosphorIconsBold.check, size: 16),
+                      onPressed: () => service.approvePhoto(r),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
