@@ -63,14 +63,20 @@ class WelcomeScreen extends ConsumerWidget {
 
     final stats = [
       if (todayCount != null)
-        (PhosphorIconsFill.calendarBlank, todayCount, l.statAppointmentsToday),
+        (
+          PhosphorIconsFill.calendarBlank,
+          todayCount,
+          l.statAppointmentsToday,
+          '/agenda',
+        ),
       if (waitingCount != null)
-        (PhosphorIconsFill.armchair, waitingCount, l.statWaiting),
+        (PhosphorIconsFill.armchair, waitingCount, l.statWaiting, '/visitors'),
       if (role?.handlesAudiences ?? false)
         (
           PhosphorIconsFill.handWaving,
           ref.watch(pendingAudiencesProvider).length,
           l.statPendingAudiences,
+          '/audiences',
         ),
       if (role?.handlesAudiences ?? false)
         (
@@ -79,13 +85,29 @@ class WelcomeScreen extends ConsumerWidget {
               .where((i) => i.isOpen)
               .length,
           l.statOpenInstructions,
+          '/instructions',
         ),
       if (!(role?.handlesAudiences ?? false) || todayCount == null)
-        (PhosphorIconsFill.usersThree, people.length, l.statPeople),
+        (
+          PhosphorIconsFill.usersThree,
+          people.length,
+          l.statPeople,
+          '/directory',
+        ),
       if (todayCount == null)
-        (PhosphorIconsFill.squaresFour, categories.length, l.statCategories),
+        (
+          PhosphorIconsFill.squaresFour,
+          categories.length,
+          l.statCategories,
+          canManage ? '/admin/directory' : '/directory',
+        ),
       if (isAdmin && todayCount == null)
-        (PhosphorIconsFill.shieldStar, accounts.length, l.statAccounts),
+        (
+          PhosphorIconsFill.shieldStar,
+          accounts.length,
+          l.statAccounts,
+          '/admin/accounts',
+        ),
     ];
     final quick = [
       if (role?.seesAgenda ?? false)
@@ -108,6 +130,20 @@ class WelcomeScreen extends ConsumerWidget {
           l.navSummons,
           l.quickSummonsBody,
           '/summons',
+        ),
+      if (role?.handlesAudiences ?? false)
+        (
+          PhosphorIconsFill.handWaving,
+          l.navAudiences,
+          l.quickAudiencesBody,
+          '/audiences',
+        ),
+      if (role?.handlesAudiences ?? false)
+        (
+          PhosphorIconsFill.clipboardText,
+          l.navInstructions,
+          l.quickInstructionsBody,
+          '/instructions',
         ),
       (
         PhosphorIconsFill.usersThree,
@@ -175,6 +211,7 @@ class WelcomeScreen extends ConsumerWidget {
                         value: stats[i].$2,
                         label: stats[i].$3,
                         accent: _accents[i % _accents.length],
+                        onTap: () => context.go(stats[i].$4),
                       ),
                     ),
                   ),
@@ -192,6 +229,7 @@ class WelcomeScreen extends ConsumerWidget {
                             value: stats[i].$2,
                             label: stats[i].$3,
                             accent: _accents[i % _accents.length],
+                            onTap: () => context.go(stats[i].$4),
                           ),
                         ),
                       ),
@@ -404,64 +442,84 @@ class _StatTile extends StatelessWidget {
     required this.value,
     required this.label,
     required this.accent,
+    required this.onTap,
   });
 
   final IconData icon;
   final int value;
   final String label;
   final Color accent;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: Palette.stroke),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(accent.withValues(alpha: .16), Palette.surface),
-            Palette.surface,
-          ],
-        ),
-        boxShadow: Elevation.card,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              IconBadge(icon, color: accent, size: 40),
-              const Spacer(),
-              Text(
-                '$value',
-                style: TextStyle(
-                  fontFamily: Fonts.serif,
-                  fontSize: 40,
-                  fontWeight: FontWeight.w500,
-                  height: 1,
-                  color: Color.lerp(accent, Palette.text, .35),
-                  fontFeatures: const [FontFeature.liningFigures()],
-                ),
-              ),
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: '$value $label',
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: Palette.stroke),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.alphaBlend(accent.withValues(alpha: .16), Palette.surface),
+              Palette.surface,
             ],
           ),
-          const SizedBox(height: 14),
-          Text(
-            label,
-            style: text.bodyMedium?.copyWith(
-              color: Palette.muted,
-              fontWeight: FontWeight.w500,
-              height: 1.25,
+          boxShadow: Elevation.card,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                IconBadge(icon, color: accent, size: 40),
+                const Spacer(),
+                Text(
+                  '$value',
+                  style: TextStyle(
+                    fontFamily: Fonts.serif,
+                    fontSize: 40,
+                    fontWeight: FontWeight.w500,
+                    height: 1,
+                    color: Color.lerp(accent, Palette.text, .35),
+                    fontFeatures: const [FontFeature.liningFigures()],
+                  ),
+                ),
+              ],
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: text.bodyMedium?.copyWith(
+                      color: Palette.muted,
+                      fontWeight: FontWeight.w500,
+                      height: 1.25,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? PhosphorIconsLight.arrowLeft
+                      : PhosphorIconsLight.arrowRight,
+                  size: 16,
+                  color: accent.withValues(alpha: .8),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

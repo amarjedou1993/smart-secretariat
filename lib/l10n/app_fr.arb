@@ -638,5 +638,7 @@
   "withdrawInstruction": "Retirer l'instruction",
   "noOpenInstructions": "Rien en attente.",
   "chooseRecipients": "Choisissez au moins une personne.",
-  "reportDone": "Terminé"
+  "reportDone": "Terminé",
+  "quickAudiencesBody": "Traiter les demandes d’audience des collaborateurs.",
+  "quickInstructionsBody": "Suivre ce que le Ministre a demandé."
 }

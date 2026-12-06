@@ -371,5 +371,7 @@
   "withdrawInstruction": "سحب التعليمة",
   "noOpenInstructions": "لا شيء في الانتظار.",
   "chooseRecipients": "اختر شخصًا واحدًا على الأقل.",
-  "reportDone": "منجزة"
+  "reportDone": "منجزة",
+  "quickAudiencesBody": "معالجة طلبات المقابلة من الموظفين.",
+  "quickInstructionsBody": "متابعة ما طلبه الوزير."
 }

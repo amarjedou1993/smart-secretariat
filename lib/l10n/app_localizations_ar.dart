@@ -1233,4 +1233,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportDone => 'منجزة';
+
+  @override
+  String get quickAudiencesBody => 'معالجة طلبات المقابلة من الموظفين.';
+
+  @override
+  String get quickInstructionsBody => 'متابعة ما طلبه الوزير.';
 }

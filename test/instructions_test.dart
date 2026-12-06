@@ -54,7 +54,8 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pump(tester, _minister);
-    container.read(routerProvider).go('/instructions');
+    // The home figures open their page.
+    await tester.tap(find.text('Instructions en cours'));
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsOneWidget);
     expect(find.byType(InstructionCard), findsWidgets);

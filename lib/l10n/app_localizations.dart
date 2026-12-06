@@ -2326,6 +2326,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Terminé'**
   String get reportDone;
+
+  /// No description provided for @quickAudiencesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traiter les demandes d’audience des collaborateurs.'**
+  String get quickAudiencesBody;
+
+  /// No description provided for @quickInstructionsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre ce que le Ministre a demandé.'**
+  String get quickInstructionsBody;
 }
 
 class _AppLocalizationsDelegate

@@ -1246,4 +1246,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reportDone => 'Terminé';
+
+  @override
+  String get quickAudiencesBody =>
+      'Traiter les demandes d’audience des collaborateurs.';
+
+  @override
+  String get quickInstructionsBody => 'Suivre ce que le Ministre a demandé.';
 }
