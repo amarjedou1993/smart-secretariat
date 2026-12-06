@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../data/models.dart';
@@ -17,9 +19,9 @@ Color categoryColor(VisitorCategory? c) => switch (c?.alert) {
 };
 
 IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
-  AlertStyle.special => Icons.workspace_premium_outlined,
-  AlertStyle.priority => Icons.flag_outlined,
-  _ => Icons.person_outline,
+  AlertStyle.special => PhosphorIconsLight.crown,
+  AlertStyle.priority => PhosphorIconsLight.flag,
+  _ => PhosphorIconsLight.user,
 };
 
 bool isArabic(BuildContext context) =>
@@ -111,8 +113,9 @@ class RoundIconButton extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Palette.line),
-              color: const Color(0x0DFFFFFF),
+              border: Border.all(color: Palette.stroke),
+              color: Palette.surfaceHigh,
+              boxShadow: Elevation.card,
             ),
             child: Icon(
               icon,
@@ -281,7 +284,7 @@ void toast(BuildContext context, String message, {IconData? icon}) {
         width: (MediaQuery.sizeOf(context).width - 32).clamp(200, 440),
         content: Row(
           children: [
-            Icon(icon ?? Icons.check_circle_outline, color: Palette.gold),
+            Icon(icon ?? PhosphorIconsLight.checkCircle, color: Palette.gold),
             const SizedBox(width: Space.m),
             Expanded(child: Text(message)),
           ],

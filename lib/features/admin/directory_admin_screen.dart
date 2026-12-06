@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../core/photo.dart';
 import '../../core/widgets/app_shell.dart';
@@ -74,12 +76,12 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
             ButtonSegment(
               value: 0,
               label: Text(l.peopleTab),
-              icon: const Icon(Icons.people_outline),
+              icon: const Icon(PhosphorIconsLight.usersThree),
             ),
             ButtonSegment(
               value: 1,
               label: Text(l.categoriesTab),
-              icon: const Icon(Icons.category_outlined),
+              icon: const Icon(PhosphorIconsLight.squaresFour),
             ),
           ],
           selected: {_tab},
@@ -95,13 +97,13 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
         if (_tab == 0)
           PillButton(
             label: l.addPerson,
-            icon: const Icon(Icons.add, size: 20),
+            icon: const Icon(PhosphorIconsLight.plus, size: 20),
             onPressed: () => showPersonEditor(context, ref, null),
           )
         else
           PillButton(
             label: l.addCategory,
-            icon: const Icon(Icons.add, size: 20),
+            icon: const Icon(PhosphorIconsLight.plus, size: 20),
             onPressed: () => _showCategoryEditor(
               context,
               ref,
@@ -216,8 +218,8 @@ class _PeopleTable extends ConsumerWidget {
                 child: Pill(
                   label: p.active ? l.statusVisible : l.statusHidden,
                   icon: p.active
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
+                      ? PhosphorIconsLight.eye
+                      : PhosphorIconsLight.eyeSlash,
                   color: p.active ? const Color(0xFF8FD1A8) : Palette.muted,
                   filled: p.active,
                 ),
@@ -226,7 +228,10 @@ class _PeopleTable extends ConsumerWidget {
           default:
             return IconButton(
               tooltip: l.edit,
-              icon: const Icon(Icons.edit_outlined, color: Palette.gold),
+              icon: const Icon(
+                PhosphorIconsLight.pencilSimple,
+                color: Palette.gold,
+              ),
               onPressed: () => showPersonEditor(context, ref, p),
             );
         }
@@ -293,22 +298,34 @@ class _CategoriesTable extends ConsumerWidget {
             children: [
               IconButton(
                 tooltip: l.moveUp,
-                icon: const Icon(Icons.arrow_upward, color: Palette.gold),
+                icon: const Icon(
+                  PhosphorIconsLight.arrowUp,
+                  color: Palette.gold,
+                ),
                 onPressed: i == 0 ? null : () => swap(i, i - 1),
               ),
               IconButton(
                 tooltip: l.moveDown,
-                icon: const Icon(Icons.arrow_downward, color: Palette.gold),
+                icon: const Icon(
+                  PhosphorIconsLight.arrowDown,
+                  color: Palette.gold,
+                ),
                 onPressed: i == cats.length - 1 ? null : () => swap(i, i + 1),
               ),
               IconButton(
                 tooltip: l.edit,
-                icon: const Icon(Icons.edit_outlined, color: Palette.gold),
+                icon: const Icon(
+                  PhosphorIconsLight.pencilSimple,
+                  color: Palette.gold,
+                ),
                 onPressed: () => _showCategoryEditor(context, ref, c, c.order),
               ),
               IconButton(
                 tooltip: l.deleteCategory,
-                icon: const Icon(Icons.delete_outline, color: Palette.alert),
+                icon: const Icon(
+                  PhosphorIconsLight.trash,
+                  color: Palette.alert,
+                ),
                 onPressed: () {
                   if (count > 0) {
                     ScaffoldMessenger.of(context)
@@ -431,8 +448,8 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       child: FormDialog(
         title: widget.person == null ? l.addPerson : l.editPerson,
         icon: widget.person == null
-            ? Icons.person_add_alt_outlined
-            : Icons.edit_outlined,
+            ? PhosphorIconsLight.userPlus
+            : PhosphorIconsLight.pencilSimple,
         maxWidth: 620,
         actions: [
           PillButton(
@@ -442,7 +459,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
           ),
           PillButton(
             label: l.save,
-            icon: const Icon(Icons.check, size: 18),
+            icon: const Icon(PhosphorIconsLight.check, size: 18),
             onPressed: _busy ? null : _save,
           ),
         ],
@@ -477,7 +494,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                             kind: PillKind.outline,
                             height: 42,
                             icon: const Icon(
-                              Icons.photo_camera_outlined,
+                              PhosphorIconsLight.camera,
                               size: 18,
                             ),
                             onPressed: _pickPhoto,
@@ -508,7 +525,10 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               controller: _name,
               decoration: InputDecoration(
                 labelText: l.fullNameLabel,
-                prefixIcon: const Icon(Icons.badge_outlined, size: 20),
+                prefixIcon: const Icon(
+                  PhosphorIconsLight.identificationBadge,
+                  size: 20,
+                ),
               ),
               validator: required,
               onChanged: (_) => setState(() {}),
@@ -576,10 +596,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                     controller: _office,
                     decoration: InputDecoration(
                       labelText: l.officeLabel,
-                      prefixIcon: const Icon(
-                        Icons.meeting_room_outlined,
-                        size: 20,
-                      ),
+                      prefixIcon: const Icon(PhosphorIconsLight.door, size: 20),
                     ),
                   ),
                 ),
@@ -590,7 +607,10 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       labelText: l.extensionLabel,
-                      prefixIcon: const Icon(Icons.call_outlined, size: 20),
+                      prefixIcon: const Icon(
+                        PhosphorIconsLight.phone,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ),
@@ -623,7 +643,7 @@ Future<void> _showCategoryEditor(
         key: form,
         child: FormDialog(
           title: cat == null ? l.addCategory : l.editCategory,
-          icon: Icons.category_outlined,
+          icon: PhosphorIconsLight.squaresFour,
           maxWidth: 480,
           actions: [
             PillButton(
@@ -633,7 +653,7 @@ Future<void> _showCategoryEditor(
             ),
             PillButton(
               label: l.save,
-              icon: const Icon(Icons.check, size: 18),
+              icon: const Icon(PhosphorIconsLight.check, size: 18),
               onPressed: () async {
                 if (!form.currentState!.validate()) return;
                 await ref

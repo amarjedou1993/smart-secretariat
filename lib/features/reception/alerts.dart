@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
@@ -141,8 +143,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           body: '${noticeText(ctx, n)} ${l.noticeInformVisitor}',
           color: const Color(0xFFE3A774),
           icon: n.kind == NoticeKind.cancelled
-              ? Icons.event_busy_outlined
-              : Icons.update,
+              ? PhosphorIconsLight.calendarX
+              : PhosphorIconsLight.clockClockwise,
         ),
         seconds: 14,
       );
@@ -414,7 +416,7 @@ class _BannerCardState extends State<_BannerCard>
                         PillButton(
                           label: l.admit,
                           height: 38,
-                          icon: const Icon(Icons.login, size: 16),
+                          icon: const Icon(PhosphorIconsLight.signIn, size: 16),
                           onPressed: widget.onAdmit,
                         ),
                       ],
@@ -423,7 +425,11 @@ class _BannerCardState extends State<_BannerCard>
                 ),
                 IconButton(
                   onPressed: widget.onClose,
-                  icon: const Icon(Icons.close, size: 18, color: Palette.muted),
+                  icon: const Icon(
+                    PhosphorIconsLight.x,
+                    size: 18,
+                    color: Palette.muted,
+                  ),
                 ),
               ],
             ),
@@ -463,7 +469,7 @@ class SpecialArrival extends ConsumerWidget {
         PillButton(
           label: l.admit,
           height: 56,
-          icon: const Icon(Icons.login),
+          icon: const Icon(PhosphorIconsLight.signIn),
           onPressed: onAdmit,
         ),
         PillButton(
@@ -694,8 +700,8 @@ class NoticeBell extends ConsumerWidget {
     final unread = notices.where((n) => !n.read).length;
     return RoundIconButton(
       icon: unread > 0
-          ? Icons.notifications_active_outlined
-          : Icons.notifications_none,
+          ? PhosphorIconsLight.bellRinging
+          : PhosphorIconsLight.bell,
       tooltip: l.unreadNotices(unread),
       badge: unread,
       onPressed: () async {
@@ -722,10 +728,10 @@ class _NoticePanel extends ConsumerWidget {
     final notices = ref.watch(noticesProvider).value ?? const <Notice>[];
     return FormDialog(
       title: l.notices,
-      icon: Icons.notifications_none,
+      icon: PhosphorIconsLight.bell,
       maxWidth: 520,
       child: notices.isEmpty
-          ? EmptyState(icon: Icons.notifications_none, message: l.noNotices)
+          ? EmptyState(icon: PhosphorIconsLight.bell, message: l.noNotices)
           : Column(
               children: [
                 for (final n in notices)
@@ -734,9 +740,7 @@ class _NoticePanel extends ConsumerWidget {
                     padding: const EdgeInsets.all(Space.m),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: n.read
-                          ? const Color(0x08FFFFFF)
-                          : const Color(0x14E3A774),
+                      color: n.read ? Palette.surface : const Color(0x14E3A774),
                       border: Border.all(
                         color: n.read ? Palette.line : const Color(0x66E3A774),
                       ),
@@ -746,8 +750,8 @@ class _NoticePanel extends ConsumerWidget {
                       children: [
                         Icon(
                           n.kind == NoticeKind.cancelled
-                              ? Icons.event_busy_outlined
-                              : Icons.update,
+                              ? PhosphorIconsLight.calendarX
+                              : PhosphorIconsLight.clockClockwise,
                           color: const Color(0xFFE3A774),
                           size: 20,
                         ),

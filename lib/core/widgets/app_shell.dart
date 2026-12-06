@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../data/models.dart';
@@ -25,41 +27,56 @@ class NavDest {
 List<NavDest> navFor(AppLocalizations l, Role? role) => [
   NavDest(
     '/',
-    Icons.space_dashboard_outlined,
-    Icons.space_dashboard,
+    PhosphorIconsLight.squaresFour,
+    PhosphorIconsFill.squaresFour,
     l.navHome,
   ),
   if (role?.seesAgenda ?? false)
     NavDest(
       '/agenda',
-      Icons.calendar_month_outlined,
-      Icons.calendar_month,
+      PhosphorIconsLight.calendarBlank,
+      PhosphorIconsFill.calendarBlank,
       l.navAgenda,
     ),
   if (role?.seesVisitors ?? false)
-    NavDest('/visitors', Icons.chair_outlined, Icons.chair, l.navVisitors),
+    NavDest(
+      '/visitors',
+      PhosphorIconsLight.armchair,
+      PhosphorIconsFill.armchair,
+      l.navVisitors,
+    ),
   if (role?.canSummon ?? false)
-    NavDest('/summons', Icons.campaign_outlined, Icons.campaign, l.navSummons),
-  NavDest('/directory', Icons.people_outline, Icons.people, l.navDirectory),
+    NavDest(
+      '/summons',
+      PhosphorIconsLight.megaphoneSimple,
+      PhosphorIconsFill.megaphoneSimple,
+      l.navSummons,
+    ),
+  NavDest(
+    '/directory',
+    PhosphorIconsLight.usersThree,
+    PhosphorIconsFill.usersThree,
+    l.navDirectory,
+  ),
   if (role?.canManageDirectory ?? false)
     NavDest(
       '/admin/directory',
-      Icons.edit_note_outlined,
-      Icons.edit_note,
+      PhosphorIconsLight.notePencil,
+      PhosphorIconsFill.notePencil,
       l.navManageDirectory,
     ),
   if (role?.canManageVisitorCategories ?? false)
     NavDest(
       '/admin/visitor-categories',
-      Icons.badge_outlined,
-      Icons.badge,
+      PhosphorIconsLight.identificationBadge,
+      PhosphorIconsFill.identificationBadge,
       l.navVisitorCategories,
     ),
   if (role == Role.superAdmin)
     NavDest(
       '/admin/accounts',
-      Icons.admin_panel_settings_outlined,
-      Icons.admin_panel_settings,
+      PhosphorIconsLight.shieldCheck,
+      PhosphorIconsFill.shieldCheck,
       l.navAccounts,
     ),
 ];
@@ -119,10 +136,25 @@ class AppShell extends ConsumerWidget {
                 ],
               );
             }
-            return Column(
+            return Stack(
               children: [
-                Expanded(child: SafeArea(bottom: false, child: page)),
-                _BottomNav(dests: dests, selected: selected),
+                Positioned.fill(
+                  child: MediaQuery(
+                    // Content scrolls under the floating bar.
+                    data: MediaQuery.of(context).copyWith(
+                      padding: MediaQuery.paddingOf(context).copyWith(
+                        bottom: MediaQuery.paddingOf(context).bottom + 92,
+                      ),
+                    ),
+                    child: SafeArea(bottom: false, child: page),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: _BottomNav(dests: dests, selected: selected),
+                ),
               ],
             );
           },
@@ -194,7 +226,13 @@ class _Page extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Space.m),
-            const Frieze(height: 10, opacity: .3),
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: 132,
+                child: Frieze(height: 9, opacity: .55),
+              ),
+            ),
           ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: Space.l),
@@ -272,8 +310,8 @@ class _Sidebar extends ConsumerWidget {
     return Container(
       width: 264,
       decoration: BoxDecoration(
-        color: const Color(0x33000000),
-        border: BorderDirectional(end: const BorderSide(color: Palette.line)),
+        color: const Color(0x59000000),
+        border: BorderDirectional(end: const BorderSide(color: Palette.stroke)),
       ),
       child: Stack(
         children: [
@@ -296,7 +334,7 @@ class _Sidebar extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: Space.s),
                     child: Row(
                       children: [
-                        const BrandMark(size: 34),
+                        const BrandMark(size: 46),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -362,7 +400,8 @@ class _NavItem extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
+          hoverColor: Palette.text.withValues(alpha: .04),
           onTap: () {
             final router = GoRouter.of(context);
             if (inSheet) Navigator.of(context).pop();
@@ -370,14 +409,18 @@ class _NavItem extends StatelessWidget {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            height: 48,
+            height: 50,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: selected ? Palette.selected : Colors.transparent,
-              border: Border.all(
-                color: selected ? Palette.cardBorder : Colors.transparent,
-              ),
+              borderRadius: BorderRadius.circular(16),
+              gradient: selected
+                  ? LinearGradient(
+                      colors: [
+                        Palette.gold.withValues(alpha: .22),
+                        Palette.gold.withValues(alpha: .06),
+                      ],
+                    )
+                  : null,
             ),
             child: Row(
               children: [
@@ -399,11 +442,17 @@ class _NavItem extends StatelessWidget {
                 ),
                 if (selected)
                   Container(
-                    width: 6,
-                    height: 6,
-                    decoration: const BoxDecoration(
+                    width: 4,
+                    height: 20,
+                    decoration: BoxDecoration(
                       color: Palette.gold,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Palette.gold.withValues(alpha: .6),
+                          blurRadius: 8,
+                        ),
+                      ],
                     ),
                   ),
               ],
@@ -428,9 +477,10 @@ class _UserCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Palette.line),
-        color: const Color(0x0AFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Palette.stroke),
+        gradient: Elevation.fill,
+        boxShadow: Elevation.card,
       ),
       child: Row(
         children: [
@@ -458,7 +508,11 @@ class _UserCard extends ConsumerWidget {
           ),
           IconButton(
             tooltip: l.signOut,
-            icon: const Icon(Icons.logout, size: 20, color: Palette.muted),
+            icon: const Icon(
+              PhosphorIconsLight.signOut,
+              size: 20,
+              color: Palette.muted,
+            ),
             onPressed: () {
               Navigator.of(context).maybePop();
               ref.read(authRepositoryProvider).signOut();
@@ -491,28 +545,65 @@ class _BottomNav extends ConsumerWidget {
     final overflowSelected = selected >= shown.length;
 
     Widget item({
-      required Widget icon,
+      required IconData icon,
+      required IconData selectedIcon,
+      Widget? leading,
       required String label,
       required bool on,
       required VoidCallback onTap,
     }) => Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Semantics(
-          button: true,
-          selected: on,
+      child: Semantics(
+        button: true,
+        selected: on,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              icon,
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: on ? Palette.gold : Palette.muted,
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                width: on ? 58 : 44,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: on
+                      ? const LinearGradient(
+                          colors: [Color(0xFFEFD488), Palette.gold],
+                        )
+                      : null,
+                  boxShadow: on
+                      ? [
+                          BoxShadow(
+                            color: Palette.gold.withValues(alpha: .4),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null,
+                ),
+                child:
+                    leading ??
+                    Icon(
+                      on ? selectedIcon : icon,
+                      size: 22,
+                      color: on ? Palette.night : Palette.muted,
+                    ),
+              ),
+              const SizedBox(height: 5),
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+                    color: on ? Palette.text : Palette.muted,
+                  ),
                 ),
               ),
             ],
@@ -521,34 +612,39 @@ class _BottomNav extends ConsumerWidget {
       ),
     );
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0x66000000),
-        border: Border(top: BorderSide(color: Palette.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+        child: Container(
+          height: 72,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xF5113A2C),
+            borderRadius: BorderRadius.circular(33),
+            border: Border.all(color: Palette.stroke),
+            boxShadow: Elevation.bar,
+          ),
           child: Row(
             children: [
               for (var i = 0; i < shown.length; i++)
                 item(
-                  icon: Icon(
-                    i == selected ? shown[i].selectedIcon : shown[i].icon,
-                    color: i == selected ? Palette.gold : Palette.muted,
-                  ),
+                  icon: shown[i].icon,
+                  selectedIcon: shown[i].selectedIcon,
                   label: shown[i].label,
                   on: i == selected,
                   onTap: () => context.go(shown[i].path),
                 ),
               item(
-                icon: Container(
+                icon: PhosphorIconsLight.list,
+                selectedIcon: PhosphorIconsFill.list,
+                leading: Container(
                   padding: const EdgeInsets.all(1.5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: overflowSelected ? Palette.gold : Palette.line,
+                      color: overflowSelected ? Palette.night : Palette.line,
                     ),
                   ),
                   child: GoldAvatar(initials: user?.initials ?? '', size: 24),
@@ -574,11 +670,11 @@ class _BottomNav extends ConsumerWidget {
     int selectedInOverflow,
   ) => showModalBottomSheet<void>(
     context: context,
-    backgroundColor: const Color(0xFF0B2D23),
+    backgroundColor: Palette.surfaceLow,
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
-      side: BorderSide(color: Palette.cardBorder),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      side: BorderSide(color: Palette.stroke),
     ),
     builder: (context) => SafeArea(
       child: SingleChildScrollView(
@@ -698,11 +794,10 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: color.withValues(alpha: filled ? .16 : .06),
-        border: Border.all(color: color.withValues(alpha: .45)),
+        color: color.withValues(alpha: filled ? .2 : .12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -718,7 +813,7 @@ class Pill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 12,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
                 color: color,
               ),
             ),
@@ -748,33 +843,45 @@ class SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        style: const TextStyle(fontSize: 15),
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: hint,
-          prefixIcon: const Icon(Icons.search, color: Palette.gold, size: 20),
-          suffixIcon: controller.text.isEmpty
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.close, size: 18, color: Palette.muted),
-                  onPressed: () {
-                    controller.clear();
-                    onChanged('');
-                  },
-                ),
-          filled: true,
-          fillColor: const Color(0x14FFFFFF),
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Palette.line),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Palette.gold),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: Elevation.card,
+        ),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: hint,
+            prefixIcon: const Padding(
+              padding: EdgeInsetsDirectional.only(start: 8, end: 4),
+              child: Icon(
+                PhosphorIconsBold.magnifyingGlass,
+                color: Palette.gold,
+                size: 20,
+              ),
+            ),
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(PhosphorIconsLight.x, size: 18),
+                    onPressed: () {
+                      controller.clear();
+                      onChanged('');
+                    },
+                  ),
+            fillColor: Palette.surfaceHigh,
+            contentPadding: const EdgeInsets.symmetric(vertical: 18),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Palette.stroke),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(30),
+              borderSide: const BorderSide(color: Palette.gold, width: 1.6),
+            ),
           ),
         ),
       ),
@@ -833,20 +940,21 @@ class TableFrame extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Palette.line),
-              color: const Color(0x0DFFFFFF),
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(color: Palette.stroke),
+              gradient: Elevation.fill,
+              boxShadow: Elevation.card,
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                  height: 52,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.l + 8),
                   decoration: const BoxDecoration(
-                    color: Color(0x14D4B25A),
-                    border: Border(bottom: BorderSide(color: Palette.line)),
+                    color: Color(0x1A000000),
+                    border: Border(bottom: BorderSide(color: Palette.stroke)),
                   ),
                   child: line([
                     for (final c in visible)
@@ -855,7 +963,7 @@ class TableFrame extends StatelessWidget {
                         Text(
                           columns[c].label,
                           style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: Palette.gold),
+                              ?.copyWith(color: Palette.muted, fontSize: 11.5),
                         ),
                       ),
                   ]),
@@ -870,17 +978,22 @@ class TableFrame extends StatelessWidget {
                           type: MaterialType.transparency,
                           child: ListView.separated(
                             shrinkWrap: true,
+                            padding: const EdgeInsets.all(8),
                             itemCount: rowCount,
-                            separatorBuilder: (_, _) =>
-                                const Divider(height: 1, color: Palette.line),
+                            separatorBuilder: (_, _) => const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: Divider(height: 1, color: Palette.stroke),
+                            ),
                             itemBuilder: (context, r) => InkWell(
                               onTap: onTapRow == null
                                   ? null
                                   : () => onTapRow!(r),
-                              hoverColor: const Color(0x0FD4B25A),
+                              borderRadius: BorderRadius.circular(16),
+                              hoverColor: Palette.text.withValues(alpha: .045),
+                              splashColor: Palette.gold.withValues(alpha: .08),
                               child: Container(
                                 constraints: const BoxConstraints(
-                                  minHeight: 72,
+                                  minHeight: 76,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: Space.l,
@@ -932,16 +1045,10 @@ class FormDialog extends StatelessWidget {
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFF0B2D23),
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.cardBorder),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x66000000),
-                blurRadius: 40,
-                offset: Offset(0, 20),
-              ),
-            ],
+            color: Palette.surfaceLow,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Palette.stroke),
+            boxShadow: Elevation.lifted,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -950,33 +1057,35 @@ class FormDialog extends StatelessWidget {
               Stack(
                 children: [
                   const Positioned.fill(
-                    child: StarLattice(cell: 32, color: Color(0x12D4B25A)),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: Alignment(-.9, -1.4),
+                          radius: 1.6,
+                          colors: [Color(0x33D4B25A), Color(0x00D4B25A)],
+                        ),
+                      ),
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       Space.l,
                       Space.l,
-                      Space.l,
+                      Space.m,
                       Space.m,
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Palette.selected,
-                            border: Border.all(color: Palette.cardBorder),
-                          ),
-                          child: Icon(icon, color: Palette.gold, size: 22),
-                        ),
+                        IconBadge(icon, size: 48),
                         const SizedBox(width: Space.m),
                         Expanded(child: Text(title, style: text.headlineSmall)),
                         IconButton(
                           tooltip: MaterialLocalizations.of(context)
                               .closeButtonTooltip,
-                          icon: const Icon(Icons.close, color: Palette.muted),
+                          icon: const Icon(
+                            PhosphorIconsLight.x,
+                            color: Palette.muted,
+                          ),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                       ],
@@ -984,7 +1093,7 @@ class FormDialog extends StatelessWidget {
                   ),
                 ],
               ),
-              const Frieze(height: 8, opacity: .3),
+              const Divider(height: 1, color: Palette.stroke),
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(Space.l),
@@ -998,8 +1107,8 @@ class FormDialog extends StatelessWidget {
                     vertical: Space.m,
                   ),
                   decoration: const BoxDecoration(
-                    color: Color(0x0FFFFFFF),
-                    border: Border(top: BorderSide(color: Palette.line)),
+                    color: Color(0x1A000000),
+                    border: Border(top: BorderSide(color: Palette.stroke)),
                   ),
                   child: Wrap(
                     alignment: WrapAlignment.end,

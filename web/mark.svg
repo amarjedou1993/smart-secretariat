@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#14503B"/><stop offset=".55" stop-color="#0A2C22"/><stop offset="1" stop-color="#03130E"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DC8F"/><stop offset=".45" stop-color="#D4B25A"/><stop offset="1" stop-color="#9C7A2E"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#D4B25A" stop-opacity=".28"/><stop offset="1" stop-color="#D4B25A" stop-opacity="0"/></radialGradient>
+<mask id="cres"><rect width="1024" height="1024" fill="#000"/><circle cx="512.0" cy="542.0" r="205.0" fill="#fff"/><circle cx="512.0" cy="492.0" r="190.0" fill="#000"/></mask>
+</defs>
+<circle cx="512.0" cy="512.0" r="360.0" fill="url(#glow)"/>
+<circle cx="512.0" cy="512.0" r="392.0" fill="none" stroke="url(#gold)" stroke-width="6.0"/>
+<g fill="url(#gold)" opacity=".85"><rect x="867.5" y="505.5" width="13.0" height="13.0" transform="rotate(45.0 874.0 512.0)"/>
+<rect x="862.0" y="568.4" width="13.0" height="13.0" transform="rotate(55.0 868.5 574.9)"/>
+<rect x="845.7" y="629.3" width="13.0" height="13.0" transform="rotate(65.0 852.2 635.8)"/>
+<rect x="819.0" y="686.5" width="13.0" height="13.0" transform="rotate(75.0 825.5 693.0)"/>
+<rect x="782.8" y="738.2" width="13.0" height="13.0" transform="rotate(85.0 789.3 744.7)"/>
+<rect x="738.2" y="782.8" width="13.0" height="13.0" transform="rotate(95.0 744.7 789.3)"/>
+<rect x="686.5" y="819.0" width="13.0" height="13.0" transform="rotate(105.0 693.0 825.5)"/>
+<rect x="629.3" y="845.7" width="13.0" height="13.0" transform="rotate(115.0 635.8 852.2)"/>
+<rect x="568.4" y="862.0" width="13.0" height="13.0" transform="rotate(125.0 574.9 868.5)"/>
+<rect x="505.5" y="867.5" width="13.0" height="13.0" transform="rotate(135.0 512.0 874.0)"/>
+<rect x="442.6" y="862.0" width="13.0" height="13.0" transform="rotate(145.0 449.1 868.5)"/>
+<rect x="381.7" y="845.7" width="13.0" height="13.0" transform="rotate(155.0 388.2 852.2)"/>
+<rect x="324.5" y="819.0" width="13.0" height="13.0" transform="rotate(165.0 331.0 825.5)"/>
+<rect x="272.8" y="782.8" width="13.0" height="13.0" transform="rotate(175.0 279.3 789.3)"/>
+<rect x="228.2" y="738.2" width="13.0" height="13.0" transform="rotate(185.0 234.7 744.7)"/>
+<rect x="192.0" y="686.5" width="13.0" height="13.0" transform="rotate(195.0 198.5 693.0)"/>
+<rect x="165.3" y="629.3" width="13.0" height="13.0" transform="rotate(205.0 171.8 635.8)"/>
+<rect x="149.0" y="568.4" width="13.0" height="13.0" transform="rotate(215.0 155.5 574.9)"/>
+<rect x="143.5" y="505.5" width="13.0" height="13.0" transform="rotate(225.0 150.0 512.0)"/>
+<rect x="149.0" y="442.6" width="13.0" height="13.0" transform="rotate(235.0 155.5 449.1)"/>
+<rect x="165.3" y="381.7" width="13.0" height="13.0" transform="rotate(245.0 171.8 388.2)"/>
+<rect x="192.0" y="324.5" width="13.0" height="13.0" transform="rotate(255.0 198.5 331.0)"/>
+<rect x="228.2" y="272.8" width="13.0" height="13.0" transform="rotate(265.0 234.7 279.3)"/>
+<rect x="272.8" y="228.2" width="13.0" height="13.0" transform="rotate(275.0 279.3 234.7)"/>
+<rect x="324.5" y="192.0" width="13.0" height="13.0" transform="rotate(285.0 331.0 198.5)"/>
+<rect x="381.7" y="165.3" width="13.0" height="13.0" transform="rotate(295.0 388.2 171.8)"/>
+<rect x="442.6" y="149.0" width="13.0" height="13.0" transform="rotate(305.0 449.1 155.5)"/>
+<rect x="505.5" y="143.5" width="13.0" height="13.0" transform="rotate(315.0 512.0 150.0)"/>
+<rect x="568.4" y="149.0" width="13.0" height="13.0" transform="rotate(325.0 574.9 155.5)"/>
+<rect x="629.3" y="165.3" width="13.0" height="13.0" transform="rotate(335.0 635.8 171.8)"/>
+<rect x="686.5" y="192.0" width="13.0" height="13.0" transform="rotate(345.0 693.0 198.5)"/>
+<rect x="738.2" y="228.2" width="13.0" height="13.0" transform="rotate(355.0 744.7 234.7)"/>
+<rect x="782.8" y="272.8" width="13.0" height="13.0" transform="rotate(365.0 789.3 279.3)"/>
+<rect x="819.0" y="324.5" width="13.0" height="13.0" transform="rotate(375.0 825.5 331.0)"/>
+<rect x="845.7" y="381.7" width="13.0" height="13.0" transform="rotate(385.0 852.2 388.2)"/>
+<rect x="862.0" y="442.6" width="13.0" height="13.0" transform="rotate(395.0 868.5 449.1)"/></g>
+<circle cx="512.0" cy="512.0" r="334.0" fill="none" stroke="url(#gold)" stroke-opacity=".55" stroke-width="2.5"/>
+<rect width="1024" height="1024" fill="url(#gold)" mask="url(#cres)"/>
+<g fill="url(#gold)"><path d="M462.3,793.7 L397.7,774.2 L339.4,740.1 L290.8,693.3 L254.5,636.4 L232.5,572.5 L226.1,505.3 L235.6,438.5 L260.5,375.8 L299.5,320.6" fill="none" stroke="url(#gold)" stroke-width="5.0" stroke-linecap="round"/><ellipse cx="421.9" cy="767.9" rx="27.8" ry="8.2" transform="rotate(-14.4 421.9 767.9)"/><ellipse cx="409.6" cy="796.2" rx="27.8" ry="8.2" transform="rotate(61.6 409.6 796.2)"/><ellipse cx="363.4" cy="739.7" rx="26.6" ry="7.9" transform="rotate(-0.9 363.4 739.7)"/><ellipse cx="345.6" cy="763.2" rx="26.6" ry="7.9" transform="rotate(75.1 345.6 763.2)"/><ellipse cx="313.1" cy="698.3" rx="25.4" ry="7.6" transform="rotate(12.7 313.1 698.3)"/><ellipse cx="291.3" cy="716.2" rx="25.4" ry="7.6" transform="rotate(88.7 291.3 716.2)"/><ellipse cx="274.0" cy="646.0" rx="24.3" ry="7.3" transform="rotate(26.2 274.0 646.0)"/><ellipse cx="249.8" cy="657.7" rx="24.3" ry="7.3" transform="rotate(102.2 249.8 657.7)"/><ellipse cx="248.4" cy="585.8" rx="23.1" ry="7.0" transform="rotate(39.8 248.4 585.8)"/><ellipse cx="223.5" cy="591.2" rx="23.1" ry="7.0" transform="rotate(115.8 223.5 591.2)"/><ellipse cx="237.8" cy="521.1" rx="21.9" ry="6.6" transform="rotate(53.3 237.8 521.1)"/><ellipse cx="213.6" cy="520.6" rx="21.9" ry="6.6" transform="rotate(129.3 213.6 520.6)"/><ellipse cx="242.9" cy="455.6" rx="20.7" ry="6.3" transform="rotate(66.9 242.9 455.6)"/><ellipse cx="220.7" cy="449.8" rx="20.7" ry="6.3" transform="rotate(142.9 220.7 449.8)"/><ellipse cx="263.4" cy="393.1" rx="19.5" ry="6.0" transform="rotate(80.4 263.4 393.1)"/><ellipse cx="244.4" cy="382.8" rx="19.5" ry="6.0" transform="rotate(156.4 244.4 382.8)"/><ellipse cx="298.3" cy="337.1" rx="18.3" ry="5.7" transform="rotate(94.0 298.3 337.1)"/><ellipse cx="283.2" cy="323.5" rx="18.3" ry="5.7" transform="rotate(170.0 283.2 323.5)"/><path d="M561.7,793.7 L626.3,774.2 L684.6,740.1 L733.2,693.3 L769.5,636.4 L791.5,572.5 L797.9,505.3 L788.4,438.5 L763.5,375.8 L724.5,320.6" fill="none" stroke="url(#gold)" stroke-width="5.0" stroke-linecap="round"/><ellipse cx="602.1" cy="767.9" rx="27.8" ry="8.2" transform="rotate(194.4 602.1 767.9)"/><ellipse cx="614.4" cy="796.2" rx="27.8" ry="8.2" transform="rotate(118.4 614.4 796.2)"/><ellipse cx="660.6" cy="739.7" rx="26.6" ry="7.9" transform="rotate(180.9 660.6 739.7)"/><ellipse cx="678.4" cy="763.2" rx="26.6" ry="7.9" transform="rotate(104.9 678.4 763.2)"/><ellipse cx="710.9" cy="698.3" rx="25.4" ry="7.6" transform="rotate(167.3 710.9 698.3)"/><ellipse cx="732.7" cy="716.2" rx="25.4" ry="7.6" transform="rotate(91.3 732.7 716.2)"/><ellipse cx="750.0" cy="646.0" rx="24.3" ry="7.3" transform="rotate(153.8 750.0 646.0)"/><ellipse cx="774.2" cy="657.7" rx="24.3" ry="7.3" transform="rotate(77.8 774.2 657.7)"/><ellipse cx="775.6" cy="585.8" rx="23.1" ry="7.0" transform="rotate(140.2 775.6 585.8)"/><ellipse cx="800.5" cy="591.2" rx="23.1" ry="7.0" transform="rotate(64.2 800.5 591.2)"/><ellipse cx="786.2" cy="521.1" rx="21.9" ry="6.6" transform="rotate(126.7 786.2 521.1)"/><ellipse cx="810.4" cy="520.6" rx="21.9" ry="6.6" transform="rotate(50.7 810.4 520.6)"/><ellipse cx="781.1" cy="455.6" rx="20.7" ry="6.3" transform="rotate(113.1 781.1 455.6)"/><ellipse cx="803.3" cy="449.8" rx="20.7" ry="6.3" transform="rotate(37.1 803.3 449.8)"/><ellipse cx="760.6" cy="393.1" rx="19.5" ry="6.0" transform="rotate(99.6 760.6 393.1)"/><ellipse cx="779.6" cy="382.8" rx="19.5" ry="6.0" transform="rotate(23.6 779.6 382.8)"/><ellipse cx="725.7" cy="337.1" rx="18.3" ry="5.7" transform="rotate(86.0 725.7 337.1)"/><ellipse cx="740.8" cy="323.5" rx="18.3" ry="5.7" transform="rotate(10.0 740.8 323.5)"/></g>
+<path d="M512.0,386.0 L534.9,452.4 L605.2,453.7 L549.1,496.1 L569.6,563.3 L512.0,523.0 L454.4,563.3 L474.9,496.1 L418.8,453.7 L489.1,452.4 Z" fill="url(#gold)"/></svg>

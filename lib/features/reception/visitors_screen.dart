@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
@@ -33,7 +35,7 @@ class VisitorsScreen extends ConsumerWidget {
         if (canRegister)
           PillButton(
             label: l.registerVisitor,
-            icon: const Icon(Icons.person_add_alt_1_outlined, size: 20),
+            icon: const Icon(PhosphorIconsLight.userPlus, size: 20),
             height: 44,
             onPressed: () => showRegisterVisitor(context),
           ),
@@ -123,7 +125,7 @@ class _Queue extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
-                            Icons.swap_vert,
+                            PhosphorIconsLight.arrowsDownUp,
                             size: 16,
                             color: Palette.muted,
                           ),
@@ -146,7 +148,7 @@ class _Queue extends ConsumerWidget {
           SliverToBoxAdapter(
             child: _Frame(
               child: EmptyState(
-                icon: Icons.weekend_outlined,
+                icon: PhosphorIconsLight.couch,
                 message: l.emptyQueue,
               ),
             ),
@@ -195,7 +197,7 @@ class _Queue extends ConsumerWidget {
                               child: Padding(
                                 padding: EdgeInsets.all(8),
                                 child: Icon(
-                                  Icons.drag_indicator,
+                                  PhosphorIconsLight.dotsSixVertical,
                                   color: Palette.muted,
                                 ),
                               ),
@@ -254,7 +256,7 @@ class VisitCard extends ConsumerWidget {
 
     final menu = PopupMenuButton<String>(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-      icon: const Icon(Icons.more_horiz, color: Palette.muted),
+      icon: const Icon(PhosphorIconsLight.dotsThree, color: Palette.muted),
       onSelected: (value) {
         switch (value) {
           case 'appointment':
@@ -272,7 +274,10 @@ class VisitCard extends ConsumerWidget {
           PopupMenuItem(
             value: 'appointment',
             child: ListTile(
-              leading: const Icon(Icons.event_outlined, color: Palette.gold),
+              leading: const Icon(
+                PhosphorIconsLight.calendarDots,
+                color: Palette.gold,
+              ),
               title: Text(l.giveAppointment),
               contentPadding: EdgeInsets.zero,
             ),
@@ -280,7 +285,10 @@ class VisitCard extends ConsumerWidget {
         PopupMenuItem(
           value: 'left',
           child: ListTile(
-            leading: const Icon(Icons.logout, color: Palette.muted),
+            leading: const Icon(
+              PhosphorIconsLight.signOut,
+              color: Palette.muted,
+            ),
             title: Text(l.visitorLeft),
             contentPadding: EdgeInsets.zero,
           ),
@@ -292,7 +300,7 @@ class VisitCard extends ConsumerWidget {
       label: l.admit,
       kind: first ? PillKind.gold : PillKind.outline,
       height: 42,
-      icon: const Icon(Icons.login, size: 18),
+      icon: const Icon(PhosphorIconsLight.signIn, size: 18),
       onPressed: () {
         HapticFeedback.mediumImpact();
         service.admit(v);
@@ -307,7 +315,7 @@ class VisitCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.schedule,
+              PhosphorIconsLight.clock,
               size: 16,
               color: long ? Palette.alert : Palette.muted,
             ),
@@ -331,20 +339,30 @@ class VisitCard extends ConsumerWidget {
       label: '${l.queuePosition(position)}, ${v.visitorName}',
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(
-            color: first ? Palette.gold : Palette.cardBorder,
-            width: first ? 1.4 : 1,
+            color: first ? Palette.gold.withValues(alpha: .75) : Palette.stroke,
+            width: first ? 1.3 : 1,
           ),
           gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
             colors: [
-              color.withValues(alpha: first ? .14 : .08),
-              const Color(0x06FFFFFF),
+              Color.alphaBlend(
+                color.withValues(alpha: first ? .16 : .07),
+                const Color(0xFF143D30),
+              ),
+              Palette.surfaceLow,
             ],
           ),
-          color: const Color(0xF20B2D23),
+          boxShadow: [
+            ...Elevation.card,
+            if (first)
+              BoxShadow(
+                color: Palette.gold.withValues(alpha: .16),
+                blurRadius: 30,
+              ),
+          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: LayoutBuilder(
@@ -389,7 +407,7 @@ class VisitCard extends ConsumerWidget {
                               label: l.appointmentAt(
                                 hm(context, appointment.start),
                               ),
-                              icon: Icons.event_available_outlined,
+                              icon: PhosphorIconsLight.calendarCheck,
                               color: Palette.text,
                             )
                           else
@@ -413,12 +431,18 @@ class VisitCard extends ConsumerWidget {
                 ),
               ],
             );
-            return Padding(
+            return Container(
+              // Category colour as a slim edge on the reading side.
+              decoration: BoxDecoration(
+                border: BorderDirectional(
+                  start: BorderSide(color: color, width: 4),
+                ),
+              ),
               padding: const EdgeInsetsDirectional.fromSTEB(
-                Space.m,
-                Space.m,
+                Space.m + 2,
+                Space.m + 2,
                 Space.s,
-                Space.m,
+                Space.m + 2,
               ),
               child: narrow
                   ? Column(
@@ -469,8 +493,17 @@ class _Position extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: highlight ? Palette.gold : const Color(0x0DFFFFFF),
-      border: Border.all(color: highlight ? Palette.gold : Palette.cardBorder),
+      gradient: highlight
+          ? const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFF0D88E), Palette.gold],
+            )
+          : null,
+      color: highlight ? null : Palette.surfaceHigh,
+      border: Border.all(
+        color: highlight ? Colors.transparent : Palette.stroke,
+      ),
       boxShadow: highlight
           ? const [BoxShadow(color: Color(0x55D4B25A), blurRadius: 18)]
           : null,
@@ -497,8 +530,9 @@ class _Frame extends StatelessWidget {
     width: double.infinity,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: Palette.line),
-      color: const Color(0x08FFFFFF),
+      border: Border.all(color: Palette.stroke),
+      gradient: Elevation.fill,
+      boxShadow: Elevation.card,
     ),
     child: child,
   );
@@ -534,9 +568,12 @@ class _WithMinister extends ConsumerWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(
-            color: current == null ? Palette.line : Palette.gold,
+            color: current == null
+                ? Palette.stroke
+                : Palette.gold.withValues(alpha: .7),
           ),
-          color: const Color(0xF20B2D23),
+          gradient: Elevation.fill,
+          boxShadow: Elevation.card,
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -599,7 +636,7 @@ class _WithMinister extends ConsumerWidget {
                         Flexible(child: CategoryPill(category: category)),
                         const SizedBox(width: Space.s),
                         const Icon(
-                          Icons.schedule,
+                          PhosphorIconsLight.clock,
                           size: 16,
                           color: Palette.muted,
                         ),
@@ -620,7 +657,7 @@ class _WithMinister extends ConsumerWidget {
                       label: l.finishVisit,
                       kind: PillKind.ghost,
                       height: 44,
-                      icon: const Icon(Icons.check, size: 18),
+                      icon: const Icon(PhosphorIconsLight.check, size: 18),
                       onPressed: () =>
                           ref.read(receptionProvider).finish(current),
                     ),

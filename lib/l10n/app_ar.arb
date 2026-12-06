@@ -251,5 +251,8 @@
   "summonStatusDelayed": "بعد {minutes} د",
   "sentAt": "أُرسل الساعة {time}",
   "summonFrom": "من {name}",
-  "summonReplyBody": "{name}: {status}"
+  "summonReplyBody": "{name}: {status}",
+  "upNext": "برنامج اليوم",
+  "noMoreToday": "لا مواعيد أخرى اليوم.",
+  "now": "الآن"
 }

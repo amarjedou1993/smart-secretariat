@@ -438,5 +438,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "upNext": "Programme du jour",
+  "noMoreToday": "Plus aucun rendez-vous aujourd'hui.",
+  "now": "Maintenant"
 }

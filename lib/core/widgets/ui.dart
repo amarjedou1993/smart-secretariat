@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
+import 'ornaments.dart';
 
 /// Round portrait with a gold ring. Shows [initials] on a deep green
 /// gradient until a photo is available.
@@ -158,7 +159,8 @@ class PillButton extends StatelessWidget {
   }
 }
 
-/// The card of the design: thin gold border, very light glass effect.
+/// The card of the design: a raised tonal surface with a soft shadow and a
+/// hairline of light. [highlight] adds a gold edge and glow (the focal card).
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -173,23 +175,116 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // No backdrop blur: over the dark background it is invisible, and on
-    // tablets each blur costs a full extra pass of the screen behind it.
+    // No backdrop blur: on tablets each blur costs a full extra pass.
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(
-          color: highlight ? Palette.gold : Palette.cardBorder,
+          color: highlight
+              ? Palette.gold.withValues(alpha: .7)
+              : Palette.stroke,
+          width: highlight ? 1.2 : 1,
         ),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0x10FFFFFF), Color(0x05FFFFFF)],
-        ),
+        gradient: Elevation.fill,
+        boxShadow: highlight
+            ? [
+                ...Elevation.card,
+                BoxShadow(
+                  color: Palette.gold.withValues(alpha: .14),
+                  blurRadius: 36,
+                ),
+              ]
+            : Elevation.card,
       ),
       child: Padding(padding: padding, child: child),
     );
   }
+}
+
+/// Makes anything tappable with the feel of the best consumer apps: it sinks
+/// slightly while pressed and lifts a little under the mouse.
+class Pressable extends StatefulWidget {
+  const Pressable({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.radius = Radii.card,
+    this.semanticLabel,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final double radius;
+  final String? semanticLabel;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  bool _down = false;
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
+    return Semantics(
+      button: enabled,
+      label: widget.semanticLabel,
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => setState(() => _down = true) : null,
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: enabled ? (_) => setState(() => _down = false) : null,
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: _down ? .965 : 1,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            child: AnimatedSlide(
+              offset: _hover && enabled ? const Offset(0, -.012) : Offset.zero,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              child: widget.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Round icon on a soft tinted disc, used at the head of cards and rows.
+class IconBadge extends StatelessWidget {
+  const IconBadge(
+    this.icon, {
+    super.key,
+    this.color = Palette.gold,
+    this.size = 44,
+  });
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RadialGradient(
+        center: const Alignment(-.3, -.4),
+        colors: [color.withValues(alpha: .30), color.withValues(alpha: .10)],
+      ),
+      border: Border.all(color: color.withValues(alpha: .25)),
+    ),
+    child: Icon(icon, size: size * .5, color: color),
+  );
 }
 
 /// Small uppercase label above a section ("PROGRAMME", "À VALIDER").
@@ -211,7 +306,9 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// The crescent and star mark of the app (own logo, not the state emblem).
+/// The app's own crest: crescent, star and two palm branches inside gold
+/// rings, inspired by (not copied from) the national seal. The full crest is
+/// drawn from 40 px up; smaller sizes keep only the crescent and star.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 30, this.color = Palette.gold});
 
@@ -220,46 +317,118 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(size: Size.square(size), painter: _MarkPainter(color)),
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: _MarkPainter(color, crest: size >= 40),
+      ),
+    ),
   );
 }
 
 class _MarkPainter extends CustomPainter {
-  _MarkPainter(this.color);
+  _MarkPainter(this.color, {required this.crest});
   final Color color;
+  final bool crest;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 44;
-    canvas.scale(s);
-    final paint = Paint()
-      ..color = color
-      ..isAntiAlias = true;
-    // Crescent opening upwards: a disc minus a slightly smaller disc above it.
+    // Drawn in a 1024 box, like tool/brand/make_logo.py.
+    canvas.scale(size.width / 1024);
+    const c = Offset(512, 512);
+    final k = crest ? 1.0 : 1.55;
+    final gold = Paint()
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color.lerp(color, Colors.white, .45)!,
+          color,
+          Color.lerp(color, Colors.black, .3)!,
+        ],
+        stops: const [0, .45, 1],
+      ).createShader(const Rect.fromLTWH(0, 0, 1024, 1024));
+    if (crest) {
+      final ring = Paint()
+        ..shader = gold.shader
+        ..style = PaintingStyle.stroke;
+      canvas
+        ..drawCircle(c, 392, ring..strokeWidth = 10)
+        ..drawCircle(
+          c,
+          334,
+          Paint()
+            ..color = color.withValues(alpha: .5)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 5,
+        );
+      _palms(canvas, c, gold);
+    }
     final crescent = Path.combine(
       PathOperation.difference,
-      Path()
-        ..addOval(Rect.fromCircle(center: const Offset(22, 24), radius: 15)),
-      Path()
-        ..addOval(Rect.fromCircle(center: const Offset(22, 18.5), radius: 13)),
+      Path()..addOval(
+        Rect.fromCircle(center: c + Offset(0, 30 * k), radius: 205 * k),
+      ),
+      Path()..addOval(
+        Rect.fromCircle(center: c + Offset(0, -20 * k), radius: 190 * k),
+      ),
     );
-    // Five-pointed star centred above the crescent.
     final star = Path();
-    const c = Offset(22, 14);
+    final sc = c + Offset(0, -28 * k);
     for (var i = 0; i < 10; i++) {
-      final r = i.isEven ? 6.2 : 2.5;
+      final r = (i.isEven ? 98 : 39) * k;
       final a = -math.pi / 2 + i * math.pi / 5;
-      final p = c + Offset(math.cos(a) * r, math.sin(a) * r);
+      final p = sc + Offset(math.cos(a) * r, math.sin(a) * r);
       i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
     }
     star.close();
     canvas
-      ..drawPath(crescent, paint)
-      ..drawPath(star, paint);
+      ..drawPath(crescent, gold)
+      ..drawPath(star, gold);
+  }
+
+  void _palms(Canvas canvas, Offset c, Paint gold) {
+    const r = 286.0, n = 9, start = 100.0, end = 222.0;
+    final stem = Paint()
+      ..shader = gold.shader
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+    for (final side in const [-1, 1]) {
+      final spine = Path();
+      for (var i = 0; i <= n; i++) {
+        final t = start + (end - start) * i / n;
+        final ang = (side < 0 ? t : 180 - t) * math.pi / 180;
+        final p = c + Offset(r * math.cos(ang), r * math.sin(ang));
+        i == 0 ? spine.moveTo(p.dx, p.dy) : spine.lineTo(p.dx, p.dy);
+        if (i == 0) continue;
+        final kk = 1 - i / (n + 2);
+        final len = 58 * (.55 + .45 * kk), w = 17 * (.6 + .4 * kk);
+        final tx = -math.sin(ang) * (side < 0 ? -1 : 1);
+        final ty = math.cos(ang) * (side < 0 ? -1 : 1);
+        final base = math.atan2(ty, tx) * 180 / math.pi;
+        for (final off in const [38.0, -38.0]) {
+          final rot = (base + off * (side < 0 ? 1 : -1) * -1) * math.pi / 180;
+          final o = p + Offset(math.cos(rot), math.sin(rot)) * len * .45;
+          canvas
+            ..save()
+            ..translate(o.dx, o.dy)
+            ..rotate(rot)
+            ..drawOval(
+              Rect.fromCenter(center: Offset.zero, width: len, height: w),
+              gold,
+            )
+            ..restore();
+        }
+      }
+      canvas.drawPath(spine, stem);
+    }
   }
 
   @override
-  bool shouldRepaint(_MarkPainter old) => old.color != color;
+  bool shouldRepaint(_MarkPainter old) =>
+      old.color != color || old.crest != crest;
 }
 
 /// The small arc in the header showing where the sun is in the day.
@@ -313,4 +482,100 @@ class _SunArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SunArcPainter old) => old.t != t;
+}
+
+/// Large rounded portrait, like a listing photo. Until a real photo exists it
+/// shows the initials on a deep tone picked from the name, so every card of
+/// the directory looks different but belongs to the same family.
+class PersonPortrait extends StatelessWidget {
+  const PersonPortrait({
+    super.key,
+    required this.name,
+    required this.initials,
+    this.photo,
+    this.radius = 22,
+    this.initialsAlignment = Alignment.center,
+    this.child,
+  });
+
+  /// Where the initials sit (raised when text is overlaid at the bottom).
+  final Alignment initialsAlignment;
+
+  final String name;
+  final String initials;
+  final ImageProvider? photo;
+  final double radius;
+
+  /// Drawn over the bottom of the portrait (a pill, a badge).
+  final Widget? child;
+
+  static const _tones = [
+    (Color(0xFF1E5A45), Color(0xFF0B2A20)),
+    (Color(0xFF25524F), Color(0xFF0A2524)),
+    (Color(0xFF4A4A26), Color(0xFF1C1E0E)),
+    (Color(0xFF5A3B24), Color(0xFF22150C)),
+    (Color(0xFF2B4A5A), Color(0xFF0C1E26)),
+    (Color(0xFF3F5A2B), Color(0xFF15240C)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final tone =
+        _tones[name.codeUnits.fold(0, (a, b) => a + b) % _tones.length];
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (photo != null)
+            Image(image: photo!, fit: BoxFit.cover)
+          else ...[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-.4, -.6),
+                  radius: 1.3,
+                  colors: [tone.$1, tone.$2],
+                ),
+              ),
+            ),
+            const StarLattice(cell: 30, color: Color(0x1AD4B25A)),
+            LayoutBuilder(
+              builder: (context, box) => Align(
+                alignment: initialsAlignment,
+                child: ShaderMask(
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFF6E3A6), Palette.gold],
+                  ).createShader(r),
+                  child: Text(
+                    initials,
+                    style: TextStyle(
+                      fontFamily: Fonts.serif,
+                      fontSize: box.biggest.shortestSide * .32,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          // Bottom shade so overlaid text stays readable on any photo.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.center,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00000000), Color(0x8C000000)],
+              ),
+            ),
+          ),
+          ?child,
+        ],
+      ),
+    );
+  }
 }

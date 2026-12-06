@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
@@ -95,13 +97,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   builder: (context, _) =>
                       MediaQuery.sizeOf(context).width < 700
                       ? RoundIconButton(
-                          icon: Icons.add,
+                          icon: PhosphorIconsLight.plus,
                           tooltip: l.newAppointment,
                           onPressed: create,
                         )
                       : PillButton(
                           label: l.newAppointment,
-                          icon: const Icon(Icons.add, size: 20),
+                          icon: const Icon(PhosphorIconsLight.plus, size: 20),
                           height: 44,
                           onPressed: create,
                         ),
@@ -260,13 +262,13 @@ class _WeekNavigator extends StatelessWidget {
     return Row(
       children: [
         RoundIconButton(
-          icon: Icons.chevron_left,
+          icon: PhosphorIconsLight.caretLeft,
           tooltip: l.previousWeek,
           onPressed: onPrevious,
         ),
         const SizedBox(width: Space.s),
         RoundIconButton(
-          icon: Icons.chevron_right,
+          icon: PhosphorIconsLight.caretRight,
           tooltip: l.nextWeek,
           onPressed: onNext,
         ),
@@ -343,7 +345,7 @@ class _WeekStrip extends StatelessWidget {
                 height: compact ? 78 : 96,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(compact ? 16 : 20),
-                  color: isSel ? Palette.selected : const Color(0x08FFFFFF),
+                  color: isSel ? Palette.selected : Palette.surface,
                   border: Border.all(
                     color: isSel ? Palette.gold : Palette.line,
                     width: isSel ? 1.4 : 1,
@@ -499,7 +501,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: Palette.line),
-        color: const Color(0x0AFFFFFF),
+        color: Palette.surface,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -595,7 +597,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                     border: Border.all(color: Palette.line),
                   ),
                   child: EmptyState(
-                    icon: Icons.event_available_outlined,
+                    icon: PhosphorIconsLight.calendarCheck,
                     message: l.noAppointments,
                   ),
                 ),
@@ -838,7 +840,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                       if (a.rescheduledFrom != null) ...[
                                         const SizedBox(width: 6),
                                         Icon(
-                                          Icons.update,
+                                          PhosphorIconsLight.clockClockwise,
                                           size: 14,
                                           color: color,
                                         ),
@@ -876,7 +878,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                         padding: const EdgeInsetsDirectional.only(end: 12),
                         child: done
                             ? const Icon(
-                                Icons.check_circle,
+                                PhosphorIconsFill.checkCircle,
                                 color: Palette.gold,
                                 size: 20,
                               )
@@ -1080,7 +1082,7 @@ class _Panel extends StatelessWidget {
           : const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x12FFFFFF), Color(0x05FFFFFF)],
+              colors: [Palette.surface, Palette.surface],
             ),
     ),
     clipBehavior: Clip.antiAlias,
@@ -1134,7 +1136,7 @@ class AppointmentDetails extends ConsumerWidget {
       await service.reschedule(a, t);
       onMoved(t);
       if (context.mounted) {
-        toast(context, l.saved, icon: Icons.update);
+        toast(context, l.saved, icon: PhosphorIconsLight.clockClockwise);
       }
     }
 
@@ -1143,7 +1145,7 @@ class AppointmentDetails extends ConsumerWidget {
         context: context,
         builder: (context) => FormDialog(
           title: l.cancelAppointment,
-          icon: Icons.event_busy_outlined,
+          icon: PhosphorIconsLight.calendarX,
           maxWidth: 460,
           actions: [
             PillButton(
@@ -1194,7 +1196,7 @@ class AppointmentDetails extends ConsumerWidget {
               IconButton(
                 tooltip: l.close,
                 onPressed: onClose,
-                icon: const Icon(Icons.close, color: Palette.muted),
+                icon: const Icon(PhosphorIconsLight.x, color: Palette.muted),
               ),
             ],
           ),
@@ -1222,18 +1224,18 @@ class AppointmentDetails extends ConsumerWidget {
           const SizedBox(height: Space.m),
           if (a.subject != null)
             _Fact(
-              icon: Icons.subject,
+              icon: PhosphorIconsLight.textAlignLeft,
               label: l.subjectLabel,
               value: a.subject!,
             ),
           if (a.location != null)
             _Fact(
-              icon: Icons.place_outlined,
+              icon: PhosphorIconsLight.mapPin,
               label: l.locationLabel,
               value: a.location!,
             ),
           _Fact(
-            icon: Icons.timelapse,
+            icon: PhosphorIconsLight.timer,
             label: l.durationLabel,
             value: duration(l, Duration(minutes: a.minutes)),
           ),
@@ -1248,7 +1250,11 @@ class AppointmentDetails extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.update, size: 18, color: Color(0xFFE3A774)),
+                  const Icon(
+                    PhosphorIconsLight.clockClockwise,
+                    size: 18,
+                    color: Color(0xFFE3A774),
+                  ),
                   const SizedBox(width: Space.s),
                   Expanded(
                     child: Text(
@@ -1269,7 +1275,7 @@ class AppointmentDetails extends ConsumerWidget {
               children: [
                 PillButton(
                   label: l.reschedule,
-                  icon: const Icon(Icons.update, size: 18),
+                  icon: const Icon(PhosphorIconsLight.clockClockwise, size: 18),
                   height: 44,
                   onPressed: reschedule,
                 ),
@@ -1293,7 +1299,7 @@ class AppointmentDetails extends ConsumerWidget {
                     foregroundColor: Palette.alert,
                     minimumSize: const Size(0, 44),
                   ),
-                  icon: const Icon(Icons.event_busy_outlined, size: 18),
+                  icon: const Icon(PhosphorIconsLight.calendarX, size: 18),
                   label: Text(l.cancelAppointment),
                 ),
               ],
@@ -1352,7 +1358,7 @@ class _DayList extends ConsumerWidget {
       return Align(
         alignment: Alignment.topCenter,
         child: EmptyState(
-          icon: Icons.event_available_outlined,
+          icon: PhosphorIconsLight.calendarCheck,
           message: l.noAppointments,
         ),
       );
@@ -1429,7 +1435,10 @@ class _DayList extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: Palette.muted),
+                      const Icon(
+                        PhosphorIconsLight.caretRight,
+                        color: Palette.muted,
+                      ),
                     ],
                   ),
                 ),

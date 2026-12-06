@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/tokens.dart';
@@ -74,12 +76,7 @@ class LoginScreen extends ConsumerWidget {
                         child: brand,
                       ),
                     ),
-                    Container(
-                      width: 1,
-                      height: box.maxHeight * .7,
-                      color: Palette.line,
-                      margin: const EdgeInsets.symmetric(horizontal: 80),
-                    ),
+                    const SizedBox(width: 80),
                     Expanded(
                       child: Center(child: SingleChildScrollView(child: form)),
                     ),
@@ -110,8 +107,20 @@ class _Brand extends ConsumerWidget {
           : CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        BrandMark(size: compact ? 48 : 64),
-        const SizedBox(height: Space.m),
+        Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Palette.gold.withValues(alpha: .22),
+                blurRadius: compact ? 40 : 70,
+                spreadRadius: compact ? 2 : 6,
+              ),
+            ],
+          ),
+          child: BrandMark(size: compact ? 96 : 150),
+        ),
+        SizedBox(height: compact ? Space.m : Space.l),
         Text(
           isArabic ? l.appName : 'Smart\nSecretariat',
           textAlign: compact ? TextAlign.center : TextAlign.start,
@@ -349,7 +358,7 @@ class _PinPadState extends ConsumerState<PinPad>
                   const SizedBox.shrink(),
                   _Key(label: '0', onTap: () => _type('0')),
                   _Key(
-                    icon: Icons.backspace_outlined,
+                    icon: PhosphorIconsLight.backspace,
                     semantic: l.deletePinDigit,
                     onTap: _erase,
                   ),
@@ -405,7 +414,9 @@ class _Key extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: isDigit ? Border.all(color: Palette.cardBorder) : null,
+              gradient: isDigit ? Elevation.fill : null,
+              border: isDigit ? Border.all(color: Palette.stroke) : null,
+              boxShadow: isDigit ? Elevation.card : null,
             ),
             alignment: Alignment.center,
             child: isDigit
@@ -413,8 +424,8 @@ class _Key extends StatelessWidget {
                     label!,
                     style: const TextStyle(
                       fontFamily: Fonts.sans,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w300,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w400,
                       color: Palette.text,
                       fontFeatures: [FontFeature.liningFigures()],
                     ),

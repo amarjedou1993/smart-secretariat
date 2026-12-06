@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../core/photo.dart';
 import '../../core/widgets/app_shell.dart';
@@ -148,7 +150,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      Icons.person_search_outlined,
+                      PhosphorIconsLight.userFocus,
                       size: 48,
                       color: Palette.cardBorder,
                     ),
@@ -167,41 +169,67 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               sliver: SliverToBoxAdapter(
                 child: Row(
                   children: [
-                    Text(
-                      ar ? cat.nameAr : cat.nameFr,
-                      style: text.headlineSmall,
+                    Flexible(
+                      child: Text(
+                        ar ? cat.nameAr : cat.nameFr,
+                        style: text.headlineSmall,
+                      ),
                     ),
-                    const SizedBox(width: Space.m),
-                    Text(
-                      '${members.length}',
-                      style: text.bodySmall?.copyWith(color: Palette.gold),
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Palette.gold.withValues(alpha: .16),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '${members.length}',
+                        style: const TextStyle(
+                          color: Palette.gold,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
+                      ),
                     ),
-                    const SizedBox(width: Space.m),
-                    const Expanded(child: Frieze(height: 10, opacity: .3)),
                   ],
                 ),
               ),
             ),
-            SliverGrid(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 300,
-                mainAxisExtent: 300,
-                mainAxisSpacing: Space.m,
-                crossAxisSpacing: Space.m,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => Reveal(
-                  index: i,
-                  child: PersonCard(
-                    person: members[i],
-                    directorate: directorates[members[i].directorateId],
+            SliverLayoutBuilder(
+              builder: (context, box) {
+                final w = box.crossAxisExtent;
+                final gap = w < 600 ? 14.0 : 22.0;
+                final cols = (w / 270).ceil().clamp(2, 6);
+                final cell = (w - gap * (cols - 1)) / cols;
+                return SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisExtent: cell * 1.08 + (w < 600 ? 78 : 92),
+                    mainAxisSpacing: Space.l,
+                    crossAxisSpacing: gap,
                   ),
-                ),
-                childCount: members.length,
-              ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) => Reveal(
+                      index: i,
+                      child: PersonCard(
+                        person: members[i],
+                        directorate: directorates[members[i].directorateId],
+                      ),
+                    ),
+                    childCount: members.length,
+                  ),
+                );
+              },
             ),
           ],
-          const SliverToBoxAdapter(child: SizedBox(height: Space.xl)),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: MediaQuery.paddingOf(context).bottom + Space.xl,
+            ),
+          ),
         ],
       ),
     );
@@ -238,11 +266,25 @@ class _Chip extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: kMinTouch),
               padding: const EdgeInsetsDirectional.only(start: 18, end: 8),
               decoration: BoxDecoration(
-                color: selected ? Palette.gold : const Color(0x0DFFFFFF),
+                gradient: selected
+                    ? const LinearGradient(
+                        colors: [Color(0xFFE9CD7C), Palette.gold],
+                      )
+                    : null,
+                color: selected ? null : Palette.surface,
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(
-                  color: selected ? Palette.gold : Palette.line,
+                  color: selected ? Colors.transparent : Palette.stroke,
                 ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: Palette.gold.withValues(alpha: .3),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ]
+                    : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -252,7 +294,7 @@ class _Chip extends StatelessWidget {
                     style: TextStyle(
                       color: selected ? Palette.night : Palette.text,
                       fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -288,172 +330,110 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// One person: portrait in a gold ring, name, function, directorate.
-class PersonCard extends StatefulWidget {
+/// One person, like a listing: a large portrait, then name, function and
+/// directorate underneath. No frame: the portrait carries the card.
+class PersonCard extends StatelessWidget {
   const PersonCard({super.key, required this.person, this.directorate});
 
   final Person person;
   final Directorate? directorate;
 
   @override
-  State<PersonCard> createState() => _PersonCardState();
-}
-
-class _PersonCardState extends State<PersonCard> {
-  bool _hover = false;
-
-  @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final person = widget.person;
-    final directorate = widget.directorate;
-    return Semantics(
-      button: true,
-      label: '${person.fullName}, ${ar ? person.titleAr : person.titleFr}',
-      excludeSemantics: true,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          onTap: () => showPersonDetails(context, person, directorate),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            transform: Matrix4.translationValues(0, _hover ? -4 : 0, 0),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: _hover ? Palette.gold : Palette.line),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x1AD4B25A),
-                  Color(0x08FFFFFF),
-                  Color(0x03FFFFFF),
-                ],
-                stops: [0, .45, 1],
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    return Pressable(
+      radius: 22,
+      semanticLabel:
+          '${person.fullName}, ${ar ? person.titleAr : person.titleFr}',
+      onTap: () => showPersonDetails(context, person, directorate),
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: Elevation.card,
+                ),
+                child: PersonPortrait(
+                  name: person.fullName,
+                  initials: person.initials,
+                  photo: photoProvider(person.photoUrl),
+                  child: person.extension == null
+                      ? null
+                      : PositionedDirectional(
+                          top: 10,
+                          end: 10,
+                          child: _ExtensionTag(person.extension!),
+                        ),
+                ),
               ),
-              boxShadow: [
-                if (_hover)
-                  const BoxShadow(
-                    color: Color(0x33000000),
-                    blurRadius: 24,
-                    offset: Offset(0, 12),
-                  ),
-              ],
             ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  height: 150,
-                  child: _CardLattice(),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.m,
-                    Space.l,
-                    Space.m,
-                    Space.m,
-                  ),
-                  child: Column(
-                    children: [
-                      GoldAvatar(
-                        initials: person.initials,
-                        size: 112,
-                        photo: photoProvider(person.photoUrl),
-                      ),
-                      const SizedBox(height: Space.m),
-                      Text(
-                        person.fullName,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleLarge?.copyWith(
-                          fontSize: 22,
-                          height: 1.1,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        ar ? person.titleAr : person.titleFr,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          color: Palette.gold,
-                          fontSize: 13,
-                          height: 1.3,
-                        ),
-                      ),
-                      const Spacer(),
-                      const Divider(color: Palette.line, height: Space.m),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.account_balance_outlined,
-                            size: 14,
-                            color: Palette.muted,
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              directorate == null
-                                  ? '—'
-                                  : (ar
-                                        ? directorate.nameAr
-                                        : directorate.nameFr),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall?.copyWith(fontSize: 12),
-                            ),
-                          ),
-                          if (person.extension != null) ...[
-                            const SizedBox(width: Space.s),
-                            const Icon(
-                              Icons.call_outlined,
-                              size: 14,
-                              color: Palette.muted,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              person.extension!,
-                              style: text.bodySmall?.copyWith(fontSize: 12),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            SizedBox(height: phone ? 10 : 12),
+            Text(
+              person.fullName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
+                fontWeight: phone ? FontWeight.w600 : null,
+              ),
             ),
-          ),
+            const SizedBox(height: 2),
+            Text(
+              ar ? person.titleAr : person.titleFr,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyMedium?.copyWith(
+                color: Palette.gold,
+                fontWeight: FontWeight.w500,
+                fontSize: phone ? 13 : 14,
+              ),
+            ),
+            if (directorate != null)
+              Text(
+                ar ? directorate!.nameAr : directorate!.nameFr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall,
+              ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Faint star lattice fading out downwards, behind a card's portrait.
-class _CardLattice extends StatelessWidget {
-  const _CardLattice();
+/// Phone extension on a frosted tag over the portrait.
+class _ExtensionTag extends StatelessWidget {
+  const _ExtensionTag(this.extension);
+  final String extension;
 
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    blendMode: BlendMode.dstIn,
-    shaderCallback: (r) => const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [Colors.white, Colors.transparent],
-    ).createShader(r),
-    child: const StarLattice(cell: 30, color: Color(0x1AD4B25A)),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: const Color(0xE6F2EDE1),
+      borderRadius: BorderRadius.circular(99),
+      boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 8)],
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(PhosphorIconsFill.phone, size: 13, color: Palette.night),
+        const SizedBox(width: 5),
+        Text(
+          extension,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: Palette.night,
+          ),
+        ),
+      ],
+    ),
   );
 }
 
@@ -477,16 +457,10 @@ Future<void> showPersonDetails(
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFF0B2D23),
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.cardBorder),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x66000000),
-                blurRadius: 40,
-                offset: Offset(0, 20),
-              ),
-            ],
+            color: Palette.surfaceLow,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Palette.stroke),
+            boxShadow: Elevation.lifted,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -494,82 +468,87 @@ Future<void> showPersonDetails(
               children: [
                 SizedBox(
                   width: double.infinity,
-                  height: 210,
-                  child: Stack(
-                    clipBehavior: Clip.hardEdge,
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: const BoxDecoration(
-                            gradient: RadialGradient(
-                              center: Alignment(0, -.2),
-                              radius: .9,
-                              colors: [Color(0x33D4B25A), Color(0x00D4B25A)],
+                  height: 300,
+                  child: PersonPortrait(
+                    name: person.fullName,
+                    initials: person.initials,
+                    photo: photo,
+                    radius: 0,
+                    initialsAlignment: const Alignment(0, -.45),
+                    child: Stack(
+                      children: [
+                        PositionedDirectional(
+                          top: Space.s,
+                          end: Space.s,
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              color: Color(0x66000000),
+                              shape: BoxShape.circle,
+                            ),
+                            child: IconButton(
+                              tooltip: l.close,
+                              icon: const Icon(PhosphorIconsBold.x, size: 18),
+                              onPressed: () => Navigator.of(context).pop(),
                             ),
                           ),
                         ),
-                      ),
-                      const Positioned.fill(
-                        child: StarLattice(cell: 34, color: Color(0x26D4B25A)),
-                      ),
-                      GoldAvatar(
-                        initials: person.initials,
-                        size: 150,
-                        photo: photo,
-                        semanticLabel: person.fullName,
-                      ),
-                      PositionedDirectional(
-                        top: Space.s,
-                        end: Space.s,
-                        child: IconButton(
-                          tooltip: l.close,
-                          icon: const Icon(Icons.close, color: Palette.muted),
-                          onPressed: () => Navigator.of(context).pop(),
+                        PositionedDirectional(
+                          start: Space.l,
+                          end: Space.l,
+                          bottom: Space.l,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                person.fullName,
+                                style: text.headlineMedium?.copyWith(
+                                  shadows: const [
+                                    Shadow(
+                                      color: Color(0x99000000),
+                                      blurRadius: 12,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                ar ? person.titleAr : person.titleFr,
+                                style: text.bodyLarge?.copyWith(
+                                  color: Palette.goldLight,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                const Frieze(height: 8, opacity: .3),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     Space.l,
-                    Space.l,
+                    Space.m,
                     Space.l,
                     Space.l,
                   ),
                   child: Column(
                     children: [
-                      Text(
-                        person.fullName,
-                        textAlign: TextAlign.center,
-                        style: text.headlineMedium,
-                      ),
-                      const SizedBox(height: Space.s),
-                      Text(
-                        ar ? person.titleAr : person.titleFr,
-                        textAlign: TextAlign.center,
-                        style: text.bodyLarge?.copyWith(color: Palette.gold),
-                      ),
-                      const SizedBox(height: Space.m),
-                      const OrnamentDivider(width: 120),
-                      const SizedBox(height: Space.m),
                       if (directorate != null)
                         _Fact(
-                          icon: Icons.account_balance_outlined,
+                          icon: PhosphorIconsLight.bank,
                           label: l.directorateLabel,
                           value: ar ? directorate.nameAr : directorate.nameFr,
                         ),
                       if (person.office != null)
                         _Fact(
-                          icon: Icons.meeting_room_outlined,
+                          icon: PhosphorIconsLight.door,
                           label: l.officeLabel,
                           value: person.office!,
                         ),
                       if (person.extension != null)
                         _Fact(
-                          icon: Icons.call_outlined,
+                          icon: PhosphorIconsLight.phone,
                           label: l.extensionLabel,
                           value: person.extension!,
                         ),
@@ -599,24 +578,22 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Container(
-      margin: const EdgeInsets.only(top: Space.s),
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: const Color(0x0FFFFFFF),
-        border: Border.all(color: Palette.line),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.stroke)),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: Palette.gold),
-          const SizedBox(width: Space.m),
-          Text(label, style: text.bodySmall),
+          IconBadge(icon, size: 42),
           const SizedBox(width: Space.m),
           Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: text.titleMedium,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: text.bodySmall),
+                const SizedBox(height: 2),
+                Text(value, style: text.titleMedium),
+              ],
             ),
           ),
         ],

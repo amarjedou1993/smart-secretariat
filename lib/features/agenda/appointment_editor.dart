@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -134,7 +136,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 
     return FormDialog(
       title: title,
-      icon: Icons.event_outlined,
+      icon: PhosphorIconsLight.calendarDots,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -223,7 +225,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               controller: _location,
               decoration: InputDecoration(
                 labelText: l.locationLabel,
-                prefixIcon: const Icon(Icons.place_outlined, size: 20),
+                prefixIcon: const Icon(PhosphorIconsLight.mapPin, size: 20),
               ),
             ),
           ],
@@ -247,8 +249,11 @@ class _DateTimeField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: '${l.dateLabel} · ${l.timeLabel}',
-          prefixIcon: const Icon(Icons.calendar_month_outlined, size: 20),
-          suffixIcon: const Icon(Icons.expand_more, color: Palette.muted),
+          prefixIcon: const Icon(PhosphorIconsLight.calendarBlank, size: 20),
+          suffixIcon: const Icon(
+            PhosphorIconsLight.caretDown,
+            color: Palette.muted,
+          ),
         ),
         child: Text(dayAndTime(context, value)),
       ),
@@ -293,7 +298,7 @@ class CategoryChoice extends StatelessWidget {
                     onSelected: (_) => onSelected(c.id),
                     showCheckmark: false,
                     selectedColor: color.withValues(alpha: .18),
-                    backgroundColor: const Color(0x08FFFFFF),
+                    backgroundColor: Palette.surface,
                     side: BorderSide(
                       color: on
                           ? color

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_secretariat/core/theme/phosphor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
@@ -224,7 +225,7 @@ void main() {
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
     expect(container.read(localeProvider).languageCode, 'ar');
-    await tester.tap(find.byIcon(Icons.logout));
+    await tester.tap(find.byIcon(PhosphorIconsLight.signOut));
     await tester.pumpAndSettle();
     expect(container.read(authRepositoryProvider).currentUser, isNull);
   });

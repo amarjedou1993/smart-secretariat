@@ -80,40 +80,81 @@ ThemeData buildTheme(Locale locale) {
     splashFactory: InkSparkle.splashFactory,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0x12FFFFFF),
+      fillColor: Palette.surface,
+      hoverColor: Palette.surfaceHigh,
       isDense: false,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       labelStyle: textTheme.bodyMedium?.copyWith(color: Palette.muted),
-      floatingLabelStyle: textTheme.bodyMedium?.copyWith(color: Palette.gold),
+      floatingLabelStyle: textTheme.bodyMedium?.copyWith(
+        color: Palette.gold,
+        fontWeight: FontWeight.w600,
+      ),
       hintStyle: textTheme.bodyMedium?.copyWith(color: Palette.placeholder),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
-        borderSide: const BorderSide(color: Palette.line),
+      prefixIconColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.focused) ? Palette.gold : Palette.muted,
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
-        borderSide: const BorderSide(color: Palette.line),
+      suffixIconColor: Palette.muted,
+      border: _field(Palette.stroke),
+      enabledBorder: _field(Palette.stroke),
+      focusedBorder: _field(Palette.gold, 1.6),
+      errorBorder: _field(Palette.alert),
+      focusedErrorBorder: _field(Palette.alert, 1.6),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: Palette.surface,
+      selectedColor: Palette.gold,
+      side: const BorderSide(color: Palette.stroke),
+      shape: const StadiumBorder(),
+      labelStyle: textTheme.labelMedium,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Palette.night : Palette.muted,
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
-        borderSide: const BorderSide(color: Palette.gold, width: 1.4),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? Palette.gold
+            : Palette.surfaceHigh,
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
-        borderSide: const BorderSide(color: Palette.alert),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    sliderTheme: const SliderThemeData(
+      activeTrackColor: Palette.gold,
+      inactiveTrackColor: Palette.surfaceHigh,
+      thumbColor: Palette.goldLight,
+      trackHeight: 6,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: Palette.surfaceLow,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: const BorderSide(color: Palette.stroke),
       ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
-        borderSide: const BorderSide(color: Palette.alert, width: 1.4),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Palette.surfaceLow,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: false,
+    ),
+    iconTheme: const IconThemeData(color: Palette.text, size: 22),
+    iconButtonTheme: IconButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: const WidgetStatePropertyAll(Palette.text),
+        overlayColor: WidgetStatePropertyAll(
+          Palette.text.withValues(alpha: .08),
+        ),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: Palette.night,
+      backgroundColor: Palette.surfaceHigh,
       contentTextStyle: textTheme.bodyMedium,
+      elevation: 12,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Palette.cardBorder),
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Palette.stroke),
       ),
     ),
     tooltipTheme: TooltipThemeData(
@@ -149,12 +190,14 @@ ThemeData buildTheme(Locale locale) {
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: const Color(0xFF0E3429),
+      color: Palette.surfaceHigh,
       surfaceTintColor: Colors.transparent,
+      elevation: 16,
+      shadowColor: Colors.black,
       textStyle: textTheme.bodyMedium,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Palette.cardBorder),
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Palette.stroke),
       ),
     ),
     menuTheme: const MenuThemeData(
@@ -169,3 +212,9 @@ ThemeData buildTheme(Locale locale) {
     ),
   );
 }
+
+OutlineInputBorder _field(Color color, [double width = 1]) =>
+    OutlineInputBorder(
+      borderRadius: BorderRadius.circular(Radii.field),
+      borderSide: BorderSide(color: color, width: width),
+    );

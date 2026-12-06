@@ -850,4 +850,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String summonReplyBody(String name, String status) {
     return '$name: $status';
   }
+
+  @override
+  String get upNext => 'برنامج اليوم';
+
+  @override
+  String get noMoreToday => 'لا مواعيد أخرى اليوم.';
+
+  @override
+  String get now => 'الآن';
 }

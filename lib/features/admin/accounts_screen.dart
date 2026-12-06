@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
@@ -64,7 +66,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         ),
         PillButton(
           label: l.addAccount,
-          icon: const Icon(Icons.add, size: 20),
+          icon: const Icon(PhosphorIconsLight.plus, size: 20),
           onPressed: () => _showCreate(context, ref),
         ),
       ],
@@ -119,11 +121,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 return a.kind == AccountKind.device
                     ? Pill(
                         label: l.accountKindDevice,
-                        icon: Icons.tablet_android_outlined,
+                        icon: PhosphorIconsLight.deviceTablet,
                       )
                     : Pill(
                         label: l.accountKindDashboard,
-                        icon: Icons.desktop_windows_outlined,
+                        icon: PhosphorIconsLight.desktop,
                         color: const Color(0xFF9EC5E8),
                       );
               case 2:
@@ -136,7 +138,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    color: const Color(0x14FFFFFF),
+                    color: Palette.surface,
                   ),
                   child: SelectableText(
                     a.enrolmentCode!,
@@ -169,7 +171,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 return IconButton(
                   tooltip: l.revoke,
                   icon: Icon(
-                    Icons.person_off_outlined,
+                    PhosphorIconsLight.userMinus,
                     color: isMe ? Palette.ghost : Palette.alert,
                   ),
                   onPressed: isMe
@@ -195,7 +197,7 @@ Future<void> _confirmRevoke(
     barrierColor: const Color(0xCC03130E),
     builder: (context) => FormDialog(
       title: l.revoke,
-      icon: Icons.person_off_outlined,
+      icon: PhosphorIconsLight.userMinus,
       maxWidth: 460,
       actions: [
         PillButton(
@@ -355,12 +357,12 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 ButtonSegment(
                   value: AccountKind.device,
                   label: Text(l.accountKindDevice),
-                  icon: const Icon(Icons.tablet_android_outlined),
+                  icon: const Icon(PhosphorIconsLight.deviceTablet),
                 ),
                 ButtonSegment(
                   value: AccountKind.dashboard,
                   label: Text(l.accountKindDashboard),
-                  icon: const Icon(Icons.desktop_windows_outlined),
+                  icon: const Icon(PhosphorIconsLight.desktop),
                 ),
               ],
               selected: {_kind},
@@ -485,8 +487,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     return FormDialog(
       title: _created == null ? l.addAccount : l.accountsTitle,
       icon: _created == null
-          ? Icons.person_add_alt_outlined
-          : Icons.verified_outlined,
+          ? PhosphorIconsLight.userPlus
+          : PhosphorIconsLight.sealCheck,
       maxWidth: 560,
       child: body,
     );

@@ -1,12 +1,12 @@
 {
-    "name": "smart_secretariat",
-    "short_name": "smart_secretariat",
+    "name": "Smart Secretariat",
+    "short_name": "Secrétariat",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#06261B",
+    "theme_color": "#06261B",
+    "description": "Secrétariat exécutif numérique",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -70,7 +72,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     if (!mounted) return;
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop();
-    toast(context, l.visitorRegistered, icon: Icons.how_to_reg_outlined);
+    toast(context, l.visitorRegistered, icon: PhosphorIconsLight.userCheck);
   }
 
   @override
@@ -97,7 +99,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
 
     return FormDialog(
       title: l.registerVisitor,
-      icon: Icons.person_add_alt_1_outlined,
+      icon: PhosphorIconsLight.userPlus,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -209,9 +211,7 @@ class _AppointmentTile extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            color: selected
-                ? color.withValues(alpha: .16)
-                : const Color(0x08FFFFFF),
+            color: selected ? color.withValues(alpha: .16) : Palette.surface,
             border: Border.all(
               color: selected ? color : Palette.line,
               width: selected ? 1.4 : 1,
@@ -221,7 +221,7 @@ class _AppointmentTile extends ConsumerWidget {
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.person_outline, color: Palette.muted),
+                    const Icon(PhosphorIconsLight.user, color: Palette.muted),
                     const SizedBox(height: 6),
                     Text(
                       l.withoutAppointment,

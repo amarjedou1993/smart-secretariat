@@ -1606,6 +1606,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{name} : {status}'**
   String summonReplyBody(String name, String status);
+
+  /// No description provided for @upNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme du jour'**
+  String get upNext;
+
+  /// No description provided for @noMoreToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus aucun rendez-vous aujourd\'hui.'**
+  String get noMoreToday;
+
+  /// No description provided for @now.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get now;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
@@ -28,7 +30,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.addVisitorCategory,
-          icon: const Icon(Icons.add, size: 20),
+          icon: const Icon(PhosphorIconsLight.plus, size: 20),
           height: 44,
           onPressed: () => _edit(context, null),
         ),
@@ -94,13 +96,13 @@ class VisitorCategoriesScreen extends ConsumerWidget {
                 if (cat.bypassDoNotDisturb)
                   Pill(
                     label: l.bypassDndShort,
-                    icon: Icons.do_not_disturb_off_outlined,
+                    icon: PhosphorIconsLight.bellSimpleSlash,
                     color: Palette.muted,
                   ),
                 if (cat.notifySecretariatOnReschedule)
                   Pill(
                     label: l.notifyRescheduleShort,
-                    icon: Icons.update,
+                    icon: PhosphorIconsLight.clockClockwise,
                     color: Palette.muted,
                   ),
               ],
@@ -229,7 +231,7 @@ class _EditorState extends ConsumerState<_Editor> {
       title: widget.existing == null
           ? l.addVisitorCategory
           : l.editVisitorCategory,
-      icon: Icons.badge_outlined,
+      icon: PhosphorIconsLight.identificationBadge,
       maxWidth: 600,
       actions: [
         if (widget.existing != null)
@@ -368,9 +370,7 @@ class _AlertOption extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color: selected
-                ? color.withValues(alpha: .12)
-                : const Color(0x06FFFFFF),
+            color: selected ? color.withValues(alpha: .12) : Palette.surface,
             border: Border.all(color: selected ? color : Palette.line),
           ),
           child: Row(
@@ -392,7 +392,9 @@ class _AlertOption extends StatelessWidget {
                 ),
               ),
               Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
+                selected
+                    ? PhosphorIconsFill.radioButton
+                    : PhosphorIconsLight.circle,
                 color: selected ? color : Palette.muted,
                 size: 20,
               ),

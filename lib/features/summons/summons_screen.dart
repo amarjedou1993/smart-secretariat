@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
@@ -42,7 +44,7 @@ class SummonsScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.summon,
-          icon: const Icon(Icons.campaign_outlined, size: 20),
+          icon: const Icon(PhosphorIconsLight.megaphoneSimple, size: 20),
           height: 44,
           onPressed: () => context.go('/directory'),
         ),
@@ -54,7 +56,7 @@ class SummonsScreen extends ConsumerWidget {
           const SizedBox(height: Space.m),
           if (open.isEmpty)
             EmptyState(
-              icon: Icons.campaign_outlined,
+              icon: PhosphorIconsLight.megaphoneSimple,
               message: '${l.noSummons}\n${l.summonFromDirectory}',
             )
           else
@@ -113,7 +115,7 @@ class SummonCard extends ConsumerWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Palette.line),
-          color: const Color(0x06FFFFFF),
+          color: Palette.surface,
         ),
         child: Row(
           children: [
@@ -146,7 +148,7 @@ class SummonCard extends ConsumerWidget {
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [urgency.withValues(alpha: .10), const Color(0x06FFFFFF)],
+          colors: [urgency.withValues(alpha: .10), Palette.surface],
         ),
         color: const Color(0xF20B2D23),
       ),
@@ -210,7 +212,7 @@ class SummonCard extends ConsumerWidget {
               PillButton(
                 label: l.markArrived,
                 height: 42,
-                icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+                icon: const Icon(PhosphorIconsLight.userCheck, size: 18),
                 onPressed: () => service.arrived(s),
               ),
               PillButton(
@@ -262,7 +264,7 @@ class SummonAlert extends ConsumerWidget {
 
     return AlertStage(
       color: color,
-      icon: Icons.campaign_outlined,
+      icon: PhosphorIconsLight.megaphoneSimple,
       kicker: '${l.summonAlertTitle} · ${urgencyName(l, summon.urgency)}',
       title: l.summonAlertBody,
       subtitle: summon.fromName.isEmpty ? null : l.summonFrom(summon.fromName),
@@ -275,7 +277,7 @@ class SummonAlert extends ConsumerWidget {
         PillButton(
           label: l.replyComing,
           height: 56,
-          icon: const Icon(Icons.directions_walk),
+          icon: const Icon(PhosphorIconsLight.personSimpleWalk),
           onPressed: () => reply(SummonStatus.coming),
         ),
         PillButton(

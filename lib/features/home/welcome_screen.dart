@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/phosphor.dart';
+
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
@@ -13,6 +15,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -57,166 +60,322 @@ class WelcomeScreen extends ConsumerWidget {
 
     final stats = [
       if (todayCount != null)
-        (Icons.calendar_month_outlined, todayCount, l.statAppointmentsToday),
+        (PhosphorIconsFill.calendarBlank, todayCount, l.statAppointmentsToday),
       if (waitingCount != null)
-        (Icons.chair_outlined, waitingCount, l.statWaiting),
-      (Icons.people_outline, people.length, l.statPeople),
+        (PhosphorIconsFill.armchair, waitingCount, l.statWaiting),
+      (PhosphorIconsFill.usersThree, people.length, l.statPeople),
       if (todayCount == null)
-        (Icons.category_outlined, categories.length, l.statCategories),
+        (PhosphorIconsFill.squaresFour, categories.length, l.statCategories),
       if (isAdmin && todayCount == null)
-        (Icons.verified_user_outlined, accounts.length, l.statAccounts),
+        (PhosphorIconsFill.shieldStar, accounts.length, l.statAccounts),
     ];
     final quick = [
       if (role?.seesAgenda ?? false)
         (
-          Icons.calendar_month_outlined,
+          PhosphorIconsFill.calendarBlank,
           l.navAgenda,
           l.quickAgendaBody,
           '/agenda',
         ),
       if (role?.seesVisitors ?? false)
-        (Icons.chair_outlined, l.navVisitors, l.quickVisitorsBody, '/visitors'),
+        (
+          PhosphorIconsFill.armchair,
+          l.navVisitors,
+          l.quickVisitorsBody,
+          '/visitors',
+        ),
       if (role?.canSummon ?? false)
-        (Icons.campaign_outlined, l.navSummons, l.quickSummonsBody, '/summons'),
+        (
+          PhosphorIconsFill.megaphoneSimple,
+          l.navSummons,
+          l.quickSummonsBody,
+          '/summons',
+        ),
       (
-        Icons.people_outline,
+        PhosphorIconsFill.usersThree,
         l.navDirectory,
         l.quickDirectoryBody,
         '/directory',
       ),
       if (canManage)
         (
-          Icons.edit_note_outlined,
+          PhosphorIconsFill.notePencil,
           l.navManageDirectory,
           l.quickManageBody,
           '/admin/directory',
         ),
       if (isAdmin)
         (
-          Icons.admin_panel_settings_outlined,
+          PhosphorIconsFill.shieldCheck,
           l.navAccounts,
           l.quickAccountsBody,
           '/admin/accounts',
         ),
     ];
 
+    final upcoming = role?.seesAgenda ?? false
+        ? ((ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+              .where(
+                (a) =>
+                    a.status == AppointmentStatus.scheduled &&
+                    a.start.add(Duration(minutes: a.minutes)).isAfter(now),
+              )
+              .toList()
+            ..sort((a, b) => a.start.compareTo(b.start)))
+        : null;
+    final catMap = ref.watch(visitorCategoryMapProvider);
+
     return AppShell(
       location: '/',
       title: '$greeting, $firstName',
       showHeader: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: Space.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Reveal(
-              child: _HeroBanner(greeting: '$greeting, $firstName', now: now),
+      child: LayoutBuilder(
+        builder: (context, page) {
+          final phone = page.maxWidth < 600;
+          return ListView(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
             ),
-            const SizedBox(height: Space.l),
-            LayoutBuilder(
-              builder: (context, box) {
-                final cols = box.maxWidth >= 900 ? stats.length : 2;
-                final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-                return Wrap(
-                  spacing: Space.m,
-                  runSpacing: Space.m,
-                  children: [
-                    for (final s in stats)
-                      SizedBox(
-                        width: w,
-                        child: _StatTile(icon: s.$1, value: s.$2, label: s.$3),
+            children: [
+              Reveal(
+                child: _HeroBanner(greeting: '$greeting, $firstName', now: now),
+              ),
+              const SizedBox(height: Space.l),
+              // Key figures: a row on wide screens, a swipeable strip on phones.
+              if (phone)
+                SizedBox(
+                  height: 132,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    itemCount: stats.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, i) => SizedBox(
+                      width: 150,
+                      child: _StatTile(
+                        icon: stats[i].$1,
+                        value: stats[i].$2,
+                        label: stats[i].$3,
+                        accent: _accents[i % _accents.length],
                       ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: Space.xl),
-            SectionLabel(l.quickAccess, color: Palette.gold),
-            const SizedBox(height: Space.m),
-            LayoutBuilder(
-              builder: (context, box) {
-                final cols = box.maxWidth >= 900
-                    ? 3
-                    : (box.maxWidth >= 560 ? 2 : 1);
-                final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-                return Wrap(
-                  spacing: Space.m,
-                  runSpacing: Space.m,
+                    ),
+                  ),
+                )
+              else
+                Row(
                   children: [
-                    for (final q in quick)
-                      SizedBox(
-                        width: w,
+                    for (var i = 0; i < stats.length; i++) ...[
+                      if (i > 0) const SizedBox(width: Space.m),
+                      Expanded(
                         child: Reveal(
-                          index: 5 + quick.indexOf(q),
-                          child: _QuickCard(
-                            icon: q.$1,
-                            title: q.$2,
-                            body: q.$3,
-                            onTap: () => context.go(q.$4),
+                          index: 1 + i,
+                          child: _StatTile(
+                            icon: stats[i].$1,
+                            value: stats[i].$2,
+                            label: stats[i].$3,
+                            accent: _accents[i % _accents.length],
                           ),
                         ),
                       ),
+                    ],
                   ],
-                );
-              },
-            ),
-            const SizedBox(height: Space.xl),
-            Row(
-              children: [
-                Expanded(
-                  child: SectionLabel(l.recentlyAdded, color: Palette.gold),
                 ),
-                TextButton(
-                  onPressed: () => context.go('/directory'),
-                  child: Text(
-                    l.seeAll,
-                    style: const TextStyle(color: Palette.gold),
-                  ),
+              if (upcoming != null) ...[
+                const SizedBox(height: Space.xl),
+                _SectionTitle(
+                  title: l.upNext,
+                  action: l.seeAll,
+                  onAction: () => context.go('/agenda'),
                 ),
-              ],
-            ),
-            const SizedBox(height: Space.s),
-            SizedBox(
-              height: 150,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: people.length,
-                separatorBuilder: (_, _) => const SizedBox(width: Space.l),
-                itemBuilder: (context, i) {
-                  final p = people[i];
-                  final ar =
-                      Localizations.localeOf(context).languageCode == 'ar';
-                  return SizedBox(
-                    width: 120,
-                    child: Column(
+                const SizedBox(height: Space.m),
+                if (upcoming.isEmpty)
+                  GlassCard(
+                    padding: const EdgeInsets.all(Space.l),
+                    child: Row(
                       children: [
-                        GoldAvatar(
-                          initials: p.initials,
-                          size: 84,
-                          photo: photoProvider(p.photoUrl),
-                        ),
-                        const SizedBox(height: Space.s),
-                        Text(
-                          p.fullName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyMedium,
-                        ),
-                        Text(
-                          ar ? p.titleAr : p.titleFr,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodySmall?.copyWith(fontSize: 12),
+                        const IconBadge(PhosphorIconsLight.coffee),
+                        const SizedBox(width: Space.m),
+                        Expanded(
+                          child: Text(l.noMoreToday, style: text.bodyLarge),
                         ),
                       ],
                     ),
+                  )
+                else
+                  SizedBox(
+                    height: 176,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: Clip.none,
+                      itemCount: upcoming.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: Space.m),
+                      itemBuilder: (context, i) => SizedBox(
+                        width: phone ? 260 : 300,
+                        child: _UpcomingCard(
+                          appointment: upcoming[i],
+                          category: catMap[upcoming[i].categoryId],
+                          now: now,
+                          first: i == 0,
+                          onTap: () => context.go('/agenda'),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+              const SizedBox(height: Space.xl),
+              _SectionTitle(title: l.quickAccess),
+              const SizedBox(height: Space.m),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final cols = box.maxWidth >= 1100
+                      ? 4
+                      : (box.maxWidth >= 700 ? 3 : 2);
+                  const gap = 14.0;
+                  final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (var i = 0; i < quick.length; i++)
+                        SizedBox(
+                          width: w,
+                          child: Reveal(
+                            index: 5 + i,
+                            child: _QuickCard(
+                              icon: quick[i].$1,
+                              title: quick[i].$2,
+                              body: quick[i].$3,
+                              accent: _accents[i % _accents.length],
+                              compact: phone,
+                              onTap: () => context.go(quick[i].$4),
+                            ),
+                          ),
+                        ),
+                    ],
                   );
                 },
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: Space.xl),
+              _SectionTitle(
+                title: l.recentlyAdded,
+                action: l.seeAll,
+                onAction: () => context.go('/directory'),
+              ),
+              const SizedBox(height: Space.m),
+              SizedBox(
+                height: phone ? 236 : 262,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  itemCount: people.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: Space.m),
+                  itemBuilder: (context, i) {
+                    final p = people[i];
+                    final ar =
+                        Localizations.localeOf(context).languageCode == 'ar';
+                    return SizedBox(
+                      width: phone ? 150 : 170,
+                      child: Pressable(
+                        radius: 22,
+                        semanticLabel: p.fullName,
+                        onTap: () => context.go('/directory'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  boxShadow: Elevation.card,
+                                ),
+                                child: PersonPortrait(
+                                  name: p.fullName,
+                                  initials: p.initials,
+                                  photo: photoProvider(p.photoUrl),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              p.fullName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              ar ? p.titleAr : p.titleFr,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+/// Accent tones that give each tile its own colour, all in the palette.
+const _accents = [
+  Palette.gold,
+  Color(0xFF93BFA8), // sage
+  Color(0xFFE3A774), // sand
+  Color(0xFF8FB8D0), // desert sky
+  Color(0xFFD99A9A), // dune rose
+  Color(0xFFB9C98A), // acacia
+];
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, this.action, this.onAction});
+
+  final String title;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: text.headlineSmall),
+          ),
+        ),
+        if (action != null)
+          TextButton(
+            onPressed: onAction,
+            style: TextButton.styleFrom(foregroundColor: Palette.gold),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  action!,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? PhosphorIconsBold.arrowLeft
+                      : PhosphorIconsBold.arrowRight,
+                  size: 16,
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -226,127 +385,272 @@ class _StatTile extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
+    required this.accent,
   });
 
   final IconData icon;
   final int value;
   final String label;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final badge = Container(
-      width: 48,
-      height: 48,
+    return Container(
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Palette.selected,
-        border: Border.all(color: Palette.cardBorder),
-      ),
-      child: Icon(icon, color: Palette.gold, size: 22),
-    );
-    final figures = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '$value',
-          style: const TextStyle(
-            fontFamily: Fonts.sans,
-            fontSize: 34,
-            fontWeight: FontWeight.w200,
-            height: 1,
-            color: Palette.text,
-            fontFeatures: [FontFeature.liningFigures()],
-          ),
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.stroke),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(accent.withValues(alpha: .16), Palette.surface),
+            Palette.surface,
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(label, style: text.bodySmall, maxLines: 2),
-      ],
-    );
-    return GlassCard(
-      padding: const EdgeInsets.all(Space.l),
-      child: LayoutBuilder(
-        builder: (context, box) => box.maxWidth < 200
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  badge,
-                  const SizedBox(height: Space.m),
-                  figures,
-                ],
-              )
-            : Row(
-                children: [
-                  badge,
-                  const SizedBox(width: Space.m),
-                  Expanded(child: figures),
-                ],
+        boxShadow: Elevation.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              IconBadge(icon, color: accent, size: 40),
+              const Spacer(),
+              Text(
+                '$value',
+                style: TextStyle(
+                  fontFamily: Fonts.serif,
+                  fontSize: 40,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                  color: Color.lerp(accent, Palette.text, .35),
+                  fontFeatures: const [FontFeature.liningFigures()],
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            label,
+            style: text.bodyMedium?.copyWith(
+              color: Palette.muted,
+              fontWeight: FontWeight.w500,
+              height: 1.25,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
 }
 
-class _QuickCard extends StatefulWidget {
+/// One of today's next appointments, as a rich card in a carousel.
+class _UpcomingCard extends StatelessWidget {
+  const _UpcomingCard({
+    required this.appointment,
+    required this.category,
+    required this.now,
+    required this.first,
+    required this.onTap,
+  });
+
+  final Appointment appointment;
+  final VisitorCategory? category;
+  final DateTime now;
+  final bool first;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final a = appointment;
+    final color = categoryColor(category);
+    final ongoing = !a.start.isAfter(now);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: a.visitorName,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(
+            color: first ? color.withValues(alpha: .6) : Palette.stroke,
+          ),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.alphaBlend(
+                color.withValues(alpha: first ? .22 : .10),
+                Palette.surface,
+              ),
+              Palette.surfaceLow,
+            ],
+          ),
+          boxShadow: Elevation.card,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  hm(context, a.start),
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontFamily: Fonts.serif,
+                    fontSize: 32,
+                    height: 1,
+                    color: first ? color : Palette.text,
+                    fontFeatures: const [FontFeature.liningFigures()],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                if (ongoing)
+                  Pill(label: l.now, color: Palette.alert, filled: true)
+                else
+                  IconBadge(categoryIcon(category), color: color, size: 34),
+              ],
+            ),
+            const Spacer(),
+            Text(
+              a.visitorName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleLarge,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              a.organisation ?? a.subject ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            if (category != null)
+              Pill(
+                label: ar ? category!.nameAr : category!.nameFr,
+                color: color,
+                icon: categoryIcon(category),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickCard extends StatelessWidget {
   const _QuickCard({
     required this.icon,
     required this.title,
     required this.body,
+    required this.accent,
+    required this.compact,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String body;
+  final Color accent;
+  final bool compact;
   final VoidCallback onTap;
-
-  @override
-  State<_QuickCard> createState() => _QuickCardState();
-}
-
-class _QuickCardState extends State<_QuickCard> {
-  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: AnimatedSlide(
-        duration: const Duration(milliseconds: 180),
-        offset: Offset(0, _hover ? -.02 : 0),
-        child: Semantics(
-          button: true,
-          label: widget.title,
-          child: GestureDetector(
-            onTap: widget.onTap,
-            child: GlassCard(
-              highlight: _hover,
-              padding: const EdgeInsets.all(Space.l),
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: title,
+      child: Container(
+        height: compact ? 150 : 178,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: Palette.stroke),
+          gradient: Elevation.fill,
+          boxShadow: Elevation.card,
+        ),
+        child: Stack(
+          children: [
+            // Large faint icon bleeding off the corner, Uber Eats style.
+            PositionedDirectional(
+              end: -18,
+              bottom: -22,
+              child: Icon(
+                icon,
+                size: compact ? 110 : 130,
+                color: accent.withValues(alpha: .09),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(compact ? 16 : Space.l),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Icon(widget.icon, color: Palette.gold, size: 28),
-                      const Spacer(),
-                      Icon(
-                        Icons.arrow_forward,
-                        color: _hover ? Palette.gold : Palette.muted,
-                        size: 20,
+                  Container(
+                    width: compact ? 44 : 52,
+                    height: compact ? 44 : 52,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color.lerp(accent, Colors.white, .25)!,
+                          accent,
+                        ],
                       ),
-                    ],
+                      boxShadow: [
+                        BoxShadow(
+                          color: accent.withValues(alpha: .35),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      icon,
+                      color: Palette.night,
+                      size: compact ? 24 : 28,
+                    ),
                   ),
-                  const SizedBox(height: Space.l),
-                  Text(widget.title, style: text.headlineSmall),
-                  const SizedBox(height: Space.xs),
-                  Text(widget.body, style: text.bodySmall, maxLines: 2),
+                  const Spacer(),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: (compact ? text.titleMedium : text.titleLarge)
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: text.bodySmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -380,25 +684,31 @@ class _HeroBanner extends StatelessWidget {
         return Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.cardBorder),
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: Palette.gold.withValues(alpha: .28)),
             gradient: LinearGradient(
-              begin: AlignmentDirectional.centerStart,
-              end: AlignmentDirectional.centerEnd,
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
               colors: [
-                const Color(0x22000000),
-                Color.lerp(
-                  light.glow,
-                  Palette.gold,
-                  .15,
-                )!.withValues(alpha: .35),
+                const Color(0xFF0D3428),
+                Color.lerp(const Color(0xFF123F30), light.glow, .35)!,
               ],
             ),
+            boxShadow: Elevation.lifted,
           ),
           child: Stack(
             children: [
               const Positioned.fill(
-                child: StarLattice(cell: 40, color: Color(0x10D4B25A)),
+                child: StarLattice(cell: 40, color: Color(0x0ED4B25A)),
+              ),
+              // The crest, large and faint, as a watermark.
+              PositionedDirectional(
+                end: wide ? 220 : -60,
+                top: wide ? -70 : -40,
+                child: Opacity(
+                  opacity: .07,
+                  child: BrandMark(size: wide ? 380 : 260),
+                ),
               ),
               Padding(
                 padding: EdgeInsets.all(wide ? Space.xl : Space.l),
@@ -434,15 +744,17 @@ class _HeroBanner extends StatelessWidget {
                               color: Palette.gold.withValues(alpha: .85),
                             ),
                           ),
-                          const SizedBox(height: Space.m),
+                          SizedBox(height: wide ? Space.m : Space.s),
                           const OrnamentDivider(width: 140),
-                          const SizedBox(height: Space.m),
-                          Text(
-                            l.homeSubtitle,
-                            style: text.bodyMedium?.copyWith(
-                              color: Palette.muted,
+                          if (wide) ...[
+                            const SizedBox(height: Space.m),
+                            Text(
+                              l.homeSubtitle,
+                              style: text.bodyMedium?.copyWith(
+                                color: Palette.muted,
+                              ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                     ),
@@ -450,41 +762,51 @@ class _HeroBanner extends StatelessWidget {
                       const SizedBox(width: Space.xl)
                     else
                       const SizedBox(height: Space.l),
-                    Column(
-                      crossAxisAlignment: wide
-                          ? CrossAxisAlignment.end
-                          : CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SunArc(
-                          time: now,
-                          semanticLabel: l.sunArcLabel(hhmm),
-                          width: wide ? 260 : 200,
-                        ),
-                        const SizedBox(height: Space.s),
-                        Text(
-                          hhmm,
-                          style: const TextStyle(
-                            fontFamily: Fonts.sans,
-                            fontSize: 56,
-                            fontWeight: FontWeight.w200,
-                            height: 1,
-                            color: Palette.text,
-                            fontFeatures: [
-                              FontFeature.liningFigures(),
-                              FontFeature.tabularFigures(),
-                            ],
+                    if (wide)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SunArc(
+                            time: now,
+                            semanticLabel: l.sunArcLabel(hhmm),
+                            width: 260,
                           ),
-                        ),
-                        const SizedBox(height: Space.xs),
-                        Text(
-                          date[0].toUpperCase() + date.substring(1),
-                          style: text.bodyMedium?.copyWith(
-                            color: Palette.muted,
+                          const SizedBox(height: Space.s),
+                          Text(hhmm, style: _clock(56)),
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            date[0].toUpperCase() + date.substring(1),
+                            style: text.bodyMedium?.copyWith(
+                              color: Palette.muted,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      )
+                    else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(hhmm, style: _clock(44)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  date[0].toUpperCase() + date.substring(1),
+                                  style: text.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          SunArc(
+                            time: now,
+                            semanticLabel: l.sunArcLabel(hhmm),
+                            width: 120,
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
@@ -495,3 +817,15 @@ class _HeroBanner extends StatelessWidget {
     );
   }
 }
+
+TextStyle _clock(double size) => TextStyle(
+  fontFamily: Fonts.sans,
+  fontSize: size,
+  fontWeight: FontWeight.w200,
+  height: 1,
+  color: Palette.text,
+  fontFeatures: const [
+    FontFeature.liningFigures(),
+    FontFeature.tabularFigures(),
+  ],
+);

@@ -858,4 +858,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String summonReplyBody(String name, String status) {
     return '$name : $status';
   }
+
+  @override
+  String get upNext => 'Programme du jour';
+
+  @override
+  String get noMoreToday => 'Plus aucun rendez-vous aujourd\'hui.';
+
+  @override
+  String get now => 'Maintenant';
 }
