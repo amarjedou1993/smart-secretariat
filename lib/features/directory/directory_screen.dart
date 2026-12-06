@@ -461,9 +461,140 @@ Future<void> showPersonDetails(
   final text = Theme.of(context).textTheme;
   final ar = Localizations.localeOf(context).languageCode == 'ar';
   final photo = photoProvider(person.photoUrl);
+  // On phones the card rises from the bottom like a native sheet; on wider
+  // screens it stays a centred card.
+  final phone = MediaQuery.sizeOf(context).width < 600;
+  Widget content(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          height: 340,
+          child: PersonPortrait(
+            name: person.fullName,
+            initials: person.initials,
+            photo: photo,
+            radius: 0,
+            initialsAlignment: const Alignment(0, -.62),
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  top: Space.s,
+                  end: Space.s,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Color(0x66000000),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      tooltip: l.close,
+                      icon: const Icon(PhosphorIconsBold.x, size: 18),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ),
+                PositionedDirectional(
+                  start: Space.l,
+                  end: Space.l,
+                  bottom: Space.l,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isolate(person.fullName),
+                        style: text.headlineMedium?.copyWith(
+                          shadows: const [
+                            Shadow(color: Color(0x99000000), blurRadius: 12),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        ar ? person.titleAr : person.titleFr,
+                        style: text.bodyLarge?.copyWith(
+                          color: Palette.goldLight,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      // Availability, live: worth knowing before summoning.
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final p = ref
+                              .watch(presenceProvider)
+                              .value?[person.id];
+                          if (p == null) return const SizedBox.shrink();
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: PresencePill(p),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.l,
+            Space.m,
+            Space.l,
+            Space.l,
+          ),
+          child: Column(
+            children: [
+              if (directorate != null)
+                _Fact(
+                  icon: PhosphorIconsLight.bank,
+                  label: l.directorateLabel,
+                  value: ar ? directorate.nameAr : directorate.nameFr,
+                ),
+              if (person.office != null)
+                _Fact(
+                  icon: PhosphorIconsLight.door,
+                  label: l.officeLabel,
+                  value: person.office!,
+                ),
+              if (person.extension != null)
+                _Fact(
+                  icon: PhosphorIconsLight.phone,
+                  label: l.extensionLabel,
+                  value: person.extension!,
+                ),
+              Padding(
+                padding: const EdgeInsets.only(top: Space.l),
+                child: SummonButton(person: person),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  if (phone) {
+    return showAppSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Palette.surfaceLow,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .92,
+        ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          child: SafeArea(top: false, child: content(context)),
+        ),
+      ),
+    );
+  }
   return showAppDialog<void>(
     context: context,
-    barrierColor: const Color(0xCC03130E),
     builder: (context) => Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(Space.m),
@@ -477,106 +608,7 @@ Future<void> showPersonDetails(
             border: Border.all(color: Palette.stroke),
             boxShadow: Elevation.lifted,
           ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  height: 300,
-                  child: PersonPortrait(
-                    name: person.fullName,
-                    initials: person.initials,
-                    photo: photo,
-                    radius: 0,
-                    initialsAlignment: const Alignment(0, -.45),
-                    child: Stack(
-                      children: [
-                        PositionedDirectional(
-                          top: Space.s,
-                          end: Space.s,
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              color: Color(0x66000000),
-                              shape: BoxShape.circle,
-                            ),
-                            child: IconButton(
-                              tooltip: l.close,
-                              icon: const Icon(PhosphorIconsBold.x, size: 18),
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ),
-                        ),
-                        PositionedDirectional(
-                          start: Space.l,
-                          end: Space.l,
-                          bottom: Space.l,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                isolate(person.fullName),
-                                style: text.headlineMedium?.copyWith(
-                                  shadows: const [
-                                    Shadow(
-                                      color: Color(0x99000000),
-                                      blurRadius: 12,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                ar ? person.titleAr : person.titleFr,
-                                style: text.bodyLarge?.copyWith(
-                                  color: Palette.goldLight,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.l,
-                    Space.m,
-                    Space.l,
-                    Space.l,
-                  ),
-                  child: Column(
-                    children: [
-                      if (directorate != null)
-                        _Fact(
-                          icon: PhosphorIconsLight.bank,
-                          label: l.directorateLabel,
-                          value: ar ? directorate.nameAr : directorate.nameFr,
-                        ),
-                      if (person.office != null)
-                        _Fact(
-                          icon: PhosphorIconsLight.door,
-                          label: l.officeLabel,
-                          value: person.office!,
-                        ),
-                      if (person.extension != null)
-                        _Fact(
-                          icon: PhosphorIconsLight.phone,
-                          label: l.extensionLabel,
-                          value: person.extension!,
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.l),
-                        child: SummonButton(person: person),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: content(context),
         ),
       ),
     ),

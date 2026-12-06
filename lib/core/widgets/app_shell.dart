@@ -411,17 +411,12 @@ class _Sidebar extends ConsumerWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.dest,
-    required this.selected,
-    this.inSheet = false,
-  });
+  const _NavItem({required this.dest, required this.selected});
 
   final NavDest dest;
   final bool selected;
 
   /// Closes the account sheet before navigating.
-  final bool inSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -434,7 +429,6 @@ class _NavItem extends StatelessWidget {
           hoverColor: Palette.text.withValues(alpha: .04),
           onTap: () {
             final router = GoRouter.of(context);
-            if (inSheet) Navigator.of(context).pop();
             router.go(dest.path);
           },
           child: AnimatedContainer(
@@ -749,12 +743,28 @@ class _BottomNav extends ConsumerWidget {
                 const _UserCard(),
                 if (overflow.isNotEmpty) ...[
                   const SizedBox(height: Space.m),
-                  for (var i = 0; i < overflow.length; i++)
-                    _NavItem(
-                      dest: overflow[i],
-                      selected: i == selectedInOverflow,
-                      inSheet: true,
-                    ),
+                  // Shortcut tiles, two per row, like an app's home grid.
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      const gap = 12.0;
+                      final w = (box.maxWidth - gap) / 2;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (var i = 0; i < overflow.length; i++)
+                            SizedBox(
+                              width: w,
+                              child: _MenuTile(
+                                dest: overflow[i],
+                                selected: i == selectedInOverflow,
+                                accent: _menuAccents[i % _menuAccents.length],
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ],
                 const SizedBox(height: Space.m),
                 const Frieze(height: 8, opacity: .3),
@@ -1335,4 +1345,83 @@ class BuildTag extends StatelessWidget {
       ),
     ),
   );
+}
+
+const _menuAccents = [
+  Color(0xFFE2C46E),
+  Color(0xFF9FD3BE),
+  Color(0xFFF0A983),
+  Color(0xFF9DBCE0),
+  Color(0xFFE6A3B5),
+  Color(0xFFC5D89A),
+];
+
+/// One page in the phone menu: a tinted tile with its icon and name.
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.dest,
+    required this.selected,
+    required this.accent,
+  });
+
+  final NavDest dest;
+  final bool selected;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      radius: 20,
+      semanticLabel: dest.label,
+      onTap: () {
+        final router = GoRouter.of(context);
+        Navigator.of(context).pop();
+        router.go(dest.path);
+      },
+      child: Container(
+        height: 96,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? accent.withValues(alpha: .6) : Palette.stroke,
+          ),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [
+              Color.alphaBlend(accent.withValues(alpha: .16), Palette.surface),
+              Palette.surface,
+            ],
+          ),
+          boxShadow: Elevation.card,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: accent,
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(dest.selectedIcon, size: 20, color: Palette.night),
+            ),
+            Text(
+              dest.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: selected ? accent : Palette.text,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

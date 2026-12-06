@@ -456,9 +456,34 @@ class VisitCard extends ConsumerWidget {
                           ],
                         ),
                         const SizedBox(height: Space.m),
-                        Row(
-                          children: [waitedLabel, const Spacer(), admit, menu],
-                        ),
+                        if (first) ...[
+                          // The next visitor: one big, thumb-sized action.
+                          Row(children: [waitedLabel, const Spacer(), menu]),
+                          const SizedBox(height: Space.m),
+                          SizedBox(
+                            width: double.infinity,
+                            child: PillButton(
+                              label: l.admit,
+                              height: 52,
+                              icon: const Icon(
+                                PhosphorIconsBold.signIn,
+                                size: 20,
+                              ),
+                              onPressed: () {
+                                HapticFeedback.mediumImpact();
+                                service.admit(v);
+                              },
+                            ),
+                          ),
+                        ] else
+                          Row(
+                            children: [
+                              waitedLabel,
+                              const Spacer(),
+                              admit,
+                              menu,
+                            ],
+                          ),
                       ],
                     )
                   : Row(

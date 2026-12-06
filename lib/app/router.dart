@@ -100,29 +100,54 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/splash', builder: (_, _) => const _Splash()),
-      GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
-      GoRoute(path: '/agenda', builder: (_, _) => const AgendaScreen()),
-      GoRoute(path: '/visitors', builder: (_, _) => const VisitorsScreen()),
-      GoRoute(path: '/summons', builder: (_, _) => const SummonsScreen()),
-      GoRoute(path: '/audiences', builder: (_, _) => const AudiencesScreen()),
+      GoRoute(
+        path: '/login',
+        pageBuilder: (_, state) => _page(state, const LoginScreen()),
+      ),
+      GoRoute(
+        path: '/splash',
+        pageBuilder: (_, state) => _page(state, const _Splash()),
+      ),
+      GoRoute(
+        path: '/',
+        pageBuilder: (_, state) => _page(state, const WelcomeScreen()),
+      ),
+      GoRoute(
+        path: '/agenda',
+        pageBuilder: (_, state) => _page(state, const AgendaScreen()),
+      ),
+      GoRoute(
+        path: '/visitors',
+        pageBuilder: (_, state) => _page(state, const VisitorsScreen()),
+      ),
+      GoRoute(
+        path: '/summons',
+        pageBuilder: (_, state) => _page(state, const SummonsScreen()),
+      ),
+      GoRoute(
+        path: '/audiences',
+        pageBuilder: (_, state) => _page(state, const AudiencesScreen()),
+      ),
       GoRoute(
         path: '/instructions',
-        builder: (_, _) => const InstructionsScreen(),
+        pageBuilder: (_, state) => _page(state, const InstructionsScreen()),
       ),
       GoRoute(
         path: '/admin/visitor-categories',
-        builder: (_, _) => const VisitorCategoriesScreen(),
+        pageBuilder: (_, state) =>
+            _page(state, const VisitorCategoriesScreen()),
       ),
-      GoRoute(path: '/directory', builder: (_, _) => const DirectoryScreen()),
+      GoRoute(
+        path: '/directory',
+        pageBuilder: (_, state) => _page(state, const DirectoryScreen()),
+      ),
       GoRoute(
         path: '/admin/directory',
-        builder: (_, _) => const DirectoryAdminScreen(),
+        pageBuilder: (_, state) => _page(state, const DirectoryAdminScreen()),
       ),
       GoRoute(
         path: '/admin/accounts',
-        builder: (_, _) => const AccountsScreen(),
+        pageBuilder: (_, state) => _page(state, const AccountsScreen()),
       ),
     ],
   );
@@ -141,3 +166,30 @@ class _Splash extends StatelessWidget {
     child: Center(child: BrandMark(size: 72)),
   );
 }
+
+/// Screen change: the new screen fades in while rising a few pixels, the
+/// way Airbnb moves between tabs. Quick (260 ms) so it never feels slow.
+CustomTransitionPage<void> _page(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 260),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      transitionsBuilder: (context, animation, secondary, child) {
+        final t = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: t,
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0, .015),
+              end: Offset.zero,
+            ).animate(t),
+            child: child,
+          ),
+        );
+      },
+    );
