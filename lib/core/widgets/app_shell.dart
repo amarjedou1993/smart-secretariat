@@ -388,13 +388,7 @@ class _Sidebar extends ConsumerWidget {
                   ),
                   const SizedBox(height: Space.l),
                   Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        for (var i = 0; i < dests.length; i++)
-                          _NavItem(dest: dests[i], selected: i == selected),
-                      ],
-                    ),
+                    child: _NavList(dests: dests, selected: selected),
                   ),
                   const _LanguageToggle(),
                   const SizedBox(height: Space.m),
@@ -1163,4 +1157,89 @@ String latinDigits(String s) {
     b.write(i >= 0 ? '$i' : String.fromCharCode(r));
   }
   return b.toString();
+}
+
+/// The sidebar's destinations. When they outgrow the window they scroll,
+/// with the gold rail beside them and soft fades at the cut edges.
+class _NavList extends StatefulWidget {
+  const _NavList({required this.dests, required this.selected});
+  final List<NavDest> dests;
+  final int selected;
+
+  @override
+  State<_NavList> createState() => _NavListState();
+}
+
+class _NavListState extends State<_NavList> {
+  final _scroll = ScrollController();
+  bool _top = false;
+  bool _bottom = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_edges);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
+  }
+
+  void _edges() {
+    if (!mounted || !_scroll.hasClients) return;
+    final p = _scroll.position;
+    final top = p.pixels > 1;
+    final bottom = p.pixels < p.maxScrollExtent - 1;
+    if (top != _top || bottom != _bottom) {
+      setState(() {
+        _top = top;
+        _bottom = bottom;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const fade = 28.0;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
+        return false;
+      },
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (r) => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            _top ? Colors.transparent : Colors.black,
+            Colors.black,
+            Colors.black,
+            _bottom ? Colors.transparent : Colors.black,
+          ],
+          stops: [0, fade / r.height, 1 - fade / r.height, 1],
+        ).createShader(r),
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: Scrollbar(
+            controller: _scroll,
+            child: ListView(
+              controller: _scroll,
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              children: [
+                for (var i = 0; i < widget.dests.length; i++)
+                  _NavItem(
+                    dest: widget.dests[i],
+                    selected: i == widget.selected,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

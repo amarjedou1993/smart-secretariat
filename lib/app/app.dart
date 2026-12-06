@@ -14,6 +14,7 @@ class SmartSecretariatApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(localeProvider);
     return MaterialApp.router(
+      scrollBehavior: const AppScrollBehavior(),
       title: 'Smart Secretariat',
       debugShowCheckedModeBanner: false,
       locale: locale,

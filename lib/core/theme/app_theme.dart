@@ -206,6 +206,34 @@ ThemeData buildTheme(Locale locale) {
         surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
+    // Slim gold rail: always there when a list overflows, so people see
+    // there is more; it widens and brightens under the pointer.
+    scrollbarTheme: ScrollbarThemeData(
+      thumbVisibility: const WidgetStatePropertyAll(true),
+      trackVisibility: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.hovered),
+      ),
+      thickness: WidgetStateProperty.resolveWith(
+        (s) =>
+            s.contains(WidgetState.hovered) || s.contains(WidgetState.dragged)
+            ? 8
+            : 4,
+      ),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.dragged)
+            ? Palette.gold
+            : s.contains(WidgetState.hovered)
+            ? Palette.gold.withValues(alpha: .75)
+            : Palette.gold.withValues(alpha: .38),
+      ),
+      trackColor: WidgetStatePropertyAll(Palette.text.withValues(alpha: .05)),
+      trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
+      radius: const Radius.circular(999),
+      crossAxisMargin: 2,
+      mainAxisMargin: 6,
+      minThumbLength: 36,
+      interactive: true,
+    ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Palette.gold,
       selectionColor: Palette.selected,
@@ -218,3 +246,27 @@ OutlineInputBorder _field(Color color, [double width = 1]) =>
       borderRadius: BorderRadius.circular(Radii.field),
       borderSide: BorderSide(color: color, width: width),
     );
+
+/// Vertical lists keep the gold rail visible (themed above); sideways chip
+/// rows only show it while they move, so they stay clean.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final bar = super.buildScrollbar(context, child, details);
+    if (bar is! Scrollbar ||
+        axisDirectionToAxis(details.direction) == Axis.vertical) {
+      return bar;
+    }
+    return Scrollbar(
+      controller: details.controller,
+      thumbVisibility: false,
+      child: child,
+    );
+  }
+}
