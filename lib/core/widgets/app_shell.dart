@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
+import '../frame_meter.dart';
+
 import '../theme/phosphor.dart';
 
 import '../../app/providers.dart';
@@ -1344,17 +1346,37 @@ class BuildTag extends StatelessWidget {
 
   static const id = String.fromEnvironment('BUILD', defaultValue: 'dev');
 
+  static var _taps = 0;
+  static var _lastTap = DateTime(0);
+
+  /// Five quick taps show or hide the smoothness meter.
+  static void _tap() {
+    final now = DateTime.now();
+    _taps = now.difference(_lastTap) < const Duration(seconds: 1)
+        ? _taps + 1
+        : 1;
+    _lastTap = now;
+    if (_taps >= 5) {
+      _taps = 0;
+      frameMeterOn.value = !frameMeterOn.value;
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Space.s),
-    child: Text(
-      'Version $id',
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.ltr,
-      style: const TextStyle(
-        fontSize: 10.5,
-        color: Palette.muted,
-        letterSpacing: .4,
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: _tap,
+    child: Padding(
+      padding: const EdgeInsets.only(top: Space.s),
+      child: Text(
+        'Version $id',
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+        style: const TextStyle(
+          fontSize: 10.5,
+          color: Palette.muted,
+          letterSpacing: .4,
+        ),
       ),
     ),
   );

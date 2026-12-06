@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/frame_meter.dart';
 import '../core/theme/app_theme.dart';
 import '../features/reception/alerts.dart';
 import '../l10n/app_localizations.dart';
@@ -26,7 +27,7 @@ class SmartSecretariatApp extends ConsumerWidget {
       theme: buildTheme(locale),
       themeMode: ThemeMode.dark,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => LiveAlerts(child: child!),
+      builder: (context, child) => FrameMeter(child: LiveAlerts(child: child!)),
     );
   }
 }

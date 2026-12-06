@@ -4,15 +4,17 @@ import 'tokens.dart';
 
 /// Builds the single (dark) theme of the app for a given locale.
 ///
-/// Arabic uses Noto Kufi Arabic for all text; French uses Inter for text and
-/// EB Garamond for display styles.
+/// French uses Inter for text and EB Garamond for display styles. Arabic
+/// keeps the same Latin fonts and falls back to Noto Kufi Arabic for Arabic
+/// letters, so a Latin name or a number looks the same in both interfaces.
 /// Font features for the display serif: lining figures for times.
 const serifFeatures = [FontFeature.liningFigures()];
 
 ThemeData buildTheme(Locale locale) {
   final isArabic = locale.languageCode == 'ar';
-  final body = isArabic ? Fonts.arabic : Fonts.sans;
-  final display = isArabic ? Fonts.arabic : Fonts.serif;
+  const body = Fonts.sans;
+  const display = Fonts.serif;
+  final fallback = isArabic ? const [Fonts.arabic] : null;
 
   // Lining, tabular figures everywhere: old-style digits
   // make times and PINs look like letters ("I8:36", "o").
@@ -26,6 +28,7 @@ ThemeData buildTheme(Locale locale) {
     Color color = Palette.text,
   }) => TextStyle(
     fontFamily: family,
+    fontFamilyFallback: fallback,
     fontSize: size,
     fontWeight: weight,
     height: height,
@@ -75,6 +78,7 @@ ThemeData buildTheme(Locale locale) {
     colorScheme: scheme,
     scaffoldBackgroundColor: Palette.night,
     fontFamily: body,
+    fontFamilyFallback: fallback,
     textTheme: textTheme,
     dividerColor: Palette.line,
     splashFactory: InkSparkle.splashFactory,

@@ -625,7 +625,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statWaiting => 'En attente';
 
   @override
-  String get statAppointmentsToday => 'Rendez-vous aujourd\'hui';
+  String get statAppointmentsToday => 'Rendez-vous du jour';
 
   @override
   String get nextAppointment => 'Prochain rendez-vous';
@@ -667,6 +667,11 @@ class AppLocalizationsFr extends AppLocalizations {
       zero: 'Aucun rendez-vous',
     );
     return '$_temp0';
+  }
+
+  @override
+  String hoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes';
   }
 
   @override

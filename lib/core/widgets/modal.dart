@@ -138,3 +138,62 @@ class _Blur extends AnimatedWidget {
     );
   }
 }
+
+/// A sheet that a [Hero] can fly into: the tapped photo card grows into the
+/// sheet's header while the page behind frosts over. (Popup routes such as
+/// [showAppSheet] cannot host heroes, page routes can.)
+Future<T?> showHeroSheet<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext context, Animation<double> animation)
+  builder,
+}) => Navigator.of(context).push<T>(
+  _HeroSheetRoute<T>(
+    builder: builder,
+    barrierLabel: MaterialLocalizations.of(context).scrimLabel,
+  ),
+);
+
+class _HeroSheetRoute<T> extends PageRoute<T> {
+  _HeroSheetRoute({required this.builder, required this.barrierLabel});
+
+  final Widget Function(BuildContext, Animation<double>) builder;
+
+  @override
+  final String barrierLabel;
+
+  @override
+  bool get opaque => false;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  Color get barrierColor => Modal.scrim;
+
+  @override
+  bool get maintainState => true;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 480);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 360);
+
+  @override
+  Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => builder(context, animation);
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
+}

@@ -662,6 +662,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String hoursMinutes(int hours, String minutes) {
+    return '$hours س $minutes';
+  }
+
+  @override
   String minutesShort(int count) {
     return '$count د';
   }

@@ -202,21 +202,20 @@ class Reveal extends StatefulWidget {
 }
 
 class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
+  // Only the first items wait their turn, so a long list never feels slow.
+  // The stagger lives in one controller (no timers to leak).
+  static const _step = 45;
+  static const _run = 360;
+
+  late final int _delay = widget.index.clamp(0, 6) * _step;
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 420),
+    duration: Duration(milliseconds: _delay + _run),
+  )..forward();
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Interval(_delay / (_delay + _run), 1, curve: Curves.easeOutCubic),
   );
-
-  @override
-  void initState() {
-    super.initState();
-    Future<void>.delayed(
-      Duration(milliseconds: 50 * widget.index.clamp(0, 10)),
-      () {
-        if (mounted) _c.forward();
-      },
-    );
-  }
 
   @override
   void dispose() {
@@ -227,14 +226,14 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) return widget.child;
-    final curve = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
     return FadeTransition(
-      opacity: curve,
-      child: SlideTransition(
-        position: Tween(
-          begin: const Offset(0, .04),
-          end: Offset.zero,
-        ).animate(curve),
+      opacity: _t,
+      child: AnimatedBuilder(
+        animation: _t,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, 16 * (1 - _t.value)),
+          child: child,
+        ),
         child: widget.child,
       ),
     );

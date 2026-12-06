@@ -1250,7 +1250,7 @@ abstract class AppLocalizations {
   /// No description provided for @statAppointmentsToday.
   ///
   /// In fr, this message translates to:
-  /// **'Rendez-vous aujourd\'hui'**
+  /// **'Rendez-vous du jour'**
   String get statAppointmentsToday;
 
   /// No description provided for @nextAppointment.
@@ -1318,6 +1318,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Aucun rendez-vous} =1{1 rendez-vous} other{{count} rendez-vous}}'**
   String appointmentsCount(int count);
+
+  /// Duration over an hour, e.g. 1 h 05.
+  ///
+  /// In fr, this message translates to:
+  /// **'{hours} h {minutes}'**
+  String hoursMinutes(int hours, String minutes);
 
   /// No description provided for @minutesShort.
   ///

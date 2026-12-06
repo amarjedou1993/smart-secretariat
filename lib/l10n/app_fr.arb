@@ -234,7 +234,7 @@
   "notifyRescheduleLabel": "Prévenir le secrétariat si le rendez-vous est reporté",
   "colOptions": "Options",
   "statWaiting": "En attente",
-  "statAppointmentsToday": "Rendez-vous aujourd'hui",
+  "statAppointmentsToday": "Rendez-vous du jour",
   "nextAppointment": "Prochain rendez-vous",
   "noMoreAppointments": "Plus de rendez-vous aujourd'hui.",
   "quickAgendaBody": "Les rendez-vous de la semaine.",
@@ -251,6 +251,14 @@
       "count": {
         "type": "int"
       }
+    }
+  },
+  "hoursMinutes": "{hours} h {minutes}",
+  "@hoursMinutes": {
+    "description": "Duration over an hour, e.g. 1 h 05.",
+    "placeholders": {
+      "hours": {"type": "int"},
+      "minutes": {"type": "String"}
     }
   },
   "minutesShort": "{count} min",

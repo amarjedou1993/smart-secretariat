@@ -90,6 +90,27 @@ void main() {
     expect(findText('القائمة'), findsOneWidget);
   });
 
+  testWidgets('phone: a card grows into the person sheet, a fling closes it', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/directory');
+    await tester.pumpAndSettle();
+    await tester.tap(findText('Ahmed Salem Ould Mohamed').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    // Mid-flight: the photo is travelling from the card to the sheet.
+    expect(find.byType(Hero), findsWidgets);
+    await tester.pumpAndSettle();
+    expect(findText('Bureau 201'), findsOneWidget);
+    await tester.fling(findText('Bureau 201'), const Offset(0, 400), 1500);
+    await tester.pumpAndSettle();
+    expect(findText('Bureau 201'), findsNothing);
+  });
+
   testWidgets('phone: swiping a visitor admits them', (tester) async {
     final auth = FakeAuthRepository();
     await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');

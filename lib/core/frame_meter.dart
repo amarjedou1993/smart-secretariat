@@ -1,0 +1,102 @@
+import 'dart:ui' show FrameTiming;
+
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'theme/tokens.dart';
+
+/// Smoothness meter for real devices, hidden by default: tap "Version …"
+/// five times to show or hide it. It counts the frames drawn over the last
+/// two seconds, the share of frames that missed the 60 Hz budget, and the
+/// slowest one, so a number can be reported from the tablet itself.
+final frameMeterOn = ValueNotifier<bool>(false);
+
+class FrameMeter extends StatefulWidget {
+  const FrameMeter({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<FrameMeter> createState() => _FrameMeterState();
+}
+
+class _FrameMeterState extends State<FrameMeter> {
+  static const _window = Duration(seconds: 2);
+  static const _budgetUs = 16667;
+  final _frames = <(int at, int us)>[];
+  bool _listening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    frameMeterOn.addListener(_toggle);
+  }
+
+  void _toggle() {
+    final on = frameMeterOn.value;
+    if (on && !_listening) {
+      SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    } else if (!on && _listening) {
+      SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+      _frames.clear();
+    }
+    _listening = on;
+    setState(() {});
+  }
+
+  void _onTimings(List<FrameTiming> timings) {
+    final now = DateTime.now().microsecondsSinceEpoch;
+    for (final t in timings) {
+      _frames.add((now, t.totalSpan.inMicroseconds));
+    }
+    _frames.removeWhere((f) => now - f.$1 > _window.inMicroseconds);
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    frameMeterOn.removeListener(_toggle);
+    if (_listening) SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!frameMeterOn.value) return widget.child;
+    final n = _frames.length;
+    final slow = _frames.where((f) => f.$2 > _budgetUs).length;
+    final worst = _frames.fold(0, (m, f) => f.$2 > m ? f.$2 : m);
+    final fps = (n / _window.inSeconds).round();
+    final pct = n == 0 ? 0 : (100 * slow / n).round();
+    final ok = pct <= 5;
+    return Stack(
+      textDirection: TextDirection.ltr,
+      children: [
+        widget.child,
+        Positioned(
+          top: MediaQuery.paddingOf(context).top + 6,
+          left: 6,
+          child: IgnorePointer(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xE6000000),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '$fps img/s · $pct % lentes · max ${(worst / 1000).toStringAsFixed(0)} ms',
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                  fontFamily: Fonts.sans,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.none,
+                  color: ok ? const Color(0xFF7FD1A5) : Palette.alert,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

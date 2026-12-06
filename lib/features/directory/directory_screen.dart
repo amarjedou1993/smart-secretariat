@@ -381,25 +381,28 @@ class PersonCard extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: Elevation.card,
                 ),
-                child: PersonPortrait(
-                  name: person.fullName,
-                  initials: person.initials,
-                  photo: photoProvider(person.photoUrl),
-                  child: Stack(
-                    children: [
-                      if (person.extension != null)
-                        PositionedDirectional(
-                          top: 10,
-                          end: 10,
-                          child: _ExtensionTag(person.extension!),
-                        ),
-                      if (presence != null)
-                        PositionedDirectional(
-                          start: 10,
-                          bottom: 10,
-                          child: _OnPhoto(PresencePill(presence)),
-                        ),
-                    ],
+                child: personHero(
+                  person,
+                  child: PersonPortrait(
+                    name: person.fullName,
+                    initials: person.initials,
+                    photo: photoProvider(person.photoUrl),
+                    child: Stack(
+                      children: [
+                        if (person.extension != null)
+                          PositionedDirectional(
+                            top: 10,
+                            end: 10,
+                            child: _ExtensionTag(person.extension!),
+                          ),
+                        if (presence != null)
+                          PositionedDirectional(
+                            start: 10,
+                            bottom: 10,
+                            child: _OnPhoto(PresencePill(presence)),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -494,153 +497,187 @@ Future<void> showPersonDetails(
   // On phones the card rises from the bottom like a native sheet; on wider
   // screens it stays a centred card.
   final phone = MediaQuery.sizeOf(context).width < 600;
-  Widget content(BuildContext context) => SingleChildScrollView(
+  // During the opening, the header's texts and the facts arrive once the
+  // photo has landed (phone sheet only; the wide dialog has no animation).
+  Widget fadeIn(Animation<double>? a, Widget w) => a == null
+      ? w
+      : FadeTransition(
+          opacity: CurvedAnimation(
+            parent: a,
+            curve: const Interval(.55, 1, curve: Curves.easeOut),
+          ),
+          child: w,
+        );
+  Widget rise(Animation<double>? a, Widget w) {
+    if (a == null) return w;
+    final c = CurvedAnimation(
+      parent: a,
+      curve: const Interval(.35, 1, curve: Curves.easeOutCubic),
+    );
+    return FadeTransition(
+      opacity: c,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0, .12),
+          end: Offset.zero,
+        ).animate(c),
+        child: w,
+      ),
+    );
+  }
+
+  Widget content(
+    BuildContext context, [
+    Animation<double>? a,
+  ]) => SingleChildScrollView(
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: double.infinity,
           height: photo != null ? 420 : 340,
-          child: PersonPortrait(
-            name: person.fullName,
-            initials: person.initials,
-            photo: photo,
-            radius: 0,
-            initialsAlignment: const Alignment(0, -.62),
-            child: Stack(
-              children: [
-                // The photo melts into the sheet, so the name sits on calm
-                // dark ground under the face, never over it.
-                if (photo != null)
-                  const Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          stops: [0, .5, .78, 1],
-                          colors: [
-                            Color(0x00000000),
-                            Color(0x00000000),
-                            Color(0xD90B2C22),
-                            Palette.surfaceLow,
-                          ],
+          child: personHero(
+            person,
+            enabled: a != null,
+            child: PersonPortrait(
+              name: person.fullName,
+              initials: person.initials,
+              photo: photo,
+              radius: 0,
+              initialsAlignment: const Alignment(0, -.62),
+              child: fadeIn(
+                a,
+                Stack(
+                  children: [
+                    // The photo melts into the sheet, so the name sits on calm
+                    // dark ground under the face, never over it.
+                    if (photo != null)
+                      const Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              stops: [0, .5, .78, 1],
+                              colors: [
+                                Color(0x00000000),
+                                Color(0x00000000),
+                                Color(0xD90B2C22),
+                                Palette.surfaceLow,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    PositionedDirectional(
+                      top: Space.s,
+                      end: Space.s,
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          color: Color(0x66000000),
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          tooltip: l.close,
+                          icon: const Icon(PhosphorIconsBold.x, size: 18),
+                          onPressed: () => Navigator.of(context).pop(),
                         ),
                       ),
                     ),
-                  ),
-                PositionedDirectional(
-                  top: Space.s,
-                  end: Space.s,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: Color(0x66000000),
-                      shape: BoxShape.circle,
+                    PositionedDirectional(
+                      start: Space.l,
+                      end: Space.l,
+                      bottom: Space.l,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isolate(person.fullName),
+                            style: text.headlineMedium?.copyWith(
+                              shadows: const [
+                                Shadow(
+                                  color: Color(0x99000000),
+                                  blurRadius: 12,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            ar ? person.titleAr : person.titleFr,
+                            style: text.bodyLarge?.copyWith(
+                              color: Palette.goldLight,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          // Availability, live: worth knowing before summoning.
+                          Consumer(
+                            builder: (context, ref, _) {
+                              final p = ref
+                                  .watch(presenceProvider)
+                                  .value?[person.id];
+                              if (p == null) return const SizedBox.shrink();
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: _OnPhoto(PresencePill(p)),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                    child: IconButton(
-                      tooltip: l.close,
-                      icon: const Icon(PhosphorIconsBold.x, size: 18),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
+                  ],
                 ),
-                PositionedDirectional(
-                  start: Space.l,
-                  end: Space.l,
-                  bottom: Space.l,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isolate(person.fullName),
-                        style: text.headlineMedium?.copyWith(
-                          shadows: const [
-                            Shadow(color: Color(0x99000000), blurRadius: 12),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        ar ? person.titleAr : person.titleFr,
-                        style: text.bodyLarge?.copyWith(
-                          color: Palette.goldLight,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      // Availability, live: worth knowing before summoning.
-                      Consumer(
-                        builder: (context, ref, _) {
-                          final p = ref
-                              .watch(presenceProvider)
-                              .value?[person.id];
-                          if (p == null) return const SizedBox.shrink();
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: _OnPhoto(PresencePill(p)),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Space.l,
-            Space.m,
-            Space.l,
-            Space.l,
-          ),
-          child: Column(
-            children: [
-              if (directorate != null)
-                _Fact(
-                  icon: PhosphorIconsLight.bank,
-                  label: l.directorateLabel,
-                  value: ar ? directorate.nameAr : directorate.nameFr,
+        rise(
+          a,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.l,
+              Space.m,
+              Space.l,
+              Space.l,
+            ),
+            child: Column(
+              children: [
+                if (directorate != null)
+                  _Fact(
+                    icon: PhosphorIconsLight.bank,
+                    label: l.directorateLabel,
+                    value: ar ? directorate.nameAr : directorate.nameFr,
+                  ),
+                if (person.office != null)
+                  _Fact(
+                    icon: PhosphorIconsLight.door,
+                    label: l.officeLabel,
+                    value: person.office!,
+                  ),
+                if (person.extension != null)
+                  _Fact(
+                    icon: PhosphorIconsLight.phone,
+                    label: l.extensionLabel,
+                    value: person.extension!,
+                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.l),
+                  child: SummonButton(person: person),
                 ),
-              if (person.office != null)
-                _Fact(
-                  icon: PhosphorIconsLight.door,
-                  label: l.officeLabel,
-                  value: person.office!,
-                ),
-              if (person.extension != null)
-                _Fact(
-                  icon: PhosphorIconsLight.phone,
-                  label: l.extensionLabel,
-                  value: person.extension!,
-                ),
-              Padding(
-                padding: const EdgeInsets.only(top: Space.l),
-                child: SummonButton(person: person),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],
     ),
   );
   if (phone) {
-    return showAppSheet<void>(
+    // The card's photo grows into the sheet's header (shared element).
+    return showHeroSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Palette.surfaceLow,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .92,
-        ),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          child: SafeArea(top: false, child: content(context)),
-        ),
-      ),
+      builder: (context, a) =>
+          _PersonSheet(animation: a, child: content(context, a)),
     );
   }
   return showAppDialog<void>(
@@ -663,6 +700,109 @@ Future<void> showPersonDetails(
       ),
     ),
   );
+}
+
+/// Hero around a person's portrait, so the directory card can grow into
+/// the person sheet. The flying photo keeps its rounded corners on the way.
+Widget personHero(Person person, {required Widget child, bool enabled = true}) {
+  if (!enabled) return child;
+  return Hero(
+    tag: 'person-${person.id}',
+    flightShuttleBuilder: (context, animation, direction, from, to) =>
+        AnimatedBuilder(
+          animation: animation,
+          builder: (context, _) {
+            final t = Curves.easeInOut.transform(animation.value);
+            return ClipRRect(
+              borderRadius: BorderRadius.lerp(
+                BorderRadius.circular(22),
+                const BorderRadius.vertical(top: Radius.circular(28)),
+                t,
+              )!,
+              child: PersonPortrait(
+                name: person.fullName,
+                initials: person.initials,
+                photo: photoProvider(person.photoUrl),
+                radius: 0,
+              ),
+            );
+          },
+        ),
+    child: child,
+  );
+}
+
+/// The phone sheet around the person details: its ground fades in under
+/// the flying photo, a handle shows it can be pulled down, and a downward
+/// fling closes it.
+class _PersonSheet extends StatelessWidget {
+  const _PersonSheet({required this.animation, required this.child});
+
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final ground = CurvedAnimation(
+      parent: animation,
+      curve: const Interval(0, .5, curve: Curves.easeOut),
+    );
+    const radius = BorderRadius.vertical(top: Radius.circular(28));
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: GestureDetector(
+        onVerticalDragEnd: (d) {
+          if ((d.primaryVelocity ?? 0) > 400) Navigator.of(context).pop();
+        },
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .92,
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: FadeTransition(
+                  opacity: ground,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Palette.surfaceLow,
+                      borderRadius: radius,
+                      boxShadow: Elevation.lifted,
+                    ),
+                  ),
+                ),
+              ),
+              ClipRRect(
+                borderRadius: radius,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SafeArea(top: false, child: child),
+                ),
+              ),
+              Positioned(
+                top: 10,
+                left: 0,
+                right: 0,
+                child: FadeTransition(
+                  opacity: ground,
+                  child: Center(
+                    child: Container(
+                      width: 40,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: const Color(0x8CFFFFFF),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Fact extends StatelessWidget {

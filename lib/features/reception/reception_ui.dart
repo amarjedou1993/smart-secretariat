@@ -55,7 +55,7 @@ String duration(AppLocalizations l, Duration d) {
   if (m < 60) return l.minutesShort(m < 0 ? 0 : m);
   final h = m ~/ 60;
   final rest = (m % 60).toString().padLeft(2, '0');
-  return '$h h $rest';
+  return l.hoursMinutes(h, rest);
 }
 
 String statusLabel(AppLocalizations l, Appointment a, DateTime now) =>

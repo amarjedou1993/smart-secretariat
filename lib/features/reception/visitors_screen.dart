@@ -533,7 +533,9 @@ class VisitCard extends ConsumerWidget {
                                           isolate(v.organisation!),
                                         categoryName(context, category),
                                       ].join('  ·  '),
-                                      maxLines: 1,
+                                      // Two lines: a long organisation
+                                      // would otherwise be cut mid-word.
+                                      maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: text.bodySmall?.copyWith(
                                         color: color,

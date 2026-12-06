@@ -204,6 +204,7 @@
   "dayView": "يوم",
   "weekView": "أسبوع",
   "appointmentsCount": "{count, plural, =0{لا مواعيد} =1{موعد واحد} =2{موعدان} few{{count} مواعيد} many{{count} موعدًا} other{{count} موعد}}",
+  "hoursMinutes": "{hours} س {minutes}",
   "minutesShort": "{count} د",
   "waitingFor": "ينتظر منذ {duration}",
   "arrivedAt": "وصل الساعة {time}",
