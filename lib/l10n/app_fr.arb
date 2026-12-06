@@ -366,5 +366,77 @@
     }
   },
   "bypassDndShort": "Même en « Ne pas déranger »",
-  "notifyRescheduleShort": "Secrétariat prévenu des reports"
+  "notifyRescheduleShort": "Secrétariat prévenu des reports",
+  "summon": "Convoquer",
+  "urgencyLabel": "Urgence",
+  "urgencyNormal": "Normale",
+  "urgencyUrgent": "Urgente",
+  "urgencyImmediate": "Immédiate",
+  "summonNote": "Message (facultatif)",
+  "sendSummon": "Envoyer la convocation",
+  "summonSent": "Convocation envoyée.",
+  "navSummons": "Convocations",
+  "summonsTitle": "Convocations",
+  "summonsSubtitle": "Les personnes appelées au bureau du Ministre aujourd'hui.",
+  "summonAlertTitle": "Convocation du Ministre",
+  "summonAlertBody": "Vous êtes attendu au bureau du Ministre.",
+  "replyComing": "J'arrive",
+  "replyDelayed": "Dans 10 minutes",
+  "replyUnavailable": "Indisponible",
+  "summonStatusSent": "Envoyée",
+  "summonStatusComing": "En route",
+  "summonStatusUnavailable": "Indisponible",
+  "summonStatusArrived": "Arrivé",
+  "summonStatusCancelled": "Annulée",
+  "markArrived": "Marquer arrivé",
+  "withdrawSummon": "Retirer",
+  "noSummons": "Aucune convocation aujourd'hui.",
+  "openSummons": "En cours",
+  "pastSummons": "Terminées",
+  "quickSummonsBody": "Appeler un responsable au bureau du Ministre.",
+  "summonFromDirectory": "Pour convoquer quelqu'un, ouvrez sa fiche dans l'annuaire.",
+  "summonReplyTitle": "Réponse à la convocation",
+  "summonTitle": "Convoquer {name}",
+  "@summonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "summonStatusDelayed": "Dans {minutes} min",
+  "@summonStatusDelayed": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sentAt": "Envoyée à {time}",
+  "@sentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "summonFrom": "De la part de {name}",
+  "@summonFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "summonReplyBody": "{name} : {status}",
+  "@summonReplyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  }
 }

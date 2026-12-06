@@ -160,6 +160,8 @@ class _StarLatticePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Stars on the edges are cut, never drawn outside the box.
+    canvas.clipRect(Offset.zero & size);
     final p = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

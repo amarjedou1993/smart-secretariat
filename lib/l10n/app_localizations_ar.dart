@@ -738,4 +738,116 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifyRescheduleShort => 'إبلاغ الأمانة بالتأجيل';
+
+  @override
+  String get summon => 'استدعاء';
+
+  @override
+  String get urgencyLabel => 'درجة الاستعجال';
+
+  @override
+  String get urgencyNormal => 'عادية';
+
+  @override
+  String get urgencyUrgent => 'عاجلة';
+
+  @override
+  String get urgencyImmediate => 'فورية';
+
+  @override
+  String get summonNote => 'رسالة (اختيارية)';
+
+  @override
+  String get sendSummon => 'إرسال الاستدعاء';
+
+  @override
+  String get summonSent => 'تم إرسال الاستدعاء.';
+
+  @override
+  String get navSummons => 'الاستدعاءات';
+
+  @override
+  String get summonsTitle => 'الاستدعاءات';
+
+  @override
+  String get summonsSubtitle => 'الأشخاص المستدعون إلى مكتب الوزير اليوم.';
+
+  @override
+  String get summonAlertTitle => 'استدعاء من الوزير';
+
+  @override
+  String get summonAlertBody => 'أنتم مطلوبون في مكتب الوزير.';
+
+  @override
+  String get replyComing => 'قادم';
+
+  @override
+  String get replyDelayed => 'بعد 10 دقائق';
+
+  @override
+  String get replyUnavailable => 'غير متاح';
+
+  @override
+  String get summonStatusSent => 'أُرسل';
+
+  @override
+  String get summonStatusComing => 'في الطريق';
+
+  @override
+  String get summonStatusUnavailable => 'غير متاح';
+
+  @override
+  String get summonStatusArrived => 'وصل';
+
+  @override
+  String get summonStatusCancelled => 'ملغى';
+
+  @override
+  String get markArrived => 'تأكيد الوصول';
+
+  @override
+  String get withdrawSummon => 'سحب';
+
+  @override
+  String get noSummons => 'لا استدعاءات اليوم.';
+
+  @override
+  String get openSummons => 'جارية';
+
+  @override
+  String get pastSummons => 'منتهية';
+
+  @override
+  String get quickSummonsBody => 'استدعاء مسؤول إلى مكتب الوزير.';
+
+  @override
+  String get summonFromDirectory => 'لاستدعاء شخص، افتح بطاقته في الدليل.';
+
+  @override
+  String get summonReplyTitle => 'رد على الاستدعاء';
+
+  @override
+  String summonTitle(String name) {
+    return 'استدعاء $name';
+  }
+
+  @override
+  String summonStatusDelayed(int minutes) {
+    return 'بعد $minutes د';
+  }
+
+  @override
+  String sentAt(String time) {
+    return 'أُرسل الساعة $time';
+  }
+
+  @override
+  String summonFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String summonReplyBody(String name, String status) {
+    return '$name: $status';
+  }
 }

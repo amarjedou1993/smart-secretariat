@@ -118,3 +118,45 @@ class FirebaseNoticeRepository implements NoticeRepository {
   @override
   Future<void> markRead(String id) => _col.doc(id).update({'read': true});
 }
+
+class FirebaseSummonRepository implements SummonRepository {
+  FirebaseSummonRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('summons');
+
+  @override
+  Stream<List<Summon>> watchDay(DateTime day) {
+    final from = DateTime(day.year, day.month, day.day);
+    return _col
+        .where('createdAt', isGreaterThanOrEqualTo: from)
+        .where('createdAt', isLessThan: from.add(const Duration(days: 1)))
+        .snapshots()
+        .map(
+          (s) =>
+              s.docs.map((d) => Summon.fromMap(d.id, d.data())).toList()
+                ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+        );
+  }
+
+  @override
+  Future<Summon> send(Summon summon) async {
+    final ref = _col.doc();
+    await ref.set(summon.toMap());
+    return summon.copyWith(id: ref.id);
+  }
+
+  @override
+  Future<void> setStatus(
+    String id,
+    SummonStatus status, {
+    DateTime? at,
+    int? etaMinutes,
+  }) => _col.doc(id).update({
+    'status': status.name,
+    'respondedAt': ?at,
+    'etaMinutes': ?etaMinutes,
+  });
+}

@@ -1,0 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/models.dart';
+import 'providers.dart';
+import 'reception.dart';
+
+/// Today's summons, newest first (minister, secretariat, and the people
+/// summoned, who only look at their own).
+final todaySummonsProvider = StreamProvider<List<Summon>>((ref) {
+  final today = ref.watch(todayProvider).value;
+  final uid = ref.watch(currentUserProvider.select((u) => u.value?.uid));
+  if (today == null || uid == null) return const Stream.empty();
+  return ref.watch(summonRepositoryProvider).watchDay(today);
+});
+
+/// Open summons addressed to the signed-in person.
+final mySummonsProvider = Provider<List<Summon>>((ref) {
+  final personId = ref.watch(
+    currentUserProvider.select((u) => u.value?.personId),
+  );
+  if (personId == null || personId.isEmpty) return const [];
+  return [
+    for (final s in ref.watch(todaySummonsProvider).value ?? const <Summon>[])
+      if (s.toPersonId == personId && s.isOpen) s,
+  ];
+});
+
+final summonServiceProvider = Provider<SummonService>(SummonService.new);
+
+class SummonService {
+  SummonService(this._ref);
+  final Ref _ref;
+
+  DateTime _now() => _ref.read(clockProvider)();
+
+  Future<Summon> send(
+    Person person, {
+    required SummonUrgency urgency,
+    String? note,
+  }) {
+    final user = _ref.read(currentUserProvider).value;
+    return _ref
+        .read(summonRepositoryProvider)
+        .send(
+          Summon(
+            id: '',
+            toPersonId: person.id,
+            toName: person.fullName,
+            fromName: user?.displayName ?? '',
+            urgency: urgency,
+            note: (note == null || note.trim().isEmpty) ? null : note.trim(),
+            createdAt: _now(),
+          ),
+        );
+  }
+
+  /// The summoned person answers.
+  Future<void> reply(Summon s, SummonStatus status, {int? etaMinutes}) => _ref
+      .read(summonRepositoryProvider)
+      .setStatus(s.id, status, at: _now(), etaMinutes: etaMinutes);
+
+  Future<void> arrived(Summon s) => _ref
+      .read(summonRepositoryProvider)
+      .setStatus(s.id, SummonStatus.arrived, at: _now());
+
+  Future<void> withdraw(Summon s) => _ref
+      .read(summonRepositoryProvider)
+      .setStatus(s.id, SummonStatus.cancelled, at: _now());
+}

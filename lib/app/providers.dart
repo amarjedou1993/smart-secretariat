@@ -71,6 +71,12 @@ final noticeRepositoryProvider = Provider<NoticeRepository>(
       : FakeNoticeRepository(),
 );
 
+final summonRepositoryProvider = Provider<SummonRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseSummonRepository()
+      : FakeSummonRepository(),
+);
+
 final currentUserProvider = StreamProvider<AppUser?>(
   (ref) => ref.watch(authRepositoryProvider).watchUser(),
 );

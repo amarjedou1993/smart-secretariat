@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'app/reception.dart';
+import 'data/models.dart';
 import 'data/fake/fake_repositories.dart';
 import 'firebase_options.dart';
 
@@ -41,6 +42,27 @@ Future<void> main() async {
   // Design review only: `--dart-define=DEMO_ARRIVAL=diplomat` registers a
   // visitor of that category a few seconds after start.
   const arrival = String.fromEnvironment('DEMO_ARRIVAL');
+  // `--dart-define=DEMO_SUMMON=true` summons the signed-in person.
+  const summon = bool.fromEnvironment('DEMO_SUMMON');
+  if (backend == Backend.fake && summon) {
+    Future<void>.delayed(const Duration(seconds: 4), () {
+      final me = container.read(authRepositoryProvider).currentUser;
+      if (me == null) return;
+      container
+          .read(summonRepositoryProvider)
+          .send(
+            Summon(
+              id: '',
+              toPersonId: me.personId,
+              toName: me.displayName,
+              fromName: 'Monsieur le Ministre',
+              urgency: SummonUrgency.urgent,
+              note: 'Dossier du festival, avec le budget',
+              createdAt: DateTime.now(),
+            ),
+          );
+    });
+  }
   if (backend == Backend.fake && arrival.isNotEmpty) {
     Future<void>.delayed(const Duration(seconds: 4), () {
       container

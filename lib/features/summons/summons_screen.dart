@@ -1,0 +1,296 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/reception.dart';
+import '../../app/summons.dart';
+import '../../core/photo.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/alerts.dart' show AlertStage;
+import '../reception/reception_ui.dart';
+import 'summon_ui.dart';
+
+final _peopleByIdProvider = StreamProvider<Map<String, Person>>(
+  (ref) => ref
+      .watch(directoryRepositoryProvider)
+      .watchPeople()
+      .map((list) => {for (final p in list) p.id: p}),
+);
+
+/// Who has been called to the minister's office today, and their answers,
+/// live.
+class SummonsScreen extends ConsumerWidget {
+  const SummonsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final all = ref.watch(todaySummonsProvider).value ?? const <Summon>[];
+    final open = all.where((s) => s.isOpen).toList();
+    final past = all.where((s) => !s.isOpen).toList();
+
+    return AppShell(
+      location: '/summons',
+      title: l.summonsTitle,
+      subtitle: l.summonsSubtitle,
+      actions: [
+        PillButton(
+          label: l.summon,
+          icon: const Icon(Icons.campaign_outlined, size: 20),
+          height: 44,
+          onPressed: () => context.go('/directory'),
+        ),
+      ],
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: Space.xl),
+        children: [
+          SectionHeading(label: l.openSummons, count: open.length),
+          const SizedBox(height: Space.m),
+          if (open.isEmpty)
+            EmptyState(
+              icon: Icons.campaign_outlined,
+              message: '${l.noSummons}\n${l.summonFromDirectory}',
+            )
+          else
+            for (var i = 0; i < open.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.m),
+                child: Reveal(
+                  key: ValueKey(open[i].id),
+                  index: i,
+                  child: SummonCard(summon: open[i]),
+                ),
+              ),
+          if (past.isNotEmpty) ...[
+            const SizedBox(height: Space.l),
+            SectionHeading(label: l.pastSummons, count: past.length),
+            const SizedBox(height: Space.m),
+            for (final s in past)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s),
+                child: SummonCard(summon: s, compact: true),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class SummonCard extends ConsumerWidget {
+  const SummonCard({super.key, required this.summon, this.compact = false});
+  final Summon summon;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final s = summon;
+    final person = ref.watch(_peopleByIdProvider).value?[s.toPersonId];
+    final now = ref.watch(minuteProvider);
+    final status = summonStatusColor(s.status);
+    final urgency = urgencyColor(s.urgency);
+    final service = ref.read(summonServiceProvider);
+    final ar = isArabic(context);
+
+    final statusPill = Pill(
+      label: summonStatusName(l, s),
+      icon: summonStatusIcon(s.status),
+      color: status,
+      filled: s.status != SummonStatus.sent,
+    );
+
+    if (compact) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Palette.line),
+          color: const Color(0x06FFFFFF),
+        ),
+        child: Row(
+          children: [
+            GoldAvatar(
+              initials: person?.initials ?? '?',
+              size: 36,
+              photo: photoProvider(person?.photoUrl),
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Text(
+                s.toName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodyLarge,
+              ),
+            ),
+            Text(hm(context, s.createdAt), style: text.bodySmall),
+            const SizedBox(width: Space.m),
+            statusPill,
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: urgency.withValues(alpha: .6)),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [urgency.withValues(alpha: .10), const Color(0x06FFFFFF)],
+        ),
+        color: const Color(0xF20B2D23),
+      ),
+      padding: const EdgeInsets.all(Space.m),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final narrow = box.maxWidth < 620;
+          final who = Row(
+            children: [
+              GoldAvatar(
+                initials: person?.initials ?? '?',
+                size: 64,
+                photo: photoProvider(person?.photoUrl),
+              ),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.toName,
+                      style: text.headlineSmall?.copyWith(fontSize: 22),
+                    ),
+                    if (person != null)
+                      Text(
+                        ar ? person.titleAr : person.titleFr,
+                        style: text.bodyMedium?.copyWith(color: Palette.gold),
+                      ),
+                    const SizedBox(height: Space.s),
+                    Wrap(
+                      spacing: Space.s,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Pill(label: urgencyName(l, s.urgency), color: urgency),
+                        statusPill,
+                        Text(
+                          '${l.sentAt(hm(context, s.createdAt))} · ${duration(l, now.difference(s.createdAt))}',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                    if (s.note != null) ...[
+                      const SizedBox(height: Space.s),
+                      Text(
+                        '« ${s.note} »',
+                        style: text.bodySmall?.copyWith(
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          );
+          final actions = Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              PillButton(
+                label: l.markArrived,
+                height: 42,
+                icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+                onPressed: () => service.arrived(s),
+              ),
+              PillButton(
+                label: l.withdrawSummon,
+                kind: PillKind.ghost,
+                height: 42,
+                onPressed: () => service.withdraw(s),
+              ),
+            ],
+          );
+          return narrow
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    who,
+                    const SizedBox(height: Space.m),
+                    actions,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: who),
+                    const SizedBox(width: Space.m),
+                    actions,
+                  ],
+                );
+        },
+      ),
+    );
+  }
+}
+
+/// Full-screen summons on the tablet of the person called in.
+class SummonAlert extends ConsumerWidget {
+  const SummonAlert({super.key, required this.summon, required this.onDone});
+  final Summon summon;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final service = ref.read(summonServiceProvider);
+    final color = urgencyColor(summon.urgency);
+    Future<void> reply(SummonStatus st, {int? eta}) async {
+      await service.reply(summon, st, etaMinutes: eta);
+      onDone();
+    }
+
+    return AlertStage(
+      color: color,
+      icon: Icons.campaign_outlined,
+      kicker: '${l.summonAlertTitle} · ${urgencyName(l, summon.urgency)}',
+      title: l.summonAlertBody,
+      subtitle: summon.fromName.isEmpty ? null : l.summonFrom(summon.fromName),
+      body: [
+        l.sentAt(hm(context, summon.createdAt)),
+        if (summon.note != null) '« ${summon.note} »',
+      ].join('\n'),
+      titleStyle: text.headlineMedium,
+      actions: [
+        PillButton(
+          label: l.replyComing,
+          height: 56,
+          icon: const Icon(Icons.directions_walk),
+          onPressed: () => reply(SummonStatus.coming),
+        ),
+        PillButton(
+          label: l.replyDelayed,
+          kind: PillKind.outline,
+          height: 56,
+          onPressed: () => reply(SummonStatus.delayed, eta: 10),
+        ),
+        PillButton(
+          label: l.replyUnavailable,
+          kind: PillKind.ghost,
+          height: 56,
+          onPressed: () => reply(SummonStatus.unavailable),
+        ),
+      ],
+    );
+  }
+}

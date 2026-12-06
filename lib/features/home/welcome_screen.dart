@@ -76,6 +76,8 @@ class WelcomeScreen extends ConsumerWidget {
         ),
       if (role?.seesVisitors ?? false)
         (Icons.chair_outlined, l.navVisitors, l.quickVisitorsBody, '/visitors'),
+      if (role?.canSummon ?? false)
+        (Icons.campaign_outlined, l.navSummons, l.quickSummonsBody, '/summons'),
       (
         Icons.people_outline,
         l.navDirectory,

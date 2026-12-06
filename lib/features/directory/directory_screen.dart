@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../summons/summon_ui.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -572,6 +573,10 @@ Future<void> showPersonDetails(
                           label: l.extensionLabel,
                           value: person.extension!,
                         ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: Space.l),
+                        child: SummonButton(person: person),
+                      ),
                     ],
                   ),
                 ),

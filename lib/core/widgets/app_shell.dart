@@ -38,6 +38,8 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
     ),
   if (role?.seesVisitors ?? false)
     NavDest('/visitors', Icons.chair_outlined, Icons.chair, l.navVisitors),
+  if (role?.canSummon ?? false)
+    NavDest('/summons', Icons.campaign_outlined, Icons.campaign, l.navSummons),
   NavDest('/directory', Icons.people_outline, Icons.people, l.navDirectory),
   if (role?.canManageDirectory ?? false)
     NavDest(

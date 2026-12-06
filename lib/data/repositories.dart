@@ -128,3 +128,16 @@ abstract interface class NoticeRepository {
   Future<void> add(Notice notice);
   Future<void> markRead(String id);
 }
+
+/// Summons from the minister to members of staff.
+abstract interface class SummonRepository {
+  /// Summons created on [day], newest first.
+  Stream<List<Summon>> watchDay(DateTime day);
+  Future<Summon> send(Summon summon);
+  Future<void> setStatus(
+    String id,
+    SummonStatus status, {
+    DateTime? at,
+    int? etaMinutes,
+  });
+}

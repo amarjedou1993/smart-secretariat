@@ -1402,6 +1402,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Secrétariat prévenu des reports'**
   String get notifyRescheduleShort;
+
+  /// No description provided for @summon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer'**
+  String get summon;
+
+  /// No description provided for @urgencyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgence'**
+  String get urgencyLabel;
+
+  /// No description provided for @urgencyNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
+  String get urgencyNormal;
+
+  /// No description provided for @urgencyUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgente'**
+  String get urgencyUrgent;
+
+  /// No description provided for @urgencyImmediate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Immédiate'**
+  String get urgencyImmediate;
+
+  /// No description provided for @summonNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message (facultatif)'**
+  String get summonNote;
+
+  /// No description provided for @sendSummon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la convocation'**
+  String get sendSummon;
+
+  /// No description provided for @summonSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocation envoyée.'**
+  String get summonSent;
+
+  /// No description provided for @navSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocations'**
+  String get navSummons;
+
+  /// No description provided for @summonsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocations'**
+  String get summonsTitle;
+
+  /// No description provided for @summonsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les personnes appelées au bureau du Ministre aujourd\'hui.'**
+  String get summonsSubtitle;
+
+  /// No description provided for @summonAlertTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocation du Ministre'**
+  String get summonAlertTitle;
+
+  /// No description provided for @summonAlertBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes attendu au bureau du Ministre.'**
+  String get summonAlertBody;
+
+  /// No description provided for @replyComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'arrive'**
+  String get replyComing;
+
+  /// No description provided for @replyDelayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans 10 minutes'**
+  String get replyDelayed;
+
+  /// No description provided for @replyUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible'**
+  String get replyUnavailable;
+
+  /// No description provided for @summonStatusSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée'**
+  String get summonStatusSent;
+
+  /// No description provided for @summonStatusComing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get summonStatusComing;
+
+  /// No description provided for @summonStatusUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible'**
+  String get summonStatusUnavailable;
+
+  /// No description provided for @summonStatusArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé'**
+  String get summonStatusArrived;
+
+  /// No description provided for @summonStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get summonStatusCancelled;
+
+  /// No description provided for @markArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer arrivé'**
+  String get markArrived;
+
+  /// No description provided for @withdrawSummon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get withdrawSummon;
+
+  /// No description provided for @noSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune convocation aujourd\'hui.'**
+  String get noSummons;
+
+  /// No description provided for @openSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get openSummons;
+
+  /// No description provided for @pastSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get pastSummons;
+
+  /// No description provided for @quickSummonsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler un responsable au bureau du Ministre.'**
+  String get quickSummonsBody;
+
+  /// No description provided for @summonFromDirectory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour convoquer quelqu\'un, ouvrez sa fiche dans l\'annuaire.'**
+  String get summonFromDirectory;
+
+  /// No description provided for @summonReplyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse à la convocation'**
+  String get summonReplyTitle;
+
+  /// No description provided for @summonTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer {name}'**
+  String summonTitle(String name);
+
+  /// No description provided for @summonStatusDelayed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans {minutes} min'**
+  String summonStatusDelayed(int minutes);
+
+  /// No description provided for @sentAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée à {time}'**
+  String sentAt(String time);
+
+  /// No description provided for @summonFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'De la part de {name}'**
+  String summonFrom(String name);
+
+  /// No description provided for @summonReplyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : {status}'**
+  String summonReplyBody(String name, String status);
 }
 
 class _AppLocalizationsDelegate

@@ -25,6 +25,10 @@ enum Role {
       this == minister || this == secretariat || this == superAdmin;
   bool get seesAgenda => canManageAgenda;
   bool get seesVisitors => canReceiveVisitors || this == minister;
+
+  /// Calls staff to the minister's office.
+  bool get canSummon =>
+      this == minister || this == secretariat || this == superAdmin;
 }
 
 /// Directory grouping shown as tabs and sections in the staff directory.
@@ -554,5 +558,104 @@ class Notice {
     from: _date(m['from']),
     to: _date(m['to']),
     read: (m['read'] as bool?) ?? false,
+  );
+}
+
+enum SummonUrgency { normal, urgent, immediate }
+
+enum SummonStatus {
+  /// Sent, not yet answered.
+  sent,
+
+  /// "J'arrive".
+  coming,
+
+  /// "Dans 10 minutes".
+  delayed,
+
+  /// "Indisponible".
+  unavailable,
+
+  /// The person is in the minister's office.
+  arrived,
+
+  /// Withdrawn by the minister.
+  cancelled,
+}
+
+/// The minister (or the secretariat on the minister's behalf) calls a member
+/// of staff to the office.
+@immutable
+class Summon {
+  const Summon({
+    required this.id,
+    required this.toPersonId,
+    required this.toName,
+    required this.fromName,
+    required this.urgency,
+    required this.createdAt,
+    this.note,
+    this.status = SummonStatus.sent,
+    this.respondedAt,
+    this.etaMinutes,
+  });
+
+  final String id;
+  final String toPersonId;
+  final String toName;
+  final String fromName;
+  final SummonUrgency urgency;
+  final String? note;
+  final DateTime createdAt;
+  final SummonStatus status;
+  final DateTime? respondedAt;
+  final int? etaMinutes;
+
+  bool get isOpen =>
+      status == SummonStatus.sent ||
+      status == SummonStatus.coming ||
+      status == SummonStatus.delayed;
+
+  Map<String, Object?> toMap() => {
+    'toPersonId': toPersonId,
+    'toName': toName,
+    'fromName': fromName,
+    'urgency': urgency.name,
+    'note': note,
+    'createdAt': createdAt,
+    'status': status.name,
+    'respondedAt': respondedAt,
+    'etaMinutes': etaMinutes,
+  };
+
+  factory Summon.fromMap(String id, Map<String, Object?> m) => Summon(
+    id: id,
+    toPersonId: m['toPersonId'] as String,
+    toName: m['toName'] as String,
+    fromName: (m['fromName'] as String?) ?? '',
+    urgency: SummonUrgency.values.byName(m['urgency'] as String),
+    note: m['note'] as String?,
+    createdAt: _date(m['createdAt'])!,
+    status: SummonStatus.values.byName((m['status'] as String?) ?? 'sent'),
+    respondedAt: _date(m['respondedAt']),
+    etaMinutes: (m['etaMinutes'] as num?)?.toInt(),
+  );
+
+  Summon copyWith({
+    String? id,
+    SummonStatus? status,
+    DateTime? respondedAt,
+    int? etaMinutes,
+  }) => Summon(
+    id: id ?? this.id,
+    toPersonId: toPersonId,
+    toName: toName,
+    fromName: fromName,
+    urgency: urgency,
+    note: note,
+    createdAt: createdAt,
+    status: status ?? this.status,
+    respondedAt: respondedAt ?? this.respondedAt,
+    etaMinutes: etaMinutes ?? this.etaMinutes,
   );
 }

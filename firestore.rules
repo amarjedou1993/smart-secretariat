@@ -69,6 +69,15 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow delete: if isSuperAdmin();
     }
+    // Phase 3: summons. Anyone signed in may answer one (status only).
+    match /summons/{id} {
+      allow read: if hasProfile();
+      allow create: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow update: if hasProfile()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'respondedAt', 'etaMinutes']);
+      allow delete: if isSuperAdmin();
+    }
     match /meta/demoAgenda {
       allow read, create: if isSuperAdmin();
     }

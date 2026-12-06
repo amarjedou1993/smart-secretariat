@@ -181,3 +181,44 @@ class FakeNoticeRepository implements NoticeRepository {
     );
   }
 }
+
+class FakeSummonRepository implements SummonRepository {
+  final _store = _Store<Summon>(const [], (s) => s.id);
+
+  @override
+  Stream<List<Summon>> watchDay(DateTime day) {
+    final from = DateTime(day.year, day.month, day.day);
+    final to = from.add(const Duration(days: 1));
+    return _store.watch(
+      () =>
+          _store.map.values
+              .where(
+                (s) => !s.createdAt.isBefore(from) && s.createdAt.isBefore(to),
+              )
+              .toList()
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+    );
+  }
+
+  @override
+  Future<Summon> send(Summon summon) async {
+    final s = summon.copyWith(id: _store.newId('s'));
+    _store.put(s);
+    return s;
+  }
+
+  @override
+  Future<void> setStatus(
+    String id,
+    SummonStatus status, {
+    DateTime? at,
+    int? etaMinutes,
+  }) async {
+    final s = _store.map[id];
+    if (s != null) {
+      _store.put(
+        s.copyWith(status: status, respondedAt: at, etaMinutes: etaMinutes),
+      );
+    }
+  }
+}

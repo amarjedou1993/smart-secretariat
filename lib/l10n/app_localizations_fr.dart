@@ -743,4 +743,119 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notifyRescheduleShort => 'Secrétariat prévenu des reports';
+
+  @override
+  String get summon => 'Convoquer';
+
+  @override
+  String get urgencyLabel => 'Urgence';
+
+  @override
+  String get urgencyNormal => 'Normale';
+
+  @override
+  String get urgencyUrgent => 'Urgente';
+
+  @override
+  String get urgencyImmediate => 'Immédiate';
+
+  @override
+  String get summonNote => 'Message (facultatif)';
+
+  @override
+  String get sendSummon => 'Envoyer la convocation';
+
+  @override
+  String get summonSent => 'Convocation envoyée.';
+
+  @override
+  String get navSummons => 'Convocations';
+
+  @override
+  String get summonsTitle => 'Convocations';
+
+  @override
+  String get summonsSubtitle =>
+      'Les personnes appelées au bureau du Ministre aujourd\'hui.';
+
+  @override
+  String get summonAlertTitle => 'Convocation du Ministre';
+
+  @override
+  String get summonAlertBody => 'Vous êtes attendu au bureau du Ministre.';
+
+  @override
+  String get replyComing => 'J\'arrive';
+
+  @override
+  String get replyDelayed => 'Dans 10 minutes';
+
+  @override
+  String get replyUnavailable => 'Indisponible';
+
+  @override
+  String get summonStatusSent => 'Envoyée';
+
+  @override
+  String get summonStatusComing => 'En route';
+
+  @override
+  String get summonStatusUnavailable => 'Indisponible';
+
+  @override
+  String get summonStatusArrived => 'Arrivé';
+
+  @override
+  String get summonStatusCancelled => 'Annulée';
+
+  @override
+  String get markArrived => 'Marquer arrivé';
+
+  @override
+  String get withdrawSummon => 'Retirer';
+
+  @override
+  String get noSummons => 'Aucune convocation aujourd\'hui.';
+
+  @override
+  String get openSummons => 'En cours';
+
+  @override
+  String get pastSummons => 'Terminées';
+
+  @override
+  String get quickSummonsBody =>
+      'Appeler un responsable au bureau du Ministre.';
+
+  @override
+  String get summonFromDirectory =>
+      'Pour convoquer quelqu\'un, ouvrez sa fiche dans l\'annuaire.';
+
+  @override
+  String get summonReplyTitle => 'Réponse à la convocation';
+
+  @override
+  String summonTitle(String name) {
+    return 'Convoquer $name';
+  }
+
+  @override
+  String summonStatusDelayed(int minutes) {
+    return 'Dans $minutes min';
+  }
+
+  @override
+  String sentAt(String time) {
+    return 'Envoyée à $time';
+  }
+
+  @override
+  String summonFrom(String name) {
+    return 'De la part de $name';
+  }
+
+  @override
+  String summonReplyBody(String name, String status) {
+    return '$name : $status';
+  }
 }

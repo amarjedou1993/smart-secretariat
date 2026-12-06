@@ -7,7 +7,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/reception.dart';
+import '../../app/summons.dart';
+import '../summons/summon_ui.dart';
+import '../summons/summons_screen.dart' show SummonAlert;
 import '../../core/announcer.dart';
+import '../../core/device_presence.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
@@ -54,8 +58,20 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   bool _visitsPrimed = false;
   bool _noticesPrimed = false;
   Visit? _special;
+  Summon? _summon;
+  final _seenSummons = <String>{};
+  final _summonStatus = <String, SummonStatus>{};
+  bool _summonsPrimed = false;
   final _banners = <_Banner>[];
   final _timers = <String, Timer>{};
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(surfaceProvider) == Surface.device) {
+      ref.read(devicePresenceProvider).start();
+    }
+  }
 
   @override
   void dispose() {
@@ -81,6 +97,13 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (c?.alert == AlertStyle.special) {
         HapticFeedback.heavyImpact();
         setState(() => _special = v);
+        ref
+            .read(devicePresenceProvider)
+            .notify(
+              AppLocalizations.of(context)
+                  .arrivalTitle(categoryName(context, c)),
+              v.visitorName,
+            );
         final ar = Localizations.localeOf(context).languageCode == 'ar';
         ref
             .read(announcerProvider)
@@ -126,6 +149,63 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
+  void _onSummons(List<Summon>? all) {
+    if (all == null) return;
+    final user = ref.read(currentUserProvider).value;
+    if (!_summonsPrimed) {
+      _summonsPrimed = true;
+      for (final x in all) {
+        _summonStatus[x.id] = x.status;
+        // An unanswered summons still rings after a restart.
+        if (!(x.toPersonId == user?.personId &&
+            x.status == SummonStatus.sent)) {
+          _seenSummons.add(x.id);
+        }
+      }
+    }
+    final l = AppLocalizations.of(context);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    for (final x in all) {
+      final before = _summonStatus[x.id];
+      _summonStatus[x.id] = x.status;
+      // Called in: full screen, chime and voice.
+      if (x.toPersonId == user?.personId &&
+          x.status == SummonStatus.sent &&
+          _seenSummons.add(x.id)) {
+        HapticFeedback.heavyImpact();
+        setState(() => _summon = x);
+        ref
+            .read(devicePresenceProvider)
+            .notify(l.summonAlertTitle, l.summonAlertBody);
+        ref
+            .read(announcerProvider)
+            .announce(l.summonAlertTitle, languageCode: ar ? 'ar' : 'fr');
+      }
+      // Withdrawn while ringing.
+      if (_summon?.id == x.id && !x.isOpen) setState(() => _summon = null);
+      // The minister's side: the answer comes back.
+      if ((user?.role.canSummon ?? false) &&
+          x.toPersonId != user?.personId &&
+          before != null &&
+          before != x.status &&
+          (x.status == SummonStatus.coming ||
+              x.status == SummonStatus.delayed ||
+              x.status == SummonStatus.unavailable)) {
+        ref.read(announcerProvider).chime();
+        _show(
+          _Banner(
+            id: 'reply-${x.id}-${x.status.name}',
+            title: l.summonReplyTitle,
+            body: l.summonReplyBody(x.toName, summonStatusName(l, x)),
+            color: summonStatusColor(x.status),
+            icon: summonStatusIcon(x.status),
+          ),
+          seconds: 10,
+        );
+      }
+    }
+  }
+
   _Banner _arrivalBanner(Visit v, VisitorCategory? c) {
     final l = AppLocalizations.of(context);
     return _Banner(
@@ -161,12 +241,15 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     ref.watch(visitorCategoryMapProvider);
     ref.listen(todayVisitsProvider, (_, next) => _onVisits(next.value));
     ref.listen(noticesProvider, (_, next) => _onNotices(next.value));
+    ref.listen(todaySummonsProvider, (_, next) => _onSummons(next.value));
     ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
       // A different person: start again without replaying old events.
       _visitsPrimed = false;
       _noticesPrimed = false;
+      _summonsPrimed = false;
       setState(() {
         _special = null;
+        _summon = null;
         _banners.clear();
       });
     });
@@ -210,6 +293,14 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             ),
           ),
         ),
+        if (_summon != null)
+          Positioned.fill(
+            child: SummonAlert(
+              key: ValueKey(_summon!.id),
+              summon: _summon!,
+              onDone: () => setState(() => _summon = null),
+            ),
+          ),
         if (special != null)
           Positioned.fill(
             child: SpecialArrival(
@@ -344,7 +435,7 @@ class _BannerCardState extends State<_BannerCard>
 }
 
 /// Full-screen arrival of a diplomat or VIP on the minister's tablet.
-class SpecialArrival extends ConsumerStatefulWidget {
+class SpecialArrival extends ConsumerWidget {
   const SpecialArrival({
     super.key,
     required this.visit,
@@ -357,11 +448,63 @@ class SpecialArrival extends ConsumerStatefulWidget {
   final VoidCallback onLater;
 
   @override
-  ConsumerState<SpecialArrival> createState() => _SpecialArrivalState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final v = visit;
+    final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
+    return AlertStage(
+      color: categoryColor(category),
+      icon: categoryIcon(category),
+      kicker: l.arrivalTitle(categoryName(context, category)),
+      title: v.visitorName,
+      subtitle: v.organisation,
+      body: [l.arrivedAt(hm(context, v.arrivedAt)), ?v.purpose].join(' · '),
+      actions: [
+        PillButton(
+          label: l.admit,
+          height: 56,
+          icon: const Icon(Icons.login),
+          onPressed: onAdmit,
+        ),
+        PillButton(
+          label: l.later,
+          kind: PillKind.ghost,
+          height: 56,
+          onPressed: onLater,
+        ),
+      ],
+    );
+  }
 }
 
-class _SpecialArrivalState extends ConsumerState<SpecialArrival>
-    with TickerProviderStateMixin {
+/// The full-screen alert layout: pulsing ring, kicker, title, actions.
+class AlertStage extends StatefulWidget {
+  const AlertStage({
+    super.key,
+    required this.color,
+    required this.icon,
+    required this.kicker,
+    required this.title,
+    required this.actions,
+    this.subtitle,
+    this.body,
+    this.titleStyle,
+  });
+
+  final Color color;
+  final IconData icon;
+  final String kicker;
+  final String title;
+  final String? subtitle;
+  final String? body;
+  final TextStyle? titleStyle;
+  final List<Widget> actions;
+
+  @override
+  State<AlertStage> createState() => _AlertStageState();
+}
+
+class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
   late final _enter = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 520),
@@ -392,11 +535,8 @@ class _SpecialArrivalState extends ConsumerState<SpecialArrival>
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final v = widget.visit;
-    final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
-    final color = categoryColor(category);
+    final color = widget.color;
     final curve = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
 
     return Material(
@@ -418,7 +558,7 @@ class _SpecialArrivalState extends ConsumerState<SpecialArrival>
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(Space.l),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
+                        constraints: const BoxConstraints(maxWidth: 620),
                         child: Semantics(
                           liveRegion: true,
                           child: Column(
@@ -448,7 +588,7 @@ class _SpecialArrivalState extends ConsumerState<SpecialArrival>
                                       ),
                                     ),
                                     child: Icon(
-                                      categoryIcon(category),
+                                      widget.icon,
                                       color: color,
                                       size: 54,
                                     ),
@@ -457,11 +597,8 @@ class _SpecialArrivalState extends ConsumerState<SpecialArrival>
                               ),
                               const SizedBox(height: Space.xl),
                               Text(
-                                l
-                                    .arrivalTitle(
-                                      categoryName(context, category),
-                                    )
-                                    .toUpperCase(),
+                                widget.kicker.toUpperCase(),
+                                textAlign: TextAlign.center,
                                 style: text.labelSmall?.copyWith(
                                   color: color,
                                   fontSize: 13,
@@ -469,14 +606,14 @@ class _SpecialArrivalState extends ConsumerState<SpecialArrival>
                               ),
                               const SizedBox(height: Space.m),
                               Text(
-                                v.visitorName,
+                                widget.title,
                                 textAlign: TextAlign.center,
-                                style: text.displayMedium,
+                                style: widget.titleStyle ?? text.displayMedium,
                               ),
-                              if (v.organisation != null) ...[
+                              if (widget.subtitle != null) ...[
                                 const SizedBox(height: Space.s),
                                 Text(
-                                  v.organisation!,
+                                  widget.subtitle!,
                                   textAlign: TextAlign.center,
                                   style: text.titleLarge?.copyWith(
                                     color: color,
@@ -485,36 +622,22 @@ class _SpecialArrivalState extends ConsumerState<SpecialArrival>
                               ],
                               const SizedBox(height: Space.l),
                               const OrnamentDivider(width: 160),
-                              const SizedBox(height: Space.l),
-                              Text(
-                                [
-                                  l.arrivedAt(hm(context, v.arrivedAt)),
-                                  ?v.purpose,
-                                ].join(' · '),
-                                textAlign: TextAlign.center,
-                                style: text.bodyLarge?.copyWith(
-                                  color: Palette.muted,
+                              if (widget.body != null) ...[
+                                const SizedBox(height: Space.l),
+                                Text(
+                                  widget.body!,
+                                  textAlign: TextAlign.center,
+                                  style: text.bodyLarge?.copyWith(
+                                    color: Palette.muted,
+                                  ),
                                 ),
-                              ),
+                              ],
                               const SizedBox(height: Space.xl),
                               Wrap(
                                 alignment: WrapAlignment.center,
                                 spacing: Space.m,
                                 runSpacing: Space.m,
-                                children: [
-                                  PillButton(
-                                    label: l.admit,
-                                    height: 56,
-                                    icon: const Icon(Icons.login),
-                                    onPressed: widget.onAdmit,
-                                  ),
-                                  PillButton(
-                                    label: l.later,
-                                    kind: PillKind.ghost,
-                                    height: 56,
-                                    onPressed: widget.onLater,
-                                  ),
-                                ],
+                                children: widget.actions,
                               ),
                             ],
                           ),

@@ -1,0 +1,255 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/summons.dart';
+import '../../core/photo.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
+
+Color urgencyColor(SummonUrgency u) => switch (u) {
+  SummonUrgency.normal => const Color(0xFF93BFA8),
+  SummonUrgency.urgent => const Color(0xFFE3A774),
+  SummonUrgency.immediate => Palette.alert,
+};
+
+String urgencyName(AppLocalizations l, SummonUrgency u) => switch (u) {
+  SummonUrgency.normal => l.urgencyNormal,
+  SummonUrgency.urgent => l.urgencyUrgent,
+  SummonUrgency.immediate => l.urgencyImmediate,
+};
+
+String summonStatusName(AppLocalizations l, Summon s) => switch (s.status) {
+  SummonStatus.sent => l.summonStatusSent,
+  SummonStatus.coming => l.summonStatusComing,
+  SummonStatus.delayed => l.summonStatusDelayed(s.etaMinutes ?? 10),
+  SummonStatus.unavailable => l.summonStatusUnavailable,
+  SummonStatus.arrived => l.summonStatusArrived,
+  SummonStatus.cancelled => l.summonStatusCancelled,
+};
+
+Color summonStatusColor(SummonStatus s) => switch (s) {
+  SummonStatus.sent => Palette.muted,
+  SummonStatus.coming || SummonStatus.arrived => Palette.gold,
+  SummonStatus.delayed => const Color(0xFFE3A774),
+  SummonStatus.unavailable => Palette.alert,
+  SummonStatus.cancelled => Palette.muted,
+};
+
+IconData summonStatusIcon(SummonStatus s) => switch (s) {
+  SummonStatus.sent => Icons.schedule_send_outlined,
+  SummonStatus.coming => Icons.directions_walk,
+  SummonStatus.delayed => Icons.hourglass_bottom,
+  SummonStatus.unavailable => Icons.block,
+  SummonStatus.arrived => Icons.how_to_reg_outlined,
+  SummonStatus.cancelled => Icons.undo,
+};
+
+/// "Convoquer" button for the person card, shown to those who may summon.
+class SummonButton extends ConsumerWidget {
+  const SummonButton({super.key, required this.person});
+  final Person person;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider).value;
+    if (!(user?.role.canSummon ?? false) ||
+        !person.canBeSummoned ||
+        user?.personId == person.id) {
+      return const SizedBox.shrink();
+    }
+    final l = AppLocalizations.of(context);
+    return PillButton(
+      label: l.summon,
+      icon: const Icon(Icons.campaign_outlined, size: 20),
+      expand: true,
+      onPressed: () async {
+        final sent = await showSummonDialog(context, person);
+        if (sent && context.mounted) Navigator.of(context).maybePop();
+      },
+    );
+  }
+}
+
+/// Choose urgency and an optional message, then send. True when sent.
+Future<bool> showSummonDialog(BuildContext context, Person person) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (_) => _SummonDialog(person: person),
+    ) ??
+    false;
+
+class _SummonDialog extends ConsumerStatefulWidget {
+  const _SummonDialog({required this.person});
+  final Person person;
+
+  @override
+  ConsumerState<_SummonDialog> createState() => _SummonDialogState();
+}
+
+class _SummonDialogState extends ConsumerState<_SummonDialog> {
+  SummonUrgency _urgency = SummonUrgency.normal;
+  final _note = TextEditingController();
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    HapticFeedback.mediumImpact();
+    await ref
+        .read(summonServiceProvider)
+        .send(widget.person, urgency: _urgency, note: _note.text);
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    Navigator.of(context).pop(true);
+    toast(context, l.summonSent, icon: Icons.campaign_outlined);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final p = widget.person;
+    final ar = isArabic(context);
+    return FormDialog(
+      title: l.summon,
+      icon: Icons.campaign_outlined,
+      maxWidth: 520,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          height: 46,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        PillButton(
+          label: l.sendSummon,
+          height: 46,
+          icon: const Icon(Icons.send, size: 18),
+          onPressed: _sending ? null : _send,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              GoldAvatar(
+                initials: p.initials,
+                size: 64,
+                photo: photoProvider(p.photoUrl),
+              ),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.fullName, style: text.titleLarge),
+                    Text(
+                      ar ? p.titleAr : p.titleFr,
+                      style: text.bodyMedium?.copyWith(color: Palette.gold),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          Text(l.urgencyLabel, style: text.labelMedium),
+          const SizedBox(height: Space.s),
+          Row(
+            children: [
+              for (final u in SummonUrgency.values) ...[
+                if (u != SummonUrgency.normal) const SizedBox(width: Space.s),
+                Expanded(
+                  child: _UrgencyTile(
+                    urgency: u,
+                    selected: u == _urgency,
+                    onTap: () => setState(() => _urgency = u),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          TextField(
+            controller: _note,
+            minLines: 1,
+            maxLines: 3,
+            decoration: InputDecoration(labelText: l.summonNote),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UrgencyTile extends StatelessWidget {
+  const _UrgencyTile({
+    required this.urgency,
+    required this.selected,
+    required this.onTap,
+  });
+  final SummonUrgency urgency;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final c = urgencyColor(urgency);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 72,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: selected
+                ? c.withValues(alpha: .16)
+                : const Color(0x08FFFFFF),
+            border: Border.all(
+              color: selected ? c : Palette.line,
+              width: selected ? 1.5 : 1,
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                switch (urgency) {
+                  SummonUrgency.normal => Icons.notifications_none,
+                  SummonUrgency.urgent => Icons.notifications_active_outlined,
+                  SummonUrgency.immediate => Icons.priority_high,
+                },
+                color: c,
+                size: 22,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                urgencyName(l, urgency),
+                style: TextStyle(
+                  color: selected ? c : Palette.text,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
