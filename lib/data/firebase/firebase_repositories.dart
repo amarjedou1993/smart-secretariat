@@ -260,7 +260,9 @@ class FirebaseDirectoryRepository implements DirectoryRepository {
     if (!includeInactive) q = q.where('active', isEqualTo: true);
     return q.snapshots().map(
       (s) =>
-          s.docs.map((d) => Person.fromMap(d.id, d.data())).toList()
+          s.docs
+              .map((d) => _withDemoPortrait(Person.fromMap(d.id, d.data())))
+              .toList()
             ..sort((a, b) => a.fullName.compareTo(b.fullName)),
     );
   }
@@ -472,4 +474,20 @@ class FirebaseAccountRepository implements AccountRepository {
     if (code != null) batch.delete(_db.collection('deviceCodes').doc(code));
     await batch.commit();
   }
+}
+
+/// Demo project only: a fictional demo person without a photo shows the
+/// bundled portrait on every device, whoever is signed in (the stored record
+/// is only updated when the super-admin signs in). A renamed person or one
+/// with their own photo is left as it is.
+final _demoPortraits = {
+  for (final p in DemoData.people)
+    if (p.photoUrl != null) p.id: (p.fullName, p.photoUrl!),
+};
+
+Person _withDemoPortrait(Person p) {
+  if (p.photoUrl != null) return p;
+  final demo = _demoPortraits[p.id];
+  if (demo == null || demo.$1 != p.fullName) return p;
+  return p.copyWith(photoUrl: demo.$2);
 }
