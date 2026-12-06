@@ -259,14 +259,23 @@ class AppScrollBehavior extends MaterialScrollBehavior {
     ScrollableDetails details,
   ) {
     final bar = super.buildScrollbar(context, child, details);
-    if (bar is! Scrollbar ||
-        axisDirectionToAxis(details.direction) == Axis.vertical) {
-      return bar;
+    if (bar is! Scrollbar) return bar; // touch platforms: none
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final vertical = axisDirectionToAxis(details.direction) == Axis.vertical;
+    if (phone || !vertical) {
+      return Scrollbar(
+        controller: details.controller,
+        thumbVisibility: false,
+        child: child,
+      );
     }
+    // The rail gets its own lane so it never sits on top of cards.
     return Scrollbar(
       controller: details.controller,
-      thumbVisibility: false,
-      child: child,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 14),
+        child: child,
+      ),
     );
   }
 }
