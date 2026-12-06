@@ -59,6 +59,9 @@ class WelcomeScreen extends ConsumerWidget {
     final isAdmin = user?.role == Role.superAdmin;
     final canManage = user?.role.canManageDirectory ?? false;
     final greeting = now.hour < 13 ? l.goodMorning : l.goodEvening;
+    final comma = Localizations.localeOf(context).languageCode == 'ar'
+        ? '،'
+        : ',';
     final firstName = (user?.displayName ?? '').split(' ').first;
 
     final stats = [
@@ -181,7 +184,7 @@ class WelcomeScreen extends ConsumerWidget {
 
     return AppShell(
       location: '/',
-      title: '$greeting, $firstName',
+      title: '$greeting$comma $firstName',
       showHeader: false,
       child: LayoutBuilder(
         builder: (context, page) {
@@ -192,7 +195,10 @@ class WelcomeScreen extends ConsumerWidget {
             ),
             children: [
               Reveal(
-                child: _HeroBanner(greeting: '$greeting, $firstName', now: now),
+                child: _HeroBanner(
+                  greeting: '$greeting$comma $firstName',
+                  now: now,
+                ),
               ),
               const SizedBox(height: Space.l),
               // Key figures: a row on wide screens, a swipeable strip on phones.
