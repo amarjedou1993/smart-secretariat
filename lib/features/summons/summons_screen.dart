@@ -14,6 +14,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/alerts.dart' show AlertStage;
 import '../reception/reception_ui.dart';
 import 'summon_ui.dart';
@@ -121,10 +122,13 @@ class SummonCard extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            GoldAvatar(
-              initials: person?.initials ?? '?',
-              size: 36,
-              photo: photoProvider(person?.photoUrl),
+            PersonTap(
+              person: person,
+              child: GoldAvatar(
+                initials: person?.initials ?? '?',
+                size: 36,
+                photo: photoProvider(person?.photoUrl),
+              ),
             ),
             const SizedBox(width: Space.m),
             Expanded(child: NameText(s.toName, style: text.bodyLarge)),
@@ -153,10 +157,13 @@ class SummonCard extends ConsumerWidget {
           final narrow = box.maxWidth < 620;
           final who = Row(
             children: [
-              GoldAvatar(
-                initials: person?.initials ?? '?',
-                size: 64,
-                photo: photoProvider(person?.photoUrl),
+              PersonTap(
+                person: person,
+                child: GoldAvatar(
+                  initials: person?.initials ?? '?',
+                  size: 64,
+                  photo: photoProvider(person?.photoUrl),
+                ),
               ),
               const SizedBox(width: Space.m),
               Expanded(

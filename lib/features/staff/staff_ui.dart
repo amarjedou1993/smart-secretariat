@@ -11,6 +11,7 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
 import '../../core/widgets/modal.dart';
 
@@ -204,10 +205,13 @@ class AudienceCard extends ConsumerWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    GoldAvatar(
-                      initials: person?.initials ?? '?',
-                      size: 44,
-                      photo: photoProvider(person?.photoUrl),
+                    PersonTap(
+                      person: person,
+                      child: GoldAvatar(
+                        initials: person?.initials ?? '?',
+                        size: 44,
+                        photo: photoProvider(person?.photoUrl),
+                      ),
                     ),
                     if (presence != null)
                       PositionedDirectional(

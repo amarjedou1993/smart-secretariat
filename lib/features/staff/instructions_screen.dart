@@ -13,6 +13,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
 import 'staff_ui.dart';
 import '../../core/widgets/modal.dart';
@@ -304,10 +305,13 @@ class InstructionCard extends ConsumerWidget {
             Row(
               children: [
                 if (decider)
-                  GoldAvatar(
-                    initials: person?.initials ?? '?',
-                    size: 40,
-                    photo: photoProvider(person?.photoUrl),
+                  PersonTap(
+                    person: person,
+                    child: GoldAvatar(
+                      initials: person?.initials ?? '?',
+                      size: 40,
+                      photo: photoProvider(person?.photoUrl),
+                    ),
                   )
                 else
                   IconBadge(

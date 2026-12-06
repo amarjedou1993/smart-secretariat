@@ -16,6 +16,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../agenda/agenda_screen.dart' show showAppointmentDetails;
 import '../directory/directory_screen.dart' show showPersonDetails, personHero;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
@@ -312,7 +313,12 @@ class WelcomeScreen extends ConsumerWidget {
                           category: catMap[upcoming[i].categoryId],
                           now: now,
                           first: i == 0,
-                          onTap: () => context.go('/agenda'),
+                          // That appointment, not the whole agenda.
+                          onTap: () => showAppointmentDetails(
+                            context,
+                            upcoming[i],
+                            canEdit: role?.canManageAgenda ?? false,
+                          ),
                         ),
                       ),
                     ),

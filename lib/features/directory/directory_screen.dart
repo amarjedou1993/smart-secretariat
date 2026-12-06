@@ -702,6 +702,39 @@ Future<void> showPersonDetails(
   );
 }
 
+/// Makes a person's avatar or name open their card, wherever it appears
+/// (summons, instructions, audiences): a face always leads to the person.
+class PersonTap extends ConsumerWidget {
+  const PersonTap({super.key, required this.person, required this.child});
+  final Person? person;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = person;
+    if (p == null) return child;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          final dirs = await ref
+              .read(directoryRepositoryProvider)
+              .watchDirectorates()
+              .first;
+          if (!context.mounted) return;
+          await showPersonDetails(
+            context,
+            p,
+            dirs.where((d) => d.id == p.directorateId).firstOrNull,
+          );
+        },
+        child: child,
+      ),
+    );
+  }
+}
+
 /// Hero around a person's portrait, so the directory card can grow into
 /// the person sheet. The flying photo keeps its rounded corners on the way.
 Widget personHero(Person person, {required Widget child, bool enabled = true}) {

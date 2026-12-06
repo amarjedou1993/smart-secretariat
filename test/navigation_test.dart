@@ -139,6 +139,33 @@ void main() {
     expect(container.read(routerProvider).state.uri.path, '/');
   });
 
+  testWidgets('home: tapping an appointment opens that appointment', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth);
+    await tester.pumpAndSettle();
+    final now = DateTime(2026, 12, 7, 10, 47);
+    final next =
+        (container.read(todayAgendaProvider).value ?? const <Appointment>[])
+            .where(
+              (a) =>
+                  a.status == AppointmentStatus.scheduled &&
+                  a.start.add(Duration(minutes: a.minutes)).isAfter(now),
+            )
+            .toList()
+          ..sort((a, b) => a.start.compareTo(b.start));
+    expect(next, isNotEmpty);
+    final name = findText(next.first.visitorName).first;
+    await tester.ensureVisible(name);
+    await tester.pumpAndSettle();
+    await tester.tap(name);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppointmentDetails), findsOneWidget);
+    expect(container.read(routerProvider).state.uri.path, '/');
+  });
+
   testWidgets('phone: swiping a visitor admits them', (tester) async {
     final auth = FakeAuthRepository();
     await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');

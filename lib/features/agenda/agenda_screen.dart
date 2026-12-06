@@ -231,28 +231,41 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     );
   }
 
-  void _openDetails(BuildContext context, Appointment a, bool canEdit) {
-    showAppDialog<void>(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(Space.m),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
-          child: SingleChildScrollView(
-            child: AppointmentDetails(
-              appointment: a,
-              canEdit: canEdit,
-              opaque: true,
-              onClose: () => Navigator.of(context).pop(),
-              onMoved: (d) => _select(_dateOf(d)),
-            ),
-          ),
+  void _openDetails(BuildContext context, Appointment a, bool canEdit) =>
+      showAppointmentDetails(
+        context,
+        a,
+        canEdit: canEdit,
+        onMoved: (d) => _select(_dateOf(d)),
+      );
+}
+
+/// One appointment's details over the current page (agenda, home, a
+/// notice), so a tap on an appointment always opens that appointment.
+Future<void> showAppointmentDetails(
+  BuildContext context,
+  Appointment a, {
+  required bool canEdit,
+  ValueChanged<DateTime>? onMoved,
+}) => showAppDialog<void>(
+  context: context,
+  builder: (context) => Dialog(
+    backgroundColor: Colors.transparent,
+    insetPadding: const EdgeInsets.all(Space.m),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: SingleChildScrollView(
+        child: AppointmentDetails(
+          appointment: a,
+          canEdit: canEdit,
+          opaque: true,
+          onClose: () => Navigator.of(context).pop(),
+          onMoved: onMoved ?? (_) {},
         ),
       ),
-    );
-  }
-}
+    ),
+  ),
+);
 
 class _WeekNavigator extends StatelessWidget {
   const _WeekNavigator({
