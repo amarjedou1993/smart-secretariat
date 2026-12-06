@@ -32,11 +32,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // DEMO signing key, kept in this private repository (Amar's choice,
+    // 2026-12-06) so every CI build has the same signature and installs over
+    // the previous one. The ministry trial (phase 6) gets its own key, kept
+    // outside the repository.
+    signingConfigs {
+        create("demo") {
+            val password = file("demo-signing.password").readText().trim()
+            storeFile = file("demo-signing.jks")
+            storePassword = password
+            keyAlias = "smartsec"
+            keyPassword = password
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("demo")
         }
     }
 }
