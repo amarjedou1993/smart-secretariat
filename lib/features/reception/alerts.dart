@@ -127,6 +127,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
               languageCode: ar ? 'ar' : 'fr',
             );
       } else {
+        // Unavailable: only VIP and diplomat arrivals reach the minister;
+        // the others still wait in the queue, in silence.
+        if (!ref.read(ministerAvailableProvider)) continue;
         if (c?.alert == AlertStyle.priority) {
           ref.read(announcerProvider).chime();
         }

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/app/reception.dart';
+import 'package:smart_secretariat/app/router.dart';
+import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/core/announcer.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
@@ -202,6 +204,62 @@ void main() {
     await tester.pump(const Duration(seconds: 7));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ahmed vient d'), findsNothing);
+  });
+
+  testWidgets('unavailable: a citizen waits in silence, a diplomat still '
+      'alerts the minister', (tester) async {
+    final container = await _pumpApp(tester, signIn: _asMinister);
+    container.read(routerProvider).go('/visitors');
+    await tester.pumpAndSettle();
+    expect(findText('Disponible'), findsOneWidget);
+    await tester.tap(findText('Disponible'));
+    await tester.pumpAndSettle();
+    expect(container.read(ministerAvailableProvider), isFalse);
+    expect(findText('Indisponible'), findsOneWidget);
+    expect(findText('Le Ministre est indisponible.'), findsOneWidget);
+
+    await container
+        .read(receptionProvider)
+        .registerVisit(visitorName: 'Ahmed', categoryId: 'citizen');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ahmed vient d'), findsNothing);
+
+    await container
+        .read(receptionProvider)
+        .registerVisit(visitorName: 'S.E. Ambassadeur', categoryId: 'diplomat');
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SpecialArrival), findsOneWidget);
+  });
+
+  testWidgets('the minister can receive several visitors at once', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester, signIn: _asAdmin);
+    final reception = container.read(receptionProvider);
+    final a = await reception.registerVisit(
+      visitorName: 'Premier invité',
+      categoryId: 'official',
+    );
+    final b = await reception.registerVisit(
+      visitorName: 'Second invité',
+      categoryId: 'official',
+    );
+    await reception.admit(a);
+    await reception.admit(b);
+    container.read(routerProvider).go('/visitors');
+    // The live dot keeps breathing while someone is inside: pump, not settle.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final inside = container
+        .read(todayVisitsProvider)
+        .value!
+        .where((v) => v.status == VisitStatus.withHost)
+        .map((v) => v.visitorName);
+    expect(inside, containsAll(['Premier invité', 'Second invité']));
+    expect(findText('AVEC LE MINISTRE · 2'), findsOneWidget);
+    expect(findText("Terminer l'audience"), findsNWidgets(2));
   });
 
   test(

@@ -538,6 +538,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyQueue => 'لا أحد في الانتظار حاليًا.';
 
   @override
+  String get ministerAvailable => 'متاح';
+
+  @override
+  String get ministerUnavailable => 'غير متاح';
+
+  @override
+  String get ministerUnavailableLine => 'الوزير غير متاح.';
+
+  @override
+  String get availabilityHint =>
+      'المس للتغيير. عند عدم التوفر: تنبيهات كبار الزوار والدبلوماسيين فقط.';
+
+  @override
   String get nobodyWithMinister => 'الوزير متاح.';
 
   @override

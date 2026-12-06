@@ -1097,6 +1097,30 @@ abstract class AppLocalizations {
   /// **'Personne n\'attend pour le moment.'**
   String get emptyQueue;
 
+  /// No description provided for @ministerAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get ministerAvailable;
+
+  /// No description provided for @ministerUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible'**
+  String get ministerUnavailable;
+
+  /// No description provided for @ministerUnavailableLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le Ministre est indisponible.'**
+  String get ministerUnavailableLine;
+
+  /// No description provided for @availabilityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez pour changer. Indisponible : seules les arrivées VIP et diplomates vous alertent.'**
+  String get availabilityHint;
+
   /// No description provided for @nobodyWithMinister.
   ///
   /// In fr, this message translates to:

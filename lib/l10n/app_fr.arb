@@ -209,6 +209,10 @@
   "visitorLeft": "Parti sans être reçu",
   "giveAppointment": "Donner un rendez-vous",
   "emptyQueue": "Personne n'attend pour le moment.",
+  "ministerAvailable": "Disponible",
+  "ministerUnavailable": "Indisponible",
+  "ministerUnavailableLine": "Le Ministre est indisponible.",
+  "availabilityHint": "Touchez pour changer. Indisponible : seules les arrivées VIP et diplomates vous alertent.",
   "nobodyWithMinister": "Le Ministre est disponible.",
   "withoutAppointment": "Sans rendez-vous",
   "linkAppointment": "A un rendez-vous aujourd'hui",
@@ -257,8 +261,12 @@
   "@hoursMinutes": {
     "description": "Duration over an hour, e.g. 1 h 05.",
     "placeholders": {
-      "hours": {"type": "int"},
-      "minutes": {"type": "String"}
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
     }
   },
   "minutesShort": "{count} min",
@@ -654,5 +662,11 @@
   "undo": "Rétablir",
   "hideCancelled": "Masquer les annulés",
   "showCancelled": "Voir les annulés ({count})",
-  "@showCancelled": {"placeholders": {"count": {"type": "int"}}}
+  "@showCancelled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

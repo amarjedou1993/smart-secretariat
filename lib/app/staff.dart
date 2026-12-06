@@ -36,6 +36,15 @@ final presenceProvider = StreamProvider<Map<String, Presence>>((ref) {
   return ref.watch(presenceRepositoryProvider).watchAll();
 });
 
+/// The minister's own switch, "available" or "unavailable", with no reason
+/// asked. Stored as the minister's presence (away = unavailable), so every
+/// screen, and later the office screens, show the same state live.
+final ministerAvailableProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(presenceProvider.select((m) => m.value?[pilotHostId])) !=
+      Presence.away,
+);
+
 /// The pending portrait of the signed-in person.
 final myPhotoRequestProvider = StreamProvider<PhotoRequest?>((ref) {
   final id = ref.watch(_sessionProvider.select((u) => u?.personId));
@@ -105,6 +114,11 @@ class StaffService {
     if (id == null || id.isEmpty) return Future.value();
     return _ref.read(presenceRepositoryProvider).set(id, p);
   }
+
+  /// Only the minister sets this, from the switch.
+  Future<void> setMinisterAvailable(bool available) => _ref
+      .read(presenceRepositoryProvider)
+      .set(pilotHostId, available ? Presence.office : Presence.away);
 
   Future<void> submitPhoto(Person me, String photo) => _ref
       .read(photoRequestRepositoryProvider)

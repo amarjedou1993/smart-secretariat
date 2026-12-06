@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
+import '../reception/availability.dart';
 import '../reception/alerts.dart' show NoticeBell;
 
 final _peopleProvider = StreamProvider<List<Person>>(
@@ -846,6 +847,8 @@ class _HeroBanner extends StatelessWidget {
                           ),
                           SizedBox(height: wide ? Space.m : Space.s),
                           const OrnamentDivider(width: 140),
+                          const SizedBox(height: Space.m),
+                          const MinisterAvailability(large: true),
                           if (wide) ...[
                             const SizedBox(height: Space.m),
                             Text(
@@ -980,6 +983,8 @@ class _PhoneTop extends StatelessWidget {
                       color: Palette.goldLight,
                     ),
                   ),
+                const SizedBox(height: 12),
+                const MinisterAvailability(),
               ],
             ),
           ),

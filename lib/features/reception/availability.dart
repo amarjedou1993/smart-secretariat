@@ -1,0 +1,133 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/staff.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+
+const availableColor = Color(0xFF7FD1A5);
+const unavailableColor = Color(0xFFE8806E);
+
+/// "Disponible / Indisponible": the minister flips it with one tap, no
+/// reason asked. Everyone who handles visitors sees it, read-only.
+/// Hidden for people who have nothing to do with visitors.
+class MinisterAvailability extends ConsumerWidget {
+  const MinisterAvailability({super.key, this.large = false});
+
+  /// Taller switch, for the waiting room card.
+  final bool large;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
+    if (role == null || !role.seesVisitors) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final available = ref.watch(ministerAvailableProvider);
+    final canSwitch = role == Role.minister;
+    final color = available ? availableColor : unavailableColor;
+    final label = available ? l.ministerAvailable : l.ministerUnavailable;
+    final h = large ? 44.0 : 36.0;
+
+    final pill = AnimatedContainer(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      height: h,
+      padding: EdgeInsetsDirectional.only(start: 6, end: canSwitch ? 6 : 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        color: color.withValues(alpha: .14),
+        border: Border.all(color: color.withValues(alpha: .45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 280),
+            width: h - 12,
+            height: h - 12,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+            child: Icon(
+              available ? PhosphorIconsBold.check : PhosphorIconsBold.minus,
+              size: large ? 16 : 14,
+              color: Palette.night,
+            ),
+          ),
+          const SizedBox(width: 8),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: Text(
+              label,
+              key: ValueKey(available),
+              style: TextStyle(
+                fontSize: large ? 15 : 13.5,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ),
+          if (canSwitch) ...[
+            const SizedBox(width: 10),
+            _MiniSwitch(on: available, color: color),
+          ],
+        ],
+      ),
+    );
+
+    if (!canSwitch) {
+      return Semantics(label: label, child: pill);
+    }
+    return Tooltip(
+      message: l.availabilityHint,
+      child: Semantics(
+        button: true,
+        toggled: available,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.mediumImpact();
+            ref.read(staffServiceProvider).setMinisterAvailable(!available);
+          },
+          child: pill,
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniSwitch extends StatelessWidget {
+  const _MiniSwitch({required this.on, required this.color});
+  final bool on;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 240),
+    width: 34,
+    height: 20,
+    padding: const EdgeInsets.all(2),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(99),
+      color: on ? color.withValues(alpha: .55) : Palette.surfaceHigh,
+    ),
+    child: AnimatedAlign(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutBack,
+      alignment: on
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Container(
+        width: 16,
+        height: 16,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Palette.text,
+        ),
+      ),
+    ),
+  );
+}

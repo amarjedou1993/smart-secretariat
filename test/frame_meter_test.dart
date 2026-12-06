@@ -9,7 +9,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: FrameMeter(child: Scaffold(body: Center(child: BuildTag()))),
+        home: FrameMeter(
+          child: Scaffold(body: Center(child: BuildTag())),
+        ),
       ),
     );
     expect(find.textContaining('img/s'), findsNothing);

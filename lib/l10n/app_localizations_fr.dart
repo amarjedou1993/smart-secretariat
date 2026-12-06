@@ -545,6 +545,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyQueue => 'Personne n\'attend pour le moment.';
 
   @override
+  String get ministerAvailable => 'Disponible';
+
+  @override
+  String get ministerUnavailable => 'Indisponible';
+
+  @override
+  String get ministerUnavailableLine => 'Le Ministre est indisponible.';
+
+  @override
+  String get availabilityHint =>
+      'Touchez pour changer. Indisponible : seules les arrivées VIP et diplomates vous alertent.';
+
+  @override
   String get nobodyWithMinister => 'Le Ministre est disponible.';
 
   @override

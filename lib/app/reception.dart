@@ -192,17 +192,12 @@ class ReceptionService {
         .setRank(v.id, rankBetween(before, after));
   }
 
-  /// Shows the visitor in; whoever was with the minister is done.
-  Future<void> admit(Visit visit) async {
-    final repo = _ref.read(visitRepositoryProvider);
-    final now = _now();
-    for (final v in _ref.read(todayVisitsProvider).value ?? const <Visit>[]) {
-      if (v.status == VisitStatus.withHost && v.id != visit.id) {
-        await _finishVisit(v);
-      }
-    }
-    await repo.setStatus(visit.id, VisitStatus.withHost, at: now);
-  }
+  /// Shows the visitor in. The minister can receive several visitors at
+  /// once (a delegation, two guests): those already inside stay until
+  /// their own audience is ended.
+  Future<void> admit(Visit visit) => _ref
+      .read(visitRepositoryProvider)
+      .setStatus(visit.id, VisitStatus.withHost, at: _now());
 
   Future<void> finish(Visit visit) => _finishVisit(visit);
 

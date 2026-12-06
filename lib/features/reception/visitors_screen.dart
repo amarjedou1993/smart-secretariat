@@ -13,6 +13,8 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../agenda/appointment_editor.dart';
+import '../../app/staff.dart';
+import 'availability.dart';
 import 'reception_ui.dart';
 import 'register_visitor.dart';
 
@@ -681,30 +683,35 @@ class _WithMinister extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final visits = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
-    final current = visits
-        .where((v) => v.status == VisitStatus.withHost)
-        .firstOrNull;
-    final category = current == null
-        ? null
-        : ref.watch(visitorCategoryMapProvider)[current.categoryId];
-    final now = ref.watch(minuteProvider);
+    // Several visitors can be with the minister at once (a delegation).
+    final inside =
+        visits.where((v) => v.status == VisitStatus.withHost).toList()..sort(
+          (a, b) => (a.admittedAt ?? a.arrivedAt).compareTo(
+            b.admittedAt ?? b.arrivedAt,
+          ),
+        );
+    final available = ref.watch(ministerAvailableProvider);
+    final busy = inside.isNotEmpty;
+    final glow = busy
+        ? Palette.gold
+        : available
+        ? Palette.muted
+        : unavailableColor;
 
-    return AnimatedSwitcher(
+    return AnimatedSize(
       duration: const Duration(milliseconds: 320),
-      switchInCurve: Curves.easeOutCubic,
-      transitionBuilder: (child, a) => FadeTransition(
-        opacity: a,
-        child: SizeTransition(sizeFactor: a, child: child),
-      ),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
       child: Container(
-        key: ValueKey(current?.id),
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(
-            color: current == null
+            color: busy
+                ? Palette.gold.withValues(alpha: .7)
+                : available
                 ? Palette.stroke
-                : Palette.gold.withValues(alpha: .7),
+                : unavailableColor.withValues(alpha: .45),
           ),
           gradient: Elevation.fill,
           boxShadow: Elevation.card,
@@ -725,8 +732,7 @@ class _WithMinister extends ConsumerWidget {
                     ).resolve(Directionality.of(context)),
                     radius: 1.3,
                     colors: [
-                      (current == null ? Palette.muted : Palette.gold)
-                          .withValues(alpha: .14),
+                      glow.withValues(alpha: .14),
                       const Color(0x000B2D23),
                     ],
                   ),
@@ -740,68 +746,116 @@ class _WithMinister extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      _LiveDot(active: current != null),
+                      _LiveDot(active: busy),
                       const SizedBox(width: Space.s),
-                      Text(
-                        l.withMinister.toUpperCase(),
-                        style: text.labelSmall?.copyWith(color: Palette.gold),
+                      Expanded(
+                        child: Text(
+                          // "AVEC LE MINISTRE · 2" stays short next to
+                          // the availability switch.
+                          inside.length > 1
+                              ? '${l.withMinister.toUpperCase()} · ${inside.length}'
+                              : l.withMinister.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelSmall?.copyWith(color: Palette.gold),
+                        ),
                       ),
+                      const SizedBox(width: Space.s),
+                      const MinisterAvailability(),
                     ],
                   ),
                   const SizedBox(height: Space.m),
-                  if (current == null)
+                  if (!busy)
                     Text(
-                      l.nobodyWithMinister,
-                      style: text.titleLarge?.copyWith(color: Palette.muted),
-                    )
-                  else ...[
-                    Text(current.visitorName, style: text.headlineMedium),
-                    if (current.organisation != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          current.organisation!,
-                          style: text.bodyMedium?.copyWith(color: Palette.gold),
-                        ),
+                      available
+                          ? l.nobodyWithMinister
+                          : l.ministerUnavailableLine,
+                      style: text.titleLarge?.copyWith(
+                        color: available ? Palette.muted : unavailableColor,
                       ),
-                    const SizedBox(height: Space.m),
-                    Row(
-                      children: [
-                        Flexible(child: CategoryPill(category: category)),
-                        const SizedBox(width: Space.s),
-                        const Icon(
-                          PhosphorIconsLight.clock,
-                          size: 16,
-                          color: Palette.muted,
+                    )
+                  else
+                    for (var i = 0; i < inside.length; i++) ...[
+                      if (i > 0)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: Space.m),
+                          child: Divider(height: 1, color: Palette.stroke),
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          duration(
-                            l,
-                            now.difference(
-                              current.admittedAt ?? current.arrivedAt,
-                            ),
-                          ),
-                          style: text.bodyMedium,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: Space.l),
-                    PillButton(
-                      label: l.finishVisit,
-                      kind: PillKind.ghost,
-                      height: 44,
-                      icon: const Icon(PhosphorIconsLight.check, size: 18),
-                      onPressed: () =>
-                          ref.read(receptionProvider).finish(current),
-                    ),
-                  ],
+                      _Inside(visit: inside[i], compact: inside.length > 1),
+                    ],
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One visitor with the minister: name, organisation, category, time in,
+/// and the button that ends this audience only.
+class _Inside extends ConsumerWidget {
+  const _Inside({required this.visit, required this.compact});
+  final Visit visit;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final category = ref.watch(visitorCategoryMapProvider)[visit.categoryId];
+    final now = ref.watch(minuteProvider);
+    final since = duration(
+      l,
+      now.difference(visit.admittedAt ?? visit.arrivedAt),
+    );
+    final finish = PillButton(
+      label: l.finishVisit,
+      kind: PillKind.ghost,
+      height: compact ? 38 : 44,
+      icon: const Icon(PhosphorIconsLight.check, size: 18),
+      onPressed: () => ref.read(receptionProvider).finish(visit),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          isolate(visit.visitorName),
+          style: compact ? text.headlineSmall : text.headlineMedium,
+        ),
+        if (visit.organisation != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              isolate(visit.organisation!),
+              style: text.bodyMedium?.copyWith(color: Palette.gold),
+            ),
+          ),
+        const SizedBox(height: Space.s + 4),
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            CategoryPill(category: category),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  PhosphorIconsLight.clock,
+                  size: 16,
+                  color: Palette.muted,
+                ),
+                const SizedBox(width: 4),
+                Text(since, style: text.bodyMedium),
+              ],
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? Space.m : Space.l),
+        finish,
+      ],
     );
   }
 }
