@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/fake/fake_reception.dart';
 import '../data/fake/fake_repositories.dart';
@@ -79,12 +80,32 @@ final deviceProfileProvider = FutureProvider<DeviceProfile?>(
 );
 
 /// The interface language: French by default, Arabic on demand.
+/// The choice is kept on the device and restored at the next start.
 class LocaleController extends Notifier<Locale> {
-  @override
-  Locale build() =>
-      const Locale(String.fromEnvironment('LOCALE', defaultValue: 'fr'));
+  static const _key = 'locale';
+  static const _define = String.fromEnvironment('LOCALE');
 
-  void set(Locale locale) => state = locale;
+  @override
+  Locale build() {
+    if (_define.isEmpty) _restore();
+    return Locale(_define.isEmpty ? 'fr' : _define);
+  }
+
+  Future<void> _restore() async {
+    try {
+      final saved = (await SharedPreferences.getInstance()).getString(_key);
+      if (saved != null && saved != state.languageCode) state = Locale(saved);
+    } on Object {
+      // No storage (tests): keep French.
+    }
+  }
+
+  void set(Locale locale) {
+    state = locale;
+    SharedPreferences.getInstance()
+        .then((p) => p.setString(_key, locale.languageCode))
+        .ignore();
+  }
 }
 
 final localeProvider = NotifierProvider<LocaleController, Locale>(

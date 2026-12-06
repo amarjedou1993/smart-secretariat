@@ -266,7 +266,6 @@ class _Sidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final user = ref.watch(currentUserProvider).value;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
       width: 264,
@@ -330,53 +329,7 @@ class _Sidebar extends ConsumerWidget {
                   const Spacer(),
                   const _LanguageToggle(),
                   const SizedBox(height: Space.m),
-                  if (user != null)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Palette.line),
-                        color: const Color(0x0AFFFFFF),
-                      ),
-                      child: Row(
-                        children: [
-                          GoldAvatar(initials: user.initials, size: 40),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user.displayName,
-                                  style: text.titleMedium?.copyWith(
-                                    fontSize: 14,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  roleName(l, user.role),
-                                  style: text.bodySmall?.copyWith(
-                                    fontSize: 12,
-                                    color: Palette.gold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: l.signOut,
-                            icon: const Icon(
-                              Icons.logout,
-                              size: 20,
-                              color: Palette.muted,
-                            ),
-                            onPressed: () =>
-                                ref.read(authRepositoryProvider).signOut(),
-                          ),
-                        ],
-                      ),
-                    ),
+                  const _UserCard(),
                 ],
               ),
             ),
@@ -388,10 +341,17 @@ class _Sidebar extends ConsumerWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.dest, required this.selected});
+  const _NavItem({
+    required this.dest,
+    required this.selected,
+    this.inSheet = false,
+  });
 
   final NavDest dest;
   final bool selected;
+
+  /// Closes the account sheet before navigating.
+  final bool inSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -401,7 +361,11 @@ class _NavItem extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => context.go(dest.path),
+          onTap: () {
+            final router = GoRouter.of(context);
+            if (inSheet) Navigator.of(context).pop();
+            router.go(dest.path);
+          },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             height: 48,
@@ -449,14 +413,112 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-class _BottomNav extends StatelessWidget {
+/// Signed-in person with the sign-out button (sidebar and account sheet).
+class _UserCard extends ConsumerWidget {
+  const _UserCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final user = ref.watch(currentUserProvider).value;
+    if (user == null) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Palette.line),
+        color: const Color(0x0AFFFFFF),
+      ),
+      child: Row(
+        children: [
+          GoldAvatar(initials: user.initials, size: 40),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user.displayName,
+                  style: text.titleMedium?.copyWith(fontSize: 14),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  roleName(l, user.role),
+                  style: text.bodySmall?.copyWith(
+                    fontSize: 12,
+                    color: Palette.gold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l.signOut,
+            icon: const Icon(Icons.logout, size: 20, color: Palette.muted),
+            onPressed: () {
+              Navigator.of(context).maybePop();
+              ref.read(authRepositoryProvider).signOut();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Phone and tablet navigation. The last item opens the account sheet:
+/// person, sign-out, language, and the pages that do not fit the bar.
+class _BottomNav extends ConsumerWidget {
   const _BottomNav({required this.dests, required this.selected});
 
   final List<NavDest> dests;
   final int selected;
 
+  static const _maxItems = 4;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    final shown = dests.length <= _maxItems
+        ? dests
+        : dests.take(_maxItems - 1).toList();
+    final overflow = dests.skip(shown.length).toList();
+    final overflowSelected = selected >= shown.length;
+
+    Widget item({
+      required Widget icon,
+      required String label,
+      required bool on,
+      required VoidCallback onTap,
+    }) => Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              icon,
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: on ? Palette.gold : Palette.muted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
     return Container(
       decoration: const BoxDecoration(
         color: Color(0x66000000),
@@ -468,37 +530,90 @@ class _BottomNav extends StatelessWidget {
           height: 64,
           child: Row(
             children: [
-              for (var i = 0; i < dests.length; i++)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => context.go(dests[i].path),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          i == selected ? dests[i].selectedIcon : dests[i].icon,
-                          color: i == selected ? Palette.gold : Palette.muted,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          dests[i].label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: i == selected ? Palette.gold : Palette.muted,
-                          ),
-                        ),
-                      ],
+              for (var i = 0; i < shown.length; i++)
+                item(
+                  icon: Icon(
+                    i == selected ? shown[i].selectedIcon : shown[i].icon,
+                    color: i == selected ? Palette.gold : Palette.muted,
+                  ),
+                  label: shown[i].label,
+                  on: i == selected,
+                  onTap: () => context.go(shown[i].path),
+                ),
+              item(
+                icon: Container(
+                  padding: const EdgeInsets.all(1.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: overflowSelected ? Palette.gold : Palette.line,
                     ),
                   ),
+                  child: GoldAvatar(initials: user?.initials ?? '', size: 24),
                 ),
+                label: l.menu,
+                on: overflowSelected,
+                onTap: () => _openAccountSheet(
+                  context,
+                  overflow,
+                  selected - shown.length,
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  void _openAccountSheet(
+    BuildContext context,
+    List<NavDest> overflow,
+    int selectedInOverflow,
+  ) => showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: const Color(0xFF0B2D23),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.card)),
+      side: BorderSide(color: Palette.cardBorder),
+    ),
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Palette.line,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.l),
+            const _UserCard(),
+            if (overflow.isNotEmpty) ...[
+              const SizedBox(height: Space.m),
+              for (var i = 0; i < overflow.length; i++)
+                _NavItem(
+                  dest: overflow[i],
+                  selected: i == selectedInOverflow,
+                  inSheet: true,
+                ),
+            ],
+            const SizedBox(height: Space.m),
+            const Frieze(height: 8, opacity: .3),
+            const SizedBox(height: Space.m),
+            const _LanguageToggle(),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _LanguageToggle extends ConsumerWidget {

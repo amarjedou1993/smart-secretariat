@@ -210,4 +210,22 @@ void main() {
       expect(notices.single.to, unesco.start.add(const Duration(days: 1)));
     },
   );
+
+  testWidgets('on a tablet in portrait, the menu holds language and sign-out', (
+    tester,
+  ) async {
+    final container = await _pumpApp(
+      tester,
+      signIn: _asMinister,
+      size: const Size(800, 1280),
+    );
+    await tester.tap(find.text('Menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    expect(container.read(localeProvider).languageCode, 'ar');
+    await tester.tap(find.byIcon(Icons.logout));
+    await tester.pumpAndSettle();
+    expect(container.read(authRepositoryProvider).currentUser, isNull);
+  });
 }
