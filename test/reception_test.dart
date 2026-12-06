@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/app/reception.dart';
+import 'package:smart_secretariat/core/announcer.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -12,6 +13,7 @@ import 'package:smart_secretariat/features/reception/alerts.dart';
 import 'package:smart_secretariat/features/reception/visitors_screen.dart';
 
 final _clock = DateTime(2026, 12, 7, 10, 47);
+late SilentAnnouncer _lastAnnouncer;
 DateTime _now() => _clock;
 
 Future<ProviderContainer> _pumpApp(
@@ -24,11 +26,14 @@ Future<ProviderContainer> _pumpApp(
   addTearDown(tester.view.reset);
   final auth = FakeAuthRepository();
   await signIn(auth);
+  final announcer = SilentAnnouncer();
+  _lastAnnouncer = announcer;
   final container = ProviderContainer(
     overrides: [
       surfaceProvider.overrideWithValue(Surface.dashboard),
       authRepositoryProvider.overrideWithValue(auth),
       clockProvider.overrideWithValue(_now),
+      announcerProvider.overrideWithValue(announcer),
     ],
   );
   addTearDown(container.dispose);
@@ -135,6 +140,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SpecialArrival), findsOneWidget);
     expect(find.text('S.E. Ambassadeur'), findsOneWidget);
+    expect(_lastAnnouncer.spoken, ['fr:Visiteur Diplomate']);
     await tester.tap(find.text('Faire entrer').last);
     await tester.pumpAndSettle();
     expect(find.byType(SpecialArrival), findsNothing);

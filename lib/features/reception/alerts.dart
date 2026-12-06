@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/reception.dart';
+import '../../core/announcer.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
@@ -79,9 +80,18 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       final c = ref.read(visitorCategoryMapProvider)[v.categoryId];
       if (c?.alert == AlertStyle.special) {
         HapticFeedback.heavyImpact();
-        SystemSound.play(SystemSoundType.alert);
         setState(() => _special = v);
+        final ar = Localizations.localeOf(context).languageCode == 'ar';
+        ref
+            .read(announcerProvider)
+            .announce(
+              ar ? 'زائر ${c!.nameAr}' : 'Visiteur ${c!.nameFr}',
+              languageCode: ar ? 'ar' : 'fr',
+            );
       } else {
+        if (c?.alert == AlertStyle.priority) {
+          ref.read(announcerProvider).chime();
+        }
         _show(
           _arrivalBanner(v, c),
           seconds: c?.alert == AlertStyle.priority ? 12 : 6,
