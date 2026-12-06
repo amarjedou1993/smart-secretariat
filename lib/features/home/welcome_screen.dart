@@ -53,7 +53,10 @@ class WelcomeScreen extends ConsumerWidget {
     final waitingCount = role?.seesVisitors ?? false
         ? ref.watch(waitingVisitsProvider).length
         : null;
-    final people = ref.watch(_peopleProvider).value ?? const <Person>[];
+    final people = [
+      for (final p in ref.watch(_peopleProvider).value ?? const <Person>[])
+        if (p.role != Role.minister) p,
+    ];
     final categories =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final accounts = ref.watch(_accountsProvider).value ?? const <Account>[];
@@ -63,7 +66,10 @@ class WelcomeScreen extends ConsumerWidget {
     final comma = Localizations.localeOf(context).languageCode == 'ar'
         ? '،'
         : ',';
-    final firstName = (user?.displayName ?? '').split(' ').first;
+    // The minister is addressed by title, everyone else by first name.
+    final firstName = user?.role == Role.minister
+        ? l.ministerAddress
+        : (user?.displayName ?? '').split(' ').first;
 
     final stats = [
       if (todayCount != null)
@@ -378,10 +384,8 @@ class WelcomeScreen extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Text(
-                              isolate(p.fullName),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            NameText(
+                              p.fullName,
                               style: text.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -630,12 +634,7 @@ class _UpcomingCard extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            Text(
-              isolate(a.visitorName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleLarge,
-            ),
+            NameText(a.visitorName, style: text.titleLarge),
             const SizedBox(height: 2),
             Text(
               a.organisation ?? a.subject ?? '',
@@ -1054,17 +1053,17 @@ class _Shortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 96,
+    height: 112,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 6),
+      separatorBuilder: (_, _) => const SizedBox(width: 2),
       itemBuilder: (context, i) {
         final (icon, label, path) = items[i];
         final accent = _accents[i % _accents.length];
         return SizedBox(
-          width: 78,
+          width: 88,
           child: Pressable(
             radius: 20,
             semanticLabel: label,
@@ -1092,12 +1091,16 @@ class _Shortcuts extends StatelessWidget {
                   child: Icon(icon, size: 26, color: Palette.night),
                 ),
                 const SizedBox(height: 8),
+                // Two short lines rather than a cut word ("Salle
+                // d'attente", "Convocations").
                 Text(
                   label,
-                  maxLines: 1,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12,
+                    height: 1.2,
                     fontWeight: FontWeight.w600,
                     color: Palette.text,
                   ),

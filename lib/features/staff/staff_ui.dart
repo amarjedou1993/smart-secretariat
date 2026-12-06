@@ -222,13 +222,11 @@ class AudienceCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        isolate(r.fromName),
+                      NameText(
+                        r.fromName,
                         style: text.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         ar ? r.fromTitleAr : r.fromTitleFr,

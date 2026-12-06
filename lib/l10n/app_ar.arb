@@ -84,6 +84,7 @@
   "enrolmentHelp": "على الجهاز اللوحي، افتح التطبيق وأدخل هذا الرمز مرة واحدة فقط.",
   "revoke": "سحب الصلاحية",
   "revokeConfirm": "سحب صلاحية {name}؟ لن يتمكن الحساب من الدخول بعد الآن.",
+  "ministerAddress": "معالي الوزير",
   "roleMinister": "الوزير",
   "roleSecretariat": "الأمانة",
   "roleReception": "الاستقبال",

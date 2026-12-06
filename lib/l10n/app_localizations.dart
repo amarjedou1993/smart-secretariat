@@ -599,6 +599,12 @@ abstract class AppLocalizations {
   /// **'Retirer l\'accès de {name} ? Le compte ne pourra plus se connecter.'**
   String revokeConfirm(String name);
 
+  /// No description provided for @ministerAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monsieur le Ministre'**
+  String get ministerAddress;
+
   /// No description provided for @roleMinister.
   ///
   /// In fr, this message translates to:

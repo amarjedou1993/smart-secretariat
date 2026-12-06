@@ -68,6 +68,7 @@ abstract final class DemoData {
   static const people = [
     Person(
       id: 'minister',
+      photoUrl: 'asset:assets/demo/minister.jpg',
       fullName: 'Monsieur le Ministre',
       titleFr: 'Ministre de la Culture',
       titleAr: 'وزير الثقافة',
@@ -78,6 +79,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-as',
+      photoUrl: 'asset:assets/demo/p-as.jpg',
       fullName: 'Ahmed Salem Ould Mohamed',
       titleFr: 'Secrétaire général',
       titleAr: 'الأمين العام',
@@ -89,6 +91,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-sb',
+      photoUrl: 'asset:assets/demo/p-sb.jpg',
       fullName: 'Sidi Mohamed Ould Brahim',
       titleFr: 'Directeur du Patrimoine culturel',
       titleAr: 'مدير التراث الثقافي',
@@ -100,6 +103,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-ma',
+      photoUrl: 'asset:assets/demo/p-ma.jpg',
       fullName: 'Mariem Mint Ahmed',
       titleFr: 'Directrice des Arts et du Spectacle',
       titleAr: 'مديرة الفنون والعروض',
@@ -109,6 +113,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-ca',
+      photoUrl: 'asset:assets/demo/p-ca.jpg',
       fullName: 'Cheikh Ould Abdallahi',
       titleFr: 'Directeur du Livre et de la Lecture',
       titleAr: 'مدير الكتاب والمطالعة',
@@ -118,6 +123,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-ac',
+      photoUrl: 'asset:assets/demo/p-ac.jpg',
       fullName: 'Aïchetou Mint Cheikh',
       titleFr: 'Directrice adjointe du Patrimoine',
       titleAr: 'مديرة التراث المساعدة',
@@ -127,6 +133,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-fs',
+      photoUrl: 'asset:assets/demo/p-fs.jpg',
       fullName: 'Fatimetou Mint Sidi',
       titleFr: 'Conseillère juridique',
       titleAr: 'المستشارة القانونية',
@@ -136,6 +143,7 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-be',
+      photoUrl: 'asset:assets/demo/p-be.jpg',
       fullName: 'Brahim Ould Ely',
       titleFr: 'Conseiller chargé de la communication',
       titleAr: 'المستشار المكلف بالاتصال',
@@ -145,12 +153,45 @@ abstract final class DemoData {
     ),
     Person(
       id: 'p-km',
+      photoUrl: 'asset:assets/demo/p-km.jpg',
       fullName: 'Khadijetou Mint Moctar',
       titleFr: 'Chargée de mission',
       titleAr: 'مكلفة بمهمة',
       categoryId: 'mission',
       role: Role.chargeDeMission,
       directorateId: 'cabinet',
+    ),
+    Person(
+      id: 'p-ml',
+      photoUrl: 'asset:assets/demo/p-ml.jpg',
+      fullName: 'Mohamed Lemine Ould Babe',
+      titleFr: 'Directeur adjoint des Arts et du Spectacle',
+      titleAr: 'المدير المساعد للفنون والعروض',
+      categoryId: 'deputy',
+      role: Role.deputyDirector,
+      directorateId: 'arts',
+      office: 'Bureau 118',
+      extension: '1118',
+    ),
+    Person(
+      id: 'p-ab',
+      photoUrl: 'asset:assets/demo/p-ab.jpg',
+      fullName: 'Abdallahi Ould Sidi Mahmoud',
+      titleFr: 'Chargé de mission',
+      titleAr: 'مكلف بمهمة',
+      categoryId: 'mission',
+      role: Role.chargeDeMission,
+      directorateId: 'cabinet',
+    ),
+    Person(
+      id: 'p-em',
+      photoUrl: 'asset:assets/demo/p-em.jpg',
+      fullName: 'El Moustapha Ould Yahya',
+      titleFr: 'Chargé de mission',
+      titleAr: 'مكلف بمهمة',
+      categoryId: 'mission',
+      role: Role.chargeDeMission,
+      directorateId: 'books',
     ),
   ];
 

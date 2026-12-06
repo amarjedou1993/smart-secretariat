@@ -62,7 +62,13 @@ class GoldAvatar extends StatelessWidget {
           ),
           child: ClipOval(
             child: photo != null
-                ? Image(image: photo!, fit: BoxFit.cover)
+                ? Image(
+                    image: photo!,
+                    fit: BoxFit.cover,
+                    // Faces sit in the upper part of a portrait.
+                    alignment: const Alignment(0, -.4),
+                    gaplessPlayback: true,
+                  )
                 : DecoratedBox(
                     decoration: const BoxDecoration(
                       gradient: RadialGradient(
@@ -539,7 +545,13 @@ class PersonPortrait extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (photo != null)
-            Image(image: photo!, fit: BoxFit.cover)
+            Image(
+              image: photo!,
+              fit: BoxFit.cover,
+              // Faces sit in the upper part of a portrait.
+              alignment: const Alignment(0, -.4),
+              gaplessPlayback: true,
+            )
           else ...[
             DecoratedBox(
               decoration: BoxDecoration(
@@ -596,6 +608,36 @@ class PersonPortrait extends StatelessWidget {
 /// direction, so punctuation stays where it was typed ("FR et AR." and not
 /// ".FR et AR"), and Arabic inside the French interface too.
 String isolate(String s) => s.isEmpty ? s : '\u2068$s\u2069';
+
+final _arabic = RegExp(
+  r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
+);
+
+/// A single-line name in its own script direction but on the interface's
+/// reading side, so a Latin name in the Arabic interface is cut at its end
+/// ("Ahmed Salem Ould…") and not at its start.
+class NameText extends StatelessWidget {
+  const NameText(this.name, {super.key, this.style, this.maxLines = 1});
+
+  final String name;
+  final TextStyle? style;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtlUi = Directionality.of(context) == TextDirection.rtl;
+    return Text(
+      name,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      textDirection: _arabic.hasMatch(name)
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+      textAlign: rtlUi ? TextAlign.right : TextAlign.left,
+      style: style,
+    );
+  }
+}
 
 /// Swipe towards the reading end to do the card's main action (admit,
 /// acknowledge...). The card springs back and the list updates by itself.
@@ -659,4 +701,123 @@ class SwipeAction extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Placeholder shapes with a soft light sweeping across, shown while the
+/// first data arrives, instead of an empty page that then jumps.
+class Shimmer extends StatefulWidget {
+  const Shimmer({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Shimmer> createState() => _ShimmerState();
+}
+
+class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) => ShaderMask(
+      blendMode: BlendMode.srcATop,
+      shaderCallback: (r) {
+        final x = -1.5 + 3 * _c.value;
+        return LinearGradient(
+          begin: Alignment(x - .6, -.3),
+          end: Alignment(x + .6, .3),
+          colors: const [
+            Color(0x00FFFFFF),
+            Color(0x14F2EDE1),
+            Color(0x00FFFFFF),
+          ],
+        ).createShader(r);
+      },
+      child: child,
+    ),
+  );
+}
+
+/// One rounded placeholder block.
+class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({
+    super.key,
+    this.width,
+    required this.height,
+    this.radius = 12,
+  });
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: Palette.surface,
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
+}
+
+/// A column of card-shaped placeholders, for lists still loading.
+class SkeletonList extends StatelessWidget {
+  const SkeletonList({super.key, this.count = 4, this.height = 96});
+  final int count;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Shimmer(
+    child: Column(
+      children: [
+        for (var i = 0; i < count; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.s + 2),
+            child: Container(
+              height: height,
+              padding: const EdgeInsets.all(Space.m),
+              decoration: BoxDecoration(
+                color: Palette.surfaceLow,
+                borderRadius: BorderRadius.circular(Radii.card),
+                border: Border.all(color: Palette.stroke),
+              ),
+              child: Row(
+                children: [
+                  const SkeletonBox(width: 48, height: 48, radius: 24),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FractionallySizedBox(
+                          widthFactor: .7 - (i % 3) * .12,
+                          child: const SkeletonBox(height: 16),
+                        ),
+                        const SizedBox(height: 10),
+                        FractionallySizedBox(
+                          widthFactor: .45,
+                          child: const SkeletonBox(height: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }

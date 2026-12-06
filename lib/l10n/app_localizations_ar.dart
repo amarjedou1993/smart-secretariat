@@ -288,6 +288,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get ministerAddress => 'معالي الوزير';
+
+  @override
   String get roleMinister => 'الوزير';
 
   @override

@@ -64,7 +64,10 @@ class FirebaseAuthRepository implements AuthRepository {
       initials: (m['initials'] as String?) ?? '',
       role: _role(m['role']),
     );
-    if (user.role == Role.superAdmin) unawaited(_seedDemoAgendaOnce());
+    if (user.role == Role.superAdmin) {
+      unawaited(_seedDemoAgendaOnce());
+      unawaited(_syncDemoPortraits());
+    }
     return user;
   }
 
@@ -82,6 +85,33 @@ class FirebaseAuthRepository implements AuthRepository {
       await batch.commit();
     } on FirebaseException {
       // Rules not updated yet: the agenda simply starts empty.
+    }
+  }
+
+  /// Demo project only: gives the fictional demo people their bundled
+  /// portraits and adds demo people that came after the first seeding.
+  /// A person someone already edited (other name, own photo) is left alone.
+  Future<void> _syncDemoPortraits() async {
+    try {
+      final people = _db.collection('people');
+      final batch = _db.batch();
+      var changes = 0;
+      for (final p in DemoData.people) {
+        final doc = await people.doc(p.id).get();
+        final m = doc.data();
+        if (m == null) {
+          batch.set(people.doc(p.id), p.toMap());
+          changes++;
+        } else if (m['photoUrl'] == null &&
+            m['fullName'] == p.fullName &&
+            p.photoUrl != null) {
+          batch.update(people.doc(p.id), {'photoUrl': p.photoUrl});
+          changes++;
+        }
+      }
+      if (changes > 0) await batch.commit();
+    } on FirebaseException {
+      // Not allowed or offline: the directory keeps its initials.
     }
   }
 

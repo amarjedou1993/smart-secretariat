@@ -85,7 +85,9 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final people = ref.watch(_peopleProvider).value ?? const <Person>[];
+    final peopleAsync = ref.watch(_peopleProvider);
+    final loading = peopleAsync.isLoading && !peopleAsync.hasValue;
+    final people = peopleAsync.value ?? const <Person>[];
     final categories =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final directorates = {
@@ -95,7 +97,9 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
     };
 
     final query = _search.text;
+    // The minister heads the ministry and is not one of the staff cards.
     final matching = people
+        .where((p) => p.role != Role.minister)
         .where((p) => matchesPerson(p, query, directorates))
         .toList();
     final visible = matching
@@ -145,7 +149,14 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ),
             ),
           ),
-          if (visible.isEmpty)
+          if (loading)
+            const SliverPadding(
+              padding: EdgeInsets.only(top: Space.l),
+              sliver: SliverToBoxAdapter(
+                child: SkeletonList(count: 5, height: 104),
+              ),
+            )
+          else if (visible.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
@@ -386,7 +397,7 @@ class PersonCard extends ConsumerWidget {
                         PositionedDirectional(
                           start: 10,
                           bottom: 10,
-                          child: PresencePill(presence),
+                          child: _OnPhoto(PresencePill(presence)),
                         ),
                     ],
                   ),
@@ -394,10 +405,8 @@ class PersonCard extends ConsumerWidget {
               ),
             ),
             SizedBox(height: phone ? 10 : 12),
-            Text(
-              isolate(person.fullName),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            NameText(
+              person.fullName,
               style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
                 fontWeight: phone ? FontWeight.w600 : null,
               ),
@@ -425,6 +434,21 @@ class PersonCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Dark backing so a translucent pill stays readable on a light photo.
+class _OnPhoto extends StatelessWidget {
+  const _OnPhoto(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Palette.night.withValues(alpha: .82),
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: child,
+  );
 }
 
 /// Phone extension on a frosted tag over the portrait.
@@ -476,7 +500,7 @@ Future<void> showPersonDetails(
       children: [
         SizedBox(
           width: double.infinity,
-          height: 340,
+          height: photo != null ? 420 : 340,
           child: PersonPortrait(
             name: person.fullName,
             initials: person.initials,
@@ -485,6 +509,26 @@ Future<void> showPersonDetails(
             initialsAlignment: const Alignment(0, -.62),
             child: Stack(
               children: [
+                // The photo melts into the sheet, so the name sits on calm
+                // dark ground under the face, never over it.
+                if (photo != null)
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0, .5, .78, 1],
+                          colors: [
+                            Color(0x00000000),
+                            Color(0x00000000),
+                            Color(0xD90B2C22),
+                            Palette.surfaceLow,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 PositionedDirectional(
                   top: Space.s,
                   end: Space.s,
@@ -532,7 +576,7 @@ Future<void> showPersonDetails(
                           if (p == null) return const SizedBox.shrink();
                           return Padding(
                             padding: const EdgeInsets.only(top: 10),
-                            child: PresencePill(p),
+                            child: _OnPhoto(PresencePill(p)),
                           );
                         },
                       ),

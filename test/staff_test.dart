@@ -188,7 +188,10 @@ void main() {
         .read(directoryRepositoryProvider)
         .watchPeople()
         .first;
-    expect(people.firstWhere((p) => p.id == 'p-sb').photoUrl, isNull);
+    expect(
+      people.firstWhere((p) => p.id == 'p-sb').photoUrl,
+      'asset:assets/demo/p-sb.jpg',
+    );
 
     final pending = await container
         .read(photoRequestRepositoryProvider)

@@ -317,14 +317,12 @@ class InstructionCard extends ConsumerWidget {
                   ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    isolate(decider ? i.toName : i.fromName),
+                  child: NameText(
+                    decider ? i.toName : i.fromName,
                     style: text.bodyMedium?.copyWith(
                       color: Palette.gold,
                       fontWeight: FontWeight.w600,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: Space.s),

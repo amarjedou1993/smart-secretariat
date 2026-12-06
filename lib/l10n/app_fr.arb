@@ -126,6 +126,7 @@
       }
     }
   },
+  "ministerAddress": "Monsieur le Ministre",
   "roleMinister": "Ministre",
   "roleSecretariat": "Secrétariat",
   "roleReception": "Accueil",

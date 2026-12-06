@@ -9,13 +9,15 @@ import 'package:material_ui/material_ui.dart';
 /// (a data: URI of about 30 KB). This works the same on Firebase and on the
 /// ministry's own server, with no separate file storage to run.
 
-/// Image provider for a stored photo (data: URI or web address), or null.
+/// Image provider for a stored photo (data: URI, bundled `asset:` path for
+/// the demo portraits, or web address), or null.
 ImageProvider? photoProvider(String? photo) {
   if (photo == null || photo.isEmpty) return null;
   if (photo.startsWith('data:')) {
     final comma = photo.indexOf(',');
     return MemoryImage(base64Decode(photo.substring(comma + 1)));
   }
+  if (photo.startsWith('asset:')) return AssetImage(photo.substring(6));
   return NetworkImage(photo);
 }
 

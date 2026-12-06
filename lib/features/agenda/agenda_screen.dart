@@ -50,7 +50,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     final today = ref.watch(todayProvider).value ?? _today;
     final day = _day ?? today;
     final weekStart = mondayOf(day);
-    final week = ref.watch(weekAgendaProvider(weekStart)).value ?? const [];
+    final weekAsync = ref.watch(weekAgendaProvider(weekStart));
+    final loading = weekAsync.isLoading && !weekAsync.hasValue;
+    final week = weekAsync.value ?? const [];
     // Cancelled appointments leave the day at once; they stay one tap away.
     final cancelledCount = week
         .where(
@@ -147,6 +149,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     items: dayItems,
                     onOpen: (a) => _openDetails(context, a, canEdit),
                     cancelledCount: cancelledCount,
+                    loading: loading,
                     showCancelled: _showCancelled,
                     onToggleCancelled: () =>
                         setState(() => _showCancelled = !_showCancelled),
@@ -839,10 +842,8 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
               builder: (context, box) {
                 final tall = box.maxHeight >= 60;
                 final roomy = box.maxWidth >= 360;
-                final name = Text(
-                  isolate(a.visitorName),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                final name = NameText(
+                  a.visitorName,
                   style: TextStyle(
                     fontFamily: isArabic(context) ? Fonts.arabic : Fonts.serif,
                     fontSize: tall ? 19 : 16,
@@ -894,10 +895,8 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                       box.maxHeight >= 84)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 2),
-                                      child: Text(
-                                        isolate(a.organisation!),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
+                                      child: NameText(
+                                        a.organisation!,
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall,
@@ -1406,7 +1405,9 @@ class _DayList extends ConsumerWidget {
     this.cancelledCount = 0,
     this.showCancelled = false,
     this.onToggleCancelled,
+    this.loading = false,
   });
+  final bool loading;
   final List<Appointment> items;
   final ValueChanged<Appointment> onOpen;
   final int cancelledCount;
@@ -1418,6 +1419,7 @@ class _DayList extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final categories = ref.watch(visitorCategoryMapProvider);
     final text = Theme.of(context).textTheme;
+    if (loading) return const SkeletonList(count: 5, height: 88);
     if (items.isEmpty) {
       return Align(
         alignment: Alignment.topCenter,

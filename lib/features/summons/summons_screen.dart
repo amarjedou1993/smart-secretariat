@@ -127,14 +127,7 @@ class SummonCard extends ConsumerWidget {
               photo: photoProvider(person?.photoUrl),
             ),
             const SizedBox(width: Space.m),
-            Expanded(
-              child: Text(
-                isolate(s.toName),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodyLarge,
-              ),
-            ),
+            Expanded(child: NameText(s.toName, style: text.bodyLarge)),
             Text(hm(context, s.createdAt), style: text.bodySmall),
             const SizedBox(width: Space.m),
             statusPill,
