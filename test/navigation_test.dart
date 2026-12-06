@@ -74,6 +74,8 @@ void main() {
     await tester.tap(find.text('Menu'));
     await tester.pumpAndSettle();
     expect(find.text('Annuaire'), findsOneWidget);
+    // The running build is named at the bottom of the menu.
+    expect(find.text('Version dev', skipOffstage: false), findsOneWidget);
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
     expect(find.text('Annuaire'), findsNothing);

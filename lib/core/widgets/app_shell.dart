@@ -760,6 +760,7 @@ class _BottomNav extends ConsumerWidget {
                 const Frieze(height: 8, opacity: .3),
                 const SizedBox(height: Space.m),
                 const _LanguageToggle(),
+                const BuildTag(),
               ],
             ),
           ),
