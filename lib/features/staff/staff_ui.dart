@@ -12,6 +12,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../../core/widgets/modal.dart';
 
 /// Shared pieces of "Mon espace" and of the audience requests.
 
@@ -358,7 +359,7 @@ DateTime suggestedStart(DateTime now) {
 
 /// The staff member's request form.
 Future<void> showAudienceRequestForm(BuildContext context, Person me) =>
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       barrierColor: const Color(0xCC03130E),
       builder: (_) => _RequestForm(me: me),
@@ -584,7 +585,7 @@ Future<void> showAudienceDecision(
   BuildContext context,
   AudienceRequest r,
   AudienceStatus decision,
-) => showDialog<void>(
+) => showAppDialog<void>(
   context: context,
   barrierColor: const Color(0xCC03130E),
   builder: (_) => _DecisionDialog(request: r, decision: decision),
@@ -742,7 +743,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
 
 /// The requester answers a proposed time with another one.
 Future<void> showAskAnotherTime(BuildContext context, AudienceRequest r) =>
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       barrierColor: const Color(0xCC03130E),
       builder: (_) => _AnotherTime(request: r),

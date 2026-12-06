@@ -10,6 +10,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../../core/widgets/modal.dart';
 
 /// Creates an appointment at [start], or edits [existing]. Returns the saved
 /// appointment, or null when cancelled.
@@ -18,7 +19,7 @@ Future<Appointment?> showAppointmentEditor(
   Appointment? existing,
   DateTime? start,
   Visit? fromVisit,
-}) => showDialog<Appointment>(
+}) => showAppDialog<Appointment>(
   context: context,
   builder: (_) => _AppointmentEditor(
     existing: existing,

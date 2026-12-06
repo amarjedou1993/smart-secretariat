@@ -14,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import '../summons/summon_ui.dart';
 import '../../app/staff.dart' show presenceProvider;
 import '../staff/staff_ui.dart';
+import '../../core/widgets/modal.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -460,7 +461,7 @@ Future<void> showPersonDetails(
   final text = Theme.of(context).textTheme;
   final ar = Localizations.localeOf(context).languageCode == 'ar';
   final photo = photoProvider(person.photoUrl);
-  return showDialog<void>(
+  return showAppDialog<void>(
     context: context,
     barrierColor: const Color(0xCC03130E),
     builder: (context) => Dialog(

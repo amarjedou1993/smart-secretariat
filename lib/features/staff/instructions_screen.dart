@@ -15,6 +15,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import 'staff_ui.dart';
+import '../../core/widgets/modal.dart';
 
 /// Instructions: the minister's board, the person's card, and the dialogs.
 
@@ -427,7 +428,7 @@ Future<String?> askNote(
   required String action,
 }) {
   final c = TextEditingController();
-  return showDialog<String>(
+  return showAppDialog<String>(
     context: context,
     barrierColor: const Color(0xCC03130E),
     builder: (context) => FormDialog(
@@ -456,7 +457,7 @@ Future<String?> askNote(
 }
 
 Future<void> showNewInstruction(BuildContext context, {Person? to}) =>
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       barrierColor: const Color(0xCC03130E),
       builder: (_) => _NewInstruction(initial: to),

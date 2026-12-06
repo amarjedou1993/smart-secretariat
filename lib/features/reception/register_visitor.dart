@@ -11,10 +11,11 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../agenda/appointment_editor.dart';
 import 'reception_ui.dart';
+import '../../core/widgets/modal.dart';
 
 /// Reception registers a visitor who has just arrived. Picking one of
 /// today's appointments fills the form.
-Future<void> showRegisterVisitor(BuildContext context) => showDialog<void>(
+Future<void> showRegisterVisitor(BuildContext context) => showAppDialog<void>(
   context: context,
   builder: (_) => const _RegisterVisitor(),
 );

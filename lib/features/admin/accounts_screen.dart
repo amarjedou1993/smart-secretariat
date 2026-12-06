@@ -11,6 +11,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/modal.dart';
 
 final _accountsProvider = StreamProvider<List<Account>>(
   (ref) => ref.watch(accountRepositoryProvider).watchAll(),
@@ -192,7 +193,7 @@ Future<void> _confirmRevoke(
   Account a,
 ) async {
   final l = AppLocalizations.of(context);
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     barrierColor: const Color(0xCC03130E),
     builder: (context) => FormDialog(
@@ -220,7 +221,7 @@ Future<void> _confirmRevoke(
 }
 
 Future<void> _showCreate(BuildContext context, WidgetRef ref) =>
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       barrierColor: const Color(0xCC03130E),
       builder: (_) => const _CreateAccountDialog(),

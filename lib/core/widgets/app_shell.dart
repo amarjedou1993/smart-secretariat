@@ -14,6 +14,7 @@ import '../theme/tokens.dart';
 import '../../features/reception/alerts.dart' show NoticeBell;
 import 'ornaments.dart';
 import 'ui.dart';
+import 'modal.dart';
 
 /// One destination of the main navigation.
 class NavDest {
@@ -691,7 +692,7 @@ class _BottomNav extends ConsumerWidget {
     BuildContext context,
     List<NavDest> overflow,
     int selectedInOverflow,
-  ) => showModalBottomSheet<void>(
+  ) => showAppSheet<void>(
     context: context,
     backgroundColor: Palette.surfaceLow,
     isScrollControlled: true,

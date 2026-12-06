@@ -15,6 +15,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../../core/widgets/modal.dart';
 
 Color urgencyColor(SummonUrgency u) => switch (u) {
   SummonUrgency.normal => const Color(0xFF93BFA8),
@@ -82,7 +83,7 @@ class SummonButton extends ConsumerWidget {
 
 /// Choose urgency and an optional message, then send. True when sent.
 Future<bool> showSummonDialog(BuildContext context, Person person) async =>
-    await showDialog<bool>(
+    await showAppDialog<bool>(
       context: context,
       builder: (_) => _SummonDialog(person: person),
     ) ??

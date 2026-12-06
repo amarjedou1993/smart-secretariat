@@ -24,6 +24,7 @@ import '../../l10n/app_localizations.dart';
 import 'reception_ui.dart';
 import '../staff/instructions_screen.dart'
     show instructionColor, instructionIcon, instructionStatusName;
+import '../../core/widgets/modal.dart';
 
 /// Live alerts drawn above every screen:
 /// - on the minister's devices, a visitor's arrival, with the strength set
@@ -924,7 +925,7 @@ class NoticeBell extends ConsumerWidget {
       tooltip: l.unreadNotices(unread),
       badge: unread,
       onPressed: () async {
-        await showDialog<void>(
+        await showAppDialog<void>(
           context: context,
           builder: (_) => const _NoticePanel(),
         );

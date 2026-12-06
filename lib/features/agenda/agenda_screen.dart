@@ -16,6 +16,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import 'appointment_editor.dart';
+import '../../core/widgets/modal.dart';
 
 /// The minister's agenda: a week strip, the day as a timeline, and the
 /// selected appointment in a side panel (a dialog on phones).
@@ -204,7 +205,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   }
 
   void _openDetails(BuildContext context, Appointment a, bool canEdit) {
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
@@ -1141,7 +1142,7 @@ class AppointmentDetails extends ConsumerWidget {
     }
 
     Future<void> cancel() async {
-      final ok = await showDialog<bool>(
+      final ok = await showAppDialog<bool>(
         context: context,
         builder: (context) => FormDialog(
           title: l.cancelAppointment,

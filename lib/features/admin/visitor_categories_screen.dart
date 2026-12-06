@@ -11,6 +11,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../../core/widgets/modal.dart';
 
 /// Super-admin: visitor categories, their priority in the queue and the
 /// alert the minister gets when such a visitor arrives.
@@ -113,7 +114,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
     );
   }
 
-  void _edit(BuildContext context, VisitorCategory? c) => showDialog<void>(
+  void _edit(BuildContext context, VisitorCategory? c) => showAppDialog<void>(
     context: context,
     builder: (_) => _Editor(existing: c),
   );

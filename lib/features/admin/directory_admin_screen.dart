@@ -12,6 +12,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/widgets/modal.dart';
 
 final _allPeopleProvider = StreamProvider<List<Person>>(
   (ref) =>
@@ -357,7 +358,7 @@ Future<void> showPersonEditor(
   BuildContext context,
   WidgetRef ref,
   Person? person,
-) => showDialog<void>(
+) => showAppDialog<void>(
   context: context,
   barrierColor: const Color(0xCC03130E),
   builder: (_) => _PersonEditor(person: person),
@@ -641,7 +642,7 @@ Future<void> _showCategoryEditor(
   final fr = TextEditingController(text: cat?.nameFr);
   final arName = TextEditingController(text: cat?.nameAr);
   final form = GlobalKey<FormState>();
-  return showDialog<void>(
+  return showAppDialog<void>(
     context: context,
     barrierColor: const Color(0xCC03130E),
     builder: (context) {
