@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/phosphor.dart';
@@ -399,6 +399,7 @@ class _Sidebar extends ConsumerWidget {
                   const _LanguageToggle(),
                   const SizedBox(height: Space.m),
                   const _UserCard(),
+                  const BuildTag(),
                 ],
               ),
             ),
@@ -570,7 +571,6 @@ class _BottomNav extends ConsumerWidget {
     final shown = dests.length <= _maxItems
         ? dests
         : dests.take(_maxItems - 1).toList();
-    final overflow = dests.skip(shown.length).toList();
     final overflowSelected = selected >= shown.length;
 
     Widget item({
@@ -682,7 +682,7 @@ class _BottomNav extends ConsumerWidget {
                 on: overflowSelected,
                 onTap: () => _openAccountSheet(
                   context,
-                  overflow,
+                  shown.length,
                   selected - shown.length,
                 ),
               ),
@@ -695,7 +695,7 @@ class _BottomNav extends ConsumerWidget {
 
   void _openAccountSheet(
     BuildContext context,
-    List<NavDest> overflow,
+    int shownCount,
     int selectedInOverflow,
   ) => showAppSheet<void>(
     context: context,
@@ -705,40 +705,55 @@ class _BottomNav extends ConsumerWidget {
       borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       side: BorderSide(color: Palette.stroke),
     ),
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Palette.line,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+    // Built from the live language and role, so switching the language in
+    // the sheet relabels its links at once.
+    builder: (context) => Consumer(
+      builder: (context, ref, _) {
+        final overflow = navFor(
+          AppLocalizations.of(context),
+          ref.watch(currentUserProvider).value?.role,
+        ).skip(shownCount).toList();
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              Space.l,
+              Space.m,
+              Space.l,
+              Space.l,
             ),
-            const SizedBox(height: Space.l),
-            const _UserCard(),
-            if (overflow.isNotEmpty) ...[
-              const SizedBox(height: Space.m),
-              for (var i = 0; i < overflow.length; i++)
-                _NavItem(
-                  dest: overflow[i],
-                  selected: i == selectedInOverflow,
-                  inSheet: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Palette.line,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                 ),
-            ],
-            const SizedBox(height: Space.m),
-            const Frieze(height: 8, opacity: .3),
-            const SizedBox(height: Space.m),
-            const _LanguageToggle(),
-          ],
-        ),
-      ),
+                const SizedBox(height: Space.l),
+                const _UserCard(),
+                if (overflow.isNotEmpty) ...[
+                  const SizedBox(height: Space.m),
+                  for (var i = 0; i < overflow.length; i++)
+                    _NavItem(
+                      dest: overflow[i],
+                      selected: i == selectedInOverflow,
+                      inSheet: true,
+                    ),
+                ],
+                const SizedBox(height: Space.m),
+                const Frieze(height: 8, opacity: .3),
+                const SizedBox(height: Space.m),
+                const _LanguageToggle(),
+              ],
+            ),
+          ),
+        );
+      },
     ),
   );
 }
@@ -1284,5 +1299,28 @@ class _BackArrow extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// Which build is running ("Version 1a2b3c4"), so a report can always be
+/// matched to the code. Set by CI with --dart-define=BUILD=<commit>.
+class BuildTag extends StatelessWidget {
+  const BuildTag({super.key});
+
+  static const id = String.fromEnvironment('BUILD', defaultValue: 'dev');
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Space.s),
+    child: Text(
+      'Version $id',
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      style: const TextStyle(
+        fontSize: 10.5,
+        color: Palette.muted,
+        letterSpacing: .4,
+      ),
+    ),
   );
 }

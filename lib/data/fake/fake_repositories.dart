@@ -27,8 +27,24 @@ class FakeAuthRepository implements AuthRepository {
   @override
   AppUser? get currentUser => _user;
 
+  Completer<void>? _restoring;
+
+  /// Behaves like Firebase after a page reload or an app restart: the saved
+  /// session only comes back after [delay], and nothing is known before.
+  void restoreLater(Duration delay) {
+    final saved = _user;
+    _user = null;
+    final done = _restoring = Completer<void>();
+    Timer(delay, () {
+      _user = saved;
+      done.complete();
+    });
+  }
+
   @override
   Stream<AppUser?> watchUser() async* {
+    final restoring = _restoring;
+    if (restoring != null) await restoring.future;
     yield _user;
     yield* _controller.stream;
   }

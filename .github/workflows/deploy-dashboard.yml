@@ -17,10 +17,20 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
-      - run: flutter build web --release --web-content-hash
+      - run: flutter build web --release --web-content-hash --dart-define=BUILD=${GITHUB_SHA::7}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: smart-secretariat-demo
           channelId: live
+      # Proof the live site serves this very commit, with revalidation.
+      - name: Verify live site
+        run: |
+          sleep 20
+          url=https://smart-secretariat-demo.web.app
+          curl -sI "$url/" | grep -i -E "^(cache-control|etag)"
+          js=$(curl -s "$url/" -H 'Cache-Control: no-cache' | grep -o 'main\.dart\.[a-z0-9]*\.js' | head -1)
+          [ -z "$js" ] && js=$(curl -s "$url/flutter_bootstrap.js" | grep -o 'main\.dart\.[a-z0-9]*\.js' | head -1)
+          echo "entrypoint: $js"
+          curl -s "$url/$js" | grep -q "${GITHUB_SHA::7}" && echo "LIVE BUILD = ${GITHUB_SHA::7}" || { echo "live site does not serve ${GITHUB_SHA::7}"; exit 1; }

@@ -30,6 +30,11 @@ Future<void> main() async {
     } else {
       await auth.signInWithEmail(autologin, 'demo1234');
     }
+    // `--dart-define=RESTORE_MS=900`: the session comes back late, as after
+    // a reload with Firebase, to check that no login page flashes.
+    const restoreMs = int.fromEnvironment('RESTORE_MS');
+    if (restoreMs > 0)
+      auth.restoreLater(const Duration(milliseconds: restoreMs));
     overrides.add(authRepositoryProvider.overrideWithValue(auth));
   }
   final container = ProviderContainer(overrides: overrides);
