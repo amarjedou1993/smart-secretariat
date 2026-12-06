@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
@@ -153,7 +154,17 @@ class PillButton extends StatelessWidget {
         ? Text(label)
         : Row(
             mainAxisSize: MainAxisSize.min,
-            children: [icon!, const SizedBox(width: 8), Text(label)],
+            children: [
+              icon!,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           );
     return TextButton(onPressed: onPressed, style: style, child: child);
   }
@@ -585,3 +596,67 @@ class PersonPortrait extends StatelessWidget {
 /// direction, so punctuation stays where it was typed ("FR et AR." and not
 /// ".FR et AR"), and Arabic inside the French interface too.
 String isolate(String s) => s.isEmpty ? s : '\u2068$s\u2069';
+
+/// Swipe towards the reading end to do the card's main action (admit,
+/// acknowledge...). The card springs back and the list updates by itself.
+class SwipeAction extends StatelessWidget {
+  const SwipeAction({
+    required super.key,
+    required this.label,
+    required this.icon,
+    required this.onSwipe,
+    required this.child,
+    this.enabled = true,
+  });
+
+  final String label;
+  final IconData icon;
+  final Future<void> Function() onSwipe;
+  final Widget child;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!enabled) return child;
+    return Dismissible(
+      key: key!,
+      direction: DismissDirection.startToEnd,
+      dismissThresholds: const {DismissDirection.startToEnd: .35},
+      confirmDismiss: (_) async {
+        HapticFeedback.mediumImpact();
+        await onSwipe();
+        return false;
+      },
+      background: Container(
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsetsDirectional.only(start: 24),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          gradient: const LinearGradient(
+            colors: [Palette.gold, Color(0xFFEFD488)],
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Palette.night),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Palette.night,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      child: child,
+    );
+  }
+}

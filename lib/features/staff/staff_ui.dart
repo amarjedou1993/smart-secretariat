@@ -248,11 +248,13 @@ class AudienceCard extends ConsumerWidget {
                 const Spacer(),
               ],
               const SizedBox(width: Space.s),
-              Pill(
-                label: audienceStatusName(l, r.status),
-                icon: audienceIcon(r.status),
-                color: color,
-                filled: true,
+              Flexible(
+                child: Pill(
+                  label: audienceStatusName(l, r.status),
+                  icon: audienceIcon(r.status),
+                  color: color,
+                  filled: true,
+                ),
               ),
             ],
           ),
@@ -261,22 +263,43 @@ class AudienceCard extends ConsumerWidget {
             isolate(r.subject),
             style: text.titleLarge?.copyWith(height: 1.25),
           ),
+          const SizedBox(height: 8),
+          // Urgency and length as one quiet line; dates stay as chips.
+          DefaultTextStyle.merge(
+            style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            child: Row(
+              children: [
+                if (r.urgent) ...[
+                  const Icon(
+                    PhosphorIconsFill.lightning,
+                    size: 14,
+                    color: Palette.alert,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    l.audienceUrgent,
+                    style: const TextStyle(color: Palette.alert),
+                  ),
+                  const Text('  ·  ', style: TextStyle(color: Palette.muted)),
+                ],
+                const Icon(
+                  PhosphorIconsLight.timer,
+                  size: 14,
+                  color: Palette.muted,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  duration(l, Duration(minutes: r.minutes)),
+                  style: const TextStyle(color: Palette.muted),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: Space.m),
           Wrap(
             spacing: Space.s,
             runSpacing: 6,
             children: [
-              if (r.urgent)
-                Pill(
-                  label: l.audienceUrgent,
-                  icon: PhosphorIconsFill.lightning,
-                  color: Palette.alert,
-                ),
-              Pill(
-                label: duration(l, Duration(minutes: r.minutes)),
-                icon: PhosphorIconsLight.timer,
-                color: Palette.text,
-              ),
               if (r.status == AudienceStatus.accepted &&
                   r.scheduledStart != null)
                 Pill(

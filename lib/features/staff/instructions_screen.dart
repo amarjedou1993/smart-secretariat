@@ -265,126 +265,157 @@ class InstructionCard extends ConsumerWidget {
       ],
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(
-          color: i.isOpen || i.status == InstructionStatus.done
-              ? color.withValues(alpha: .5)
-              : Palette.stroke,
+    // The assignee can swipe a new instruction to acknowledge it.
+    return SwipeAction(
+      key: ValueKey('ack-${i.id}'),
+      enabled: !decider && i.status == InstructionStatus.sent,
+      label: l.acknowledge,
+      icon: PhosphorIconsBold.check,
+      onSwipe: () => ref
+          .read(staffServiceProvider)
+          .report(i, InstructionStatus.acknowledged),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(
+            color: i.isOpen || i.status == InstructionStatus.done
+                ? color.withValues(alpha: .5)
+                : Palette.stroke,
+          ),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [
+              Color.alphaBlend(
+                color.withValues(alpha: .1),
+                const Color(0xFF143D30),
+              ),
+              Palette.surfaceLow,
+            ],
+          ),
+          boxShadow: Elevation.card,
         ),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            Color.alphaBlend(
-              color.withValues(alpha: .1),
-              const Color(0xFF143D30),
-            ),
-            Palette.surfaceLow,
-          ],
-        ),
-        boxShadow: Elevation.card,
-      ),
-      padding: const EdgeInsets.all(Space.l - 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Who and where it stands on one line; the instruction itself
-          // gets the full width below, so it never wraps word by word.
-          Row(
-            children: [
-              if (decider)
-                GoldAvatar(
-                  initials: person?.initials ?? '?',
-                  size: 40,
-                  photo: photoProvider(person?.photoUrl),
-                )
-              else
-                IconBadge(
-                  PhosphorIconsLight.clipboardText,
-                  color: color,
-                  size: 40,
-                ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  isolate(decider ? i.toName : i.fromName),
-                  style: text.bodyMedium?.copyWith(
-                    color: Palette.gold,
-                    fontWeight: FontWeight.w600,
+        padding: const EdgeInsets.all(Space.l - 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Who and where it stands on one line; the instruction itself
+            // gets the full width below, so it never wraps word by word.
+            Row(
+              children: [
+                if (decider)
+                  GoldAvatar(
+                    initials: person?.initials ?? '?',
+                    size: 40,
+                    photo: photoProvider(person?.photoUrl),
+                  )
+                else
+                  IconBadge(
+                    PhosphorIconsLight.clipboardText,
+                    color: color,
+                    size: 40,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    isolate(decider ? i.toName : i.fromName),
+                    style: text.bodyMedium?.copyWith(
+                      color: Palette.gold,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-              const SizedBox(width: Space.s),
-              Pill(
-                label: late ? l.late : instructionStatusName(l, i.status),
-                icon: late
-                    ? PhosphorIconsLight.warning
-                    : instructionIcon(i.status),
-                color: color,
-                filled: true,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            isolate(i.title),
-            style: text.titleLarge?.copyWith(height: 1.25),
-          ),
-          if (i.details != null) ...[
-            const SizedBox(height: 6),
+                const SizedBox(width: Space.s),
+                Pill(
+                  label: late ? l.late : instructionStatusName(l, i.status),
+                  icon: late
+                      ? PhosphorIconsLight.warning
+                      : instructionIcon(i.status),
+                  color: color,
+                  filled: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
             Text(
-              isolate(i.details!),
-              style: text.bodyMedium?.copyWith(
-                color: Palette.muted,
-                height: 1.45,
+              isolate(i.title),
+              style: text.titleLarge?.copyWith(height: 1.25),
+            ),
+            if (i.details != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                isolate(i.details!),
+                style: text.bodyMedium?.copyWith(
+                  color: Palette.muted,
+                  height: 1.45,
+                ),
               ),
-            ),
-          ],
-          const SizedBox(height: Space.m),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: 6,
-            children: [
-              if (i.priority != InstructionPriority.normal)
-                Pill(
-                  label: priorityName(l, i.priority),
-                  icon: PhosphorIconsFill.flagBanner,
-                  color: priorityColor(i.priority),
-                ),
-              if (i.dueAt != null)
-                Pill(
-                  label: l.dueOn(when(context, i.dueAt!)),
-                  icon: PhosphorIconsLight.calendarBlank,
-                  color: late ? Palette.alert : Palette.text,
-                ),
             ],
-          ),
-          if (i.reviewNote != null &&
-              i.status == InstructionStatus.inProgress) ...[
             const SizedBox(height: Space.m),
-            _Note(
-              icon: PhosphorIconsLight.arrowBendUpLeft,
-              text: l.sentBackLabel(i.reviewNote!),
-              color: Palette.alert,
-            ),
+            // One quiet line of facts instead of a row of pills.
+            if (i.dueAt != null || i.priority != InstructionPriority.normal)
+              DefaultTextStyle.merge(
+                style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (i.priority != InstructionPriority.normal) ...[
+                      Icon(
+                        PhosphorIconsFill.flagBanner,
+                        size: 14,
+                        color: priorityColor(i.priority),
+                      ),
+                      Text(
+                        priorityName(l, i.priority),
+                        style: TextStyle(color: priorityColor(i.priority)),
+                      ),
+                    ],
+                    if (i.priority != InstructionPriority.normal &&
+                        i.dueAt != null)
+                      const Text('·', style: TextStyle(color: Palette.muted)),
+                    if (i.dueAt != null) ...[
+                      Icon(
+                        PhosphorIconsLight.calendarBlank,
+                        size: 14,
+                        color: late ? Palette.alert : Palette.muted,
+                      ),
+                      Text(
+                        l.dueOn(when(context, i.dueAt!)),
+                        style: TextStyle(
+                          color: late ? Palette.alert : Palette.muted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            if (i.reviewNote != null &&
+                i.status == InstructionStatus.inProgress) ...[
+              const SizedBox(height: Space.m),
+              _Note(
+                icon: PhosphorIconsLight.arrowBendUpLeft,
+                text: l.sentBackLabel(i.reviewNote!),
+                color: Palette.alert,
+              ),
+            ],
+            if (i.progressNote != null) ...[
+              const SizedBox(height: Space.m),
+              _Note(
+                icon: PhosphorIconsLight.chatCircleText,
+                text: i.progressNote!,
+                color: color,
+              ),
+            ],
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: Space.m),
+              Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
+            ],
           ],
-          if (i.progressNote != null) ...[
-            const SizedBox(height: Space.m),
-            _Note(
-              icon: PhosphorIconsLight.chatCircleText,
-              text: i.progressNote!,
-              color: color,
-            ),
-          ],
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: Space.m),
-            Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
-          ],
-        ],
+        ),
       ),
     );
   }

@@ -6,6 +6,11 @@ import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/features/agenda/agenda_screen.dart';
 import 'package:smart_secretariat/features/auth/login_screen.dart';
+import 'package:smart_secretariat/app/reception.dart';
+import 'package:smart_secretariat/app/router.dart';
+import 'package:smart_secretariat/app/staff.dart';
+import 'package:smart_secretariat/data/models.dart';
+import 'package:smart_secretariat/features/staff/instructions_screen.dart';
 
 import 'helpers.dart';
 
@@ -83,5 +88,46 @@ void main() {
     expect(findText('Annuaire'), findsNothing);
     expect(findText('الدليل'), findsOneWidget);
     expect(findText('القائمة'), findsOneWidget);
+  });
+
+  testWidgets('phone: swiping a visitor admits them', (tester) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/visitors');
+    await tester.pumpAndSettle();
+    final second = findText('Khadijetou Mint Saleck');
+    expect(second, findsOneWidget);
+    await tester.drag(second, const Offset(320, 0));
+    // The "with the minister" card keeps a live animation: pump, not settle.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final queue = container.read(todayVisitsProvider).value!;
+    expect(
+      queue.firstWhere((v) => v.visitorName == 'Khadijetou Mint Saleck').status,
+      isNot(VisitStatus.waiting),
+    );
+  });
+
+  testWidgets('phone: swiping a new instruction acknowledges it', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('directeur@demo.mr', 'demo1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    await tester.pumpAndSettle();
+    final card = find.byType(InstructionCard);
+    await tester.dragUntilVisible(
+      card,
+      find.byType(ListView).first,
+      const Offset(0, -250),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(card.first, const Offset(320, 0));
+    await tester.pumpAndSettle();
+    final mine = container.read(myInstructionsProvider).value!;
+    expect(mine.first.status, InstructionStatus.acknowledged);
   });
 }
