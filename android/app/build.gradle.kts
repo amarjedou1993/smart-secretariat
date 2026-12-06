@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "mr.smartsecretariat.smart_secretariat"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core need API 37 to compile.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
