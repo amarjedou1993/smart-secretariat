@@ -218,8 +218,9 @@ class _EditorState extends ConsumerState<_Editor> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    String? required(String? v) =>
-        (v == null || v.trim().isEmpty) ? l.requiredField : null;
+    // Each field says what it is missing.
+    String? Function(String?) need(String message) =>
+        (v) => (v == null || v.trim().isEmpty) ? message : null;
     final preview = VisitorCategory(
       id: '',
       nameFr: _fr.text,
@@ -260,7 +261,7 @@ class _EditorState extends ConsumerState<_Editor> {
                   child: TextFormField(
                     controller: _fr,
                     decoration: InputDecoration(labelText: l.nameFrLabel),
-                    validator: required,
+                    validator: need(l.errNameFr),
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
@@ -270,7 +271,7 @@ class _EditorState extends ConsumerState<_Editor> {
                     controller: _ar,
                     textDirection: TextDirection.rtl,
                     decoration: InputDecoration(labelText: l.nameArLabel),
-                    validator: required,
+                    validator: need(l.errNameAr),
                   ),
                 ),
               ],

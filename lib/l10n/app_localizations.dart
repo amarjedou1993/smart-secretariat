@@ -383,12 +383,6 @@ abstract class AppLocalizations {
   /// **'Visible dans l\'annuaire'**
   String get activeLabel;
 
-  /// No description provided for @requiredField.
-  ///
-  /// In fr, this message translates to:
-  /// **'Champ obligatoire'**
-  String get requiredField;
-
   /// No description provided for @addCategory.
   ///
   /// In fr, this message translates to:
@@ -542,7 +536,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinFormat.
   ///
   /// In fr, this message translates to:
-  /// **'4 chiffres'**
+  /// **'Le code PIN doit contenir exactement 4 chiffres.'**
   String get pinFormat;
 
   /// No description provided for @displayNameLabel.
@@ -572,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidEmail.
   ///
   /// In fr, this message translates to:
-  /// **'Adresse e-mail invalide.'**
+  /// **'Adresse e-mail incomplète. Exemple : nom@culture.gov.mr'**
   String get invalidEmail;
 
   /// No description provided for @enrolmentCodeIs.
@@ -2398,6 +2392,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir les annulés ({count})'**
   String showCancelled(int count);
+
+  /// No description provided for @errVisitorName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom du visiteur.'**
+  String get errVisitorName;
+
+  /// No description provided for @errFullName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le prénom et le nom.'**
+  String get errFullName;
+
+  /// No description provided for @errTitleFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez la fonction en français.'**
+  String get errTitleFr;
+
+  /// No description provided for @errTitleAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez la fonction en arabe.'**
+  String get errTitleAr;
+
+  /// No description provided for @errCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une catégorie.'**
+  String get errCategory;
+
+  /// No description provided for @errNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom en français.'**
+  String get errNameFr;
+
+  /// No description provided for @errNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom en arabe.'**
+  String get errNameAr;
+
+  /// No description provided for @errDevicePerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la personne qui utilisera cette tablette.'**
+  String get errDevicePerson;
+
+  /// No description provided for @errDisplayName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom affiché sur ce compte.'**
+  String get errDisplayName;
+
+  /// No description provided for @errEmailEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l\'adresse e-mail.'**
+  String get errEmailEmpty;
+
+  /// No description provided for @errPasswordEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le mot de passe.'**
+  String get errPasswordEmpty;
+
+  /// No description provided for @errCodeEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le code affiché dans le tableau de bord.'**
+  String get errCodeEmpty;
+
+  /// No description provided for @pinLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'essais. Réessayez dans une minute.'**
+  String get pinLocked;
+
+  /// No description provided for @accountFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le compte n\'a pas pu être créé. Réessayez.'**
+  String get accountFailed;
 }
 
 class _AppLocalizationsDelegate

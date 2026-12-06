@@ -174,9 +174,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activeLabel => 'ظاهر في الدليل';
 
   @override
-  String get requiredField => 'حقل إلزامي';
-
-  @override
   String get addCategory => 'إضافة فئة';
 
   @override
@@ -253,7 +250,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pinLabel => 'الرمز السري (4 أرقام)';
 
   @override
-  String get pinFormat => '4 أرقام';
+  String get pinFormat => 'يجب أن يتكون الرمز السري من 4 أرقام بالضبط.';
 
   @override
   String get displayNameLabel => 'الاسم المعروض';
@@ -268,7 +265,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get weakPassword => 'كلمة المرور قصيرة جدًا (8 أحرف على الأقل).';
 
   @override
-  String get invalidEmail => 'بريد إلكتروني غير صالح.';
+  String get invalidEmail => 'بريد إلكتروني غير صحيح. مثال: nom@culture.gov.mr';
 
   @override
   String enrolmentCodeIs(String code) {
@@ -1274,4 +1271,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String showCancelled(int count) {
     return 'عرض الملغاة ($count)';
   }
+
+  @override
+  String get errVisitorName => 'أدخل اسم الزائر.';
+
+  @override
+  String get errFullName => 'أدخل الاسم الكامل.';
+
+  @override
+  String get errTitleFr => 'أدخل الوظيفة بالفرنسية.';
+
+  @override
+  String get errTitleAr => 'أدخل الوظيفة بالعربية.';
+
+  @override
+  String get errCategory => 'اختر فئة.';
+
+  @override
+  String get errNameFr => 'أدخل الاسم بالفرنسية.';
+
+  @override
+  String get errNameAr => 'أدخل الاسم بالعربية.';
+
+  @override
+  String get errDevicePerson => 'اختر الشخص الذي سيستخدم هذا الجهاز اللوحي.';
+
+  @override
+  String get errDisplayName => 'أدخل الاسم الظاهر في هذا الحساب.';
+
+  @override
+  String get errEmailEmpty => 'أدخل البريد الإلكتروني.';
+
+  @override
+  String get errPasswordEmpty => 'أدخل كلمة المرور.';
+
+  @override
+  String get errCodeEmpty => 'أدخل الرمز المعروض في لوحة التحكم.';
+
+  @override
+  String get pinLocked => 'محاولات كثيرة. أعد المحاولة بعد دقيقة.';
+
+  @override
+  String get accountFailed => 'تعذّر إنشاء الحساب. أعد المحاولة.';
 }

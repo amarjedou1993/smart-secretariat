@@ -7,6 +7,7 @@ import '../../core/theme/phosphor.dart';
 import '../../app/providers.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/validation.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -244,7 +245,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  String? _error;
+  // Kept as a lookup, not a sentence, so it follows a language switch.
+  String Function(AppLocalizations)? _error;
   bool _busy = false;
   Account? _created;
 
@@ -258,7 +260,6 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
 
   Future<void> _save(List<Person> people) async {
     if (!_form.currentState!.validate()) return;
-    final l = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -286,10 +287,11 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     } on AuthFailure catch (e) {
       setState(
         () => _error = switch (e.code) {
-          'email-in-use' => l.emailInUse,
-          'weak-password' => l.weakPassword,
-          'network' => l.networkError,
-          _ => l.invalidEmail,
+          'email-in-use' => (l) => l.emailInUse,
+          'weak-password' => (l) => l.weakPassword,
+          'invalid-email' => (l) => l.invalidEmail,
+          'network' => (l) => l.networkError,
+          _ => (l) => l.accountFailed,
         },
       );
     } finally {
@@ -302,8 +304,6 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final people = ref.watch(_peopleProvider).value ?? const <Person>[];
-    String? required(String? v) =>
-        (v == null || v.trim().isEmpty) ? l.requiredField : null;
 
     final Widget body;
     if (_created case final a?) {
@@ -393,7 +393,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                   ),
               ],
               validator: (v) => _kind == AccountKind.device && v == null
-                  ? l.requiredField
+                  ? l.errDevicePerson
                   : null,
               onChanged: (v) => setState(() {
                 _personId = v;
@@ -437,7 +437,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               TextFormField(
                 controller: _name,
                 decoration: InputDecoration(labelText: l.displayNameLabel),
-                validator: required,
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? l.errDisplayName : null,
               ),
               const SizedBox(height: Space.m),
               TextFormField(
@@ -445,8 +446,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 decoration: InputDecoration(labelText: l.emailLabel),
-                validator: (v) =>
-                    (v == null || !v.contains('@')) ? l.invalidEmail : null,
+                validator: (v) => emailError(l, v),
               ),
               const SizedBox(height: Space.m),
               TextFormField(
@@ -455,14 +455,17 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 decoration: InputDecoration(
                   labelText: l.temporaryPasswordLabel,
                 ),
-                validator: (v) =>
-                    (v == null || v.length < 8) ? l.weakPassword : null,
+                validator: (v) => (v == null || v.isEmpty)
+                    ? l.errPasswordEmpty
+                    : v.length < 8
+                    ? l.weakPassword
+                    : null,
               ),
             ],
             if (_error != null) ...[
               const SizedBox(height: Space.s),
               Text(
-                _error!,
+                _error!(l),
                 style: text.bodySmall?.copyWith(color: Palette.alert),
               ),
             ],

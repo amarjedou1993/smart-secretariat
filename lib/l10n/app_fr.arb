@@ -76,7 +76,6 @@
   "cancel": "Annuler",
   "edit": "Modifier",
   "activeLabel": "Visible dans l'annuaire",
-  "requiredField": "Champ obligatoire",
   "addCategory": "Ajouter une catégorie",
   "editCategory": "Modifier la catégorie",
   "nameFrLabel": "Nom (français)",
@@ -102,12 +101,12 @@
   "personLabel": "Personne de l'annuaire",
   "roleLabel": "Rôle",
   "pinLabel": "Code PIN (4 chiffres)",
-  "pinFormat": "4 chiffres",
+  "pinFormat": "Le code PIN doit contenir exactement 4 chiffres.",
   "displayNameLabel": "Nom affiché",
   "temporaryPasswordLabel": "Mot de passe (8 caractères minimum)",
   "emailInUse": "Cette adresse e-mail a déjà un compte.",
   "weakPassword": "Mot de passe trop court (8 caractères minimum).",
-  "invalidEmail": "Adresse e-mail invalide.",
+  "invalidEmail": "Adresse e-mail incomplète. Exemple : nom@culture.gov.mr",
   "enrolmentCodeIs": "Code d'attribution : {code}",
   "@enrolmentCodeIs": {
     "placeholders": {
@@ -668,5 +667,19 @@
         "type": "int"
       }
     }
-  }
+  },
+  "errVisitorName": "Saisissez le nom du visiteur.",
+  "errFullName": "Saisissez le prénom et le nom.",
+  "errTitleFr": "Saisissez la fonction en français.",
+  "errTitleAr": "Saisissez la fonction en arabe.",
+  "errCategory": "Choisissez une catégorie.",
+  "errNameFr": "Saisissez le nom en français.",
+  "errNameAr": "Saisissez le nom en arabe.",
+  "errDevicePerson": "Choisissez la personne qui utilisera cette tablette.",
+  "errDisplayName": "Saisissez le nom affiché sur ce compte.",
+  "errEmailEmpty": "Saisissez l'adresse e-mail.",
+  "errPasswordEmpty": "Saisissez le mot de passe.",
+  "errCodeEmpty": "Saisissez le code affiché dans le tableau de bord.",
+  "pinLocked": "Trop d'essais. Réessayez dans une minute.",
+  "accountFailed": "Le compte n'a pas pu être créé. Réessayez."
 }

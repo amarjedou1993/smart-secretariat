@@ -163,7 +163,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(labelText: l.visitorNameLabel),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? l.requiredField : null,
+                  (v == null || v.trim().isEmpty) ? l.errVisitorName : null,
             ),
             const SizedBox(height: Space.m),
             TextFormField(

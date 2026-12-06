@@ -377,9 +377,9 @@ class FirebaseAccountRepository implements AccountRepository {
       throw AuthFailure(switch (e.code) {
         'email-already-in-use' => 'email-in-use',
         'weak-password' => 'weak-password',
-        'invalid-email' => 'wrong-credentials',
+        'invalid-email' => 'invalid-email',
         'network-request-failed' => 'network',
-        _ => 'wrong-credentials',
+        _ => 'failed',
       });
     } finally {
       await auth.signOut();

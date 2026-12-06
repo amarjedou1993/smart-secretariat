@@ -172,9 +172,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activeLabel => 'Visible dans l\'annuaire';
 
   @override
-  String get requiredField => 'Champ obligatoire';
-
-  @override
   String get addCategory => 'Ajouter une catégorie';
 
   @override
@@ -253,7 +250,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pinLabel => 'Code PIN (4 chiffres)';
 
   @override
-  String get pinFormat => '4 chiffres';
+  String get pinFormat => 'Le code PIN doit contenir exactement 4 chiffres.';
 
   @override
   String get displayNameLabel => 'Nom affiché';
@@ -268,7 +265,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weakPassword => 'Mot de passe trop court (8 caractères minimum).';
 
   @override
-  String get invalidEmail => 'Adresse e-mail invalide.';
+  String get invalidEmail =>
+      'Adresse e-mail incomplète. Exemple : nom@culture.gov.mr';
 
   @override
   String enrolmentCodeIs(String code) {
@@ -1288,4 +1286,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String showCancelled(int count) {
     return 'Voir les annulés ($count)';
   }
+
+  @override
+  String get errVisitorName => 'Saisissez le nom du visiteur.';
+
+  @override
+  String get errFullName => 'Saisissez le prénom et le nom.';
+
+  @override
+  String get errTitleFr => 'Saisissez la fonction en français.';
+
+  @override
+  String get errTitleAr => 'Saisissez la fonction en arabe.';
+
+  @override
+  String get errCategory => 'Choisissez une catégorie.';
+
+  @override
+  String get errNameFr => 'Saisissez le nom en français.';
+
+  @override
+  String get errNameAr => 'Saisissez le nom en arabe.';
+
+  @override
+  String get errDevicePerson =>
+      'Choisissez la personne qui utilisera cette tablette.';
+
+  @override
+  String get errDisplayName => 'Saisissez le nom affiché sur ce compte.';
+
+  @override
+  String get errEmailEmpty => 'Saisissez l\'adresse e-mail.';
+
+  @override
+  String get errPasswordEmpty => 'Saisissez le mot de passe.';
+
+  @override
+  String get errCodeEmpty =>
+      'Saisissez le code affiché dans le tableau de bord.';
+
+  @override
+  String get pinLocked => 'Trop d\'essais. Réessayez dans une minute.';
+
+  @override
+  String get accountFailed => 'Le compte n\'a pas pu être créé. Réessayez.';
 }

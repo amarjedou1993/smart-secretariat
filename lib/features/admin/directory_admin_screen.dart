@@ -383,7 +383,8 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
   late String? _category = widget.person?.categoryId;
   late String? _directorate = widget.person?.directorateId;
   late String? _photo = widget.person?.photoUrl;
-  String? _photoError;
+  // Kept as a lookup, not a sentence, so it follows a language switch.
+  String Function(AppLocalizations)? _photoError;
   bool _busy = false;
 
   @override
@@ -395,7 +396,6 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
   }
 
   Future<void> _pickPhoto() async {
-    final l = AppLocalizations.of(context);
     try {
       final uri = await pickPortrait();
       if (uri != null) {
@@ -405,7 +405,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
         });
       }
     } on FormatException {
-      setState(() => _photoError = l.photoError);
+      setState(() => _photoError = (l) => l.photoError);
     }
   }
 
@@ -442,8 +442,9 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final directorates =
         ref.watch(_directoratesProvider).value ?? const <Directorate>[];
-    String? required(String? v) =>
-        (v == null || v.trim().isEmpty) ? l.requiredField : null;
+    // Each field says what it is missing.
+    String? Function(String?) need(String message) =>
+        (v) => (v == null || v.trim().isEmpty) ? message : null;
     final initials = Person(
       id: '',
       fullName: _name.text,
@@ -526,7 +527,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
             if (_photoError != null) ...[
               const SizedBox(height: Space.s),
               Text(
-                _photoError!,
+                _photoError!(l),
                 style: text.bodySmall?.copyWith(color: Palette.alert),
               ),
             ],
@@ -540,21 +541,21 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                   size: 20,
                 ),
               ),
-              validator: required,
+              validator: need(l.errFullName),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: Space.m),
             TextFormField(
               controller: _titleFr,
               decoration: InputDecoration(labelText: l.titleFrLabel),
-              validator: required,
+              validator: need(l.errTitleFr),
             ),
             const SizedBox(height: Space.m),
             TextFormField(
               controller: _titleAr,
               textDirection: TextDirection.rtl,
               decoration: InputDecoration(labelText: l.titleArLabel),
-              validator: required,
+              validator: need(l.errTitleAr),
             ),
             const SizedBox(height: Space.m),
             Row(
@@ -573,7 +574,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                           child: Text(ar ? c.nameAr : c.nameFr),
                         ),
                     ],
-                    validator: required,
+                    validator: need(l.errCategory),
                     onChanged: (v) => setState(() => _category = v),
                   ),
                 ),
@@ -647,8 +648,8 @@ Future<void> _showCategoryEditor(
     barrierColor: const Color(0xCC03130E),
     builder: (context) {
       final l = AppLocalizations.of(context);
-      String? required(String? v) =>
-          (v == null || v.trim().isEmpty) ? l.requiredField : null;
+      String? Function(String?) need(String message) =>
+          (v) => (v == null || v.trim().isEmpty) ? message : null;
       return Form(
         key: form,
         child: FormDialog(
@@ -689,14 +690,14 @@ Future<void> _showCategoryEditor(
               TextFormField(
                 controller: fr,
                 decoration: InputDecoration(labelText: l.nameFrLabel),
-                validator: required,
+                validator: need(l.errNameFr),
               ),
               const SizedBox(height: Space.m),
               TextFormField(
                 controller: arName,
                 textDirection: TextDirection.rtl,
                 decoration: InputDecoration(labelText: l.nameArLabel),
-                validator: required,
+                validator: need(l.errNameAr),
               ),
             ],
           ),

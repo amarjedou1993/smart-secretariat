@@ -119,7 +119,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(findText('Enregistrer'));
     await tester.pumpAndSettle();
-    expect(findText('Champ obligatoire'), findsWidgets);
+    // Each field says what it misses.
+    expect(findText('Saisissez le prénom et le nom.'), findsOneWidget);
+    expect(findText('Saisissez la fonction en français.'), findsOneWidget);
+    expect(findText('Saisissez la fonction en arabe.'), findsOneWidget);
+    expect(findText('Choisissez une catégorie.'), findsOneWidget);
+
+    // Switching language re-translates the errors, nothing stays behind.
+    final locale = ProviderScope.containerOf(
+      tester.element(find.byType(DirectoryAdminScreen)),
+    ).read(localeProvider.notifier);
+    locale.set(const Locale('ar'));
+    await tester.pumpAndSettle();
+    expect(findText('أدخل الاسم الكامل.'), findsOneWidget);
+    expect(findText('اختر فئة.'), findsOneWidget);
+    expect(findText('Saisissez le prénom et le nom.'), findsNothing);
+    locale.set(const Locale('fr'));
+    await tester.pumpAndSettle();
+    expect(findText('Saisissez le prénom et le nom.'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Zeinebou Mint Test');

@@ -5,6 +5,8 @@ import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 
+import 'package:smart_secretariat/core/widgets/ui.dart';
+
 import 'helpers.dart';
 
 void main() {
@@ -71,5 +73,43 @@ void main() {
     await tester.tap(findText('Se connecter'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Bonjour'), findsOneWidget);
+  });
+
+  testWidgets('dashboard: missing e-mail is named, and follows the language', (
+    tester,
+  ) async {
+    await pumpApp(tester, Surface.dashboard);
+    await tester.tap(findText('Se connecter'));
+    await tester.pumpAndSettle();
+    expect(findText("Saisissez l'adresse e-mail."), findsOneWidget);
+    await tester.tap(findText('العربية').first);
+    await tester.pumpAndSettle();
+    expect(findText('أدخل البريد الإلكتروني.'), findsOneWidget);
+    expect(findText("Saisissez l'adresse e-mail."), findsNothing);
+
+    await tester.enterText(find.byType(TextField).at(0), 'secretariat');
+    await tester.tap(find.byType(PillButton).last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('nom@culture.gov.mr'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'secretariat@demo.mr');
+    await tester.tap(find.byType(PillButton).last);
+    await tester.pumpAndSettle();
+    expect(findText('أدخل كلمة المرور.'), findsOneWidget);
+  });
+
+  testWidgets('dashboard: from Arabic back to French, the error and the '
+      'typed text stay', (tester) async {
+    await pumpApp(tester, Surface.dashboard);
+    await tester.tap(findText('العربية').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'secretariat');
+    await tester.tap(find.byType(PillButton).last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مثال'), findsOneWidget);
+    await tester.tap(findText('Français').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Adresse e-mail incomplète'), findsOneWidget);
+    expect(find.text('secretariat'), findsOneWidget);
   });
 }

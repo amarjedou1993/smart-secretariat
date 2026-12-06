@@ -11,6 +11,7 @@ import '../../app/providers.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/validation.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -207,7 +208,8 @@ class _PinPadState extends ConsumerState<PinPad>
     with SingleTickerProviderStateMixin {
   static const length = 4;
   String _pin = '';
-  String? _error;
+  // Kept as a lookup, not a sentence, so it follows a language switch.
+  String Function(AppLocalizations)? _error;
   bool _busy = false;
   late final AnimationController _shake = AnimationController(
     vsync: this,
@@ -237,7 +239,6 @@ class _PinPadState extends ConsumerState<PinPad>
   }
 
   Future<void> _submit() async {
-    final l = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       await ref
@@ -250,15 +251,15 @@ class _PinPadState extends ConsumerState<PinPad>
       setState(() {
         _pin = '';
         _error = switch (e.code) {
-          'locked' => '${l.wrongPin} (1 min)',
-          'network' => l.networkError,
-          'not-authorized' => l.notAuthorized,
-          _ => l.wrongPin,
+          'locked' => (l) => l.pinLocked,
+          'network' => (l) => l.networkError,
+          'not-authorized' => (l) => l.notAuthorized,
+          _ => (l) => l.wrongPin,
         };
       });
       SemanticsService.sendAnnouncement(
         View.of(context),
-        _error!,
+        _error!(AppLocalizations.of(context)),
         Directionality.of(context),
       );
     } finally {
@@ -301,7 +302,7 @@ class _PinPadState extends ConsumerState<PinPad>
           Text(widget.profile.displayName, style: text.headlineMedium),
           const SizedBox(height: Space.xs),
           Text(
-            _error ?? l.enterPin,
+            _error?.call(l) ?? l.enterPin,
             style: text.bodySmall?.copyWith(
               color: _error != null ? Palette.alert : Palette.muted,
             ),
@@ -449,7 +450,8 @@ class EmailSignInForm extends ConsumerStatefulWidget {
 class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  String? _error;
+  // Kept as a lookup, not a sentence, so it follows a language switch.
+  String Function(AppLocalizations)? _error;
   bool _busy = false;
 
   @override
@@ -460,7 +462,16 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
   }
 
   Future<void> _submit() async {
-    final l = AppLocalizations.of(context);
+    // Say what is missing before asking the server.
+    final l0 = AppLocalizations.of(context);
+    if (emailError(l0, _email.text) != null) {
+      setState(() => _error = (l) => emailError(l, _email.text)!);
+      return;
+    }
+    if (_password.text.isEmpty) {
+      setState(() => _error = (l) => l.errPasswordEmpty);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -473,9 +484,9 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
       if (mounted) {
         setState(
           () => _error = switch (e.code) {
-            'not-authorized' => l.notAuthorized,
-            'network' => l.networkError,
-            _ => l.signInError,
+            'not-authorized' => (l) => l.notAuthorized,
+            'network' => (l) => l.networkError,
+            _ => (l) => l.signInError,
           },
         );
       }
@@ -521,7 +532,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    _error!,
+                    _error!(l),
                     style: text.bodySmall?.copyWith(color: Palette.alert),
                   ),
                 ),
@@ -551,7 +562,8 @@ class EnrolForm extends ConsumerStatefulWidget {
 
 class _EnrolFormState extends ConsumerState<EnrolForm> {
   final _code = TextEditingController();
-  String? _error;
+  // Kept as a lookup, not a sentence, so it follows a language switch.
+  String Function(AppLocalizations)? _error;
   bool _busy = false;
 
   @override
@@ -561,7 +573,10 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
   }
 
   Future<void> _submit() async {
-    final l = AppLocalizations.of(context);
+    if (_code.text.trim().isEmpty) {
+      setState(() => _error = (l) => l.errCodeEmpty);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -572,7 +587,9 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
     } on AuthFailure catch (e) {
       if (mounted)
         setState(
-          () => _error = e.code == 'network' ? l.networkError : l.wrongCode,
+          () => _error = e.code == 'network'
+              ? (l) => l.networkError
+              : (l) => l.wrongCode,
         );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -610,7 +627,7 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
             if (_error != null) ...[
               const SizedBox(height: Space.s),
               Text(
-                _error!,
+                _error!(l),
                 style: text.bodySmall?.copyWith(color: Palette.alert),
               ),
             ],
