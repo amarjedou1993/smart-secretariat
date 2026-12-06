@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Demo signing key is committed on purpose (see android/app/build.gradle.kts).
+!app/demo-signing.jks
