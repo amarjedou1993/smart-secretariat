@@ -1253,4 +1253,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quickInstructionsBody => 'Suivre ce que le Ministre a demandé.';
+
+  @override
+  String get appointmentCancelledTitle => 'Rendez-vous annulé';
+
+  @override
+  String get undo => 'Rétablir';
+
+  @override
+  String get hideCancelled => 'Masquer les annulés';
+
+  @override
+  String showCancelled(int count) {
+    return 'Voir les annulés ($count)';
+  }
 }

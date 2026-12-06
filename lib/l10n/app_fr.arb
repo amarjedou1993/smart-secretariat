@@ -640,5 +640,10 @@
   "chooseRecipients": "Choisissez au moins une personne.",
   "reportDone": "Terminé",
   "quickAudiencesBody": "Traiter les demandes d’audience des collaborateurs.",
-  "quickInstructionsBody": "Suivre ce que le Ministre a demandé."
+  "quickInstructionsBody": "Suivre ce que le Ministre a demandé.",
+  "appointmentCancelledTitle": "Rendez-vous annulé",
+  "undo": "Rétablir",
+  "hideCancelled": "Masquer les annulés",
+  "showCancelled": "Voir les annulés ({count})",
+  "@showCancelled": {"placeholders": {"count": {"type": "int"}}}
 }

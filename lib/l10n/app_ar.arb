@@ -373,5 +373,9 @@
   "chooseRecipients": "اختر شخصًا واحدًا على الأقل.",
   "reportDone": "منجزة",
   "quickAudiencesBody": "معالجة طلبات المقابلة من الموظفين.",
-  "quickInstructionsBody": "متابعة ما طلبه الوزير."
+  "quickInstructionsBody": "متابعة ما طلبه الوزير.",
+  "appointmentCancelledTitle": "أُلغي الموعد",
+  "undo": "تراجع",
+  "hideCancelled": "إخفاء الملغاة",
+  "showCancelled": "عرض الملغاة ({count})"
 }

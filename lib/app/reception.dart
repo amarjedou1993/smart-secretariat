@@ -252,6 +252,11 @@ class ReceptionService {
     await _tellSecretariat(a, NoticeKind.cancelled);
   }
 
+  /// Undo of [cancel], from the confirmation toast.
+  Future<void> restore(Appointment a) => _ref
+      .read(agendaRepositoryProvider)
+      .setStatus(a.id, AppointmentStatus.scheduled);
+
   Future<void> _tellSecretariat(
     Appointment a,
     NoticeKind kind, {

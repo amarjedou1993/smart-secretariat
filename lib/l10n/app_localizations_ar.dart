@@ -1239,4 +1239,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickInstructionsBody => 'متابعة ما طلبه الوزير.';
+
+  @override
+  String get appointmentCancelledTitle => 'أُلغي الموعد';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get hideCancelled => 'إخفاء الملغاة';
+
+  @override
+  String showCancelled(int count) {
+    return 'عرض الملغاة ($count)';
+  }
 }

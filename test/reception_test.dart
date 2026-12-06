@@ -99,6 +99,41 @@ void main() {
     );
   });
 
+  testWidgets(
+    'phone: cancelling closes the window, leaves the list, can undo',
+    (tester) async {
+      await _pumpApp(tester, signIn: _asAdmin, size: const Size(390, 844));
+      await tester.tap(findText('Agenda').first);
+      await tester.pumpAndSettle();
+      final ambassador = findText("S.E. l'Ambassadeur du Japon");
+      await tester.tap(ambassador);
+      await tester.pumpAndSettle();
+      expect(find.byType(AppointmentDetails), findsOneWidget);
+      await tester.ensureVisible(findText('Annuler le rendez-vous'));
+      await tester.tap(findText('Annuler le rendez-vous'));
+      await tester.pumpAndSettle();
+      await tester.tap(findText('Annuler le rendez-vous').last);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppointmentDetails), findsNothing);
+      // Gone from the list: the name now only shows in the confirmation.
+      expect(ambassador, findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(SnackBar), matching: ambassador),
+        findsOneWidget,
+      );
+      expect(findText('Rendez-vous annulé'), findsOneWidget);
+      expect(
+        findText('Voir les annulés (1)', skipOffstage: false),
+        findsOneWidget,
+      );
+
+      await tester.tap(findText('Rétablir'));
+      await tester.pumpAndSettle();
+      expect(ambassador, findsOneWidget);
+    },
+  );
+
   testWidgets('reception registers a visitor from an appointment', (
     tester,
   ) async {

@@ -321,3 +321,107 @@ void toast(BuildContext context, String message, {IconData? icon}) {
       ),
     );
 }
+
+/// A confirmation that something was done, with a way back: a floating
+/// card with a coloured icon, a title, what it was about, and an action.
+void showActionToast(
+  ScaffoldMessengerState messenger, {
+  required IconData icon,
+  required Color color,
+  required String title,
+  String? body,
+  String? action,
+  VoidCallback? onAction,
+}) {
+  final context = messenger.context;
+  final width = MediaQuery.sizeOf(context).width;
+  final phone = width < 600;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 6),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        width: phone ? null : 440,
+        margin: phone
+            ? EdgeInsets.fromLTRB(
+                12,
+                0,
+                12,
+                MediaQuery.paddingOf(context).bottom + 78,
+              )
+            : null,
+        content: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            color: const Color(0xFF123A2D),
+            border: Border.all(color: color.withValues(alpha: .45)),
+            boxShadow: Elevation.lifted,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(alpha: .18),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.text,
+                      ),
+                    ),
+                    if (body != null)
+                      Text(
+                        body,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Palette.muted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (action != null && onAction != null)
+                TextButton.icon(
+                  onPressed: () {
+                    messenger.hideCurrentSnackBar();
+                    onAction();
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: Palette.gold,
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                  icon: const Icon(
+                    PhosphorIconsBold.arrowCounterClockwise,
+                    size: 16,
+                  ),
+                  label: Text(action),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+}

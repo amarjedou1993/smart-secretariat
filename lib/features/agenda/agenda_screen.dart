@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +31,7 @@ class AgendaScreen extends ConsumerStatefulWidget {
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   DateTime? _day;
   String? _selectedId;
+  bool _showCancelled = false;
 
   DateTime get _today =>
       ref.read(todayProvider).value ?? _dateOf(DateTime.now());
@@ -49,9 +51,19 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     final day = _day ?? today;
     final weekStart = mondayOf(day);
     final week = ref.watch(weekAgendaProvider(weekStart)).value ?? const [];
+    // Cancelled appointments leave the day at once; they stay one tap away.
+    final cancelledCount = week
+        .where(
+          (a) =>
+              _dateOf(a.start) == day &&
+              a.status == AppointmentStatus.cancelled,
+        )
+        .length;
     final dayItems = [
       for (final a in week)
-        if (_dateOf(a.start) == day) a,
+        if (_dateOf(a.start) == day &&
+            (_showCancelled || a.status != AppointmentStatus.cancelled))
+          a,
     ];
     final selected = dayItems.where((a) => a.id == _selectedId).firstOrNull;
 
@@ -134,6 +146,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   child: _DayList(
                     items: dayItems,
                     onOpen: (a) => _openDetails(context, a, canEdit),
+                    cancelledCount: cancelledCount,
+                    showCancelled: _showCancelled,
+                    onToggleCancelled: () =>
+                        setState(() => _showCancelled = !_showCancelled),
                   ),
                 ),
               ],
@@ -379,32 +395,38 @@ class _WeekStrip extends StatelessWidget {
                         ]
                       : null,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      (isToday && !compact ? l.today : weekday).toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.fade,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: isToday ? Palette.gold : Palette.muted,
-                        fontSize: compact ? 10 : null,
+                // Scales down instead of overflowing with large text sizes.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        (isToday && !compact ? l.today : weekday).toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: isToday ? Palette.gold : Palette.muted,
+                          fontSize: compact ? 10 : null,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: compact ? 2 : 4),
-                    Text(
-                      '${d.day}',
-                      style: TextStyle(
-                        fontFamily: Fonts.serif,
-                        fontSize: compact ? 24 : 32,
-                        height: 1.1,
-                        color: isSel || isToday ? Palette.text : Palette.muted,
-                        fontFeatures: const [FontFeature.liningFigures()],
+                      SizedBox(height: compact ? 2 : 4),
+                      Text(
+                        '${d.day}',
+                        style: TextStyle(
+                          fontFamily: Fonts.serif,
+                          fontSize: compact ? 24 : 32,
+                          height: 1.1,
+                          color: isSel || isToday
+                              ? Palette.text
+                              : Palette.muted,
+                          fontFeatures: const [FontFeature.liningFigures()],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: compact ? 4 : 6),
-                    _CountDots(count: count, highlight: isSel),
-                  ],
+                      SizedBox(height: compact ? 4 : 6),
+                      _CountDots(count: count, highlight: isSel),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1179,10 +1201,24 @@ class AppointmentDetails extends ConsumerWidget {
               onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
-          child: Text(l.cancelAppointmentConfirm(a.visitorName)),
+          child: Text(l.cancelAppointmentConfirm(isolate(a.visitorName))),
         ),
       );
-      if (ok ?? false) await service.cancel(a);
+      if (!(ok ?? false) || !context.mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      // In a window (phones): close it, the list below shows the result.
+      if (opaque) Navigator.of(context).pop();
+      HapticFeedback.mediumImpact();
+      await service.cancel(a);
+      showActionToast(
+        messenger,
+        icon: PhosphorIconsFill.calendarX,
+        color: Palette.alert,
+        title: l.appointmentCancelledTitle,
+        body: isolate(a.visitorName),
+        action: l.undo,
+        onAction: () => service.restore(a),
+      );
     }
 
     return _Panel(
@@ -1364,9 +1400,18 @@ class _Fact extends StatelessWidget {
 
 /// Phone layout: the day as a list of cards.
 class _DayList extends ConsumerWidget {
-  const _DayList({required this.items, required this.onOpen});
+  const _DayList({
+    required this.items,
+    required this.onOpen,
+    this.cancelledCount = 0,
+    this.showCancelled = false,
+    this.onToggleCancelled,
+  });
   final List<Appointment> items;
   final ValueChanged<Appointment> onOpen;
+  final int cancelledCount;
+  final bool showCancelled;
+  final VoidCallback? onToggleCancelled;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1386,9 +1431,30 @@ class _DayList extends ConsumerWidget {
       padding: EdgeInsets.only(
         bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
       ),
-      itemCount: items.length,
+      itemCount: items.length + (cancelledCount > 0 ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: Space.s),
       itemBuilder: (context, i) {
+        if (i == items.length) {
+          return Padding(
+            padding: const EdgeInsets.only(top: Space.s),
+            child: Center(
+              child: PillButton(
+                label: showCancelled
+                    ? l.hideCancelled
+                    : l.showCancelled(cancelledCount),
+                kind: PillKind.ghost,
+                height: 40,
+                icon: Icon(
+                  showCancelled
+                      ? PhosphorIconsLight.eyeSlash
+                      : PhosphorIconsLight.calendarX,
+                  size: 18,
+                ),
+                onPressed: onToggleCancelled,
+              ),
+            ),
+          );
+        }
         final a = items[i];
         final c = categories[a.categoryId];
         final color = categoryColor(c);

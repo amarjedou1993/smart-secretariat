@@ -2338,6 +2338,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Suivre ce que le Ministre a demandé.'**
   String get quickInstructionsBody;
+
+  /// No description provided for @appointmentCancelledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous annulé'**
+  String get appointmentCancelledTitle;
+
+  /// No description provided for @undo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir'**
+  String get undo;
+
+  /// No description provided for @hideCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer les annulés'**
+  String get hideCancelled;
+
+  /// No description provided for @showCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les annulés ({count})'**
+  String showCancelled(int count);
 }
 
 class _AppLocalizationsDelegate
