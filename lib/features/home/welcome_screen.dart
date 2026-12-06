@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
+import '../reception/alerts.dart' show NoticeBell;
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -194,32 +195,48 @@ class WelcomeScreen extends ConsumerWidget {
               bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
             ),
             children: [
-              Reveal(
-                child: _HeroBanner(
-                  greeting: '$greeting$comma $firstName',
-                  now: now,
+              if (phone) ...[
+                Reveal(
+                  child: _PhoneTop(
+                    greeting: greeting,
+                    name: firstName,
+                    now: now,
+                    initials: user?.initials ?? '',
+                  ),
                 ),
-              ),
-              const SizedBox(height: Space.l),
+                const SizedBox(height: 20),
+                Reveal(index: 1, child: _SearchPill(hint: l.searchHint)),
+                const SizedBox(height: 22),
+                Reveal(
+                  index: 2,
+                  child: _Shortcuts(
+                    items: [for (final q in quick) (q.$1, q.$2, q.$4)],
+                  ),
+                ),
+                const SizedBox(height: 26),
+              ] else ...[
+                Reveal(
+                  child: _HeroBanner(
+                    greeting: '$greeting$comma $firstName',
+                    now: now,
+                  ),
+                ),
+                const SizedBox(height: Space.l),
+              ],
               // Key figures: a row on wide screens, a swipeable strip on phones.
               if (phone)
-                SizedBox(
-                  height: 132,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    itemCount: stats.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (context, i) => SizedBox(
-                      width: 150,
-                      child: _StatTile(
-                        icon: stats[i].$1,
-                        value: stats[i].$2,
-                        label: stats[i].$3,
-                        accent: _accents[i % _accents.length],
-                        onTap: () => context.go(stats[i].$4),
-                      ),
-                    ),
+                Reveal(
+                  index: 3,
+                  child: _StatsBoard(
+                    items: [
+                      for (var i = 0; i < stats.length; i++)
+                        (
+                          stats[i].$2,
+                          stats[i].$3,
+                          stats[i].$4,
+                          _accents[i % _accents.length],
+                        ),
+                    ],
                   ),
                 )
               else
@@ -285,39 +302,41 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                   ),
               ],
-              const SizedBox(height: Space.xl),
-              _SectionTitle(title: l.quickAccess),
-              const SizedBox(height: Space.m),
-              LayoutBuilder(
-                builder: (context, box) {
-                  final cols = box.maxWidth >= 1100
-                      ? 4
-                      : (box.maxWidth >= 700 ? 3 : 2);
-                  const gap = 14.0;
-                  final w = (box.maxWidth - gap * (cols - 1)) / cols;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      for (var i = 0; i < quick.length; i++)
-                        SizedBox(
-                          width: w,
-                          child: Reveal(
-                            index: 5 + i,
-                            child: _QuickCard(
-                              icon: quick[i].$1,
-                              title: quick[i].$2,
-                              body: quick[i].$3,
-                              accent: _accents[i % _accents.length],
-                              compact: phone,
-                              onTap: () => context.go(quick[i].$4),
+              if (!phone) ...[
+                const SizedBox(height: Space.xl),
+                _SectionTitle(title: l.quickAccess),
+                const SizedBox(height: Space.m),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final cols = box.maxWidth >= 1100
+                        ? 4
+                        : (box.maxWidth >= 700 ? 3 : 2);
+                    const gap = 14.0;
+                    final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (var i = 0; i < quick.length; i++)
+                          SizedBox(
+                            width: w,
+                            child: Reveal(
+                              index: 5 + i,
+                              child: _QuickCard(
+                                icon: quick[i].$1,
+                                title: quick[i].$2,
+                                body: quick[i].$3,
+                                accent: _accents[i % _accents.length],
+                                compact: phone,
+                                onTap: () => context.go(quick[i].$4),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
+                      ],
+                    );
+                  },
+                ),
+              ],
               const SizedBox(height: Space.xl),
               _SectionTitle(
                 title: l.recentlyAdded,
@@ -911,3 +930,255 @@ TextStyle _clock(double size) => TextStyle(
     FontFeature.tabularFigures(),
   ],
 );
+
+/// Phone home, top: date, a large greeting and the person's initials, the
+/// way Airbnb opens on a single confident line of type.
+class _PhoneTop extends StatelessWidget {
+  const _PhoneTop({
+    required this.greeting,
+    required this.name,
+    required this.now,
+    required this.initials,
+  });
+
+  final String greeting;
+  final String name;
+  final DateTime now;
+  final String initials;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(now));
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  date,
+                  style: text.labelMedium?.copyWith(
+                    color: Palette.gold,
+                    letterSpacing: .6,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  greeting,
+                  style: text.displaySmall?.copyWith(fontSize: 34, height: 1.1),
+                ),
+                if (name.isNotEmpty)
+                  Text(
+                    isolate(name),
+                    style: text.displaySmall?.copyWith(
+                      fontSize: 34,
+                      height: 1.15,
+                      color: Palette.goldLight,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.m),
+          const NoticeBell(),
+          const SizedBox(width: 10),
+          GoldAvatar(initials: initials, size: 44),
+        ],
+      ),
+    );
+  }
+}
+
+/// The signature Airbnb search pill: one tap opens the directory search.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.hint});
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    radius: 32,
+    semanticLabel: hint,
+    onTap: () => context.go('/directory'),
+    child: Container(
+      height: 60,
+      padding: const EdgeInsetsDirectional.only(start: 8, end: 20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(32),
+        color: Palette.surfaceHigh,
+        border: Border.all(color: Palette.cardBorder),
+        boxShadow: Elevation.lifted,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [Color(0xFFEFD488), Palette.gold],
+              ),
+            ),
+            child: const Icon(
+              PhosphorIconsBold.magnifyingGlass,
+              size: 20,
+              color: Palette.night,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              hint,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// A row of round, tinted shortcuts under the search, like Airbnb's
+/// categories: the main pages at thumb's reach.
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts({required this.items});
+  final List<(IconData, String, String)> items;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 96,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      itemCount: items.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 6),
+      itemBuilder: (context, i) {
+        final (icon, label, path) = items[i];
+        final accent = _accents[i % _accents.length];
+        return SizedBox(
+          width: 78,
+          child: Pressable(
+            radius: 20,
+            semanticLabel: label,
+            onTap: () => context.go(path),
+            child: Column(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [accent, Color.lerp(accent, Palette.night, .25)!],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withValues(alpha: .28),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, size: 26, color: Palette.night),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// Key figures on phones: one calm board, figures side by side, each one
+/// opening its page.
+class _StatsBoard extends StatelessWidget {
+  const _StatsBoard({required this.items});
+  final List<(int, String, String, Color)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = items.take(4).toList();
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        color: Palette.surface,
+        border: Border.all(color: Palette.stroke),
+        boxShadow: Elevation.card,
+      ),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            for (var i = 0; i < shown.length; i++) ...[
+              if (i > 0)
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: Palette.line,
+                ),
+              Expanded(
+                child: Pressable(
+                  radius: 16,
+                  semanticLabel: '${shown[i].$1} ${shown[i].$2}',
+                  onTap: () => context.go(shown[i].$3),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Column(
+                      children: [
+                        Text(
+                          '${shown[i].$1}',
+                          style: TextStyle(
+                            fontFamily: Fonts.serif,
+                            fontSize: 34,
+                            height: 1,
+                            color: Color.lerp(shown[i].$4, Palette.text, .2),
+                            fontFeatures: const [FontFeature.liningFigures()],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          shown[i].$2,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            height: 1.25,
+                            fontWeight: FontWeight.w500,
+                            color: Palette.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

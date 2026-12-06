@@ -50,7 +50,9 @@ class SummonsScreen extends ConsumerWidget {
         ),
       ],
       child: ListView(
-        padding: const EdgeInsets.only(bottom: Space.xl),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+        ),
         children: [
           SectionHeading(label: l.openSummons, count: open.length),
           const SizedBox(height: Space.m),

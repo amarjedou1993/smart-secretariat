@@ -1,3 +1,6 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
@@ -170,7 +173,10 @@ class AppShell extends ConsumerWidget {
                       // Content scrolls under the floating bar.
                       data: MediaQuery.of(context).copyWith(
                         padding: MediaQuery.paddingOf(context).copyWith(
-                          bottom: MediaQuery.paddingOf(context).bottom + 92,
+                          bottom:
+                              MediaQuery.paddingOf(context).bottom +
+                              _BottomNav._barHeight +
+                              8,
                         ),
                       ),
                       child: SafeArea(bottom: false, child: page),
@@ -212,7 +218,7 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final pad = compact ? Space.m : Space.xl;
+    final pad = compact ? 20.0 : Space.xl;
     return Padding(
       padding: EdgeInsets.fromLTRB(pad, compact ? Space.m : Space.l, pad, 0),
       child: Column(
@@ -229,13 +235,18 @@ class _Page extends StatelessWidget {
                     children: [
                       Text(
                         title,
+                        // Phones: one large title, as in Airbnb; the
+                        // explanatory subtitle is for wide screens.
                         style: compact
-                            ? text.headlineMedium
+                            ? text.displaySmall?.copyWith(
+                                fontSize: 34,
+                                height: 1.1,
+                              )
                             : text.displaySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (subtitle != null) ...[
+                      if (subtitle != null && !compact) ...[
                         const SizedBox(height: Space.xs),
                         Text(
                           subtitle!,
@@ -254,14 +265,16 @@ class _Page extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: Space.m),
-            const Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: SizedBox(
-                width: 132,
-                child: Frieze(height: 9, opacity: .55),
+            if (!compact) ...[
+              const SizedBox(height: Space.m),
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SizedBox(
+                  width: 132,
+                  child: Frieze(height: 9, opacity: .55),
+                ),
               ),
-            ),
+            ],
           ],
           if (actions.isNotEmpty) ...[
             const SizedBox(height: Space.l),
@@ -568,6 +581,7 @@ class _BottomNav extends ConsumerWidget {
   final int selected;
 
   static const _maxItems = 4;
+  static const _barHeight = 64.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -578,6 +592,8 @@ class _BottomNav extends ConsumerWidget {
         : dests.take(_maxItems - 1).toList();
     final overflowSelected = selected >= shown.length;
 
+    // Airbnb-style tab: icon over label, the active tab in gold with a
+    // short bar above it; nothing else competes for attention.
     Widget item({
       required IconData icon,
       required IconData selectedIcon,
@@ -592,51 +608,45 @@ class _BottomNav extends ConsumerWidget {
         label: label,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onTap,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 260),
+                duration: const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
-                width: on ? 58 : 44,
-                height: 32,
-                alignment: Alignment.center,
+                width: on ? 22 : 0,
+                height: 3,
+                margin: const EdgeInsets.only(bottom: 7),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  gradient: on
-                      ? const LinearGradient(
-                          colors: [Color(0xFFEFD488), Palette.gold],
-                        )
-                      : null,
-                  boxShadow: on
-                      ? [
-                          BoxShadow(
-                            color: Palette.gold.withValues(alpha: .4),
-                            blurRadius: 14,
-                            offset: const Offset(0, 4),
-                          ),
-                        ]
-                      : null,
+                  color: Palette.gold,
+                  borderRadius: BorderRadius.circular(2),
                 ),
+              ),
+              AnimatedScale(
+                duration: const Duration(milliseconds: 220),
+                scale: on ? 1.08 : 1,
                 child:
                     leading ??
                     Icon(
                       on ? selectedIcon : icon,
-                      size: 22,
-                      color: on ? Palette.night : Palette.muted,
+                      size: 25,
+                      color: on ? Palette.gold : Palette.muted,
                     ),
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               ExcludeSemantics(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 11,
                     fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                    color: on ? Palette.text : Palette.muted,
+                    color: on ? Palette.gold : Palette.muted,
                   ),
                 ),
               ),
@@ -646,52 +656,55 @@ class _BottomNav extends ConsumerWidget {
       ),
     );
 
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-        child: Container(
-          height: 72,
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          decoration: BoxDecoration(
-            color: const Color(0xF5113A2C),
-            borderRadius: BorderRadius.circular(33),
-            border: Border.all(color: Palette.stroke),
-            boxShadow: Elevation.bar,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Color(0xE6062219),
+            border: Border(top: BorderSide(color: Palette.stroke)),
           ),
-          child: Row(
-            children: [
-              for (var i = 0; i < shown.length; i++)
-                item(
-                  icon: shown[i].icon,
-                  selectedIcon: shown[i].selectedIcon,
-                  label: shown[i].label,
-                  on: i == selected,
-                  onTap: () => context.go(shown[i].path),
-                ),
-              item(
-                icon: PhosphorIconsLight.list,
-                selectedIcon: PhosphorIconsFill.list,
-                leading: Container(
-                  padding: const EdgeInsets.all(1.5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: overflowSelected ? Palette.night : Palette.line,
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: _barHeight,
+              child: Row(
+                children: [
+                  for (var i = 0; i < shown.length; i++)
+                    item(
+                      icon: shown[i].icon,
+                      selectedIcon: shown[i].selectedIcon,
+                      label: shown[i].label,
+                      on: i == selected,
+                      onTap: () => context.go(shown[i].path),
+                    ),
+                  item(
+                    icon: PhosphorIconsLight.list,
+                    selectedIcon: PhosphorIconsFill.list,
+                    leading: Container(
+                      padding: const EdgeInsets.all(1.5),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: overflowSelected ? Palette.gold : Palette.line,
+                        ),
+                      ),
+                      child: GoldAvatar(
+                        initials: user?.initials ?? '',
+                        size: 24,
+                      ),
+                    ),
+                    label: l.menu,
+                    on: overflowSelected,
+                    onTap: () => _openAccountSheet(
+                      context,
+                      shown.length,
+                      selected - shown.length,
                     ),
                   ),
-                  child: GoldAvatar(initials: user?.initials ?? '', size: 24),
-                ),
-                label: l.menu,
-                on: overflowSelected,
-                onTap: () => _openAccountSheet(
-                  context,
-                  shown.length,
-                  selected - shown.length,
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

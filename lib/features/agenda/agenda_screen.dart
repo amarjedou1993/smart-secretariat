@@ -171,7 +171,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                         child: selected == null
                             ? SingleChildScrollView(
                                 key: const ValueKey('summary'),
-                                padding: const EdgeInsets.only(bottom: Space.l),
+                                padding: EdgeInsets.only(
+                                  bottom:
+                                      MediaQuery.paddingOf(context).bottom +
+                                      Space.xl,
+                                ),
                                 child: _DaySummary(
                                   day: day,
                                   items: dayItems,
@@ -181,7 +185,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                               )
                             : SingleChildScrollView(
                                 key: ValueKey(selected.id),
-                                padding: const EdgeInsets.only(bottom: Space.l),
+                                padding: EdgeInsets.only(
+                                  bottom:
+                                      MediaQuery.paddingOf(context).bottom +
+                                      Space.xl,
+                                ),
                                 child: AppointmentDetails(
                                   appointment: selected,
                                   canEdit: canEdit,
@@ -1375,7 +1383,9 @@ class _DayList extends ConsumerWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: Space.l),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+      ),
       itemCount: items.length,
       separatorBuilder: (_, _) => const SizedBox(height: Space.s),
       itemBuilder: (context, i) {
