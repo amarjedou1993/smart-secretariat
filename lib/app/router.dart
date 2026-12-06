@@ -4,6 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:material_ui/material_ui.dart';
+
+import '../core/nav_history.dart';
+import '../core/theme/tokens.dart';
+import '../core/widgets/ui.dart' show BrandMark;
 import '../data/models.dart';
 import '../data/repositories.dart';
 import '../features/admin/accounts_screen.dart';
@@ -22,8 +27,15 @@ import 'providers.dart';
 /// Re-runs the router's redirect whenever the signed-in user changes.
 class _AuthListenable extends ChangeNotifier {
   _AuthListenable(AuthRepository auth) {
-    _sub = auth.watchUser().listen((_) => notifyListeners());
+    _sub = auth.watchUser().listen((_) {
+      resolved = true;
+      notifyListeners();
+    });
   }
+
+  /// False until the saved session has been restored (or found absent):
+  /// until then nobody is sent to the login page.
+  bool resolved = false;
 
   late final StreamSubscription<Object?> _sub;
 
@@ -39,14 +51,35 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthListenable(auth);
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/login',
     refreshListenable: refresh,
     redirect: (context, state) {
+      final loc = state.matchedLocation;
+      final atLogin = loc == '/login';
+      final atSplash = loc == '/splash';
+      final from = state.uri.queryParameters['from'];
+      String keep(String target) {
+        final here = (atLogin || atSplash) ? from : state.uri.toString();
+        if (here == null || here == '/' || here.startsWith('/login')) {
+          return target;
+        }
+        return '$target?from=${Uri.encodeComponent(here)}';
+      }
+
+      // A refresh: wait for the saved session instead of flashing login.
+      if (!refresh.resolved) return atSplash ? null : keep('/splash');
       final signedIn = auth.currentUser != null;
-      final atLogin = state.matchedLocation == '/login';
-      if (!signedIn && !atLogin) return '/login';
-      if (signedIn && atLogin) return '/';
+      if (!signedIn) return atLogin ? null : keep('/login');
+      if (atLogin || atSplash) {
+        final back = from;
+        return back != null &&
+                back.startsWith('/') &&
+                !back.startsWith('/login') &&
+                !back.startsWith('/splash')
+            ? back
+            : '/';
+      }
       final role = auth.currentUser?.role;
       final path = state.matchedLocation;
       if ((path == '/admin/accounts' || path == '/admin/visitor-categories') &&
@@ -68,6 +101,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/splash', builder: (_, _) => const _Splash()),
       GoRoute(path: '/', builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: '/agenda', builder: (_, _) => const AgendaScreen()),
       GoRoute(path: '/visitors', builder: (_, _) => const VisitorsScreen()),
@@ -92,4 +126,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  navHistory.attach(router);
+  return router;
 });
+
+/// Shown for the instant it takes to restore the session after a refresh:
+/// the crest on the night background, the same as the native splash.
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) => const ColoredBox(
+    color: Palette.night,
+    child: Center(child: BrandMark(size: 72)),
+  );
+}

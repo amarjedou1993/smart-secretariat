@@ -15,6 +15,7 @@ import '../../features/reception/alerts.dart' show NoticeBell;
 import 'ornaments.dart';
 import 'ui.dart';
 import 'modal.dart';
+import '../nav_history.dart';
 
 /// One destination of the main navigation.
 class NavDest {
@@ -137,51 +138,54 @@ class AppShell extends ConsumerWidget {
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DaylightBackground(
-        clock: ref.watch(clockProvider),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final wide = box.maxWidth >= 1000;
-            final page = _Page(
-              title: title,
-              subtitle: subtitle,
-              actions: actions,
-              showHeader: showHeader,
-              compact: box.maxWidth < 700,
-              child: child,
-            );
-            if (wide) {
-              return Row(
+    return BackButtonListener(
+      onBackButtonPressed: () async => navHistory.back(),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: DaylightBackground(
+          clock: ref.watch(clockProvider),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final wide = box.maxWidth >= 1000;
+              final page = _Page(
+                title: title,
+                subtitle: subtitle,
+                actions: actions,
+                showHeader: showHeader,
+                compact: box.maxWidth < 700,
+                child: child,
+              );
+              if (wide) {
+                return Row(
+                  children: [
+                    _Sidebar(dests: dests, selected: selected),
+                    Expanded(child: SafeArea(left: false, child: page)),
+                  ],
+                );
+              }
+              return Stack(
                 children: [
-                  _Sidebar(dests: dests, selected: selected),
-                  Expanded(child: SafeArea(left: false, child: page)),
+                  Positioned.fill(
+                    child: MediaQuery(
+                      // Content scrolls under the floating bar.
+                      data: MediaQuery.of(context).copyWith(
+                        padding: MediaQuery.paddingOf(context).copyWith(
+                          bottom: MediaQuery.paddingOf(context).bottom + 92,
+                        ),
+                      ),
+                      child: SafeArea(bottom: false, child: page),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _BottomNav(dests: dests, selected: selected),
+                  ),
                 ],
               );
-            }
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: MediaQuery(
-                    // Content scrolls under the floating bar.
-                    data: MediaQuery.of(context).copyWith(
-                      padding: MediaQuery.paddingOf(context).copyWith(
-                        bottom: MediaQuery.paddingOf(context).bottom + 92,
-                      ),
-                    ),
-                    child: SafeArea(bottom: false, child: page),
-                  ),
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: _BottomNav(dests: dests, selected: selected),
-                ),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -218,6 +222,7 @@ class _Page extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const _BackArrow(),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1243,4 +1248,41 @@ class _NavListState extends State<_NavList> {
       ),
     );
   }
+}
+
+/// Back to the previous screen, shown once there is one.
+class _BackArrow extends StatelessWidget {
+  const _BackArrow();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: navHistory,
+    builder: (context, _) {
+      if (!navHistory.canGoBack) return const SizedBox.shrink();
+      final rtl = Localizations.localeOf(context).languageCode == 'ar';
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(end: 14, top: 2),
+        child: Pressable(
+          radius: 999,
+          semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+          onTap: navHistory.back,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Palette.surfaceHigh,
+              border: Border.all(color: Palette.stroke),
+              boxShadow: Elevation.card,
+            ),
+            child: Icon(
+              rtl ? PhosphorIconsBold.arrowRight : PhosphorIconsBold.arrowLeft,
+              size: 20,
+              color: Palette.gold,
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }

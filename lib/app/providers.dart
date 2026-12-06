@@ -116,16 +116,19 @@ final deviceProfileProvider = FutureProvider<DeviceProfile?>(
   (ref) => ref.watch(authRepositoryProvider).deviceProfile(),
 );
 
-/// The interface language: French by default, Arabic on demand.
+/// The interface language: Arabic by default, French on demand.
 /// The choice is kept on the device and restored at the next start.
 class LocaleController extends Notifier<Locale> {
-  static const _key = 'locale';
+  static const _key = 'ui_locale';
+
+  /// Language before any choice. Tests set it to French.
+  static String fallback = 'ar';
   static const _define = String.fromEnvironment('LOCALE');
 
   @override
   Locale build() {
     if (_define.isEmpty) _restore();
-    return Locale(_define.isEmpty ? 'fr' : _define);
+    return Locale(_define.isEmpty ? fallback : _define);
   }
 
   Future<void> _restore() async {
@@ -133,7 +136,7 @@ class LocaleController extends Notifier<Locale> {
       final saved = (await SharedPreferences.getInstance()).getString(_key);
       if (saved != null && saved != state.languageCode) state = Locale(saved);
     } on Object {
-      // No storage (tests): keep French.
+      // No storage (tests): keep the fallback.
     }
   }
 
