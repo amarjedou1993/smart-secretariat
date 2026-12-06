@@ -67,6 +67,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsFill.handWaving,
       l.navAudiences,
     ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/instructions',
+      PhosphorIconsLight.clipboardText,
+      PhosphorIconsFill.clipboardText,
+      l.navInstructions,
+    ),
   if (role?.seesDirectory ?? true)
     NavDest(
       '/directory',
@@ -380,9 +387,15 @@ class _Sidebar extends ConsumerWidget {
                     child: Frieze(height: 10, opacity: .35),
                   ),
                   const SizedBox(height: Space.l),
-                  for (var i = 0; i < dests.length; i++)
-                    _NavItem(dest: dests[i], selected: i == selected),
-                  const Spacer(),
+                  Expanded(
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (var i = 0; i < dests.length; i++)
+                          _NavItem(dest: dests[i], selected: i == selected),
+                      ],
+                    ),
+                  ),
                   const _LanguageToggle(),
                   const SizedBox(height: Space.m),
                   const _UserCard(),

@@ -123,3 +123,45 @@ class FakeAudienceRepository implements AudienceRepository {
     return a;
   }
 }
+
+class FakeInstructionRepository implements InstructionRepository {
+  FakeInstructionRepository({DateTime Function()? clock, bool demo = true})
+    : _map = {
+        if (demo)
+          for (final i in DemoData.instructions((clock ?? DateTime.now)()))
+            i.id: i,
+      };
+  final Map<String, Instruction> _map;
+  final _bus = _Bus();
+  int _next = 0;
+
+  List<Instruction> _sorted(bool Function(Instruction) keep) =>
+      _map.values.where(keep).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  @override
+  Stream<List<Instruction>> watchAll() =>
+      _bus.watch(() => _sorted((_) => true));
+
+  @override
+  Stream<List<Instruction>> watchFor(String personId) =>
+      _bus.watch(() => _sorted((i) => i.toPersonId == personId));
+
+  @override
+  Future<List<Instruction>> send(List<Instruction> instructions) async {
+    final out = [
+      for (final i in instructions) i.copyWith(id: 'ins-${_next++}'),
+    ];
+    for (final i in out) {
+      _map[i.id] = i;
+    }
+    _bus.ping();
+    return out;
+  }
+
+  @override
+  Future<void> update(Instruction instruction) async {
+    _map[instruction.id] = instruction;
+    _bus.ping();
+  }
+}

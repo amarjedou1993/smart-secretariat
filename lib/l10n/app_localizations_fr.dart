@@ -1088,4 +1088,162 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audiencesTitle => 'Demandes d\'audience';
+
+  @override
+  String get navInstructions => 'Instructions';
+
+  @override
+  String get instructionsSubtitle =>
+      'Ce que le Ministre a demandé, et où en est chacun.';
+
+  @override
+  String get newInstruction => 'Nouvelle instruction';
+
+  @override
+  String get instructionTitle => 'Instruction';
+
+  @override
+  String get instructionTitleHint =>
+      'Ex. : préparer la note sur le budget 2027';
+
+  @override
+  String get instructionDetails => 'Précisions (facultatif)';
+
+  @override
+  String get recipients => 'Destinataires';
+
+  @override
+  String get dueDate => 'Échéance';
+
+  @override
+  String get noDueDate => 'Sans échéance';
+
+  @override
+  String get setDueDate => 'Fixer l\'échéance';
+
+  @override
+  String get priorityNormal => 'Normale';
+
+  @override
+  String get priorityHigh => 'Importante';
+
+  @override
+  String get priorityUrgent => 'Urgente';
+
+  @override
+  String get send => 'Envoyer';
+
+  @override
+  String get instructionSent => 'Instruction envoyée.';
+
+  @override
+  String get insSent => 'Envoyée';
+
+  @override
+  String get insAcknowledged => 'Reçue';
+
+  @override
+  String get insInProgress => 'En cours';
+
+  @override
+  String get insBlocked => 'Bloquée';
+
+  @override
+  String get insDone => 'Terminée';
+
+  @override
+  String get insValidated => 'Validée';
+
+  @override
+  String get insCancelled => 'Retirée';
+
+  @override
+  String get late => 'En retard';
+
+  @override
+  String dueOn(String when) {
+    return 'Pour le $when';
+  }
+
+  @override
+  String get toValidate => 'À valider';
+
+  @override
+  String get lateSection => 'En retard';
+
+  @override
+  String get openSection => 'En cours';
+
+  @override
+  String get closedSection => 'Validées';
+
+  @override
+  String get validate => 'Valider';
+
+  @override
+  String get sendBack => 'Renvoyer';
+
+  @override
+  String get sendBackTitle => 'Renvoyer l\'instruction';
+
+  @override
+  String get reason => 'Motif';
+
+  @override
+  String get myInstructions => 'Mes instructions';
+
+  @override
+  String get noInstructions => 'Aucune instruction pour le moment.';
+
+  @override
+  String get acknowledge => 'Accusé de réception';
+
+  @override
+  String get markInProgress => 'En cours';
+
+  @override
+  String get markBlocked => 'Bloqué';
+
+  @override
+  String get progressNoteTitle => 'Où en êtes-vous ?';
+
+  @override
+  String get progressNoteHint => 'Un mot pour le Ministre (facultatif)';
+
+  @override
+  String get blockedReason => 'Qu\'est-ce qui bloque ?';
+
+  @override
+  String get newInstructionAlert => 'Nouvelle instruction du Ministre';
+
+  @override
+  String get instructionUpdateAlert => 'Suivi des instructions';
+
+  @override
+  String instructionUpdateBody(String name, String status) {
+    return '$name : $status';
+  }
+
+  @override
+  String get dueSoonAlert => 'Échéance proche';
+
+  @override
+  String sentBackLabel(String note) {
+    return 'Renvoyée : $note';
+  }
+
+  @override
+  String get statOpenInstructions => 'Instructions en cours';
+
+  @override
+  String get withdrawInstruction => 'Retirer l\'instruction';
+
+  @override
+  String get noOpenInstructions => 'Rien en attente.';
+
+  @override
+  String get chooseRecipients => 'Choisissez au moins une personne.';
+
+  @override
+  String get reportDone => 'Terminé';
 }

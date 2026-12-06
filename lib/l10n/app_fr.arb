@@ -564,5 +564,79 @@
       }
     }
   },
-  "audiencesTitle": "Demandes d'audience"
+  "audiencesTitle": "Demandes d'audience",
+  "navInstructions": "Instructions",
+  "instructionsSubtitle": "Ce que le Ministre a demandé, et où en est chacun.",
+  "newInstruction": "Nouvelle instruction",
+  "instructionTitle": "Instruction",
+  "instructionTitleHint": "Ex. : préparer la note sur le budget 2027",
+  "instructionDetails": "Précisions (facultatif)",
+  "recipients": "Destinataires",
+  "dueDate": "Échéance",
+  "noDueDate": "Sans échéance",
+  "setDueDate": "Fixer l'échéance",
+  "priorityNormal": "Normale",
+  "priorityHigh": "Importante",
+  "priorityUrgent": "Urgente",
+  "send": "Envoyer",
+  "instructionSent": "Instruction envoyée.",
+  "insSent": "Envoyée",
+  "insAcknowledged": "Reçue",
+  "insInProgress": "En cours",
+  "insBlocked": "Bloquée",
+  "insDone": "Terminée",
+  "insValidated": "Validée",
+  "insCancelled": "Retirée",
+  "late": "En retard",
+  "dueOn": "Pour le {when}",
+  "@dueOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "toValidate": "À valider",
+  "lateSection": "En retard",
+  "openSection": "En cours",
+  "closedSection": "Validées",
+  "validate": "Valider",
+  "sendBack": "Renvoyer",
+  "sendBackTitle": "Renvoyer l'instruction",
+  "reason": "Motif",
+  "myInstructions": "Mes instructions",
+  "noInstructions": "Aucune instruction pour le moment.",
+  "acknowledge": "Accusé de réception",
+  "markInProgress": "En cours",
+  "markBlocked": "Bloqué",
+  "progressNoteTitle": "Où en êtes-vous ?",
+  "progressNoteHint": "Un mot pour le Ministre (facultatif)",
+  "blockedReason": "Qu'est-ce qui bloque ?",
+  "newInstructionAlert": "Nouvelle instruction du Ministre",
+  "instructionUpdateAlert": "Suivi des instructions",
+  "instructionUpdateBody": "{name} : {status}",
+  "@instructionUpdateBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "dueSoonAlert": "Échéance proche",
+  "sentBackLabel": "Renvoyée : {note}",
+  "@sentBackLabel": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "statOpenInstructions": "Instructions en cours",
+  "withdrawInstruction": "Retirer l'instruction",
+  "noOpenInstructions": "Rien en attente.",
+  "chooseRecipients": "Choisissez au moins une personne.",
+  "reportDone": "Terminé"
 }

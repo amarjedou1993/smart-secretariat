@@ -121,3 +121,45 @@ class FirebaseAudienceRepository implements AudienceRepository {
     return a;
   }
 }
+
+class FirebaseInstructionRepository implements InstructionRepository {
+  FirebaseInstructionRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('instructions');
+
+  List<Instruction> _read(QuerySnapshot<Map<String, Object?>> s) =>
+      s.docs.map((d) => Instruction.fromMap(d.id, d.data())).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  @override
+  Stream<List<Instruction>> watchAll() => _col
+      .orderBy('createdAt', descending: true)
+      .limit(300)
+      .snapshots()
+      .map(_read);
+
+  @override
+  Stream<List<Instruction>> watchFor(String personId) =>
+      _col.where('toPersonId', isEqualTo: personId).snapshots().map(_read);
+
+  @override
+  Future<List<Instruction>> send(List<Instruction> instructions) async {
+    final batch = _db.batch();
+    final out = <Instruction>[];
+    for (final i in instructions) {
+      final ref = _col.doc();
+      final withId = i.copyWith(id: ref.id);
+      batch.set(ref, withId.toMap());
+      out.add(withId);
+    }
+    await batch.commit();
+    return out;
+  }
+
+  @override
+  Future<void> update(Instruction instruction) =>
+      _col.doc(instruction.id).set(instruction.toMap());
+}

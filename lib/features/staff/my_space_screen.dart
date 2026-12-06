@@ -16,6 +16,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import '../summons/summon_ui.dart';
+import 'instructions_screen.dart' show InstructionCard;
 import 'staff_ui.dart';
 
 /// "Mon espace": the whole app of a member of staff. Their profile and
@@ -41,6 +42,17 @@ class MySpaceScreen extends ConsumerWidget {
         )
         .toList();
     final past = requests.where((r) => !open.contains(r)).toList();
+    final allInstructions = ref.watch(myInstructionsProvider).value ?? const [];
+    final instructions = [
+      ...allInstructions.where(
+        (i) =>
+            i.status != InstructionStatus.validated &&
+            i.status != InstructionStatus.cancelled,
+      ),
+      ...allInstructions
+          .where((i) => i.status == InstructionStatus.validated)
+          .take(3),
+    ];
 
     return AppShell(
       location: '/',
@@ -66,6 +78,18 @@ class MySpaceScreen extends ConsumerWidget {
             ),
           );
           final list = <Widget>[
+            if (instructions.isNotEmpty) ...[
+              const SizedBox(height: Space.xl),
+              SectionHeading(
+                label: l.myInstructions,
+                count: instructions.where((i) => i.isOpen).length,
+              ),
+              const SizedBox(height: Space.m),
+              for (final i in instructions) ...[
+                InstructionCard(instruction: i, decider: false),
+                const SizedBox(height: Space.m),
+              ],
+            ],
             const SizedBox(height: Space.xl),
             SectionHeading(
               label: l.myRequests,

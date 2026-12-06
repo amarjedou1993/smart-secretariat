@@ -332,4 +332,52 @@ abstract final class DemoData {
       ),
     ];
   }
+
+  /// Instructions around [now]: one late, one in progress, one done to
+  /// validate, and one just sent to the demo director.
+  static List<Instruction> instructions(DateTime now) {
+    final day = DateTime(now.year, now.month, now.day);
+    return [
+      Instruction(
+        id: 'ins-d1',
+        groupId: 'g-d1',
+        title: 'Inventaire des manuscrits restaurés en 2026',
+        details:
+            'Liste par bibliothèque, état de conservation, besoins pour 2027.',
+        toPersonId: 'p-sb',
+        toName: 'Sidi Mohamed Ould Brahim',
+        fromName: 'Monsieur le Ministre',
+        priority: InstructionPriority.high,
+        dueAt: day.add(const Duration(days: 3, hours: 12)),
+        createdAt: now.subtract(const Duration(minutes: 40)),
+      ),
+      Instruction(
+        id: 'ins-d2',
+        groupId: 'g-d2',
+        title: 'Note sur le calendrier du Festival des villes anciennes',
+        toPersonId: 'p-ma',
+        toName: 'Mariem Mint Ahmed',
+        fromName: 'Monsieur le Ministre',
+        priority: InstructionPriority.urgent,
+        dueAt: day.subtract(const Duration(hours: 6)),
+        createdAt: now.subtract(const Duration(days: 3)),
+        status: InstructionStatus.inProgress,
+        progressNote: 'Attente des dates confirmées par la wilaya.',
+        updatedAt: now.subtract(const Duration(days: 1)),
+      ),
+      Instruction(
+        id: 'ins-d3',
+        groupId: 'g-d3',
+        title: 'Projet de discours pour la Journée du patrimoine',
+        toPersonId: 'p-as',
+        toName: 'Ahmed Salem Ould Mohamed',
+        fromName: 'Monsieur le Ministre',
+        dueAt: day.add(const Duration(days: 1, hours: 17)),
+        createdAt: now.subtract(const Duration(days: 2)),
+        status: InstructionStatus.done,
+        progressNote: 'Projet transmis au cabinet, version FR et AR.',
+        updatedAt: now.subtract(const Duration(hours: 2)),
+      ),
+    ];
+  }
 }

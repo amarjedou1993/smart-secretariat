@@ -181,3 +181,16 @@ abstract interface class AudienceRepository {
     Appointment appointment,
   );
 }
+
+/// Instructions from the minister to staff.
+abstract interface class InstructionRepository {
+  /// All instructions, newest first (minister and secretariat).
+  Stream<List<Instruction>> watchAll();
+
+  /// Instructions addressed to [personId], newest first.
+  Stream<List<Instruction>> watchFor(String personId);
+
+  /// Creates one record per instruction (same group). Returns them with ids.
+  Future<List<Instruction>> send(List<Instruction> instructions);
+  Future<void> update(Instruction instruction);
+}

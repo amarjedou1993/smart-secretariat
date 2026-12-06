@@ -864,3 +864,124 @@ class AudienceRequest {
         appointmentId: m['appointmentId'] as String?,
       );
 }
+
+enum InstructionPriority { normal, high, urgent }
+
+enum InstructionStatus {
+  /// Sent, not yet acknowledged.
+  sent,
+  acknowledged,
+  inProgress,
+  blocked,
+
+  /// Reported done by the person; waits for validation.
+  done,
+  validated,
+  cancelled,
+}
+
+/// An instruction from the minister to one member of staff. An instruction
+/// to several people is one record per person, sharing a [groupId].
+@immutable
+class Instruction {
+  const Instruction({
+    required this.id,
+    required this.groupId,
+    required this.title,
+    required this.toPersonId,
+    required this.toName,
+    required this.fromName,
+    required this.createdAt,
+    this.details,
+    this.priority = InstructionPriority.normal,
+    this.dueAt,
+    this.status = InstructionStatus.sent,
+    this.progressNote,
+    this.reviewNote,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String groupId;
+  final String title;
+  final String? details;
+  final String toPersonId;
+  final String toName;
+  final String fromName;
+  final InstructionPriority priority;
+  final DateTime? dueAt;
+  final DateTime createdAt;
+  final InstructionStatus status;
+
+  /// Latest word from the person (progress, blocking reason, result).
+  final String? progressNote;
+
+  /// Why it was sent back, from the minister or the secretariat.
+  final String? reviewNote;
+  final DateTime? updatedAt;
+
+  bool get isOpen =>
+      status != InstructionStatus.validated &&
+      status != InstructionStatus.cancelled &&
+      status != InstructionStatus.done;
+
+  bool isLate(DateTime now) => isOpen && dueAt != null && dueAt!.isBefore(now);
+
+  Instruction copyWith({
+    String? id,
+    InstructionStatus? status,
+    String? progressNote,
+    String? reviewNote,
+    DateTime? updatedAt,
+  }) => Instruction(
+    id: id ?? this.id,
+    groupId: groupId,
+    title: title,
+    details: details,
+    toPersonId: toPersonId,
+    toName: toName,
+    fromName: fromName,
+    priority: priority,
+    dueAt: dueAt,
+    createdAt: createdAt,
+    status: status ?? this.status,
+    progressNote: progressNote ?? this.progressNote,
+    reviewNote: reviewNote ?? this.reviewNote,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'groupId': groupId,
+    'title': title,
+    'details': details,
+    'toPersonId': toPersonId,
+    'toName': toName,
+    'fromName': fromName,
+    'priority': priority.name,
+    'dueAt': dueAt,
+    'createdAt': createdAt,
+    'status': status.name,
+    'progressNote': progressNote,
+    'reviewNote': reviewNote,
+    'updatedAt': updatedAt,
+  };
+
+  factory Instruction.fromMap(String id, Map<String, Object?> m) => Instruction(
+    id: id,
+    groupId: (m['groupId'] as String?) ?? id,
+    title: m['title'] as String,
+    details: m['details'] as String?,
+    toPersonId: m['toPersonId'] as String,
+    toName: m['toName'] as String,
+    fromName: (m['fromName'] as String?) ?? '',
+    priority: InstructionPriority.values.byName(
+      (m['priority'] as String?) ?? 'normal',
+    ),
+    dueAt: _date(m['dueAt']),
+    createdAt: _date(m['createdAt'])!,
+    status: InstructionStatus.values.byName((m['status'] as String?) ?? 'sent'),
+    progressNote: m['progressNote'] as String?,
+    reviewNote: m['reviewNote'] as String?,
+    updatedAt: _date(m['updatedAt']),
+  );
+}

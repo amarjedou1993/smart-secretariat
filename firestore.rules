@@ -117,6 +117,19 @@ service cloud.firestore {
                     && request.resource.data.scheduledStart == resource.data.scheduledStart)));
       allow delete: if isSuperAdmin();
     }
+    // Instructions: one record per person. The person moves it forward;
+    // the minister and the secretariat send, validate or send back.
+    match /instructions/{id} {
+      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+        || (hasProfile() && resource.data.toPersonId == me().personId);
+      allow create: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow update: if hasRole(['minister', 'secretariat', 'superAdmin'])
+        || (hasProfile() && resource.data.toPersonId == me().personId
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'progressNote', 'updatedAt'])
+            && request.resource.data.status in ['acknowledged', 'inProgress', 'blocked', 'done']);
+      allow delete: if isSuperAdmin();
+    }
     match /meta/demoAgenda {
       allow read, create: if isSuperAdmin();
     }

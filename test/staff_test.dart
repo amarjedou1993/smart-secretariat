@@ -109,11 +109,8 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pump(tester, _director);
-    await tester.scrollUntilVisible(
-      find.text('Confirmer ce moment'),
-      200,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.ensureVisible(find.text('Confirmer ce moment'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Confirmer ce moment'));
     await tester.pumpAndSettle();
 

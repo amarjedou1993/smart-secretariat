@@ -1077,4 +1077,160 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get audiencesTitle => 'طلبات المقابلة';
+
+  @override
+  String get navInstructions => 'التعليمات';
+
+  @override
+  String get instructionsSubtitle => 'ما طلبه الوزير، وأين وصل كل واحد.';
+
+  @override
+  String get newInstruction => 'تعليمة جديدة';
+
+  @override
+  String get instructionTitle => 'التعليمة';
+
+  @override
+  String get instructionTitleHint => 'مثال: إعداد مذكرة ميزانية 2027';
+
+  @override
+  String get instructionDetails => 'تفاصيل (اختياري)';
+
+  @override
+  String get recipients => 'المرسل إليهم';
+
+  @override
+  String get dueDate => 'الأجل';
+
+  @override
+  String get noDueDate => 'بدون أجل';
+
+  @override
+  String get setDueDate => 'تحديد الأجل';
+
+  @override
+  String get priorityNormal => 'عادية';
+
+  @override
+  String get priorityHigh => 'مهمة';
+
+  @override
+  String get priorityUrgent => 'عاجلة';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get instructionSent => 'أُرسلت التعليمة.';
+
+  @override
+  String get insSent => 'مرسلة';
+
+  @override
+  String get insAcknowledged => 'مستلمة';
+
+  @override
+  String get insInProgress => 'قيد الإنجاز';
+
+  @override
+  String get insBlocked => 'متعثرة';
+
+  @override
+  String get insDone => 'منجزة';
+
+  @override
+  String get insValidated => 'مصادق عليها';
+
+  @override
+  String get insCancelled => 'مسحوبة';
+
+  @override
+  String get late => 'متأخرة';
+
+  @override
+  String dueOn(String when) {
+    return 'قبل $when';
+  }
+
+  @override
+  String get toValidate => 'للمصادقة';
+
+  @override
+  String get lateSection => 'متأخرة';
+
+  @override
+  String get openSection => 'قيد الإنجاز';
+
+  @override
+  String get closedSection => 'مصادق عليها';
+
+  @override
+  String get validate => 'مصادقة';
+
+  @override
+  String get sendBack => 'إرجاع';
+
+  @override
+  String get sendBackTitle => 'إرجاع التعليمة';
+
+  @override
+  String get reason => 'السبب';
+
+  @override
+  String get myInstructions => 'تعليماتي';
+
+  @override
+  String get noInstructions => 'لا توجد تعليمات حاليًا.';
+
+  @override
+  String get acknowledge => 'إشعار بالاستلام';
+
+  @override
+  String get markInProgress => 'قيد الإنجاز';
+
+  @override
+  String get markBlocked => 'متعثرة';
+
+  @override
+  String get progressNoteTitle => 'أين وصلت؟';
+
+  @override
+  String get progressNoteHint => 'كلمة للوزير (اختياري)';
+
+  @override
+  String get blockedReason => 'ما الذي يعيق؟';
+
+  @override
+  String get newInstructionAlert => 'تعليمة جديدة من الوزير';
+
+  @override
+  String get instructionUpdateAlert => 'متابعة التعليمات';
+
+  @override
+  String instructionUpdateBody(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String get dueSoonAlert => 'الأجل قريب';
+
+  @override
+  String sentBackLabel(String note) {
+    return 'أُرجعت: $note';
+  }
+
+  @override
+  String get statOpenInstructions => 'تعليمات قيد الإنجاز';
+
+  @override
+  String get withdrawInstruction => 'سحب التعليمة';
+
+  @override
+  String get noOpenInstructions => 'لا شيء في الانتظار.';
+
+  @override
+  String get chooseRecipients => 'اختر شخصًا واحدًا على الأقل.';
+
+  @override
+  String get reportDone => 'منجزة';
 }

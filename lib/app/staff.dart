@@ -75,6 +75,22 @@ final myAudiencesProvider = StreamProvider<List<AudienceRequest>>((ref) {
   return ref.watch(audienceRepositoryProvider).watchMine(uid);
 });
 
+/// Every instruction (minister, secretariat).
+final instructionsProvider = StreamProvider<List<Instruction>>((ref) {
+  final role = ref.watch(_sessionProvider.select((u) => u?.role));
+  if (role == null) return const Stream.empty();
+  if (!role.handlesAudiences) return Stream.value(const []);
+  return ref.watch(instructionRepositoryProvider).watchAll();
+});
+
+/// Instructions addressed to the signed-in person.
+final myInstructionsProvider = StreamProvider<List<Instruction>>((ref) {
+  final id = ref.watch(_sessionProvider.select((u) => u?.personId));
+  if (id == null) return const Stream.empty();
+  if (id.isEmpty) return Stream.value(const []);
+  return ref.watch(instructionRepositoryProvider).watchFor(id);
+});
+
 final staffServiceProvider = Provider<StaffService>(StaffService.new);
 
 class StaffService {
@@ -221,6 +237,72 @@ class StaffService {
           createdBy: _me?.displayName,
           audienceId: r.id,
         ),
+      );
+
+  // ---- Instructions ------------------------------------------------------
+
+  Future<void> sendInstruction({
+    required List<Person> to,
+    required String title,
+    String? details,
+    required InstructionPriority priority,
+    DateTime? dueAt,
+  }) {
+    final now = _now();
+    final group = 'g-${now.microsecondsSinceEpoch}';
+    return _ref.read(instructionRepositoryProvider).send([
+      for (final p in to)
+        Instruction(
+          id: '',
+          groupId: group,
+          title: title.trim(),
+          details: _clean(details),
+          toPersonId: p.id,
+          toName: p.fullName,
+          fromName: _me?.displayName ?? '',
+          priority: priority,
+          dueAt: dueAt,
+          createdAt: now,
+        ),
+    ]);
+  }
+
+  /// The person moves their instruction forward.
+  Future<void> report(
+    Instruction i,
+    InstructionStatus status, {
+    String? note,
+  }) => _ref
+      .read(instructionRepositoryProvider)
+      .update(
+        i.copyWith(
+          status: status,
+          progressNote: _clean(note) ?? i.progressNote,
+          updatedAt: _now(),
+        ),
+      );
+
+  Future<void> validate(Instruction i) => _ref
+      .read(instructionRepositoryProvider)
+      .update(
+        i.copyWith(status: InstructionStatus.validated, updatedAt: _now()),
+      );
+
+  /// Back to the person, with the reason.
+  Future<void> sendBack(Instruction i, String? note) => _ref
+      .read(instructionRepositoryProvider)
+      .update(
+        i.copyWith(
+          status: InstructionStatus.inProgress,
+          reviewNote: _clean(note),
+          updatedAt: _now(),
+        ),
+      );
+
+  Future<void> withdrawInstruction(Instruction i) => _ref
+      .read(instructionRepositoryProvider)
+      .update(
+        i.copyWith(status: InstructionStatus.cancelled, updatedAt: _now()),
       );
 
   String? _clean(String? s) =>

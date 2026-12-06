@@ -2026,6 +2026,306 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demandes d\'audience'**
   String get audiencesTitle;
+
+  /// No description provided for @navInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions'**
+  String get navInstructions;
+
+  /// No description provided for @instructionsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que le Ministre a demandé, et où en est chacun.'**
+  String get instructionsSubtitle;
+
+  /// No description provided for @newInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle instruction'**
+  String get newInstruction;
+
+  /// No description provided for @instructionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction'**
+  String get instructionTitle;
+
+  /// No description provided for @instructionTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : préparer la note sur le budget 2027'**
+  String get instructionTitleHint;
+
+  /// No description provided for @instructionDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisions (facultatif)'**
+  String get instructionDetails;
+
+  /// No description provided for @recipients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destinataires'**
+  String get recipients;
+
+  /// No description provided for @dueDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance'**
+  String get dueDate;
+
+  /// No description provided for @noDueDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans échéance'**
+  String get noDueDate;
+
+  /// No description provided for @setDueDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fixer l\'échéance'**
+  String get setDueDate;
+
+  /// No description provided for @priorityNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normale'**
+  String get priorityNormal;
+
+  /// No description provided for @priorityHigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importante'**
+  String get priorityHigh;
+
+  /// No description provided for @priorityUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgente'**
+  String get priorityUrgent;
+
+  /// No description provided for @send.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get send;
+
+  /// No description provided for @instructionSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction envoyée.'**
+  String get instructionSent;
+
+  /// No description provided for @insSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée'**
+  String get insSent;
+
+  /// No description provided for @insAcknowledged.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçue'**
+  String get insAcknowledged;
+
+  /// No description provided for @insInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get insInProgress;
+
+  /// No description provided for @insBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquée'**
+  String get insBlocked;
+
+  /// No description provided for @insDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get insDone;
+
+  /// No description provided for @insValidated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validée'**
+  String get insValidated;
+
+  /// No description provided for @insCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirée'**
+  String get insCancelled;
+
+  /// No description provided for @late.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get late;
+
+  /// No description provided for @dueOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour le {when}'**
+  String dueOn(String when);
+
+  /// No description provided for @toValidate.
+  ///
+  /// In fr, this message translates to:
+  /// **'À valider'**
+  String get toValidate;
+
+  /// No description provided for @lateSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get lateSection;
+
+  /// No description provided for @openSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get openSection;
+
+  /// No description provided for @closedSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validées'**
+  String get closedSection;
+
+  /// No description provided for @validate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get validate;
+
+  /// No description provided for @sendBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer'**
+  String get sendBack;
+
+  /// No description provided for @sendBackTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer l\'instruction'**
+  String get sendBackTitle;
+
+  /// No description provided for @reason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get reason;
+
+  /// No description provided for @myInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes instructions'**
+  String get myInstructions;
+
+  /// No description provided for @noInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune instruction pour le moment.'**
+  String get noInstructions;
+
+  /// No description provided for @acknowledge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accusé de réception'**
+  String get acknowledge;
+
+  /// No description provided for @markInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get markInProgress;
+
+  /// No description provided for @markBlocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloqué'**
+  String get markBlocked;
+
+  /// No description provided for @progressNoteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où en êtes-vous ?'**
+  String get progressNoteTitle;
+
+  /// No description provided for @progressNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour le Ministre (facultatif)'**
+  String get progressNoteHint;
+
+  /// No description provided for @blockedReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qu\'est-ce qui bloque ?'**
+  String get blockedReason;
+
+  /// No description provided for @newInstructionAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle instruction du Ministre'**
+  String get newInstructionAlert;
+
+  /// No description provided for @instructionUpdateAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi des instructions'**
+  String get instructionUpdateAlert;
+
+  /// No description provided for @instructionUpdateBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : {status}'**
+  String instructionUpdateBody(String name, String status);
+
+  /// No description provided for @dueSoonAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance proche'**
+  String get dueSoonAlert;
+
+  /// No description provided for @sentBackLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyée : {note}'**
+  String sentBackLabel(String note);
+
+  /// No description provided for @statOpenInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions en cours'**
+  String get statOpenInstructions;
+
+  /// No description provided for @withdrawInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer l\'instruction'**
+  String get withdrawInstruction;
+
+  /// No description provided for @noOpenInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien en attente.'**
+  String get noOpenInstructions;
+
+  /// No description provided for @chooseRecipients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une personne.'**
+  String get chooseRecipients;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get reportDone;
 }
 
 class _AppLocalizationsDelegate

@@ -22,6 +22,8 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import 'reception_ui.dart';
+import '../staff/instructions_screen.dart'
+    show instructionColor, instructionIcon, instructionStatusName;
 
 /// Live alerts drawn above every screen:
 /// - on the minister's devices, a visitor's arrival, with the strength set
@@ -67,6 +69,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   bool _summonsPrimed = false;
   final _audienceStatus = <String, AudienceStatus>{};
   bool _audiencesPrimed = false;
+  final _insStatus = <String, InstructionStatus>{};
+  bool _insPrimed = false;
+  final _myInsStatus = <String, InstructionStatus>{};
+  bool _myInsPrimed = false;
+  bool _dueSoonShown = false;
   final _myAudienceStatus = <String, AudienceStatus>{};
   bool _myAudiencesPrimed = false;
   final _banners = <_Banner>[];
@@ -248,6 +255,110 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
+  /// Minister and secretariat: an assignee reports done or blocked.
+  void _onInstructions(List<Instruction>? all) {
+    if (all == null) return;
+    if (!_insPrimed) {
+      _insPrimed = true;
+      for (final i in all) {
+        _insStatus[i.id] = i.status;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    for (final i in all) {
+      final before = _insStatus[i.id];
+      _insStatus[i.id] = i.status;
+      if (before == null || before == i.status) continue;
+      if (i.status != InstructionStatus.done &&
+          i.status != InstructionStatus.blocked) {
+        continue;
+      }
+      final body = l.instructionUpdateBody(
+        i.toName,
+        instructionStatusName(l, i.status),
+      );
+      final full = '$body\n${i.title}';
+      ref.read(announcerProvider).chime();
+      ref.read(devicePresenceProvider).notify(l.instructionUpdateAlert, full);
+      _show(
+        _Banner(
+          id: 'ins-${i.id}-${i.status.name}',
+          title: l.instructionUpdateAlert,
+          body: full,
+          color: instructionColor(i.status),
+          icon: instructionIcon(i.status),
+        ),
+        seconds: 14,
+      );
+    }
+  }
+
+  /// The assignee: a new instruction, one sent back, or a deadline close.
+  void _onMyInstructions(List<Instruction>? mine) {
+    if (mine == null) return;
+    final l = AppLocalizations.of(context);
+    if (!_myInsPrimed) {
+      _myInsPrimed = true;
+      for (final i in mine) {
+        _myInsStatus[i.id] = i.status;
+      }
+      if (!_dueSoonShown) {
+        _dueSoonShown = true;
+        final now = DateTime.now();
+        final soon = mine
+            .where(
+              (i) =>
+                  i.isOpen &&
+                  i.dueAt != null &&
+                  i.dueAt!.isBefore(now.add(const Duration(hours: 24))),
+            )
+            .toList();
+        if (soon.isNotEmpty) {
+          _show(
+            _Banner(
+              id: 'due-soon',
+              title: l.dueSoonAlert,
+              body: soon.map((i) => i.title).join('\n'),
+              color: Palette.alert,
+              icon: PhosphorIconsLight.hourglassMedium,
+            ),
+            seconds: 12,
+          );
+        }
+      }
+      return;
+    }
+    for (final i in mine) {
+      final before = _myInsStatus[i.id];
+      _myInsStatus[i.id] = i.status;
+      final isNew = before == null && i.status == InstructionStatus.sent;
+      final sentBack =
+          before == InstructionStatus.done &&
+          i.status == InstructionStatus.inProgress;
+      if (!isNew && !sentBack) continue;
+      final title = isNew ? l.newInstructionAlert : l.instructionUpdateAlert;
+      final body = sentBack && i.reviewNote != null
+          ? '${i.title}\n${l.sentBackLabel(i.reviewNote!)}'
+          : i.title;
+      HapticFeedback.heavyImpact();
+      ref.read(announcerProvider).chime();
+      ref.read(devicePresenceProvider).notify(title, body);
+      _show(
+        _Banner(
+          id: 'myins-${i.id}-${i.status.name}',
+          title: title,
+          body: body,
+          color: i.priority == InstructionPriority.urgent
+              ? Palette.alert
+              : Palette.gold,
+          icon: PhosphorIconsLight.clipboardText,
+        ),
+        seconds: 20,
+      );
+    }
+  }
+
   /// The requester: the minister's answer comes back.
   void _onMyAudiences(List<AudienceRequest>? mine) {
     if (mine == null) return;
@@ -340,6 +451,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     ref.listen(todaySummonsProvider, (_, next) => _onSummons(next.value));
     ref.listen(audiencesProvider, (_, next) => _onAudiences(next.value));
     ref.listen(myAudiencesProvider, (_, next) => _onMyAudiences(next.value));
+    ref.listen(instructionsProvider, (_, next) => _onInstructions(next.value));
+    ref.listen(
+      myInstructionsProvider,
+      (_, next) => _onMyInstructions(next.value),
+    );
     ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
       // A different person: start again without replaying old events.
       _visitsPrimed = false;
@@ -347,6 +463,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       _summonsPrimed = false;
       _audiencesPrimed = false;
       _myAudiencesPrimed = false;
+      _insPrimed = false;
+      _myInsPrimed = false;
+      _dueSoonShown = false;
+      _insStatus.clear();
+      _myInsStatus.clear();
       setState(() {
         _special = null;
         _summon = null;

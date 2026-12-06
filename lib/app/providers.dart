@@ -102,6 +102,12 @@ final audienceRepositoryProvider = Provider<AudienceRepository>(
         ),
 );
 
+final instructionRepositoryProvider = Provider<InstructionRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseInstructionRepository()
+      : FakeInstructionRepository(clock: ref.read(clockProvider)),
+);
+
 final currentUserProvider = StreamProvider<AppUser?>(
   (ref) => ref.watch(authRepositoryProvider).watchUser(),
 );

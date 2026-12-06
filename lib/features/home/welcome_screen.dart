@@ -72,6 +72,14 @@ class WelcomeScreen extends ConsumerWidget {
           ref.watch(pendingAudiencesProvider).length,
           l.statPendingAudiences,
         ),
+      if (role?.handlesAudiences ?? false)
+        (
+          PhosphorIconsFill.clipboardText,
+          (ref.watch(instructionsProvider).value ?? const [])
+              .where((i) => i.isOpen)
+              .length,
+          l.statOpenInstructions,
+        ),
       if (!(role?.handlesAudiences ?? false) || todayCount == null)
         (PhosphorIconsFill.usersThree, people.length, l.statPeople),
       if (todayCount == null)
