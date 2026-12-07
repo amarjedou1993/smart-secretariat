@@ -249,19 +249,16 @@ Future<void> showAppointmentDetails(
   ValueChanged<DateTime>? onMoved,
 }) => showAppDialog<void>(
   context: context,
-  builder: (context) => Dialog(
-    backgroundColor: Colors.transparent,
-    insetPadding: const EdgeInsets.all(Space.m),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 440),
-      child: SingleChildScrollView(
-        child: AppointmentDetails(
-          appointment: a,
-          canEdit: canEdit,
-          opaque: true,
-          onClose: () => Navigator.of(context).pop(),
-          onMoved: onMoved ?? (_) {},
-        ),
+  builder: (context) => SheetFrame(
+    maxWidth: 440,
+    decorate: false,
+    child: SingleChildScrollView(
+      child: AppointmentDetails(
+        appointment: a,
+        canEdit: canEdit,
+        opaque: true,
+        onClose: () => Navigator.of(context).pop(),
+        onMoved: onMoved ?? (_) {},
       ),
     ),
   ),

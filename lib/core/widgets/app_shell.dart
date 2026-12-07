@@ -1118,89 +1118,98 @@ class FormDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(Space.m),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Palette.surfaceLow,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Palette.stroke),
-            boxShadow: Elevation.lifted,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final phone = isPhoneWidth(context);
+    return SheetFrame(
+      maxWidth: maxWidth,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
             children: [
-              Stack(
-                children: [
-                  const Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          center: Alignment(-.9, -1.4),
-                          radius: 1.6,
-                          colors: [Color(0x33D4B25A), Color(0x00D4B25A)],
-                        ),
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(-.9, -1.4),
+                      radius: 1.6,
+                      colors: [Color(0x33D4B25A), Color(0x00D4B25A)],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  phone ? 20 : Space.l,
+                  phone ? 26 : Space.l,
+                  Space.s,
+                  phone ? 12 : Space.m,
+                ),
+                child: Row(
+                  children: [
+                    IconBadge(icon, size: phone ? 40 : 48),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: phone
+                            ? text.titleLarge?.copyWith(fontSize: 22)
+                            : text.headlineSmall,
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.l,
-                      Space.l,
-                      Space.m,
-                      Space.m,
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
+                      icon: const Icon(
+                        PhosphorIconsLight.x,
+                        color: Palette.muted,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
                     ),
-                    child: Row(
-                      children: [
-                        IconBadge(icon, size: 48),
-                        const SizedBox(width: Space.m),
-                        Expanded(child: Text(title, style: text.headlineSmall)),
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(context)
-                              .closeButtonTooltip,
-                          icon: const Icon(
-                            PhosphorIconsLight.x,
-                            color: Palette.muted,
-                          ),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(height: 1, color: Palette.stroke),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Space.l),
-                  child: child,
+                  ],
                 ),
               ),
-              if (actions.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.l,
-                    vertical: Space.m,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Color(0x1A000000),
-                    border: Border(top: BorderSide(color: Palette.stroke)),
-                  ),
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: Space.s,
-                    runSpacing: Space.s,
-                    children: actions,
-                  ),
-                ),
             ],
           ),
-        ),
+          const Divider(height: 1, color: Palette.stroke),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(phone ? 20 : Space.l),
+              child: child,
+            ),
+          ),
+          if (actions.isNotEmpty)
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: phone ? 20 : Space.l,
+                vertical: Space.m,
+              ),
+              decoration: const BoxDecoration(
+                color: Color(0x1A000000),
+                border: Border(top: BorderSide(color: Palette.stroke)),
+              ),
+              // Phones: the buttons share the width and stay in reach of
+              // the thumb, always visible under the scrolling form.
+              child: phone
+                  ? Row(
+                      children: [
+                        for (var i = 0; i < actions.length; i++) ...[
+                          if (i > 0) const SizedBox(width: Space.s),
+                          Expanded(
+                            flex: i == actions.length - 1 ? 3 : 2,
+                            child: actions[i],
+                          ),
+                        ],
+                      ],
+                    )
+                  : Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: Space.s,
+                      runSpacing: Space.s,
+                      children: actions,
+                    ),
+            ),
+        ],
       ),
     );
   }

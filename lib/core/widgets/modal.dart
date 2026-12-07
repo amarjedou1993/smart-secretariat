@@ -9,6 +9,115 @@ abstract final class Modal {
   static const blur = 18.0;
 }
 
+/// Under this width a window becomes a bottom sheet.
+bool isPhoneWidth(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 600;
+
+/// The frame of every window: a centred card on wide screens; on phones a
+/// sheet that rises from the bottom, takes the full width, shows a handle
+/// and closes with a downward fling, the way native apps do.
+class SheetFrame extends StatelessWidget {
+  const SheetFrame({
+    super.key,
+    required this.child,
+    this.maxWidth = 560,
+    this.decorate = true,
+    this.onClose,
+  });
+
+  final Widget child;
+  final double maxWidth;
+
+  /// False when [child] draws its own card (it is then only placed).
+  final bool decorate;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isPhoneWidth(context)) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: decorate
+              ? Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0B2C22),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: const Color(0x14F2EDE1)),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x66000000),
+                        blurRadius: 40,
+                        offset: Offset(0, 18),
+                      ),
+                    ],
+                  ),
+                  child: child,
+                )
+              : child,
+        ),
+      );
+    }
+    const radius = BorderRadius.vertical(top: Radius.circular(28));
+    final media = MediaQuery.of(context);
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        // Rides above the keyboard.
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: (media.size.height - media.viewInsets.bottom) * .94,
+          ),
+          child: Material(
+            color: const Color(0xFF0B2C22),
+            shape: const RoundedRectangleBorder(borderRadius: radius),
+            clipBehavior: Clip.antiAlias,
+            elevation: 0,
+            child: Stack(
+              children: [
+                MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: SafeArea(top: false, child: child),
+                ),
+                // Handle: shows the sheet can be pulled down.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 28,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onVerticalDragEnd: (d) {
+                      if ((d.primaryVelocity ?? 0) > 300) {
+                        (onClose ?? () => Navigator.of(context).maybePop())();
+                      }
+                    },
+                    child: Center(
+                      child: Container(
+                        width: 40,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: const Color(0x59F2EDE1),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// [showDialog] with the frosted backdrop and a gentle rise.
 Future<T?> showAppDialog<T>({
   required BuildContext context,
@@ -63,7 +172,10 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
   });
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 220);
+  Duration get transitionDuration => const Duration(milliseconds: 320);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 240);
 
   @override
   Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());
@@ -80,6 +192,16 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
+    // Phones: the window is a sheet, so it rises from the bottom edge.
+    if (isPhoneWidth(context)) {
+      return SlideTransition(
+        position: Tween(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      );
+    }
     return FadeTransition(
       opacity: curved,
       child: ScaleTransition(
