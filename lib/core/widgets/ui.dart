@@ -821,3 +821,76 @@ class SkeletonList extends StatelessWidget {
     ),
   );
 }
+
+/// A sideways row (filter chips) that fades out at the edge where more
+/// content waits, so nothing looks cut off.
+class FadingRow extends StatefulWidget {
+  const FadingRow({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  State<FadingRow> createState() => _FadingRowState();
+}
+
+class _FadingRowState extends State<FadingRow> {
+  final _controller = ScrollController();
+  bool _start = false;
+  bool _end = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+  }
+
+  void _update() {
+    if (!mounted || !_controller.hasClients) return;
+    final p = _controller.position;
+    final start = p.pixels > 1;
+    final end = p.pixels < p.maxScrollExtent - 1;
+    if (start != _start || end != _end) {
+      setState(() {
+        _start = start;
+        _end = end;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // In RTL the scroll start is on the right.
+    final left = rtl ? _end : _start;
+    final right = rtl ? _start : _end;
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        _update();
+        return false;
+      },
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => LinearGradient(
+          colors: [
+            left ? const Color(0x00000000) : const Color(0xFF000000),
+            const Color(0xFF000000),
+            const Color(0xFF000000),
+            right ? const Color(0x00000000) : const Color(0xFF000000),
+          ],
+          stops: const [0, .06, .94, 1],
+        ).createShader(rect),
+        child: SingleChildScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          child: Row(children: widget.children),
+        ),
+      ),
+    );
+  }
+}

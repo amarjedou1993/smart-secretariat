@@ -681,7 +681,7 @@ class _MeetingDetails extends ConsumerWidget {
           if (m.createdBy.isNotEmpty)
             _Line(
               icon: PhosphorIconsLight.presentation,
-              text: l.chairedBy(m.createdBy),
+              text: l.chairedBy(officeName(l, m.createdBy)),
             ),
           if (me != null && !over && !m.cancelled) ...[
             const SizedBox(height: Space.m),
@@ -1238,7 +1238,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
                     '${p.fullName} ${p.titleFr} ${p.titleAr}'
                         .toLowerCase()
                         .contains(_query))
-                  _PersonPick(
+                  PersonPick(
                     person: p,
                     selected: _to.contains(p.id),
                     onTap: () => setState(
@@ -1546,8 +1546,8 @@ class MyMeetings extends ConsumerWidget {
 }
 
 /// A person to invite: portrait and name, gold when chosen.
-class _PersonPick extends StatelessWidget {
-  const _PersonPick({
+class PersonPick extends StatelessWidget {
+  const PersonPick({
     required this.person,
     required this.selected,
     required this.onTap,

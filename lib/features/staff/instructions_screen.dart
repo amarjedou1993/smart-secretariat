@@ -342,7 +342,7 @@ class InstructionCard extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: NameText(
-                    decider ? i.toName : i.fromName,
+                    decider ? i.toName : officeName(l, i.fromName),
                     style: text.bodyMedium?.copyWith(
                       color: Palette.gold,
                       fontWeight: FontWeight.w600,

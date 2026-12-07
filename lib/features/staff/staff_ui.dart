@@ -11,6 +11,7 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../app/meetings.dart';
+import '../meetings/meetings_screen.dart' show PersonPick;
 import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
@@ -407,7 +408,10 @@ class AudienceCard extends ConsumerWidget {
           ],
           if (!compact && r.note != null) ...[
             const SizedBox(height: Space.m),
-            _Quote(label: l.noteFrom(r.decidedBy ?? ''), text: r.note!),
+            _Quote(
+              label: l.noteFrom(officeName(l, r.decidedBy ?? '')),
+              text: r.note!,
+            ),
           ],
           if (compact) ...[
             const SizedBox(height: Space.m),
@@ -1169,18 +1173,13 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
                     '${p.fullName} ${p.titleFr} ${p.titleAr}'
                         .toLowerCase()
                         .contains(q))
-                  FilterChip(
-                    label: Text(p.fullName),
+                  PersonPick(
+                    person: p,
                     selected: _attendees.contains(p.id),
-                    showCheckmark: false,
-                    labelStyle: TextStyle(
-                      color: _attendees.contains(p.id)
-                          ? Palette.night
-                          : Palette.text,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    onSelected: (on) => setState(
-                      () => on ? _attendees.add(p.id) : _attendees.remove(p.id),
+                    onTap: () => setState(
+                      () => _attendees.contains(p.id)
+                          ? _attendees.remove(p.id)
+                          : _attendees.add(p.id),
                     ),
                   ),
             ],

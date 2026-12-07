@@ -180,39 +180,36 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                   const SizedBox(height: Space.l),
                   SizedBox(
                     height: 44,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _AreaChip(
-                            label: l.auditAll,
-                            icon: PhosphorIconsLight.squaresFour,
-                            color: Palette.gold,
-                            selected: _area == null,
-                            onTap: () => setState(() {
-                              _area = null;
-                              _limit = 40;
-                            }),
-                          ),
-                          for (final a in AuditArea.values)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: Space.s,
-                              ),
-                              child: _AreaChip(
-                                key: ValueKey('area-${a.name}'),
-                                label: areaName(l, a),
-                                icon: areaIcon(a),
-                                color: areaColor(a),
-                                selected: _area == a,
-                                onTap: () => setState(() {
-                                  _area = _area == a ? null : a;
-                                  _limit = 40;
-                                }),
-                              ),
+                    child: FadingRow(
+                      children: [
+                        _AreaChip(
+                          label: l.auditAll,
+                          icon: PhosphorIconsLight.squaresFour,
+                          color: Palette.gold,
+                          selected: _area == null,
+                          onTap: () => setState(() {
+                            _area = null;
+                            _limit = 40;
+                          }),
+                        ),
+                        for (final a in AuditArea.values)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: Space.s,
                             ),
-                        ],
-                      ),
+                            child: _AreaChip(
+                              key: ValueKey('area-${a.name}'),
+                              label: areaName(l, a),
+                              icon: areaIcon(a),
+                              color: areaColor(a),
+                              selected: _area == a,
+                              onTap: () => setState(() {
+                                _area = _area == a ? null : a;
+                                _limit = 40;
+                              }),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: Space.l),
@@ -443,7 +440,7 @@ class _AuditRow extends StatelessWidget {
                     TextSpan(
                       children: [
                         TextSpan(
-                          text: isolate(e.actorName),
+                          text: isolate(officeName(l, e.actorName)),
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         TextSpan(text: ' ${auditVerb(l, e.action)}'),

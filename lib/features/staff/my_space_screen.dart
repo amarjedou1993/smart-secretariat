@@ -91,7 +91,6 @@ class MySpaceScreen extends ConsumerWidget {
             ),
           );
           final list = <Widget>[
-            const MyMeetings(),
             if (instructions.isNotEmpty) ...[
               const SizedBox(height: Space.xl),
               SectionHeading(
@@ -137,6 +136,7 @@ class MySpaceScreen extends ConsumerWidget {
                 profile,
                 const SizedBox(height: Space.l),
                 requestCta,
+                const MyMeetings(),
                 const SizedBox(height: Space.l),
                 calls,
                 ...list,
@@ -161,7 +161,7 @@ class MySpaceScreen extends ConsumerWidget {
               Expanded(
                 child: ListView(
                   padding: EdgeInsets.only(bottom: bottom),
-                  children: [requestCta, ...list],
+                  children: [requestCta, const MyMeetings(), ...list],
                 ),
               ),
             ],
@@ -535,6 +535,7 @@ class _RequestCta extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: Space.m),
                   Icon(
                     Directionality.of(context) == TextDirection.rtl
                         ? PhosphorIconsBold.arrowLeft
@@ -599,7 +600,7 @@ class _Calls extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        '${hm(context, s.createdAt)} · ${s.fromName}',
+                        '${hm(context, s.createdAt)} · ${officeName(l, s.fromName)}',
                         style: text.bodyMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

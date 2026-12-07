@@ -142,36 +142,33 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
+            child: FadingRow(
+              children: [
+                _Chip(
+                  label: l.allCategories,
+                  count: matching.length,
+                  selected: _category == null,
+                  onTap: () => setState(() => _category = null),
+                ),
+                if (organs.isNotEmpty || _category == _organs)
                   _Chip(
-                    label: l.allCategories,
-                    count: matching.length,
-                    selected: _category == null,
-                    onTap: () => setState(() => _category = null),
+                    label: l.organsTitle,
+                    count: organs.length,
+                    selected: _category == _organs,
+                    onTap: () => setState(
+                      () => _category = _category == _organs ? null : _organs,
+                    ),
                   ),
-                  for (final c in categories)
-                    _Chip(
-                      label: ar ? c.nameAr : c.nameFr,
-                      count: matching.where((p) => p.categoryId == c.id).length,
-                      selected: _category == c.id,
-                      onTap: () => setState(
-                        () => _category = _category == c.id ? null : c.id,
-                      ),
+                for (final c in categories)
+                  _Chip(
+                    label: ar ? c.nameAr : c.nameFr,
+                    count: matching.where((p) => p.categoryId == c.id).length,
+                    selected: _category == c.id,
+                    onTap: () => setState(
+                      () => _category = _category == c.id ? null : c.id,
                     ),
-                  if (organs.isNotEmpty || _category == _organs)
-                    _Chip(
-                      label: l.organsTitle,
-                      count: organs.length,
-                      selected: _category == _organs,
-                      onTap: () => setState(
-                        () => _category = _category == _organs ? null : _organs,
-                      ),
-                    ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
           if (loading)

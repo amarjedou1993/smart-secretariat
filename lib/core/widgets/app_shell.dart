@@ -887,6 +887,15 @@ class _LanguageToggle extends ConsumerWidget {
   }
 }
 
+/// Names stored by the office accounts ("Monsieur le Ministre",
+/// "Secrétariat") shown in the interface language.
+String officeName(AppLocalizations l, String name) => switch (name) {
+  'Monsieur le Ministre' => l.ministerAddress,
+  'Secrétariat' => l.roleSecretariat,
+  'Super-administrateur' => roleName(l, Role.superAdmin),
+  _ => name,
+};
+
 String roleName(AppLocalizations l, Role r) => switch (r) {
   Role.minister => l.roleMinister,
   Role.secretariat => l.roleSecretariat,

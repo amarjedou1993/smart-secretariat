@@ -271,7 +271,9 @@ class SummonAlert extends ConsumerWidget {
       icon: PhosphorIconsLight.megaphoneSimple,
       kicker: '${l.summonAlertTitle} · ${urgencyName(l, summon.urgency)}',
       title: l.summonAlertBody,
-      subtitle: summon.fromName.isEmpty ? null : l.summonFrom(summon.fromName),
+      subtitle: summon.fromName.isEmpty
+          ? null
+          : l.summonFrom(officeName(l, summon.fromName)),
       body: [
         l.sentAt(hm(context, summon.createdAt)),
         if (summon.note != null) '« ${summon.note} »',

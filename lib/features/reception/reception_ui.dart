@@ -48,7 +48,8 @@ String shortDay(BuildContext context, DateTime t) =>
 
 /// "lun. 7 déc., 09:30".
 String dayAndTime(BuildContext context, DateTime t) =>
-    '${shortDay(context, t)}, ${hm(context, t)}';
+    '${shortDay(context, t)}${_locale(context) == 'ar' ? '، ' : ', '}'
+    '${hm(context, t)}';
 
 /// "12 min", "1 h 05".
 String duration(AppLocalizations l, Duration d) {
