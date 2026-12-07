@@ -468,7 +468,7 @@ class _Sidebar extends ConsumerWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.dest, required this.selected});
+  const _NavItem({super.key, required this.dest, required this.selected});
 
   final NavDest dest;
   final bool selected;
@@ -1466,7 +1466,12 @@ class _NavList extends StatefulWidget {
 }
 
 class _NavListState extends State<_NavList> {
-  final _scroll = ScrollController();
+  /// Each page builds its own shell, so the sidebar's scroll offset is
+  /// kept here: switching pages leaves the list where the user left it.
+  static double _savedOffset = 0;
+
+  final _scroll = ScrollController(initialScrollOffset: _savedOffset);
+  final _selectedKey = GlobalKey();
   bool _top = false;
   bool _bottom = false;
 
@@ -1474,12 +1479,38 @@ class _NavListState extends State<_NavList> {
   void initState() {
     super.initState();
     _scroll.addListener(_edges);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealSelected();
+      _edges();
+    });
+  }
+
+  /// Reached from elsewhere (a home card, the back arrow), the current
+  /// page's entry may sit outside the visible part: bring it in, no jump
+  /// when it is already shown.
+  void _revealSelected() {
+    final ctx = _selectedKey.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      duration: const Duration(milliseconds: 220),
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ).then((_) {
+      if (!mounted) return;
+      final c = _selectedKey.currentContext;
+      if (c == null) return;
+      Scrollable.ensureVisible(
+        c,
+        duration: const Duration(milliseconds: 220),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
+    });
   }
 
   void _edges() {
     if (!mounted || !_scroll.hasClients) return;
     final p = _scroll.position;
+    _savedOffset = p.pixels;
     final top = p.pixels > 1;
     final bottom = p.pixels < p.maxScrollExtent - 1;
     if (top != _top || bottom != _bottom) {
@@ -1527,6 +1558,7 @@ class _NavListState extends State<_NavList> {
               children: [
                 for (var i = 0; i < widget.dests.length; i++)
                   _NavItem(
+                    key: i == widget.selected ? _selectedKey : null,
                     dest: widget.dests[i],
                     selected: i == widget.selected,
                   ),
