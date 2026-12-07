@@ -130,6 +130,18 @@ service cloud.firestore {
             && request.resource.data.status in ['acknowledged', 'inProgress', 'blocked', 'done']);
       allow delete: if isSuperAdmin();
     }
+    // Meetings: convened by the minister or the secretariat. An invitee
+    // reads their meetings and changes only the invitees list (their answer).
+    match /meetings/{id} {
+      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+        || (hasProfile() && me().personId in resource.data.inviteeIds);
+      allow create: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow update: if hasRole(['minister', 'secretariat', 'superAdmin'])
+        || (hasProfile() && me().personId in resource.data.inviteeIds
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['invitees']));
+      allow delete: if isSuperAdmin();
+    }
     match /meta/demoAgenda {
       allow read, create: if isSuperAdmin();
     }

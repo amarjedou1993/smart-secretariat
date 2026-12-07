@@ -1,0 +1,1482 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/meetings.dart';
+import '../../app/providers.dart';
+import '../../app/reception.dart' show minuteProvider;
+import '../../app/staff.dart';
+import '../../core/photo.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/empty_art.dart';
+import '../../core/widgets/modal.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/select.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../directory/directory_screen.dart' show PersonTap;
+import '../reception/reception_ui.dart';
+import '../staff/instructions_screen.dart' show askNote;
+import '../staff/staff_ui.dart' show when;
+
+/// Meetings: the board of the minister and the secretariat (convene,
+/// follow the answers, record decisions), and each person's invitations.
+
+Color responseColor(MeetingResponse r) => switch (r) {
+  MeetingResponse.pending => Palette.muted,
+  MeetingResponse.present => const Color(0xFF7FD1A5),
+  MeetingResponse.absent => Palette.alert,
+  MeetingResponse.represented => const Color(0xFF8FB8D0),
+};
+
+IconData responseIcon(MeetingResponse r) => switch (r) {
+  MeetingResponse.pending => PhosphorIconsLight.hourglass,
+  MeetingResponse.present => PhosphorIconsBold.check,
+  MeetingResponse.absent => PhosphorIconsBold.x,
+  MeetingResponse.represented => PhosphorIconsLight.userSwitch,
+};
+
+String responseName(AppLocalizations l, MeetingResponse r) => switch (r) {
+  MeetingResponse.pending => l.responsePending,
+  MeetingResponse.present => l.responsePresent,
+  MeetingResponse.absent => l.responseAbsent,
+  MeetingResponse.represented => l.responseRepresented,
+};
+
+const _live = Color(0xFF7FD1A5);
+String meetingHeroTag(Meeting m) => 'meeting-${m.id}';
+
+Map<String, Person> _peopleById(WidgetRef ref) => {
+  for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
+    p.id: p,
+};
+
+/// The board: under way, upcoming, past.
+class MeetingsScreen extends ConsumerWidget {
+  const MeetingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final now = ref.watch(minuteProvider);
+    final async = ref.watch(meetingsProvider);
+    final all = async.value ?? const <Meeting>[];
+    final loading = async.isLoading && !async.hasValue;
+    final live = [
+      for (final m in all)
+        if (m.isLive(now)) m,
+    ];
+    final upcoming = [
+      for (final m in all)
+        if (m.isUpcoming(now)) m,
+    ];
+    final past = [
+      for (final m in all.reversed)
+        if (m.isOver(now) || m.cancelled) m,
+    ];
+
+    Widget section(String label, List<Meeting> items, {Color? dot}) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeading(label: label, count: items.length),
+          const SizedBox(height: Space.m),
+          ShowMore<Meeting>(
+            items: items,
+            pageSize: 6,
+            builder: (context, m, i) => Padding(
+              padding: const EdgeInsets.only(bottom: Space.m),
+              child: Reveal(
+                index: i,
+                child: MeetingCard(meeting: m),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return AppShell(
+      location: '/meetings',
+      title: l.navMeetings,
+      subtitle: l.meetingsSubtitle,
+      actions: [
+        PillButton(
+          label: l.newMeeting,
+          icon: const Icon(PhosphorIconsLight.calendarPlus, size: 20),
+          onPressed: () => showMeetingEditor(context),
+        ),
+      ],
+      child: ListView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (loading)
+                    const SkeletonList(count: 3, height: 150)
+                  else if (all.isEmpty)
+                    EmptyState(
+                      icon: PhosphorIconsLight.usersThree,
+                      message: l.noMeetings,
+                      art: EmptyArt.dawn,
+                    )
+                  else ...[
+                    if (live.isNotEmpty) section(l.liveNow, live),
+                    section(l.upcomingMeetings, upcoming),
+                    if (past.isNotEmpty) section(l.pastMeetings, past),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One meeting in a list: date tile, title, time and place, faces with
+/// their answers. A tap grows it into the full sheet.
+class MeetingCard extends ConsumerWidget {
+  const MeetingCard({super.key, required this.meeting, this.mine = false});
+  final Meeting meeting;
+
+  /// Shown in the person's own space: their answer buttons on the card.
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    final now = ref.watch(minuteProvider);
+    final people = _peopleById(ref);
+    final m = meeting;
+    final live = m.isLive(now);
+    final over = m.isOver(now);
+    final accent = m.cancelled
+        ? Palette.muted
+        : live
+        ? _live
+        : Palette.gold;
+    final myId = ref.watch(currentUserProvider).value?.personId;
+    final me = myId == null ? null : m.inviteeOf(myId);
+
+    final state = m.cancelled
+        ? Pill(
+            label: l.meetingCancelled,
+            icon: PhosphorIconsLight.prohibit,
+            color: Palette.muted,
+          )
+        : live
+        ? Pill(
+            label: l.liveNow,
+            icon: PhosphorIconsFill.circle,
+            color: _live,
+            filled: true,
+          )
+        : m.closedAt != null
+        ? Pill(
+            label: l.meetingClosed,
+            icon: PhosphorIconsLight.sealCheck,
+            color: Palette.gold,
+          )
+        : null;
+
+    final card = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(
+          color: live ? _live.withValues(alpha: .6) : Palette.stroke,
+        ),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            Color.alphaBlend(
+              accent.withValues(alpha: live ? .14 : .07),
+              const Color(0xFF143D30),
+            ),
+            Palette.surfaceLow,
+          ],
+        ),
+        boxShadow: Elevation.card,
+      ),
+      padding: const EdgeInsets.all(Space.card),
+      child: Opacity(
+        opacity: m.cancelled || (over && !live) ? .7 : 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Date tile: the day in large figures, like a calendar leaf.
+                Container(
+                  width: 64,
+                  padding: const EdgeInsets.symmetric(vertical: Space.s),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(Radii.field),
+                    color: accent.withValues(alpha: .12),
+                    border: Border.all(color: accent.withValues(alpha: .4)),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        latinDigits(DateFormat.MMM(locale).format(m.start))
+                            .toUpperCase(),
+                        style: text.labelSmall?.copyWith(color: accent),
+                      ),
+                      Text(
+                        '${m.start.day}',
+                        style: text.headlineMedium?.copyWith(
+                          color: accent,
+                          height: 1.1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (state != null) ...[
+                        state,
+                        const SizedBox(height: Space.s),
+                      ],
+                      Text(
+                        isolate(m.title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge?.copyWith(
+                          height: 1.25,
+                          decoration: m.cancelled
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        '${hm(context, m.start)} – ${hm(context, m.end)}',
+                        style: text.bodySmall,
+                      ),
+                      if (m.location != null)
+                        Text(
+                          isolate(m.location!),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.m),
+            Row(
+              children: [
+                Expanded(
+                  child: _Faces(meeting: m, people: people),
+                ),
+                const SizedBox(width: Space.s),
+                _Tally(meeting: m),
+              ],
+            ),
+            if (mine && me != null && !over && !m.cancelled) ...[
+              const SizedBox(height: Space.m),
+              AnswerBar(meeting: m, me: me),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    return cardHero(
+      tag: meetingHeroTag(m),
+      child: Pressable(
+        onTap: () => showMeetingSheet(context, m),
+        semanticLabel: m.title,
+        child: card,
+      ),
+    );
+  }
+}
+
+/// Overlapping portraits, each with a small dot in the colour of the answer.
+class _Faces extends StatelessWidget {
+  const _Faces({required this.meeting, required this.people});
+  final Meeting meeting;
+  final Map<String, Person> people;
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 34.0;
+    final shown = meeting.invitees.take(6).toList();
+    final more = meeting.invitees.length - shown.length;
+    return SizedBox(
+      height: size + 4,
+      child: Stack(
+        children: [
+          for (var i = 0; i < shown.length; i++)
+            PositionedDirectional(
+              start: i * (size - 10),
+              child: _Face(
+                invitee: shown[i],
+                person: people[shown[i].personId],
+              ),
+            ),
+          if (more > 0)
+            PositionedDirectional(
+              start: shown.length * (size - 10) + Space.s,
+              top: Space.s,
+              child: Text(
+                '+$more',
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Face extends StatelessWidget {
+  const _Face({required this.invitee, required this.person, this.size = 34});
+  final MeetingInvitee invitee;
+  final Person? person;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Container(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: Palette.surfaceLow,
+        ),
+        padding: const EdgeInsets.all(2),
+        child: GoldAvatar(
+          initials: person?.initials ?? invitee.name.characters.first,
+          size: size - 4,
+          photo: photoProvider(person?.photoUrl),
+        ),
+      ),
+      PositionedDirectional(
+        end: -1,
+        bottom: -1,
+        child: Container(
+          width: 13,
+          height: 13,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: responseColor(invitee.response),
+            border: Border.all(color: Palette.surfaceLow, width: 2),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// "3 ✓  1 ✕  1 ⇄" in one quiet line.
+class _Tally extends StatelessWidget {
+  const _Tally({required this.meeting});
+  final Meeting meeting;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final r in const [
+          MeetingResponse.present,
+          MeetingResponse.represented,
+          MeetingResponse.absent,
+          MeetingResponse.pending,
+        ])
+          if (meeting.count(r) > 0)
+            Tooltip(
+              message: responseName(l, r),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.sm),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(responseIcon(r), size: 14, color: responseColor(r)),
+                    const SizedBox(width: Space.xs),
+                    Text(
+                      '${meeting.count(r)}',
+                      style: text.labelLarge?.copyWith(color: responseColor(r)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+/// The invitee's three answers, as one segmented row.
+class AnswerBar extends ConsumerWidget {
+  const AnswerBar({super.key, required this.meeting, required this.me});
+  final Meeting meeting;
+  final MeetingInvitee me;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final service = ref.read(meetingServiceProvider);
+
+    Future<void> pick(MeetingResponse r) async {
+      String? delegate;
+      if (r == MeetingResponse.represented) {
+        delegate = await askNote(
+          context,
+          title: l.delegateTitle,
+          hint: l.delegateHint,
+          icon: PhosphorIconsLight.userSwitch,
+          action: l.responseRepresented,
+        );
+        if (delegate == null || delegate.trim().isEmpty) return;
+      }
+      HapticFeedback.mediumImpact();
+      await service.respond(meeting, r, delegate: delegate);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.yourAnswer.toUpperCase(), style: text.labelSmall),
+        const SizedBox(height: Space.s),
+        Row(
+          children: [
+            for (final r in const [
+              MeetingResponse.present,
+              MeetingResponse.represented,
+              MeetingResponse.absent,
+            ]) ...[
+              if (r != MeetingResponse.present) const SizedBox(width: Space.s),
+              Expanded(
+                child: _AnswerButton(
+                  label: responseName(l, r),
+                  icon: responseIcon(r),
+                  color: responseColor(r),
+                  on: me.response == r,
+                  onTap: () => pick(r),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (me.response == MeetingResponse.represented &&
+            me.delegate != null) ...[
+          const SizedBox(height: Space.s),
+          Text(
+            l.representedBy(me.delegate!),
+            style: text.bodySmall?.copyWith(
+              color: responseColor(MeetingResponse.represented),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AnswerButton extends StatelessWidget {
+  const _AnswerButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.on,
+    required this.onTap,
+  });
+  final String label;
+  final IconData icon;
+  final Color color;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    radius: 99,
+    onTap: onTap,
+    semanticLabel: label,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: Space.s),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        color: on ? color : color.withValues(alpha: .08),
+        border: Border.all(color: color.withValues(alpha: on ? 1 : .4)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 16, color: on ? Palette.night : color),
+          const SizedBox(width: Space.xs),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: on ? Palette.night : color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The full meeting in a sheet, live.
+Future<void> showMeetingSheet(BuildContext context, Meeting initial) =>
+    showCardSheet<void>(
+      context: context,
+      tag: meetingHeroTag(initial),
+      builder: (context, tag) => SheetFrame(
+        heroTag: tag,
+        maxWidth: 600,
+        child: Consumer(
+          builder: (context, ref, _) {
+            final all = [
+              ...ref.watch(meetingsProvider).value ?? const <Meeting>[],
+              ...ref.watch(myMeetingsProvider).value ?? const <Meeting>[],
+            ];
+            final m =
+                all.where((x) => x.id == initial.id).firstOrNull ?? initial;
+            return _MeetingDetails(meeting: m);
+          },
+        ),
+      ),
+    );
+
+class _MeetingDetails extends ConsumerWidget {
+  const _MeetingDetails({required this.meeting});
+  final Meeting meeting;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final now = ref.watch(minuteProvider);
+    final role = ref.watch(currentUserProvider).value?.role;
+    final manage = role?.handlesAudiences ?? false;
+    final myId = ref.watch(currentUserProvider).value?.personId;
+    final people = _peopleById(ref);
+    final service = ref.read(meetingServiceProvider);
+    final m = meeting;
+    final me = myId == null ? null : m.inviteeOf(myId);
+    final live = m.isLive(now);
+    final over = m.isOver(now);
+    final points = [
+      for (final p in (m.agenda ?? '').split('\n'))
+        if (p.trim().isNotEmpty) p.trim(),
+    ];
+
+    Widget heading(String label, {int? count}) => Padding(
+      padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
+      child: Row(
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: text.labelSmall?.copyWith(color: Palette.gold),
+          ),
+          if (count != null) ...[
+            const SizedBox(width: Space.s),
+            Text('$count', style: text.labelSmall),
+          ],
+        ],
+      ),
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.l, Space.xl2, Space.l, Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (live || m.cancelled || m.closedAt != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: m.cancelled
+                  ? Pill(label: l.meetingCancelled, color: Palette.muted)
+                  : live
+                  ? Pill(
+                      label: l.liveNow,
+                      icon: PhosphorIconsFill.circle,
+                      color: _live,
+                      filled: true,
+                    )
+                  : Pill(
+                      label: l.meetingClosed,
+                      icon: PhosphorIconsLight.sealCheck,
+                    ),
+            ),
+          const SizedBox(height: Space.s),
+          Text(isolate(m.title), style: text.headlineSmall),
+          const SizedBox(height: Space.sm),
+          _Line(
+            icon: PhosphorIconsLight.clock,
+            text: '${when(context, m.start)} – ${hm(context, m.end)}',
+          ),
+          if (m.location != null)
+            _Line(icon: PhosphorIconsLight.mapPin, text: isolate(m.location!)),
+          if (m.createdBy.isNotEmpty)
+            _Line(
+              icon: PhosphorIconsLight.presentation,
+              text: l.chairedBy(m.createdBy),
+            ),
+          if (me != null && !over && !m.cancelled) ...[
+            const SizedBox(height: Space.m),
+            AnswerBar(meeting: m, me: me),
+          ],
+          if (points.isNotEmpty) ...[
+            heading(l.agendaSection),
+            for (var i = 0; i < points.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Palette.gold.withValues(alpha: .14),
+                      ),
+                      child: Text(
+                        '${i + 1}',
+                        style: text.labelMedium?.copyWith(color: Palette.gold),
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Text(isolate(points[i]), style: text.bodyMedium),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          heading(l.participants, count: m.invitees.length),
+          for (final i in m.invitees)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: Row(
+                children: [
+                  PersonTap(
+                    person: people[i.personId],
+                    child: _Face(
+                      invitee: i,
+                      person: people[i.personId],
+                      size: 44,
+                    ),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        NameText(i.name, style: text.titleMedium),
+                        Text(
+                          i.response == MeetingResponse.represented &&
+                                  i.delegate != null
+                              ? l.representedBy(i.delegate!)
+                              : (ar ? i.titleAr : i.titleFr),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Space.s),
+                  // Phones: the answer as a round badge, so names fit.
+                  if (isPhoneWidth(context))
+                    Tooltip(
+                      message: responseName(l, i.response),
+                      child: Semantics(
+                        label: responseName(l, i.response),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: responseColor(
+                              i.response,
+                            ).withValues(alpha: .14),
+                          ),
+                          child: Icon(
+                            responseIcon(i.response),
+                            size: 16,
+                            color: responseColor(i.response),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Pill(
+                      label: responseName(l, i.response),
+                      icon: responseIcon(i.response),
+                      color: responseColor(i.response),
+                    ),
+                ],
+              ),
+            ),
+          if (!m.cancelled && (manage || m.decisions.isNotEmpty)) ...[
+            heading(l.decisions, count: m.decisions.length),
+            if (m.decisions.isEmpty) Text(l.noDecisions, style: text.bodySmall),
+            for (final d in m.decisions)
+              _DecisionRow(
+                meeting: m,
+                decision: d,
+                canEdit: manage && m.closedAt == null,
+              ),
+            if (manage && m.closedAt == null) ...[
+              const SizedBox(height: Space.s),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PillButton(
+                  label: l.addDecision,
+                  kind: PillKind.outline,
+                  height: 44,
+                  icon: const Icon(PhosphorIconsLight.gavel, size: 18),
+                  onPressed: () => showDecisionForm(context, m),
+                ),
+              ),
+            ],
+          ],
+          if (manage && !m.cancelled && m.closedAt == null) ...[
+            const SizedBox(height: Space.l),
+            const Divider(height: 1, color: Palette.stroke),
+            const SizedBox(height: Space.m),
+            if (live || over)
+              PillButton(
+                label: l.closeMinutes,
+                height: 52,
+                icon: const Icon(PhosphorIconsLight.sealCheck, size: 20),
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  service.close(m);
+                },
+              ),
+            if (live || over) const SizedBox(height: Space.s),
+            Row(
+              children: [
+                if (!over)
+                  Expanded(
+                    child: PillButton(
+                      label: l.edit,
+                      kind: live || over ? PillKind.outline : PillKind.gold,
+                      height: 48,
+                      icon: const Icon(
+                        PhosphorIconsLight.pencilSimple,
+                        size: 18,
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        showMeetingEditor(context, existing: m);
+                      },
+                    ),
+                  ),
+                if (!over) const SizedBox(width: Space.s),
+                Expanded(
+                  child: PillButton(
+                    label: l.cancelMeeting,
+                    kind: PillKind.ghost,
+                    height: 48,
+                    onPressed: () async {
+                      final ok = await showAppDialog<bool>(
+                        context: context,
+                        builder: (c) => FormDialog(
+                          title: l.cancelMeeting,
+                          icon: PhosphorIconsLight.prohibit,
+                          maxWidth: 460,
+                          actions: [
+                            PillButton(
+                              label: l.cancel,
+                              kind: PillKind.ghost,
+                              onPressed: () => Navigator.of(c).pop(false),
+                            ),
+                            PillButton(
+                              label: l.cancelMeeting,
+                              onPressed: () => Navigator.of(c).pop(true),
+                            ),
+                          ],
+                          child: Text(
+                            l.cancelMeetingConfirm(m.title),
+                            style: text.bodyLarge,
+                          ),
+                        ),
+                      );
+                      if (ok ?? false) await service.cancel(m);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.xs),
+    child: Row(
+      children: [
+        Icon(icon, size: 16, color: Palette.gold),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+      ],
+    ),
+  );
+}
+
+class _DecisionRow extends ConsumerWidget {
+  const _DecisionRow({
+    required this.meeting,
+    required this.decision,
+    required this.canEdit,
+  });
+  final Meeting meeting;
+  final MeetingDecision decision;
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final d = decision;
+    return Container(
+      margin: const EdgeInsets.only(bottom: Space.s),
+      padding: const EdgeInsets.all(Space.sm),
+      decoration: BoxDecoration(
+        color: const Color(0x14F2EDE1),
+        borderRadius: BorderRadius.circular(Radii.field),
+        border: const BorderDirectional(
+          start: BorderSide(color: Palette.gold, width: 3),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(isolate(d.text), style: text.bodyMedium),
+                if (d.personName != null || d.instructionId != null) ...[
+                  const SizedBox(height: Space.xs),
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.xs,
+                    children: [
+                      if (d.personName != null)
+                        Text(
+                          [
+                            isolate(d.personName!),
+                            if (d.dueAt != null) when(context, d.dueAt!),
+                          ].join('  ·  '),
+                          style: text.bodySmall?.copyWith(color: Palette.gold),
+                        ),
+                      if (d.instructionId != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              PhosphorIconsLight.paperPlaneTilt,
+                              size: 14,
+                              color: _live,
+                            ),
+                            const SizedBox(width: Space.xs),
+                            Text(
+                              l.sentAsInstruction,
+                              style: text.bodySmall?.copyWith(color: _live),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (canEdit && d.instructionId == null)
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+              icon: const Icon(
+                PhosphorIconsLight.trash,
+                size: 18,
+                color: Palette.muted,
+              ),
+              onPressed: () =>
+                  ref.read(meetingServiceProvider).removeDecision(meeting, d),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Convene a meeting, or edit one.
+Future<void> showMeetingEditor(BuildContext context, {Meeting? existing}) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => _MeetingEditor(existing: existing),
+    );
+
+class _MeetingEditor extends ConsumerStatefulWidget {
+  const _MeetingEditor({this.existing});
+  final Meeting? existing;
+
+  @override
+  ConsumerState<_MeetingEditor> createState() => _MeetingEditorState();
+}
+
+class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
+  late final _title = TextEditingController(text: widget.existing?.title);
+  late final _agenda = TextEditingController(text: widget.existing?.agenda);
+  late final _location = TextEditingController(text: widget.existing?.location);
+  late final _to = <String>{...?widget.existing?.inviteeIds};
+  late int _minutes = widget.existing?.minutes ?? 60;
+  String _query = '';
+  late DateTime _start = widget.existing?.start ?? _defaultStart();
+  bool _busy = false;
+  bool _tried = false;
+
+  static const _durations = [30, 45, 60, 90, 120];
+
+  DateTime _defaultStart() {
+    final now = ref.read(clockProvider)();
+    return DateTime(now.year, now.month, now.day + 1, 10);
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _agenda.dispose();
+    _location.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final people = [
+      for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
+        if (p.role.isStaff) p,
+    ];
+    final titleMissing = _title.text.trim().isEmpty;
+    final nobody = _to.isEmpty;
+    final places = [
+      ar ? 'مكتب الوزير' : 'Bureau du Ministre',
+      ar ? 'قاعة اجتماعات الديوان' : 'Salle de réunion du cabinet',
+    ];
+
+    Future<void> save() async {
+      setState(() => _tried = true);
+      if (titleMissing || nobody) return;
+      setState(() => _busy = true);
+      await ref
+          .read(meetingServiceProvider)
+          .save(
+            existing: widget.existing,
+            title: _title.text,
+            agenda: _agenda.text,
+            location: _location.text,
+            start: _start,
+            minutes: _minutes,
+            invitees: [
+              for (final p in people)
+                if (_to.contains(p.id)) p,
+            ],
+          );
+      HapticFeedback.mediumImpact();
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
+      toast(context, l.meetingSaved, icon: PhosphorIconsLight.paperPlaneTilt);
+    }
+
+    return FormDialog(
+      title: widget.existing == null ? l.newMeeting : l.editMeeting,
+      icon: PhosphorIconsLight.usersThree,
+      maxWidth: 640,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: widget.existing == null ? l.convene : l.save,
+          icon: const Icon(PhosphorIconsLight.paperPlaneTilt, size: 18),
+          onPressed: _busy ? null : save,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _title,
+            autofocus: widget.existing == null,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l.meetingTitleLabel,
+              hintText: l.meetingTitleHint,
+              errorText: _tried && titleMissing ? l.errMeetingTitle : null,
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          // When: one chip opens the date and time picker.
+          Text(l.meetingWhen, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: InputChip(
+              avatar: const Icon(
+                PhosphorIconsLight.calendarBlank,
+                size: 16,
+                color: Palette.gold,
+              ),
+              label: Text(when(context, _start)),
+              onPressed: () async {
+                final now = ref.read(clockProvider)();
+                final t = await pickDateTime(
+                  context,
+                  initial: _start,
+                  first: now,
+                );
+                if (t != null) setState(() => _start = t);
+              },
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          Text(l.durationLabel, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final m in _durations)
+                ChoiceChip(
+                  label: Text(duration(l, Duration(minutes: m))),
+                  selected: _minutes == m,
+                  showCheckmark: false,
+                  labelStyle: TextStyle(
+                    color: _minutes == m ? Palette.night : Palette.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) => setState(() => _minutes = m),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          TextField(
+            controller: _location,
+            decoration: InputDecoration(
+              labelText: l.locationLabel,
+              prefixIcon: const Icon(PhosphorIconsLight.mapPin, size: 20),
+            ),
+          ),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final p in places)
+                ActionChip(
+                  label: Text(p),
+                  onPressed: () => setState(() => _location.text = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          Row(
+            children: [
+              Text(l.participants, style: text.labelSmall),
+              const SizedBox(width: Space.s),
+              Text('${_to.length}', style: text.labelSmall),
+            ],
+          ),
+          const SizedBox(height: Space.s),
+          if (people.length > 10) ...[
+            TextField(
+              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+              decoration: InputDecoration(
+                hintText: l.searchHint,
+                isDense: true,
+                prefixIcon: const Icon(
+                  PhosphorIconsLight.magnifyingGlass,
+                  size: 20,
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+          ],
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final p in people)
+                if (_query.isEmpty ||
+                    _to.contains(p.id) ||
+                    '${p.fullName} ${p.titleFr} ${p.titleAr}'
+                        .toLowerCase()
+                        .contains(_query))
+                  _PersonPick(
+                    person: p,
+                    selected: _to.contains(p.id),
+                    onTap: () => setState(
+                      () =>
+                          _to.contains(p.id) ? _to.remove(p.id) : _to.add(p.id),
+                    ),
+                  ),
+            ],
+          ),
+          if (_tried && nobody) ...[
+            const SizedBox(height: Space.s),
+            Text(
+              l.errMeetingInvitees,
+              style: text.bodySmall?.copyWith(color: Palette.alert),
+            ),
+          ],
+          const SizedBox(height: Space.l),
+          TextField(
+            controller: _agenda,
+            minLines: 3,
+            maxLines: 6,
+            decoration: InputDecoration(
+              labelText: l.meetingAgendaLabel,
+              alignLabelWithHint: true,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Record a decision; with a person, it can go out as an instruction.
+Future<void> showDecisionForm(BuildContext context, Meeting m) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => _DecisionForm(meeting: m),
+    );
+
+class _DecisionForm extends ConsumerStatefulWidget {
+  const _DecisionForm({required this.meeting});
+  final Meeting meeting;
+
+  @override
+  ConsumerState<_DecisionForm> createState() => _DecisionFormState();
+}
+
+class _DecisionFormState extends ConsumerState<_DecisionForm> {
+  final _text = TextEditingController();
+  String? _personId;
+  DateTime? _due;
+  bool _asInstruction = true;
+  bool _busy = false;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final m = widget.meeting;
+    final all = _peopleById(ref);
+    // The meeting's participants first, then everyone else.
+    final people = [
+      for (final id in m.inviteeIds)
+        if (all[id] != null) all[id]!,
+      for (final p in all.values)
+        if (p.role.isStaff && !m.inviteeIds.contains(p.id)) p,
+    ];
+    final person = _personId == null ? null : all[_personId];
+    final empty = _text.text.trim().isEmpty;
+
+    return FormDialog(
+      title: l.addDecision,
+      icon: PhosphorIconsLight.gavel,
+      maxWidth: 560,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: l.save,
+          icon: const Icon(PhosphorIconsBold.check, size: 18),
+          onPressed: _busy
+              ? null
+              : () async {
+                  setState(() => _tried = true);
+                  if (empty) return;
+                  setState(() => _busy = true);
+                  await ref
+                      .read(meetingServiceProvider)
+                      .addDecision(
+                        m,
+                        text: _text.text,
+                        person: person,
+                        dueAt: _due,
+                        asInstruction: _asInstruction,
+                      );
+                  HapticFeedback.mediumImpact();
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _text,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 4,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l.decisionText,
+              errorText: _tried && empty ? l.errDecisionText : null,
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          AppSelect<String?>(
+            label: l.decisionOwner,
+            initialValue: _personId,
+            icon: PhosphorIconsLight.userCircle,
+            searchHint: l.searchHint,
+            options: [
+              SelectOption(value: null, label: l.noneOption),
+              for (final p in people)
+                SelectOption(
+                  value: p.id,
+                  label: p.fullName,
+                  subtitle: ar ? p.titleAr : p.titleFr,
+                  leading: GoldAvatar(
+                    initials: p.initials,
+                    size: 32,
+                    photo: photoProvider(p.photoUrl),
+                  ),
+                ),
+            ],
+            onChanged: (v) => setState(() => _personId = v),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: person == null
+                ? const SizedBox(width: double.infinity)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: Space.m),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: InputChip(
+                          avatar: const Icon(
+                            PhosphorIconsLight.calendarBlank,
+                            size: 16,
+                            color: Palette.gold,
+                          ),
+                          label: Text(
+                            _due == null ? l.setDueDate : when(context, _due!),
+                          ),
+                          onPressed: () async {
+                            final now = ref.read(clockProvider)();
+                            final t = await pickDateTime(
+                              context,
+                              initial:
+                                  _due ??
+                                  DateTime(
+                                    now.year,
+                                    now.month,
+                                    now.day + 7,
+                                    12,
+                                  ),
+                              first: now,
+                            );
+                            if (t != null) setState(() => _due = t);
+                          },
+                          onDeleted: _due == null
+                              ? null
+                              : () => setState(() => _due = null),
+                        ),
+                      ),
+                      const SizedBox(height: Space.s),
+                      SwitchListTile(
+                        value: _asInstruction,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          l.sendAsInstruction,
+                          style: text.bodyMedium,
+                        ),
+                        secondary: const Icon(
+                          PhosphorIconsLight.paperPlaneTilt,
+                          color: Palette.gold,
+                        ),
+                        onChanged: (v) => setState(() => _asInstruction = v),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Mes réunions" in the person's own space: upcoming and live meetings,
+/// with the answer buttons on each card.
+class MyMeetings extends ConsumerWidget {
+  const MyMeetings({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final now = ref.watch(minuteProvider);
+    final mine = [
+      for (final m in ref.watch(myMeetingsProvider).value ?? const <Meeting>[])
+        if (!m.cancelled && !m.isOver(now)) m,
+    ];
+    if (mine.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Space.xl),
+        SectionHeading(label: l.myMeetings, count: mine.length),
+        const SizedBox(height: Space.m),
+        ShowMore<Meeting>(
+          items: mine,
+          pageSize: 3,
+          builder: (context, m, _) => Padding(
+            padding: const EdgeInsets.only(bottom: Space.m),
+            child: MeetingCard(meeting: m, mine: true),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A person to invite: portrait and name, gold when chosen.
+class _PersonPick extends StatelessWidget {
+  const _PersonPick({
+    required this.person,
+    required this.selected,
+    required this.onTap,
+  });
+  final Person person;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Pressable(
+        radius: Radii.chip,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            Space.xs,
+            Space.xs,
+            Space.sm,
+            Space.xs,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? Palette.gold : Palette.surfaceHigh,
+            borderRadius: BorderRadius.circular(Radii.chip),
+            border: Border.all(color: selected ? Palette.gold : Palette.stroke),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GoldAvatar(
+                initials: person.initials,
+                size: 28,
+                photo: photoProvider(person.photoUrl),
+              ),
+              const SizedBox(width: Space.s),
+              Flexible(
+                child: NameText(
+                  person.fullName,
+                  style: text.labelLarge?.copyWith(
+                    color: selected ? Palette.night : Palette.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                child: selected
+                    ? const Padding(
+                        padding: EdgeInsetsDirectional.only(start: Space.xs),
+                        child: Icon(
+                          PhosphorIconsBold.check,
+                          size: 14,
+                          color: Palette.night,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

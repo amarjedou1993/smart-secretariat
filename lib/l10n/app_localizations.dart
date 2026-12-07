@@ -2554,6 +2554,300 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Afficher {count} de plus'**
   String showMore(int count);
+
+  /// No description provided for @navMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions'**
+  String get navMeetings;
+
+  /// No description provided for @meetingsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer, suivre les réponses, noter les décisions.'**
+  String get meetingsSubtitle;
+
+  /// No description provided for @newMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle réunion'**
+  String get newMeeting;
+
+  /// No description provided for @editMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la réunion'**
+  String get editMeeting;
+
+  /// No description provided for @upcomingMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'À venir'**
+  String get upcomingMeetings;
+
+  /// No description provided for @pastMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passées'**
+  String get pastMeetings;
+
+  /// No description provided for @liveNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get liveNow;
+
+  /// No description provided for @noMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réunion prévue.\nConvoquez une réunion : chaque participant reçoit l\'invitation et répond.'**
+  String get noMeetings;
+
+  /// No description provided for @meetingTitleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet de la réunion'**
+  String get meetingTitleLabel;
+
+  /// No description provided for @meetingTitleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Préparation du Festival des villes anciennes'**
+  String get meetingTitleHint;
+
+  /// No description provided for @meetingAgendaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre du jour (un point par ligne)'**
+  String get meetingAgendaLabel;
+
+  /// No description provided for @meetingWhen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date et heure'**
+  String get meetingWhen;
+
+  /// No description provided for @participants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Participants'**
+  String get participants;
+
+  /// No description provided for @convene.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer'**
+  String get convene;
+
+  /// No description provided for @meetingSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion enregistrée : les invitations sont parties.'**
+  String get meetingSaved;
+
+  /// No description provided for @errMeetingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l\'objet de la réunion.'**
+  String get errMeetingTitle;
+
+  /// No description provided for @errMeetingInvitees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un participant.'**
+  String get errMeetingInvitees;
+
+  /// No description provided for @responsePending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans réponse'**
+  String get responsePending;
+
+  /// No description provided for @responsePresent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présent'**
+  String get responsePresent;
+
+  /// No description provided for @responseAbsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Absent'**
+  String get responseAbsent;
+
+  /// No description provided for @responseRepresented.
+  ///
+  /// In fr, this message translates to:
+  /// **'Représenté'**
+  String get responseRepresented;
+
+  /// No description provided for @representedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Représenté par {name}'**
+  String representedBy(String name);
+
+  /// No description provided for @delegateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui vous représente ?'**
+  String get delegateTitle;
+
+  /// No description provided for @delegateHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom et fonction'**
+  String get delegateHint;
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
+  String get yourAnswer;
+
+  /// No description provided for @agendaSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ordre du jour'**
+  String get agendaSection;
+
+  /// No description provided for @decisions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décisions'**
+  String get decisions;
+
+  /// No description provided for @addDecision.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une décision'**
+  String get addDecision;
+
+  /// No description provided for @decisionText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision'**
+  String get decisionText;
+
+  /// No description provided for @decisionOwner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable (facultatif)'**
+  String get decisionOwner;
+
+  /// No description provided for @sendAsInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'envoyer aussi comme instruction'**
+  String get sendAsInstruction;
+
+  /// No description provided for @sentAsInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyée comme instruction'**
+  String get sentAsInstruction;
+
+  /// No description provided for @closeMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore la réunion'**
+  String get closeMinutes;
+
+  /// No description provided for @meetingClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion close'**
+  String get meetingClosed;
+
+  /// No description provided for @cancelMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la réunion'**
+  String get cancelMeeting;
+
+  /// No description provided for @meetingCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get meetingCancelled;
+
+  /// No description provided for @noDecisions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune décision notée pour l\'instant.'**
+  String get noDecisions;
+
+  /// No description provided for @meetingInvitation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation à une réunion'**
+  String get meetingInvitation;
+
+  /// No description provided for @meetingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion dans 15 min'**
+  String get meetingSoon;
+
+  /// No description provided for @meetingAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} : {answer}'**
+  String meetingAnswer(String name, String answer);
+
+  /// No description provided for @myMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes réunions'**
+  String get myMeetings;
+
+  /// No description provided for @errDecisionText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez la décision.'**
+  String get errDecisionText;
+
+  /// No description provided for @cancelMeetingConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler « {title} » ? Les participants le verront.'**
+  String cancelMeetingConfirm(String title);
+
+  /// No description provided for @meetingAnswers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses'**
+  String get meetingAnswers;
+
+  /// No description provided for @chairedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquée par {name}'**
+  String chairedBy(String name);
+
+  /// No description provided for @meetingStartsIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commence {when}'**
+  String meetingStartsIn(String when);
+
+  /// No description provided for @meetingAnswerAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse à une convocation'**
+  String get meetingAnswerAlert;
+
+  /// No description provided for @meetingCancelledAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion annulée'**
+  String get meetingCancelledAlert;
+
+  /// No description provided for @meetingMovedAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion déplacée'**
+  String get meetingMovedAlert;
 }
 
 class _AppLocalizationsDelegate

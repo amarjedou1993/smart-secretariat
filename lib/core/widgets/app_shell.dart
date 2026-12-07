@@ -76,6 +76,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
     ),
   if (role?.handlesAudiences ?? false)
     NavDest(
+      '/meetings',
+      PhosphorIconsLight.usersFour,
+      PhosphorIconsFill.usersFour,
+      l.navMeetings,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
       '/instructions',
       PhosphorIconsLight.clipboardText,
       PhosphorIconsFill.clipboardText,

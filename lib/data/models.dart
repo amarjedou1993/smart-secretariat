@@ -985,3 +985,223 @@ class Instruction {
     updatedAt: _date(m['updatedAt']),
   );
 }
+
+// ---- Meetings -------------------------------------------------------------
+
+/// An invitee's answer. Represented = someone attends in their place.
+enum MeetingResponse { pending, present, absent, represented }
+
+@immutable
+class MeetingInvitee {
+  const MeetingInvitee({
+    required this.personId,
+    required this.name,
+    this.titleFr = '',
+    this.titleAr = '',
+    this.response = MeetingResponse.pending,
+    this.delegate,
+    this.respondedAt,
+  });
+  final String personId;
+  final String name;
+  final String titleFr;
+  final String titleAr;
+  final MeetingResponse response;
+
+  /// Who comes instead, when [response] is represented.
+  final String? delegate;
+  final DateTime? respondedAt;
+
+  MeetingInvitee answer(
+    MeetingResponse r, {
+    String? delegate,
+    required DateTime at,
+  }) => MeetingInvitee(
+    personId: personId,
+    name: name,
+    titleFr: titleFr,
+    titleAr: titleAr,
+    response: r,
+    delegate: r == MeetingResponse.represented ? delegate : null,
+    respondedAt: at,
+  );
+
+  Map<String, Object?> toMap() => {
+    'personId': personId,
+    'name': name,
+    'titleFr': titleFr,
+    'titleAr': titleAr,
+    'response': response.name,
+    'delegate': delegate,
+    'respondedAt': respondedAt,
+  };
+
+  factory MeetingInvitee.fromMap(Map<String, Object?> m) => MeetingInvitee(
+    personId: m['personId'] as String,
+    name: (m['name'] as String?) ?? '',
+    titleFr: (m['titleFr'] as String?) ?? '',
+    titleAr: (m['titleAr'] as String?) ?? '',
+    response:
+        MeetingResponse.values.asNameMap()[m['response']] ??
+        MeetingResponse.pending,
+    delegate: m['delegate'] as String?,
+    respondedAt: _date(m['respondedAt']),
+  );
+}
+
+/// A decision taken in a meeting. With a person, it can become an
+/// instruction ([instructionId] once sent).
+@immutable
+class MeetingDecision {
+  const MeetingDecision({
+    required this.id,
+    required this.text,
+    this.personId,
+    this.personName,
+    this.dueAt,
+    this.instructionId,
+  });
+  final String id;
+  final String text;
+  final String? personId;
+  final String? personName;
+  final DateTime? dueAt;
+  final String? instructionId;
+
+  MeetingDecision sent(String instructionId) => MeetingDecision(
+    id: id,
+    text: text,
+    personId: personId,
+    personName: personName,
+    dueAt: dueAt,
+    instructionId: instructionId,
+  );
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'text': text,
+    'personId': personId,
+    'personName': personName,
+    'dueAt': dueAt,
+    'instructionId': instructionId,
+  };
+
+  factory MeetingDecision.fromMap(Map<String, Object?> m) => MeetingDecision(
+    id: m['id'] as String,
+    text: (m['text'] as String?) ?? '',
+    personId: m['personId'] as String?,
+    personName: m['personName'] as String?,
+    dueAt: _date(m['dueAt']),
+    instructionId: m['instructionId'] as String?,
+  );
+}
+
+/// A meeting convened by the minister (or the secretariat for them).
+@immutable
+class Meeting {
+  const Meeting({
+    required this.id,
+    required this.title,
+    required this.start,
+    required this.minutes,
+    required this.createdAt,
+    required this.createdBy,
+    this.agenda,
+    this.location,
+    this.invitees = const [],
+    this.decisions = const [],
+    this.cancelled = false,
+    this.closedAt,
+  });
+
+  final String id;
+  final String title;
+
+  /// Points to discuss, one per line.
+  final String? agenda;
+  final String? location;
+  final DateTime start;
+  final int minutes;
+  final DateTime createdAt;
+  final String createdBy;
+  final List<MeetingInvitee> invitees;
+  final List<MeetingDecision> decisions;
+  final bool cancelled;
+
+  /// Set when the minutes are closed (decisions recorded).
+  final DateTime? closedAt;
+
+  DateTime get end => start.add(Duration(minutes: minutes));
+  List<String> get inviteeIds => [for (final i in invitees) i.personId];
+  bool isLive(DateTime now) =>
+      !cancelled && !now.isBefore(start) && now.isBefore(end);
+  bool isOver(DateTime now) => !cancelled && !now.isBefore(end);
+  bool isUpcoming(DateTime now) => !cancelled && now.isBefore(start);
+
+  MeetingInvitee? inviteeOf(String personId) =>
+      invitees.where((i) => i.personId == personId).firstOrNull;
+
+  int count(MeetingResponse r) => invitees.where((i) => i.response == r).length;
+
+  Meeting copyWith({
+    String? id,
+    String? title,
+    String? agenda,
+    String? location,
+    DateTime? start,
+    int? minutes,
+    List<MeetingInvitee>? invitees,
+    List<MeetingDecision>? decisions,
+    bool? cancelled,
+    DateTime? closedAt,
+  }) => Meeting(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    agenda: agenda ?? this.agenda,
+    location: location ?? this.location,
+    start: start ?? this.start,
+    minutes: minutes ?? this.minutes,
+    createdAt: createdAt,
+    createdBy: createdBy,
+    invitees: invitees ?? this.invitees,
+    decisions: decisions ?? this.decisions,
+    cancelled: cancelled ?? this.cancelled,
+    closedAt: closedAt ?? this.closedAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'title': title,
+    'agenda': agenda,
+    'location': location,
+    'start': start,
+    'minutes': minutes,
+    'createdAt': createdAt,
+    'createdBy': createdBy,
+    'invitees': [for (final i in invitees) i.toMap()],
+    'inviteeIds': inviteeIds,
+    'decisions': [for (final d in decisions) d.toMap()],
+    'cancelled': cancelled,
+    'closedAt': closedAt,
+  };
+
+  factory Meeting.fromMap(String id, Map<String, Object?> m) => Meeting(
+    id: id,
+    title: (m['title'] as String?) ?? '',
+    agenda: m['agenda'] as String?,
+    location: m['location'] as String?,
+    start: _date(m['start'])!,
+    minutes: (m['minutes'] as num?)?.toInt() ?? 60,
+    createdAt: _date(m['createdAt']) ?? _date(m['start'])!,
+    createdBy: (m['createdBy'] as String?) ?? '',
+    invitees: [
+      for (final i in (m['invitees'] as List?) ?? const [])
+        MeetingInvitee.fromMap(Map<String, Object?>.from(i as Map)),
+    ],
+    decisions: [
+      for (final d in (m['decisions'] as List?) ?? const [])
+        MeetingDecision.fromMap(Map<String, Object?>.from(d as Map)),
+    ],
+    cancelled: (m['cancelled'] as bool?) ?? false,
+    closedAt: _date(m['closedAt']),
+  );
+}

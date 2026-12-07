@@ -108,6 +108,12 @@ final instructionRepositoryProvider = Provider<InstructionRepository>(
       : FakeInstructionRepository(clock: ref.read(clockProvider)),
 );
 
+final meetingRepositoryProvider = Provider<MeetingRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseMeetingRepository()
+      : FakeMeetingRepository(clock: ref.read(clockProvider)),
+);
+
 final currentUserProvider = StreamProvider<AppUser?>(
   (ref) => ref.watch(authRepositoryProvider).watchUser(),
 );

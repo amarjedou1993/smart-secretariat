@@ -11,6 +11,8 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
 import '../../app/staff.dart';
+import '../../app/meetings.dart';
+import '../meetings/meetings_screen.dart' show responseName, responseColor;
 import '../summons/summon_ui.dart';
 import '../summons/summons_screen.dart' show SummonAlert;
 import '../../core/announcer.dart';
@@ -75,6 +77,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   bool _dueSoonShown = false;
   final _myAudienceStatus = <String, AudienceStatus>{};
   bool _myAudiencesPrimed = false;
+  final _myMeetings = <String, Meeting>{};
+  bool _myMeetingsPrimed = false;
+  final _meetings = <String, Meeting>{};
+  bool _meetingsPrimed = false;
+  final _reminded = <String>{};
   final _banners = <_Banner>[];
   final _timers = <String, Timer>{};
 
@@ -415,6 +422,138 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
+  /// An invitee: a new invitation, a meeting moved or cancelled.
+  void _onMyMeetings(List<Meeting>? mine) {
+    if (mine == null) return;
+    if (!_myMeetingsPrimed) {
+      _myMeetingsPrimed = true;
+      for (final m in mine) {
+        _myMeetings[m.id] = m;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final now = DateTime.now();
+    for (final m in mine) {
+      final before = _myMeetings[m.id];
+      _myMeetings[m.id] = m;
+      if (m.isOver(now)) continue;
+      final String title;
+      if (before == null && !m.cancelled) {
+        title = l.meetingInvitation;
+      } else if (before != null && !before.cancelled && m.cancelled) {
+        title = l.meetingCancelledAlert;
+      } else if (before != null &&
+          !m.cancelled &&
+          (before.start != m.start || before.minutes != m.minutes)) {
+        title = l.meetingMovedAlert;
+      } else {
+        continue;
+      }
+      final body =
+          '${m.title}\n\u2068${dayAndTime(context, m.start)}\u2069'
+          '${m.location == null ? '' : '  ·  ${m.location}'}';
+      HapticFeedback.heavyImpact();
+      ref.read(announcerProvider).chime();
+      ref.read(devicePresenceProvider).notify(title, body);
+      _show(
+        _Banner(
+          id: 'mymeet-${m.id}-${m.start.millisecondsSinceEpoch}-${m.cancelled}',
+          title: title,
+          body: body,
+          color: m.cancelled ? Palette.alert : Palette.gold,
+          icon: m.cancelled
+              ? PhosphorIconsLight.calendarX
+              : PhosphorIconsLight.usersFour,
+        ),
+        seconds: 20,
+      );
+    }
+  }
+
+  /// The minister and the secretariat, who convene: each answer as it
+  /// comes in.
+  void _onMeetings(List<Meeting>? all) {
+    if (all == null) return;
+    if (!_meetingsPrimed) {
+      _meetingsPrimed = true;
+      for (final m in all) {
+        _meetings[m.id] = m;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final role = _role;
+    if (role != Role.minister && role != Role.secretariat) return;
+    for (final m in all) {
+      final before = _meetings[m.id];
+      _meetings[m.id] = m;
+      if (before == null || m.cancelled) continue;
+      for (final i in m.invitees) {
+        final was = before.inviteeOf(i.personId)?.response;
+        if (was == i.response || i.response == MeetingResponse.pending) {
+          continue;
+        }
+        final answer =
+            i.response == MeetingResponse.represented && i.delegate != null
+            ? l.representedBy(i.delegate!)
+            : responseName(l, i.response);
+        final body = '${l.meetingAnswer(i.name, answer)}\n${m.title}';
+        HapticFeedback.mediumImpact();
+        ref.read(devicePresenceProvider).notify(l.meetingAnswerAlert, body);
+        _show(
+          _Banner(
+            id: 'meetans-${m.id}-${i.personId}-${i.response.name}',
+            title: l.meetingAnswerAlert,
+            body: body,
+            color: responseColor(i.response),
+            icon: PhosphorIconsLight.usersFour,
+          ),
+          seconds: 12,
+        );
+      }
+    }
+  }
+
+  /// Fifteen minutes before: every invitee who is coming, and the minister.
+  void _remindMeetings(DateTime now) {
+    final role = _role;
+    final personId = ref.read(currentUserProvider).value?.personId;
+    final candidates = <Meeting>[
+      ...?ref.read(myMeetingsProvider).value,
+      if (role == Role.minister) ...?ref.read(meetingsProvider).value,
+    ];
+    final l = AppLocalizations.of(context);
+    for (final m in candidates) {
+      if (m.cancelled || _reminded.contains(m.id)) continue;
+      final left = m.start.difference(now);
+      if (left.isNegative || left > const Duration(minutes: 15)) continue;
+      final mine = personId == null ? null : m.inviteeOf(personId);
+      if (mine != null &&
+          (mine.response == MeetingResponse.absent ||
+              mine.response == MeetingResponse.represented)) {
+        continue;
+      }
+      _reminded.add(m.id);
+      final body =
+          '${m.title}\n${hm(context, m.start)}'
+          '${m.location == null ? '' : '  ·  ${m.location}'}';
+      HapticFeedback.heavyImpact();
+      ref.read(announcerProvider).chime();
+      ref.read(devicePresenceProvider).notify(l.meetingSoon, body);
+      _show(
+        _Banner(
+          id: 'meetsoon-${m.id}',
+          title: l.meetingSoon,
+          body: body,
+          color: Palette.gold,
+          icon: PhosphorIconsLight.alarm,
+        ),
+        seconds: 60,
+      );
+    }
+  }
+
   _Banner _arrivalBanner(Visit v, VisitorCategory? c) {
     final l = AppLocalizations.of(context);
     return _Banner(
@@ -458,7 +597,15 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       myInstructionsProvider,
       (_, next) => _onMyInstructions(next.value),
     );
+    ref.listen(myMeetingsProvider, (_, next) => _onMyMeetings(next.value));
+    ref.listen(meetingsProvider, (_, next) => _onMeetings(next.value));
+    ref.listen(minuteProvider, (_, now) => _remindMeetings(now));
     ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
+      _myMeetingsPrimed = false;
+      _meetingsPrimed = false;
+      _myMeetings.clear();
+      _meetings.clear();
+      _reminded.clear();
       // A different person: start again without replaying old events.
       _visitsPrimed = false;
       _noticesPrimed = false;

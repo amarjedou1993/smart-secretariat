@@ -111,7 +111,11 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pump(tester, _director);
-    await tester.ensureVisible(findText('Confirmer ce moment'));
+    await tester.dragUntilVisible(
+      findText('Confirmer ce moment'),
+      find.byType(ListView).last,
+      const Offset(0, -300),
+    );
     await tester.pumpAndSettle();
     await tester.tap(findText('Confirmer ce moment'));
     await tester.pumpAndSettle();

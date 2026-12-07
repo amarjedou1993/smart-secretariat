@@ -376,6 +376,92 @@ abstract final class DemoData {
 
   /// Instructions around [now]: one late, one in progress, one done to
   /// validate, and one just sent to the demo director.
+  static MeetingInvitee _inv(
+    String id, [
+    MeetingResponse r = MeetingResponse.pending,
+    String? delegate,
+  ]) {
+    final p = people.firstWhere((p) => p.id == id);
+    return MeetingInvitee(
+      personId: p.id,
+      name: p.fullName,
+      titleFr: p.titleFr,
+      titleAr: p.titleAr,
+      response: r,
+      delegate: delegate,
+    );
+  }
+
+  /// A week of meetings around [now]: one this afternoon, one tomorrow,
+  /// one closed yesterday with its decisions.
+  static List<Meeting> meetings(DateTime now) {
+    final day = DateTime(now.year, now.month, now.day);
+    return [
+      Meeting(
+        id: 'meet-d1',
+        title: 'Préparation du Festival des villes anciennes',
+        agenda: 'Calendrier et sites retenus\nBudget et partenaires\nCommunication et presse',
+        location: 'Salle de réunion du cabinet',
+        start: day.add(const Duration(hours: 16)),
+        minutes: 90,
+        createdAt: now.subtract(const Duration(days: 2)),
+        createdBy: 'Monsieur le Ministre',
+        invitees: [
+          _inv('p-as', MeetingResponse.present),
+          _inv('p-ma', MeetingResponse.present),
+          _inv('p-sb', MeetingResponse.pending),
+          _inv('p-ca', MeetingResponse.represented, 'Brahim Ould Ely'),
+          _inv('p-ac', MeetingResponse.absent),
+        ],
+      ),
+      Meeting(
+        id: 'meet-d2',
+        title: 'Réunion hebdomadaire du cabinet',
+        agenda: 'Suivi des instructions\nAgenda de la semaine',
+        location: 'Bureau du Ministre',
+        start: day.add(const Duration(days: 1, hours: 9, minutes: 30)),
+        minutes: 60,
+        createdAt: now.subtract(const Duration(days: 1)),
+        createdBy: 'Secrétariat',
+        invitees: [
+          _inv('p-as', MeetingResponse.present),
+          _inv('p-sb'),
+          _inv('p-ma'),
+        ],
+      ),
+      Meeting(
+        id: 'meet-d3',
+        title: 'Numérisation des manuscrits de Chinguetti',
+        location: 'Salle de réunion du cabinet',
+        start: day
+            .subtract(const Duration(days: 1))
+            .add(const Duration(hours: 11)),
+        minutes: 60,
+        createdAt: now.subtract(const Duration(days: 5)),
+        createdBy: 'Monsieur le Ministre',
+        closedAt: day
+            .subtract(const Duration(days: 1))
+            .add(const Duration(hours: 12, minutes: 10)),
+        invitees: [
+          _inv('p-sb', MeetingResponse.present),
+          _inv('p-ca', MeetingResponse.present),
+        ],
+        decisions: const [
+          MeetingDecision(
+            id: 'dec-d1',
+            text: 'Lancer un appel à partenaires pour la numérisation',
+            personId: 'p-sb',
+            personName: 'Sidi Mohamed Ould Brahim',
+          ),
+          MeetingDecision(
+            id: 'dec-d2',
+            text: 'Prévoir une exposition des manuscrits restaurés',
+          ),
+        ],
+      ),
+    ];
+  }
+
   static List<Instruction> instructions(DateTime now) {
     final day = DateTime(now.year, now.month, now.day);
     return [

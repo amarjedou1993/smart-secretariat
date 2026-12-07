@@ -163,3 +163,51 @@ class FirebaseInstructionRepository implements InstructionRepository {
   Future<void> update(Instruction instruction) =>
       _col.doc(instruction.id).set(instruction.toMap());
 }
+
+/// Collection meetings: one document per meeting, invitees inside it
+/// (inviteeIds lets each person query their own).
+class FirebaseMeetingRepository implements MeetingRepository {
+  FirebaseMeetingRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('meetings');
+
+  List<Meeting> _read(QuerySnapshot<Map<String, Object?>> s) =>
+      s.docs.map((d) => Meeting.fromMap(d.id, d.data())).toList()
+        ..sort((a, b) => a.start.compareTo(b.start));
+
+  @override
+  Stream<List<Meeting>> watchAll() =>
+      _col.orderBy('start', descending: true).limit(200).snapshots().map(_read);
+
+  @override
+  Stream<List<Meeting>> watchFor(String personId) =>
+      _col.where('inviteeIds', arrayContains: personId).snapshots().map(_read);
+
+  @override
+  Future<Meeting> save(Meeting meeting) async {
+    final ref = meeting.id.isEmpty ? _col.doc() : _col.doc(meeting.id);
+    final m = meeting.copyWith(id: ref.id);
+    await ref.set(m.toMap());
+    return m;
+  }
+
+  /// In a transaction, so two invitees answering at once both count.
+  @override
+  Future<void> respond(String meetingId, MeetingInvitee answer) =>
+      _db.runTransaction((tx) async {
+        final ref = _col.doc(meetingId);
+        final snap = await tx.get(ref);
+        final data = snap.data();
+        if (data == null) return;
+        final m = Meeting.fromMap(snap.id, data);
+        tx.update(ref, {
+          'invitees': [
+            for (final i in m.invitees)
+              (i.personId == answer.personId ? answer : i).toMap(),
+          ],
+        });
+      });
+}

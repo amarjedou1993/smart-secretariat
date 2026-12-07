@@ -1391,4 +1391,165 @@ class AppLocalizationsFr extends AppLocalizations {
   String showMore(int count) {
     return 'Afficher $count de plus';
   }
+
+  @override
+  String get navMeetings => 'Réunions';
+
+  @override
+  String get meetingsSubtitle =>
+      'Convoquer, suivre les réponses, noter les décisions.';
+
+  @override
+  String get newMeeting => 'Nouvelle réunion';
+
+  @override
+  String get editMeeting => 'Modifier la réunion';
+
+  @override
+  String get upcomingMeetings => 'À venir';
+
+  @override
+  String get pastMeetings => 'Passées';
+
+  @override
+  String get liveNow => 'En cours';
+
+  @override
+  String get noMeetings =>
+      'Aucune réunion prévue.\nConvoquez une réunion : chaque participant reçoit l\'invitation et répond.';
+
+  @override
+  String get meetingTitleLabel => 'Objet de la réunion';
+
+  @override
+  String get meetingTitleHint =>
+      'Ex. Préparation du Festival des villes anciennes';
+
+  @override
+  String get meetingAgendaLabel => 'Ordre du jour (un point par ligne)';
+
+  @override
+  String get meetingWhen => 'Date et heure';
+
+  @override
+  String get participants => 'Participants';
+
+  @override
+  String get convene => 'Convoquer';
+
+  @override
+  String get meetingSaved =>
+      'Réunion enregistrée : les invitations sont parties.';
+
+  @override
+  String get errMeetingTitle => 'Saisissez l\'objet de la réunion.';
+
+  @override
+  String get errMeetingInvitees => 'Choisissez au moins un participant.';
+
+  @override
+  String get responsePending => 'Sans réponse';
+
+  @override
+  String get responsePresent => 'Présent';
+
+  @override
+  String get responseAbsent => 'Absent';
+
+  @override
+  String get responseRepresented => 'Représenté';
+
+  @override
+  String representedBy(String name) {
+    return 'Représenté par $name';
+  }
+
+  @override
+  String get delegateTitle => 'Qui vous représente ?';
+
+  @override
+  String get delegateHint => 'Nom et fonction';
+
+  @override
+  String get yourAnswer => 'Votre réponse';
+
+  @override
+  String get agendaSection => 'Ordre du jour';
+
+  @override
+  String get decisions => 'Décisions';
+
+  @override
+  String get addDecision => 'Ajouter une décision';
+
+  @override
+  String get decisionText => 'Décision';
+
+  @override
+  String get decisionOwner => 'Responsable (facultatif)';
+
+  @override
+  String get sendAsInstruction => 'L\'envoyer aussi comme instruction';
+
+  @override
+  String get sentAsInstruction => 'Envoyée comme instruction';
+
+  @override
+  String get closeMinutes => 'Clore la réunion';
+
+  @override
+  String get meetingClosed => 'Réunion close';
+
+  @override
+  String get cancelMeeting => 'Annuler la réunion';
+
+  @override
+  String get meetingCancelled => 'Annulée';
+
+  @override
+  String get noDecisions => 'Aucune décision notée pour l\'instant.';
+
+  @override
+  String get meetingInvitation => 'Invitation à une réunion';
+
+  @override
+  String get meetingSoon => 'Réunion dans 15 min';
+
+  @override
+  String meetingAnswer(String name, String answer) {
+    return '$name : $answer';
+  }
+
+  @override
+  String get myMeetings => 'Mes réunions';
+
+  @override
+  String get errDecisionText => 'Écrivez la décision.';
+
+  @override
+  String cancelMeetingConfirm(String title) {
+    return 'Annuler « $title » ? Les participants le verront.';
+  }
+
+  @override
+  String get meetingAnswers => 'Réponses';
+
+  @override
+  String chairedBy(String name) {
+    return 'Convoquée par $name';
+  }
+
+  @override
+  String meetingStartsIn(String when) {
+    return 'Commence $when';
+  }
+
+  @override
+  String get meetingAnswerAlert => 'Réponse à une convocation';
+
+  @override
+  String get meetingCancelledAlert => 'Réunion annulée';
+
+  @override
+  String get meetingMovedAlert => 'Réunion déplacée';
 }

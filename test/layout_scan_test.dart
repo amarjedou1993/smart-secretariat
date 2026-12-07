@@ -39,6 +39,7 @@ void main() {
     '/summons',
     '/audiences',
     '/instructions',
+    '/meetings',
     '/directory',
     '/admin/directory',
     '/admin/accounts',
@@ -429,6 +430,7 @@ void _rotationScan() {
           '/summons',
           '/audiences',
           '/instructions',
+          '/meetings',
           '/directory',
           '/notifications',
         ]) {

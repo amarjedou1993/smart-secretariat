@@ -1377,4 +1377,162 @@ class AppLocalizationsAr extends AppLocalizations {
   String showMore(int count) {
     return 'عرض $count أخرى';
   }
+
+  @override
+  String get navMeetings => 'الاجتماعات';
+
+  @override
+  String get meetingsSubtitle => 'الدعوة، متابعة الردود، وتسجيل القرارات.';
+
+  @override
+  String get newMeeting => 'اجتماع جديد';
+
+  @override
+  String get editMeeting => 'تعديل الاجتماع';
+
+  @override
+  String get upcomingMeetings => 'القادمة';
+
+  @override
+  String get pastMeetings => 'السابقة';
+
+  @override
+  String get liveNow => 'جارٍ الآن';
+
+  @override
+  String get noMeetings =>
+      'لا اجتماعات مقررة.\nادعُ إلى اجتماع: يتلقى كل مشارك الدعوة ويرد عليها.';
+
+  @override
+  String get meetingTitleLabel => 'موضوع الاجتماع';
+
+  @override
+  String get meetingTitleHint => 'مثال: التحضير لمهرجان المدن القديمة';
+
+  @override
+  String get meetingAgendaLabel => 'جدول الأعمال (نقطة في كل سطر)';
+
+  @override
+  String get meetingWhen => 'التاريخ والوقت';
+
+  @override
+  String get participants => 'المشاركون';
+
+  @override
+  String get convene => 'دعوة';
+
+  @override
+  String get meetingSaved => 'تم حفظ الاجتماع وأُرسلت الدعوات.';
+
+  @override
+  String get errMeetingTitle => 'أدخل موضوع الاجتماع.';
+
+  @override
+  String get errMeetingInvitees => 'اختر مشاركًا واحدًا على الأقل.';
+
+  @override
+  String get responsePending => 'بلا رد';
+
+  @override
+  String get responsePresent => 'حاضر';
+
+  @override
+  String get responseAbsent => 'غائب';
+
+  @override
+  String get responseRepresented => 'ممثَّل';
+
+  @override
+  String representedBy(String name) {
+    return 'يمثله $name';
+  }
+
+  @override
+  String get delegateTitle => 'من يمثلك؟';
+
+  @override
+  String get delegateHint => 'الاسم والوظيفة';
+
+  @override
+  String get yourAnswer => 'ردك';
+
+  @override
+  String get agendaSection => 'جدول الأعمال';
+
+  @override
+  String get decisions => 'القرارات';
+
+  @override
+  String get addDecision => 'إضافة قرار';
+
+  @override
+  String get decisionText => 'القرار';
+
+  @override
+  String get decisionOwner => 'المسؤول (اختياري)';
+
+  @override
+  String get sendAsInstruction => 'إرساله أيضًا كتعليمة';
+
+  @override
+  String get sentAsInstruction => 'أُرسل كتعليمة';
+
+  @override
+  String get closeMinutes => 'اختتام الاجتماع';
+
+  @override
+  String get meetingClosed => 'اجتماع مختتم';
+
+  @override
+  String get cancelMeeting => 'إلغاء الاجتماع';
+
+  @override
+  String get meetingCancelled => 'ملغى';
+
+  @override
+  String get noDecisions => 'لم تُسجَّل أي قرارات بعد.';
+
+  @override
+  String get meetingInvitation => 'دعوة إلى اجتماع';
+
+  @override
+  String get meetingSoon => 'اجتماع بعد 15 دقيقة';
+
+  @override
+  String meetingAnswer(String name, String answer) {
+    return '$name: $answer';
+  }
+
+  @override
+  String get myMeetings => 'اجتماعاتي';
+
+  @override
+  String get errDecisionText => 'اكتب القرار.';
+
+  @override
+  String cancelMeetingConfirm(String title) {
+    return 'إلغاء «$title»؟ سيرى المشاركون ذلك.';
+  }
+
+  @override
+  String get meetingAnswers => 'الردود';
+
+  @override
+  String chairedBy(String name) {
+    return 'دعا إليه $name';
+  }
+
+  @override
+  String meetingStartsIn(String when) {
+    return 'يبدأ $when';
+  }
+
+  @override
+  String get meetingAnswerAlert => 'رد على دعوة اجتماع';
+
+  @override
+  String get meetingCancelledAlert => 'تم إلغاء الاجتماع';
+
+  @override
+  String get meetingMovedAlert => 'تم تغيير موعد الاجتماع';
 }

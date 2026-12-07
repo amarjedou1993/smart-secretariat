@@ -15,6 +15,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../meetings/meetings_screen.dart';
 import '../reception/reception_ui.dart';
 import '../summons/summon_ui.dart';
 import 'instructions_screen.dart' show InstructionCard;
@@ -79,6 +80,7 @@ class MySpaceScreen extends ConsumerWidget {
             ),
           );
           final list = <Widget>[
+            const MyMeetings(),
             if (instructions.isNotEmpty) ...[
               const SizedBox(height: Space.xl),
               SectionHeading(

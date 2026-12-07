@@ -749,5 +749,92 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navMeetings": "Réunions",
+  "meetingsSubtitle": "Convoquer, suivre les réponses, noter les décisions.",
+  "newMeeting": "Nouvelle réunion",
+  "editMeeting": "Modifier la réunion",
+  "upcomingMeetings": "À venir",
+  "pastMeetings": "Passées",
+  "liveNow": "En cours",
+  "noMeetings": "Aucune réunion prévue.\nConvoquez une réunion : chaque participant reçoit l'invitation et répond.",
+  "meetingTitleLabel": "Objet de la réunion",
+  "meetingTitleHint": "Ex. Préparation du Festival des villes anciennes",
+  "meetingAgendaLabel": "Ordre du jour (un point par ligne)",
+  "meetingWhen": "Date et heure",
+  "participants": "Participants",
+  "convene": "Convoquer",
+  "meetingSaved": "Réunion enregistrée : les invitations sont parties.",
+  "errMeetingTitle": "Saisissez l'objet de la réunion.",
+  "errMeetingInvitees": "Choisissez au moins un participant.",
+  "responsePending": "Sans réponse",
+  "responsePresent": "Présent",
+  "responseAbsent": "Absent",
+  "responseRepresented": "Représenté",
+  "representedBy": "Représenté par {name}",
+  "@representedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "delegateTitle": "Qui vous représente ?",
+  "delegateHint": "Nom et fonction",
+  "yourAnswer": "Votre réponse",
+  "agendaSection": "Ordre du jour",
+  "decisions": "Décisions",
+  "addDecision": "Ajouter une décision",
+  "decisionText": "Décision",
+  "decisionOwner": "Responsable (facultatif)",
+  "sendAsInstruction": "L'envoyer aussi comme instruction",
+  "sentAsInstruction": "Envoyée comme instruction",
+  "closeMinutes": "Clore la réunion",
+  "meetingClosed": "Réunion close",
+  "cancelMeeting": "Annuler la réunion",
+  "meetingCancelled": "Annulée",
+  "noDecisions": "Aucune décision notée pour l'instant.",
+  "meetingInvitation": "Invitation à une réunion",
+  "meetingSoon": "Réunion dans 15 min",
+  "meetingAnswer": "{name} : {answer}",
+  "@meetingAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "myMeetings": "Mes réunions",
+  "errDecisionText": "Écrivez la décision.",
+  "cancelMeetingConfirm": "Annuler « {title} » ? Les participants le verront.",
+  "@cancelMeetingConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingAnswers": "Réponses",
+  "chairedBy": "Convoquée par {name}",
+  "@chairedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingStartsIn": "Commence {when}",
+  "@meetingStartsIn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "meetingAnswerAlert": "Réponse à une convocation",
+  "meetingCancelledAlert": "Réunion annulée",
+  "meetingMovedAlert": "Réunion déplacée"
 }

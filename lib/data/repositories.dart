@@ -194,3 +194,18 @@ abstract interface class InstructionRepository {
   Future<List<Instruction>> send(List<Instruction> instructions);
   Future<void> update(Instruction instruction);
 }
+
+/// Meetings convened by the minister.
+abstract interface class MeetingRepository {
+  /// Every meeting, soonest first (minister, secretariat).
+  Stream<List<Meeting>> watchAll();
+
+  /// Meetings [personId] is invited to.
+  Stream<List<Meeting>> watchFor(String personId);
+
+  /// Creates (empty id) or replaces a meeting. Returns it with its id.
+  Future<Meeting> save(Meeting meeting);
+
+  /// One invitee's answer, without touching the rest.
+  Future<void> respond(String meetingId, MeetingInvitee answer);
+}

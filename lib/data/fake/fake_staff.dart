@@ -165,3 +165,47 @@ class FakeInstructionRepository implements InstructionRepository {
     _bus.ping();
   }
 }
+
+class FakeMeetingRepository implements MeetingRepository {
+  FakeMeetingRepository({DateTime Function()? clock, bool demo = true})
+    : _map = {
+        if (demo)
+          for (final m in DemoData.meetings((clock ?? DateTime.now)())) m.id: m,
+      };
+  final Map<String, Meeting> _map;
+  final _bus = _Bus();
+  int _next = 0;
+
+  List<Meeting> _sorted(bool Function(Meeting) keep) =>
+      _map.values.where(keep).toList()
+        ..sort((a, b) => a.start.compareTo(b.start));
+
+  @override
+  Stream<List<Meeting>> watchAll() => _bus.watch(() => _sorted((_) => true));
+
+  @override
+  Stream<List<Meeting>> watchFor(String personId) =>
+      _bus.watch(() => _sorted((m) => m.inviteeIds.contains(personId)));
+
+  @override
+  Future<Meeting> save(Meeting meeting) async {
+    final m = meeting.id.isEmpty
+        ? meeting.copyWith(id: 'meet-${_next++}')
+        : meeting;
+    _map[m.id] = m;
+    _bus.ping();
+    return m;
+  }
+
+  @override
+  Future<void> respond(String meetingId, MeetingInvitee answer) async {
+    final m = _map[meetingId];
+    if (m == null) return;
+    _map[meetingId] = m.copyWith(
+      invitees: [
+        for (final i in m.invitees) i.personId == answer.personId ? answer : i,
+      ],
+    );
+    _bus.ping();
+  }
+}

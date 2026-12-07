@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
 import 'providers.dart';
+import 'meetings.dart' show inMeetingNowProvider;
 import 'reception.dart' show pilotHostId;
 
 /// State and actions of "Mon espace" (members of staff) and of the audience
@@ -29,11 +30,26 @@ final myPersonProvider = Provider<Person?>((ref) {
       .firstOrNull;
 });
 
-final presenceProvider = StreamProvider<Map<String, Presence>>((ref) {
+final _storedPresenceProvider = StreamProvider<Map<String, Presence>>((ref) {
   if (ref.watch(_sessionProvider.select((u) => u?.uid)) == null) {
     return Stream.value(const {});
   }
   return ref.watch(presenceRepositoryProvider).watchAll();
+});
+
+/// Everyone's status. Someone attending a meeting that is under way shows
+/// "in a meeting" on their own, unless they set themselves absent.
+final presenceProvider = Provider<AsyncValue<Map<String, Presence>>>((ref) {
+  final stored = ref.watch(_storedPresenceProvider);
+  final inMeeting = ref.watch(inMeetingNowProvider);
+  if (inMeeting.isEmpty) return stored;
+  return stored.whenData(
+    (m) => {
+      ...m,
+      for (final id in inMeeting)
+        if (m[id] != Presence.away && id != pilotHostId) id: Presence.meeting,
+    },
+  );
 });
 
 /// The minister's own switch, "available" or "unavailable", with no reason
@@ -255,7 +271,7 @@ class StaffService {
 
   // ---- Instructions ------------------------------------------------------
 
-  Future<void> sendInstruction({
+  Future<List<Instruction>> sendInstruction({
     required List<Person> to,
     required String title,
     String? details,
