@@ -19,6 +19,7 @@ import '../features/admin/accounts_screen.dart';
 import '../features/admin/directory_admin_screen.dart';
 import '../features/admin/visitor_categories_screen.dart';
 import '../features/agenda/agenda_screen.dart';
+import '../features/brief/brief_screen.dart';
 import '../features/reception/visitors_screen.dart';
 import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
@@ -103,6 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
       if ((path == '/audiences' ||
+              path == '/brief' ||
               path == '/instructions' ||
               path == '/meetings') &&
           !(role?.handlesAudiences ?? false)) {
@@ -124,12 +126,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => _page(state, const _Splash()),
       ),
       ShellRoute(
-        builder: (context, state, child) =>
-            NavFrame(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => NavFrame(
+          location: state.matchedLocation,
+          child: BriefAutoOpen(child: child),
+        ),
         routes: [
           GoRoute(
             path: '/',
             pageBuilder: (_, state) => _page(state, const WelcomeScreen()),
+          ),
+          GoRoute(
+            path: '/brief',
+            pageBuilder: (_, state) => _page(state, const BriefScreen()),
           ),
           GoRoute(
             path: '/agenda',

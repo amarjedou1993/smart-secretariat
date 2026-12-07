@@ -34,6 +34,7 @@ void main() {
   ];
   const routes = [
     '/',
+    '/brief',
     '/agenda',
     '/visitors',
     '/summons',

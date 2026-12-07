@@ -1923,4 +1923,142 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifMeetingRequest(String name) {
     return '$name يطلب اجتماعًا';
   }
+
+  @override
+  String get navBrief => 'موجز اليوم';
+
+  @override
+  String get briefSubtitle => 'ما يهمّ اليوم، في لمحة واحدة.';
+
+  @override
+  String get briefOpen => 'موجز اليوم';
+
+  @override
+  String get briefListen => 'استمع إلى الموجز';
+
+  @override
+  String get briefStop => 'إيقاف';
+
+  @override
+  String briefVip(int count) {
+    return 'منها $count لكبار الشخصيات';
+  }
+
+  @override
+  String briefMeetings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اجتماع',
+      many: '$count اجتماعًا',
+      few: '$count اجتماعات',
+      two: 'اجتماعان',
+      one: 'اجتماع واحد',
+      zero: 'لا اجتماعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefDecideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موضوع بانتظار قراركم',
+      many: '$count موضوعًا بانتظار قراركم',
+      few: '$count مواضيع بانتظار قراركم',
+      two: 'موضوعان بانتظار قراركم',
+      one: 'موضوع واحد بانتظار قراركم',
+      zero: 'لا شيء بانتظار قراركم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefLateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعليمة متأخرة',
+      many: '$count تعليمةً متأخرة',
+      few: '$count تعليمات متأخرة',
+      two: 'تعليمتان متأخرتان',
+      one: 'تعليمة واحدة متأخرة',
+      zero: 'لا تعليمات متأخرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get briefFactAppointments => 'مواعيد';
+
+  @override
+  String get briefFactVip => 'كبار الشخصيات';
+
+  @override
+  String get briefFactMeetings => 'اجتماعات';
+
+  @override
+  String get briefFactDecide => 'للقرار';
+
+  @override
+  String get briefFactLate => 'متأخرة';
+
+  @override
+  String get briefProgramme => 'برنامج اليوم';
+
+  @override
+  String get briefToDecide => 'بانتظار قراركم';
+
+  @override
+  String get briefFollowUp => 'متابعة التعليمات';
+
+  @override
+  String get briefNoProgramme => 'لا مواعيد ولا اجتماعات اليوم.';
+
+  @override
+  String get briefCalm => 'لا شيء بانتظار قراركم، ولا تأخير. يومًا موفقًا.';
+
+  @override
+  String get briefNothingLate => 'لا تأخير، ولا شيء مستحق اليوم.';
+
+  @override
+  String get briefToValidate => 'عمل منجز، بانتظار المصادقة';
+
+  @override
+  String get briefDecisionToAssign => 'قرار اجتماع لم يُكلَّف به أحد بعد';
+
+  @override
+  String briefLateBy(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متأخرة بـ$days يوم',
+      many: 'متأخرة بـ$days يومًا',
+      few: 'متأخرة بـ$days أيام',
+      two: 'متأخرة بيومين',
+      one: 'متأخرة بيوم واحد',
+      zero: 'متأخرة منذ اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefDueAt(String time) {
+    return 'مستحقة الساعة $time';
+  }
+
+  @override
+  String get briefMeetingTag => 'اجتماع';
+
+  @override
+  String get briefDone => 'انتهى';
+
+  @override
+  String get briefNow => 'جارٍ الآن';
+
+  @override
+  String briefSpeechDay(String items) {
+    return 'اليوم: $items.';
+  }
 }

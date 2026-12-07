@@ -47,6 +47,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsFill.squaresFour,
       l.navHome,
     ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/brief',
+      PhosphorIconsLight.sunHorizon,
+      PhosphorIconsFill.sunHorizon,
+      l.navBrief,
+    ),
   if (role?.seesAgenda ?? false)
     NavDest(
       '/agenda',

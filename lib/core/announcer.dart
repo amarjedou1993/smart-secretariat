@@ -8,7 +8,14 @@ import 'package:flutter_tts/flutter_tts.dart';
 /// Arabic voices are installed on the tablet.
 abstract interface class Announcer {
   Future<void> chime();
-  Future<void> announce(String text, {required String languageCode});
+  Future<void> announce(
+    String text, {
+    required String languageCode,
+    int times = 2,
+  });
+
+  /// Stops what is being said.
+  Future<void> stop();
 }
 
 final announcerProvider = Provider<Announcer>((ref) {
@@ -33,7 +40,11 @@ class DeviceAnnouncer implements Announcer {
   }
 
   @override
-  Future<void> announce(String text, {required String languageCode}) async {
+  Future<void> announce(
+    String text, {
+    required String languageCode,
+    int times = 2,
+  }) async {
     // A newer announcement cancels the one still speaking.
     final run = ++_generation;
     await chime();
@@ -45,13 +56,23 @@ class DeviceAnnouncer implements Announcer {
       await tts.setLanguage(languageCode == 'ar' ? 'ar' : 'fr-FR');
       await tts.setSpeechRate(.45);
       await tts.setPitch(1);
-      for (var i = 0; i < 2 && run == _generation; i++) {
+      for (var i = 0; i < times && run == _generation; i++) {
         await tts.speak(text);
         await Future<void>.delayed(const Duration(milliseconds: 700));
       }
     } on Object {
       // No voice for this language on the device: the chime and the screen
       // still alert the minister.
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    _generation++;
+    try {
+      await _tts?.stop();
+    } on Object {
+      // Nothing was speaking.
     }
   }
 
@@ -71,6 +92,12 @@ class SilentAnnouncer implements Announcer {
   Future<void> chime() async => chimes++;
 
   @override
-  Future<void> announce(String text, {required String languageCode}) async =>
-      spoken.add('$languageCode:$text');
+  Future<void> announce(
+    String text, {
+    required String languageCode,
+    int times = 2,
+  }) async => spoken.add('$languageCode:$text');
+
+  @override
+  Future<void> stop() async {}
 }

@@ -3520,6 +3520,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{name} demande une réunion'**
   String notifMeetingRequest(String name);
+
+  /// No description provided for @navBrief.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point du jour'**
+  String get navBrief;
+
+  /// No description provided for @briefSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui compte aujourd\'hui, en un coup d\'œil.'**
+  String get briefSubtitle;
+
+  /// No description provided for @briefOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Point du jour'**
+  String get briefOpen;
+
+  /// No description provided for @briefListen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter le point'**
+  String get briefListen;
+
+  /// No description provided for @briefStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter'**
+  String get briefStop;
+
+  /// No description provided for @briefVip.
+  ///
+  /// In fr, this message translates to:
+  /// **'dont {count} VIP'**
+  String briefVip(int count);
+
+  /// No description provided for @briefMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune réunion} =1{1 réunion} other{{count} réunions}}'**
+  String briefMeetings(int count);
+
+  /// No description provided for @briefDecideCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Rien n\'attend votre décision} =1{1 sujet attend votre décision} other{{count} sujets attendent votre décision}}'**
+  String briefDecideCount(int count);
+
+  /// No description provided for @briefLateCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune instruction en retard} =1{1 instruction en retard} other{{count} instructions en retard}}'**
+  String briefLateCount(int count);
+
+  /// No description provided for @briefFactAppointments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous'**
+  String get briefFactAppointments;
+
+  /// No description provided for @briefFactVip.
+  ///
+  /// In fr, this message translates to:
+  /// **'VIP'**
+  String get briefFactVip;
+
+  /// No description provided for @briefFactMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions'**
+  String get briefFactMeetings;
+
+  /// No description provided for @briefFactDecide.
+  ///
+  /// In fr, this message translates to:
+  /// **'À décider'**
+  String get briefFactDecide;
+
+  /// No description provided for @briefFactLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get briefFactLate;
+
+  /// No description provided for @briefProgramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme du jour'**
+  String get briefProgramme;
+
+  /// No description provided for @briefToDecide.
+  ///
+  /// In fr, this message translates to:
+  /// **'À décider'**
+  String get briefToDecide;
+
+  /// No description provided for @briefFollowUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi des instructions'**
+  String get briefFollowUp;
+
+  /// No description provided for @briefNoProgramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun rendez-vous ni réunion aujourd\'hui.'**
+  String get briefNoProgramme;
+
+  /// No description provided for @briefCalm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien n\'attend votre décision, aucun retard. Belle journée.'**
+  String get briefCalm;
+
+  /// No description provided for @briefNothingLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun retard, rien à rendre aujourd\'hui.'**
+  String get briefNothingLate;
+
+  /// No description provided for @briefToValidate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travail rendu, à valider'**
+  String get briefToValidate;
+
+  /// No description provided for @briefDecisionToAssign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décision de réunion à confier'**
+  String get briefDecisionToAssign;
+
+  /// No description provided for @briefLateBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days, plural, =0{En retard depuis aujourd\'hui} =1{En retard d\'1 jour} other{En retard de {days} jours}}'**
+  String briefLateBy(int days);
+
+  /// No description provided for @briefDueAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'À rendre à {time}'**
+  String briefDueAt(String time);
+
+  /// No description provided for @briefMeetingTag.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion'**
+  String get briefMeetingTag;
+
+  /// No description provided for @briefDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get briefDone;
+
+  /// No description provided for @briefNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get briefNow;
+
+  /// No description provided for @briefSpeechDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui : {items}.'**
+  String briefSpeechDay(String items);
 }
 
 class _AppLocalizationsDelegate

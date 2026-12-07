@@ -1014,5 +1014,82 @@
         "type": "String"
       }
     }
+  },
+  "navBrief": "Point du jour",
+  "briefSubtitle": "Ce qui compte aujourd'hui, en un coup d'œil.",
+  "briefOpen": "Point du jour",
+  "briefListen": "Écouter le point",
+  "briefStop": "Arrêter",
+  "briefVip": "dont {count} VIP",
+  "@briefVip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefMeetings": "{count, plural, =0{Aucune réunion} =1{1 réunion} other{{count} réunions}}",
+  "@briefMeetings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDecideCount": "{count, plural, =0{Rien n'attend votre décision} =1{1 sujet attend votre décision} other{{count} sujets attendent votre décision}}",
+  "@briefDecideCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefLateCount": "{count, plural, =0{Aucune instruction en retard} =1{1 instruction en retard} other{{count} instructions en retard}}",
+  "@briefLateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefFactAppointments": "Rendez-vous",
+  "briefFactVip": "VIP",
+  "briefFactMeetings": "Réunions",
+  "briefFactDecide": "À décider",
+  "briefFactLate": "En retard",
+  "briefProgramme": "Programme du jour",
+  "briefToDecide": "À décider",
+  "briefFollowUp": "Suivi des instructions",
+  "briefNoProgramme": "Aucun rendez-vous ni réunion aujourd'hui.",
+  "briefCalm": "Rien n'attend votre décision, aucun retard. Belle journée.",
+  "briefNothingLate": "Aucun retard, rien à rendre aujourd'hui.",
+  "briefToValidate": "Travail rendu, à valider",
+  "briefDecisionToAssign": "Décision de réunion à confier",
+  "briefLateBy": "{days, plural, =0{En retard depuis aujourd'hui} =1{En retard d'1 jour} other{En retard de {days} jours}}",
+  "@briefLateBy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "briefDueAt": "À rendre à {time}",
+  "@briefDueAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "briefMeetingTag": "Réunion",
+  "briefDone": "Terminé",
+  "briefNow": "En cours",
+  "briefSpeechDay": "Aujourd'hui : {items}.",
+  "@briefSpeechDay": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
   }
 }

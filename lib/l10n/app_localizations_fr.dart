@@ -1933,4 +1933,131 @@ class AppLocalizationsFr extends AppLocalizations {
   String notifMeetingRequest(String name) {
     return '$name demande une réunion';
   }
+
+  @override
+  String get navBrief => 'Point du jour';
+
+  @override
+  String get briefSubtitle => 'Ce qui compte aujourd\'hui, en un coup d\'œil.';
+
+  @override
+  String get briefOpen => 'Point du jour';
+
+  @override
+  String get briefListen => 'Écouter le point';
+
+  @override
+  String get briefStop => 'Arrêter';
+
+  @override
+  String briefVip(int count) {
+    return 'dont $count VIP';
+  }
+
+  @override
+  String briefMeetings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count réunions',
+      one: '1 réunion',
+      zero: 'Aucune réunion',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefDecideCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sujets attendent votre décision',
+      one: '1 sujet attend votre décision',
+      zero: 'Rien n\'attend votre décision',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefLateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count instructions en retard',
+      one: '1 instruction en retard',
+      zero: 'Aucune instruction en retard',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get briefFactAppointments => 'Rendez-vous';
+
+  @override
+  String get briefFactVip => 'VIP';
+
+  @override
+  String get briefFactMeetings => 'Réunions';
+
+  @override
+  String get briefFactDecide => 'À décider';
+
+  @override
+  String get briefFactLate => 'En retard';
+
+  @override
+  String get briefProgramme => 'Programme du jour';
+
+  @override
+  String get briefToDecide => 'À décider';
+
+  @override
+  String get briefFollowUp => 'Suivi des instructions';
+
+  @override
+  String get briefNoProgramme => 'Aucun rendez-vous ni réunion aujourd\'hui.';
+
+  @override
+  String get briefCalm =>
+      'Rien n\'attend votre décision, aucun retard. Belle journée.';
+
+  @override
+  String get briefNothingLate => 'Aucun retard, rien à rendre aujourd\'hui.';
+
+  @override
+  String get briefToValidate => 'Travail rendu, à valider';
+
+  @override
+  String get briefDecisionToAssign => 'Décision de réunion à confier';
+
+  @override
+  String briefLateBy(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'En retard de $days jours',
+      one: 'En retard d\'1 jour',
+      zero: 'En retard depuis aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefDueAt(String time) {
+    return 'À rendre à $time';
+  }
+
+  @override
+  String get briefMeetingTag => 'Réunion';
+
+  @override
+  String get briefDone => 'Terminé';
+
+  @override
+  String get briefNow => 'En cours';
+
+  @override
+  String briefSpeechDay(String items) {
+    return 'Aujourd\'hui : $items.';
+  }
 }
