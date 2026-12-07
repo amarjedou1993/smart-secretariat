@@ -67,6 +67,7 @@ class FirebaseAuthRepository implements AuthRepository {
     if (user.role == Role.superAdmin) {
       unawaited(_seedDemoAgendaOnce());
       unawaited(_syncDemoPortraits());
+      unawaited(_seedDemoFoldersOnce());
     }
     return user;
   }
@@ -85,6 +86,22 @@ class FirebaseAuthRepository implements AuthRepository {
       await batch.commit();
     } on FirebaseException {
       // Rules not updated yet: the agenda simply starts empty.
+    }
+  }
+
+  /// Demo project only: puts a few fictional parapheurs on the minister's
+  /// desk the first time, so « Courrier à signer » never opens empty.
+  Future<void> _seedDemoFoldersOnce() async {
+    try {
+      final col = _db.collection('folders');
+      if ((await col.limit(1).get()).docs.isNotEmpty) return;
+      final batch = _db.batch();
+      for (final f in DemoData.folders(DateTime.now())) {
+        batch.set(col.doc(f.id), f.toMap());
+      }
+      await batch.commit();
+    } on FirebaseException {
+      // Rules not updated yet: the list simply starts empty.
     }
   }
 

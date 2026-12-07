@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
+import 'folders.dart';
 import 'meetings.dart';
 import 'providers.dart';
 import 'reception.dart';
@@ -27,6 +28,7 @@ class MorningBrief {
     required this.late,
     required this.dueToday,
     required this.decisions,
+    this.folders = const [],
   });
 
   final DateTime now;
@@ -56,13 +58,20 @@ class MorningBrief {
   /// Meeting decisions not sent as instructions yet.
   final List<PendingDecision> decisions;
 
+  /// Paper folders waiting for the minister's signature, most pressing
+  /// first.
+  final List<SignFolder> folders;
+
+  int get veryUrgentFolders =>
+      folders.where((f) => f.priority == FolderPriority.veryUrgent).length;
+
   /// How many things wait on the minister's word.
   int get toDecide => requests.length + toValidate.length + decisions.length;
 
   int get urgentRequests => requests.where((r) => r.urgent).length;
 
   /// Nothing to decide and nothing late: a calm day.
-  bool get calm => toDecide == 0 && late.isEmpty;
+  bool get calm => toDecide == 0 && late.isEmpty && folders.isEmpty;
 
   /// The programme, appointments and meetings together, by time.
   List<Object> get programme =>
@@ -84,6 +93,7 @@ MorningBrief buildBrief({
   required List<Meeting> meetings,
   required List<AudienceRequest> audiences,
   required List<Instruction> instructions,
+  List<SignFolder> folders = const [],
 }) {
   final appts = [
     for (final a in agenda)
@@ -136,6 +146,10 @@ MorningBrief buildBrief({
             if (d.instructionId == null && d.personId != null)
               (meeting: m, decision: d),
     ],
+    folders: [
+      for (final f in folders)
+        if (f.isWaiting) f,
+    ]..sort(compareFolders),
   );
 }
 
@@ -147,6 +161,7 @@ final morningBriefProvider = Provider<MorningBrief>(
     meetings: ref.watch(visibleMeetingsProvider),
     audiences: ref.watch(audiencesProvider).value ?? const [],
     instructions: ref.watch(instructionsProvider).value ?? const [],
+    folders: ref.watch(foldersProvider).value ?? const [],
   ),
 );
 

@@ -35,6 +35,7 @@ void main() {
   const routes = [
     '/',
     '/brief',
+    '/folders',
     '/agenda',
     '/visitors',
     '/summons',
@@ -440,6 +441,7 @@ void _rotationScan() {
           '/audiences',
           '/instructions',
           '/meetings',
+          '/folders',
           '/directory',
           '/notifications',
         ]) {

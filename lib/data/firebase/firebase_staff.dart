@@ -164,6 +164,41 @@ class FirebaseInstructionRepository implements InstructionRepository {
       _col.doc(instruction.id).set(instruction.toMap());
 }
 
+/// Collection folders: the paper parapheurs.
+class FirebaseFolderRepository implements FolderRepository {
+  FirebaseFolderRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('folders');
+
+  List<SignFolder> _read(QuerySnapshot<Map<String, Object?>> s) =>
+      s.docs.map((d) => SignFolder.fromMap(d.id, d.data())).toList()
+        ..sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
+
+  @override
+  Stream<List<SignFolder>> watchAll() => _col
+      .orderBy('receivedAt', descending: true)
+      .limit(300)
+      .snapshots()
+      .map(_read);
+
+  @override
+  Stream<List<SignFolder>> watchFrom(String directorateId) => _col
+      .where('fromDirectorateId', isEqualTo: directorateId)
+      .snapshots()
+      .map(_read);
+
+  @override
+  Future<SignFolder> save(SignFolder folder) async {
+    final ref = folder.id.isEmpty ? _col.doc() : _col.doc(folder.id);
+    final f = folder.copyWith(id: ref.id);
+    await ref.set(f.toMap());
+    return f;
+  }
+}
+
 /// Collection meetings: one document per meeting, invitees inside it
 /// (inviteeIds lets each person query their own).
 class FirebaseMeetingRepository implements MeetingRepository {

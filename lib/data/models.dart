@@ -1019,6 +1019,186 @@ class Instruction {
   );
 }
 
+// ---- Courrier à signer ----------------------------------------------------
+
+/// How fast the minister should sign a folder.
+enum FolderPriority { normal, urgent, veryUrgent }
+
+enum FolderStatus {
+  /// On the minister's desk, waiting for the signature.
+  waiting,
+
+  /// Signed on paper; the secretariat still has it.
+  signed,
+
+  /// Sent back unsigned, with the minister's remark.
+  returned,
+
+  /// Given back to the directorate that sent it.
+  handedBack,
+}
+
+/// A paper parapheur (folder of documents to sign). The minister signs on
+/// paper; the app only follows where the folder is and reminds him of it.
+@immutable
+class SignFolder {
+  const SignFolder({
+    required this.id,
+    required this.subject,
+    required this.fromDirectorateId,
+    required this.fromNameFr,
+    required this.fromNameAr,
+    required this.receivedAt,
+    required this.receivedBy,
+    this.priority = FolderPriority.normal,
+    this.dueAt,
+    this.photo,
+    this.note,
+    this.status = FolderStatus.waiting,
+    this.remark,
+    this.decidedAt,
+    this.wantedAt,
+    this.broughtAt,
+    this.handedBackAt,
+  });
+
+  final String id;
+  final String subject;
+
+  /// The directorate that sent it (its people are told when it is ready).
+  final String fromDirectorateId;
+  final String fromNameFr;
+  final String fromNameAr;
+  final FolderPriority priority;
+  final DateTime? dueAt;
+
+  /// Photo of the first page (JPEG data URI), to recognise the folder.
+  final String? photo;
+
+  /// The secretariat's note for the minister.
+  final String? note;
+  final DateTime receivedAt;
+  final String receivedBy;
+  final FolderStatus status;
+
+  /// Why the minister sent it back.
+  final String? remark;
+  final DateTime? decidedAt;
+
+  /// The minister asked for the folder to be brought to him.
+  final DateTime? wantedAt;
+  final DateTime? broughtAt;
+  final DateTime? handedBackAt;
+
+  String fromName(bool ar) => ar ? fromNameAr : fromNameFr;
+
+  bool get isWaiting => status == FolderStatus.waiting;
+
+  /// The minister is waiting for it to be brought.
+  bool get isWanted =>
+      isWaiting &&
+      wantedAt != null &&
+      (broughtAt == null || broughtAt!.isBefore(wantedAt!));
+
+  /// Decided, but still at the secretariat.
+  bool get toHandBack =>
+      status == FolderStatus.signed || status == FolderStatus.returned;
+
+  bool isLate(DateTime now) =>
+      isWaiting && dueAt != null && dueAt!.isBefore(now);
+
+  SignFolder copyWith({
+    String? id,
+    String? subject,
+    String? fromDirectorateId,
+    String? fromNameFr,
+    String? fromNameAr,
+    FolderPriority? priority,
+    DateTime? Function()? dueAt,
+    String? Function()? photo,
+    String? Function()? note,
+    FolderStatus? status,
+    String? Function()? remark,
+    DateTime? decidedAt,
+    DateTime? wantedAt,
+    DateTime? broughtAt,
+    DateTime? handedBackAt,
+  }) => SignFolder(
+    id: id ?? this.id,
+    subject: subject ?? this.subject,
+    fromDirectorateId: fromDirectorateId ?? this.fromDirectorateId,
+    fromNameFr: fromNameFr ?? this.fromNameFr,
+    fromNameAr: fromNameAr ?? this.fromNameAr,
+    receivedAt: receivedAt,
+    receivedBy: receivedBy,
+    priority: priority ?? this.priority,
+    dueAt: dueAt != null ? dueAt() : this.dueAt,
+    photo: photo != null ? photo() : this.photo,
+    note: note != null ? note() : this.note,
+    status: status ?? this.status,
+    remark: remark != null ? remark() : this.remark,
+    decidedAt: decidedAt ?? this.decidedAt,
+    wantedAt: wantedAt ?? this.wantedAt,
+    broughtAt: broughtAt ?? this.broughtAt,
+    handedBackAt: handedBackAt ?? this.handedBackAt,
+  );
+
+  Map<String, Object?> toMap() => {
+    'subject': subject,
+    'fromDirectorateId': fromDirectorateId,
+    'fromNameFr': fromNameFr,
+    'fromNameAr': fromNameAr,
+    'priority': priority.name,
+    'dueAt': dueAt,
+    'photo': photo,
+    'note': note,
+    'receivedAt': receivedAt,
+    'receivedBy': receivedBy,
+    'status': status.name,
+    'remark': remark,
+    'decidedAt': decidedAt,
+    'wantedAt': wantedAt,
+    'broughtAt': broughtAt,
+    'handedBackAt': handedBackAt,
+  };
+
+  factory SignFolder.fromMap(String id, Map<String, Object?> m) => SignFolder(
+    id: id,
+    subject: (m['subject'] as String?) ?? '',
+    fromDirectorateId: (m['fromDirectorateId'] as String?) ?? '',
+    fromNameFr: (m['fromNameFr'] as String?) ?? '',
+    fromNameAr: (m['fromNameAr'] as String?) ?? '',
+    priority: FolderPriority.values.byName(
+      (m['priority'] as String?) ?? 'normal',
+    ),
+    dueAt: _date(m['dueAt']),
+    photo: m['photo'] as String?,
+    note: m['note'] as String?,
+    receivedAt: _date(m['receivedAt']) ?? DateTime(2000),
+    receivedBy: (m['receivedBy'] as String?) ?? '',
+    status: FolderStatus.values.byName((m['status'] as String?) ?? 'waiting'),
+    remark: m['remark'] as String?,
+    decidedAt: _date(m['decidedAt']),
+    wantedAt: _date(m['wantedAt']),
+    broughtAt: _date(m['broughtAt']),
+    handedBackAt: _date(m['handedBackAt']),
+  );
+}
+
+/// Waiting folders first by priority, then deadline, then the oldest.
+int compareFolders(SignFolder a, SignFolder b) {
+  final p = b.priority.index.compareTo(a.priority.index);
+  if (p != 0) return p;
+  final ad = a.dueAt, bd = b.dueAt;
+  if (ad != null && bd != null) {
+    final d = ad.compareTo(bd);
+    if (d != 0) return d;
+  } else if (ad != null || bd != null) {
+    return ad != null ? -1 : 1;
+  }
+  return a.receivedAt.compareTo(b.receivedAt);
+}
+
 // ---- Meetings -------------------------------------------------------------
 
 /// An invitee's answer. Represented = someone attends in their place.
@@ -1404,6 +1584,11 @@ enum AuditAction {
   meetingClosed(AuditArea.meetings),
   decisionRecorded(AuditArea.meetings),
   meetingRequested(AuditArea.meetings),
+  folderLogged(AuditArea.folders),
+  folderSigned(AuditArea.folders),
+  folderReturned(AuditArea.folders),
+  folderWanted(AuditArea.folders),
+  folderHandedBack(AuditArea.folders),
   personSaved(AuditArea.directory),
   personArchived(AuditArea.directory),
   organSaved(AuditArea.directory),
@@ -1426,6 +1611,7 @@ enum AuditArea {
   audiences,
   instructions,
   meetings,
+  folders,
   directory,
   accounts,
   settings,

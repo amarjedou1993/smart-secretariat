@@ -17,6 +17,9 @@ import '../meetings/meetings_screen.dart' show responseName, responseColor;
 import '../summons/summon_ui.dart';
 import '../summons/summons_screen.dart' show SummonAlert;
 import '../../core/announcer.dart';
+import '../../app/folders.dart';
+import '../folders/folders_screen.dart'
+    show folderPriorityColor, folderPriorityIcon;
 import '../../core/device_presence.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ornaments.dart';
@@ -83,6 +86,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   final _meetings = <String, Meeting>{};
   bool _meetingsPrimed = false;
   final _reminded = <String>{};
+  final _folders = <String, SignFolder>{};
+  bool _foldersPrimed = false;
+  final _myFolders = <String, FolderStatus>{};
+  bool _myFoldersPrimed = false;
+  DateTime? _foldersRemindedOn;
   final _banners = <_Banner>[];
   final _timers = <String, Timer>{};
 
@@ -579,6 +587,167 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
+  bool _isAr() => Localizations.localeOf(context).languageCode == 'ar';
+
+  /// Minister: a folder arrives (très urgent is spoken and stays 40 s).
+  /// Secretariat: the minister asks for one, or one is ready to hand back.
+  void _onFolders(List<SignFolder>? all) {
+    if (all == null) return;
+    if (!_foldersPrimed) {
+      _foldersPrimed = true;
+      for (final f in all) {
+        _folders[f.id] = f;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    final role = _role;
+    final minister = role == Role.minister;
+    final desk = role == Role.secretariat || role == Role.superAdmin;
+    final ar = _isAr();
+    for (final f in all) {
+      final before = _folders[f.id];
+      _folders[f.id] = f;
+      final body = '${f.subject}\n${f.fromName(ar)}';
+      if (before == null) {
+        if (!minister || !f.isWaiting) continue;
+        final very = f.priority == FolderPriority.veryUrgent;
+        final title = very ? l.alertFolderVeryUrgent : l.alertFolderNew;
+        if (very) {
+          HapticFeedback.heavyImpact();
+          if (ref.read(settingsProvider).voice) {
+            ref
+                .read(announcerProvider)
+                .announce(title, languageCode: ar ? 'ar' : 'fr');
+          } else {
+            ref.read(announcerProvider).chime();
+          }
+        } else {
+          ref.read(announcerProvider).chime();
+        }
+        ref.read(devicePresenceProvider).notify(title, body);
+        _show(
+          _Banner(
+            id: 'fol-${f.id}',
+            title: title,
+            body: body,
+            color: folderPriorityColor(f.priority),
+            icon: folderPriorityIcon(f.priority),
+          ),
+          seconds: very ? 40 : 14,
+        );
+        continue;
+      }
+      if (!desk) continue;
+      if (f.isWanted && !before.isWanted) {
+        HapticFeedback.heavyImpact();
+        ref.read(announcerProvider).chime();
+        ref.read(devicePresenceProvider).notify(l.alertFolderWanted, body);
+        _show(
+          _Banner(
+            id: 'folwant-${f.id}-${f.wantedAt?.millisecondsSinceEpoch}',
+            title: l.alertFolderWanted,
+            body: body,
+            color: Palette.gold,
+            icon: PhosphorIconsLight.handGrabbing,
+          ),
+          seconds: 40,
+        );
+      }
+      if (before.isWaiting &&
+          (f.status == FolderStatus.signed ||
+              f.status == FolderStatus.returned)) {
+        final signed = f.status == FolderStatus.signed;
+        final title = signed ? l.alertFolderSigned : l.alertFolderReturned;
+        ref.read(announcerProvider).chime();
+        ref.read(devicePresenceProvider).notify(title, body);
+        _show(
+          _Banner(
+            id: 'foldone-${f.id}-${f.status.name}',
+            title: title,
+            body: f.remark == null ? body : '$body\n« ${f.remark} »',
+            color: signed ? const Color(0xFF7FD1A5) : Palette.gold,
+            icon: signed
+                ? PhosphorIconsLight.signature
+                : PhosphorIconsLight.arrowUUpLeft,
+          ),
+          seconds: 14,
+        );
+      }
+    }
+  }
+
+  /// A director: their folder is signed or sent back.
+  void _onMyFolders(List<SignFolder>? mine) {
+    if (mine == null) return;
+    if (!_myFoldersPrimed) {
+      _myFoldersPrimed = true;
+      for (final f in mine) {
+        _myFolders[f.id] = f.status;
+      }
+      return;
+    }
+    final l = AppLocalizations.of(context);
+    for (final f in mine) {
+      final before = _myFolders[f.id];
+      _myFolders[f.id] = f.status;
+      if (before != FolderStatus.waiting) continue;
+      if (f.status != FolderStatus.signed &&
+          f.status != FolderStatus.returned) {
+        continue;
+      }
+      final signed = f.status == FolderStatus.signed;
+      final title = signed ? l.alertFolderReady : l.alertFolderBack;
+      final body = f.remark == null
+          ? f.subject
+          : '${f.subject}\n« ${f.remark} »';
+      ref.read(announcerProvider).chime();
+      ref.read(devicePresenceProvider).notify(title, body);
+      _show(
+        _Banner(
+          id: 'myfol-${f.id}-${f.status.name}',
+          title: title,
+          body: body,
+          color: signed ? const Color(0xFF7FD1A5) : Palette.gold,
+          icon: signed
+              ? PhosphorIconsLight.signature
+              : PhosphorIconsLight.arrowUUpLeft,
+        ),
+        seconds: 14,
+      );
+    }
+  }
+
+  /// Minister, once each afternoon from 14:00: urgent folders still waiting.
+  /// (Normal ones go in the morning « Point du jour ».)
+  void _remindFolders(DateTime now) {
+    if (_role != Role.minister || now.hour < 14) return;
+    final today = DateTime(now.year, now.month, now.day);
+    if (_foldersRemindedOn == today) return;
+    final urgent = [
+      for (final f in ref.read(waitingFoldersProvider))
+        if (f.priority != FolderPriority.normal) f,
+    ];
+    if (ref.read(foldersProvider).value == null) return;
+    _foldersRemindedOn = today;
+    if (urgent.isEmpty) return;
+    final l = AppLocalizations.of(context);
+    final title = l.alertFoldersUrgent(urgent.length);
+    final body = urgent.take(3).map((f) => f.subject).join('\n');
+    ref.read(announcerProvider).chime();
+    ref.read(devicePresenceProvider).notify(title, body);
+    _show(
+      _Banner(
+        id: 'folremind-${today.millisecondsSinceEpoch}',
+        title: title,
+        body: body,
+        color: folderPriorityColor(FolderPriority.urgent),
+        icon: PhosphorIconsLight.signature,
+      ),
+      seconds: 60,
+    );
+  }
+
   _Banner _arrivalBanner(Visit v, VisitorCategory? c) {
     final l = AppLocalizations.of(context);
     return _Banner(
@@ -627,13 +796,23 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     );
     ref.listen(myMeetingsProvider, (_, next) => _onMyMeetings(next.value));
     ref.listen(meetingsProvider, (_, next) => _onMeetings(next.value));
-    ref.listen(minuteProvider, (_, now) => _remindMeetings(now));
+    ref.listen(minuteProvider, (_, now) {
+      _remindMeetings(now);
+      _remindFolders(now);
+    });
+    ref.listen(foldersProvider, (_, next) => _onFolders(next.value));
+    ref.listen(myFoldersProvider, (_, next) => _onMyFolders(next.value));
     ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
       _myMeetingsPrimed = false;
       _meetingsPrimed = false;
       _myMeetings.clear();
       _meetings.clear();
       _reminded.clear();
+      _foldersPrimed = false;
+      _myFoldersPrimed = false;
+      _folders.clear();
+      _myFolders.clear();
+      _foldersRemindedOn = null;
       // A different person: start again without replaying old events.
       _visitsPrimed = false;
       _noticesPrimed = false;

@@ -20,6 +20,7 @@ import '../features/admin/directory_admin_screen.dart';
 import '../features/admin/visitor_categories_screen.dart';
 import '../features/agenda/agenda_screen.dart';
 import '../features/brief/brief_screen.dart';
+import '../features/folders/folders_screen.dart';
 import '../features/reception/visitors_screen.dart';
 import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
@@ -105,6 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
       if ((path == '/audiences' ||
               path == '/brief' ||
+              path == '/folders' ||
               path == '/instructions' ||
               path == '/meetings') &&
           !(role?.handlesAudiences ?? false)) {
@@ -138,6 +140,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/brief',
             pageBuilder: (_, state) => _page(state, const BriefScreen()),
+          ),
+          GoRoute(
+            path: '/folders',
+            pageBuilder: (_, state) => _page(state, const FoldersScreen()),
           ),
           GoRoute(
             path: '/agenda',

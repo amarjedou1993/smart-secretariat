@@ -66,6 +66,14 @@ Future<Uint8List> buildWeeklyPdf(
   String date(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
   String hm(DateTime d) => DateFormat('HH:mm').format(d);
   String minutes(Duration? d) => d == null ? '—' : '${d.inMinutes} min';
+  // Signing takes hours or days, not minutes.
+  String span(Duration? d) => d == null
+      ? '—'
+      : d.inHours < 1
+      ? '${d.inMinutes} min'
+      : d.inHours < 48
+      ? '${d.inHours} h'
+      : '${d.inDays} j';
 
   final theme = pw.ThemeData.withFont(
     base: fonts.sans,
@@ -356,6 +364,12 @@ Future<Uint8List> buildWeeklyPdf(
           minutes(s.averageSummonAnswer),
           ar.reportSummonAnswer,
         ),
+        figure(
+          fr.reportFolders,
+          '${s.foldersReceived} / ${s.foldersSigned}',
+          ar.reportFolders,
+        ),
+        figure(fr.reportSignTime, span(s.averageSignTime), ar.reportSignTime),
         section(fr.reportWeekMeetings, ar.reportWeekMeetings),
         if (s.meetings.isEmpty)
           none()
@@ -407,6 +421,28 @@ Future<Uint8List> buildWeeklyPdf(
             flex: [6, 3, 2, 1],
             alertCols: {3},
           ),
+        if (s.oldFolders.isNotEmpty) ...[
+          section(fr.reportOldFolders, ar.reportOldFolders),
+          table(
+            [
+              (fr.reportColSubject, ar.reportColSubject),
+              (fr.reportColOwner, ar.reportColOwner),
+              (fr.reportColDate, ar.reportColDate),
+              (fr.reportColLate, ar.reportColLate),
+            ],
+            [
+              for (final f in s.oldFolders)
+                [
+                  f.subject,
+                  f.fromNameFr,
+                  date(f.receivedAt),
+                  fr.reportDays(s.to.difference(f.receivedAt).inDays),
+                ],
+            ],
+            flex: [6, 3, 2, 1],
+            alertCols: {3},
+          ),
+        ],
         section(fr.reportUpcoming, ar.reportUpcoming),
         if (s.upcoming.isEmpty)
           none()

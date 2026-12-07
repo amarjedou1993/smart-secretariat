@@ -55,6 +55,20 @@ void main() {
       await tester.tap(findText('Se connecter'));
       await tester.pumpAndSettle();
 
+      // The sidebar builds its entries lazily: scroll it to this one.
+      final sidebar = find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is ListView && w.controller != null,
+        ),
+        matching: find.byType(Scrollable),
+      );
+      for (var i = 0; i < 10 && findText('Annuaire').evaluate().isEmpty; i++) {
+        final s = tester.state<ScrollableState>(sidebar.first);
+        s.position.jumpTo(s.position.pixels + 120);
+        await tester.pump();
+      }
+      await tester.ensureVisible(findText('Annuaire').first);
+      await tester.pumpAndSettle();
       await tester.tap(findText('Annuaire').first);
       await tester.pumpAndSettle();
       expect(find.byType(DirectoryScreen), findsOneWidget);

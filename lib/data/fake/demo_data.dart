@@ -492,6 +492,143 @@ abstract final class DemoData {
     ];
   }
 
+  /// Paper parapheurs on and around the minister's desk.
+  static List<SignFolder> folders(DateTime now) {
+    final day = DateTime(now.year, now.month, now.day);
+    SignFolder f(
+      String id,
+      String subject,
+      String dir,
+      String fr,
+      String ar, {
+      required Duration ago,
+      FolderPriority priority = FolderPriority.normal,
+      DateTime? due,
+      String? photo,
+      String? note,
+      FolderStatus status = FolderStatus.waiting,
+      String? remark,
+      DateTime? decidedAt,
+      DateTime? handedBackAt,
+    }) => SignFolder(
+      id: id,
+      subject: subject,
+      fromDirectorateId: dir,
+      fromNameFr: fr,
+      fromNameAr: ar,
+      receivedAt: now.subtract(ago),
+      receivedBy: 'Secrétariat',
+      priority: priority,
+      dueAt: due,
+      photo: photo,
+      note: note,
+      status: status,
+      remark: remark,
+      decidedAt: decidedAt,
+      handedBackAt: handedBackAt,
+    );
+    const heritage = (
+      'heritage',
+      'Direction du Patrimoine culturel',
+      'مديرية التراث الثقافي',
+    );
+    const arts = (
+      'arts',
+      'Direction des Arts et du Spectacle',
+      'مديرية الفنون والعروض',
+    );
+    const books = (
+      'books',
+      'Direction du Livre et de la Lecture',
+      'مديرية الكتاب والمطالعة',
+    );
+    const cabinet = ('cabinet', 'Cabinet du Ministre', 'ديوان الوزير');
+    return [
+      f(
+        'fol-d1',
+        'Convention de restauration des manuscrits de Chinguetti',
+        heritage.$1,
+        heritage.$2,
+        heritage.$3,
+        ago: const Duration(hours: 2),
+        priority: FolderPriority.veryUrgent,
+        due: day.add(const Duration(hours: 17)),
+        photo: 'asset:assets/demo/folders/convention.jpg',
+        note: 'Le partenaire signe demain matin.',
+      ),
+      f(
+        'fol-d2',
+        'Arrêté portant organisation du Festival des villes anciennes',
+        arts.$1,
+        arts.$2,
+        arts.$3,
+        ago: const Duration(days: 1, hours: 3),
+        priority: FolderPriority.urgent,
+        due: day.add(const Duration(days: 1, hours: 12)),
+        photo: 'asset:assets/demo/folders/arrete.jpg',
+      ),
+      f(
+        'fol-d3',
+        'Ordres de mission · délégation au Salon du livre d\'Alger',
+        books.$1,
+        books.$2,
+        books.$3,
+        ago: const Duration(days: 3, hours: 1),
+        priority: FolderPriority.urgent,
+        due: day.subtract(const Duration(hours: 6)),
+        photo: 'asset:assets/demo/folders/mission.jpg',
+      ),
+      f(
+        'fol-d4',
+        'Courrier de remerciement à l\'UNESCO',
+        cabinet.$1,
+        cabinet.$2,
+        cabinet.$3,
+        ago: const Duration(days: 2, hours: 5),
+      ),
+      f(
+        'fol-d5',
+        'Attestations de stage · promotion 2026',
+        heritage.$1,
+        heritage.$2,
+        heritage.$3,
+        ago: const Duration(hours: 5),
+      ),
+      f(
+        'fol-d6',
+        'Note de service · horaires d\'ouverture des musées',
+        heritage.$1,
+        heritage.$2,
+        heritage.$3,
+        ago: const Duration(days: 1, hours: 6),
+        status: FolderStatus.signed,
+        decidedAt: now.subtract(const Duration(hours: 3)),
+      ),
+      f(
+        'fol-d7',
+        'Budget prévisionnel des résidences d\'artistes',
+        arts.$1,
+        arts.$2,
+        arts.$3,
+        ago: const Duration(days: 2),
+        status: FolderStatus.returned,
+        remark: 'Revoir la ligne transport avec la DAF.',
+        decidedAt: now.subtract(const Duration(hours: 20)),
+      ),
+      f(
+        'fol-d8',
+        'Lettre d\'invitation · Journées du conte',
+        books.$1,
+        books.$2,
+        books.$3,
+        ago: const Duration(days: 4),
+        status: FolderStatus.handedBack,
+        decidedAt: now.subtract(const Duration(days: 3)),
+        handedBackAt: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+  }
+
   static List<Instruction> instructions(DateTime now) {
     final day = DateTime(now.year, now.month, now.day);
     return [

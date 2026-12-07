@@ -119,6 +119,15 @@ service cloud.firestore {
     }
     // Instructions: one record per person. The person moves it forward;
     // the minister and the secretariat send, validate or send back.
+    // Courrier à signer: paper folders waiting for the minister's signature.
+    // The cabinet sees and moves them; a directorate sees its own folders.
+    match /folders/{id} {
+      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+        || (hasProfile() && me().personId is string
+          && get(/databases/$(database)/documents/people/$(me().personId)).data.directorateId == resource.data.fromDirectorateId);
+      allow create, update: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow delete: if isSuperAdmin();
+    }
     match /instructions/{id} {
       allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
         || (hasProfile() && resource.data.toPersonId == me().personId);

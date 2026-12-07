@@ -21,6 +21,7 @@ dependencies:
   flutter_tts: ^4.2.5
   go_router: ^18.1.5
   image: ^4.13.1
+  image_picker: ^1.2.4
   intl: ^0.20.3
   material_ui: ^1.1.0
   pdf: ^3.13.1
@@ -40,6 +41,7 @@ flutter:
   assets:
     - assets/sounds/
     - assets/demo/
+    - assets/demo/folders/
   fonts:
     - family: EBGaramond
       fonts:

@@ -16,6 +16,8 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../folders/folders_screen.dart'
+    show folderPriorityColor, folderPriorityIcon, folderPriorityName, waitedFor;
 import '../reception/reception_ui.dart';
 import 'weekly_pdf.dart';
 
@@ -36,6 +38,7 @@ class BriefScreen extends ConsumerWidget {
     final programme = _ProgrammeCard(brief: b);
     final decide = _DecideCard(brief: b);
     final follow = _FollowCard(brief: b);
+    final sign = _SignCard(brief: b);
     return AppShell(
       location: '/brief',
       title: l.navBrief,
@@ -70,20 +73,24 @@ class BriefScreen extends ConsumerWidget {
                   flex: 4,
                   child: Column(
                     children: [
-                      Reveal(index: 2, child: decide),
+                      Reveal(index: 2, child: sign),
                       const SizedBox(height: Space.l),
-                      Reveal(index: 3, child: follow),
+                      Reveal(index: 3, child: decide),
+                      const SizedBox(height: Space.l),
+                      Reveal(index: 4, child: follow),
                     ],
                   ),
                 ),
               ],
             )
           else ...[
-            Reveal(index: 1, child: decide),
+            Reveal(index: 1, child: sign),
             const SizedBox(height: Space.m),
-            Reveal(index: 2, child: programme),
+            Reveal(index: 2, child: decide),
             const SizedBox(height: Space.m),
-            Reveal(index: 3, child: follow),
+            Reveal(index: 3, child: programme),
+            const SizedBox(height: Space.m),
+            Reveal(index: 4, child: follow),
           ],
         ],
       ),
@@ -108,6 +115,9 @@ String briefSpeech(AppLocalizations l, MorningBrief b) {
     '${briefGreeting(l, b.now)}.',
     l.briefSpeechDay(day),
     '${l.briefDecideCount(b.toDecide)}.',
+    if (b.folders.isNotEmpty)
+      '${l.briefSignCount(b.folders.length)}'
+          '${b.veryUrgentFolders == 0 ? '' : '$comma${l.briefSignVery(b.veryUrgentFolders)}'}.',
     '${l.briefLateCount(b.late.length)}.',
   ].join(' ');
 }
@@ -155,8 +165,11 @@ class _MastheadState extends ConsumerState<_Masthead> {
     final summary = Text(
       b.calm
           ? l.briefCalm
-          : '${l.briefDecideCount(b.toDecide)} · '
-                '${l.briefLateCount(b.late.length)}',
+          : [
+              l.briefDecideCount(b.toDecide),
+              if (b.folders.isNotEmpty) l.briefSignCount(b.folders.length),
+              l.briefLateCount(b.late.length),
+            ].join(' · '),
       style: text.bodyLarge?.copyWith(color: b.calm ? _calm : Palette.text),
     );
     final listen = PillButton(
@@ -195,6 +208,13 @@ class _MastheadState extends ConsumerState<_Masthead> {
         l.briefFactDecide,
         const Color(0xFFE3B98F),
         '/audiences',
+      ),
+      _Fact(
+        PhosphorIconsLight.signature,
+        b.folders.length,
+        l.briefFactSign,
+        b.veryUrgentFolders > 0 ? _late : const Color(0xFFE3B98F),
+        '/folders',
       ),
       _Fact(
         PhosphorIconsLight.hourglassMedium,
@@ -267,9 +287,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
                       ],
                     );
                   }
-                  final cols = box.maxWidth >= 760
-                      ? 5
-                      : (box.maxWidth >= 420 ? 3 : 2);
+                  final cols = box.maxWidth >= 860 ? facts.length : 3;
                   final w = (box.maxWidth - Space.sm * (cols - 1)) / cols;
                   return Wrap(
                     spacing: Space.sm,
@@ -656,6 +674,42 @@ class _DecideCard extends StatelessWidget {
       accent: const Color(0xFFE3B98F),
       route: b.requests.isEmpty ? null : '/audiences',
       children: rows.isEmpty ? [_Quiet(l.briefDecideCount(0))] : rows,
+    );
+  }
+}
+
+/// The paper folders on the minister's desk, most pressing first.
+class _SignCard extends StatelessWidget {
+  const _SignCard({required this.brief});
+  final MorningBrief brief;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final b = brief;
+    final ar = isArabic(context);
+    final rows = <Widget>[
+      for (final f in b.folders.take(4))
+        _LineRow(
+          icon: folderPriorityIcon(f.priority),
+          color: folderPriorityColor(f.priority),
+          title: f.subject,
+          // How long it waits first: the directorate is the long part.
+          detail:
+              '${waitedFor(l, b.now.difference(f.receivedAt))} · '
+              '${f.fromName(ar)}',
+          tag: f.priority == FolderPriority.normal
+              ? (f.isLate(b.now) ? l.folderOverdue : null)
+              : folderPriorityName(l, f.priority),
+          onTap: () => context.go('/folders'),
+        ),
+    ];
+    return _Panel(
+      icon: PhosphorIconsLight.signature,
+      title: l.briefFolders,
+      accent: b.veryUrgentFolders > 0 ? _late : const Color(0xFFE3B98F),
+      route: '/folders',
+      children: rows.isEmpty ? [_Quiet(l.briefNothingToSign)] : rows,
     );
   }
 }

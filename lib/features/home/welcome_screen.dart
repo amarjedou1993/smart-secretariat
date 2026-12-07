@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
+import '../../app/folders.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
@@ -101,6 +102,13 @@ class WelcomeScreen extends ConsumerWidget {
           ref.watch(pendingAudiencesProvider).length,
           l.statPendingAudiences,
           '/audiences',
+        ),
+      if (role?.handlesAudiences ?? false)
+        (
+          PhosphorIconsFill.signature,
+          ref.watch(waitingFoldersProvider).length,
+          l.homeToSign,
+          '/folders',
         ),
       if (role?.handlesAudiences ?? false)
         (

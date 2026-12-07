@@ -166,6 +166,38 @@ class FakeInstructionRepository implements InstructionRepository {
   }
 }
 
+class FakeFolderRepository implements FolderRepository {
+  FakeFolderRepository({DateTime Function()? clock, bool demo = true})
+    : _map = {
+        if (demo)
+          for (final f in DemoData.folders((clock ?? DateTime.now)())) f.id: f,
+      };
+  final Map<String, SignFolder> _map;
+  final _bus = _Bus();
+  int _next = 0;
+
+  List<SignFolder> _sorted(bool Function(SignFolder) keep) =>
+      _map.values.where(keep).toList()
+        ..sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
+
+  @override
+  Stream<List<SignFolder>> watchAll() => _bus.watch(() => _sorted((_) => true));
+
+  @override
+  Stream<List<SignFolder>> watchFrom(String directorateId) =>
+      _bus.watch(() => _sorted((f) => f.fromDirectorateId == directorateId));
+
+  @override
+  Future<SignFolder> save(SignFolder folder) async {
+    final f = folder.id.isEmpty
+        ? folder.copyWith(id: 'fol-${_next++}')
+        : folder;
+    _map[f.id] = f;
+    _bus.ping();
+    return f;
+  }
+}
+
 class FakeMeetingRepository implements MeetingRepository {
   FakeMeetingRepository({DateTime Function()? clock, bool demo = true})
     : _map = {

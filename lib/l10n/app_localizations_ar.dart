@@ -2178,4 +2178,362 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportDownload => 'تنزيل';
+
+  @override
+  String get navFolders => 'البريد للتوقيع';
+
+  @override
+  String get foldersSubtitle => 'الملفات الورقية، من الاستلام إلى التوقيع.';
+
+  @override
+  String get foldersToSign => 'للتوقيع';
+
+  @override
+  String get foldersToHandBack => 'للإرجاع';
+
+  @override
+  String get foldersDone => 'أُرجعت';
+
+  @override
+  String foldersWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف بانتظار توقيعكم',
+      many: '$count ملفًا بانتظار توقيعكم',
+      few: '$count ملفات بانتظار توقيعكم',
+      two: 'ملفان بانتظار توقيعكم',
+      one: 'ملف واحد بانتظار توقيعكم',
+      zero: 'لا ملفات للتوقيع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foldersVeryUrgentCount(int count) {
+    return 'منها $count عاجل جدًا';
+  }
+
+  @override
+  String foldersLateCount(int count) {
+    return '$count متأخر';
+  }
+
+  @override
+  String get folderPriorityNormal => 'عادي';
+
+  @override
+  String get folderPriorityUrgent => 'عاجل';
+
+  @override
+  String get folderPriorityVeryUrgent => 'عاجل جدًا';
+
+  @override
+  String folderWaitingSince(String time) {
+    return 'ينتظر منذ $time';
+  }
+
+  @override
+  String folderDueOn(String date) {
+    return 'قبل $date';
+  }
+
+  @override
+  String folderDueToday(String time) {
+    return 'اليوم قبل $time';
+  }
+
+  @override
+  String get folderOverdue => 'متأخر';
+
+  @override
+  String get folderSign => 'وُقِّع';
+
+  @override
+  String get folderReturn => 'إرجاع';
+
+  @override
+  String get folderWant => 'أحضروه إليّ';
+
+  @override
+  String get folderWantedSent => 'أُرسل الطلب إلى الأمانة';
+
+  @override
+  String get folderWanted => 'الوزير يطلبه';
+
+  @override
+  String get folderBrought => 'تم';
+
+  @override
+  String get folderHandBack => 'أُرجع';
+
+  @override
+  String get folderReopen => 'إعادته للتوقيع';
+
+  @override
+  String get folderReturnTitle => 'إرجاع دون توقيع';
+
+  @override
+  String get folderRemarkLabel => 'ملاحظة للمديرية';
+
+  @override
+  String get folderRemarkHint => 'ما يجب مراجعته (اختياري)';
+
+  @override
+  String get folderStatusWaiting => 'لدى الوزير';
+
+  @override
+  String get folderStatusSigned => 'موقَّع · للإرجاع';
+
+  @override
+  String get folderStatusReturned => 'مُرجَع · للإرجاع';
+
+  @override
+  String get folderStatusHandedBack => 'أُرجع';
+
+  @override
+  String get folderReadyToCollect => 'موقَّع · يُستلم من الأمانة';
+
+  @override
+  String get folderBackToYou => 'أُرجع مع ملاحظة · يُستلم من الأمانة';
+
+  @override
+  String get myFoldersTitle => 'ملفات مديريتي للتوقيع';
+
+  @override
+  String get folderNew => 'تسجيل ملف للتوقيع';
+
+  @override
+  String get folderEditTitle => 'تعديل الملف';
+
+  @override
+  String get folderSubject => 'الموضوع';
+
+  @override
+  String get folderSubjectHint => 'مثال: قرار تعيين…';
+
+  @override
+  String get folderFrom => 'الجهة المرسِلة';
+
+  @override
+  String get folderPriority => 'الأولوية';
+
+  @override
+  String get folderDue => 'يُوقَّع قبل';
+
+  @override
+  String get folderDueNone => 'دون أجل';
+
+  @override
+  String get folderDueTodayChip => 'اليوم';
+
+  @override
+  String get folderDueTomorrow => 'غدًا';
+
+  @override
+  String get folderDueWeek => 'نهاية الأسبوع';
+
+  @override
+  String get folderDuePick => 'تاريخ آخر…';
+
+  @override
+  String get folderPhoto => 'الصفحة الأولى';
+
+  @override
+  String get folderPhotoHint => 'تساعد الصورة الوزير على التعرف على الملف.';
+
+  @override
+  String get folderPhotoAdd => 'التقاط صورة';
+
+  @override
+  String get folderPhotoChange => 'تغيير';
+
+  @override
+  String get folderPhotoRemove => 'حذف';
+
+  @override
+  String get folderPhotoError => 'تعذّرت قراءة هذه الصورة.';
+
+  @override
+  String get folderNote => 'ملاحظة للوزير';
+
+  @override
+  String get folderNoteHint => 'اختياري · مثال: الشريك يوقّع غدًا';
+
+  @override
+  String get errFolderSubject => 'أدخلوا موضوع الملف';
+
+  @override
+  String get errFolderFrom => 'اختاروا المديرية المرسِلة';
+
+  @override
+  String get foldersEmptyMinister => 'لا ملفات بانتظار التوقيع. المكتب خالٍ.';
+
+  @override
+  String get foldersEmptyHandBack => 'لا شيء للإرجاع حاليًا.';
+
+  @override
+  String get foldersEmptyDone =>
+      'لم يُرجَع أي ملف خلال الثلاثين يومًا الأخيرة.';
+
+  @override
+  String get alertFolderVeryUrgent => 'ملف عاجل جدًا للتوقيع';
+
+  @override
+  String get alertFolderNew => 'ملف جديد للتوقيع';
+
+  @override
+  String get alertFolderWanted => 'الوزير يطلب ملفًا';
+
+  @override
+  String get alertFolderSigned => 'ملف موقَّع · للإرجاع';
+
+  @override
+  String get alertFolderReturned => 'ملف مُرجَع · للإرجاع';
+
+  @override
+  String get alertFolderReady => 'تم توقيع ملفكم';
+
+  @override
+  String get alertFolderBack => 'أُرجع ملفكم';
+
+  @override
+  String alertFoldersUrgent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف عاجل بانتظار توقيعكم',
+      many: '$count ملفًا عاجلًا بانتظار توقيعكم',
+      few: '$count ملفات عاجلة بانتظار توقيعكم',
+      two: 'ملفان عاجلان بانتظار توقيعكم',
+      one: 'ملف عاجل بانتظار توقيعكم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get auditFolderLogged => 'سجّل ملفًا للتوقيع';
+
+  @override
+  String get auditFolderSigned => 'وقّع ملفًا';
+
+  @override
+  String get auditFolderReturned => 'أرجع ملفًا';
+
+  @override
+  String get auditFolderWanted => 'طلب ملفًا';
+
+  @override
+  String get auditFolderHandedBack => 'أرجع ملفًا إلى مديريته';
+
+  @override
+  String get areaFolders => 'الملفات';
+
+  @override
+  String folderEvReceived(String name) {
+    return 'استلمه $name';
+  }
+
+  @override
+  String get folderEvWanted => 'طلبه الوزير';
+
+  @override
+  String get folderEvBrought => 'أُحضر إلى الوزير';
+
+  @override
+  String get folderEvSigned => 'وُقِّع';
+
+  @override
+  String get folderEvReturned => 'أُرجع دون توقيع';
+
+  @override
+  String get folderEvHandedBack => 'سُلّم إلى المديرية';
+
+  @override
+  String get folderNoteFrom => 'ملاحظة الأمانة';
+
+  @override
+  String get folderRemark => 'ملاحظة الوزير';
+
+  @override
+  String get folderHistory => 'المسار';
+
+  @override
+  String agoHours(int count) {
+    return '$count س';
+  }
+
+  @override
+  String agoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get briefFactSign => 'للتوقيع';
+
+  @override
+  String get briefFolders => 'ملفات للتوقيع';
+
+  @override
+  String get reportFolders => 'ملفات وردت / وُقّعت';
+
+  @override
+  String get reportSignTime => 'متوسط مدة التوقيع';
+
+  @override
+  String get reportOldFolders => 'ملفات تنتظر التوقيع منذ أكثر من 3 أيام';
+
+  @override
+  String get homeToSign => 'ملفات للتوقيع';
+
+  @override
+  String briefSignCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف للتوقيع',
+      many: '$count ملفًا للتوقيع',
+      few: '$count ملفات للتوقيع',
+      two: 'ملفان للتوقيع',
+      one: 'ملف واحد للتوقيع',
+      zero: 'لا ملفات للتوقيع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefSignVery(int count) {
+    return 'منها $count عاجل جدًا';
+  }
+
+  @override
+  String get briefNothingToSign => 'لا ملفات بانتظار التوقيع.';
+
+  @override
+  String foldersWaitingDesk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف بانتظار توقيع الوزير',
+      many: '$count ملفًا بانتظار توقيع الوزير',
+      few: '$count ملفات بانتظار توقيع الوزير',
+      two: 'ملفان بانتظار توقيع الوزير',
+      one: 'ملف واحد بانتظار توقيع الوزير',
+      zero: 'لا ملفات لدى الوزير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get foldersEmptyDesk =>
+      'لا ملفات لدى الوزير. سجّلوا الملف التالي عند وصوله.';
 }

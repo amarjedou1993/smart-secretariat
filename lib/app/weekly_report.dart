@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../data/models.dart';
+import 'folders.dart';
 import 'meetings.dart';
 import 'providers.dart';
 import 'reception.dart';
@@ -28,6 +29,10 @@ class WeeklyStats {
     required this.averageSummonAnswer,
     required this.meetings,
     required this.upcoming,
+    this.foldersReceived = 0,
+    this.foldersSigned = 0,
+    this.averageSignTime,
+    this.oldFolders = const [],
   });
 
   /// Monday 00:00 of the week.
@@ -67,6 +72,16 @@ class WeeklyStats {
   /// The next seven days of the agenda, by date.
   final List<Appointment> upcoming;
 
+  /// Paper folders logged this week, and those signed this week.
+  final int foldersReceived;
+  final int foldersSigned;
+
+  /// From arrival to the minister's decision, for this week's decisions.
+  final Duration? averageSignTime;
+
+  /// Folders still waiting after more than three days, oldest first.
+  final List<SignFolder> oldFolders;
+
   /// Share of finished instructions done on time, 0 to 100.
   int? get onTimeRate => instructionsDone == 0
       ? null
@@ -97,8 +112,13 @@ WeeklyStats buildWeeklyStats({
   required List<Instruction> instructions,
   required List<AudienceRequest> audiences,
   required List<Summon> summons,
+  List<SignFolder> folders = const [],
 }) {
   final from = weekStart(now);
+  final decided = [
+    for (final f in folders)
+      if (f.decidedAt != null && _within(f.decidedAt!, from, now)) f,
+  ];
   final held = [
     for (final a in agenda)
       if (a.status != AppointmentStatus.cancelled &&
@@ -177,6 +197,19 @@ WeeklyStats buildWeeklyStats({
       for (final a in upcoming)
         if (a.status != AppointmentStatus.cancelled) a,
     ]..sort((a, b) => a.start.compareTo(b.start)),
+    foldersReceived: folders
+        .where((f) => _within(f.receivedAt, from, now))
+        .length,
+    foldersSigned: decided
+        .where((f) => f.status != FolderStatus.returned)
+        .length,
+    averageSignTime: _average([
+      for (final f in decided) f.decidedAt!.difference(f.receivedAt),
+    ]),
+    oldFolders: [
+      for (final f in folders)
+        if (f.isWaiting && now.difference(f.receivedAt).inDays >= 3) f,
+    ]..sort((a, b) => a.receivedAt.compareTo(b.receivedAt)),
   );
 }
 
@@ -192,6 +225,7 @@ Future<WeeklyStats> gatherWeeklyStats(
   final instructions =
       read(instructionsProvider).value ?? const <Instruction>[];
   final audiences = read(audiencesProvider).value ?? const <AudienceRequest>[];
+  final folders = read(foldersProvider).value ?? const <SignFolder>[];
   final from = weekStart(now);
   final today = DateTime(now.year, now.month, now.day);
   final days = [
@@ -226,5 +260,6 @@ Future<WeeklyStats> gatherWeeklyStats(
     meetings: meetings,
     instructions: instructions,
     audiences: audiences,
+    folders: folders,
   );
 }

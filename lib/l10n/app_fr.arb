@@ -1152,5 +1152,190 @@
   "reportPreparing": "Préparation du rapport…",
   "reportFile": "rapport-hebdomadaire",
   "reportPrint": "Imprimer",
-  "reportDownload": "Télécharger"
+  "reportDownload": "Télécharger",
+  "navFolders": "Courrier à signer",
+  "foldersSubtitle": "Les parapheurs papier, de l'arrivée à la signature.",
+  "foldersToSign": "À signer",
+  "foldersToHandBack": "À rendre",
+  "foldersDone": "Rendus",
+  "foldersWaitingCount": "{count, plural, =0{Aucun parapheur à signer} =1{1 parapheur attend votre signature} other{{count} parapheurs attendent votre signature}}",
+  "@foldersWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersVeryUrgentCount": "dont {count} très urgent",
+  "@foldersVeryUrgentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersLateCount": "{count} en retard",
+  "@foldersLateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderPriorityNormal": "Normal",
+  "folderPriorityUrgent": "Urgent",
+  "folderPriorityVeryUrgent": "Très urgent",
+  "folderWaitingSince": "En attente depuis {time}",
+  "@folderWaitingSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "folderDueOn": "Pour le {date}",
+  "@folderDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "folderDueToday": "Pour aujourd'hui, {time}",
+  "@folderDueToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "folderOverdue": "En retard",
+  "folderSign": "Signé",
+  "folderReturn": "Retourner",
+  "folderWant": "Apportez-le moi",
+  "folderWantedSent": "Demande envoyée au secrétariat",
+  "folderWanted": "Le ministre le demande",
+  "folderBrought": "C'est fait",
+  "folderHandBack": "Rendu",
+  "folderReopen": "Remettre à signer",
+  "folderReturnTitle": "Retourner sans signer",
+  "folderRemarkLabel": "Remarque pour la direction",
+  "folderRemarkHint": "Ce qu'il faut revoir (facultatif)",
+  "folderStatusWaiting": "Chez le ministre",
+  "folderStatusSigned": "Signé · à rendre",
+  "folderStatusReturned": "Retourné · à rendre",
+  "folderStatusHandedBack": "Rendu",
+  "folderReadyToCollect": "Signé · à récupérer au secrétariat",
+  "folderBackToYou": "Retourné avec une remarque · à récupérer",
+  "myFoldersTitle": "Parapheurs de ma direction",
+  "folderNew": "Enregistrer un parapheur",
+  "folderEditTitle": "Modifier le parapheur",
+  "folderSubject": "Objet",
+  "folderSubjectHint": "Ex. Arrêté portant nomination…",
+  "folderFrom": "Envoyé par",
+  "folderPriority": "Priorité",
+  "folderDue": "À signer avant",
+  "folderDueNone": "Pas de date",
+  "folderDueTodayChip": "Aujourd'hui",
+  "folderDueTomorrow": "Demain",
+  "folderDueWeek": "Fin de semaine",
+  "folderDuePick": "Autre date…",
+  "folderPhoto": "Première page",
+  "folderPhotoHint": "Une photo aide le ministre à reconnaître le dossier.",
+  "folderPhotoAdd": "Photographier",
+  "folderPhotoChange": "Changer",
+  "folderPhotoRemove": "Retirer",
+  "folderPhotoError": "Cette image n'a pas pu être lue.",
+  "folderNote": "Note pour le ministre",
+  "folderNoteHint": "Facultatif · ex. le partenaire signe demain",
+  "errFolderSubject": "Indiquez l'objet du parapheur",
+  "errFolderFrom": "Choisissez la direction qui l'envoie",
+  "foldersEmptyMinister": "Aucun parapheur en attente. Le bureau est dégagé.",
+  "foldersEmptyHandBack": "Rien à rendre pour le moment.",
+  "foldersEmptyDone": "Aucun parapheur rendu ces 30 derniers jours.",
+  "alertFolderVeryUrgent": "Parapheur très urgent",
+  "alertFolderNew": "Nouveau parapheur à signer",
+  "alertFolderWanted": "Le ministre demande un parapheur",
+  "alertFolderSigned": "Parapheur signé · à rendre",
+  "alertFolderReturned": "Parapheur retourné · à rendre",
+  "alertFolderReady": "Votre parapheur est signé",
+  "alertFolderBack": "Votre parapheur est retourné",
+  "alertFoldersUrgent": "{count, plural, =1{1 parapheur urgent attend votre signature} other{{count} parapheurs urgents attendent votre signature}}",
+  "@alertFoldersUrgent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auditFolderLogged": "a enregistré un parapheur",
+  "auditFolderSigned": "a signé un parapheur",
+  "auditFolderReturned": "a retourné un parapheur",
+  "auditFolderWanted": "a demandé un parapheur",
+  "auditFolderHandedBack": "a rendu un parapheur",
+  "areaFolders": "Parapheurs",
+  "folderEvReceived": "Reçu par {name}",
+  "@folderEvReceived": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "folderEvWanted": "Demandé par le ministre",
+  "folderEvBrought": "Apporté au ministre",
+  "folderEvSigned": "Signé",
+  "folderEvReturned": "Retourné",
+  "folderEvHandedBack": "Rendu à la direction",
+  "folderNoteFrom": "Note du secrétariat",
+  "folderRemark": "Remarque du ministre",
+  "folderHistory": "Parcours",
+  "agoHours": "{count} h",
+  "@agoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "{count, plural, =1{1 jour} other{{count} jours}}",
+  "@agoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefFactSign": "À signer",
+  "briefFolders": "Parapheurs à signer",
+  "reportFolders": "Parapheurs reçus / signés",
+  "reportSignTime": "Délai moyen de signature",
+  "reportOldFolders": "Parapheurs en attente depuis plus de 3 jours",
+  "homeToSign": "Parapheurs à signer",
+  "briefSignCount": "{count, plural, =0{Aucun parapheur à signer} =1{1 parapheur à signer} other{{count} parapheurs à signer}}",
+  "@briefSignCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefSignVery": "dont {count} très urgent",
+  "@briefSignVery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "briefNothingToSign": "Aucun parapheur en attente.",
+  "foldersWaitingDesk": "{count, plural, =0{Aucun parapheur chez le ministre} =1{1 parapheur attend la signature du ministre} other{{count} parapheurs attendent la signature du ministre}}",
+  "@foldersWaitingDesk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersEmptyDesk": "Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée."
 }

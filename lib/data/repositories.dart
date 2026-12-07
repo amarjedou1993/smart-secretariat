@@ -195,6 +195,19 @@ abstract interface class InstructionRepository {
   Future<void> update(Instruction instruction);
 }
 
+/// Paper parapheurs followed by the secretariat (collection folders).
+abstract interface class FolderRepository {
+  /// Every folder still open, plus the ones handed back in the last 30
+  /// days, newest first.
+  Stream<List<SignFolder>> watchAll();
+
+  /// Folders sent by a directorate (its people follow them).
+  Stream<List<SignFolder>> watchFrom(String directorateId);
+
+  /// Creates (empty id) or updates a folder. Returns it with its id.
+  Future<SignFolder> save(SignFolder folder);
+}
+
 /// Meetings convened by the minister.
 abstract interface class MeetingRepository {
   /// Every meeting, soonest first (minister, secretariat).

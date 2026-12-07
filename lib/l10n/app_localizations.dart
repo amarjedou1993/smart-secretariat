@@ -3910,6 +3910,570 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Télécharger'**
   String get reportDownload;
+
+  /// No description provided for @navFolders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Courrier à signer'**
+  String get navFolders;
+
+  /// No description provided for @foldersSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les parapheurs papier, de l\'arrivée à la signature.'**
+  String get foldersSubtitle;
+
+  /// No description provided for @foldersToSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'À signer'**
+  String get foldersToSign;
+
+  /// No description provided for @foldersToHandBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'À rendre'**
+  String get foldersToHandBack;
+
+  /// No description provided for @foldersDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendus'**
+  String get foldersDone;
+
+  /// No description provided for @foldersWaitingCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun parapheur à signer} =1{1 parapheur attend votre signature} other{{count} parapheurs attendent votre signature}}'**
+  String foldersWaitingCount(int count);
+
+  /// No description provided for @foldersVeryUrgentCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'dont {count} très urgent'**
+  String foldersVeryUrgentCount(int count);
+
+  /// No description provided for @foldersLateCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} en retard'**
+  String foldersLateCount(int count);
+
+  /// No description provided for @folderPriorityNormal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Normal'**
+  String get folderPriorityNormal;
+
+  /// No description provided for @folderPriorityUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgent'**
+  String get folderPriorityUrgent;
+
+  /// No description provided for @folderPriorityVeryUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Très urgent'**
+  String get folderPriorityVeryUrgent;
+
+  /// No description provided for @folderWaitingSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente depuis {time}'**
+  String folderWaitingSince(String time);
+
+  /// No description provided for @folderDueOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour le {date}'**
+  String folderDueOn(String date);
+
+  /// No description provided for @folderDueToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour aujourd\'hui, {time}'**
+  String folderDueToday(String time);
+
+  /// No description provided for @folderOverdue.
+  ///
+  /// In fr, this message translates to:
+  /// **'En retard'**
+  String get folderOverdue;
+
+  /// No description provided for @folderSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signé'**
+  String get folderSign;
+
+  /// No description provided for @folderReturn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retourner'**
+  String get folderReturn;
+
+  /// No description provided for @folderWant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apportez-le moi'**
+  String get folderWant;
+
+  /// No description provided for @folderWantedSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée au secrétariat'**
+  String get folderWantedSent;
+
+  /// No description provided for @folderWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le ministre le demande'**
+  String get folderWanted;
+
+  /// No description provided for @folderBrought.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est fait'**
+  String get folderBrought;
+
+  /// No description provided for @folderHandBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu'**
+  String get folderHandBack;
+
+  /// No description provided for @folderReopen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remettre à signer'**
+  String get folderReopen;
+
+  /// No description provided for @folderReturnTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retourner sans signer'**
+  String get folderReturnTitle;
+
+  /// No description provided for @folderRemarkLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque pour la direction'**
+  String get folderRemarkLabel;
+
+  /// No description provided for @folderRemarkHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qu\'il faut revoir (facultatif)'**
+  String get folderRemarkHint;
+
+  /// No description provided for @folderStatusWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chez le ministre'**
+  String get folderStatusWaiting;
+
+  /// No description provided for @folderStatusSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signé · à rendre'**
+  String get folderStatusSigned;
+
+  /// No description provided for @folderStatusReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retourné · à rendre'**
+  String get folderStatusReturned;
+
+  /// No description provided for @folderStatusHandedBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu'**
+  String get folderStatusHandedBack;
+
+  /// No description provided for @folderReadyToCollect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signé · à récupérer au secrétariat'**
+  String get folderReadyToCollect;
+
+  /// No description provided for @folderBackToYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retourné avec une remarque · à récupérer'**
+  String get folderBackToYou;
+
+  /// No description provided for @myFoldersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs de ma direction'**
+  String get myFoldersTitle;
+
+  /// No description provided for @folderNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un parapheur'**
+  String get folderNew;
+
+  /// No description provided for @folderEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le parapheur'**
+  String get folderEditTitle;
+
+  /// No description provided for @folderSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet'**
+  String get folderSubject;
+
+  /// No description provided for @folderSubjectHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Arrêté portant nomination…'**
+  String get folderSubjectHint;
+
+  /// No description provided for @folderFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyé par'**
+  String get folderFrom;
+
+  /// No description provided for @folderPriority.
+  ///
+  /// In fr, this message translates to:
+  /// **'Priorité'**
+  String get folderPriority;
+
+  /// No description provided for @folderDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'À signer avant'**
+  String get folderDue;
+
+  /// No description provided for @folderDueNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de date'**
+  String get folderDueNone;
+
+  /// No description provided for @folderDueTodayChip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get folderDueTodayChip;
+
+  /// No description provided for @folderDueTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain'**
+  String get folderDueTomorrow;
+
+  /// No description provided for @folderDueWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de semaine'**
+  String get folderDueWeek;
+
+  /// No description provided for @folderDuePick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre date…'**
+  String get folderDuePick;
+
+  /// No description provided for @folderPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Première page'**
+  String get folderPhoto;
+
+  /// No description provided for @folderPhotoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une photo aide le ministre à reconnaître le dossier.'**
+  String get folderPhotoHint;
+
+  /// No description provided for @folderPhotoAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photographier'**
+  String get folderPhotoAdd;
+
+  /// No description provided for @folderPhotoChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer'**
+  String get folderPhotoChange;
+
+  /// No description provided for @folderPhotoRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get folderPhotoRemove;
+
+  /// No description provided for @folderPhotoError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette image n\'a pas pu être lue.'**
+  String get folderPhotoError;
+
+  /// No description provided for @folderNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note pour le ministre'**
+  String get folderNote;
+
+  /// No description provided for @folderNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif · ex. le partenaire signe demain'**
+  String get folderNoteHint;
+
+  /// No description provided for @errFolderSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'objet du parapheur'**
+  String get errFolderSubject;
+
+  /// No description provided for @errFolderFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez la direction qui l\'envoie'**
+  String get errFolderFrom;
+
+  /// No description provided for @foldersEmptyMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun parapheur en attente. Le bureau est dégagé.'**
+  String get foldersEmptyMinister;
+
+  /// No description provided for @foldersEmptyHandBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à rendre pour le moment.'**
+  String get foldersEmptyHandBack;
+
+  /// No description provided for @foldersEmptyDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun parapheur rendu ces 30 derniers jours.'**
+  String get foldersEmptyDone;
+
+  /// No description provided for @alertFolderVeryUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheur très urgent'**
+  String get alertFolderVeryUrgent;
+
+  /// No description provided for @alertFolderNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau parapheur à signer'**
+  String get alertFolderNew;
+
+  /// No description provided for @alertFolderWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le ministre demande un parapheur'**
+  String get alertFolderWanted;
+
+  /// No description provided for @alertFolderSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheur signé · à rendre'**
+  String get alertFolderSigned;
+
+  /// No description provided for @alertFolderReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheur retourné · à rendre'**
+  String get alertFolderReturned;
+
+  /// No description provided for @alertFolderReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre parapheur est signé'**
+  String get alertFolderReady;
+
+  /// No description provided for @alertFolderBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre parapheur est retourné'**
+  String get alertFolderBack;
+
+  /// No description provided for @alertFoldersUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 parapheur urgent attend votre signature} other{{count} parapheurs urgents attendent votre signature}}'**
+  String alertFoldersUrgent(int count);
+
+  /// No description provided for @auditFolderLogged.
+  ///
+  /// In fr, this message translates to:
+  /// **'a enregistré un parapheur'**
+  String get auditFolderLogged;
+
+  /// No description provided for @auditFolderSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'a signé un parapheur'**
+  String get auditFolderSigned;
+
+  /// No description provided for @auditFolderReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retourné un parapheur'**
+  String get auditFolderReturned;
+
+  /// No description provided for @auditFolderWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'a demandé un parapheur'**
+  String get auditFolderWanted;
+
+  /// No description provided for @auditFolderHandedBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'a rendu un parapheur'**
+  String get auditFolderHandedBack;
+
+  /// No description provided for @areaFolders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs'**
+  String get areaFolders;
+
+  /// No description provided for @folderEvReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu par {name}'**
+  String folderEvReceived(String name);
+
+  /// No description provided for @folderEvWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandé par le ministre'**
+  String get folderEvWanted;
+
+  /// No description provided for @folderEvBrought.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apporté au ministre'**
+  String get folderEvBrought;
+
+  /// No description provided for @folderEvSigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signé'**
+  String get folderEvSigned;
+
+  /// No description provided for @folderEvReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retourné'**
+  String get folderEvReturned;
+
+  /// No description provided for @folderEvHandedBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendu à la direction'**
+  String get folderEvHandedBack;
+
+  /// No description provided for @folderNoteFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note du secrétariat'**
+  String get folderNoteFrom;
+
+  /// No description provided for @folderRemark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarque du ministre'**
+  String get folderRemark;
+
+  /// No description provided for @folderHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parcours'**
+  String get folderHistory;
+
+  /// No description provided for @agoHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} h'**
+  String agoHours(int count);
+
+  /// No description provided for @agoDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 jour} other{{count} jours}}'**
+  String agoDays(int count);
+
+  /// No description provided for @briefFactSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'À signer'**
+  String get briefFactSign;
+
+  /// No description provided for @briefFolders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs à signer'**
+  String get briefFolders;
+
+  /// No description provided for @reportFolders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs reçus / signés'**
+  String get reportFolders;
+
+  /// No description provided for @reportSignTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai moyen de signature'**
+  String get reportSignTime;
+
+  /// No description provided for @reportOldFolders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs en attente depuis plus de 3 jours'**
+  String get reportOldFolders;
+
+  /// No description provided for @homeToSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs à signer'**
+  String get homeToSign;
+
+  /// No description provided for @briefSignCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun parapheur à signer} =1{1 parapheur à signer} other{{count} parapheurs à signer}}'**
+  String briefSignCount(int count);
+
+  /// No description provided for @briefSignVery.
+  ///
+  /// In fr, this message translates to:
+  /// **'dont {count} très urgent'**
+  String briefSignVery(int count);
+
+  /// No description provided for @briefNothingToSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun parapheur en attente.'**
+  String get briefNothingToSign;
+
+  /// No description provided for @foldersWaitingDesk.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun parapheur chez le ministre} =1{1 parapheur attend la signature du ministre} other{{count} parapheurs attendent la signature du ministre}}'**
+  String foldersWaitingDesk(int count);
+
+  /// No description provided for @foldersEmptyDesk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.'**
+  String get foldersEmptyDesk;
 }
 
 class _AppLocalizationsDelegate

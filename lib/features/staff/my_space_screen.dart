@@ -15,6 +15,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../folders/folders_screen.dart' show MyFolders;
 import '../meetings/meetings_screen.dart';
 import '../reception/reception_ui.dart';
 import '../summons/summon_ui.dart';
@@ -140,6 +141,7 @@ class MySpaceScreen extends ConsumerWidget {
                 const SizedBox(height: Space.l),
                 calls,
                 ...list,
+                const MyFolders(),
               ],
             );
           }
@@ -154,6 +156,7 @@ class MySpaceScreen extends ConsumerWidget {
                     profile,
                     const SizedBox(height: Space.l),
                     calls,
+                    const MyFolders(),
                   ],
                 ),
               ),

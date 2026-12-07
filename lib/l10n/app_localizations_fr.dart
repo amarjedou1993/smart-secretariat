@@ -2177,4 +2177,349 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reportDownload => 'Télécharger';
+
+  @override
+  String get navFolders => 'Courrier à signer';
+
+  @override
+  String get foldersSubtitle =>
+      'Les parapheurs papier, de l\'arrivée à la signature.';
+
+  @override
+  String get foldersToSign => 'À signer';
+
+  @override
+  String get foldersToHandBack => 'À rendre';
+
+  @override
+  String get foldersDone => 'Rendus';
+
+  @override
+  String foldersWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parapheurs attendent votre signature',
+      one: '1 parapheur attend votre signature',
+      zero: 'Aucun parapheur à signer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foldersVeryUrgentCount(int count) {
+    return 'dont $count très urgent';
+  }
+
+  @override
+  String foldersLateCount(int count) {
+    return '$count en retard';
+  }
+
+  @override
+  String get folderPriorityNormal => 'Normal';
+
+  @override
+  String get folderPriorityUrgent => 'Urgent';
+
+  @override
+  String get folderPriorityVeryUrgent => 'Très urgent';
+
+  @override
+  String folderWaitingSince(String time) {
+    return 'En attente depuis $time';
+  }
+
+  @override
+  String folderDueOn(String date) {
+    return 'Pour le $date';
+  }
+
+  @override
+  String folderDueToday(String time) {
+    return 'Pour aujourd\'hui, $time';
+  }
+
+  @override
+  String get folderOverdue => 'En retard';
+
+  @override
+  String get folderSign => 'Signé';
+
+  @override
+  String get folderReturn => 'Retourner';
+
+  @override
+  String get folderWant => 'Apportez-le moi';
+
+  @override
+  String get folderWantedSent => 'Demande envoyée au secrétariat';
+
+  @override
+  String get folderWanted => 'Le ministre le demande';
+
+  @override
+  String get folderBrought => 'C\'est fait';
+
+  @override
+  String get folderHandBack => 'Rendu';
+
+  @override
+  String get folderReopen => 'Remettre à signer';
+
+  @override
+  String get folderReturnTitle => 'Retourner sans signer';
+
+  @override
+  String get folderRemarkLabel => 'Remarque pour la direction';
+
+  @override
+  String get folderRemarkHint => 'Ce qu\'il faut revoir (facultatif)';
+
+  @override
+  String get folderStatusWaiting => 'Chez le ministre';
+
+  @override
+  String get folderStatusSigned => 'Signé · à rendre';
+
+  @override
+  String get folderStatusReturned => 'Retourné · à rendre';
+
+  @override
+  String get folderStatusHandedBack => 'Rendu';
+
+  @override
+  String get folderReadyToCollect => 'Signé · à récupérer au secrétariat';
+
+  @override
+  String get folderBackToYou => 'Retourné avec une remarque · à récupérer';
+
+  @override
+  String get myFoldersTitle => 'Parapheurs de ma direction';
+
+  @override
+  String get folderNew => 'Enregistrer un parapheur';
+
+  @override
+  String get folderEditTitle => 'Modifier le parapheur';
+
+  @override
+  String get folderSubject => 'Objet';
+
+  @override
+  String get folderSubjectHint => 'Ex. Arrêté portant nomination…';
+
+  @override
+  String get folderFrom => 'Envoyé par';
+
+  @override
+  String get folderPriority => 'Priorité';
+
+  @override
+  String get folderDue => 'À signer avant';
+
+  @override
+  String get folderDueNone => 'Pas de date';
+
+  @override
+  String get folderDueTodayChip => 'Aujourd\'hui';
+
+  @override
+  String get folderDueTomorrow => 'Demain';
+
+  @override
+  String get folderDueWeek => 'Fin de semaine';
+
+  @override
+  String get folderDuePick => 'Autre date…';
+
+  @override
+  String get folderPhoto => 'Première page';
+
+  @override
+  String get folderPhotoHint =>
+      'Une photo aide le ministre à reconnaître le dossier.';
+
+  @override
+  String get folderPhotoAdd => 'Photographier';
+
+  @override
+  String get folderPhotoChange => 'Changer';
+
+  @override
+  String get folderPhotoRemove => 'Retirer';
+
+  @override
+  String get folderPhotoError => 'Cette image n\'a pas pu être lue.';
+
+  @override
+  String get folderNote => 'Note pour le ministre';
+
+  @override
+  String get folderNoteHint => 'Facultatif · ex. le partenaire signe demain';
+
+  @override
+  String get errFolderSubject => 'Indiquez l\'objet du parapheur';
+
+  @override
+  String get errFolderFrom => 'Choisissez la direction qui l\'envoie';
+
+  @override
+  String get foldersEmptyMinister =>
+      'Aucun parapheur en attente. Le bureau est dégagé.';
+
+  @override
+  String get foldersEmptyHandBack => 'Rien à rendre pour le moment.';
+
+  @override
+  String get foldersEmptyDone => 'Aucun parapheur rendu ces 30 derniers jours.';
+
+  @override
+  String get alertFolderVeryUrgent => 'Parapheur très urgent';
+
+  @override
+  String get alertFolderNew => 'Nouveau parapheur à signer';
+
+  @override
+  String get alertFolderWanted => 'Le ministre demande un parapheur';
+
+  @override
+  String get alertFolderSigned => 'Parapheur signé · à rendre';
+
+  @override
+  String get alertFolderReturned => 'Parapheur retourné · à rendre';
+
+  @override
+  String get alertFolderReady => 'Votre parapheur est signé';
+
+  @override
+  String get alertFolderBack => 'Votre parapheur est retourné';
+
+  @override
+  String alertFoldersUrgent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parapheurs urgents attendent votre signature',
+      one: '1 parapheur urgent attend votre signature',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get auditFolderLogged => 'a enregistré un parapheur';
+
+  @override
+  String get auditFolderSigned => 'a signé un parapheur';
+
+  @override
+  String get auditFolderReturned => 'a retourné un parapheur';
+
+  @override
+  String get auditFolderWanted => 'a demandé un parapheur';
+
+  @override
+  String get auditFolderHandedBack => 'a rendu un parapheur';
+
+  @override
+  String get areaFolders => 'Parapheurs';
+
+  @override
+  String folderEvReceived(String name) {
+    return 'Reçu par $name';
+  }
+
+  @override
+  String get folderEvWanted => 'Demandé par le ministre';
+
+  @override
+  String get folderEvBrought => 'Apporté au ministre';
+
+  @override
+  String get folderEvSigned => 'Signé';
+
+  @override
+  String get folderEvReturned => 'Retourné';
+
+  @override
+  String get folderEvHandedBack => 'Rendu à la direction';
+
+  @override
+  String get folderNoteFrom => 'Note du secrétariat';
+
+  @override
+  String get folderRemark => 'Remarque du ministre';
+
+  @override
+  String get folderHistory => 'Parcours';
+
+  @override
+  String agoHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String agoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get briefFactSign => 'À signer';
+
+  @override
+  String get briefFolders => 'Parapheurs à signer';
+
+  @override
+  String get reportFolders => 'Parapheurs reçus / signés';
+
+  @override
+  String get reportSignTime => 'Délai moyen de signature';
+
+  @override
+  String get reportOldFolders => 'Parapheurs en attente depuis plus de 3 jours';
+
+  @override
+  String get homeToSign => 'Parapheurs à signer';
+
+  @override
+  String briefSignCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parapheurs à signer',
+      one: '1 parapheur à signer',
+      zero: 'Aucun parapheur à signer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String briefSignVery(int count) {
+    return 'dont $count très urgent';
+  }
+
+  @override
+  String get briefNothingToSign => 'Aucun parapheur en attente.';
+
+  @override
+  String foldersWaitingDesk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parapheurs attendent la signature du ministre',
+      one: '1 parapheur attend la signature du ministre',
+      zero: 'Aucun parapheur chez le ministre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get foldersEmptyDesk =>
+      'Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.';
 }

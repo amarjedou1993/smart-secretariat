@@ -108,6 +108,12 @@ final instructionRepositoryProvider = Provider<InstructionRepository>(
       : FakeInstructionRepository(clock: ref.read(clockProvider)),
 );
 
+final folderRepositoryProvider = Provider<FolderRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseFolderRepository()
+      : FakeFolderRepository(clock: ref.read(clockProvider)),
+);
+
 final meetingRepositoryProvider = Provider<MeetingRepository>(
   (ref) => ref.watch(backendProvider) == Backend.firebase
       ? FirebaseMeetingRepository()
