@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
+import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/features/agenda/agenda_screen.dart';
 import 'package:smart_secretariat/features/auth/login_screen.dart';
@@ -292,5 +293,37 @@ void main() {
       findText('Ahmed Salem Ould Mohamed demande une audience'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('phone: an arrival banner never blocks the page', (tester) async {
+    final auth = FakeAuthRepository();
+    auth.profile = DemoData.ministerProfile;
+    await auth.signInWithPin(DemoData.ministerProfile, '1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    for (final name in ['Visiteur Un', 'Visiteur Deux']) {
+      await container
+          .read(receptionProvider)
+          .registerVisit(visitorName: name, categoryId: 'citizen');
+    }
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // One banner at a time on a phone.
+    expect(find.textContaining('Visiteur Deux'), findsWidgets);
+    expect(find.textContaining('Visiteur Un'), findsNothing);
+    expect(find.byType(Dismissible), findsWidgets);
+    // A swipe up on it puts it away.
+    await tester.fling(
+      find.textContaining('Visiteur Deux').first,
+      const Offset(0, -300),
+      1500,
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('Visiteur Deux'), findsNothing);
   });
 }

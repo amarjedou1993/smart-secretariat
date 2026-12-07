@@ -478,6 +478,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     });
 
     final special = _special;
+    final phone = MediaQuery.sizeOf(context).width < 600;
     return Stack(
       children: [
         widget.child,
@@ -500,14 +501,25 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      for (final b in _banners.take(3))
-                        _BannerCard(
-                          key: ValueKey(b.id),
-                          banner: b,
-                          onClose: () => _dismiss(b.id),
-                          onAdmit: b.visit == null
-                              ? null
-                              : () => _admit(b.visit!),
+                      // Phones: one banner at a time (it spans the width,
+                      // more would cover the page), swiped up to dismiss
+                      // like Android's own; wide screens: three, swiped
+                      // sideways.
+                      for (final b in _banners.take(phone ? 1 : 3))
+                        Dismissible(
+                          key: ValueKey('banner-${b.id}'),
+                          direction: phone
+                              ? DismissDirection.up
+                              : DismissDirection.horizontal,
+                          onDismissed: (_) => _dismiss(b.id),
+                          child: _BannerCard(
+                            key: ValueKey(b.id),
+                            banner: b,
+                            onClose: () => _dismiss(b.id),
+                            onAdmit: b.visit == null
+                                ? null
+                                : () => _admit(b.visit!),
+                          ),
                         ),
                     ],
                   ),

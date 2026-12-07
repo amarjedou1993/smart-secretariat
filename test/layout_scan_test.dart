@@ -24,6 +24,8 @@ import 'package:smart_secretariat/features/summons/summon_ui.dart';
 /// overflow (an overflow is a part that cannot be scrolled to).
 void main() {
   _dialogScan();
+  _loginScan();
+  _rotationScan();
   const sizes = [
     Size(360, 740),
     Size(412, 915),
@@ -374,5 +376,144 @@ Future<void> _sideScan(
     }
     p.jumpTo(p.minScrollExtent);
     await tester.pump();
+  }
+}
+
+/// Turning a tablet or phone from landscape to portrait while a page is
+/// open: every page must still scroll afterwards.
+void _rotationScan() {
+  for (final who in ['minister', 'secretariat@demo.mr', 'directeur@demo.mr']) {
+    for (final (land, port) in const [
+      (Size(1280, 800), Size(800, 1280)),
+      (Size(915, 412), Size(412, 915)),
+    ]) {
+      testWidgets('rotate $who ${port.width.toInt()}', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = land;
+        addTearDown(tester.view.reset);
+        final auth = FakeAuthRepository();
+        if (who == 'minister') {
+          auth.profile = DemoData.ministerProfile;
+          await auth.signInWithPin(DemoData.ministerProfile, '1234');
+        } else {
+          await auth.signInWithEmail(who, 'demo1234');
+        }
+        final container = ProviderContainer(
+          overrides: [
+            surfaceProvider.overrideWithValue(Surface.device),
+            authRepositoryProvider.overrideWithValue(auth),
+            clockProvider.overrideWithValue(
+              () => DateTime(2026, 12, 7, 10, 47),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final problems = <String>[];
+        final old = FlutterError.onError;
+        FlutterError.onError = (d) =>
+            problems.add(d.exceptionAsString().split('\n').first);
+        addTearDown(() => FlutterError.onError = old);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const SmartSecretariatApp(),
+          ),
+        );
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        for (final r in const [
+          '/',
+          '/agenda',
+          '/visitors',
+          '/summons',
+          '/audiences',
+          '/instructions',
+          '/directory',
+          '/notifications',
+        ]) {
+          tester.view.physicalSize = land;
+          container.read(routerProvider).go(r);
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          final before = problems.length;
+          tester.view.physicalSize = port;
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          _clipped(tester, problems.add);
+          await _dragScan(tester, port, problems.add);
+          for (var i = before; i < problems.length; i++) {
+            problems[i] = '$r: ${problems[i]}';
+          }
+        }
+        FlutterError.onError = old;
+        expect(problems.toSet().toList(), isEmpty);
+      });
+    }
+  }
+}
+
+/// The sign-in screens (PIN pad, tablet enrolment, e-mail), in portrait,
+/// with and without the keyboard.
+void _loginScan() {
+  for (final mode in ['pin', 'enrol', 'email']) {
+    for (final size in const [
+      Size(360, 640),
+      Size(412, 915),
+      Size(800, 1280),
+    ]) {
+      for (final keyboard in [false, true]) {
+        testWidgets(
+          'login $mode ${size.width.toInt()}${keyboard ? ' keyboard' : ''}',
+          (tester) async {
+            tester.view.devicePixelRatio = 1;
+            tester.view.physicalSize = size;
+            addTearDown(tester.view.reset);
+            final auth = FakeAuthRepository();
+            if (mode == 'enrol') auth.profile = null;
+            final container = ProviderContainer(
+              overrides: [
+                surfaceProvider.overrideWithValue(
+                  mode == 'email' ? Surface.dashboard : Surface.device,
+                ),
+                authRepositoryProvider.overrideWithValue(auth),
+                clockProvider.overrideWithValue(
+                  () => DateTime(2026, 12, 7, 10, 47),
+                ),
+              ],
+            );
+            addTearDown(container.dispose);
+            final problems = <String>[];
+            final old = FlutterError.onError;
+            FlutterError.onError = (d) =>
+                problems.add(d.exceptionAsString().split('\n').first);
+            addTearDown(() => FlutterError.onError = old);
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: container,
+                child: const SmartSecretariatApp(),
+              ),
+            );
+            for (var i = 0; i < 10; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            if (keyboard) {
+              tester.view.viewInsets = FakeViewPadding(
+                bottom: size.height * .4,
+              );
+              for (var i = 0; i < 4; i++) {
+                await tester.pump(const Duration(milliseconds: 100));
+              }
+            }
+            _clipped(tester, problems.add);
+            await _dragScan(tester, size, problems.add);
+            FlutterError.onError = old;
+            expect(problems.toSet().toList(), isEmpty);
+          },
+        );
+      }
+    }
   }
 }
