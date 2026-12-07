@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/nav_history.dart';
 import '../core/theme/tokens.dart';
+import '../core/widgets/app_shell.dart' show NavFrame;
 import '../core/widgets/ui.dart' show BrandMark;
 import '../data/models.dart';
 import '../data/repositories.dart';
@@ -122,70 +123,78 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/splash',
         pageBuilder: (_, state) => _page(state, const _Splash()),
       ),
-      GoRoute(
-        path: '/',
-        pageBuilder: (_, state) => _page(state, const WelcomeScreen()),
-      ),
-      GoRoute(
-        path: '/agenda',
-        pageBuilder: (_, state) => _page(state, const AgendaScreen()),
-      ),
-      GoRoute(
-        path: '/visitors',
-        pageBuilder: (_, state) => _page(state, const VisitorsScreen()),
-      ),
-      GoRoute(
-        path: '/summons',
-        pageBuilder: (_, state) => _page(state, const SummonsScreen()),
-      ),
-      GoRoute(
-        path: '/audiences',
-        pageBuilder: (_, state) => _page(state, const AudiencesScreen()),
-      ),
-      GoRoute(
-        path: '/meetings',
-        pageBuilder: (_, state) => _page(state, const MeetingsScreen()),
-      ),
-      GoRoute(
-        path: '/instructions',
-        pageBuilder: (_, state) => _page(state, const InstructionsScreen()),
-      ),
-      GoRoute(
-        path: '/admin/visitor-categories',
-        pageBuilder: (_, state) =>
-            _page(state, const VisitorCategoriesScreen()),
-      ),
-      GoRoute(
-        path: '/directory',
-        pageBuilder: (_, state) => _page(state, const DirectoryScreen()),
-      ),
-      GoRoute(
-        path: '/admin/directory',
-        pageBuilder: (_, state) => _page(state, const DirectoryAdminScreen()),
-      ),
-      GoRoute(
-        path: '/notifications',
-        pageBuilder: (_, state) => _page(state, const NotificationsScreen()),
-      ),
-      GoRoute(
-        path: '/admin/organs',
-        pageBuilder: (_, state) => _page(state, const OrgansAdminScreen()),
-      ),
-      GoRoute(
-        path: '/admin/audit',
-        pageBuilder: (_, state) => _page(state, const AuditScreen()),
-      ),
-      GoRoute(
-        path: '/admin/devices',
-        pageBuilder: (_, state) => _page(state, const DevicesScreen()),
-      ),
-      GoRoute(
-        path: '/admin/settings',
-        pageBuilder: (_, state) => _page(state, const SettingsScreen()),
-      ),
-      GoRoute(
-        path: '/admin/accounts',
-        pageBuilder: (_, state) => _page(state, const AccountsScreen()),
+      ShellRoute(
+        builder: (context, state, child) =>
+            NavFrame(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(
+            path: '/',
+            pageBuilder: (_, state) => _page(state, const WelcomeScreen()),
+          ),
+          GoRoute(
+            path: '/agenda',
+            pageBuilder: (_, state) => _page(state, const AgendaScreen()),
+          ),
+          GoRoute(
+            path: '/visitors',
+            pageBuilder: (_, state) => _page(state, const VisitorsScreen()),
+          ),
+          GoRoute(
+            path: '/summons',
+            pageBuilder: (_, state) => _page(state, const SummonsScreen()),
+          ),
+          GoRoute(
+            path: '/audiences',
+            pageBuilder: (_, state) => _page(state, const AudiencesScreen()),
+          ),
+          GoRoute(
+            path: '/meetings',
+            pageBuilder: (_, state) => _page(state, const MeetingsScreen()),
+          ),
+          GoRoute(
+            path: '/instructions',
+            pageBuilder: (_, state) => _page(state, const InstructionsScreen()),
+          ),
+          GoRoute(
+            path: '/admin/visitor-categories',
+            pageBuilder: (_, state) =>
+                _page(state, const VisitorCategoriesScreen()),
+          ),
+          GoRoute(
+            path: '/directory',
+            pageBuilder: (_, state) => _page(state, const DirectoryScreen()),
+          ),
+          GoRoute(
+            path: '/admin/directory',
+            pageBuilder: (_, state) =>
+                _page(state, const DirectoryAdminScreen()),
+          ),
+          GoRoute(
+            path: '/notifications',
+            pageBuilder: (_, state) =>
+                _page(state, const NotificationsScreen()),
+          ),
+          GoRoute(
+            path: '/admin/organs',
+            pageBuilder: (_, state) => _page(state, const OrgansAdminScreen()),
+          ),
+          GoRoute(
+            path: '/admin/audit',
+            pageBuilder: (_, state) => _page(state, const AuditScreen()),
+          ),
+          GoRoute(
+            path: '/admin/devices',
+            pageBuilder: (_, state) => _page(state, const DevicesScreen()),
+          ),
+          GoRoute(
+            path: '/admin/settings',
+            pageBuilder: (_, state) => _page(state, const SettingsScreen()),
+          ),
+          GoRoute(
+            path: '/admin/accounts',
+            pageBuilder: (_, state) => _page(state, const AccountsScreen()),
+          ),
+        ],
       ),
     ],
   );
@@ -219,14 +228,21 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) =>
           curve: Curves.easeOutCubic,
           reverseCurve: Curves.easeInCubic,
         );
+        // The page being left fades out under the new one, so the two
+        // never show through each other over the shared frame.
         return FadeTransition(
-          opacity: t,
-          child: SlideTransition(
-            position: Tween(
-              begin: const Offset(0, .015),
-              end: Offset.zero,
-            ).animate(t),
-            child: child,
+          opacity: ReverseAnimation(
+            CurvedAnimation(parent: secondary, curve: Curves.easeOutCubic),
+          ),
+          child: FadeTransition(
+            opacity: t,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, .015),
+                end: Offset.zero,
+              ).animate(t),
+              child: child,
+            ),
           ),
         );
       },

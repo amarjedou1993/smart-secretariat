@@ -258,6 +258,8 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    // One barrier per navigator (the app's and the page frame's).
+    final barriers = find.byType(ModalBarrier).evaluate().length;
     await tester.tap(find.byType(NoticeBell).first);
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -265,7 +267,7 @@ void main() {
     final request = findText('Ahmed Salem Ould Mohamed demande une audience');
     expect(request, findsOneWidget);
     // The page under it stays: no modal route was pushed.
-    expect(find.byType(ModalBarrier), findsOneWidget);
+    expect(find.byType(ModalBarrier), findsNWidgets(barriers));
     await tester.tap(request);
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));

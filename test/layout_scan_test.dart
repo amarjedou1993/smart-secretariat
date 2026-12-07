@@ -329,10 +329,14 @@ void _dialogScan() {
             for (var i = before; i < problems.length; i++) {
               problems[i] = '$name: ${problems[i]}';
             }
-            Navigator.of(
-              tester.element(find.byType(Scaffold).last),
-              rootNavigator: true,
-            ).pop();
+            // Hero sheets open in the page frame's navigator, dialogs in
+            // the app's: close whichever holds the window.
+            final pageNav = Navigator.of(ctx);
+            if (pageNav.canPop()) {
+              pageNav.pop();
+            } else {
+              Navigator.of(ctx, rootNavigator: true).pop();
+            }
             for (var i = 0; i < 6; i++) {
               await tester.pump(const Duration(milliseconds: 100));
             }

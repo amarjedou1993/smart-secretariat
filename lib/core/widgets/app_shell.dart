@@ -179,6 +179,29 @@ class AppShell extends ConsumerWidget {
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
 
+    // Inside the persistent [NavFrame] on a wide window, the frame already
+    // draws the background and the sidebar: the page is only its content,
+    // so changing page never rebuilds or moves the sidebar.
+    if (NavFrame.hostsSidebar(context)) {
+      return BackButtonListener(
+        onBackButtonPressed: () async => navHistory.back(),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            left: false,
+            child: _Page(
+              title: title,
+              subtitle: subtitle,
+              actions: actions,
+              showHeader: showHeader,
+              compact: false,
+              child: child,
+            ),
+          ),
+        ),
+      );
+    }
+
     return BackButtonListener(
       onBackButtonPressed: () async => navHistory.back(),
       child: Scaffold(
@@ -234,6 +257,55 @@ class AppShell extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The frame that stays put while signed-in pages change (a [ShellRoute]
+/// builder). On wide windows it owns the background and the sidebar, so the
+/// sidebar keeps its scroll and never fades with the page; on narrower ones
+/// each [AppShell] draws its own navigation as before.
+class NavFrame extends ConsumerWidget {
+  const NavFrame({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static const wideWidth = 1000.0;
+
+  /// True when an enclosing [NavFrame] already shows the sidebar.
+  static bool hostsSidebar(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_FrameScope>()?.wide ?? false;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wide = MediaQuery.sizeOf(context).width >= wideWidth;
+    if (!wide) return _FrameScope(wide: false, child: child);
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    final dests = navFor(l, user?.role);
+    final selected = dests
+        .indexWhere((d) => d.path == location)
+        .clamp(0, dests.length - 1);
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: DaylightBackground(
+        clock: ref.watch(clockProvider),
+        child: Row(
+          children: [
+            _Sidebar(dests: dests, selected: selected),
+            Expanded(child: _FrameScope(wide: true, child: child)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FrameScope extends InheritedWidget {
+  const _FrameScope({required this.wide, required super.child});
+  final bool wide;
+
+  @override
+  bool updateShouldNotify(_FrameScope old) => old.wide != wide;
 }
 
 class _Page extends StatelessWidget {
@@ -1483,6 +1555,14 @@ class _NavListState extends State<_NavList> {
       _revealSelected();
       _edges();
     });
+  }
+
+  @override
+  void didUpdateWidget(_NavList old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealSelected());
+    }
   }
 
   /// Reached from elsewhere (a home card, the back arrow), the current
