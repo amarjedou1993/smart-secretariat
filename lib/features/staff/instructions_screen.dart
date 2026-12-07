@@ -72,7 +72,9 @@ class InstructionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final now = ref.watch(minuteProvider);
-    final all = ref.watch(instructionsProvider).value ?? const <Instruction>[];
+    final async = ref.watch(instructionsProvider);
+    final loading = async.isLoading && !async.hasValue;
+    final all = async.value ?? const <Instruction>[];
     final toValidate = [
       for (final i in all)
         if (i.status == InstructionStatus.done) i,
@@ -106,7 +108,9 @@ class InstructionsScreen extends ConsumerWidget {
               children: [
                 SectionHeading(label: label, count: items.length),
                 const SizedBox(height: Space.m),
-                if (items.isEmpty)
+                if (items.isEmpty && loading)
+                  const SkeletonList(count: 3, height: 168)
+                else if (items.isEmpty)
                   EmptyState(
                     icon: PhosphorIconsLight.checkCircle,
                     message: l.noOpenInstructions,

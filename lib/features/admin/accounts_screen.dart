@@ -85,6 +85,43 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             TCol(l.colActions, flex: 1, end: true),
           ],
           rowCount: accounts.length,
+          // Phones hide the role column: a tap on the row changes it.
+          onTapRow: isPhoneWidth(context)
+              ? (r) {
+                  final a = accounts[r];
+                  if (a.uid == me?.uid) return;
+                  showAppDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => FormDialog(
+                      title: a.displayName,
+                      icon: PhosphorIconsLight.identificationBadge,
+                      maxWidth: 460,
+                      actions: [
+                        PillButton(
+                          label: l.revoke,
+                          kind: PillKind.ghost,
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            _confirmRevoke(context, ref, a);
+                          },
+                        ),
+                      ],
+                      child: AppSelect<Role>(
+                        label: l.roleLabel,
+                        initialValue: a.role,
+                        icon: PhosphorIconsLight.identificationBadge,
+                        options: [
+                          for (final r in Role.values)
+                            SelectOption(value: r, label: roleLabel(l, r)),
+                        ],
+                        onChanged: (r) => ref
+                            .read(accountRepositoryProvider)
+                            .setRole(a.uid, r),
+                      ),
+                    ),
+                  );
+                }
+              : null,
           empty: Text(
             l.noResults,
             style: text.bodyMedium?.copyWith(color: Palette.muted),

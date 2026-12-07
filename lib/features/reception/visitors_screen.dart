@@ -103,6 +103,8 @@ class _Queue extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final waiting = ref.watch(waitingVisitsProvider);
+    final visitsAsync = ref.watch(todayVisitsProvider);
+    final loading = visitsAsync.isLoading && !visitsAsync.hasValue;
     final role = ref.watch(currentUserProvider).value?.role;
     final canReorder =
         role == Role.minister ||
@@ -150,7 +152,9 @@ class _Queue extends ConsumerWidget {
               ),
             ),
           ),
-        if (waiting.isEmpty)
+        if (loading)
+          const SliverToBoxAdapter(child: SkeletonList(count: 3, height: 120))
+        else if (waiting.isEmpty)
           SliverToBoxAdapter(
             child: _Frame(
               child: EmptyState(

@@ -121,7 +121,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
       isFocused: open,
       isEmpty: current == null,
       decoration: InputDecoration(
-        labelText: widget.label,
+        labelText: widget.dense ? null : widget.label,
         errorText: widget.field.errorText,
         prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 20),
         suffixIcon: AnimatedRotation(
@@ -383,7 +383,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                           children: [
                             Text(
                               isolate(o.label),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodyLarge?.copyWith(
                                 height: 1.3,

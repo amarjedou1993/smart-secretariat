@@ -22,7 +22,9 @@ class AudiencesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final all = ref.watch(audiencesProvider).value ?? const <AudienceRequest>[];
+    final async = ref.watch(audiencesProvider);
+    final loading = async.isLoading && !async.hasValue;
+    final all = async.value ?? const <AudienceRequest>[];
     final pending =
         [
           for (final r in all)
@@ -52,7 +54,9 @@ class AudiencesScreen extends ConsumerWidget {
                 children: [
                   SectionHeading(label: l.toDecide, count: pending.length),
                   const SizedBox(height: Space.m),
-                  if (pending.isEmpty)
+                  if (loading)
+                    const SkeletonList(count: 3, height: 168)
+                  else if (pending.isEmpty)
                     EmptyState(
                       icon: PhosphorIconsLight.checkCircle,
                       message: l.noPendingAudiences,
