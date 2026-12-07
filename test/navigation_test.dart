@@ -206,4 +206,44 @@ void main() {
     final mine = container.read(myInstructionsProvider).value!;
     expect(mine.first.status, InstructionStatus.acknowledged);
   });
+
+  testWidgets('phone: a visitor card grows into its sheet', (tester) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go('/visitors');
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final card = findText('Khadijetou Mint Saleck');
+    final cardHeight = tester
+        .getSize(find.ancestor(of: card, matching: find.byType(Hero)).first)
+        .height;
+    await tester.tap(card);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    // Mid-flight: one surface, taller than the card, not yet the sheet.
+    final mid = tester.getSize(
+      find
+          .descendant(
+            of: find.byType(Overlay).last,
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration as BoxDecoration).borderRadius != null &&
+                  w.child == null,
+            ),
+          )
+          .last,
+    );
+    expect(mid.height, greaterThan(cardHeight));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    // Landed: the full visitor, with every action.
+    expect(findText('Invitation au vernissage'), findsWidgets);
+    expect(findText('Donner un rendez-vous'), findsOneWidget);
+  });
 }

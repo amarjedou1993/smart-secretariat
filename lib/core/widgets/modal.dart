@@ -23,10 +23,15 @@ class SheetFrame extends StatelessWidget {
     this.maxWidth = 560,
     this.decorate = true,
     this.onClose,
+    this.heroTag,
   });
 
   final Widget child;
   final double maxWidth;
+
+  /// On phones, the tapped card (wrapped in [cardHero] with the same tag)
+  /// grows into this sheet. Open it with [showCardSheet].
+  final Object? heroTag;
 
   /// False when [child] draws its own card (it is then only placed).
   final bool decorate;
@@ -72,50 +77,161 @@ class SheetFrame extends StatelessWidget {
           constraints: BoxConstraints(
             maxHeight: (media.size.height - media.viewInsets.bottom) * .94,
           ),
-          child: Material(
-            color: const Color(0xFF0B2C22),
-            shape: const RoundedRectangleBorder(borderRadius: radius),
-            clipBehavior: Clip.antiAlias,
-            elevation: 0,
-            child: Stack(
-              children: [
-                MediaQuery.removePadding(
-                  context: context,
-                  removeTop: true,
-                  child: SafeArea(top: false, child: child),
-                ),
-                // Handle: shows the sheet can be pulled down.
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: 28,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onVerticalDragEnd: (d) {
-                      if ((d.primaryVelocity ?? 0) > 300) {
-                        (onClose ?? () => Navigator.of(context).maybePop())();
-                      }
-                    },
-                    child: Center(
-                      child: Container(
-                        width: 40,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: const Color(0x59F2EDE1),
-                          borderRadius: BorderRadius.circular(99),
+          child: _maybeHero(
+            heroTag,
+            Material(
+              color: const Color(0xFF0B2C22),
+              shape: const RoundedRectangleBorder(borderRadius: radius),
+              clipBehavior: Clip.antiAlias,
+              elevation: 0,
+              child: Stack(
+                children: [
+                  MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: SafeArea(
+                      top: false,
+                      child: heroTag == null ? child : _LateFade(child: child),
+                    ),
+                  ),
+                  // Handle: shows the sheet can be pulled down.
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 28,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onVerticalDragEnd: (d) {
+                        if ((d.primaryVelocity ?? 0) > 300) {
+                          (onClose ?? () => Navigator.of(context).maybePop())();
+                        }
+                      },
+                      child: Center(
+                        child: Container(
+                          width: 40,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: const Color(0x59F2EDE1),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+const _sheetColor = Color(0xFF0B2C22);
+const _sheetTop = BorderRadius.vertical(top: Radius.circular(28));
+
+Widget _maybeHero(Object? tag, Widget child) => tag == null
+    ? child
+    : Hero(tag: tag, flightShuttleBuilder: _surfaceShuttle(null), child: child);
+
+/// While a card flies into its sheet (or back), only its surface travels:
+/// a night-green panel whose corners morph between card and sheet, like
+/// the container transform of native apps. The content fades in after.
+HeroFlightShuttleBuilder _surfaceShuttle(double? cardRadius) =>
+    (context, animation, direction, from, to) {
+      final card = (direction == HeroFlightDirection.push ? from : to).widget;
+      final r =
+          cardRadius ??
+          (card is Hero && card.child is _CardRadius
+              ? (card.child as _CardRadius).radius
+              : 24.0);
+      return AnimatedBuilder(
+        animation: animation,
+        builder: (context, _) {
+          final t = Curves.easeInOutCubic.transform(animation.value);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color.lerp(const Color(0xFF123D2E), _sheetColor, t),
+              borderRadius: BorderRadius.lerp(
+                BorderRadius.circular(r),
+                _sheetTop,
+                t,
+              ),
+              border: Border.all(color: const Color(0x24F2EDE1)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 40,
+                  offset: Offset(0, 18),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    };
+
+/// Marks a list card as the start of a card-to-sheet transition.
+Widget cardHero({
+  required Object tag,
+  required Widget child,
+  double radius = 24,
+}) => Hero(
+  tag: tag,
+  flightShuttleBuilder: _surfaceShuttle(radius),
+  // Keeps the card visually in place while the route above is built.
+  child: _CardRadius(
+    radius,
+    child: Material(type: MaterialType.transparency, child: child),
+  ),
+);
+
+class _CardRadius extends StatelessWidget {
+  const _CardRadius(this.radius, {required this.child});
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// Opens [builder] in a [SheetFrame]. On phones the card wrapped in
+/// [cardHero] with [tag] grows into the sheet; elsewhere a centred window.
+Future<T?> showCardSheet<T>({
+  required BuildContext context,
+  required Object tag,
+  required Widget Function(BuildContext context, Object? heroTag) builder,
+}) {
+  if (!isPhoneWidth(context)) {
+    return showAppDialog<T>(
+      context: context,
+      builder: (context) => builder(context, null),
+    );
+  }
+  return showHeroSheet<T>(
+    context: context,
+    builder: (context, _) => builder(context, tag),
+  );
+}
+
+/// Content of a hero sheet: appears once the surface has landed.
+class _LateFade extends StatelessWidget {
+  const _LateFade({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 620),
+    curve: const Interval(.62, 1, curve: Curves.easeOut),
+    builder: (context, v, child) => Opacity(
+      opacity: v,
+      child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
+    ),
+    child: child,
+  );
 }
 
 /// [showDialog] with the frosted backdrop and a gentle rise.

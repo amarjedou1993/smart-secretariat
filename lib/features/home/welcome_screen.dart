@@ -16,7 +16,9 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
-import '../agenda/agenda_screen.dart' show showAppointmentDetails;
+import '../../core/widgets/modal.dart';
+import '../agenda/agenda_screen.dart'
+    show appointmentHeroTag, showAppointmentDetails;
 import '../directory/directory_screen.dart' show showPersonDetails, personHero;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
@@ -318,6 +320,7 @@ class WelcomeScreen extends ConsumerWidget {
                             context,
                             upcoming[i],
                             canEdit: role?.canManageAgenda ?? false,
+                            fromCard: true,
                           ),
                         ),
                       ),
@@ -602,78 +605,81 @@ class _UpcomingCard extends StatelessWidget {
     final color = categoryColor(category);
     final ongoing = !a.start.isAfter(now);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: a.visitorName,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(
-            color: first ? color.withValues(alpha: .6) : Palette.stroke,
-          ),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.alphaBlend(
-                color.withValues(alpha: first ? .22 : .10),
-                Palette.surface,
-              ),
-              Palette.surfaceLow,
-            ],
-          ),
-          boxShadow: Elevation.card,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  hm(context, a.start),
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    fontFamily: Fonts.serif,
-                    fontSize: 30,
-                    height: 1,
-                    color: first ? color : Palette.text,
-                    fontFeatures: const [FontFeature.liningFigures()],
-                  ),
+    return cardHero(
+      tag: appointmentHeroTag(a),
+      child: Pressable(
+        onTap: onTap,
+        semanticLabel: a.visitorName,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(
+              color: first ? color.withValues(alpha: .6) : Palette.stroke,
+            ),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(
+                  color.withValues(alpha: first ? .22 : .10),
+                  Palette.surface,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (ongoing)
-                  Pill(label: l.now, color: Palette.alert, filled: true)
-                else
-                  IconBadge(categoryIcon(category), color: color, size: 34),
+                Palette.surfaceLow,
               ],
             ),
-            const Spacer(),
-            NameText(a.visitorName, style: text.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              a.organisation ?? a.subject ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            if (category != null)
-              Pill(
-                label: ar ? category!.nameAr : category!.nameFr,
-                color: color,
-                icon: categoryIcon(category),
+            boxShadow: Elevation.card,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    hm(context, a.start),
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: Fonts.serif,
+                      fontSize: 30,
+                      height: 1,
+                      color: first ? color : Palette.text,
+                      fontFeatures: const [FontFeature.liningFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (ongoing)
+                    Pill(label: l.now, color: Palette.alert, filled: true)
+                  else
+                    IconBadge(categoryIcon(category), color: color, size: 34),
+                ],
               ),
-          ],
+              const Spacer(),
+              NameText(a.visitorName, style: text.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                a.organisation ?? a.subject ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              if (category != null)
+                Pill(
+                  label: ar ? category!.nameAr : category!.nameFr,
+                  color: color,
+                  icon: categoryIcon(category),
+                ),
+            ],
+          ),
         ),
       ),
     );

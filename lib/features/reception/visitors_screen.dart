@@ -9,6 +9,7 @@ import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -346,6 +347,19 @@ class VisitCard extends ConsumerWidget {
       ],
     );
 
+    // Phones: the card shows the essentials; a tap grows it into a sheet
+    // with everything (purpose, appointment, every action).
+    Widget openable(Widget card) => !isPhoneWidth(context)
+        ? card
+        : cardHero(
+            tag: 'visit-${v.id}',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showVisitSheet(context, v, position),
+              child: card,
+            ),
+          );
+
     // Swipe towards the reading end to admit, like archiving a mail. The
     // card springs back; the queue updates by itself.
     return Dismissible(
@@ -382,238 +396,432 @@ class VisitCard extends ConsumerWidget {
           ],
         ),
       ),
-      child: Semantics(
-        container: true,
-        label: '${l.queuePosition(position)}, ${v.visitorName}',
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color: first
-                  ? Palette.gold.withValues(alpha: .75)
-                  : Palette.stroke,
-              width: first ? 1.3 : 1,
-            ),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                Color.alphaBlend(
-                  color.withValues(alpha: first ? .16 : .07),
-                  const Color(0xFF143D30),
-                ),
-                Palette.surfaceLow,
+      child: openable(
+        Semantics(
+          container: true,
+          label: '${l.queuePosition(position)}, ${v.visitorName}',
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(
+                color: first
+                    ? Palette.gold.withValues(alpha: .75)
+                    : Palette.stroke,
+                width: first ? 1.3 : 1,
+              ),
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  Color.alphaBlend(
+                    color.withValues(alpha: first ? .16 : .07),
+                    const Color(0xFF143D30),
+                  ),
+                  Palette.surfaceLow,
+                ],
+              ),
+              boxShadow: [
+                ...Elevation.card,
+                if (first)
+                  BoxShadow(
+                    color: Palette.gold.withValues(alpha: .16),
+                    blurRadius: 30,
+                  ),
               ],
             ),
-            boxShadow: [
-              ...Elevation.card,
-              if (first)
-                BoxShadow(
-                  color: Palette.gold.withValues(alpha: .16),
-                  blurRadius: 30,
-                ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final narrow = box.maxWidth < 560;
-              final identity = Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _Position(position: position, highlight: first),
-                  const SizedBox(width: Space.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (first)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(
-                              l.queueFirst.toUpperCase(),
-                              style: text.labelSmall?.copyWith(
+            clipBehavior: Clip.antiAlias,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final narrow = box.maxWidth < 560;
+                final identity = Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Position(position: position, highlight: first),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (first)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Text(
+                                l.queueFirst.toUpperCase(),
+                                style: text.labelSmall?.copyWith(
+                                  color: Palette.gold,
+                                ),
+                              ),
+                            ),
+                          Text(
+                            isolate(v.visitorName),
+                            style: text.headlineSmall?.copyWith(fontSize: 21),
+                          ),
+                          if (v.organisation != null)
+                            Text(
+                              isolate(v.organisation!),
+                              style: text.bodyMedium?.copyWith(
                                 color: Palette.gold,
                               ),
                             ),
-                          ),
-                        Text(
-                          isolate(v.visitorName),
-                          style: text.headlineSmall?.copyWith(fontSize: 21),
-                        ),
-                        if (v.organisation != null)
-                          Text(
-                            isolate(v.organisation!),
-                            style: text.bodyMedium?.copyWith(
-                              color: Palette.gold,
-                            ),
-                          ),
-                        const SizedBox(height: Space.s),
-                        Wrap(
-                          spacing: Space.s,
-                          runSpacing: 6,
-                          children: [
-                            CategoryPill(category: category),
-                            if (appointment != null)
-                              Pill(
-                                label: l.appointmentAt(
-                                  hm(context, appointment.start),
-                                ),
-                                icon: PhosphorIconsLight.calendarCheck,
-                                color: Palette.text,
-                              )
-                            else
-                              Pill(
-                                label: l.withoutAppointment,
-                                color: Palette.muted,
-                              ),
-                          ],
-                        ),
-                        if (v.purpose != null) ...[
                           const SizedBox(height: Space.s),
-                          Text(
-                            isolate(v.purpose!),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall,
+                          Wrap(
+                            spacing: Space.s,
+                            runSpacing: 6,
+                            children: [
+                              CategoryPill(category: category),
+                              if (appointment != null)
+                                Pill(
+                                  label: l.appointmentAt(
+                                    hm(context, appointment.start),
+                                  ),
+                                  icon: PhosphorIconsLight.calendarCheck,
+                                  color: Palette.text,
+                                )
+                              else
+                                Pill(
+                                  label: l.withoutAppointment,
+                                  color: Palette.muted,
+                                ),
+                            ],
                           ),
+                          if (v.purpose != null) ...[
+                            const SizedBox(height: Space.s),
+                            Text(
+                              isolate(v.purpose!),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
+                    ),
+                  ],
+                );
+                return Container(
+                  // Category colour as a slim edge on the reading side.
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(color: color, width: 4),
                     ),
                   ),
-                ],
-              );
-              return Container(
-                // Category colour as a slim edge on the reading side.
-                decoration: BoxDecoration(
-                  border: BorderDirectional(
-                    start: BorderSide(color: color, width: 4),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    Space.m + 2,
+                    Space.m + 2,
+                    Space.s,
+                    Space.m + 2,
                   ),
-                ),
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  Space.m + 2,
-                  Space.m + 2,
-                  Space.s,
-                  Space.m + 2,
-                ),
-                child: narrow
-                    // Phones: who, from where, how long. One action at most.
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              _Position(position: position, highlight: first),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if (first)
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 2,
-                                        ),
-                                        child: Text(
-                                          l.queueFirst.toUpperCase(),
-                                          style: text.labelSmall?.copyWith(
-                                            color: Palette.gold,
+                  child: narrow
+                      // Phones: who, from where, how long. One action at most.
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                _Position(position: position, highlight: first),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (first)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 2,
+                                          ),
+                                          child: Text(
+                                            l.queueFirst.toUpperCase(),
+                                            style: text.labelSmall?.copyWith(
+                                              color: Palette.gold,
+                                            ),
                                           ),
                                         ),
+                                      Text(
+                                        isolate(v.visitorName),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.titleLarge?.copyWith(
+                                          fontSize: 21,
+                                          height: 1.2,
+                                        ),
                                       ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        [
+                                          if (v.organisation != null)
+                                            isolate(v.organisation!),
+                                          categoryName(context, category),
+                                        ].join('  ·  '),
+                                        // Two lines: a long organisation
+                                        // would otherwise be cut mid-word.
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.bodySmall?.copyWith(
+                                          color: color,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
                                     Text(
-                                      isolate(v.visitorName),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.titleLarge?.copyWith(
-                                        fontSize: 21,
-                                        height: 1.2,
+                                      duration(l, waited),
+                                      style: text.titleMedium?.copyWith(
+                                        color: long
+                                            ? Palette.alert
+                                            : Palette.text,
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 4),
                                     Text(
-                                      [
-                                        if (v.organisation != null)
-                                          isolate(v.organisation!),
-                                        categoryName(context, category),
-                                      ].join('  ·  '),
-                                      // Two lines: a long organisation
-                                      // would otherwise be cut mid-word.
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodySmall?.copyWith(
-                                        color: color,
-                                      ),
+                                      hm(context, v.arrivedAt),
+                                      style: text.bodySmall,
                                     ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    duration(l, waited),
-                                    style: text.titleMedium?.copyWith(
-                                      color: long
-                                          ? Palette.alert
-                                          : Palette.text,
-                                      fontWeight: FontWeight.w700,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                  Text(
-                                    hm(context, v.arrivedAt),
-                                    style: text.bodySmall,
-                                  ),
-                                ],
-                              ),
-                              ?dragHandle,
-                            ],
-                          ),
-                          if (first) ...[
-                            const SizedBox(height: Space.m),
-                            // The next visitor: one big, thumb-sized action.
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: PillButton(
-                                    label: l.admit,
-                                    height: 52,
-                                    icon: const Icon(
-                                      PhosphorIconsBold.signIn,
-                                      size: 20,
-                                    ),
-                                    onPressed: () {
-                                      HapticFeedback.mediumImpact();
-                                      service.admit(v);
-                                    },
-                                  ),
-                                ),
-                                menu,
+                                ?dragHandle,
                               ],
                             ),
+                            if (first) ...[
+                              const SizedBox(height: Space.m),
+                              // The next visitor: one big, thumb-sized action.
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: PillButton(
+                                      label: l.admit,
+                                      height: 52,
+                                      icon: const Icon(
+                                        PhosphorIconsBold.signIn,
+                                        size: 20,
+                                      ),
+                                      onPressed: () {
+                                        HapticFeedback.mediumImpact();
+                                        service.admit(v);
+                                      },
+                                    ),
+                                  ),
+                                  menu,
+                                ],
+                              ),
+                            ],
                           ],
-                        ],
-                      )
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(child: identity),
-                          const SizedBox(width: Space.m),
-                          waitedLabel,
-                          const SizedBox(width: Space.l),
-                          admit,
-                          menu,
-                          ?dragHandle,
-                        ],
-                      ),
-              );
-            },
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(child: identity),
+                            const SizedBox(width: Space.m),
+                            waitedLabel,
+                            const SizedBox(width: Space.l),
+                            admit,
+                            menu,
+                            ?dragHandle,
+                          ],
+                        ),
+                );
+              },
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Everything about one waiting visitor, with every action.
+Future<void> showVisitSheet(
+  BuildContext context,
+  Visit initial,
+  int position,
+) => showCardSheet<void>(
+  context: context,
+  tag: 'visit-${initial.id}',
+  builder: (context, tag) => SheetFrame(
+    heroTag: tag,
+    maxWidth: 480,
+    child: Consumer(
+      builder: (context, ref, _) {
+        final waiting = ref.watch(waitingVisitsProvider);
+        final v = waiting.where((x) => x.id == initial.id).firstOrNull;
+        if (v == null) {
+          // Admitted or gone: nothing left to act on here.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) Navigator.of(context).maybePop();
+          });
+          return const SizedBox(height: 120);
+        }
+        return _VisitDetails(visit: v, position: waiting.indexOf(v) + 1);
+      },
+    ),
+  ),
+);
+
+class _VisitDetails extends ConsumerWidget {
+  const _VisitDetails({required this.visit, required this.position});
+  final Visit visit;
+  final int position;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final v = visit;
+    final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
+    final color = categoryColor(category);
+    final now = ref.watch(minuteProvider);
+    final role = ref.watch(currentUserProvider).value?.role;
+    final service = ref.read(receptionProvider);
+    final appointment = v.appointmentId == null
+        ? null
+        : (ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+              .where((a) => a.id == v.appointmentId)
+              .firstOrNull;
+    final waited = now.difference(v.arrivedAt);
+    final long = waited.inMinutes >= 30;
+
+    Widget fact(IconData icon, String label, String value, {Color? tint}) =>
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(Space.sm),
+            decoration: BoxDecoration(
+              color: const Color(0x14F2EDE1),
+              borderRadius: BorderRadius.circular(Radii.field),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 18, color: tint ?? Palette.gold),
+                const SizedBox(height: Space.s),
+                Text(
+                  value,
+                  style: text.titleMedium?.copyWith(
+                    color: tint ?? Palette.text,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Text(label, style: text.bodySmall),
+              ],
+            ),
+          ),
+        );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.card, 32, Space.card, Space.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              _Position(position: position, highlight: position == 1),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isolate(v.visitorName),
+                      style: text.headlineSmall?.copyWith(height: 1.2),
+                    ),
+                    if (v.organisation != null)
+                      Text(
+                        isolate(v.organisation!),
+                        style: text.bodyMedium?.copyWith(color: Palette.gold),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              CategoryPill(category: category),
+              if (appointment != null)
+                Pill(
+                  label: l.appointmentAt(hm(context, appointment.start)),
+                  icon: PhosphorIconsLight.calendarCheck,
+                  color: Palette.text,
+                )
+              else
+                Pill(label: l.withoutAppointment, color: Palette.muted),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          Row(
+            children: [
+              fact(
+                PhosphorIconsLight.clock,
+                l.arrivedAt(hm(context, v.arrivedAt)),
+                duration(l, waited),
+                tint: long ? Palette.alert : null,
+              ),
+              const SizedBox(width: Space.s),
+              fact(
+                PhosphorIconsLight.usersThree,
+                l.queuePosition(position),
+                '$position',
+                tint: color,
+              ),
+            ],
+          ),
+          if (v.purpose != null) ...[
+            const SizedBox(height: Space.m),
+            Text(isolate(v.purpose!), style: text.bodyLarge),
+          ],
+          const SizedBox(height: Space.l),
+          PillButton(
+            label: l.admit,
+            height: 52,
+            icon: const Icon(PhosphorIconsBold.signIn, size: 20),
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              service.admit(v);
+            },
+          ),
+          const SizedBox(height: Space.s),
+          Row(
+            children: [
+              if (role?.canManageAgenda ?? false) ...[
+                Expanded(
+                  child: PillButton(
+                    label: l.giveAppointment,
+                    kind: PillKind.outline,
+                    height: 48,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      showAppointmentEditor(
+                        context,
+                        fromVisit: v,
+                        start: DateTime(now.year, now.month, now.day + 1, 9),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: Space.s),
+              ],
+              Expanded(
+                child: PillButton(
+                  label: l.visitorLeft,
+                  kind: PillKind.ghost,
+                  height: 48,
+                  onPressed: () => service.leave(v),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

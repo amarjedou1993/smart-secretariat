@@ -238,6 +238,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         a,
         canEdit: canEdit,
         onMoved: (d) => _select(_dateOf(d)),
+        fromCard: true,
       );
 }
 
@@ -248,19 +249,45 @@ Future<void> showAppointmentDetails(
   Appointment a, {
   required bool canEdit,
   ValueChanged<DateTime>? onMoved,
-}) => showAppDialog<void>(
-  context: context,
-  builder: (context) => SheetFrame(
-    maxWidth: 440,
-    decorate: false,
-    child: SingleChildScrollView(
-      child: AppointmentDetails(
-        appointment: a,
-        canEdit: canEdit,
-        opaque: true,
-        onClose: () => Navigator.of(context).pop(),
-        onMoved: onMoved ?? (_) {},
-      ),
+  bool fromCard = false,
+}) => fromCard
+    ? showCardSheet<void>(
+        context: context,
+        tag: appointmentHeroTag(a),
+        builder: (context, tag) => _detailsSheet(
+          context,
+          a,
+          canEdit: canEdit,
+          onMoved: onMoved,
+          heroTag: tag,
+        ),
+      )
+    : showAppDialog<void>(
+        context: context,
+        builder: (context) =>
+            _detailsSheet(context, a, canEdit: canEdit, onMoved: onMoved),
+      );
+
+/// Tag shared by an appointment card and its details sheet.
+String appointmentHeroTag(Appointment a) => 'appointment-${a.id}';
+
+Widget _detailsSheet(
+  BuildContext context,
+  Appointment a, {
+  required bool canEdit,
+  ValueChanged<DateTime>? onMoved,
+  Object? heroTag,
+}) => SheetFrame(
+  maxWidth: 440,
+  decorate: false,
+  heroTag: heroTag,
+  child: SingleChildScrollView(
+    child: AppointmentDetails(
+      appointment: a,
+      canEdit: canEdit,
+      opaque: true,
+      onClose: () => Navigator.of(context).pop(),
+      onMoved: onMoved ?? (_) {},
     ),
   ),
 );
@@ -1483,68 +1510,72 @@ class _DayList extends ConsumerWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => onOpen(a),
-                child: Container(
-                  padding: const EdgeInsets.all(Space.m),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: color.withValues(alpha: .4)),
-                    color: color.withValues(alpha: .07),
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 58,
-                        child: Column(
-                          children: [
-                            Text(
-                              hm(context, a.start),
-                              style: text.titleLarge?.copyWith(color: color),
-                            ),
-                            Text(
-                              duration(l, Duration(minutes: a.minutes)),
-                              style: text.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 1,
-                        height: 44,
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                        color: color.withValues(alpha: .4),
-                      ),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isolate(a.visitorName),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.titleLarge?.copyWith(
-                                fontSize: 18,
-                                height: 1.2,
-                                decoration:
-                                    a.status == AppointmentStatus.cancelled
-                                    ? TextDecoration.lineThrough
-                                    : null,
+                child: cardHero(
+                  tag: appointmentHeroTag(a),
+                  radius: 18,
+                  child: Container(
+                    padding: const EdgeInsets.all(Space.m),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: color.withValues(alpha: .4)),
+                      color: color.withValues(alpha: .07),
+                    ),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 58,
+                          child: Column(
+                            children: [
+                              Text(
+                                hm(context, a.start),
+                                style: text.titleLarge?.copyWith(color: color),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CategoryPill(category: c),
-                            ),
-                          ],
+                              Text(
+                                duration(l, Duration(minutes: a.minutes)),
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Icon(
-                        Localizations.localeOf(context).languageCode == 'ar'
-                            ? PhosphorIconsLight.caretLeft
-                            : PhosphorIconsLight.caretRight,
-                        color: Palette.muted,
-                      ),
-                    ],
+                        Container(
+                          width: 1,
+                          height: 44,
+                          margin: const EdgeInsets.symmetric(horizontal: 12),
+                          color: color.withValues(alpha: .4),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isolate(a.visitorName),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.titleLarge?.copyWith(
+                                  fontSize: 18,
+                                  height: 1.2,
+                                  decoration:
+                                      a.status == AppointmentStatus.cancelled
+                                      ? TextDecoration.lineThrough
+                                      : null,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: CategoryPill(category: c),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Localizations.localeOf(context).languageCode == 'ar'
+                              ? PhosphorIconsLight.caretLeft
+                              : PhosphorIconsLight.caretRight,
+                          color: Palette.muted,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
