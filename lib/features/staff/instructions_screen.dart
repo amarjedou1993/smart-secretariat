@@ -166,9 +166,14 @@ class InstructionCard extends ConsumerWidget {
     super.key,
     required this.instruction,
     required this.decider,
+    this.full = false,
   });
   final Instruction instruction;
   final bool decider;
+
+  /// True inside the detail sheet. On phones the list shows a light card
+  /// (who, what, when, one action) and a tap opens the full one.
+  final bool full;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -266,8 +271,17 @@ class InstructionCard extends ConsumerWidget {
       ],
     ];
 
+    final compact = !full && isPhoneWidth(context);
+    final Widget? primary = !compact
+        ? null
+        : decider && i.status == InstructionStatus.done
+        ? actions.first
+        : !decider && i.isOpen
+        ? actions.last
+        : null;
+
     // The assignee can swipe a new instruction to acknowledge it.
-    return SwipeAction(
+    final card = SwipeAction(
       key: ValueKey('ack-${i.id}'),
       enabled: !decider && i.status == InstructionStatus.sent,
       label: l.acknowledge,
@@ -343,9 +357,11 @@ class InstructionCard extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               isolate(i.title),
+              maxLines: compact ? 2 : null,
+              overflow: compact ? TextOverflow.ellipsis : null,
               style: text.titleLarge?.copyWith(height: 1.25),
             ),
-            if (i.details != null) ...[
+            if (i.details != null && !compact) ...[
               const SizedBox(height: 6),
               Text(
                 isolate(i.details!),
@@ -395,7 +411,8 @@ class InstructionCard extends ConsumerWidget {
                   ],
                 ),
               ),
-            if (i.reviewNote != null &&
+            if (!compact &&
+                i.reviewNote != null &&
                 i.status == InstructionStatus.inProgress) ...[
               const SizedBox(height: Space.m),
               _Note(
@@ -404,7 +421,7 @@ class InstructionCard extends ConsumerWidget {
                 color: Palette.alert,
               ),
             ],
-            if (i.progressNote != null) ...[
+            if (!compact && i.progressNote != null) ...[
               const SizedBox(height: Space.m),
               _Note(
                 icon: PhosphorIconsLight.chatCircleText,
@@ -412,7 +429,22 @@ class InstructionCard extends ConsumerWidget {
                 color: color,
               ),
             ],
-            if (actions.isNotEmpty) ...[
+            if (compact && primary != null) ...[
+              const SizedBox(height: Space.m),
+              Row(
+                children: [
+                  primary,
+                  const Spacer(),
+                  Icon(
+                    Directionality.of(context) == TextDirection.rtl
+                        ? PhosphorIconsLight.caretLeft
+                        : PhosphorIconsLight.caretRight,
+                    size: 18,
+                    color: Palette.muted,
+                  ),
+                ],
+              ),
+            ] else if (!compact && actions.isNotEmpty) ...[
               const SizedBox(height: Space.m),
               Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
             ],
@@ -420,8 +452,37 @@ class InstructionCard extends ConsumerWidget {
         ),
       ),
     );
+    if (!compact) return card;
+    return Pressable(
+      onTap: () => showInstructionSheet(context, i, decider: decider),
+      child: card,
+    );
   }
 }
+
+/// The full instruction in a sheet, kept live so actions update it.
+Future<void> showInstructionSheet(
+  BuildContext context,
+  Instruction initial, {
+  required bool decider,
+}) => showAppDialog<void>(
+  context: context,
+  builder: (_) => SheetFrame(
+    child: Consumer(
+      builder: (context, ref, _) {
+        final list = ref.watch(
+          decider ? instructionsProvider : myInstructionsProvider,
+        );
+        final i =
+            list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+          child: InstructionCard(instruction: i, decider: decider, full: true),
+        );
+      },
+    ),
+  ),
+);
 
 class _Note extends StatelessWidget {
   const _Note({required this.icon, required this.text, required this.color});

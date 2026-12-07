@@ -107,9 +107,18 @@ String when(BuildContext context, DateTime t) =>
 /// One audience request. [decider] shows the minister's actions, otherwise
 /// the requester's.
 class AudienceCard extends ConsumerWidget {
-  const AudienceCard({super.key, required this.request, required this.decider});
+  const AudienceCard({
+    super.key,
+    required this.request,
+    required this.decider,
+    this.full = false,
+  });
   final AudienceRequest request;
   final bool decider;
+
+  /// True inside the detail sheet. On phones the list shows a light card
+  /// (who, what, when, one action) and a tap opens the full one.
+  final bool full;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -174,7 +183,17 @@ class AudienceCard extends ConsumerWidget {
         ),
     ];
 
-    return Container(
+    final compact = !full && isPhoneWidth(context);
+    final Widget? primary =
+        compact &&
+            actions.isNotEmpty &&
+            (decider
+                ? r.status == AudienceStatus.pending
+                : r.status == AudienceStatus.proposed)
+        ? actions.first
+        : null;
+
+    final card = Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(
@@ -263,6 +282,8 @@ class AudienceCard extends ConsumerWidget {
           const SizedBox(height: 14),
           Text(
             isolate(r.subject),
+            maxLines: compact ? 2 : null,
+            overflow: compact ? TextOverflow.ellipsis : null,
             style: text.titleLarge?.copyWith(height: 1.25),
           ),
           const SizedBox(height: 8),
@@ -319,7 +340,7 @@ class AudienceCard extends ConsumerWidget {
                   filled: true,
                 )
               else if (r.isOpen)
-                for (final t in r.preferred)
+                for (final t in compact ? r.preferred.take(1) : r.preferred)
                   Pill(
                     label: when(context, t),
                     icon: PhosphorIconsLight.calendarBlank,
@@ -327,24 +348,69 @@ class AudienceCard extends ConsumerWidget {
                   ),
             ],
           ),
-          if (r.requesterNote != null &&
+          if (!compact &&
+              r.requesterNote != null &&
               r.status == AudienceStatus.pending) ...[
             const SizedBox(height: Space.m),
             _Quote(label: l.requesterAsks, text: r.requesterNote!),
           ],
-          if (r.note != null) ...[
+          if (!compact && r.note != null) ...[
             const SizedBox(height: Space.m),
             _Quote(label: l.noteFrom(r.decidedBy ?? ''), text: r.note!),
           ],
-          if (actions.isNotEmpty) ...[
+          if (compact) ...[
+            const SizedBox(height: Space.m),
+            Row(
+              children: [
+                ?primary,
+                const Spacer(),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl
+                      ? PhosphorIconsLight.caretLeft
+                      : PhosphorIconsLight.caretRight,
+                  size: 18,
+                  color: Palette.muted,
+                ),
+              ],
+            ),
+          ] else if (actions.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
           ],
         ],
       ),
     );
+    if (!compact) return card;
+    return Pressable(
+      onTap: () => showAudienceSheet(context, r, decider: decider),
+      child: card,
+    );
   }
 }
+
+/// The full audience request in a sheet, kept live so actions update it.
+Future<void> showAudienceSheet(
+  BuildContext context,
+  AudienceRequest initial, {
+  required bool decider,
+}) => showAppDialog<void>(
+  context: context,
+  builder: (_) => SheetFrame(
+    child: Consumer(
+      builder: (context, ref, _) {
+        final list = ref.watch(
+          decider ? audiencesProvider : myAudiencesProvider,
+        );
+        final r =
+            list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+          child: AudienceCard(request: r, decider: decider, full: true),
+        );
+      },
+    ),
+  ),
+);
 
 final _peopleByIdProvider = Provider<Map<String, Person>>((ref) {
   ref.watch(myPersonProvider); // keeps the directory stream alive
