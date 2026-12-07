@@ -1,3 +1,6 @@
+import '../features/notifications/notification_center.dart'
+    show NotificationsScreen;
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -144,6 +147,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/admin/directory',
         pageBuilder: (_, state) => _page(state, const DirectoryAdminScreen()),
+      ),
+      GoRoute(
+        path: '/notifications',
+        pageBuilder: (_, state) => _page(state, const NotificationsScreen()),
       ),
       GoRoute(
         path: '/admin/accounts',

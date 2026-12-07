@@ -1313,4 +1313,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountFailed => 'تعذّر إنشاء الحساب. أعد المحاولة.';
+
+  @override
+  String get notifToHandle => 'بحاجة إلى إجراء';
+
+  @override
+  String get notifNew => 'جديد';
+
+  @override
+  String get markAllRead => 'تعليم الكل كمقروء';
+
+  @override
+  String notifPhoto(String name) {
+    return '$name يقترح صورة جديدة';
+  }
+
+  @override
+  String notifAudience(String name) {
+    return '$name يطلب مقابلة';
+  }
+
+  @override
+  String notifInstructionDone(String name) {
+    return '$name أنهى تعليمة';
+  }
+
+  @override
+  String get notifAllClear =>
+      'كل شيء محدّث.\nستظهر هنا الطلبات الجديدة وتغييرات الأجندة.';
+
+  @override
+  String get notifOpen => 'فتح';
+
+  @override
+  String notifCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر',
+      many: '$count عنصرًا',
+      few: '$count عناصر',
+      two: 'عنصران',
+      one: 'عنصر واحد',
+      zero: 'لا جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get justNow => 'الآن';
+
+  @override
+  String minutesAgo(int count) {
+    return 'منذ $count د';
+  }
 }

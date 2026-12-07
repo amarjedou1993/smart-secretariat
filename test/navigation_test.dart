@@ -11,6 +11,7 @@ import 'package:smart_secretariat/app/router.dart';
 import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/staff/instructions_screen.dart';
+import 'package:smart_secretariat/features/notifications/notification_center.dart';
 
 import 'package:smart_secretariat/core/widgets/ui.dart';
 
@@ -245,5 +246,51 @@ void main() {
     // Landed: the full visitor, with every action.
     expect(findText('Invitation au vernissage'), findsWidgets);
     expect(findText('Donner un rendez-vous'), findsOneWidget);
+  });
+
+  testWidgets('bell: a panel, not a window; a tap goes to the request', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.byType(NoticeBell).first);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final request = findText('Ahmed Salem Ould Mohamed demande une audience');
+    expect(request, findsOneWidget);
+    // The page under it stays: no modal route was pushed.
+    expect(find.byType(ModalBarrier), findsOneWidget);
+    await tester.tap(request);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(container.read(routerProvider).state.uri.toString(), '/audiences');
+    expect(request, findsNothing);
+  });
+
+  testWidgets('phone bell opens the notifications page', (tester) async {
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+    final container = await _start(tester, auth, size: const Size(390, 844));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.byType(NoticeBell).first);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      container.read(routerProvider).state.uri.toString(),
+      '/notifications',
+    );
+    expect(
+      findText('Ahmed Salem Ould Mohamed demande une audience'),
+      findsOneWidget,
+    );
   });
 }

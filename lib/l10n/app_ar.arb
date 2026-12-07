@@ -396,5 +396,16 @@
   "errPasswordEmpty": "أدخل كلمة المرور.",
   "errCodeEmpty": "أدخل الرمز المعروض في لوحة التحكم.",
   "pinLocked": "محاولات كثيرة. أعد المحاولة بعد دقيقة.",
-  "accountFailed": "تعذّر إنشاء الحساب. أعد المحاولة."
+  "accountFailed": "تعذّر إنشاء الحساب. أعد المحاولة.",
+  "notifToHandle": "بحاجة إلى إجراء",
+  "notifNew": "جديد",
+  "markAllRead": "تعليم الكل كمقروء",
+  "notifPhoto": "{name} يقترح صورة جديدة",
+  "notifAudience": "{name} يطلب مقابلة",
+  "notifInstructionDone": "{name} أنهى تعليمة",
+  "notifAllClear": "كل شيء محدّث.\nستظهر هنا الطلبات الجديدة وتغييرات الأجندة.",
+  "notifOpen": "فتح",
+  "notifCount": "{count, plural, =0{لا جديد} =1{عنصر واحد} two{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}",
+  "justNow": "الآن",
+  "minutesAgo": "منذ {count} د"
 }

@@ -1330,4 +1330,55 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountFailed => 'Le compte n\'a pas pu être créé. Réessayez.';
+
+  @override
+  String get notifToHandle => 'À traiter';
+
+  @override
+  String get notifNew => 'Nouveau';
+
+  @override
+  String get markAllRead => 'Tout marquer comme lu';
+
+  @override
+  String notifPhoto(String name) {
+    return '$name propose une nouvelle photo';
+  }
+
+  @override
+  String notifAudience(String name) {
+    return '$name demande une audience';
+  }
+
+  @override
+  String notifInstructionDone(String name) {
+    return '$name a terminé une instruction';
+  }
+
+  @override
+  String get notifAllClear =>
+      'Tout est à jour.\nLes nouvelles demandes et les changements d\'agenda apparaîtront ici.';
+
+  @override
+  String get notifOpen => 'Ouvrir';
+
+  @override
+  String notifCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '1 élément',
+      zero: 'Rien de nouveau',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get justNow => 'À l\'instant';
+
+  @override
+  String minutesAgo(int count) {
+    return 'Il y a $count min';
+  }
 }

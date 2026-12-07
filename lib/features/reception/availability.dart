@@ -57,15 +57,19 @@ class MinisterAvailability extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: Text(
-              label,
-              key: ValueKey(available),
-              style: TextStyle(
-                fontSize: large ? 15 : 13,
-                fontWeight: FontWeight.w700,
-                color: color,
+          Flexible(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                key: ValueKey(available),
+                style: TextStyle(
+                  fontSize: large ? 15 : 13,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
               ),
             ),
           ),

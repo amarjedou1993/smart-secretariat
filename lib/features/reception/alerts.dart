@@ -11,14 +11,11 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
 import '../../app/staff.dart';
-import '../agenda/agenda_screen.dart' show showAppointmentDetails;
 import '../summons/summon_ui.dart';
 import '../summons/summons_screen.dart' show SummonAlert;
 import '../../core/announcer.dart';
 import '../../core/device_presence.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
-import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -26,7 +23,6 @@ import '../../l10n/app_localizations.dart';
 import 'reception_ui.dart';
 import '../staff/instructions_screen.dart'
     show instructionColor, instructionIcon, instructionStatusName;
-import '../../core/widgets/modal.dart';
 
 /// Live alerts drawn above every screen:
 /// - on the minister's devices, a visitor's arrival, with the strength set
@@ -910,141 +906,4 @@ class _PulsePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PulsePainter old) => old.t != t || old.color != color;
-}
-
-/// Bell in the page header with the number of unread notices.
-class NoticeBell extends ConsumerWidget {
-  const NoticeBell({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final role = ref.watch(currentUserProvider).value?.role;
-    if (!(role?.canReceiveVisitors ?? false)) return const SizedBox.shrink();
-    final l = AppLocalizations.of(context);
-    final notices = ref.watch(noticesProvider).value ?? const <Notice>[];
-    final unread = notices.where((n) => !n.read).length;
-    return RoundIconButton(
-      icon: unread > 0
-          ? PhosphorIconsLight.bellRinging
-          : PhosphorIconsLight.bell,
-      tooltip: l.unreadNotices(unread),
-      badge: unread,
-      onPressed: () async {
-        await showAppDialog<void>(
-          context: context,
-          builder: (_) => const _NoticePanel(),
-        );
-        final service = ref.read(receptionProvider);
-        for (final n in notices.where((n) => !n.read)) {
-          await service.markNoticeRead(n);
-        }
-      },
-    );
-  }
-}
-
-class _NoticePanel extends ConsumerWidget {
-  const _NoticePanel();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final notices = ref.watch(noticesProvider).value ?? const <Notice>[];
-    return FormDialog(
-      title: l.notices,
-      icon: PhosphorIconsLight.bell,
-      maxWidth: 520,
-      child: notices.isEmpty
-          ? EmptyState(
-              icon: PhosphorIconsLight.bell,
-              message: l.noNotices,
-              art: EmptyArt.night,
-            )
-          : Column(
-              children: [
-                for (final n in notices)
-                  _NoticeTap(
-                    notice: n,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: Space.s),
-                      padding: const EdgeInsets.all(Space.m),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        color: n.read
-                            ? Palette.surface
-                            : const Color(0x14E3A774),
-                        border: Border.all(
-                          color: n.read
-                              ? Palette.line
-                              : const Color(0x66E3A774),
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            n.kind == NoticeKind.cancelled
-                                ? PhosphorIconsLight.calendarX
-                                : PhosphorIconsLight.clockClockwise,
-                            color: const Color(0xFFE3A774),
-                            size: 20,
-                          ),
-                          const SizedBox(width: Space.m),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  noticeText(context, n),
-                                  style: text.bodyMedium,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  latinDigits(dayAndTime(context, n.createdAt)),
-                                  style: text.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-}
-
-/// A notice about an appointment opens that appointment.
-class _NoticeTap extends ConsumerWidget {
-  const _NoticeTap({required this.notice, required this.child});
-  final Notice notice;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final id = notice.appointmentId;
-    final day = notice.to ?? notice.from;
-    if (id == null || day == null) return child;
-    return Pressable(
-      radius: 16,
-      onTap: () async {
-        final start = DateTime(day.year, day.month, day.day);
-        final list = await ref
-            .read(agendaRepositoryProvider)
-            .watchRange(pilotHostId, start, start.add(const Duration(days: 1)))
-            .first;
-        final a = list.where((a) => a.id == id).firstOrNull;
-        if (a == null || !context.mounted) return;
-        final nav = Navigator.of(context, rootNavigator: true);
-        nav.pop();
-        final canEdit =
-            ref.read(currentUserProvider).value?.role.canManageAgenda ?? false;
-        await showAppointmentDetails(nav.context, a, canEdit: canEdit);
-      },
-      child: child,
-    );
-  }
 }

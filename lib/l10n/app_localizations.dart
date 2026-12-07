@@ -2476,6 +2476,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le compte n\'a pas pu être créé. Réessayez.'**
   String get accountFailed;
+
+  /// No description provided for @notifToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get notifToHandle;
+
+  /// No description provided for @notifNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau'**
+  String get notifNew;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout marquer comme lu'**
+  String get markAllRead;
+
+  /// No description provided for @notifPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} propose une nouvelle photo'**
+  String notifPhoto(String name);
+
+  /// No description provided for @notifAudience.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} demande une audience'**
+  String notifAudience(String name);
+
+  /// No description provided for @notifInstructionDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a terminé une instruction'**
+  String notifInstructionDone(String name);
+
+  /// No description provided for @notifAllClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est à jour.\nLes nouvelles demandes et les changements d\'agenda apparaîtront ici.'**
+  String get notifAllClear;
+
+  /// No description provided for @notifOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get notifOpen;
+
+  /// No description provided for @notifCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Rien de nouveau} =1{1 élément} other{{count} éléments}}'**
+  String notifCount(int count);
+
+  /// No description provided for @justNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'instant'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} min'**
+  String minutesAgo(int count);
 }
 
 class _AppLocalizationsDelegate

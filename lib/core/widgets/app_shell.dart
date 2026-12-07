@@ -16,7 +16,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
-import '../../features/reception/alerts.dart' show NoticeBell;
+import '../../features/notifications/notification_center.dart' show NoticeBell;
 import 'ornaments.dart';
 import 'ui.dart';
 import 'modal.dart';

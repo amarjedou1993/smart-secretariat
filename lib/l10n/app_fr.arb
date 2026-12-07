@@ -681,5 +681,51 @@
   "errPasswordEmpty": "Saisissez le mot de passe.",
   "errCodeEmpty": "Saisissez le code affiché dans le tableau de bord.",
   "pinLocked": "Trop d'essais. Réessayez dans une minute.",
-  "accountFailed": "Le compte n'a pas pu être créé. Réessayez."
+  "accountFailed": "Le compte n'a pas pu être créé. Réessayez.",
+  "notifToHandle": "À traiter",
+  "notifNew": "Nouveau",
+  "markAllRead": "Tout marquer comme lu",
+  "notifPhoto": "{name} propose une nouvelle photo",
+  "@notifPhoto": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifAudience": "{name} demande une audience",
+  "@notifAudience": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifInstructionDone": "{name} a terminé une instruction",
+  "@notifInstructionDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifAllClear": "Tout est à jour.\nLes nouvelles demandes et les changements d'agenda apparaîtront ici.",
+  "notifOpen": "Ouvrir",
+  "notifCount": "{count, plural, =0{Rien de nouveau} =1{1 élément} other{{count} éléments}}",
+  "@notifCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "justNow": "À l'instant",
+  "minutesAgo": "Il y a {count} min",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

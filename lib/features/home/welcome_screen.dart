@@ -23,7 +23,7 @@ import '../directory/directory_screen.dart' show showPersonDetails, personHero;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
 import '../reception/availability.dart';
-import '../reception/alerts.dart' show NoticeBell;
+import '../notifications/notification_center.dart' show NoticeBell;
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
@@ -941,6 +941,12 @@ class _HeroBanner extends StatelessWidget {
                       ),
                   ],
                 ),
+              ),
+              // Notifications, where every other page has them.
+              const PositionedDirectional(
+                top: Space.m,
+                end: Space.m,
+                child: NoticeBell(),
               ),
             ],
           ),
