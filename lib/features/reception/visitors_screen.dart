@@ -7,6 +7,7 @@ import '../../core/theme/phosphor.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -154,6 +155,7 @@ class _Queue extends ConsumerWidget {
               child: EmptyState(
                 icon: PhosphorIconsLight.couch,
                 message: l.emptyQueue,
+                art: EmptyArt.tea,
               ),
             ),
           )

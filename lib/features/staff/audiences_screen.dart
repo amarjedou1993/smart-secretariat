@@ -5,6 +5,7 @@ import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -55,6 +56,7 @@ class AudiencesScreen extends ConsumerWidget {
                     EmptyState(
                       icon: PhosphorIconsLight.checkCircle,
                       message: l.noPendingAudiences,
+                      art: EmptyArt.night,
                     ),
                   for (var i = 0; i < pending.length; i++) ...[
                     Reveal(

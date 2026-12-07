@@ -17,6 +17,7 @@ import '../summons/summons_screen.dart' show SummonAlert;
 import '../../core/announcer.dart';
 import '../../core/device_presence.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -955,7 +956,11 @@ class _NoticePanel extends ConsumerWidget {
       icon: PhosphorIconsLight.bell,
       maxWidth: 520,
       child: notices.isEmpty
-          ? EmptyState(icon: PhosphorIconsLight.bell, message: l.noNotices)
+          ? EmptyState(
+              icon: PhosphorIconsLight.bell,
+              message: l.noNotices,
+              art: EmptyArt.night,
+            )
           : Column(
               children: [
                 for (final n in notices)

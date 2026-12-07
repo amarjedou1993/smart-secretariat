@@ -9,6 +9,7 @@ import '../../app/reception.dart';
 import '../../app/summons.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -61,6 +62,7 @@ class SummonsScreen extends ConsumerWidget {
             EmptyState(
               icon: PhosphorIconsLight.megaphoneSimple,
               message: '${l.noSummons}\n${l.summonFromDirectory}',
+              art: EmptyArt.night,
             )
           else
             for (var i = 0; i < open.length; i++)

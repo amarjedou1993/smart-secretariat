@@ -5,6 +5,7 @@ import '../../core/theme/phosphor.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/empty_art.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -162,9 +163,17 @@ class RoundIconButton extends StatelessWidget {
 
 /// Muted message shown in an empty list, with a soft icon.
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.message});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.art,
+  });
   final IconData icon;
   final String message;
+
+  /// A warm scene instead of the icon (see empty_art.dart).
+  final EmptyArt? art;
 
   @override
   Widget build(BuildContext context) {
@@ -185,21 +194,24 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  Palette.gold.withValues(alpha: .22),
-                  Palette.gold.withValues(alpha: .04),
-                ],
+          if (art != null)
+            EmptyIllustration(art!)
+          else
+            Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Palette.gold.withValues(alpha: .22),
+                    Palette.gold.withValues(alpha: .04),
+                  ],
+                ),
+                border: Border.all(color: Palette.gold.withValues(alpha: .25)),
               ),
-              border: Border.all(color: Palette.gold.withValues(alpha: .25)),
+              child: Icon(icon, color: Palette.gold, size: 36),
             ),
-            child: Icon(icon, color: Palette.gold, size: 36),
-          ),
           const SizedBox(height: Space.l),
           Text(
             lines.first,
