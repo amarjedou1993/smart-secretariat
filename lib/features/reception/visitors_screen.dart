@@ -1173,9 +1173,10 @@ class _Received extends ConsumerWidget {
           Text('—', style: text.bodyMedium?.copyWith(color: Palette.muted))
         else
           _Frame(
-            child: Column(
-              children: [
-                for (var i = 0; i < visits.length; i++) ...[
+            child: ShowMore<Visit>(
+              items: visits,
+              builder: (context, _, i) => Column(
+                children: [
                   if (i > 0) const Divider(height: 1, color: Palette.line),
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -1221,7 +1222,7 @@ class _Received extends ConsumerWidget {
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
           ),
       ],

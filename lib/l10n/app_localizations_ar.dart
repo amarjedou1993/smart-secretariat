@@ -1367,4 +1367,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String minutesAgo(int count) {
     return 'منذ $count د';
   }
+
+  @override
+  String pageRange(int from, int to, int total) {
+    return '$from–$to من $total';
+  }
+
+  @override
+  String showMore(int count) {
+    return 'عرض $count أخرى';
+  }
 }

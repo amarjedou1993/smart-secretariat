@@ -112,16 +112,16 @@ class InstructionsScreen extends ConsumerWidget {
                     message: l.noOpenInstructions,
                     art: EmptyArt.night,
                   ),
-                for (var k = 0; k < items.length; k++) ...[
-                  Reveal(
-                    index: k,
-                    child: InstructionCard(
-                      instruction: items[k],
-                      decider: true,
+                ShowMore<Instruction>(
+                  items: items,
+                  builder: (context, item, k) => Padding(
+                    padding: const EdgeInsets.only(bottom: Space.m),
+                    child: Reveal(
+                      index: k,
+                      child: InstructionCard(instruction: item, decider: true),
                     ),
                   ),
-                  const SizedBox(height: Space.m),
-                ],
+                ),
               ],
             ),
           );
@@ -150,7 +150,7 @@ class InstructionsScreen extends ConsumerWidget {
                   section(l.toValidate, toValidate),
                   section(l.lateSection, late),
                   section(l.openSection, open, showEmpty: true),
-                  section(l.closedSection, closed.take(20).toList()),
+                  section(l.closedSection, closed),
                 ],
               ),
             ),

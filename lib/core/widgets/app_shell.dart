@@ -983,7 +983,7 @@ class TCol {
 
 /// Glass table with a header row and hairline-separated rows. Cells of
 /// columns whose [TCol.minWidth] exceeds the width are dropped.
-class TableFrame extends StatelessWidget {
+class TableFrame extends StatefulWidget {
   const TableFrame({
     super.key,
     required this.columns,
@@ -991,6 +991,7 @@ class TableFrame extends StatelessWidget {
     required this.cell,
     this.onTapRow,
     this.empty,
+    this.pageSize = 10,
   });
 
   final List<TCol> columns;
@@ -999,8 +1000,27 @@ class TableFrame extends StatelessWidget {
   final ValueChanged<int>? onTapRow;
   final Widget? empty;
 
+  /// Rows per page; a pager shows under the table when there are more.
+  final int pageSize;
+
+  @override
+  State<TableFrame> createState() => _TableFrameState();
+}
+
+class _TableFrameState extends State<TableFrame> {
+  int _page = 0;
+
   @override
   Widget build(BuildContext context) {
+    final columns = widget.columns;
+    final cell = widget.cell;
+    final onTapRow = widget.onTapRow;
+    final empty = widget.empty;
+    final pages = (widget.rowCount / widget.pageSize).ceil();
+    // A search can shrink the list under the current page.
+    final page = _page.clamp(0, pages == 0 ? 0 : pages - 1);
+    final first = page * widget.pageSize;
+    final rowCount = (widget.rowCount - first).clamp(0, widget.pageSize);
     return LayoutBuilder(
       builder: (context, box) {
         final visible = [
@@ -1065,10 +1085,10 @@ class TableFrame extends StatelessWidget {
                               padding: EdgeInsets.symmetric(horizontal: 16),
                               child: Divider(height: 1, color: Palette.stroke),
                             ),
-                            itemBuilder: (context, r) => InkWell(
+                            itemBuilder: (context, i) => InkWell(
                               onTap: onTapRow == null
                                   ? null
-                                  : () => onTapRow!(r),
+                                  : () => onTapRow(first + i),
                               borderRadius: BorderRadius.circular(16),
                               hoverColor: Palette.text.withValues(alpha: .045),
                               splashColor: Palette.gold.withValues(alpha: .08),
@@ -1082,18 +1102,175 @@ class TableFrame extends StatelessWidget {
                                 ),
                                 child: line([
                                   for (final c in visible)
-                                    wrapCell(c, cell(context, r, c)),
+                                    wrapCell(c, cell(context, first + i, c)),
                                 ]),
                               ),
                             ),
                           ),
                         ),
                 ),
+                if (pages > 1)
+                  Pager(
+                    page: page,
+                    pages: pages,
+                    from: first + 1,
+                    to: first + rowCount,
+                    total: widget.rowCount,
+                    onPage: (p) => setState(() => _page = p),
+                  ),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// "11–20 of 57", page numbers and arrows, under a table.
+class Pager extends StatelessWidget {
+  const Pager({
+    super.key,
+    required this.page,
+    required this.pages,
+    required this.from,
+    required this.to,
+    required this.total,
+    required this.onPage,
+  });
+  final int page;
+  final int pages;
+  final int from;
+  final int to;
+  final int total;
+  final ValueChanged<int> onPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final m = MaterialLocalizations.of(context);
+    // At most five numbers, centred on the current page.
+    final start = (page - 2).clamp(0, (pages - 5).clamp(0, pages));
+    final numbers = [
+      for (var i = start; i < (start + 5).clamp(0, pages); i++) i,
+    ];
+
+    Widget arrow(IconData icon, String tip, int? target) => IconButton(
+      tooltip: tip,
+      onPressed: target == null ? null : () => onPage(target),
+      icon: Icon(icon, size: 18),
+      color: Palette.gold,
+      disabledColor: Palette.muted.withValues(alpha: .4),
+    );
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.m,
+        vertical: Space.s,
+      ),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.stroke)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              latinDigits(l.pageRange(from, to, total)),
+              style: text.bodySmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          arrow(
+            rtl ? PhosphorIconsLight.caretRight : PhosphorIconsLight.caretLeft,
+            m.previousPageTooltip,
+            page > 0 ? page - 1 : null,
+          ),
+          for (final i in numbers)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Pressable(
+                radius: 99,
+                onTap: i == page ? null : () => onPage(i),
+                semanticLabel: '${i + 1}',
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == page ? Palette.gold : Colors.transparent,
+                  ),
+                  child: Text(
+                    '${i + 1}',
+                    style: text.labelLarge?.copyWith(
+                      color: i == page ? Palette.night : Palette.text,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          arrow(
+            rtl ? PhosphorIconsLight.caretLeft : PhosphorIconsLight.caretRight,
+            m.nextPageTooltip,
+            page < pages - 1 ? page + 1 : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Long lists on any screen: the first [pageSize] items, then a "show
+/// more" button that adds the next ones, so a phone never loads hundreds
+/// of cards at once.
+class ShowMore<T> extends StatefulWidget {
+  const ShowMore({
+    super.key,
+    required this.items,
+    required this.builder,
+    this.pageSize = 10,
+  });
+  final List<T> items;
+  final Widget Function(BuildContext context, T item, int index) builder;
+  final int pageSize;
+
+  @override
+  State<ShowMore<T>> createState() => _ShowMoreState<T>();
+}
+
+class _ShowMoreState<T> extends State<ShowMore<T>> {
+  late int _shown = widget.pageSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final items = widget.items;
+    final n = _shown.clamp(0, items.length);
+    final rest = items.length - n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
+        if (rest > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.s),
+            child: Center(
+              child: PillButton(
+                label: l.showMore(
+                  rest < widget.pageSize ? rest : widget.pageSize,
+                ),
+                kind: PillKind.outline,
+                height: 44,
+                icon: const Icon(PhosphorIconsLight.caretDown, size: 18),
+                onPressed: () => setState(() => _shown += widget.pageSize),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -1381,4 +1381,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String minutesAgo(int count) {
     return 'Il y a $count min';
   }
+
+  @override
+  String pageRange(int from, int to, int total) {
+    return '$from–$to sur $total';
+  }
+
+  @override
+  String showMore(int count) {
+    return 'Afficher $count de plus';
+  }
 }

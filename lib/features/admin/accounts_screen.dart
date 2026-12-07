@@ -8,6 +8,8 @@ import '../../app/providers.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/validation.dart';
+import '../../core/photo.dart';
+import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -152,22 +154,20 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   ),
                 );
               case 3:
-                return DropdownButton<Role>(
-                  value: a.role,
-                  isExpanded: true,
-                  dropdownColor: Palette.night,
-                  underline: const SizedBox.shrink(),
-                  borderRadius: BorderRadius.circular(14),
-                  style: text.bodyMedium,
-                  items: [
+                if (isMe) {
+                  return Text(roleLabel(l, a.role), style: text.bodyMedium);
+                }
+                return AppSelect<Role>(
+                  key: ValueKey('role-${a.uid}-${a.role.name}'),
+                  label: l.roleLabel,
+                  dense: true,
+                  initialValue: a.role,
+                  options: [
                     for (final r in Role.values)
-                      DropdownMenuItem(value: r, child: Text(roleLabel(l, r))),
+                      SelectOption(value: r, label: roleLabel(l, r)),
                   ],
-                  onChanged: isMe
-                      ? null
-                      : (r) => ref
-                            .read(accountRepositoryProvider)
-                            .setRole(a.uid, r!),
+                  onChanged: (r) =>
+                      ref.read(accountRepositoryProvider).setRole(a.uid, r),
                 );
               default:
                 return IconButton(
@@ -375,20 +375,26 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               }),
             ),
             const SizedBox(height: Space.l),
-            DropdownButtonFormField<String?>(
+            AppSelect<String?>(
+              label: l.personLabel,
               initialValue: _personId,
-              isExpanded: true,
-              dropdownColor: Palette.night,
-              decoration: InputDecoration(labelText: l.personLabel),
-              items: [
+              icon: PhosphorIconsLight.userCircle,
+              searchHint: l.searchHint,
+              options: [
                 if (_kind == AccountKind.dashboard)
-                  DropdownMenuItem(value: null, child: Text(l.noneOption)),
+                  SelectOption(value: null, label: l.noneOption),
                 for (final p in people)
-                  DropdownMenuItem(
+                  SelectOption(
                     value: p.id,
-                    child: Text(
-                      isolate(p.fullName),
-                      overflow: TextOverflow.ellipsis,
+                    label: p.fullName,
+                    subtitle:
+                        Localizations.localeOf(context).languageCode == 'ar'
+                        ? p.titleAr
+                        : p.titleFr,
+                    leading: GoldAvatar(
+                      initials: p.initials,
+                      size: 36,
+                      photo: photoProvider(p.photoUrl),
                     ),
                   ),
               ],
@@ -405,17 +411,16 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               }),
             ),
             const SizedBox(height: Space.m),
-            DropdownButtonFormField<Role>(
+            AppSelect<Role>(
               key: ValueKey(_role),
+              label: l.roleLabel,
               initialValue: _role,
-              isExpanded: true,
-              dropdownColor: Palette.night,
-              decoration: InputDecoration(labelText: l.roleLabel),
-              items: [
+              icon: PhosphorIconsLight.identificationBadge,
+              options: [
                 for (final r in Role.values)
-                  DropdownMenuItem(value: r, child: Text(roleLabel(l, r))),
+                  SelectOption(value: r, label: roleLabel(l, r)),
               ],
-              onChanged: (r) => setState(() => _role = r!),
+              onChanged: (r) => setState(() => _role = r),
             ),
             const SizedBox(height: Space.m),
             if (_kind == AccountKind.device)

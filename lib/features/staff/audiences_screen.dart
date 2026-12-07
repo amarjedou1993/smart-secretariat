@@ -69,10 +69,13 @@ class AudiencesScreen extends ConsumerWidget {
                     const SizedBox(height: Space.l),
                     SectionHeading(label: l.answered, count: answered.length),
                     const SizedBox(height: Space.m),
-                    for (final r in answered.take(30)) ...[
-                      AudienceCard(request: r, decider: true),
-                      const SizedBox(height: Space.m),
-                    ],
+                    ShowMore<AudienceRequest>(
+                      items: answered,
+                      builder: (context, r, _) => Padding(
+                        padding: const EdgeInsets.only(bottom: Space.m),
+                        child: AudienceCard(request: r, decider: true),
+                      ),
+                    ),
                   ],
                 ],
               ),

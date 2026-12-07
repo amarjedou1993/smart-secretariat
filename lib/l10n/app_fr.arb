@@ -727,5 +727,27 @@
         "type": "int"
       }
     }
+  },
+  "pageRange": "{from}–{to} sur {total}",
+  "showMore": "Afficher {count} de plus",
+  "@pageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@showMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

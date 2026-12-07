@@ -2542,6 +2542,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Il y a {count} min'**
   String minutesAgo(int count);
+
+  /// No description provided for @pageRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'{from}–{to} sur {total}'**
+  String pageRange(int from, int to, int total);
+
+  /// No description provided for @showMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher {count} de plus'**
+  String showMore(int count);
 }
 
 class _AppLocalizationsDelegate

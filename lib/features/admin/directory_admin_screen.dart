@@ -9,6 +9,7 @@ import '../staff/audiences_screen.dart' show PhotoApprovals;
 import '../../core/widgets/app_shell.dart';
 import '../directory/directory_screen.dart' show matchesPerson;
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -561,17 +562,15 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
             Row(
               children: [
                 Expanded(
-                  child: DropdownButtonFormField<String>(
+                  child: AppSelect<String?>(
+                    label: l.categoryLabel,
                     initialValue: _category,
-                    decoration: InputDecoration(labelText: l.categoryLabel),
-                    dropdownColor: Palette.night,
-                    borderRadius: BorderRadius.circular(14),
-                    isExpanded: true,
-                    items: [
+                    icon: PhosphorIconsLight.tag,
+                    options: [
                       for (final c in categories)
-                        DropdownMenuItem(
+                        SelectOption(
                           value: c.id,
-                          child: Text(ar ? c.nameAr : c.nameFr),
+                          label: ar ? c.nameAr : c.nameFr,
                         ),
                     ],
                     validator: need(l.errCategory),
@@ -580,18 +579,17 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 ),
                 const SizedBox(width: Space.m),
                 Expanded(
-                  child: DropdownButtonFormField<String?>(
+                  child: AppSelect<String?>(
+                    label: l.directorateLabel,
                     initialValue: _directorate,
-                    decoration: InputDecoration(labelText: l.directorateLabel),
-                    dropdownColor: Palette.night,
-                    borderRadius: BorderRadius.circular(14),
-                    isExpanded: true,
-                    items: [
-                      DropdownMenuItem(value: null, child: Text(l.noneOption)),
+                    icon: PhosphorIconsLight.buildings,
+                    searchHint: l.searchHint,
+                    options: [
+                      SelectOption(value: null, label: l.noneOption),
                       for (final d in directorates)
-                        DropdownMenuItem(
+                        SelectOption(
                           value: d.id,
-                          child: Text(ar ? d.nameAr : d.nameFr),
+                          label: ar ? d.nameAr : d.nameFr,
                         ),
                     ],
                     onChanged: (v) => setState(() => _directorate = v),

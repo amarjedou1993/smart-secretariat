@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_secretariat/core/widgets/select.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
@@ -142,7 +143,7 @@ void main() {
     await tester.enterText(fields.at(0), 'Zeinebou Mint Test');
     await tester.enterText(fields.at(1), 'Conseillère culturelle');
     await tester.enterText(fields.at(2), 'مستشارة ثقافية');
-    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.tap(find.byType(AppSelect<String?>).first);
     await tester.pumpAndSettle();
     await tester.tap(findText('Conseillers').last);
     await tester.pumpAndSettle();

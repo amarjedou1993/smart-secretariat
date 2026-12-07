@@ -86,10 +86,14 @@ class MySpaceScreen extends ConsumerWidget {
                 count: instructions.where((i) => i.isOpen).length,
               ),
               const SizedBox(height: Space.m),
-              for (final i in instructions) ...[
-                InstructionCard(instruction: i, decider: false),
-                const SizedBox(height: Space.m),
-              ],
+              ShowMore<Instruction>(
+                items: instructions,
+                pageSize: 5,
+                builder: (context, i, _) => Padding(
+                  padding: const EdgeInsets.only(bottom: Space.m),
+                  child: InstructionCard(instruction: i, decider: false),
+                ),
+              ),
             ],
             const SizedBox(height: Space.xl),
             SectionHeading(
@@ -103,10 +107,14 @@ class MySpaceScreen extends ConsumerWidget {
                 message: l.noRequests,
                 art: EmptyArt.night,
               ),
-            for (final r in [...open, ...past]) ...[
-              AudienceCard(request: r, decider: false),
-              const SizedBox(height: Space.m),
-            ],
+            ShowMore<AudienceRequest>(
+              items: [...open, ...past],
+              pageSize: 5,
+              builder: (context, r, _) => Padding(
+                padding: const EdgeInsets.only(bottom: Space.m),
+                child: AudienceCard(request: r, decider: false),
+              ),
+            ),
           ];
           final bottom = MediaQuery.paddingOf(context).bottom + Space.xl;
           if (!wide) {

@@ -407,5 +407,7 @@
   "notifOpen": "فتح",
   "notifCount": "{count, plural, =0{لا جديد} =1{عنصر واحد} two{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}",
   "justNow": "الآن",
-  "minutesAgo": "منذ {count} د"
+  "minutesAgo": "منذ {count} د",
+  "pageRange": "{from}–{to} من {total}",
+  "showMore": "عرض {count} أخرى"
 }
