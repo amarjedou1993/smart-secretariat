@@ -1513,7 +1513,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meetingInvitation => 'Invitation à une réunion';
 
   @override
-  String get meetingSoon => 'Réunion dans 15 min';
+  String meetingSoon(int minutes) {
+    return 'Réunion dans $minutes min';
+  }
 
   @override
   String meetingAnswer(String name, String answer) {
@@ -1552,4 +1554,252 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get meetingMovedAlert => 'Réunion déplacée';
+
+  @override
+  String get navAudit => 'Journal d\'activité';
+
+  @override
+  String get auditSubtitle =>
+      'Qui a fait quoi, et quand. Rien ne peut y être modifié.';
+
+  @override
+  String get navDevices => 'Appareils';
+
+  @override
+  String get devicesSubtitle => 'Les tablettes du cabinet, en direct.';
+
+  @override
+  String get navSettings => 'Réglages';
+
+  @override
+  String get settingsSubtitle => 'Ce qui vaut pour toute l\'installation.';
+
+  @override
+  String get auditAll => 'Tout';
+
+  @override
+  String get auditToday => 'Aujourd\'hui';
+
+  @override
+  String get auditYesterday => 'Hier';
+
+  @override
+  String auditTodayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actions aujourd\'hui',
+      one: '1 action aujourd\'hui',
+      zero: 'Aucune action aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'par $count personnes',
+      one: 'par 1 personne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get auditSearch => 'Rechercher une personne, un nom, un objet';
+
+  @override
+  String get auditEmpty => 'Aucune action à afficher.';
+
+  @override
+  String get areaAgenda => 'Agenda';
+
+  @override
+  String get areaReception => 'Accueil';
+
+  @override
+  String get areaSummons => 'Convocations';
+
+  @override
+  String get areaAudiences => 'Audiences';
+
+  @override
+  String get areaInstructions => 'Instructions';
+
+  @override
+  String get areaMeetings => 'Réunions';
+
+  @override
+  String get areaDirectory => 'Annuaire';
+
+  @override
+  String get areaAccounts => 'Comptes';
+
+  @override
+  String get areaSettings => 'Réglages';
+
+  @override
+  String get auditAppointmentSaved => 'a enregistré un rendez-vous';
+
+  @override
+  String get auditAppointmentMoved => 'a déplacé un rendez-vous';
+
+  @override
+  String get auditAppointmentCancelled => 'a annulé un rendez-vous';
+
+  @override
+  String get auditVisitorRegistered => 'a enregistré un visiteur';
+
+  @override
+  String get auditVisitorAdmitted => 'a fait entrer un visiteur';
+
+  @override
+  String get auditQueueReordered => 'a réordonné la salle d\'attente';
+
+  @override
+  String get auditSummonSent => 'a convoqué';
+
+  @override
+  String get auditSummonWithdrawn => 'a retiré une convocation';
+
+  @override
+  String get auditAudienceRequested => 'a demandé une audience';
+
+  @override
+  String get auditAudienceAccepted => 'a accordé une audience';
+
+  @override
+  String get auditAudienceProposed => 'a proposé un autre moment';
+
+  @override
+  String get auditAudienceDeclined => 'a refusé une audience';
+
+  @override
+  String get auditInstructionSent => 'a donné une instruction';
+
+  @override
+  String get auditInstructionValidated => 'a validé une instruction';
+
+  @override
+  String get auditInstructionSentBack => 'a renvoyé une instruction';
+
+  @override
+  String get auditInstructionWithdrawn => 'a retiré une instruction';
+
+  @override
+  String get auditMeetingConvened => 'a convoqué une réunion';
+
+  @override
+  String get auditMeetingEdited => 'a modifié une réunion';
+
+  @override
+  String get auditMeetingCancelled => 'a annulé une réunion';
+
+  @override
+  String get auditMeetingClosed => 'a clos une réunion';
+
+  @override
+  String get auditDecisionRecorded => 'a noté une décision';
+
+  @override
+  String get auditPersonSaved => 'a mis à jour une fiche';
+
+  @override
+  String get auditPersonArchived => 'a masqué une fiche';
+
+  @override
+  String get auditPhotoApproved => 'a approuvé une photo';
+
+  @override
+  String get auditPhotoRejected => 'a refusé une photo';
+
+  @override
+  String get auditAccountCreated => 'a créé un compte';
+
+  @override
+  String get auditRoleChanged => 'a changé un rôle';
+
+  @override
+  String get auditAccountRevoked => 'a retiré un accès';
+
+  @override
+  String get auditCategorySaved => 'a modifié une catégorie de visiteurs';
+
+  @override
+  String get auditSettingsChanged => 'a modifié les réglages';
+
+  @override
+  String devicesOnline(int online, int total) {
+    return '$online en ligne sur $total';
+  }
+
+  @override
+  String get deviceOnline => 'En ligne';
+
+  @override
+  String deviceOffline(String since) {
+    return 'Hors ligne depuis $since';
+  }
+
+  @override
+  String get devicesEmpty => 'Aucune tablette n\'a encore été connectée.';
+
+  @override
+  String get devicesHint =>
+      'Une tablette apparaît ici dès sa première connexion. Elle se signale chaque minute tant que l\'application est ouverte.';
+
+  @override
+  String get addTablet => 'Ajouter une tablette';
+
+  @override
+  String deviceVersion(String id) {
+    return 'Version $id';
+  }
+
+  @override
+  String get settingsMinistry => 'Ministère';
+
+  @override
+  String get settingsMinistryHint => 'Affiché dans le menu et sur l\'accueil.';
+
+  @override
+  String get ministryFrLabel => 'Nom en français';
+
+  @override
+  String get ministryArLabel => 'Nom en arabe';
+
+  @override
+  String get settingsMeetings => 'Réunions';
+
+  @override
+  String get roomsLabel => 'Lieux proposés';
+
+  @override
+  String get roomsHint => 'Un appui suffit pour les choisir en convoquant.';
+
+  @override
+  String get addRoom => 'Ajouter un lieu';
+
+  @override
+  String get roomName => 'Nom du lieu';
+
+  @override
+  String get reminderLabel => 'Rappel avant la réunion';
+
+  @override
+  String get settingsVoice => 'Annonces vocales';
+
+  @override
+  String get voiceLabel => 'Annoncer à voix haute';
+
+  @override
+  String get voiceHint =>
+      'Visiteurs prioritaires et convocations sont annoncés par la tablette, en plus du carillon.';
+
+  @override
+  String get settingsSaved => 'Réglages enregistrés';
+
+  @override
+  String get errMinistryName => 'Saisissez le nom du ministère.';
 }

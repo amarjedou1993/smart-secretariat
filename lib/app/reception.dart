@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
+import 'admin.dart';
 import 'providers.dart';
 
 /// Shared state and actions of the agenda and the waiting room.
@@ -150,6 +151,8 @@ class ReceptionService {
 
   DateTime _now() => _ref.read(clockProvider)();
   AppUser? get _user => _ref.read(currentUserProvider).value;
+  void _log(AuditAction a, String target, {String? detail}) =>
+      _ref.read(auditProvider).record(a, target, detail: detail);
 
   Future<Visit> registerVisit({
     required String visitorName,
@@ -161,6 +164,11 @@ class ReceptionService {
     final categories = _ref.read(visitorCategoryMapProvider);
     final waiting = _ref.read(waitingVisitsProvider);
     final priority = categories[categoryId]?.priority ?? 0;
+    _log(
+      AuditAction.visitorRegistered,
+      visitorName.trim(),
+      detail: categories[categoryId]?.nameFr,
+    );
     return _ref
         .read(visitRepositoryProvider)
         .register(
@@ -185,6 +193,7 @@ class ReceptionService {
     final list = [...waiting];
     final v = list.removeAt(oldIndex);
     list.insert(newIndex, v);
+    _log(AuditAction.queueReordered, v.visitorName);
     final before = newIndex > 0 ? list[newIndex - 1].rank : null;
     final after = newIndex < list.length - 1 ? list[newIndex + 1].rank : null;
     await _ref
@@ -195,9 +204,12 @@ class ReceptionService {
   /// Shows the visitor in. The minister can receive several visitors at
   /// once (a delegation, two guests): those already inside stay until
   /// their own audience is ended.
-  Future<void> admit(Visit visit) => _ref
-      .read(visitRepositoryProvider)
-      .setStatus(visit.id, VisitStatus.withHost, at: _now());
+  Future<void> admit(Visit visit) {
+    _log(AuditAction.visitorAdmitted, visit.visitorName);
+    return _ref
+        .read(visitRepositoryProvider)
+        .setStatus(visit.id, VisitStatus.withHost, at: _now());
+  }
 
   Future<void> finish(Visit visit) => _finishVisit(visit);
 
@@ -214,29 +226,33 @@ class ReceptionService {
   Future<void> leave(Visit visit) =>
       _ref.read(visitRepositoryProvider).setStatus(visit.id, VisitStatus.left);
 
-  Future<Appointment> saveAppointment(Appointment a) => _ref
-      .read(agendaRepositoryProvider)
-      .save(
-        a.id.isEmpty
-            ? Appointment(
-                id: '',
-                hostId: a.hostId,
-                visitorName: a.visitorName.trim(),
-                organisation: _blank(a.organisation),
-                categoryId: a.categoryId,
-                subject: _blank(a.subject),
-                location: _blank(a.location),
-                start: a.start,
-                minutes: a.minutes,
-                createdBy: _user?.uid,
-              )
-            : a,
-      );
+  Future<Appointment> saveAppointment(Appointment a) {
+    _log(AuditAction.appointmentSaved, a.visitorName.trim());
+    return _ref
+        .read(agendaRepositoryProvider)
+        .save(
+          a.id.isEmpty
+              ? Appointment(
+                  id: '',
+                  hostId: a.hostId,
+                  visitorName: a.visitorName.trim(),
+                  organisation: _blank(a.organisation),
+                  categoryId: a.categoryId,
+                  subject: _blank(a.subject),
+                  location: _blank(a.location),
+                  start: a.start,
+                  minutes: a.minutes,
+                  createdBy: _user?.uid,
+                )
+              : a,
+        );
+  }
 
   /// Moves an appointment. When the minister moves a diplomat or VIP
   /// appointment, the secretariat is told so it can inform the visitor.
   Future<void> reschedule(Appointment a, DateTime newStart) async {
     await _ref.read(agendaRepositoryProvider).reschedule(a, newStart);
+    _log(AuditAction.appointmentMoved, a.visitorName);
     await _tellSecretariat(a, NoticeKind.rescheduled, to: newStart);
   }
 
@@ -244,6 +260,7 @@ class ReceptionService {
     await _ref
         .read(agendaRepositoryProvider)
         .setStatus(a.id, AppointmentStatus.cancelled);
+    _log(AuditAction.appointmentCancelled, a.visitorName);
     await _tellSecretariat(a, NoticeKind.cancelled);
   }
 

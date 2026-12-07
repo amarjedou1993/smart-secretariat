@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/phosphor.dart';
 
+import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
@@ -188,6 +189,7 @@ class _EditorState extends ConsumerState<_Editor> {
             .toLowerCase()
             .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
             .replaceAll(RegExp(r'^-|-$'), '');
+    ref.read(auditProvider).record(AuditAction.categorySaved, _fr.text.trim());
     await ref
         .read(visitorCategoryRepositoryProvider)
         .save(

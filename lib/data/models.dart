@@ -1205,3 +1205,218 @@ class Meeting {
     closedAt: _date(m['closedAt']),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Administration: audit log, office devices, settings.
+
+/// What can be traced in the audit log, grouped by area.
+enum AuditAction {
+  appointmentSaved(AuditArea.agenda),
+  appointmentMoved(AuditArea.agenda),
+  appointmentCancelled(AuditArea.agenda),
+  visitorRegistered(AuditArea.reception),
+  visitorAdmitted(AuditArea.reception),
+  queueReordered(AuditArea.reception),
+  summonSent(AuditArea.summons),
+  summonWithdrawn(AuditArea.summons),
+  audienceRequested(AuditArea.audiences),
+  audienceAccepted(AuditArea.audiences),
+  audienceProposed(AuditArea.audiences),
+  audienceDeclined(AuditArea.audiences),
+  instructionSent(AuditArea.instructions),
+  instructionValidated(AuditArea.instructions),
+  instructionSentBack(AuditArea.instructions),
+  instructionWithdrawn(AuditArea.instructions),
+  meetingConvened(AuditArea.meetings),
+  meetingEdited(AuditArea.meetings),
+  meetingCancelled(AuditArea.meetings),
+  meetingClosed(AuditArea.meetings),
+  decisionRecorded(AuditArea.meetings),
+  personSaved(AuditArea.directory),
+  personArchived(AuditArea.directory),
+  photoApproved(AuditArea.directory),
+  photoRejected(AuditArea.directory),
+  accountCreated(AuditArea.accounts),
+  roleChanged(AuditArea.accounts),
+  accountRevoked(AuditArea.accounts),
+  categorySaved(AuditArea.settings),
+  settingsChanged(AuditArea.settings);
+
+  const AuditAction(this.area);
+  final AuditArea area;
+}
+
+enum AuditArea {
+  agenda,
+  reception,
+  summons,
+  audiences,
+  instructions,
+  meetings,
+  directory,
+  accounts,
+  settings,
+}
+
+/// One line of the audit log: who did what, on what, when. Written once,
+/// never changed.
+@immutable
+class AuditEntry {
+  const AuditEntry({
+    required this.id,
+    required this.at,
+    required this.action,
+    required this.actorUid,
+    required this.actorName,
+    required this.target,
+    this.detail,
+  });
+
+  final String id;
+  final DateTime at;
+  final AuditAction action;
+  final String actorUid;
+  final String actorName;
+
+  /// What the action was about: a person, a visitor, a meeting title.
+  final String target;
+  final String? detail;
+
+  Map<String, Object?> toMap() => {
+    'at': at,
+    'action': action.name,
+    'area': action.area.name,
+    'actorUid': actorUid,
+    'actorName': actorName,
+    'target': target,
+    'detail': detail,
+  };
+
+  factory AuditEntry.fromMap(String id, Map<String, Object?> m) => AuditEntry(
+    id: id,
+    at: _date(m['at']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+    action: AuditAction.values.firstWhere(
+      (a) => a.name == m['action'],
+      orElse: () => AuditAction.settingsChanged,
+    ),
+    actorUid: m['actorUid'] as String? ?? '',
+    actorName: m['actorName'] as String? ?? '',
+    target: m['target'] as String? ?? '',
+    detail: m['detail'] as String?,
+  );
+}
+
+/// An office tablet or phone, as it last reported itself.
+@immutable
+class DeviceStatus {
+  const DeviceStatus({
+    required this.uid,
+    required this.name,
+    required this.role,
+    required this.lastSeen,
+    this.personId,
+    this.version,
+    this.platform,
+    this.locale,
+  });
+
+  final String uid;
+  final String name;
+  final Role role;
+  final DateTime lastSeen;
+  final String? personId;
+  final String? version;
+  final String? platform;
+  final String? locale;
+
+  /// Reports every minute while the app is open.
+  bool isOnline(DateTime now) =>
+      now.difference(lastSeen) < const Duration(minutes: 3);
+
+  Map<String, Object?> toMap() => {
+    'name': name,
+    'role': role.name,
+    'lastSeen': lastSeen,
+    'personId': personId,
+    'version': version,
+    'platform': platform,
+    'locale': locale,
+  };
+
+  factory DeviceStatus.fromMap(String uid, Map<String, Object?> m) =>
+      DeviceStatus(
+        uid: uid,
+        name: m['name'] as String? ?? '',
+        role: Role.values.firstWhere(
+          (r) => r.name == m['role'],
+          orElse: () => Role.director,
+        ),
+        lastSeen:
+            _date(m['lastSeen']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+        personId: m['personId'] as String?,
+        version: m['version'] as String?,
+        platform: m['platform'] as String?,
+        locale: m['locale'] as String?,
+      );
+}
+
+/// Settings of the whole installation, set by the super-admin.
+@immutable
+class AppSettings {
+  const AppSettings({
+    this.ministryFr = 'Ministère de la Culture',
+    this.ministryAr = 'وزارة الثقافة',
+    this.rooms = const [],
+    this.reminderMinutes = 15,
+    this.voice = true,
+  });
+
+  final String ministryFr;
+  final String ministryAr;
+
+  /// Meeting places offered as one-tap choices (empty: the built-in two).
+  final List<String> rooms;
+
+  /// How long before a meeting the reminder rings.
+  final int reminderMinutes;
+
+  /// Spoken announcements (special visitors, summons).
+  final bool voice;
+
+  String ministry(bool ar) => ar ? ministryAr : ministryFr;
+
+  AppSettings copyWith({
+    String? ministryFr,
+    String? ministryAr,
+    List<String>? rooms,
+    int? reminderMinutes,
+    bool? voice,
+  }) => AppSettings(
+    ministryFr: ministryFr ?? this.ministryFr,
+    ministryAr: ministryAr ?? this.ministryAr,
+    rooms: rooms ?? this.rooms,
+    reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+    voice: voice ?? this.voice,
+  );
+
+  Map<String, Object?> toMap() => {
+    'ministryFr': ministryFr,
+    'ministryAr': ministryAr,
+    'rooms': rooms,
+    'reminderMinutes': reminderMinutes,
+    'voice': voice,
+  };
+
+  factory AppSettings.fromMap(Map<String, Object?>? m) {
+    if (m == null) return const AppSettings();
+    const d = AppSettings();
+    return AppSettings(
+      ministryFr: m['ministryFr'] as String? ?? d.ministryFr,
+      ministryAr: m['ministryAr'] as String? ?? d.ministryAr,
+      rooms: (m['rooms'] as List?)?.cast<String>() ?? d.rooms,
+      reminderMinutes:
+          (m['reminderMinutes'] as num?)?.toInt() ?? d.reminderMinutes,
+      voice: m['voice'] as bool? ?? d.voice,
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/phosphor.dart';
 
+import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
@@ -854,7 +855,12 @@ class _HeroBanner extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          SectionLabel(l.ministryName, color: Palette.gold),
+                          Consumer(
+                            builder: (context, ref, _) => SectionLabel(
+                              ref.watch(settingsProvider).ministry(ar),
+                              color: Palette.gold,
+                            ),
+                          ),
                           const SizedBox(height: Space.s),
                           Text(
                             greeting,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/phosphor.dart';
 
+import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../core/photo.dart';
 import '../staff/audiences_screen.dart' show PhotoApprovals;
@@ -225,7 +226,14 @@ class _PeopleTable extends ConsumerWidget {
               type: MaterialType.transparency,
               child: InkWell(
                 borderRadius: BorderRadius.circular(99),
-                onTap: () => repo.setActive(p.id, !p.active),
+                onTap: () {
+                  if (p.active) {
+                    ref
+                        .read(auditProvider)
+                        .record(AuditAction.personArchived, p.fullName);
+                  }
+                  repo.setActive(p.id, !p.active);
+                },
                 child: Pill(
                   label: p.active ? l.statusVisible : l.statusHidden,
                   icon: p.active
@@ -431,6 +439,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       active: old?.active ?? true,
     );
     await ref.read(directoryRepositoryProvider).savePerson(person);
+    ref.read(auditProvider).record(AuditAction.personSaved, person.fullName);
     if (mounted) Navigator.of(context).pop();
   }
 

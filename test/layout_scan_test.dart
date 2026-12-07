@@ -44,6 +44,9 @@ void main() {
     '/admin/directory',
     '/admin/accounts',
     '/admin/visitor-categories',
+    '/admin/audit',
+    '/admin/devices',
+    '/admin/settings',
   ];
   for (final who in [
     'minister',

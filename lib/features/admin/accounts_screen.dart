@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/phosphor.dart';
 
+import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
@@ -114,9 +115,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                           for (final r in Role.values)
                             SelectOption(value: r, label: roleLabel(l, r)),
                         ],
-                        onChanged: (r) => ref
-                            .read(accountRepositoryProvider)
-                            .setRole(a.uid, r),
+                        onChanged: (r) => _setRole(ref, a, r),
                       ),
                     ),
                   );
@@ -203,8 +202,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     for (final r in Role.values)
                       SelectOption(value: r, label: roleLabel(l, r)),
                   ],
-                  onChanged: (r) =>
-                      ref.read(accountRepositoryProvider).setRole(a.uid, r),
+                  onChanged: (r) => _setRole(ref, a, r),
                 );
               default:
                 return IconButton(
@@ -255,7 +253,10 @@ Future<void> _confirmRevoke(
       ),
     ),
   );
-  if (ok ?? false) await ref.read(accountRepositoryProvider).revoke(a.uid);
+  if (ok ?? false) {
+    await ref.read(accountRepositoryProvider).revoke(a.uid);
+    ref.read(auditProvider).record(AuditAction.accountRevoked, a.displayName);
+  }
 }
 
 Future<void> _showCreate(BuildContext context, WidgetRef ref) =>
@@ -320,6 +321,13 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           personId: _personId,
         );
       }
+      ref
+          .read(auditProvider)
+          .record(
+            AuditAction.accountCreated,
+            created.displayName,
+            detail: created.kind.name,
+          );
       setState(() => _created = created);
     } on AuthFailure catch (e) {
       setState(
@@ -542,4 +550,11 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
       child: body,
     );
   }
+}
+
+Future<void> _setRole(WidgetRef ref, Account a, Role r) async {
+  await ref.read(accountRepositoryProvider).setRole(a.uid, r);
+  ref
+      .read(auditProvider)
+      .record(AuditAction.roleChanged, a.displayName, detail: r.name);
 }

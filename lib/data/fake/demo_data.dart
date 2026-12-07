@@ -507,4 +507,140 @@ abstract final class DemoData {
       ),
     ];
   }
+
+  /// A morning of activity, so the audit log is not empty in the demo.
+  static List<AuditEntry> audit(DateTime now) {
+    var n = 0;
+    AuditEntry e(
+      int minutesAgo,
+      AuditAction a,
+      String uid,
+      String who,
+      String target, [
+      String? detail,
+    ]) => AuditEntry(
+      id: 'audit-d${n++}',
+      at: now.subtract(Duration(minutes: minutesAgo)),
+      action: a,
+      actorUid: uid,
+      actorName: who,
+      target: target,
+      detail: detail,
+    );
+    const min = 'Monsieur le Ministre';
+    const sec = 'Secrétariat';
+    const adm = 'Super-administrateur';
+    return [
+      e(
+        8,
+        AuditAction.visitorRegistered,
+        'u-sec',
+        sec,
+        'S.E. M. l’Ambassadeur d’Espagne',
+        'Diplomate',
+      ),
+      e(
+        14,
+        AuditAction.instructionSent,
+        'u-minister',
+        min,
+        'Mariem Mint Ahmed',
+        'Programme du Festival',
+      ),
+      e(
+        26,
+        AuditAction.audienceAccepted,
+        'u-minister',
+        min,
+        'Sidi Mohamed Ould Brahim',
+      ),
+      e(
+        41,
+        AuditAction.meetingConvened,
+        'u-sec',
+        sec,
+        'Préparation du Festival des villes anciennes',
+        '5 participants',
+      ),
+      e(
+        55,
+        AuditAction.appointmentMoved,
+        'u-minister',
+        min,
+        'Délégation de l’UNESCO',
+      ),
+      e(
+        72,
+        AuditAction.summonSent,
+        'u-minister',
+        min,
+        'Ahmed Salem Ould Mohamed',
+      ),
+      e(95, AuditAction.photoApproved, 'u-sec', sec, 'Aïchetou Mint Cheikh'),
+      e(130, AuditAction.personSaved, 'u-sec', sec, 'El Moustapha Ould Yahya'),
+      e(
+        190,
+        AuditAction.roleChanged,
+        'u-admin',
+        adm,
+        'Secrétariat',
+        'Secrétariat',
+      ),
+      e(
+        250,
+        AuditAction.accountCreated,
+        'u-admin',
+        adm,
+        'Tablette · Monsieur le Ministre',
+      ),
+      e(
+        1440 + 30,
+        AuditAction.meetingClosed,
+        'u-sec',
+        sec,
+        'Numérisation des manuscrits de Chinguetti',
+        '2 décisions',
+      ),
+      e(
+        1440 + 90,
+        AuditAction.instructionValidated,
+        'u-minister',
+        min,
+        'Cheikh Ould Abdallahi',
+      ),
+    ];
+  }
+
+  /// The pilot's three posts: two report live, one has gone quiet.
+  static List<DeviceStatus> devices(DateTime now) => [
+    DeviceStatus(
+      uid: 'u-minister',
+      name: 'Monsieur le Ministre',
+      role: Role.minister,
+      personId: 'minister',
+      lastSeen: now.subtract(const Duration(seconds: 40)),
+      version: 'demo',
+      platform: 'Android 14 · Galaxy Tab S9',
+      locale: 'ar',
+    ),
+    DeviceStatus(
+      uid: 'u-sec-tab',
+      name: 'Secrétariat du Ministre',
+      role: Role.secretariat,
+      lastSeen: now.subtract(const Duration(minutes: 1)),
+      version: 'demo',
+      platform: 'Android 13 · Galaxy Tab A8',
+      locale: 'fr',
+    ),
+    DeviceStatus(
+      uid: 'u-dp-tab',
+      name: 'Direction du Patrimoine',
+      role: Role.director,
+      personId: 'p-sb',
+      lastSeen: now.subtract(const Duration(hours: 3, minutes: 12)),
+      version: 'demo',
+      platform: 'Android 13 · Lenovo Tab M10',
+      locale: 'ar',
+    ),
+  ];
 }

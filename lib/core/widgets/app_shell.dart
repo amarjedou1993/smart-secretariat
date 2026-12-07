@@ -10,6 +10,7 @@ import '../frame_meter.dart';
 
 import '../theme/phosphor.dart';
 
+import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../data/models.dart';
@@ -115,6 +116,27 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.shieldCheck,
       PhosphorIconsFill.shieldCheck,
       l.navAccounts,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/devices',
+      PhosphorIconsLight.deviceTablet,
+      PhosphorIconsFill.deviceTablet,
+      l.navDevices,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/audit',
+      PhosphorIconsLight.clockCounterClockwise,
+      PhosphorIconsFill.clockCounterClockwise,
+      l.navAudit,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/settings',
+      PhosphorIconsLight.gearSix,
+      PhosphorIconsFill.gearSix,
+      l.navSettings,
     ),
 ];
 
@@ -398,7 +420,13 @@ class _Sidebar extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                l.ministryName,
+                                ref
+                                    .watch(settingsProvider)
+                                    .ministry(
+                                      Localizations.localeOf(context)
+                                              .languageCode ==
+                                          'ar',
+                                    ),
                                 style: text.bodySmall?.copyWith(fontSize: 11),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,

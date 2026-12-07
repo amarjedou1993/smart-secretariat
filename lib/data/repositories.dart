@@ -209,3 +209,22 @@ abstract interface class MeetingRepository {
   /// One invitee's answer, without touching the rest.
   Future<void> respond(String meetingId, MeetingInvitee answer);
 }
+
+/// Audit log: written by every action that matters, read by the
+/// super-admin. Entries are never changed.
+abstract interface class AuditRepository {
+  Stream<List<AuditEntry>> watchRecent({int limit = 500});
+  Future<void> add(AuditEntry entry);
+}
+
+/// Office devices report themselves every minute while the app is open.
+abstract interface class DeviceRepository {
+  Stream<List<DeviceStatus>> watchAll();
+  Future<void> report(DeviceStatus status);
+}
+
+/// Installation settings (one document).
+abstract interface class SettingsRepository {
+  Stream<AppSettings> watch();
+  Future<void> save(AppSettings settings);
+}

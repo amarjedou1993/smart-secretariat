@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
 import '../data/repositories.dart';
+import 'admin.dart';
 import 'providers.dart';
 import 'reception.dart' show minuteProvider;
 import 'staff.dart' show staffServiceProvider;
@@ -59,6 +60,9 @@ class MeetingService {
   AppUser? get _me => _ref.read(currentUserProvider).value;
   MeetingRepository get _repo => _ref.read(meetingRepositoryProvider);
 
+  void _log(AuditAction a, String target, {String? detail}) =>
+      _ref.read(auditProvider).record(a, target, detail: detail);
+
   static String? _clean(String? s) {
     final t = s?.trim();
     return t == null || t.isEmpty ? null : t;
@@ -83,25 +87,36 @@ class MeetingService {
     required DateTime start,
     required int minutes,
     required List<Person> invitees,
-  }) => _repo.save(
-    Meeting(
-      id: existing?.id ?? '',
-      title: title.trim(),
-      agenda: _clean(agenda),
-      location: _clean(location),
-      start: start,
-      minutes: minutes,
-      createdAt: existing?.createdAt ?? _now(),
-      createdBy: existing?.createdBy ?? _me?.displayName ?? '',
-      invitees: [
-        for (final p in invitees) _invitee(p, existing?.inviteeOf(p.id)),
-      ],
-      decisions: existing?.decisions ?? const [],
-      closedAt: existing?.closedAt,
-    ),
-  );
+  }) {
+    _log(
+      existing == null
+          ? AuditAction.meetingConvened
+          : AuditAction.meetingEdited,
+      title.trim(),
+    );
+    return _repo.save(
+      Meeting(
+        id: existing?.id ?? '',
+        title: title.trim(),
+        agenda: _clean(agenda),
+        location: _clean(location),
+        start: start,
+        minutes: minutes,
+        createdAt: existing?.createdAt ?? _now(),
+        createdBy: existing?.createdBy ?? _me?.displayName ?? '',
+        invitees: [
+          for (final p in invitees) _invitee(p, existing?.inviteeOf(p.id)),
+        ],
+        decisions: existing?.decisions ?? const [],
+        closedAt: existing?.closedAt,
+      ),
+    );
+  }
 
-  Future<void> cancel(Meeting m) => _repo.save(m.copyWith(cancelled: true));
+  Future<void> cancel(Meeting m) {
+    _log(AuditAction.meetingCancelled, m.title);
+    return _repo.save(m.copyWith(cancelled: true));
+  }
 
   /// The signed-in person answers their invitation.
   Future<void> respond(
@@ -147,6 +162,7 @@ class MeetingService {
       if (sent.isNotEmpty) d = d.sent(sent.first.id);
     }
     await _repo.save(m.copyWith(decisions: [...m.decisions, d]));
+    _log(AuditAction.decisionRecorded, m.title, detail: d.text);
   }
 
   Future<void> removeDecision(Meeting m, MeetingDecision d) => _repo.save(
@@ -159,5 +175,8 @@ class MeetingService {
   );
 
   /// Closes the minutes: the meeting is done, decisions are final.
-  Future<void> close(Meeting m) => _repo.save(m.copyWith(closedAt: _now()));
+  Future<void> close(Meeting m) {
+    _log(AuditAction.meetingClosed, m.title);
+    return _repo.save(m.copyWith(closedAt: _now()));
+  }
 }

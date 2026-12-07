@@ -2786,8 +2786,8 @@ abstract class AppLocalizations {
   /// No description provided for @meetingSoon.
   ///
   /// In fr, this message translates to:
-  /// **'Réunion dans 15 min'**
-  String get meetingSoon;
+  /// **'Réunion dans {minutes} min'**
+  String meetingSoon(int minutes);
 
   /// No description provided for @meetingAnswer.
   ///
@@ -2848,6 +2848,450 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réunion déplacée'**
   String get meetingMovedAlert;
+
+  /// No description provided for @navAudit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'activité'**
+  String get navAudit;
+
+  /// No description provided for @auditSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui a fait quoi, et quand. Rien ne peut y être modifié.'**
+  String get auditSubtitle;
+
+  /// No description provided for @navDevices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareils'**
+  String get navDevices;
+
+  /// No description provided for @devicesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les tablettes du cabinet, en direct.'**
+  String get devicesSubtitle;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get navSettings;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui vaut pour toute l\'installation.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @auditAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get auditAll;
+
+  /// No description provided for @auditToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get auditToday;
+
+  /// No description provided for @auditYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hier'**
+  String get auditYesterday;
+
+  /// No description provided for @auditTodayCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune action aujourd\'hui} =1{1 action aujourd\'hui} other{{count} actions aujourd\'hui}}'**
+  String auditTodayCount(int count);
+
+  /// No description provided for @auditPeopleCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{par 1 personne} other{par {count} personnes}}'**
+  String auditPeopleCount(int count);
+
+  /// No description provided for @auditSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une personne, un nom, un objet'**
+  String get auditSearch;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune action à afficher.'**
+  String get auditEmpty;
+
+  /// No description provided for @areaAgenda.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda'**
+  String get areaAgenda;
+
+  /// No description provided for @areaReception.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get areaReception;
+
+  /// No description provided for @areaSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocations'**
+  String get areaSummons;
+
+  /// No description provided for @areaAudiences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audiences'**
+  String get areaAudiences;
+
+  /// No description provided for @areaInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions'**
+  String get areaInstructions;
+
+  /// No description provided for @areaMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions'**
+  String get areaMeetings;
+
+  /// No description provided for @areaDirectory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuaire'**
+  String get areaDirectory;
+
+  /// No description provided for @areaAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes'**
+  String get areaAccounts;
+
+  /// No description provided for @areaSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages'**
+  String get areaSettings;
+
+  /// No description provided for @auditAppointmentSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a enregistré un rendez-vous'**
+  String get auditAppointmentSaved;
+
+  /// No description provided for @auditAppointmentMoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a déplacé un rendez-vous'**
+  String get auditAppointmentMoved;
+
+  /// No description provided for @auditAppointmentCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'a annulé un rendez-vous'**
+  String get auditAppointmentCancelled;
+
+  /// No description provided for @auditVisitorRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'a enregistré un visiteur'**
+  String get auditVisitorRegistered;
+
+  /// No description provided for @auditVisitorAdmitted.
+  ///
+  /// In fr, this message translates to:
+  /// **'a fait entrer un visiteur'**
+  String get auditVisitorAdmitted;
+
+  /// No description provided for @auditQueueReordered.
+  ///
+  /// In fr, this message translates to:
+  /// **'a réordonné la salle d\'attente'**
+  String get auditQueueReordered;
+
+  /// No description provided for @auditSummonSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'a convoqué'**
+  String get auditSummonSent;
+
+  /// No description provided for @auditSummonWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré une convocation'**
+  String get auditSummonWithdrawn;
+
+  /// No description provided for @auditAudienceRequested.
+  ///
+  /// In fr, this message translates to:
+  /// **'a demandé une audience'**
+  String get auditAudienceRequested;
+
+  /// No description provided for @auditAudienceAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'a accordé une audience'**
+  String get auditAudienceAccepted;
+
+  /// No description provided for @auditAudienceProposed.
+  ///
+  /// In fr, this message translates to:
+  /// **'a proposé un autre moment'**
+  String get auditAudienceProposed;
+
+  /// No description provided for @auditAudienceDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'a refusé une audience'**
+  String get auditAudienceDeclined;
+
+  /// No description provided for @auditInstructionSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'a donné une instruction'**
+  String get auditInstructionSent;
+
+  /// No description provided for @auditInstructionValidated.
+  ///
+  /// In fr, this message translates to:
+  /// **'a validé une instruction'**
+  String get auditInstructionValidated;
+
+  /// No description provided for @auditInstructionSentBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'a renvoyé une instruction'**
+  String get auditInstructionSentBack;
+
+  /// No description provided for @auditInstructionWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré une instruction'**
+  String get auditInstructionWithdrawn;
+
+  /// No description provided for @auditMeetingConvened.
+  ///
+  /// In fr, this message translates to:
+  /// **'a convoqué une réunion'**
+  String get auditMeetingConvened;
+
+  /// No description provided for @auditMeetingEdited.
+  ///
+  /// In fr, this message translates to:
+  /// **'a modifié une réunion'**
+  String get auditMeetingEdited;
+
+  /// No description provided for @auditMeetingCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'a annulé une réunion'**
+  String get auditMeetingCancelled;
+
+  /// No description provided for @auditMeetingClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'a clos une réunion'**
+  String get auditMeetingClosed;
+
+  /// No description provided for @auditDecisionRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'a noté une décision'**
+  String get auditDecisionRecorded;
+
+  /// No description provided for @auditPersonSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a mis à jour une fiche'**
+  String get auditPersonSaved;
+
+  /// No description provided for @auditPersonArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'a masqué une fiche'**
+  String get auditPersonArchived;
+
+  /// No description provided for @auditPhotoApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a approuvé une photo'**
+  String get auditPhotoApproved;
+
+  /// No description provided for @auditPhotoRejected.
+  ///
+  /// In fr, this message translates to:
+  /// **'a refusé une photo'**
+  String get auditPhotoRejected;
+
+  /// No description provided for @auditAccountCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'a créé un compte'**
+  String get auditAccountCreated;
+
+  /// No description provided for @auditRoleChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'a changé un rôle'**
+  String get auditRoleChanged;
+
+  /// No description provided for @auditAccountRevoked.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré un accès'**
+  String get auditAccountRevoked;
+
+  /// No description provided for @auditCategorySaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a modifié une catégorie de visiteurs'**
+  String get auditCategorySaved;
+
+  /// No description provided for @auditSettingsChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'a modifié les réglages'**
+  String get auditSettingsChanged;
+
+  /// No description provided for @devicesOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{online} en ligne sur {total}'**
+  String devicesOnline(int online, int total);
+
+  /// No description provided for @deviceOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'En ligne'**
+  String get deviceOnline;
+
+  /// No description provided for @deviceOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne depuis {since}'**
+  String deviceOffline(String since);
+
+  /// No description provided for @devicesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune tablette n\'a encore été connectée.'**
+  String get devicesEmpty;
+
+  /// No description provided for @devicesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une tablette apparaît ici dès sa première connexion. Elle se signale chaque minute tant que l\'application est ouverte.'**
+  String get devicesHint;
+
+  /// No description provided for @addTablet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une tablette'**
+  String get addTablet;
+
+  /// No description provided for @deviceVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {id}'**
+  String deviceVersion(String id);
+
+  /// No description provided for @settingsMinistry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ministère'**
+  String get settingsMinistry;
+
+  /// No description provided for @settingsMinistryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affiché dans le menu et sur l\'accueil.'**
+  String get settingsMinistryHint;
+
+  /// No description provided for @ministryFrLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get ministryFrLabel;
+
+  /// No description provided for @ministryArLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe'**
+  String get ministryArLabel;
+
+  /// No description provided for @settingsMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions'**
+  String get settingsMeetings;
+
+  /// No description provided for @roomsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lieux proposés'**
+  String get roomsLabel;
+
+  /// No description provided for @roomsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un appui suffit pour les choisir en convoquant.'**
+  String get roomsHint;
+
+  /// No description provided for @addRoom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un lieu'**
+  String get addRoom;
+
+  /// No description provided for @roomName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du lieu'**
+  String get roomName;
+
+  /// No description provided for @reminderLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel avant la réunion'**
+  String get reminderLabel;
+
+  /// No description provided for @settingsVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annonces vocales'**
+  String get settingsVoice;
+
+  /// No description provided for @voiceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annoncer à voix haute'**
+  String get voiceLabel;
+
+  /// No description provided for @voiceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteurs prioritaires et convocations sont annoncés par la tablette, en plus du carillon.'**
+  String get voiceHint;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages enregistrés'**
+  String get settingsSaved;
+
+  /// No description provided for @errMinistryName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom du ministère.'**
+  String get errMinistryName;
 }
 
 class _AppLocalizationsDelegate

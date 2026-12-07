@@ -11,6 +11,7 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
 import '../../app/staff.dart';
+import '../../app/admin.dart';
 import '../../app/meetings.dart';
 import '../meetings/meetings_screen.dart' show responseName, responseColor;
 import '../summons/summon_ui.dart';
@@ -125,12 +126,14 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
               v.visitorName,
             );
         final ar = Localizations.localeOf(context).languageCode == 'ar';
-        ref
-            .read(announcerProvider)
-            .announce(
-              ar ? 'زائر ${c!.nameAr}' : 'Visiteur ${c!.nameFr}',
-              languageCode: ar ? 'ar' : 'fr',
-            );
+        if (ref.read(settingsProvider).voice) {
+          ref
+              .read(announcerProvider)
+              .announce(
+                ar ? 'زائر ${c!.nameAr}' : 'Visiteur ${c!.nameFr}',
+                languageCode: ar ? 'ar' : 'fr',
+              );
+        }
       } else {
         // Unavailable: only VIP and diplomat arrivals reach the minister;
         // the others still wait in the queue, in silence.
@@ -200,9 +203,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         ref
             .read(devicePresenceProvider)
             .notify(l.summonAlertTitle, l.summonAlertBody);
-        ref
-            .read(announcerProvider)
-            .announce(l.summonAlertTitle, languageCode: ar ? 'ar' : 'fr');
+        if (ref.read(settingsProvider).voice) {
+          ref
+              .read(announcerProvider)
+              .announce(l.summonAlertTitle, languageCode: ar ? 'ar' : 'fr');
+        }
       }
       // Withdrawn while ringing.
       if (_summon?.id == x.id && !x.isOpen) setState(() => _summon = null);
@@ -524,10 +529,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (role == Role.minister) ...?ref.read(meetingsProvider).value,
     ];
     final l = AppLocalizations.of(context);
+    final lead = ref.read(settingsProvider).reminderMinutes;
     for (final m in candidates) {
       if (m.cancelled || _reminded.contains(m.id)) continue;
       final left = m.start.difference(now);
-      if (left.isNegative || left > const Duration(minutes: 15)) continue;
+      if (left.isNegative || left > Duration(minutes: lead)) continue;
       final mine = personId == null ? null : m.inviteeOf(personId);
       if (mine != null &&
           (mine.response == MeetingResponse.absent ||
@@ -540,11 +546,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           '${m.location == null ? '' : '  ·  ${m.location}'}';
       HapticFeedback.heavyImpact();
       ref.read(announcerProvider).chime();
-      ref.read(devicePresenceProvider).notify(l.meetingSoon, body);
+      ref.read(devicePresenceProvider).notify(l.meetingSoon(lead), body);
       _show(
         _Banner(
           id: 'meetsoon-${m.id}',
-          title: l.meetingSoon,
+          title: l.meetingSoon(lead),
           body: body,
           color: Palette.gold,
           icon: PhosphorIconsLight.alarm,
@@ -587,6 +593,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   Widget build(BuildContext context) {
     // Keeps the categories loaded app-wide: alerts and queue ranks need them.
     ref.watch(visitorCategoryMapProvider);
+    // Office devices report they are live; settings stay loaded.
+    ref.watch(deviceHeartbeatProvider);
+    ref.watch(settingsProvider);
     ref.listen(todayVisitsProvider, (_, next) => _onVisits(next.value));
     ref.listen(noticesProvider, (_, next) => _onNotices(next.value));
     ref.listen(todaySummonsProvider, (_, next) => _onSummons(next.value));

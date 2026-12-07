@@ -142,6 +142,23 @@ service cloud.firestore {
                  .hasOnly(['invitees']));
       allow delete: if isSuperAdmin();
     }
+    // Audit log: everyone signed in writes their own lines; only the
+    // super-admin reads; nobody changes or deletes a line.
+    match /audit/{id} {
+      allow read: if isSuperAdmin();
+      allow create: if hasProfile()
+        && request.resource.data.actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    // Office devices report themselves; the super-admin watches them.
+    match /devices/{uid} {
+      allow read: if isSuperAdmin();
+      allow write: if hasProfile() && request.auth.uid == uid;
+    }
+    match /meta/settings {
+      allow read: if hasProfile();
+      allow write: if isSuperAdmin();
+    }
     match /meta/demoAgenda {
       allow read, create: if isSuperAdmin();
     }

@@ -795,7 +795,7 @@
   "meetingCancelled": "Annulée",
   "noDecisions": "Aucune décision notée pour l'instant.",
   "meetingInvitation": "Invitation à une réunion",
-  "meetingSoon": "Réunion dans 15 min",
+  "meetingSoon": "Réunion dans {minutes} min",
   "meetingAnswer": "{name} : {answer}",
   "@meetingAnswer": {
     "placeholders": {
@@ -836,5 +836,124 @@
   },
   "meetingAnswerAlert": "Réponse à une convocation",
   "meetingCancelledAlert": "Réunion annulée",
-  "meetingMovedAlert": "Réunion déplacée"
+  "meetingMovedAlert": "Réunion déplacée",
+  "@meetingSoon": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "navAudit": "Journal d'activité",
+  "auditSubtitle": "Qui a fait quoi, et quand. Rien ne peut y être modifié.",
+  "navDevices": "Appareils",
+  "devicesSubtitle": "Les tablettes du cabinet, en direct.",
+  "navSettings": "Réglages",
+  "settingsSubtitle": "Ce qui vaut pour toute l'installation.",
+  "auditAll": "Tout",
+  "auditToday": "Aujourd'hui",
+  "auditYesterday": "Hier",
+  "auditTodayCount": "{count, plural, =0{Aucune action aujourd'hui} =1{1 action aujourd'hui} other{{count} actions aujourd'hui}}",
+  "@auditTodayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auditPeopleCount": "{count, plural, =1{par 1 personne} other{par {count} personnes}}",
+  "@auditPeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "auditSearch": "Rechercher une personne, un nom, un objet",
+  "auditEmpty": "Aucune action à afficher.",
+  "areaAgenda": "Agenda",
+  "areaReception": "Accueil",
+  "areaSummons": "Convocations",
+  "areaAudiences": "Audiences",
+  "areaInstructions": "Instructions",
+  "areaMeetings": "Réunions",
+  "areaDirectory": "Annuaire",
+  "areaAccounts": "Comptes",
+  "areaSettings": "Réglages",
+  "auditAppointmentSaved": "a enregistré un rendez-vous",
+  "auditAppointmentMoved": "a déplacé un rendez-vous",
+  "auditAppointmentCancelled": "a annulé un rendez-vous",
+  "auditVisitorRegistered": "a enregistré un visiteur",
+  "auditVisitorAdmitted": "a fait entrer un visiteur",
+  "auditQueueReordered": "a réordonné la salle d'attente",
+  "auditSummonSent": "a convoqué",
+  "auditSummonWithdrawn": "a retiré une convocation",
+  "auditAudienceRequested": "a demandé une audience",
+  "auditAudienceAccepted": "a accordé une audience",
+  "auditAudienceProposed": "a proposé un autre moment",
+  "auditAudienceDeclined": "a refusé une audience",
+  "auditInstructionSent": "a donné une instruction",
+  "auditInstructionValidated": "a validé une instruction",
+  "auditInstructionSentBack": "a renvoyé une instruction",
+  "auditInstructionWithdrawn": "a retiré une instruction",
+  "auditMeetingConvened": "a convoqué une réunion",
+  "auditMeetingEdited": "a modifié une réunion",
+  "auditMeetingCancelled": "a annulé une réunion",
+  "auditMeetingClosed": "a clos une réunion",
+  "auditDecisionRecorded": "a noté une décision",
+  "auditPersonSaved": "a mis à jour une fiche",
+  "auditPersonArchived": "a masqué une fiche",
+  "auditPhotoApproved": "a approuvé une photo",
+  "auditPhotoRejected": "a refusé une photo",
+  "auditAccountCreated": "a créé un compte",
+  "auditRoleChanged": "a changé un rôle",
+  "auditAccountRevoked": "a retiré un accès",
+  "auditCategorySaved": "a modifié une catégorie de visiteurs",
+  "auditSettingsChanged": "a modifié les réglages",
+  "devicesOnline": "{online} en ligne sur {total}",
+  "@devicesOnline": {
+    "placeholders": {
+      "online": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceOnline": "En ligne",
+  "deviceOffline": "Hors ligne depuis {since}",
+  "@deviceOffline": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesEmpty": "Aucune tablette n'a encore été connectée.",
+  "devicesHint": "Une tablette apparaît ici dès sa première connexion. Elle se signale chaque minute tant que l'application est ouverte.",
+  "addTablet": "Ajouter une tablette",
+  "deviceVersion": "Version {id}",
+  "@deviceVersion": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMinistry": "Ministère",
+  "settingsMinistryHint": "Affiché dans le menu et sur l'accueil.",
+  "ministryFrLabel": "Nom en français",
+  "ministryArLabel": "Nom en arabe",
+  "settingsMeetings": "Réunions",
+  "roomsLabel": "Lieux proposés",
+  "roomsHint": "Un appui suffit pour les choisir en convoquant.",
+  "addRoom": "Ajouter un lieu",
+  "roomName": "Nom du lieu",
+  "reminderLabel": "Rappel avant la réunion",
+  "settingsVoice": "Annonces vocales",
+  "voiceLabel": "Annoncer à voix haute",
+  "voiceHint": "Visiteurs prioritaires et convocations sont annoncés par la tablette, en plus du carillon.",
+  "settingsSaved": "Réglages enregistrés",
+  "errMinistryName": "Saisissez le nom du ministère."
 }

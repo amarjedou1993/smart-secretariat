@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/admin.dart';
 import '../../app/meetings.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
@@ -727,9 +728,8 @@ class _MeetingDetails extends ConsumerWidget {
                           height: 32,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: responseColor(
-                              i.response,
-                            ).withValues(alpha: .14),
+                            color: responseColor(i.response)
+                                .withValues(alpha: .14),
                           ),
                           child: Icon(
                             responseIcon(i.response),
@@ -1005,10 +1005,8 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
     ];
     final titleMissing = _title.text.trim().isEmpty;
     final nobody = _to.isEmpty;
-    final places = [
-      ar ? 'مكتب الوزير' : 'Bureau du Ministre',
-      ar ? 'قاعة اجتماعات الديوان' : 'Salle de réunion du cabinet',
-    ];
+    final rooms = ref.watch(settingsProvider).rooms;
+    final places = rooms.isNotEmpty ? rooms : defaultRooms(ar);
 
     Future<void> save() async {
       setState(() => _tried = true);
@@ -1480,3 +1478,9 @@ class _PersonPick extends StatelessWidget {
     );
   }
 }
+
+/// Meeting places offered until the super-admin sets the ministry's own.
+List<String> defaultRooms(bool ar) => [
+  ar ? 'مكتب الوزير' : 'Bureau du Ministre',
+  ar ? 'قاعة اجتماعات الديوان' : 'Salle de réunion du cabinet',
+];

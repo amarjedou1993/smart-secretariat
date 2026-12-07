@@ -168,3 +168,21 @@ final nowProvider = StreamProvider<DateTime>((ref) async* {
   yield clock();
   yield* Stream<DateTime>.periodic(const Duration(seconds: 1), (_) => clock());
 });
+
+final auditRepositoryProvider = Provider<AuditRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseAuditRepository()
+      : FakeAuditRepository(clock: ref.read(clockProvider)),
+);
+
+final deviceRepositoryProvider = Provider<DeviceRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseDeviceRepository()
+      : FakeDeviceRepository(clock: ref.read(clockProvider)),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseSettingsRepository()
+      : FakeSettingsRepository(),
+);

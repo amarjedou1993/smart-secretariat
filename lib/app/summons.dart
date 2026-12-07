@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
+import 'admin.dart';
 import 'providers.dart';
 import 'reception.dart';
 
@@ -39,6 +40,7 @@ class SummonService {
     String? note,
   }) {
     final user = _ref.read(currentUserProvider).value;
+    _ref.read(auditProvider).record(AuditAction.summonSent, person.fullName);
     return _ref
         .read(summonRepositoryProvider)
         .send(
@@ -63,7 +65,10 @@ class SummonService {
       .read(summonRepositoryProvider)
       .setStatus(s.id, SummonStatus.arrived, at: _now());
 
-  Future<void> withdraw(Summon s) => _ref
-      .read(summonRepositoryProvider)
-      .setStatus(s.id, SummonStatus.cancelled, at: _now());
+  Future<void> withdraw(Summon s) {
+    _ref.read(auditProvider).record(AuditAction.summonWithdrawn, s.toName);
+    return _ref
+        .read(summonRepositoryProvider)
+        .setStatus(s.id, SummonStatus.cancelled, at: _now());
+  }
 }

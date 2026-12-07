@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
+import 'admin.dart';
 import 'providers.dart';
 import 'meetings.dart' show inMeetingNowProvider;
 import 'reception.dart' show pilotHostId;
@@ -150,11 +151,29 @@ class StaffService {
   Future<void> withdrawPhoto(String personId) =>
       _ref.read(photoRequestRepositoryProvider).reject(personId);
 
-  Future<void> approvePhoto(PhotoRequest r) =>
-      _ref.read(photoRequestRepositoryProvider).approve(r);
+  Future<void> approvePhoto(PhotoRequest r) => _logged(
+    AuditAction.photoApproved,
+    r.personName,
+    _ref.read(photoRequestRepositoryProvider).approve(r),
+  );
 
-  Future<void> rejectPhoto(PhotoRequest r) =>
-      _ref.read(photoRequestRepositoryProvider).reject(r.personId);
+  Future<void> rejectPhoto(PhotoRequest r) => _logged(
+    AuditAction.photoRejected,
+    r.personName,
+    _ref.read(photoRequestRepositoryProvider).reject(r.personId),
+  );
+
+  // ---- Audit -----------------------------------------------------------
+
+  Future<T> _logged<T>(
+    AuditAction a,
+    String target,
+    Future<T> f, {
+    String? detail,
+  }) {
+    _ref.read(auditProvider).record(a, target, detail: detail);
+    return f;
+  }
 
   // ---- Audience requests: the requester -------------------------------
 
@@ -164,23 +183,28 @@ class StaffService {
     required bool urgent,
     required int minutes,
     required List<DateTime> preferred,
-  }) => _ref
-      .read(audienceRepositoryProvider)
-      .create(
-        AudienceRequest(
-          id: '',
-          fromUid: _me!.uid,
-          fromPersonId: me.id,
-          fromName: me.fullName,
-          fromTitleFr: me.titleFr,
-          fromTitleAr: me.titleAr,
-          subject: subject.trim(),
-          urgent: urgent,
-          minutes: minutes,
-          preferred: preferred,
-          createdAt: _now(),
+  }) => _logged(
+    AuditAction.audienceRequested,
+    me.fullName,
+    detail: subject.trim(),
+    _ref
+        .read(audienceRepositoryProvider)
+        .create(
+          AudienceRequest(
+            id: '',
+            fromUid: _me!.uid,
+            fromPersonId: me.id,
+            fromName: me.fullName,
+            fromTitleFr: me.titleFr,
+            fromTitleAr: me.titleAr,
+            subject: subject.trim(),
+            urgent: urgent,
+            minutes: minutes,
+            preferred: preferred,
+            createdAt: _now(),
+          ),
         ),
-      );
+  );
 
   /// Accepts the time proposed by the minister: the appointment is created.
   Future<void> confirmProposal(AudienceRequest r) =>
@@ -217,39 +241,54 @@ class StaffService {
   // ---- Audience requests: the minister and the secretariat --------------
 
   Future<void> accept(AudienceRequest r, DateTime start, {String? note}) =>
-      _schedule(
-        r.copyWith(
-          status: AudienceStatus.accepted,
-          note: _clean(note),
-          decidedBy: _me?.displayName,
-          decidedAt: _now(),
+      _logged(
+        AuditAction.audienceAccepted,
+        r.fromName,
+        detail: r.subject,
+        _schedule(
+          r.copyWith(
+            status: AudienceStatus.accepted,
+            note: _clean(note),
+            decidedBy: _me?.displayName,
+            decidedAt: _now(),
+          ),
+          start,
         ),
-        start,
       );
 
   Future<void> propose(AudienceRequest r, DateTime start, {String? note}) =>
-      _ref
-          .read(audienceRepositoryProvider)
-          .update(
-            r.copyWith(
-              status: AudienceStatus.proposed,
-              scheduledStart: start,
-              note: _clean(note),
-              decidedBy: _me?.displayName,
-              decidedAt: _now(),
+      _logged(
+        AuditAction.audienceProposed,
+        r.fromName,
+        detail: r.subject,
+        _ref
+            .read(audienceRepositoryProvider)
+            .update(
+              r.copyWith(
+                status: AudienceStatus.proposed,
+                scheduledStart: start,
+                note: _clean(note),
+                decidedBy: _me?.displayName,
+                decidedAt: _now(),
+              ),
             ),
-          );
-
-  Future<void> decline(AudienceRequest r, {String? note}) => _ref
-      .read(audienceRepositoryProvider)
-      .update(
-        r.copyWith(
-          status: AudienceStatus.declined,
-          note: _clean(note),
-          decidedBy: _me?.displayName,
-          decidedAt: _now(),
-        ),
       );
+
+  Future<void> decline(AudienceRequest r, {String? note}) => _logged(
+    AuditAction.audienceDeclined,
+    r.fromName,
+    detail: r.subject,
+    _ref
+        .read(audienceRepositoryProvider)
+        .update(
+          r.copyWith(
+            status: AudienceStatus.declined,
+            note: _clean(note),
+            decidedBy: _me?.displayName,
+            decidedAt: _now(),
+          ),
+        ),
+  );
 
   Future<void> _schedule(AudienceRequest r, DateTime start) => _ref
       .read(audienceRepositoryProvider)
@@ -280,6 +319,13 @@ class StaffService {
   }) {
     final now = _now();
     final group = 'g-${now.microsecondsSinceEpoch}';
+    _ref
+        .read(auditProvider)
+        .record(
+          AuditAction.instructionSent,
+          to.map((p) => p.fullName).join(', '),
+          detail: title.trim(),
+        );
     return _ref.read(instructionRepositoryProvider).send([
       for (final p in to)
         Instruction(
@@ -312,28 +358,43 @@ class StaffService {
         ),
       );
 
-  Future<void> validate(Instruction i) => _ref
-      .read(instructionRepositoryProvider)
-      .update(
-        i.copyWith(status: InstructionStatus.validated, updatedAt: _now()),
-      );
+  Future<void> validate(Instruction i) => _logged(
+    AuditAction.instructionValidated,
+    i.toName,
+    detail: i.title,
+    _ref
+        .read(instructionRepositoryProvider)
+        .update(
+          i.copyWith(status: InstructionStatus.validated, updatedAt: _now()),
+        ),
+  );
 
   /// Back to the person, with the reason.
-  Future<void> sendBack(Instruction i, String? note) => _ref
-      .read(instructionRepositoryProvider)
-      .update(
-        i.copyWith(
-          status: InstructionStatus.inProgress,
-          reviewNote: _clean(note),
-          updatedAt: _now(),
+  Future<void> sendBack(Instruction i, String? note) => _logged(
+    AuditAction.instructionSentBack,
+    i.toName,
+    detail: i.title,
+    _ref
+        .read(instructionRepositoryProvider)
+        .update(
+          i.copyWith(
+            status: InstructionStatus.inProgress,
+            reviewNote: _clean(note),
+            updatedAt: _now(),
+          ),
         ),
-      );
+  );
 
-  Future<void> withdrawInstruction(Instruction i) => _ref
-      .read(instructionRepositoryProvider)
-      .update(
-        i.copyWith(status: InstructionStatus.cancelled, updatedAt: _now()),
-      );
+  Future<void> withdrawInstruction(Instruction i) => _logged(
+    AuditAction.instructionWithdrawn,
+    i.toName,
+    detail: i.title,
+    _ref
+        .read(instructionRepositoryProvider)
+        .update(
+          i.copyWith(status: InstructionStatus.cancelled, updatedAt: _now()),
+        ),
+  );
 
   String? _clean(String? s) =>
       (s == null || s.trim().isEmpty) ? null : s.trim();

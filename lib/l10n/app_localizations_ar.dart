@@ -1496,7 +1496,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get meetingInvitation => 'دعوة إلى اجتماع';
 
   @override
-  String get meetingSoon => 'اجتماع بعد 15 دقيقة';
+  String meetingSoon(int minutes) {
+    return 'اجتماع بعد $minutes دقيقة';
+  }
 
   @override
   String meetingAnswer(String name, String answer) {
@@ -1535,4 +1537,255 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get meetingMovedAlert => 'تم تغيير موعد الاجتماع';
+
+  @override
+  String get navAudit => 'سجل النشاط';
+
+  @override
+  String get auditSubtitle => 'من فعل ماذا ومتى. لا يمكن تعديل أي شيء فيه.';
+
+  @override
+  String get navDevices => 'الأجهزة';
+
+  @override
+  String get devicesSubtitle => 'أجهزة الديوان اللوحية، مباشرة.';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get settingsSubtitle => 'ما يسري على المنظومة كلها.';
+
+  @override
+  String get auditAll => 'الكل';
+
+  @override
+  String get auditToday => 'اليوم';
+
+  @override
+  String get auditYesterday => 'أمس';
+
+  @override
+  String auditTodayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إجراء اليوم',
+      many: '$count إجراءً اليوم',
+      few: '$count إجراءات اليوم',
+      two: 'إجراءان اليوم',
+      one: 'إجراء واحد اليوم',
+      zero: 'لا نشاط اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count أشخاص',
+      two: 'من شخصين',
+      one: 'من شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get auditSearch => 'ابحث عن شخص أو اسم أو موضوع';
+
+  @override
+  String get auditEmpty => 'لا توجد إجراءات للعرض.';
+
+  @override
+  String get areaAgenda => 'الأجندة';
+
+  @override
+  String get areaReception => 'الاستقبال';
+
+  @override
+  String get areaSummons => 'الاستدعاءات';
+
+  @override
+  String get areaAudiences => 'المقابلات';
+
+  @override
+  String get areaInstructions => 'التعليمات';
+
+  @override
+  String get areaMeetings => 'الاجتماعات';
+
+  @override
+  String get areaDirectory => 'الدليل';
+
+  @override
+  String get areaAccounts => 'الحسابات';
+
+  @override
+  String get areaSettings => 'الإعدادات';
+
+  @override
+  String get auditAppointmentSaved => 'سجّل موعدًا';
+
+  @override
+  String get auditAppointmentMoved => 'غيّر موعدًا';
+
+  @override
+  String get auditAppointmentCancelled => 'ألغى موعدًا';
+
+  @override
+  String get auditVisitorRegistered => 'سجّل زائرًا';
+
+  @override
+  String get auditVisitorAdmitted => 'أدخل زائرًا';
+
+  @override
+  String get auditQueueReordered => 'أعاد ترتيب قاعة الانتظار';
+
+  @override
+  String get auditSummonSent => 'استدعى';
+
+  @override
+  String get auditSummonWithdrawn => 'سحب استدعاءً';
+
+  @override
+  String get auditAudienceRequested => 'طلب مقابلة';
+
+  @override
+  String get auditAudienceAccepted => 'منح مقابلة';
+
+  @override
+  String get auditAudienceProposed => 'اقترح موعدًا آخر';
+
+  @override
+  String get auditAudienceDeclined => 'رفض مقابلة';
+
+  @override
+  String get auditInstructionSent => 'أصدر تعليمة';
+
+  @override
+  String get auditInstructionValidated => 'صادق على تعليمة';
+
+  @override
+  String get auditInstructionSentBack => 'أعاد تعليمة';
+
+  @override
+  String get auditInstructionWithdrawn => 'سحب تعليمة';
+
+  @override
+  String get auditMeetingConvened => 'دعا إلى اجتماع';
+
+  @override
+  String get auditMeetingEdited => 'عدّل اجتماعًا';
+
+  @override
+  String get auditMeetingCancelled => 'ألغى اجتماعًا';
+
+  @override
+  String get auditMeetingClosed => 'أغلق محضر اجتماع';
+
+  @override
+  String get auditDecisionRecorded => 'سجّل قرارًا';
+
+  @override
+  String get auditPersonSaved => 'حدّث بطاقة';
+
+  @override
+  String get auditPersonArchived => 'أخفى بطاقة';
+
+  @override
+  String get auditPhotoApproved => 'وافق على صورة';
+
+  @override
+  String get auditPhotoRejected => 'رفض صورة';
+
+  @override
+  String get auditAccountCreated => 'أنشأ حسابًا';
+
+  @override
+  String get auditRoleChanged => 'غيّر دورًا';
+
+  @override
+  String get auditAccountRevoked => 'سحب صلاحية دخول';
+
+  @override
+  String get auditCategorySaved => 'عدّل فئة زوار';
+
+  @override
+  String get auditSettingsChanged => 'عدّل الإعدادات';
+
+  @override
+  String devicesOnline(int online, int total) {
+    return '$online متصل من $total';
+  }
+
+  @override
+  String get deviceOnline => 'متصل';
+
+  @override
+  String deviceOffline(String since) {
+    return 'غير متصل منذ $since';
+  }
+
+  @override
+  String get devicesEmpty => 'لم يتصل أي جهاز لوحي بعد.';
+
+  @override
+  String get devicesHint =>
+      'يظهر الجهاز اللوحي هنا منذ اتصاله الأول، ويُبلغ عن حضوره كل دقيقة ما دام التطبيق مفتوحًا.';
+
+  @override
+  String get addTablet => 'إضافة جهاز لوحي';
+
+  @override
+  String deviceVersion(String id) {
+    return 'الإصدار $id';
+  }
+
+  @override
+  String get settingsMinistry => 'الوزارة';
+
+  @override
+  String get settingsMinistryHint => 'يظهر في القائمة وفي الصفحة الرئيسية.';
+
+  @override
+  String get ministryFrLabel => 'الاسم بالفرنسية';
+
+  @override
+  String get ministryArLabel => 'الاسم بالعربية';
+
+  @override
+  String get settingsMeetings => 'الاجتماعات';
+
+  @override
+  String get roomsLabel => 'الأماكن المقترحة';
+
+  @override
+  String get roomsHint => 'تُختار بلمسة واحدة عند الدعوة إلى اجتماع.';
+
+  @override
+  String get addRoom => 'إضافة مكان';
+
+  @override
+  String get roomName => 'اسم المكان';
+
+  @override
+  String get reminderLabel => 'التذكير قبل الاجتماع';
+
+  @override
+  String get settingsVoice => 'الإعلانات الصوتية';
+
+  @override
+  String get voiceLabel => 'الإعلان بصوت مسموع';
+
+  @override
+  String get voiceHint =>
+      'يُعلن الجهاز اللوحي عن الزوار ذوي الأولوية والاستدعاءات، إضافة إلى الرنين.';
+
+  @override
+  String get settingsSaved => 'تم حفظ الإعدادات';
+
+  @override
+  String get errMinistryName => 'أدخل اسم الوزارة.';
 }

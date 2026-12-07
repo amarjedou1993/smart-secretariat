@@ -209,3 +209,68 @@ class FakeMeetingRepository implements MeetingRepository {
     _bus.ping();
   }
 }
+
+class FakeAuditRepository implements AuditRepository {
+  FakeAuditRepository({DateTime Function()? clock, bool demo = true})
+    : _list = [if (demo) ...DemoData.audit((clock ?? DateTime.now)())];
+  final List<AuditEntry> _list;
+  final _bus = _Bus();
+  int _next = 0;
+
+  @override
+  Stream<List<AuditEntry>> watchRecent({int limit = 500}) => _bus.watch(
+    () =>
+        ([..._list]..sort((a, b) => b.at.compareTo(a.at))).take(limit).toList(),
+  );
+
+  @override
+  Future<void> add(AuditEntry entry) async {
+    _list.add(
+      AuditEntry(
+        id: 'audit-${_next++}',
+        at: entry.at,
+        action: entry.action,
+        actorUid: entry.actorUid,
+        actorName: entry.actorName,
+        target: entry.target,
+        detail: entry.detail,
+      ),
+    );
+    _bus.ping();
+  }
+}
+
+class FakeDeviceRepository implements DeviceRepository {
+  FakeDeviceRepository({DateTime Function()? clock, bool demo = true})
+    : _map = {
+        if (demo)
+          for (final d in DemoData.devices((clock ?? DateTime.now)())) d.uid: d,
+      };
+  final Map<String, DeviceStatus> _map;
+  final _bus = _Bus();
+
+  @override
+  Stream<List<DeviceStatus>> watchAll() => _bus.watch(
+    () => _map.values.toList()..sort((a, b) => a.name.compareTo(b.name)),
+  );
+
+  @override
+  Future<void> report(DeviceStatus status) async {
+    _map[status.uid] = status;
+    _bus.ping();
+  }
+}
+
+class FakeSettingsRepository implements SettingsRepository {
+  AppSettings _settings = const AppSettings();
+  final _bus = _Bus();
+
+  @override
+  Stream<AppSettings> watch() => _bus.watch(() => _settings);
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    _settings = settings;
+    _bus.ping();
+  }
+}

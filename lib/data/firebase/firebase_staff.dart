@@ -211,3 +211,59 @@ class FirebaseMeetingRepository implements MeetingRepository {
         });
       });
 }
+
+class FirebaseAuditRepository implements AuditRepository {
+  FirebaseAuditRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col => _db.collection('audit');
+
+  @override
+  Stream<List<AuditEntry>> watchRecent({int limit = 500}) => _col
+      .orderBy('at', descending: true)
+      .limit(limit)
+      .snapshots()
+      .map(
+        (s) => s.docs.map((d) => AuditEntry.fromMap(d.id, d.data())).toList(),
+      );
+
+  @override
+  Future<void> add(AuditEntry entry) => _col.add(entry.toMap());
+}
+
+class FirebaseDeviceRepository implements DeviceRepository {
+  FirebaseDeviceRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('devices');
+
+  @override
+  Stream<List<DeviceStatus>> watchAll() => _col.snapshots().map(
+    (s) =>
+        s.docs.map((d) => DeviceStatus.fromMap(d.id, d.data())).toList()
+          ..sort((a, b) => a.name.compareTo(b.name)),
+  );
+
+  @override
+  Future<void> report(DeviceStatus status) =>
+      _col.doc(status.uid).set(status.toMap());
+}
+
+class FirebaseSettingsRepository implements SettingsRepository {
+  FirebaseSettingsRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  DocumentReference<Map<String, Object?>> get _doc =>
+      _db.collection('meta').doc('settings');
+
+  @override
+  Stream<AppSettings> watch() =>
+      _doc.snapshots().map((s) => AppSettings.fromMap(s.data()));
+
+  @override
+  Future<void> save(AppSettings settings) => _doc.set(settings.toMap());
+}

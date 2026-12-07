@@ -23,6 +23,9 @@ import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
 import '../features/staff/instructions_screen.dart';
 import '../features/meetings/meetings_screen.dart';
+import '../features/admin/audit_screen.dart';
+import '../features/admin/devices_screen.dart';
+import '../features/admin/settings_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
@@ -86,7 +89,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       final role = auth.currentUser?.role;
       final path = state.matchedLocation;
-      if ((path == '/admin/accounts' || path == '/admin/visitor-categories') &&
+      if ((path == '/admin/accounts' ||
+              path == '/admin/visitor-categories' ||
+              path == '/admin/audit' ||
+              path == '/admin/devices' ||
+              path == '/admin/settings') &&
           role != Role.superAdmin) {
         return '/';
       }
@@ -158,6 +165,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         pageBuilder: (_, state) => _page(state, const NotificationsScreen()),
+      ),
+      GoRoute(
+        path: '/admin/audit',
+        pageBuilder: (_, state) => _page(state, const AuditScreen()),
+      ),
+      GoRoute(
+        path: '/admin/devices',
+        pageBuilder: (_, state) => _page(state, const DevicesScreen()),
+      ),
+      GoRoute(
+        path: '/admin/settings',
+        pageBuilder: (_, state) => _page(state, const SettingsScreen()),
       ),
       GoRoute(
         path: '/admin/accounts',
