@@ -241,7 +241,7 @@ class _Page extends StatelessWidget {
                         // explanatory subtitle is for wide screens.
                         style: compact
                             ? text.displaySmall?.copyWith(
-                                fontSize: 34,
+                                fontSize: 30,
                                 height: 1.1,
                               )
                             : text.displaySmall,
@@ -328,7 +328,7 @@ class HeaderClock extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               date[0].toUpperCase() + date.substring(1),
               style: Theme.of(context).textTheme.bodySmall,
@@ -468,12 +468,12 @@ class _NavItem extends StatelessWidget {
                   size: 22,
                   color: selected ? Palette.gold : Palette.muted,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     dest.label,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                       color: selected ? Palette.text : Palette.muted,
                     ),
@@ -546,7 +546,7 @@ class _UserCard extends ConsumerWidget {
                   child: Text(
                     roleName(l, user.role).replaceAll('-', '\u2011'),
                     style: text.bodySmall?.copyWith(
-                      fontSize: 12,
+                      fontSize: 13,
                       color: Palette.gold,
                     ),
                     maxLines: 1,
@@ -885,7 +885,7 @@ class Pill extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: 14, color: color),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
           ],
           Flexible(
             child: Text(
@@ -893,7 +893,7 @@ class Pill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: color,
               ),
@@ -1044,7 +1044,7 @@ class TableFrame extends StatelessWidget {
                         Text(
                           columns[c].label,
                           style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: Palette.muted, fontSize: 11.5),
+                              ?.copyWith(color: Palette.muted, fontSize: 11),
                         ),
                       ),
                   ]),
@@ -1153,7 +1153,7 @@ class FormDialog extends StatelessWidget {
                       child: Text(
                         title,
                         style: phone
-                            ? text.titleLarge?.copyWith(fontSize: 22)
+                            ? text.titleLarge?.copyWith(fontSize: 21)
                             : text.headlineSmall,
                       ),
                     ),
@@ -1382,7 +1382,7 @@ class BuildTag extends StatelessWidget {
         textAlign: TextAlign.center,
         textDirection: TextDirection.ltr,
         style: const TextStyle(
-          fontSize: 10.5,
+          fontSize: 11,
           color: Palette.muted,
           letterSpacing: .4,
         ),
@@ -1425,7 +1425,7 @@ class _MenuTile extends StatelessWidget {
       },
       child: Container(
         height: 96,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           border: Border.all(

@@ -276,7 +276,7 @@ class _ProfileCard extends ConsumerWidget {
                     size: 18,
                     color: Palette.gold,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       l.photoPending,
@@ -375,13 +375,13 @@ class _PresenceOption extends StatelessWidget {
               color: selected ? c : Palette.muted,
               size: 22,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               presenceName(l, presence),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: selected ? Palette.text : Palette.muted,
               ),
@@ -419,7 +419,7 @@ class _GlassButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 17, color: Palette.night),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Text(
             label,
             style: const TextStyle(
@@ -502,7 +502,7 @@ class _RequestCta extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           l.requestAudienceBody,
                           style: text.bodySmall?.copyWith(
@@ -573,7 +573,7 @@ class _Calls extends ConsumerWidget {
                       size: 18,
                       color: summonStatusColor(s.status),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         '${hm(context, s.createdAt)} · ${s.fromName}',

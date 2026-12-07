@@ -318,7 +318,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               a.enrolmentCode!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 40,
+                fontSize: 38,
                 letterSpacing: 10,
                 color: Palette.gold,
               ),

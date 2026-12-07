@@ -223,14 +223,14 @@ class WelcomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 Reveal(index: 1, child: _SearchPill(hint: l.searchHint)),
-                const SizedBox(height: 22),
+                const SizedBox(height: 24),
                 Reveal(
                   index: 2,
                   child: _Shortcuts(
                     items: [for (final q in quick) (q.$1, q.$2, q.$4)],
                   ),
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 24),
               ] else ...[
                 Reveal(
                   child: _HeroBanner(
@@ -407,7 +407,7 @@ class WelcomeScreen extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             NameText(
                               p.fullName,
                               style: text.titleMedium?.copyWith(
@@ -474,7 +474,7 @@ class _SectionTitle extends StatelessWidget {
                   action!,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
                       ? PhosphorIconsBold.arrowLeft
@@ -511,7 +511,7 @@ class _StatTile extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '$value $label',
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(color: Palette.stroke),
@@ -537,7 +537,7 @@ class _StatTile extends StatelessWidget {
                   '$value',
                   style: TextStyle(
                     fontFamily: Fonts.serif,
-                    fontSize: 40,
+                    fontSize: 38,
                     fontWeight: FontWeight.w500,
                     height: 1,
                     color: Color.lerp(accent, Palette.text, .35),
@@ -546,7 +546,7 @@ class _StatTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -606,7 +606,7 @@ class _UpcomingCard extends StatelessWidget {
       onTap: onTap,
       semanticLabel: a.visitorName,
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(
@@ -635,13 +635,13 @@ class _UpcomingCard extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
                     fontFamily: Fonts.serif,
-                    fontSize: 32,
+                    fontSize: 30,
                     height: 1,
                     color: first ? color : Palette.text,
                     fontFeatures: const [FontFeature.liningFigures()],
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
@@ -650,7 +650,7 @@ class _UpcomingCard extends StatelessWidget {
                     style: text.bodySmall,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 if (ongoing)
                   Pill(label: l.now, color: Palette.alert, filled: true)
                 else
@@ -659,14 +659,14 @@ class _UpcomingCard extends StatelessWidget {
             ),
             const Spacer(),
             NameText(a.visitorName, style: text.titleLarge),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               a.organisation ?? a.subject ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             if (category != null)
               Pill(
                 label: ar ? category!.nameAr : category!.nameFr,
@@ -764,7 +764,7 @@ class _QuickCard extends StatelessWidget {
                     style: (compact ? text.titleMedium : text.titleLarge)
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     body,
                     style: text.bodySmall,
@@ -864,7 +864,7 @@ class _HeroBanner extends StatelessWidget {
                                 : TextDirection.rtl,
                             style: TextStyle(
                               fontFamily: ar ? Fonts.serif : Fonts.arabic,
-                              fontSize: 20,
+                              fontSize: 21,
                               color: Palette.gold.withValues(alpha: .85),
                             ),
                           ),
@@ -992,16 +992,16 @@ class _PhoneTop extends StatelessWidget {
                     letterSpacing: .6,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   greeting,
-                  style: text.displaySmall?.copyWith(fontSize: 34, height: 1.1),
+                  style: text.displaySmall?.copyWith(fontSize: 30, height: 1.1),
                 ),
                 if (name.isNotEmpty)
                   Text(
                     isolate(name),
                     style: text.displaySmall?.copyWith(
-                      fontSize: 34,
+                      fontSize: 30,
                       height: 1.15,
                       color: Palette.goldLight,
                     ),
@@ -1013,7 +1013,7 @@ class _PhoneTop extends StatelessWidget {
           ),
           const SizedBox(width: Space.m),
           const NoticeBell(),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           GoldAvatar(initials: initials, size: 44),
         ],
       ),
@@ -1057,7 +1057,7 @@ class _SearchPill extends StatelessWidget {
               color: Palette.night,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Text(
               hint,
@@ -1086,7 +1086,7 @@ class _Shortcuts extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 2),
+      separatorBuilder: (_, _) => const SizedBox(width: 4),
       itemBuilder: (context, i) {
         final (icon, label, path) = items[i];
         final accent = _accents[i % _accents.length];
@@ -1127,7 +1127,7 @@ class _Shortcuts extends StatelessWidget {
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     height: 1.2,
                     fontWeight: FontWeight.w600,
                     color: Palette.text,
@@ -1182,7 +1182,7 @@ class _StatsBoard extends StatelessWidget {
                           '${shown[i].$1}',
                           style: TextStyle(
                             fontFamily: Fonts.serif,
-                            fontSize: 34,
+                            fontSize: 30,
                             height: 1,
                             color: Color.lerp(shown[i].$4, Palette.text, .2),
                             fontFeatures: const [FontFeature.liningFigures()],
@@ -1195,7 +1195,7 @@ class _StatsBoard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11,
                             height: 1.25,
                             fontWeight: FontWeight.w500,
                             color: Palette.muted,

@@ -329,7 +329,7 @@ class VisitCard extends ConsumerWidget {
               size: 16,
               color: long ? Palette.alert : Palette.muted,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Text(
               duration(l, waited),
               style: text.titleMedium?.copyWith(
@@ -339,7 +339,7 @@ class VisitCard extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(l.arrivedAt(hm(context, v.arrivedAt)), style: text.bodySmall),
       ],
     );
@@ -368,7 +368,7 @@ class VisitCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(PhosphorIconsBold.signIn, color: Palette.night),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Text(
               l.admit,
               style: const TextStyle(
@@ -437,7 +437,7 @@ class VisitCard extends ConsumerWidget {
                           ),
                         Text(
                           isolate(v.visitorName),
-                          style: text.headlineSmall?.copyWith(fontSize: 22),
+                          style: text.headlineSmall?.copyWith(fontSize: 21),
                         ),
                         if (v.organisation != null)
                           Text(
@@ -502,7 +502,7 @@ class VisitCard extends ConsumerWidget {
                           Row(
                             children: [
                               _Position(position: position, highlight: first),
-                              const SizedBox(width: 14),
+                              const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,7 +524,7 @@ class VisitCard extends ConsumerWidget {
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: text.titleLarge?.copyWith(
-                                        fontSize: 20,
+                                        fontSize: 21,
                                         height: 1.2,
                                       ),
                                     ),

@@ -77,6 +77,12 @@ abstract final class Elevation {
   );
 }
 
+/// The only font sizes the app uses (see the TextTheme in app_theme.dart):
+/// 11 label, 13 small, 14 body, 15 button, 16 title/body large, 18, 21 card
+/// title, 24, 30 headline and big numbers, 38, 46, 72 display.
+/// test/scale_test.dart fails on any other fontSize.
+const typeScale = <double>[11, 13, 14, 15, 16, 18, 21, 24, 30, 38, 46, 72];
+
 abstract final class Fonts {
   /// Display serif for titles, times and names.
   static const serif = 'EBGaramond';
@@ -88,10 +94,15 @@ abstract final class Fonts {
   static const arabic = 'NotoKufiArabic';
 }
 
+/// The only gaps the app uses: 4, 8, 12, 16, 20, 24, 32, 40, 64.
+/// test/scale_test.dart fails on any other SizedBox gap or EdgeInsets.all.
 abstract final class Space {
   static const xs = 4.0;
   static const s = 8.0;
+  static const sm = 12.0;
   static const m = 16.0;
+  static const card = 20.0;
+  static const xl2 = 32.0;
   static const l = 24.0;
   static const xl = 40.0;
   static const xxl = 64.0;

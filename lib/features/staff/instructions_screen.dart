@@ -354,7 +354,7 @@ class InstructionCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(
               isolate(i.title),
               maxLines: compact ? 2 : null,
@@ -362,7 +362,7 @@ class InstructionCard extends ConsumerWidget {
               style: text.titleLarge?.copyWith(height: 1.25),
             ),
             if (i.details != null && !compact) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 isolate(i.details!),
                 style: text.bodyMedium?.copyWith(
@@ -433,8 +433,13 @@ class InstructionCard extends ConsumerWidget {
               const SizedBox(height: Space.m),
               Row(
                 children: [
-                  primary,
-                  const Spacer(),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: primary,
+                    ),
+                  ),
+                  const SizedBox(width: Space.s),
                   Icon(
                     Directionality.of(context) == TextDirection.rtl
                         ? PhosphorIconsLight.caretLeft
@@ -503,7 +508,7 @@ class _Note extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(icon, size: 18, color: color),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: Text(
             isolate(text),

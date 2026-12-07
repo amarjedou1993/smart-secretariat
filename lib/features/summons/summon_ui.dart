@@ -190,7 +190,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                               size: 18,
                               color: presenceColor(presence),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 presence == Presence.away

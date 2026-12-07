@@ -189,7 +189,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                         style: text.headlineSmall,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 9,
@@ -204,7 +204,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                         style: const TextStyle(
                           color: Palette.gold,
                           fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -317,7 +317,7 @@ class _Chip extends StatelessWidget {
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 12),
                   Container(
                     constraints: const BoxConstraints(minWidth: 26),
                     padding: const EdgeInsets.symmetric(
@@ -334,7 +334,7 @@ class _Chip extends StatelessWidget {
                       '$count',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: selected ? Palette.night : Palette.gold,
                       ),
@@ -407,14 +407,14 @@ class PersonCard extends ConsumerWidget {
                 ),
               ),
             ),
-            SizedBox(height: phone ? 10 : 12),
+            const SizedBox(height: Space.sm),
             NameText(
               person.fullName,
               style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
                 fontWeight: phone ? FontWeight.w600 : null,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               ar ? person.titleAr : person.titleFr,
               maxLines: 1,
@@ -471,11 +471,11 @@ class _ExtensionTag extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Icon(PhosphorIconsFill.phone, size: 13, color: Palette.night),
-        const SizedBox(width: 5),
+        const SizedBox(width: 4),
         Text(
           extension,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
             color: Palette.night,
           ),
@@ -861,7 +861,7 @@ class _Fact extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, style: text.bodySmall),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(value, style: text.titleMedium),
               ],
             ),

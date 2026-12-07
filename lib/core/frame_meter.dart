@@ -87,7 +87,7 @@ class _FrameMeterState extends State<FrameMeter> {
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: Fonts.sans,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                   decoration: TextDecoration.none,
                   color: ok ? const Color(0xFF7FD1A5) : Palette.alert,

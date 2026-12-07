@@ -223,7 +223,7 @@ class _AppointmentTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Icon(PhosphorIconsLight.user, color: Palette.muted),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       l.withoutAppointment,
                       textAlign: TextAlign.center,

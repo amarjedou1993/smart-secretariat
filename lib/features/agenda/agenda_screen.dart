@@ -420,15 +420,15 @@ class _WeekStrip extends StatelessWidget {
                         overflow: TextOverflow.fade,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: isToday ? Palette.gold : Palette.muted,
-                          fontSize: compact ? 10 : null,
+                          fontSize: compact ? 11 : null,
                         ),
                       ),
-                      SizedBox(height: compact ? 2 : 4),
+                      const SizedBox(height: Space.xs),
                       Text(
                         '${d.day}',
                         style: TextStyle(
                           fontFamily: Fonts.serif,
-                          fontSize: compact ? 24 : 32,
+                          fontSize: compact ? 24 : 30,
                           height: 1.1,
                           color: isSel || isToday
                               ? Palette.text
@@ -436,7 +436,7 @@ class _WeekStrip extends StatelessWidget {
                           fontFeatures: const [FontFeature.liningFigures()],
                         ),
                       ),
-                      SizedBox(height: compact ? 4 : 6),
+                      SizedBox(height: compact ? Space.xs : Space.s),
                       _CountDots(count: count, highlight: isSel),
                     ],
                   ),
@@ -449,7 +449,7 @@ class _WeekStrip extends StatelessWidget {
         return Row(
           children: [
             for (var i = 0; i < 7; i++) ...[
-              if (i > 0) SizedBox(width: compact ? 6 : Space.s + 2),
+              if (i > 0) SizedBox(width: compact ? Space.s : Space.sm),
               Expanded(child: tile(days[i])),
             ],
           ],
@@ -594,7 +594,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               '${h.toString().padLeft(2, '0')}:00',
                               textAlign: TextAlign.end,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 13,
                                 color: Palette.muted,
                                 fontFeatures: [
                                   FontFeature.tabularFigures(),
@@ -856,7 +856,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                   a.visitorName,
                   style: TextStyle(
                     fontFamily: isArabic(context) ? Fonts.arabic : Fonts.serif,
-                    fontSize: tall ? 19 : 16,
+                    fontSize: tall ? 18 : 16,
                     height: 1.15,
                     color: Palette.text,
                     decoration: cancelled ? TextDecoration.lineThrough : null,
@@ -866,7 +866,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                 final time = Text(
                   hmRange(context, a.start, a.end),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: color,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -890,7 +890,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                     children: [
                                       time,
                                       if (a.rescheduledFrom != null) ...[
-                                        const SizedBox(width: 6),
+                                        const SizedBox(width: 8),
                                         Icon(
                                           PhosphorIconsLight.clockClockwise,
                                           size: 14,
@@ -899,7 +899,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                       ],
                                     ],
                                   ),
-                                  const SizedBox(height: 3),
+                                  const SizedBox(height: 4),
                                   name,
                                   if (a.organisation != null &&
                                       box.maxHeight >= 84)
@@ -917,7 +917,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                             : Row(
                                 children: [
                                   time,
-                                  const SizedBox(width: 10),
+                                  const SizedBox(width: 12),
                                   Expanded(child: name),
                                 ],
                               ),
@@ -1267,9 +1267,9 @@ class AppointmentDetails extends ConsumerWidget {
           const SizedBox(height: Space.m),
           Text(
             hmRange(context, a.start, a.end),
-            style: text.displaySmall?.copyWith(color: color, fontSize: 40),
+            style: text.displaySmall?.copyWith(color: color, fontSize: 38),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
             date[0].toUpperCase() + date.substring(1),
             style: text.bodyMedium?.copyWith(color: Palette.muted),
@@ -1277,7 +1277,7 @@ class AppointmentDetails extends ConsumerWidget {
           const SizedBox(height: Space.l),
           Text(isolate(a.visitorName), style: text.headlineSmall),
           if (a.organisation != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               isolate(a.organisation!),
               style: text.bodyMedium?.copyWith(color: Palette.gold),
@@ -1396,7 +1396,7 @@ class _Fact extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label, style: text.bodySmall),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(value, style: text.bodyMedium),
               ],
             ),

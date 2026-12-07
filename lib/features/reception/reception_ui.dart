@@ -207,7 +207,7 @@ class EmptyState extends StatelessWidget {
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (lines.length > 1) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               lines.skip(1).join('\n'),
               textAlign: TextAlign.center,

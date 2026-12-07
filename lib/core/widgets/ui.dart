@@ -682,7 +682,7 @@ class SwipeAction extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: Palette.night),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Flexible(
               child: Text(
                 label,
@@ -805,7 +805,7 @@ class SkeletonList extends StatelessWidget {
                           widthFactor: .7 - (i % 3) * .12,
                           child: const SkeletonBox(height: 16),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         FractionallySizedBox(
                           widthFactor: .45,
                           child: const SkeletonBox(height: 12),

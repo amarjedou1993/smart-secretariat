@@ -172,7 +172,7 @@ class SummonCard extends ConsumerWidget {
                   children: [
                     Text(
                       isolate(s.toName),
-                      style: text.headlineSmall?.copyWith(fontSize: 22),
+                      style: text.headlineSmall?.copyWith(fontSize: 21),
                     ),
                     if (person != null)
                       Text(

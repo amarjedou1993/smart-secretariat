@@ -320,7 +320,7 @@ class CategoryChoice extends StatelessWidget {
             padding: const EdgeInsets.only(top: Space.s),
             child: Text(
               l.chooseCategory,
-              style: const TextStyle(color: Palette.alert, fontSize: 12),
+              style: const TextStyle(color: Palette.alert, fontSize: 13),
             ),
           ),
       ],

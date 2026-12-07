@@ -425,7 +425,7 @@ class _Key extends StatelessWidget {
                     label!,
                     style: const TextStyle(
                       fontFamily: Fonts.sans,
-                      fontSize: 28,
+                      fontSize: 30,
                       fontWeight: FontWeight.w400,
                       color: Palette.text,
                       fontFeatures: [FontFeature.liningFigures()],
@@ -617,7 +617,7 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
               autocorrect: false,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 28,
+                fontSize: 30,
                 letterSpacing: 8,
                 color: Palette.text,
               ),

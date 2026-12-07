@@ -279,7 +279,7 @@ class AudienceCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Text(
             isolate(r.subject),
             maxLines: compact ? 2 : null,
@@ -362,8 +362,13 @@ class AudienceCard extends ConsumerWidget {
             const SizedBox(height: Space.m),
             Row(
               children: [
-                ?primary,
-                const Spacer(),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: primary,
+                  ),
+                ),
+                const SizedBox(width: Space.s),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
                       ? PhosphorIconsLight.caretLeft
@@ -429,7 +434,7 @@ class _Quote extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0x26000000),
         borderRadius: BorderRadius.circular(16),

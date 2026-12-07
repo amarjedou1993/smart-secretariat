@@ -63,14 +63,14 @@ class MinisterAvailability extends ConsumerWidget {
               label,
               key: ValueKey(available),
               style: TextStyle(
-                fontSize: large ? 15 : 13.5,
+                fontSize: large ? 15 : 13,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),
             ),
           ),
           if (canSwitch) ...[
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             _MiniSwitch(on: available, color: color),
           ],
         ],
