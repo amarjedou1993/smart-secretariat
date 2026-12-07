@@ -791,35 +791,30 @@ class _VisitDetails extends ConsumerWidget {
             },
           ),
           const SizedBox(height: Space.s),
-          Row(
-            children: [
-              if (role?.canManageAgenda ?? false) ...[
-                Expanded(
-                  child: PillButton(
-                    label: l.giveAppointment,
-                    kind: PillKind.outline,
-                    height: 48,
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      showAppointmentEditor(
-                        context,
-                        fromVisit: v,
-                        start: DateTime(now.year, now.month, now.day + 1, 9),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(width: Space.s),
-              ],
-              Expanded(
-                child: PillButton(
-                  label: l.visitorLeft,
-                  kind: PillKind.ghost,
-                  height: 48,
-                  onPressed: () => service.leave(v),
-                ),
-              ),
-            ],
+          // Secondary actions stacked full width: long French labels
+          // never wrap inside a half-width button.
+          if (role?.canManageAgenda ?? false) ...[
+            PillButton(
+              label: l.giveAppointment,
+              kind: PillKind.outline,
+              height: 48,
+              icon: const Icon(PhosphorIconsLight.calendarDots, size: 18),
+              onPressed: () {
+                Navigator.of(context).pop();
+                showAppointmentEditor(
+                  context,
+                  fromVisit: v,
+                  start: DateTime(now.year, now.month, now.day + 1, 9),
+                );
+              },
+            ),
+            const SizedBox(height: Space.s),
+          ],
+          PillButton(
+            label: l.visitorLeft,
+            kind: PillKind.ghost,
+            height: 48,
+            onPressed: () => service.leave(v),
           ),
         ],
       ),
