@@ -1264,7 +1264,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chooseRecipients => 'Choisissez au moins une personne.';
 
   @override
-  String get reportDone => 'Terminé';
+  String get reportDone => 'Instructions terminées';
 
   @override
   String get quickAudiencesBody =>
@@ -2060,4 +2060,121 @@ class AppLocalizationsFr extends AppLocalizations {
   String briefSpeechDay(String items) {
     return 'Aujourd\'hui : $items.';
   }
+
+  @override
+  String get reportTitle => 'Rapport hebdomadaire du cabinet';
+
+  @override
+  String reportWeek(String from, String to) {
+    return 'Semaine du $from au $to';
+  }
+
+  @override
+  String get reportKeyFigures => 'Chiffres clés';
+
+  @override
+  String get reportWeekMeetings => 'Réunions de la semaine';
+
+  @override
+  String get reportLate => 'Instructions en retard';
+
+  @override
+  String get reportUpcoming => 'Agenda des sept prochains jours';
+
+  @override
+  String get reportAppointments => 'Audiences tenues';
+
+  @override
+  String get reportVip => 'dont visites VIP et diplomatiques';
+
+  @override
+  String get reportVisitors => 'Visiteurs reçus';
+
+  @override
+  String get reportWait => 'Attente moyenne en salle';
+
+  @override
+  String get reportMeetingsHeld => 'Réunions tenues';
+
+  @override
+  String get reportDecisions => 'Décisions prises en réunion';
+
+  @override
+  String get reportGiven => 'Instructions données';
+
+  @override
+  String get reportOnTime => 'Terminées dans les délais';
+
+  @override
+  String get reportLateCount => 'Instructions en retard';
+
+  @override
+  String get reportRequests => 'Demandes reçues / traitées';
+
+  @override
+  String get reportSummons => 'Convocations envoyées';
+
+  @override
+  String get reportSummonAnswer => 'Délai moyen de réponse';
+
+  @override
+  String get reportColDate => 'Date';
+
+  @override
+  String get reportColSubject => 'Objet';
+
+  @override
+  String get reportColPeople => 'Participants';
+
+  @override
+  String get reportColDecisions => 'Décisions';
+
+  @override
+  String get reportColOwner => 'Responsable';
+
+  @override
+  String get reportColDue => 'Échéance';
+
+  @override
+  String get reportColLate => 'Retard';
+
+  @override
+  String get reportColVisitor => 'Visiteur';
+
+  @override
+  String get reportColCategory => 'Catégorie';
+
+  @override
+  String get reportNone => 'Aucun élément';
+
+  @override
+  String reportFooter(String date) {
+    return 'Document interne · généré le $date';
+  }
+
+  @override
+  String reportDays(int days) {
+    return '$days j';
+  }
+
+  @override
+  String get reportButton => 'Rapport de la semaine';
+
+  @override
+  String get reportReady => 'Le rapport de la semaine est prêt.';
+
+  @override
+  String get reportOpen => 'Voir le rapport';
+
+  @override
+  String get reportPreparing => 'Préparation du rapport…';
+
+  @override
+  String get reportFile => 'rapport-hebdomadaire';
+
+  @override
+  String get reportPrint => 'Imprimer';
+
+  @override
+  String get reportDownload => 'Télécharger';
 }

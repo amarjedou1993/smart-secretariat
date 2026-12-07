@@ -2354,7 +2354,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportDone.
   ///
   /// In fr, this message translates to:
-  /// **'Terminé'**
+  /// **'Instructions terminées'**
   String get reportDone;
 
   /// No description provided for @quickAudiencesBody.
@@ -3688,6 +3688,228 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aujourd\'hui : {items}.'**
   String briefSpeechDay(String items);
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport hebdomadaire du cabinet'**
+  String get reportTitle;
+
+  /// No description provided for @reportWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semaine du {from} au {to}'**
+  String reportWeek(String from, String to);
+
+  /// No description provided for @reportKeyFigures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffres clés'**
+  String get reportKeyFigures;
+
+  /// No description provided for @reportWeekMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions de la semaine'**
+  String get reportWeekMeetings;
+
+  /// No description provided for @reportLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions en retard'**
+  String get reportLate;
+
+  /// No description provided for @reportUpcoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda des sept prochains jours'**
+  String get reportUpcoming;
+
+  /// No description provided for @reportAppointments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audiences tenues'**
+  String get reportAppointments;
+
+  /// No description provided for @reportVip.
+  ///
+  /// In fr, this message translates to:
+  /// **'dont visites VIP et diplomatiques'**
+  String get reportVip;
+
+  /// No description provided for @reportVisitors.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteurs reçus'**
+  String get reportVisitors;
+
+  /// No description provided for @reportWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente moyenne en salle'**
+  String get reportWait;
+
+  /// No description provided for @reportMeetingsHeld.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions tenues'**
+  String get reportMeetingsHeld;
+
+  /// No description provided for @reportDecisions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décisions prises en réunion'**
+  String get reportDecisions;
+
+  /// No description provided for @reportGiven.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions données'**
+  String get reportGiven;
+
+  /// No description provided for @reportOnTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées dans les délais'**
+  String get reportOnTime;
+
+  /// No description provided for @reportLateCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions en retard'**
+  String get reportLateCount;
+
+  /// No description provided for @reportRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes reçues / traitées'**
+  String get reportRequests;
+
+  /// No description provided for @reportSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convocations envoyées'**
+  String get reportSummons;
+
+  /// No description provided for @reportSummonAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai moyen de réponse'**
+  String get reportSummonAnswer;
+
+  /// No description provided for @reportColDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get reportColDate;
+
+  /// No description provided for @reportColSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet'**
+  String get reportColSubject;
+
+  /// No description provided for @reportColPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Participants'**
+  String get reportColPeople;
+
+  /// No description provided for @reportColDecisions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décisions'**
+  String get reportColDecisions;
+
+  /// No description provided for @reportColOwner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable'**
+  String get reportColOwner;
+
+  /// No description provided for @reportColDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance'**
+  String get reportColDue;
+
+  /// No description provided for @reportColLate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retard'**
+  String get reportColLate;
+
+  /// No description provided for @reportColVisitor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteur'**
+  String get reportColVisitor;
+
+  /// No description provided for @reportColCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get reportColCategory;
+
+  /// No description provided for @reportNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun élément'**
+  String get reportNone;
+
+  /// No description provided for @reportFooter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Document interne · généré le {date}'**
+  String reportFooter(String date);
+
+  /// No description provided for @reportDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} j'**
+  String reportDays(int days);
+
+  /// No description provided for @reportButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport de la semaine'**
+  String get reportButton;
+
+  /// No description provided for @reportReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rapport de la semaine est prêt.'**
+  String get reportReady;
+
+  /// No description provided for @reportOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le rapport'**
+  String get reportOpen;
+
+  /// No description provided for @reportPreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation du rapport…'**
+  String get reportPreparing;
+
+  /// No description provided for @reportFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'rapport-hebdomadaire'**
+  String get reportFile;
+
+  /// No description provided for @reportPrint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get reportPrint;
+
+  /// No description provided for @reportDownload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger'**
+  String get reportDownload;
 }
 
 class _AppLocalizationsDelegate

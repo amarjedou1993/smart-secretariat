@@ -1251,7 +1251,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseRecipients => 'اختر شخصًا واحدًا على الأقل.';
 
   @override
-  String get reportDone => 'منجزة';
+  String get reportDone => 'تعليمات أُنجزت';
 
   @override
   String get quickAudiencesBody => 'معالجة طلبات المقابلة من الموظفين.';
@@ -2061,4 +2061,121 @@ class AppLocalizationsAr extends AppLocalizations {
   String briefSpeechDay(String items) {
     return 'اليوم: $items.';
   }
+
+  @override
+  String get reportTitle => 'التقرير الأسبوعي للديوان';
+
+  @override
+  String reportWeek(String from, String to) {
+    return 'الأسبوع من $from إلى $to';
+  }
+
+  @override
+  String get reportKeyFigures => 'أهم الأرقام';
+
+  @override
+  String get reportWeekMeetings => 'اجتماعات الأسبوع';
+
+  @override
+  String get reportLate => 'تعليمات متأخرة';
+
+  @override
+  String get reportUpcoming => 'برنامج الأيام السبعة القادمة';
+
+  @override
+  String get reportAppointments => 'مقابلات أُجريت';
+
+  @override
+  String get reportVip => 'منها زيارات كبار الشخصيات والدبلوماسيين';
+
+  @override
+  String get reportVisitors => 'زوار استُقبلوا';
+
+  @override
+  String get reportWait => 'متوسط الانتظار في القاعة';
+
+  @override
+  String get reportMeetingsHeld => 'اجتماعات عُقدت';
+
+  @override
+  String get reportDecisions => 'قرارات اتُّخذت في الاجتماعات';
+
+  @override
+  String get reportGiven => 'تعليمات صدرت';
+
+  @override
+  String get reportOnTime => 'أُنجزت في الآجال';
+
+  @override
+  String get reportLateCount => 'تعليمات متأخرة';
+
+  @override
+  String get reportRequests => 'طلبات وردت / عولجت';
+
+  @override
+  String get reportSummons => 'استدعاءات أُرسلت';
+
+  @override
+  String get reportSummonAnswer => 'متوسط مدة الرد';
+
+  @override
+  String get reportColDate => 'التاريخ';
+
+  @override
+  String get reportColSubject => 'الموضوع';
+
+  @override
+  String get reportColPeople => 'المشاركون';
+
+  @override
+  String get reportColDecisions => 'القرارات';
+
+  @override
+  String get reportColOwner => 'المسؤول';
+
+  @override
+  String get reportColDue => 'الأجل';
+
+  @override
+  String get reportColLate => 'التأخير';
+
+  @override
+  String get reportColVisitor => 'الزائر';
+
+  @override
+  String get reportColCategory => 'الفئة';
+
+  @override
+  String get reportNone => 'لا شيء';
+
+  @override
+  String reportFooter(String date) {
+    return 'وثيقة داخلية · أُعدّت في $date';
+  }
+
+  @override
+  String reportDays(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get reportButton => 'تقرير الأسبوع';
+
+  @override
+  String get reportReady => 'تقرير الأسبوع جاهز.';
+
+  @override
+  String get reportOpen => 'عرض التقرير';
+
+  @override
+  String get reportPreparing => 'جارٍ إعداد التقرير…';
+
+  @override
+  String get reportFile => 'التقرير-الأسبوعي';
+
+  @override
+  String get reportPrint => 'طباعة';
+
+  @override
+  String get reportDownload => 'تنزيل';
 }

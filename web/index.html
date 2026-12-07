@@ -44,6 +44,9 @@
   <title>Smart Secretariat</title>
   <meta name="theme-color" content="#06261B">
   <link rel="manifest" href="manifest.json">
+  <!-- pdf.js served by the app itself (weekly report preview): works on
+       the ministry's network without internet. -->
+  <script>window.dartPdfJsBaseUrl = new URL('pdfjs/', document.baseURI).href;</script>
 </head>
 <body style="margin:0;background:radial-gradient(circle at 50% 40%,#0F3A2C 0%,#06261B 55%,#03130E 100%);min-height:100vh">
   <div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;transition:opacity .4s">

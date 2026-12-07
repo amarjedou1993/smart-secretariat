@@ -654,7 +654,7 @@
   "withdrawInstruction": "Retirer l'instruction",
   "noOpenInstructions": "Rien en attente.",
   "chooseRecipients": "Choisissez au moins une personne.",
-  "reportDone": "Terminé",
+  "reportDone": "Instructions terminées",
   "quickAudiencesBody": "Traiter les demandes d’audience des collaborateurs.",
   "quickInstructionsBody": "Suivre ce que le Ministre a demandé.",
   "appointmentCancelledTitle": "Rendez-vous annulé",
@@ -1091,5 +1091,66 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportTitle": "Rapport hebdomadaire du cabinet",
+  "reportWeek": "Semaine du {from} au {to}",
+  "@reportWeek": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "reportKeyFigures": "Chiffres clés",
+  "reportWeekMeetings": "Réunions de la semaine",
+  "reportLate": "Instructions en retard",
+  "reportUpcoming": "Agenda des sept prochains jours",
+  "reportAppointments": "Audiences tenues",
+  "reportVip": "dont visites VIP et diplomatiques",
+  "reportVisitors": "Visiteurs reçus",
+  "reportWait": "Attente moyenne en salle",
+  "reportMeetingsHeld": "Réunions tenues",
+  "reportDecisions": "Décisions prises en réunion",
+  "reportGiven": "Instructions données",
+  "reportOnTime": "Terminées dans les délais",
+  "reportLateCount": "Instructions en retard",
+  "reportRequests": "Demandes reçues / traitées",
+  "reportSummons": "Convocations envoyées",
+  "reportSummonAnswer": "Délai moyen de réponse",
+  "reportColDate": "Date",
+  "reportColSubject": "Objet",
+  "reportColPeople": "Participants",
+  "reportColDecisions": "Décisions",
+  "reportColOwner": "Responsable",
+  "reportColDue": "Échéance",
+  "reportColLate": "Retard",
+  "reportColVisitor": "Visiteur",
+  "reportColCategory": "Catégorie",
+  "reportNone": "Aucun élément",
+  "reportFooter": "Document interne · généré le {date}",
+  "@reportFooter": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDays": "{days} j",
+  "@reportDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportButton": "Rapport de la semaine",
+  "reportReady": "Le rapport de la semaine est prêt.",
+  "reportOpen": "Voir le rapport",
+  "reportPreparing": "Préparation du rapport…",
+  "reportFile": "rapport-hebdomadaire",
+  "reportPrint": "Imprimer",
+  "reportDownload": "Télécharger"
 }

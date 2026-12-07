@@ -17,6 +17,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import 'weekly_pdf.dart';
 
 const _vipGold = Palette.goldLight;
 const _late = Palette.alert;
@@ -39,12 +40,25 @@ class BriefScreen extends ConsumerWidget {
       location: '/brief',
       title: l.navBrief,
       subtitle: l.briefSubtitle,
+      actions: [
+        PillButton(
+          label: l.reportButton,
+          kind: PillKind.outline,
+          icon: const Icon(PhosphorIconsLight.newspaper, size: 20),
+          onPressed: () => showWeeklyReport(context),
+        ),
+      ],
       child: ListView(
         padding: EdgeInsets.only(
           bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
         ),
         children: [
           Reveal(child: _Masthead(brief: b)),
+          // Thursday afternoon: the week's report is ready for the cabinet.
+          if (b.now.weekday == DateTime.thursday && b.now.hour >= 12) ...[
+            const SizedBox(height: Space.m),
+            Reveal(index: 1, child: const _ReportReady()),
+          ],
           const SizedBox(height: Space.l),
           if (wide)
             Row(
@@ -818,5 +832,45 @@ class _BriefAutoOpenState extends ConsumerState<BriefAutoOpen> {
       (_, _) => _check(),
     );
     return widget.child;
+  }
+}
+
+class _ReportReady extends StatelessWidget {
+  const _ReportReady();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: () => showWeeklyReport(context),
+      child: Container(
+        padding: const EdgeInsets.all(Space.m),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(color: Palette.gold.withValues(alpha: .45)),
+          color: Palette.gold.withValues(alpha: .08),
+        ),
+        child: Row(
+          children: [
+            const IconBadge(PhosphorIconsLight.newspaper, size: 40),
+            const SizedBox(width: Space.sm),
+            Expanded(child: Text(l.reportReady, style: text.titleMedium)),
+            Text(
+              l.reportOpen,
+              style: text.labelLarge?.copyWith(color: Palette.gold),
+            ),
+            const SizedBox(width: Space.xs),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? PhosphorIconsLight.arrowLeft
+                  : PhosphorIconsLight.arrowRight,
+              size: 16,
+              color: Palette.gold,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

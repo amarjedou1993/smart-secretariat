@@ -10,7 +10,13 @@ void main() {
   final files = Directory('lib')
       .listSync(recursive: true)
       .whereType<File>()
-      .where((f) => f.path.endsWith('.dart') && !f.path.contains('/theme/'));
+      // Printed documents (*_pdf.dart) are laid out in print points.
+      .where(
+        (f) =>
+            f.path.endsWith('.dart') &&
+            !f.path.contains('/theme/') &&
+            !f.path.endsWith('_pdf.dart'),
+      );
 
   List<String> offenders(RegExp re, bool Function(double) ok) => [
     for (final f in files)
