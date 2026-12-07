@@ -384,7 +384,9 @@ class _NotifRow extends ConsumerWidget {
       ),
       NotifKind.audience => (
         _face(people[i.audience!.fromPersonId], i.audience!.fromName),
-        l.notifAudience(i.audience!.fromName),
+        i.audience!.isMeeting
+            ? l.notifMeetingRequest(i.audience!.fromName)
+            : l.notifAudience(i.audience!.fromName),
         i.audience!.subject,
         i.audience!.urgent ? Palette.alert : Palette.gold,
       ),

@@ -44,6 +44,7 @@ void main() {
     '/admin/directory',
     '/admin/accounts',
     '/admin/visitor-categories',
+    '/admin/organs',
     '/admin/audit',
     '/admin/devices',
     '/admin/settings',

@@ -26,6 +26,7 @@ import '../features/meetings/meetings_screen.dart';
 import '../features/admin/audit_screen.dart';
 import '../features/admin/devices_screen.dart';
 import '../features/admin/settings_screen.dart';
+import '../features/organs/organs_ui.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
@@ -165,6 +166,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/notifications',
         pageBuilder: (_, state) => _page(state, const NotificationsScreen()),
+      ),
+      GoRoute(
+        path: '/admin/organs',
+        pageBuilder: (_, state) => _page(state, const OrgansAdminScreen()),
       ),
       GoRoute(
         path: '/admin/audit',

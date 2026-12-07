@@ -1952,7 +1952,7 @@ abstract class AppLocalizations {
   /// No description provided for @audiencesSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Les demandes des responsables pour voir le Ministre.'**
+  /// **'Voir le Ministre, ou réunir des collègues et des organismes sous tutelle.'**
   String get audiencesSubtitle;
 
   /// No description provided for @toDecide.
@@ -2054,7 +2054,7 @@ abstract class AppLocalizations {
   /// No description provided for @audiencesTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Demandes d\'audience'**
+  /// **'Demandes d\'audience et de réunion'**
   String get audiencesTitle;
 
   /// No description provided for @navInstructions.
@@ -3292,6 +3292,234 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Saisissez le nom du ministère.'**
   String get errMinistryName;
+
+  /// No description provided for @auditMeetingRequested.
+  ///
+  /// In fr, this message translates to:
+  /// **'a demandé une réunion'**
+  String get auditMeetingRequested;
+
+  /// No description provided for @auditOrganSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a mis à jour un organisme'**
+  String get auditOrganSaved;
+
+  /// No description provided for @organsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organismes sous tutelle'**
+  String get organsTitle;
+
+  /// No description provided for @navOrgans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organismes'**
+  String get navOrgans;
+
+  /// No description provided for @organsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les organismes rattachés au ministère, leurs responsables et contacts.'**
+  String get organsSubtitle;
+
+  /// No description provided for @addOrgan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel organisme'**
+  String get addOrgan;
+
+  /// No description provided for @editOrgan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'organisme'**
+  String get editOrgan;
+
+  /// No description provided for @organNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get organNameFr;
+
+  /// No description provided for @organNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe'**
+  String get organNameAr;
+
+  /// No description provided for @organShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sigle'**
+  String get organShort;
+
+  /// No description provided for @organHead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable'**
+  String get organHead;
+
+  /// No description provided for @organHeadTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction du responsable'**
+  String get organHeadTitle;
+
+  /// No description provided for @organPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get organPhone;
+
+  /// No description provided for @organContacts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres contacts'**
+  String get organContacts;
+
+  /// No description provided for @addContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un contact'**
+  String get addContact;
+
+  /// No description provided for @contactName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get contactName;
+
+  /// No description provided for @contactTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fonction'**
+  String get contactTitle;
+
+  /// No description provided for @errOrganName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez le nom de l\'organisme.'**
+  String get errOrganName;
+
+  /// No description provided for @organSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisme enregistré'**
+  String get organSaved;
+
+  /// No description provided for @noOrgans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun organisme pour l\'instant.'**
+  String get noOrgans;
+
+  /// No description provided for @outsideGuests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invités extérieurs'**
+  String get outsideGuests;
+
+  /// No description provided for @outsideHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ministère, sans l\'application : le secrétariat les prévient.'**
+  String get outsideHint;
+
+  /// No description provided for @bodiesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organismes concernés'**
+  String get bodiesLabel;
+
+  /// No description provided for @addGuest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un invité'**
+  String get addGuest;
+
+  /// No description provided for @requestMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander une réunion'**
+  String get requestMeeting;
+
+  /// No description provided for @requestMeetingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec un organisme sous tutelle ou des collègues : le Ministre et le secrétariat la reçoivent.'**
+  String get requestMeetingHint;
+
+  /// No description provided for @meetingRequestBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de réunion'**
+  String get meetingRequestBadge;
+
+  /// No description provided for @newMeetingRequestAlert.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de réunion'**
+  String get newMeetingRequestAlert;
+
+  /// No description provided for @urgentMeetingRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de réunion urgente'**
+  String get urgentMeetingRequest;
+
+  /// No description provided for @meetingRequestAcceptedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réunion est convoquée : {when}.'**
+  String meetingRequestAcceptedBody(String when);
+
+  /// No description provided for @acceptMeetingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer cette réunion'**
+  String get acceptMeetingTitle;
+
+  /// No description provided for @convokeAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer'**
+  String get convokeAction;
+
+  /// No description provided for @attendeesWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collègues à inviter'**
+  String get attendeesWanted;
+
+  /// No description provided for @meetingRequestSubjectHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Couverture médiatique de la Semaine du livre'**
+  String get meetingRequestSubjectHint;
+
+  /// No description provided for @errMeetingSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez l\'objet de la réunion.'**
+  String get errMeetingSubject;
+
+  /// No description provided for @organPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun contact} =1{1 contact} other{{count} contacts}}'**
+  String organPeople(int count);
+
+  /// No description provided for @callOrgan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get callOrgan;
+
+  /// No description provided for @notifMeetingRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} demande une réunion'**
+  String notifMeetingRequest(String name);
 }
 
 class _AppLocalizationsDelegate

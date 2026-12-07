@@ -755,7 +755,23 @@ class AudienceRequest {
     this.decidedBy,
     this.decidedAt,
     this.appointmentId,
+    this.kind = RequestKind.audience,
+    this.organIds = const [],
+    this.attendeeIds = const [],
+    this.meetingId,
   });
+
+  /// An audience with the minister, or a meeting to convene.
+  final RequestKind kind;
+
+  /// Meeting requests: bodies under supervision and staff to invite.
+  final List<String> organIds;
+  final List<String> attendeeIds;
+
+  /// The meeting created when a meeting request is accepted.
+  final String? meetingId;
+
+  bool get isMeeting => kind == RequestKind.meeting;
 
   final String id;
   final String fromUid;
@@ -797,8 +813,13 @@ class AudienceRequest {
     String? appointmentId,
     List<DateTime>? preferred,
     String? requesterNote,
+    String? meetingId,
   }) => AudienceRequest(
     id: id ?? this.id,
+    kind: kind,
+    organIds: organIds,
+    attendeeIds: attendeeIds,
+    meetingId: meetingId ?? this.meetingId,
     fromUid: fromUid,
     fromPersonId: fromPersonId,
     fromName: fromName,
@@ -836,34 +857,46 @@ class AudienceRequest {
     'decidedBy': decidedBy,
     'decidedAt': decidedAt,
     'appointmentId': appointmentId,
+    'kind': kind.name,
+    'organIds': organIds,
+    'attendeeIds': attendeeIds,
+    'meetingId': meetingId,
   };
 
-  factory AudienceRequest.fromMap(String id, Map<String, Object?> m) =>
-      AudienceRequest(
-        id: id,
-        fromUid: m['fromUid'] as String,
-        fromPersonId: m['fromPersonId'] as String,
-        fromName: m['fromName'] as String,
-        fromTitleFr: (m['fromTitleFr'] as String?) ?? '',
-        fromTitleAr: (m['fromTitleAr'] as String?) ?? '',
-        subject: m['subject'] as String,
-        urgent: (m['urgent'] as bool?) ?? false,
-        minutes: (m['minutes'] as num?)?.toInt() ?? 30,
-        preferred: [
-          for (final p in (m['preferred'] as List?) ?? const []) _date(p)!,
-        ],
-        requesterNote: m['requesterNote'] as String?,
-        createdAt: _date(m['createdAt'])!,
-        status: AudienceStatus.values.byName(
-          (m['status'] as String?) ?? 'pending',
-        ),
-        scheduledStart: _date(m['scheduledStart']),
-        note: m['note'] as String?,
-        decidedBy: m['decidedBy'] as String?,
-        decidedAt: _date(m['decidedAt']),
-        appointmentId: m['appointmentId'] as String?,
-      );
+  factory AudienceRequest.fromMap(
+    String id,
+    Map<String, Object?> m,
+  ) => AudienceRequest(
+    id: id,
+    fromUid: m['fromUid'] as String,
+    fromPersonId: m['fromPersonId'] as String,
+    fromName: m['fromName'] as String,
+    fromTitleFr: (m['fromTitleFr'] as String?) ?? '',
+    fromTitleAr: (m['fromTitleAr'] as String?) ?? '',
+    subject: m['subject'] as String,
+    urgent: (m['urgent'] as bool?) ?? false,
+    minutes: (m['minutes'] as num?)?.toInt() ?? 30,
+    preferred: [
+      for (final p in (m['preferred'] as List?) ?? const []) _date(p)!,
+    ],
+    requesterNote: m['requesterNote'] as String?,
+    createdAt: _date(m['createdAt'])!,
+    status: AudienceStatus.values.byName((m['status'] as String?) ?? 'pending'),
+    scheduledStart: _date(m['scheduledStart']),
+    note: m['note'] as String?,
+    decidedBy: m['decidedBy'] as String?,
+    decidedAt: _date(m['decidedAt']),
+    appointmentId: m['appointmentId'] as String?,
+    kind: m['kind'] == 'meeting' ? RequestKind.meeting : RequestKind.audience,
+    organIds: [for (final o in (m['organIds'] as List?) ?? const []) '$o'],
+    attendeeIds: [
+      for (final o in (m['attendeeIds'] as List?) ?? const []) '$o',
+    ],
+    meetingId: m['meetingId'] as String?,
+  );
 }
+
+enum RequestKind { audience, meeting }
 
 enum InstructionPriority { normal, high, urgent }
 
@@ -1112,10 +1145,23 @@ class Meeting {
     this.decisions = const [],
     this.cancelled = false,
     this.closedAt,
+    this.organIds = const [],
+    this.guests = const [],
+    this.requestId,
   });
 
   final String id;
   final String title;
+
+  /// Bodies under the ministry's supervision taking part.
+  final List<String> organIds;
+
+  /// People from outside the ministry (no app): the secretariat
+  /// contacts them.
+  final List<MeetingGuest> guests;
+
+  /// The staff request this meeting came from, if any.
+  final String? requestId;
 
   /// Points to discuss, one per line.
   final String? agenda;
@@ -1154,8 +1200,13 @@ class Meeting {
     List<MeetingDecision>? decisions,
     bool? cancelled,
     DateTime? closedAt,
+    List<String>? organIds,
+    List<MeetingGuest>? guests,
   }) => Meeting(
     id: id ?? this.id,
+    organIds: organIds ?? this.organIds,
+    guests: guests ?? this.guests,
+    requestId: requestId,
     title: title ?? this.title,
     agenda: agenda ?? this.agenda,
     location: location ?? this.location,
@@ -1182,6 +1233,9 @@ class Meeting {
     'decisions': [for (final d in decisions) d.toMap()],
     'cancelled': cancelled,
     'closedAt': closedAt,
+    'organIds': organIds,
+    'guests': [for (final g in guests) g.toMap()],
+    'requestId': requestId,
   };
 
   factory Meeting.fromMap(String id, Map<String, Object?> m) => Meeting(
@@ -1203,6 +1257,123 @@ class Meeting {
     ],
     cancelled: (m['cancelled'] as bool?) ?? false,
     closedAt: _date(m['closedAt']),
+    organIds: [for (final o in (m['organIds'] as List?) ?? const []) '$o'],
+    guests: [
+      for (final g in (m['guests'] as List?) ?? const [])
+        MeetingGuest.fromMap(Map<String, Object?>.from(g as Map)),
+    ],
+    requestId: m['requestId'] as String?,
+  );
+}
+
+/// Someone from outside the ministry invited to a meeting, usually from a
+/// body under supervision.
+@immutable
+class MeetingGuest {
+  const MeetingGuest({
+    required this.name,
+    this.title,
+    this.organId,
+    this.phone,
+  });
+  final String name;
+  final String? title;
+  final String? organId;
+  final String? phone;
+
+  Map<String, Object?> toMap() => {
+    'name': name,
+    'title': title,
+    'organId': organId,
+    'phone': phone,
+  };
+
+  factory MeetingGuest.fromMap(Map<String, Object?> m) => MeetingGuest(
+    name: (m['name'] as String?) ?? '',
+    title: m['title'] as String?,
+    organId: m['organId'] as String?,
+    phone: m['phone'] as String?,
+  );
+}
+
+/// A body under the ministry's supervision (organisme sous tutelle): the
+/// press agency, a museum office, a library. Not staff: a card with its
+/// head and contacts, managed by the secretariat.
+@immutable
+class Organ {
+  const Organ({
+    required this.id,
+    required this.nameFr,
+    required this.nameAr,
+    this.shortName,
+    this.headName,
+    this.headTitle,
+    this.phone,
+    this.contacts = const [],
+    this.active = true,
+  });
+
+  final String id;
+  final String nameFr;
+  final String nameAr;
+
+  /// Acronym shown on the card ("AMI").
+  final String? shortName;
+  final String? headName;
+  final String? headTitle;
+  final String? phone;
+  final List<MeetingGuest> contacts;
+  final bool active;
+
+  String name(bool ar) => ar && nameAr.isNotEmpty ? nameAr : nameFr;
+
+  /// Who is invited by default: the head, then the contacts.
+  List<MeetingGuest> get people => [
+    if (headName != null && headName!.isNotEmpty)
+      MeetingGuest(
+        name: headName!,
+        title: headTitle,
+        organId: id,
+        phone: phone,
+      ),
+    for (final c in contacts)
+      MeetingGuest(name: c.name, title: c.title, organId: id, phone: c.phone),
+  ];
+
+  String get monogram {
+    final s = shortName?.trim();
+    if (s != null && s.isNotEmpty) return s;
+    final words = nameFr
+        .split(RegExp(r'\s+'))
+        .where((w) => w.length > 3)
+        .take(3);
+    return words.map((w) => w[0].toUpperCase()).join();
+  }
+
+  Map<String, Object?> toMap() => {
+    'nameFr': nameFr,
+    'nameAr': nameAr,
+    'shortName': shortName,
+    'headName': headName,
+    'headTitle': headTitle,
+    'phone': phone,
+    'contacts': [for (final c in contacts) c.toMap()],
+    'active': active,
+  };
+
+  factory Organ.fromMap(String id, Map<String, Object?> m) => Organ(
+    id: id,
+    nameFr: (m['nameFr'] as String?) ?? '',
+    nameAr: (m['nameAr'] as String?) ?? '',
+    shortName: m['shortName'] as String?,
+    headName: m['headName'] as String?,
+    headTitle: m['headTitle'] as String?,
+    phone: m['phone'] as String?,
+    contacts: [
+      for (final c in (m['contacts'] as List?) ?? const [])
+        MeetingGuest.fromMap(Map<String, Object?>.from(c as Map)),
+    ],
+    active: (m['active'] as bool?) ?? true,
   );
 }
 
@@ -1232,8 +1403,10 @@ enum AuditAction {
   meetingCancelled(AuditArea.meetings),
   meetingClosed(AuditArea.meetings),
   decisionRecorded(AuditArea.meetings),
+  meetingRequested(AuditArea.meetings),
   personSaved(AuditArea.directory),
   personArchived(AuditArea.directory),
+  organSaved(AuditArea.directory),
   photoApproved(AuditArea.directory),
   photoRejected(AuditArea.directory),
   accountCreated(AuditArea.accounts),

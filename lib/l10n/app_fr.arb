@@ -528,7 +528,7 @@
   "acceptAudienceTitle": "Accepter l'audience",
   "proposeAudienceTitle": "Proposer un autre moment",
   "declineAudienceTitle": "Refuser l'audience",
-  "audiencesSubtitle": "Les demandes des responsables pour voir le Ministre.",
+  "audiencesSubtitle": "Voir le Ministre, ou réunir des collègues et des organismes sous tutelle.",
   "toDecide": "À traiter",
   "answered": "Traitées",
   "noPendingAudiences": "Aucune demande en attente.",
@@ -580,7 +580,7 @@
       }
     }
   },
-  "audiencesTitle": "Demandes d'audience",
+  "audiencesTitle": "Demandes d'audience et de réunion",
   "navInstructions": "Instructions",
   "instructionsSubtitle": "Ce que le Ministre a demandé, et où en est chacun.",
   "newInstruction": "Nouvelle instruction",
@@ -955,5 +955,64 @@
   "voiceLabel": "Annoncer à voix haute",
   "voiceHint": "Visiteurs prioritaires et convocations sont annoncés par la tablette, en plus du carillon.",
   "settingsSaved": "Réglages enregistrés",
-  "errMinistryName": "Saisissez le nom du ministère."
+  "errMinistryName": "Saisissez le nom du ministère.",
+  "auditMeetingRequested": "a demandé une réunion",
+  "auditOrganSaved": "a mis à jour un organisme",
+  "organsTitle": "Organismes sous tutelle",
+  "navOrgans": "Organismes",
+  "organsSubtitle": "Les organismes rattachés au ministère, leurs responsables et contacts.",
+  "addOrgan": "Nouvel organisme",
+  "editOrgan": "Modifier l'organisme",
+  "organNameFr": "Nom en français",
+  "organNameAr": "Nom en arabe",
+  "organShort": "Sigle",
+  "organHead": "Responsable",
+  "organHeadTitle": "Fonction du responsable",
+  "organPhone": "Téléphone",
+  "organContacts": "Autres contacts",
+  "addContact": "Ajouter un contact",
+  "contactName": "Nom",
+  "contactTitle": "Fonction",
+  "errOrganName": "Saisissez le nom de l'organisme.",
+  "organSaved": "Organisme enregistré",
+  "noOrgans": "Aucun organisme pour l'instant.",
+  "outsideGuests": "Invités extérieurs",
+  "outsideHint": "Hors ministère, sans l'application : le secrétariat les prévient.",
+  "bodiesLabel": "Organismes concernés",
+  "addGuest": "Ajouter un invité",
+  "requestMeeting": "Demander une réunion",
+  "requestMeetingHint": "Avec un organisme sous tutelle ou des collègues : le Ministre et le secrétariat la reçoivent.",
+  "meetingRequestBadge": "Demande de réunion",
+  "newMeetingRequestAlert": "Demande de réunion",
+  "urgentMeetingRequest": "Demande de réunion urgente",
+  "meetingRequestAcceptedBody": "Votre réunion est convoquée : {when}.",
+  "@meetingRequestAcceptedBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptMeetingTitle": "Convoquer cette réunion",
+  "convokeAction": "Convoquer",
+  "attendeesWanted": "Collègues à inviter",
+  "meetingRequestSubjectHint": "Ex. Couverture médiatique de la Semaine du livre",
+  "errMeetingSubject": "Indiquez l'objet de la réunion.",
+  "organPeople": "{count, plural, =0{Aucun contact} =1{1 contact} other{{count} contacts}}",
+  "@organPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "callOrgan": "Appeler",
+  "notifMeetingRequest": "{name} demande une réunion",
+  "@notifMeetingRequest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

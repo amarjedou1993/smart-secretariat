@@ -267,3 +267,26 @@ class FirebaseSettingsRepository implements SettingsRepository {
   @override
   Future<void> save(AppSettings settings) => _doc.set(settings.toMap());
 }
+
+class FirebaseOrganRepository implements OrganRepository {
+  FirebaseOrganRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col =>
+      _db.collection('organs');
+
+  @override
+  Stream<List<Organ>> watchAll() => _col.snapshots().map(
+    (s) =>
+        s.docs.map((d) => Organ.fromMap(d.id, d.data())).toList()
+          ..sort((a, b) => a.nameFr.compareTo(b.nameFr)),
+  );
+
+  @override
+  Future<Organ> save(Organ organ) async {
+    final ref = organ.id.isEmpty ? _col.doc() : _col.doc(organ.id);
+    await ref.set(organ.toMap());
+    return Organ.fromMap(ref.id, organ.toMap());
+  }
+}

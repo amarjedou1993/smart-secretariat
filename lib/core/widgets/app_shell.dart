@@ -103,6 +103,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsFill.notePencil,
       l.navManageDirectory,
     ),
+  if (role?.canManageDirectory ?? false)
+    NavDest(
+      '/admin/organs',
+      PhosphorIconsLight.buildings,
+      PhosphorIconsFill.buildings,
+      l.navOrgans,
+    ),
   if (role?.canManageVisitorCategories ?? false)
     NavDest(
       '/admin/visitor-categories',

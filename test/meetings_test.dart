@@ -188,4 +188,90 @@ void main() {
     expect(presence['p-ma'], Presence.meeting);
     expect(presence['p-ac'], isNot(Presence.meeting));
   });
+
+  testWidgets('a director asks for a meeting with a body; it is convened', (
+    tester,
+  ) async {
+    final (container, _) = await _pump(tester, _director);
+    final svc = container.read(meetingServiceProvider);
+    final me = _person('p-sb');
+    final r = await svc.request(
+      me: me,
+      subject: 'Exposition des manuscrits à la presse',
+      urgent: false,
+      minutes: 60,
+      preferred: [_clock.add(const Duration(days: 2))],
+      organIds: const ['org-presse'],
+      attendeeIds: const ['p-ma'],
+    );
+    expect(r.kind, RequestKind.meeting);
+    expect(r.status, AudienceStatus.pending);
+
+    // The minister or the secretariat accepts: the meeting is created.
+    final start = _clock.add(const Duration(days: 2, hours: 1));
+    final organs = {for (final o in DemoData.organs) o.id: o};
+    final m = await svc.acceptRequest(
+      r,
+      start,
+      people: DemoData.people,
+      organs: organs,
+    );
+    expect(m.inviteeIds, containsAll(['p-sb', 'p-ma']));
+    expect(m.organIds, ['org-presse']);
+    expect(m.guests.single.name, 'Mohamed Vall Ould Sidi');
+    expect(m.requestId, r.id);
+    await tester.pumpAndSettle();
+    final after = container
+        .read(myAudiencesProvider)
+        .value!
+        .firstWhere((x) => x.id == r.id);
+    expect(after.status, AudienceStatus.accepted);
+    expect(after.meetingId, m.id);
+    expect(after.scheduledStart, start);
+  });
+
+  testWidgets('an urgent meeting request rings the minister', (tester) async {
+    final (container, announcer) = await _pump(tester, _minister);
+    await container
+        .read(audienceRepositoryProvider)
+        .create(
+          AudienceRequest(
+            id: '',
+            kind: RequestKind.meeting,
+            fromUid: 'u-dir',
+            fromPersonId: 'p-sb',
+            fromName: 'Sidi Mohamed Ould Brahim',
+            fromTitleFr: 'Directeur du Patrimoine culturel',
+            fromTitleAr: 'مدير التراث الثقافي',
+            subject: 'Incident au musée',
+            urgent: true,
+            minutes: 30,
+            organIds: const ['org-musees'],
+            createdAt: _clock,
+          ),
+        );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(
+      findText('Demande de réunion urgente'.toUpperCase()),
+      findsOneWidget,
+    );
+    expect(announcer.spoken, isNotEmpty);
+    await tester.pump(const Duration(seconds: 41));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('bodies under supervision show in the directory', (tester) async {
+    final (container, _) = await _pump(tester, _minister);
+    container.read(routerProvider).go('/directory');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(findText('Organismes sous tutelle').first);
+    await tester.pumpAndSettle();
+    await tester.tap(findText('Organismes sous tutelle').first);
+    await tester.pumpAndSettle();
+    expect(findText('Agence nationale de presse'), findsOneWidget);
+    await tester.tap(findText('Agence nationale de presse'));
+    await tester.pumpAndSettle();
+    expect(findText('Khadijetou Mint Ahmed'), findsOneWidget);
+  });
 }

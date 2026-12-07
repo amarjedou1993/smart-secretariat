@@ -255,16 +255,33 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       }
       ref.read(announcerProvider).chime();
       final body = '${r.fromName} · ${r.subject}';
-      ref.read(devicePresenceProvider).notify(l.newAudienceAlert, body);
+      // An urgent meeting request rings the minister like a priority
+      // visitor: spoken aloud, red, and it stays longer.
+      final special = r.isMeeting && r.urgent && _role == Role.minister;
+      final title = r.isMeeting
+          ? (r.urgent ? l.urgentMeetingRequest : l.newMeetingRequestAlert)
+          : l.newAudienceAlert;
+      if (special) {
+        HapticFeedback.heavyImpact();
+        if (ref.read(settingsProvider).voice) {
+          final ar = Localizations.localeOf(context).languageCode == 'ar';
+          ref
+              .read(announcerProvider)
+              .announce(title, languageCode: ar ? 'ar' : 'fr');
+        }
+      }
+      ref.read(devicePresenceProvider).notify(title, body);
       _show(
         _Banner(
           id: 'aud-${r.id}-${all.length}-${_timers.length}',
-          title: l.newAudienceAlert,
+          title: title,
           body: body,
           color: r.urgent ? Palette.alert : Palette.gold,
-          icon: PhosphorIconsLight.handWaving,
+          icon: r.isMeeting
+              ? PhosphorIconsLight.usersFour
+              : PhosphorIconsLight.handWaving,
         ),
-        seconds: 14,
+        seconds: special ? 40 : 14,
       );
     }
   }
@@ -393,6 +410,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           : '\u2068${dayAndTime(context, r.scheduledStart!)}\u2069';
       final String body;
       switch (r.status) {
+        case AudienceStatus.accepted when r.isMeeting:
+          body = l.meetingRequestAcceptedBody(at);
         case AudienceStatus.accepted:
           body = l.audienceAcceptedBody(at);
         case AudienceStatus.proposed:

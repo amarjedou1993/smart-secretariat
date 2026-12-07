@@ -20,6 +20,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
+import '../organs/organs_ui.dart';
 import '../reception/reception_ui.dart';
 import '../staff/instructions_screen.dart' show askNote;
 import '../staff/staff_ui.dart' show when;
@@ -163,6 +164,7 @@ class MeetingCard extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final now = ref.watch(minuteProvider);
     final people = _peopleById(ref);
+    final organMap = ref.watch(organMapProvider);
     final m = meeting;
     final live = m.isLive(now);
     final over = m.isOver(now);
@@ -280,6 +282,35 @@ class MeetingCard extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodySmall,
+                        ),
+                      if (m.organIds.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Space.xs),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                PhosphorIconsLight.buildings,
+                                size: 14,
+                                color: Palette.gold,
+                              ),
+                              const SizedBox(width: Space.xs),
+                              Expanded(
+                                child: Text(
+                                  [
+                                    for (final id in m.organIds)
+                                      if (organMap[id] != null)
+                                        organMap[id]!.monogram,
+                                  ].join('  ·  '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall?.copyWith(
+                                    color: Palette.gold,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                   ),
@@ -590,6 +621,7 @@ class _MeetingDetails extends ConsumerWidget {
     final myId = ref.watch(currentUserProvider).value?.personId;
     final people = _peopleById(ref);
     final service = ref.read(meetingServiceProvider);
+    final organMap = ref.watch(organMapProvider);
     final m = meeting;
     final me = myId == null ? null : m.inviteeOf(myId);
     final live = m.isLive(now);
@@ -748,6 +780,19 @@ class _MeetingDetails extends ConsumerWidget {
                 ],
               ),
             ),
+          if (m.guests.isNotEmpty) ...[
+            heading(l.outsideGuests, count: m.guests.length),
+            if (manage)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: Text(l.outsideHint, style: text.bodySmall),
+              ),
+            for (final g in m.guests)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: GuestRow(guest: g, organ: organMap[g.organId]),
+              ),
+          ],
           if (!m.cancelled && (manage || m.decisions.isNotEmpty)) ...[
             heading(l.decisions, count: m.decisions.length),
             if (m.decisions.isEmpty) Text(l.noDecisions, style: text.bodySmall),
@@ -973,6 +1018,32 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
   late final _agenda = TextEditingController(text: widget.existing?.agenda);
   late final _location = TextEditingController(text: widget.existing?.location);
   late final _to = <String>{...?widget.existing?.inviteeIds};
+  late final _organIds = <String>{...?widget.existing?.organIds};
+  late final _guests = <MeetingGuest>[...?widget.existing?.guests];
+  final _guestName = TextEditingController();
+  final _guestTitle = TextEditingController();
+
+  /// Picking a body invites its head; unpicking removes its people.
+  void _toggleOrgan(Organ o) => setState(() {
+    if (_organIds.remove(o.id)) {
+      _guests.removeWhere((g) => g.organId == o.id);
+    } else {
+      _organIds.add(o.id);
+      _guests.addAll(o.people.take(1));
+    }
+  });
+
+  void _addGuest() {
+    final n = _guestName.text.trim();
+    if (n.isEmpty) return;
+    final t = _guestTitle.text.trim();
+    setState(() {
+      _guests.add(MeetingGuest(name: n, title: t.isEmpty ? null : t));
+      _guestName.clear();
+      _guestTitle.clear();
+    });
+  }
+
   late int _minutes = widget.existing?.minutes ?? 60;
   String _query = '';
   late DateTime _start = widget.existing?.start ?? _defaultStart();
@@ -991,6 +1062,8 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
     _title.dispose();
     _agenda.dispose();
     _location.dispose();
+    _guestName.dispose();
+    _guestTitle.dispose();
     super.dispose();
   }
 
@@ -1003,6 +1076,11 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
       for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
         if (p.role.isStaff) p,
     ];
+    final organs = [
+      for (final o in ref.watch(organsProvider).value ?? const <Organ>[])
+        if (o.active) o,
+    ];
+    final organMap = ref.watch(organMapProvider);
     final titleMissing = _title.text.trim().isEmpty;
     final nobody = _to.isEmpty;
     final rooms = ref.watch(settingsProvider).rooms;
@@ -1025,6 +1103,8 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
               for (final p in people)
                 if (_to.contains(p.id)) p,
             ],
+            organIds: [..._organIds],
+            guests: [..._guests],
           );
       HapticFeedback.mediumImpact();
       if (!context.mounted) return;
@@ -1175,6 +1255,68 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
               style: text.bodySmall?.copyWith(color: Palette.alert),
             ),
           ],
+          if (organs.isNotEmpty) ...[
+            const SizedBox(height: Space.l),
+            Text(l.bodiesLabel, style: text.labelSmall),
+            const SizedBox(height: Space.s),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                for (final o in organs)
+                  OrganChip(
+                    organ: o,
+                    selected: _organIds.contains(o.id),
+                    onTap: () => _toggleOrgan(o),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: Space.l),
+          Text(l.outsideGuests, style: text.labelSmall),
+          Text(l.outsideHint, style: text.bodySmall),
+          const SizedBox(height: Space.s),
+          for (final g in _guests)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: GuestRow(
+                guest: g,
+                organ: organMap[g.organId],
+                onRemove: () => setState(() => _guests.remove(g)),
+              ),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _guestName,
+                  decoration: InputDecoration(
+                    labelText: l.contactName,
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: TextField(
+                  controller: _guestTitle,
+                  onSubmitted: (_) => _addGuest(),
+                  decoration: InputDecoration(
+                    labelText: l.contactTitle,
+                    isDense: true,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: l.addGuest,
+                onPressed: _addGuest,
+                icon: const Icon(
+                  PhosphorIconsLight.plusCircle,
+                  color: Palette.gold,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: Space.l),
           TextField(
             controller: _agenda,

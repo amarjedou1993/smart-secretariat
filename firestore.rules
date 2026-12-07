@@ -142,6 +142,11 @@ service cloud.firestore {
                  .hasOnly(['invitees']));
       allow delete: if isSuperAdmin();
     }
+    // Bodies under supervision: everyone reads, the secretariat manages.
+    match /organs/{id} {
+      allow read: if hasProfile();
+      allow write: if canManageDirectory();
+    }
     // Audit log: everyone signed in writes their own lines; only the
     // super-admin reads; nobody changes or deletes a line.
     match /audit/{id} {

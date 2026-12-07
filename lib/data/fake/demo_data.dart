@@ -371,6 +371,21 @@ abstract final class DemoData {
         decidedBy: 'Monsieur le Ministre',
         decidedAt: now.subtract(const Duration(hours: 1)),
       ),
+      AudienceRequest(
+        id: 'aud-meet',
+        kind: RequestKind.meeting,
+        fromUid: 'u-em',
+        fromPersonId: 'p-em',
+        fromName: 'El Moustapha Ould Yahya',
+        fromTitleFr: 'Chargé de mission',
+        fromTitleAr: 'مكلف بمهمة',
+        subject: 'Couverture médiatique de la Semaine du livre',
+        minutes: 60,
+        organIds: const ['org-presse', 'org-biblio'],
+        attendeeIds: const ['p-ca'],
+        preferred: [tomorrow.add(const Duration(hours: 11))],
+        createdAt: now.subtract(const Duration(minutes: 50)),
+      ),
     ];
   }
 
@@ -412,6 +427,21 @@ abstract final class DemoData {
           _inv('p-sb', MeetingResponse.pending),
           _inv('p-ca', MeetingResponse.represented, 'Brahim Ould Ely'),
           _inv('p-ac', MeetingResponse.absent),
+        ],
+        organIds: const ['org-presse', 'org-manuscrits'],
+        guests: const [
+          MeetingGuest(
+            name: 'Mohamed Vall Ould Sidi',
+            title: 'Directeur général',
+            organId: 'org-presse',
+            phone: '+222 45 25 00 01',
+          ),
+          MeetingGuest(
+            name: 'Ely Cheikh Ould Hamdi',
+            title: 'Président',
+            organId: 'org-manuscrits',
+            phone: '+222 45 25 30 30',
+          ),
         ],
       ),
       Meeting(
@@ -641,6 +671,53 @@ abstract final class DemoData {
       version: 'demo',
       platform: 'Android 13 · Lenovo Tab M10',
       locale: 'ar',
+    ),
+  ];
+
+  /// Bodies under supervision, fictional heads (demo only).
+  static const organs = [
+    Organ(
+      id: 'org-presse',
+      nameFr: 'Agence nationale de presse',
+      nameAr: 'الوكالة الوطنية للصحافة',
+      shortName: 'ANP',
+      headName: 'Mohamed Vall Ould Sidi',
+      headTitle: 'Directeur général',
+      phone: '+222 45 25 00 01',
+      contacts: [
+        MeetingGuest(
+          name: 'Khadijetou Mint Ahmed',
+          title: 'Rédactrice en chef',
+          phone: '+222 45 25 00 02',
+        ),
+      ],
+    ),
+    Organ(
+      id: 'org-musees',
+      nameFr: 'Office national des musées',
+      nameAr: 'المكتب الوطني للمتاحف',
+      shortName: 'ONM',
+      headName: 'Sid’Ahmed Ould Baba',
+      headTitle: 'Directeur',
+      phone: '+222 45 25 10 10',
+    ),
+    Organ(
+      id: 'org-biblio',
+      nameFr: 'Bibliothèque nationale',
+      nameAr: 'المكتبة الوطنية',
+      shortName: 'BN',
+      headName: 'Zeinabou Mint Mohamed',
+      headTitle: 'Directrice',
+      phone: '+222 45 25 20 20',
+    ),
+    Organ(
+      id: 'org-manuscrits',
+      nameFr: 'Fondation pour la sauvegarde des villes anciennes',
+      nameAr: 'مؤسسة صون المدن القديمة',
+      shortName: 'FSVA',
+      headName: 'Ely Cheikh Ould Hamdi',
+      headTitle: 'Président',
+      phone: '+222 45 25 30 30',
     ),
   ];
 }

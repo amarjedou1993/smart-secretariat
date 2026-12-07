@@ -186,3 +186,9 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
       ? FirebaseSettingsRepository()
       : FakeSettingsRepository(),
 );
+
+final organRepositoryProvider = Provider<OrganRepository>(
+  (ref) => ref.watch(backendProvider) == Backend.firebase
+      ? FirebaseOrganRepository()
+      : FakeOrganRepository(),
+);

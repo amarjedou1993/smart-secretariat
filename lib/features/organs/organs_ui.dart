@@ -1,0 +1,572 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/admin.dart';
+import '../../app/meetings.dart';
+import '../../app/providers.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/empty_art.dart';
+import '../../core/widgets/modal.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart';
+
+/// Bodies under the ministry's supervision: their cards (directory and
+/// meetings), the detail sheet, and the secretariat's management page.
+
+/// The body's acronym in a gold-ringed tile: no logos or official arms.
+class OrganMonogram extends StatelessWidget {
+  const OrganMonogram({super.key, required this.organ, this.size = 56});
+  final Organ? organ;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = organ?.monogram ?? '?';
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * .28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1B4A39), Color(0xFF0B2C22)],
+        ),
+        border: Border.all(color: Palette.gold.withValues(alpha: .55)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(size * .1),
+        child: FittedBox(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: Fonts.serif,
+              color: Palette.goldLight,
+              fontSize: size * .38,
+              fontWeight: FontWeight.w600,
+              letterSpacing: .5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A body as a card: monogram, name, head; tap for contacts.
+class OrganCard extends StatelessWidget {
+  const OrganCard({super.key, required this.organ, this.onTap});
+  final Organ organ;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final o = organ;
+    return Pressable(
+      onTap: onTap ?? () => showOrganSheet(context, o),
+      semanticLabel: o.name(ar),
+      child: GlassCard(
+        padding: const EdgeInsets.all(Space.card),
+        child: Row(
+          children: [
+            OrganMonogram(organ: o),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    o.name(ar),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium?.copyWith(height: 1.25),
+                  ),
+                  if (o.headName != null) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      [
+                        isolate(o.headName!),
+                        if (o.headTitle != null) isolate(o.headTitle!),
+                      ].join('  ·  '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(color: Palette.gold),
+                    ),
+                  ],
+                  const SizedBox(height: Space.xs),
+                  Text(l.organPeople(o.people.length), style: text.bodySmall),
+                ],
+              ),
+            ),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? PhosphorIconsLight.caretLeft
+                  : PhosphorIconsLight.caretRight,
+              size: 18,
+              color: Palette.muted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showOrganSheet(BuildContext context, Organ organ) =>
+    showAppSheet<void>(
+      context: context,
+      builder: (_) => SheetFrame(child: _OrganDetails(organ: organ)),
+    );
+
+class _OrganDetails extends StatelessWidget {
+  const _OrganDetails({required this.organ});
+  final Organ organ;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final o = organ;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            OrganMonogram(organ: o, size: 64),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(o.name(ar), style: text.headlineSmall),
+                  Text(o.name(!ar), style: text.bodySmall),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.l),
+        SectionLabel(l.organsTitle, color: Palette.gold),
+        const SizedBox(height: Space.sm),
+        if (o.people.isEmpty)
+          Text(l.organPeople(0), style: text.bodySmall)
+        else
+          for (final g in o.people)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: GuestRow(guest: g, organ: null),
+            ),
+      ],
+    );
+  }
+}
+
+/// Someone from outside: initials, name, title, body and phone.
+class GuestRow extends StatelessWidget {
+  const GuestRow({
+    super.key,
+    required this.guest,
+    required this.organ,
+    this.onRemove,
+  });
+  final MeetingGuest guest;
+  final Organ? organ;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final g = guest;
+    final initials = g.name
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    final second = [
+      if (g.title != null && g.title!.isNotEmpty) isolate(g.title!),
+      if (organ != null) isolate(organ!.monogram),
+    ].join('  ·  ');
+    return Row(
+      children: [
+        GoldAvatar(initials: initials, size: 40),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              NameText(g.name, style: text.titleSmall),
+              if (second.isNotEmpty)
+                Text(
+                  second,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall,
+                ),
+              if (g.phone != null && g.phone!.isNotEmpty)
+                Text(
+                  '\u2066${g.phone!}\u2069',
+                  style: text.labelMedium?.copyWith(color: Palette.gold),
+                ),
+            ],
+          ),
+        ),
+        if (onRemove != null)
+          IconButton(
+            onPressed: onRemove,
+            icon: const Icon(PhosphorIconsLight.x, size: 16),
+          ),
+      ],
+    );
+  }
+}
+
+/// Small chip with the body's acronym and name, for cards and pickers.
+class OrganChip extends StatelessWidget {
+  const OrganChip({
+    super.key,
+    required this.organ,
+    this.selected = false,
+    this.onTap,
+  });
+  final Organ organ;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final body = AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Space.xs,
+        Space.xs,
+        Space.sm,
+        Space.xs,
+      ),
+      decoration: BoxDecoration(
+        color: selected ? Palette.gold : Palette.surfaceHigh,
+        borderRadius: BorderRadius.circular(Radii.chip),
+        border: Border.all(color: selected ? Palette.gold : Palette.stroke),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OrganMonogram(organ: organ, size: 28),
+          const SizedBox(width: Space.s),
+          Flexible(
+            child: Text(
+              organ.name(ar),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.labelLarge?.copyWith(
+                color: selected ? Palette.night : Palette.text,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (selected) ...[
+            const SizedBox(width: Space.xs),
+            const Icon(PhosphorIconsBold.check, size: 14, color: Palette.night),
+          ],
+        ],
+      ),
+    );
+    if (onTap == null) return body;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Pressable(
+        radius: Radii.chip,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap!();
+        },
+        child: body,
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Management page (secretariat, super-admin).
+
+class OrgansAdminScreen extends ConsumerWidget {
+  const OrgansAdminScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final async = ref.watch(organsProvider);
+    final organs = async.value ?? const <Organ>[];
+    return AppShell(
+      location: '/admin/organs',
+      title: l.organsTitle,
+      subtitle: l.organsSubtitle,
+      actions: [
+        PillButton(
+          label: l.addOrgan,
+          icon: const Icon(PhosphorIconsLight.plus, size: 20),
+          onPressed: () => showOrganEditor(context),
+        ),
+      ],
+      child: ListView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+        ),
+        children: [
+          if (async.isLoading && !async.hasValue)
+            const SkeletonList(count: 4, height: 104)
+          else if (organs.isEmpty)
+            EmptyState(
+              icon: PhosphorIconsLight.buildings,
+              message: l.noOrgans,
+              art: EmptyArt.night,
+            )
+          else
+            LayoutBuilder(
+              builder: (context, box) {
+                final cols = box.maxWidth >= 900 ? 2 : 1;
+                final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: Space.m,
+                  runSpacing: Space.m,
+                  children: [
+                    for (var i = 0; i < organs.length; i++)
+                      SizedBox(
+                        width: w,
+                        child: Reveal(
+                          index: i,
+                          child: OrganCard(
+                            organ: organs[i],
+                            onTap: () =>
+                                showOrganEditor(context, existing: organs[i]),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> showOrganEditor(BuildContext context, {Organ? existing}) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => _OrganEditor(existing: existing),
+    );
+
+class _OrganEditor extends ConsumerStatefulWidget {
+  const _OrganEditor({this.existing});
+  final Organ? existing;
+
+  @override
+  ConsumerState<_OrganEditor> createState() => _OrganEditorState();
+}
+
+class _OrganEditorState extends ConsumerState<_OrganEditor> {
+  late final _fr = TextEditingController(text: widget.existing?.nameFr);
+  late final _ar = TextEditingController(text: widget.existing?.nameAr);
+  late final _short = TextEditingController(text: widget.existing?.shortName);
+  late final _head = TextEditingController(text: widget.existing?.headName);
+  late final _headTitle = TextEditingController(
+    text: widget.existing?.headTitle,
+  );
+  late final _phone = TextEditingController(text: widget.existing?.phone);
+  late final List<(TextEditingController, TextEditingController)> _contacts = [
+    for (final c in widget.existing?.contacts ?? const <MeetingGuest>[])
+      (
+        TextEditingController(text: c.name),
+        TextEditingController(text: c.title),
+      ),
+  ];
+  bool _tried = false;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_fr, _ar, _short, _head, _headTitle, _phone]) {
+      c.dispose();
+    }
+    for (final (a, b) in _contacts) {
+      a.dispose();
+      b.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _t(TextEditingController c) {
+    final v = c.text.trim();
+    return v.isEmpty ? null : v;
+  }
+
+  Future<void> _save() async {
+    setState(() => _tried = true);
+    if (_fr.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    final o = Organ(
+      id: widget.existing?.id ?? '',
+      nameFr: _fr.text.trim(),
+      nameAr: _ar.text.trim(),
+      shortName: _t(_short),
+      headName: _t(_head),
+      headTitle: _t(_headTitle),
+      phone: _t(_phone),
+      contacts: [
+        for (final (n, t) in _contacts)
+          if (n.text.trim().isNotEmpty)
+            MeetingGuest(name: n.text.trim(), title: _t(t)),
+      ],
+      active: widget.existing?.active ?? true,
+    );
+    await ref.read(organRepositoryProvider).save(o);
+    ref.read(auditProvider).record(AuditAction.organSaved, o.nameFr);
+    if (!mounted) return;
+    HapticFeedback.mediumImpact();
+    final l = AppLocalizations.of(context);
+    Navigator.of(context).pop();
+    toast(context, l.organSaved, icon: PhosphorIconsLight.checkCircle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return FormDialog(
+      title: widget.existing == null ? l.addOrgan : l.editOrgan,
+      icon: PhosphorIconsLight.buildings,
+      maxWidth: 600,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: l.save,
+          icon: const Icon(PhosphorIconsLight.checkCircle, size: 18),
+          onPressed: _busy ? null : _save,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _fr,
+            autofocus: widget.existing == null,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l.organNameFr,
+              errorText: _tried && _fr.text.trim().isEmpty
+                  ? l.errOrganName
+                  : null,
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          TextField(
+            controller: _ar,
+            textDirection: TextDirection.rtl,
+            decoration: InputDecoration(labelText: l.organNameAr),
+          ),
+          const SizedBox(height: Space.m),
+          TextField(
+            controller: _short,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(labelText: l.organShort),
+          ),
+          const SizedBox(height: Space.l),
+          TextField(
+            controller: _head,
+            decoration: InputDecoration(
+              labelText: l.organHead,
+              prefixIcon: const Icon(PhosphorIconsLight.user, size: 20),
+            ),
+          ),
+          const SizedBox(height: Space.m),
+          TextField(
+            controller: _headTitle,
+            decoration: InputDecoration(labelText: l.organHeadTitle),
+          ),
+          const SizedBox(height: Space.m),
+          TextField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: l.organPhone,
+              prefixIcon: const Icon(PhosphorIconsLight.phone, size: 20),
+            ),
+          ),
+          const SizedBox(height: Space.l),
+          Text(l.organContacts, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          for (var i = 0; i < _contacts.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _contacts[i].$1,
+                      decoration: InputDecoration(
+                        labelText: l.contactName,
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Space.s),
+                  Expanded(
+                    child: TextField(
+                      controller: _contacts[i].$2,
+                      decoration: InputDecoration(
+                        labelText: l.contactTitle,
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => setState(() => _contacts.removeAt(i)),
+                    icon: const Icon(PhosphorIconsLight.x, size: 16),
+                  ),
+                ],
+              ),
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionChip(
+              avatar: const Icon(
+                PhosphorIconsLight.plus,
+                size: 16,
+                color: Palette.gold,
+              ),
+              label: Text(l.addContact),
+              onPressed: () => setState(
+                () => _contacts.add((
+                  TextEditingController(),
+                  TextEditingController(),
+                )),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

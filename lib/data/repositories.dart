@@ -228,3 +228,9 @@ abstract interface class SettingsRepository {
   Stream<AppSettings> watch();
   Future<void> save(AppSettings settings);
 }
+
+/// Bodies under the ministry's supervision (organismes sous tutelle).
+abstract interface class OrganRepository {
+  Stream<List<Organ>> watchAll();
+  Future<Organ> save(Organ organ);
+}

@@ -274,3 +274,39 @@ class FakeSettingsRepository implements SettingsRepository {
     _bus.ping();
   }
 }
+
+class FakeOrganRepository implements OrganRepository {
+  FakeOrganRepository({bool demo = true})
+    : _map = {
+        if (demo)
+          for (final o in DemoData.organs) o.id: o,
+      };
+  final Map<String, Organ> _map;
+  final _bus = _Bus();
+  int _next = 0;
+
+  @override
+  Stream<List<Organ>> watchAll() => _bus.watch(
+    () => _map.values.toList()..sort((a, b) => a.nameFr.compareTo(b.nameFr)),
+  );
+
+  @override
+  Future<Organ> save(Organ organ) async {
+    final o = organ.id.isEmpty
+        ? Organ(
+            id: 'org-${_next++}',
+            nameFr: organ.nameFr,
+            nameAr: organ.nameAr,
+            shortName: organ.shortName,
+            headName: organ.headName,
+            headTitle: organ.headTitle,
+            phone: organ.phone,
+            contacts: organ.contacts,
+            active: organ.active,
+          )
+        : organ;
+    _map[o.id] = o;
+    _bus.ping();
+    return o;
+  }
+}

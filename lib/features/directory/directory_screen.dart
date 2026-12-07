@@ -10,6 +10,8 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
+import '../../app/meetings.dart' show organsProvider;
+import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../summons/summon_ui.dart';
 import '../../app/staff.dart' show presenceProvider;
@@ -72,7 +74,8 @@ class DirectoryScreen extends ConsumerStatefulWidget {
 
 class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
   final _search = TextEditingController();
-  String? _category; // null = all
+  String? _category; // null = all, _organs = bodies under supervision
+  static const _organs = '__organs';
 
   @override
   void dispose() {
@@ -105,10 +108,23 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
     final visible = matching
         .where((p) => _category == null || p.categoryId == _category)
         .toList();
+    final q = query.trim().toLowerCase();
+    final organs = [
+      for (final o in ref.watch(organsProvider).value ?? const <Organ>[])
+        if (o.active &&
+            (q.isEmpty ||
+                '${o.nameFr} ${o.nameAr} ${o.shortName ?? ''} ${o.headName ?? ''}'
+                    .toLowerCase()
+                    .contains(q)))
+          o,
+    ];
+    final showOrgans =
+        organs.isNotEmpty && (_category == null || _category == _organs);
     final groups = [
-      for (final c in categories)
-        if (visible.any((p) => p.categoryId == c.id))
-          (c, visible.where((p) => p.categoryId == c.id).toList()),
+      if (_category != _organs)
+        for (final c in categories)
+          if (visible.any((p) => p.categoryId == c.id))
+            (c, visible.where((p) => p.categoryId == c.id).toList()),
     ];
 
     return AppShell(
@@ -145,6 +161,15 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                         () => _category = _category == c.id ? null : c.id,
                       ),
                     ),
+                  if (organs.isNotEmpty || _category == _organs)
+                    _Chip(
+                      label: l.organsTitle,
+                      count: organs.length,
+                      selected: _category == _organs,
+                      onTap: () => setState(
+                        () => _category = _category == _organs ? null : _organs,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -156,7 +181,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 child: SkeletonList(count: 5, height: 104),
               ),
             )
-          else if (visible.isEmpty)
+          else if (groups.isEmpty && !showOrgans)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
@@ -234,6 +259,35 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                       ),
                     ),
                     childCount: members.length,
+                  ),
+                );
+              },
+            ),
+          ],
+          if (showOrgans && !loading) ...[
+            SliverPadding(
+              padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m),
+              sliver: SliverToBoxAdapter(
+                child: Text(l.organsTitle, style: text.headlineSmall),
+              ),
+            ),
+            SliverLayoutBuilder(
+              builder: (context, box) {
+                final w = box.crossAxisExtent;
+                final cols = w >= 1100 ? 3 : (w >= 680 ? 2 : 1);
+                return SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    mainAxisExtent: 128,
+                    mainAxisSpacing: Space.m,
+                    crossAxisSpacing: Space.m,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, i) => Reveal(
+                      index: i,
+                      child: OrganCard(organ: organs[i]),
+                    ),
+                    childCount: organs.length,
                   ),
                 );
               },

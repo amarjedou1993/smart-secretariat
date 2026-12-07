@@ -73,10 +73,21 @@ class MySpaceScreen extends ConsumerWidget {
           final calls = const Reveal(index: 2, child: _Calls());
           final requestCta = Reveal(
             index: 3,
-            child: _RequestCta(
-              onTap: me == null
-                  ? null
-                  : () => showAudienceRequestForm(context, me),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _RequestCta(
+                  onTap: me == null
+                      ? null
+                      : () => showAudienceRequestForm(context, me),
+                ),
+                const SizedBox(height: Space.sm),
+                _MeetingCta(
+                  onTap: me == null
+                      ? null
+                      : () => showMeetingRequestForm(context, me),
+                ),
+              ],
             ),
           );
           final list = <Widget>[
@@ -604,6 +615,48 @@ class _Calls extends ConsumerWidget {
                 ),
               ),
         ],
+      ),
+    );
+  }
+}
+
+/// Second way in, quieter than the gold audience card: ask for a meeting,
+/// with a body under supervision or colleagues.
+class _MeetingCta extends StatelessWidget {
+  const _MeetingCta({required this.onTap});
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: l.requestMeeting,
+      child: GlassCard(
+        padding: const EdgeInsets.all(Space.card),
+        child: Row(
+          children: [
+            const IconBadge(PhosphorIconsLight.usersFour, size: 52),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.requestMeeting, style: text.titleLarge),
+                  const SizedBox(height: Space.xs),
+                  Text(l.requestMeetingHint, style: text.bodySmall),
+                ],
+              ),
+            ),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? PhosphorIconsBold.arrowLeft
+                  : PhosphorIconsBold.arrowRight,
+              color: Palette.gold,
+            ),
+          ],
+        ),
       ),
     );
   }

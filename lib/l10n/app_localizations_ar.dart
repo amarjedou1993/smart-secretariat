@@ -1033,7 +1033,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get declineAudienceTitle => 'رفض المقابلة';
 
   @override
-  String get audiencesSubtitle => 'طلبات المسؤولين لمقابلة الوزير.';
+  String get audiencesSubtitle =>
+      'مقابلة الوزير، أو عقد اجتماع مع زملاء أو هيئات تحت الوصاية.';
 
   @override
   String get toDecide => 'للمعالجة';
@@ -1094,7 +1095,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get audiencesTitle => 'طلبات المقابلة';
+  String get audiencesTitle => 'طلبات المقابلات والاجتماعات';
 
   @override
   String get navInstructions => 'التعليمات';
@@ -1788,4 +1789,138 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errMinistryName => 'أدخل اسم الوزارة.';
+
+  @override
+  String get auditMeetingRequested => 'طلب اجتماعًا';
+
+  @override
+  String get auditOrganSaved => 'حدّث هيئة';
+
+  @override
+  String get organsTitle => 'الهيئات الواقعة تحت الوصاية';
+
+  @override
+  String get navOrgans => 'الهيئات';
+
+  @override
+  String get organsSubtitle =>
+      'الهيئات التابعة للوزارة ومسؤولوها وجهات الاتصال بها.';
+
+  @override
+  String get addOrgan => 'هيئة جديدة';
+
+  @override
+  String get editOrgan => 'تعديل الهيئة';
+
+  @override
+  String get organNameFr => 'الاسم بالفرنسية';
+
+  @override
+  String get organNameAr => 'الاسم بالعربية';
+
+  @override
+  String get organShort => 'الاختصار';
+
+  @override
+  String get organHead => 'المسؤول';
+
+  @override
+  String get organHeadTitle => 'وظيفة المسؤول';
+
+  @override
+  String get organPhone => 'الهاتف';
+
+  @override
+  String get organContacts => 'جهات اتصال أخرى';
+
+  @override
+  String get addContact => 'إضافة جهة اتصال';
+
+  @override
+  String get contactName => 'الاسم';
+
+  @override
+  String get contactTitle => 'الوظيفة';
+
+  @override
+  String get errOrganName => 'أدخل اسم الهيئة.';
+
+  @override
+  String get organSaved => 'تم حفظ الهيئة';
+
+  @override
+  String get noOrgans => 'لا توجد هيئات بعد.';
+
+  @override
+  String get outsideGuests => 'مدعوون من خارج الوزارة';
+
+  @override
+  String get outsideHint =>
+      'من خارج الوزارة ودون التطبيق: تتولى الأمانة إبلاغهم.';
+
+  @override
+  String get bodiesLabel => 'الهيئات المعنية';
+
+  @override
+  String get addGuest => 'إضافة مدعو';
+
+  @override
+  String get requestMeeting => 'طلب اجتماع';
+
+  @override
+  String get requestMeetingHint =>
+      'مع هيئة تحت الوصاية أو مع زملاء: يتلقاه الوزير والأمانة.';
+
+  @override
+  String get meetingRequestBadge => 'طلب اجتماع';
+
+  @override
+  String get newMeetingRequestAlert => 'طلب اجتماع';
+
+  @override
+  String get urgentMeetingRequest => 'طلب اجتماع عاجل';
+
+  @override
+  String meetingRequestAcceptedBody(String when) {
+    return 'تمت الدعوة إلى اجتماعك: $when.';
+  }
+
+  @override
+  String get acceptMeetingTitle => 'الدعوة إلى هذا الاجتماع';
+
+  @override
+  String get convokeAction => 'دعوة';
+
+  @override
+  String get attendeesWanted => 'زملاء للدعوة';
+
+  @override
+  String get meetingRequestSubjectHint =>
+      'مثال: التغطية الإعلامية لأسبوع الكتاب';
+
+  @override
+  String get errMeetingSubject => 'حدد موضوع الاجتماع.';
+
+  @override
+  String organPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جهة اتصال',
+      many: '$count جهة اتصال',
+      few: '$count جهات اتصال',
+      two: 'جهتا اتصال',
+      one: 'جهة اتصال واحدة',
+      zero: 'لا جهة اتصال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get callOrgan => 'اتصال';
+
+  @override
+  String notifMeetingRequest(String name) {
+    return '$name يطلب اجتماعًا';
+  }
 }

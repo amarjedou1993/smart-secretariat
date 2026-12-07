@@ -10,6 +10,8 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
+import '../../app/meetings.dart';
+import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
@@ -129,26 +131,33 @@ class AudienceCard extends ConsumerWidget {
     final color = audienceColor(r.status);
     final service = ref.read(staffServiceProvider);
     final people = ref.watch(_peopleByIdProvider);
+    final organs = ref.watch(organMapProvider);
     final person = people[r.fromPersonId];
     final presence = ref.watch(presenceProvider).value?[r.fromPersonId];
 
     final actions = <Widget>[
       if (decider && r.status == AudienceStatus.pending) ...[
         PillButton(
-          label: l.accept,
+          label: r.isMeeting ? l.convokeAction : l.accept,
           height: 44,
-          icon: const Icon(PhosphorIconsBold.check, size: 18),
+          icon: Icon(
+            r.isMeeting
+                ? PhosphorIconsLight.usersFour
+                : PhosphorIconsBold.check,
+            size: 18,
+          ),
           onPressed: () =>
               showAudienceDecision(context, r, AudienceStatus.accepted),
         ),
-        PillButton(
-          label: l.proposeTime,
-          kind: PillKind.outline,
-          height: 44,
-          icon: const Icon(PhosphorIconsLight.clockClockwise, size: 18),
-          onPressed: () =>
-              showAudienceDecision(context, r, AudienceStatus.proposed),
-        ),
+        if (!r.isMeeting)
+          PillButton(
+            label: l.proposeTime,
+            kind: PillKind.outline,
+            height: 44,
+            icon: const Icon(PhosphorIconsLight.clockClockwise, size: 18),
+            onPressed: () =>
+                showAudienceDecision(context, r, AudienceStatus.proposed),
+          ),
         PillButton(
           label: l.decline,
           kind: PillKind.ghost,
@@ -262,7 +271,9 @@ class AudienceCard extends ConsumerWidget {
                 ),
               ] else ...[
                 IconBadge(
-                  PhosphorIconsLight.handWaving,
+                  r.isMeeting
+                      ? PhosphorIconsLight.usersFour
+                      : PhosphorIconsLight.handWaving,
                   color: color,
                   size: 40,
                 ),
@@ -280,6 +291,23 @@ class AudienceCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
+          if (r.isMeeting) ...[
+            Row(
+              children: [
+                const Icon(
+                  PhosphorIconsLight.usersFour,
+                  size: 14,
+                  color: Palette.gold,
+                ),
+                const SizedBox(width: Space.xs),
+                Text(
+                  l.meetingRequestBadge,
+                  style: text.labelSmall?.copyWith(color: Palette.gold),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.xs),
+          ],
           Text(
             isolate(r.subject),
             maxLines: compact ? 2 : null,
@@ -318,6 +346,29 @@ class AudienceCard extends ConsumerWidget {
               ],
             ),
           ),
+          if (r.isMeeting &&
+              (r.organIds.isNotEmpty || r.attendeeIds.isNotEmpty)) ...[
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final id in compact ? r.organIds.take(1) : r.organIds)
+                  if (organs[id] != null) OrganChip(organ: organs[id]!),
+                for (final id in r.attendeeIds)
+                  if (people[id] != null)
+                    Tooltip(
+                      message: people[id]!.fullName,
+                      child: GoldAvatar(
+                        initials: people[id]!.initials,
+                        size: 32,
+                        photo: photoProvider(people[id]!.photoUrl),
+                      ),
+                    ),
+              ],
+            ),
+          ],
           const SizedBox(height: Space.m),
           Wrap(
             spacing: Space.s,
@@ -750,6 +801,11 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
     final needsTime = d != AudienceStatus.declined;
     final service = ref.read(staffServiceProvider);
     final (title, icon, label) = switch (d) {
+      AudienceStatus.accepted when r.isMeeting => (
+        l.acceptMeetingTitle,
+        PhosphorIconsLight.usersFour,
+        l.convokeAction,
+      ),
       AudienceStatus.accepted => (
         l.acceptAudienceTitle,
         PhosphorIconsLight.calendarCheck,
@@ -779,6 +835,17 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
                   setState(() => _busy = true);
                   final note = _note.text;
                   switch (d) {
+                    case AudienceStatus.accepted when r.isMeeting:
+                      await ref
+                          .read(meetingServiceProvider)
+                          .acceptRequest(
+                            r,
+                            _time!,
+                            note: note,
+                            people:
+                                ref.read(staffPeopleProvider).value ?? const [],
+                            organs: ref.read(organMapProvider),
+                          );
                     case AudienceStatus.accepted:
                       await service.accept(r, _time!, note: note);
                     case AudienceStatus.proposed:
@@ -931,6 +998,265 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
             maxLines: 3,
             minLines: 2,
             decoration: InputDecoration(labelText: l.optionalNote),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Meeting request: directors, advisers and chargés de mission ask; the
+// minister and the secretariat receive it together and convene it.
+
+Future<void> showMeetingRequestForm(BuildContext context, Person me) =>
+    showAppDialog<void>(
+      context: context,
+      barrierColor: const Color(0xCC03130E),
+      builder: (_) => _MeetingRequestForm(me: me),
+    );
+
+class _MeetingRequestForm extends ConsumerStatefulWidget {
+  const _MeetingRequestForm({required this.me});
+  final Person me;
+
+  @override
+  ConsumerState<_MeetingRequestForm> createState() =>
+      _MeetingRequestFormState();
+}
+
+class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
+  final _subject = TextEditingController();
+  bool _urgent = false;
+  int _minutes = 60;
+  final _times = <DateTime>[];
+  final _organIds = <String>{};
+  final _attendees = <String>{};
+  String _query = '';
+  bool _busy = false;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _subject.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addTime() async {
+    final now = ref.read(clockProvider)();
+    final t = await pickDateTime(
+      context,
+      initial: _times.isEmpty
+          ? suggestedStart(now)
+          : _times.last.add(const Duration(days: 1)),
+      first: now,
+    );
+    if (t != null) setState(() => _times.add(t));
+  }
+
+  Future<void> _send() async {
+    setState(() => _tried = true);
+    if (_subject.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    await ref
+        .read(meetingServiceProvider)
+        .request(
+          me: widget.me,
+          subject: _subject.text,
+          urgent: _urgent,
+          minutes: _minutes,
+          preferred: _times,
+          organIds: [..._organIds],
+          attendeeIds: [..._attendees],
+        );
+    HapticFeedback.mediumImpact();
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    Navigator.of(context).pop();
+    toast(context, l.requestSent, icon: PhosphorIconsLight.paperPlaneTilt);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final organs = [
+      for (final o in ref.watch(organsProvider).value ?? const <Organ>[])
+        if (o.active) o,
+    ];
+    final colleagues = [
+      for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
+        if (p.role.isStaff && p.id != widget.me.id) p,
+    ];
+    final q = _query.toLowerCase();
+    final missing = _tried && _subject.text.trim().isEmpty;
+    return FormDialog(
+      title: l.requestMeeting,
+      icon: PhosphorIconsLight.usersFour,
+      maxWidth: 620,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: l.sendRequest,
+          icon: const Icon(PhosphorIconsLight.paperPlaneTilt, size: 18),
+          onPressed: _busy ? null : _send,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _subject,
+            autofocus: true,
+            maxLines: 3,
+            minLines: 2,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l.meetingTitleLabel,
+              hintText: l.meetingRequestSubjectHint,
+              errorText: missing ? l.errMeetingSubject : null,
+            ),
+          ),
+          if (organs.isNotEmpty) ...[
+            const SizedBox(height: Space.l),
+            Text(l.bodiesLabel, style: text.labelSmall),
+            const SizedBox(height: Space.s),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                for (final o in organs)
+                  OrganChip(
+                    organ: o,
+                    selected: _organIds.contains(o.id),
+                    onTap: () => setState(
+                      () => _organIds.contains(o.id)
+                          ? _organIds.remove(o.id)
+                          : _organIds.add(o.id),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: Space.l),
+          Text(l.attendeesWanted, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          if (colleagues.length > 10) ...[
+            TextField(
+              onChanged: (v) => setState(() => _query = v.trim()),
+              decoration: InputDecoration(
+                hintText: l.searchHint,
+                isDense: true,
+                prefixIcon: const Icon(
+                  PhosphorIconsLight.magnifyingGlass,
+                  size: 20,
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+          ],
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final p in colleagues)
+                if (q.isEmpty ||
+                    _attendees.contains(p.id) ||
+                    '${p.fullName} ${p.titleFr} ${p.titleAr}'
+                        .toLowerCase()
+                        .contains(q))
+                  FilterChip(
+                    label: Text(p.fullName),
+                    selected: _attendees.contains(p.id),
+                    showCheckmark: false,
+                    labelStyle: TextStyle(
+                      color: _attendees.contains(p.id)
+                          ? Palette.night
+                          : Palette.text,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    onSelected: (on) => setState(
+                      () => on ? _attendees.add(p.id) : _attendees.remove(p.id),
+                    ),
+                  ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          Row(
+            children: [
+              Expanded(
+                child: _Choice(
+                  label: l.audienceNormal,
+                  icon: PhosphorIconsLight.coffee,
+                  color: Palette.gold,
+                  selected: !_urgent,
+                  onTap: () => setState(() => _urgent = false),
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: _Choice(
+                  label: l.audienceUrgent,
+                  icon: PhosphorIconsLight.lightning,
+                  color: Palette.alert,
+                  selected: _urgent,
+                  onTap: () => setState(() => _urgent = true),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          Text(l.audienceDuration, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final m in const [30, 60, 90, 120])
+                ChoiceChip(
+                  label: Text(duration(l, Duration(minutes: m))),
+                  selected: _minutes == m,
+                  showCheckmark: false,
+                  labelStyle: TextStyle(
+                    color: _minutes == m ? Palette.night : Palette.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (_) => setState(() => _minutes = m),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          Text(l.preferredTimes, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final t in _times)
+                InputChip(
+                  label: Text(when(context, t)),
+                  avatar: const Icon(
+                    PhosphorIconsLight.calendarBlank,
+                    size: 16,
+                  ),
+                  onDeleted: () => setState(() => _times.remove(t)),
+                ),
+              if (_times.length < 2)
+                ActionChip(
+                  avatar: const Icon(
+                    PhosphorIconsLight.plus,
+                    size: 16,
+                    color: Palette.gold,
+                  ),
+                  label: Text(l.addTime),
+                  onPressed: _addTime,
+                ),
+            ],
           ),
         ],
       ),

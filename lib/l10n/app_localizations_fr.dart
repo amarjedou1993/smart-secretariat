@@ -1045,7 +1045,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get audiencesSubtitle =>
-      'Les demandes des responsables pour voir le Ministre.';
+      'Voir le Ministre, ou réunir des collègues et des organismes sous tutelle.';
 
   @override
   String get toDecide => 'À traiter';
@@ -1106,7 +1106,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get audiencesTitle => 'Demandes d\'audience';
+  String get audiencesTitle => 'Demandes d\'audience et de réunion';
 
   @override
   String get navInstructions => 'Instructions';
@@ -1802,4 +1802,135 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errMinistryName => 'Saisissez le nom du ministère.';
+
+  @override
+  String get auditMeetingRequested => 'a demandé une réunion';
+
+  @override
+  String get auditOrganSaved => 'a mis à jour un organisme';
+
+  @override
+  String get organsTitle => 'Organismes sous tutelle';
+
+  @override
+  String get navOrgans => 'Organismes';
+
+  @override
+  String get organsSubtitle =>
+      'Les organismes rattachés au ministère, leurs responsables et contacts.';
+
+  @override
+  String get addOrgan => 'Nouvel organisme';
+
+  @override
+  String get editOrgan => 'Modifier l\'organisme';
+
+  @override
+  String get organNameFr => 'Nom en français';
+
+  @override
+  String get organNameAr => 'Nom en arabe';
+
+  @override
+  String get organShort => 'Sigle';
+
+  @override
+  String get organHead => 'Responsable';
+
+  @override
+  String get organHeadTitle => 'Fonction du responsable';
+
+  @override
+  String get organPhone => 'Téléphone';
+
+  @override
+  String get organContacts => 'Autres contacts';
+
+  @override
+  String get addContact => 'Ajouter un contact';
+
+  @override
+  String get contactName => 'Nom';
+
+  @override
+  String get contactTitle => 'Fonction';
+
+  @override
+  String get errOrganName => 'Saisissez le nom de l\'organisme.';
+
+  @override
+  String get organSaved => 'Organisme enregistré';
+
+  @override
+  String get noOrgans => 'Aucun organisme pour l\'instant.';
+
+  @override
+  String get outsideGuests => 'Invités extérieurs';
+
+  @override
+  String get outsideHint =>
+      'Hors ministère, sans l\'application : le secrétariat les prévient.';
+
+  @override
+  String get bodiesLabel => 'Organismes concernés';
+
+  @override
+  String get addGuest => 'Ajouter un invité';
+
+  @override
+  String get requestMeeting => 'Demander une réunion';
+
+  @override
+  String get requestMeetingHint =>
+      'Avec un organisme sous tutelle ou des collègues : le Ministre et le secrétariat la reçoivent.';
+
+  @override
+  String get meetingRequestBadge => 'Demande de réunion';
+
+  @override
+  String get newMeetingRequestAlert => 'Demande de réunion';
+
+  @override
+  String get urgentMeetingRequest => 'Demande de réunion urgente';
+
+  @override
+  String meetingRequestAcceptedBody(String when) {
+    return 'Votre réunion est convoquée : $when.';
+  }
+
+  @override
+  String get acceptMeetingTitle => 'Convoquer cette réunion';
+
+  @override
+  String get convokeAction => 'Convoquer';
+
+  @override
+  String get attendeesWanted => 'Collègues à inviter';
+
+  @override
+  String get meetingRequestSubjectHint =>
+      'Ex. Couverture médiatique de la Semaine du livre';
+
+  @override
+  String get errMeetingSubject => 'Indiquez l\'objet de la réunion.';
+
+  @override
+  String organPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contacts',
+      one: '1 contact',
+      zero: 'Aucun contact',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get callOrgan => 'Appeler';
+
+  @override
+  String notifMeetingRequest(String name) {
+    return '$name demande une réunion';
+  }
 }

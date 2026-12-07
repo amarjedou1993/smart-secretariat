@@ -50,6 +50,18 @@ final inMeetingNowProvider = Provider<Set<String>>((ref) {
   };
 });
 
+/// Bodies under supervision, for everyone signed in.
+final organsProvider = StreamProvider<List<Organ>>((ref) {
+  if (ref.watch(_roleProvider) == null) return const Stream.empty();
+  return ref.watch(organRepositoryProvider).watchAll();
+});
+
+final organMapProvider = Provider<Map<String, Organ>>(
+  (ref) => {
+    for (final o in ref.watch(organsProvider).value ?? const []) o.id: o,
+  },
+);
+
 final meetingServiceProvider = Provider<MeetingService>(MeetingService.new);
 
 class MeetingService {
@@ -87,6 +99,9 @@ class MeetingService {
     required DateTime start,
     required int minutes,
     required List<Person> invitees,
+    List<String>? organIds,
+    List<MeetingGuest>? guests,
+    String? requestId,
   }) {
     _log(
       existing == null
@@ -109,6 +124,9 @@ class MeetingService {
         ],
         decisions: existing?.decisions ?? const [],
         closedAt: existing?.closedAt,
+        organIds: organIds ?? existing?.organIds ?? const [],
+        guests: guests ?? existing?.guests ?? const [],
+        requestId: requestId ?? existing?.requestId,
       ),
     );
   }
@@ -178,5 +196,84 @@ class MeetingService {
   Future<void> close(Meeting m) {
     _log(AuditAction.meetingClosed, m.title);
     return _repo.save(m.copyWith(closedAt: _now()));
+  }
+  // ---- Meeting requests from staff ---------------------------------------
+
+  /// A director, adviser or chargé de mission asks for a meeting. It reaches
+  /// the minister and the secretariat at once, like an audience request.
+  Future<AudienceRequest> request({
+    required Person me,
+    required String subject,
+    required bool urgent,
+    required int minutes,
+    required List<DateTime> preferred,
+    required List<String> organIds,
+    required List<String> attendeeIds,
+  }) {
+    _log(AuditAction.meetingRequested, me.fullName, detail: subject.trim());
+    return _ref
+        .read(audienceRepositoryProvider)
+        .create(
+          AudienceRequest(
+            id: '',
+            kind: RequestKind.meeting,
+            fromUid: _me!.uid,
+            fromPersonId: me.id,
+            fromName: me.fullName,
+            fromTitleFr: me.titleFr,
+            fromTitleAr: me.titleAr,
+            subject: subject.trim(),
+            urgent: urgent,
+            minutes: minutes,
+            preferred: preferred,
+            organIds: organIds,
+            attendeeIds: attendeeIds,
+            createdAt: _now(),
+          ),
+        );
+  }
+
+  /// The minister or the secretariat accepts: the meeting is convened with
+  /// the requester, the staff asked for, and the heads of the bodies.
+  Future<Meeting> acceptRequest(
+    AudienceRequest r,
+    DateTime start, {
+    String? note,
+    String? location,
+    required List<Person> people,
+    required Map<String, Organ> organs,
+  }) async {
+    final byId = {for (final p in people) p.id: p};
+    final invitees = [
+      for (final id in {r.fromPersonId, ...r.attendeeIds})
+        if (byId[id] != null) byId[id]!,
+    ];
+    final meeting = await save(
+      title: r.subject,
+      location: location,
+      start: start,
+      minutes: r.minutes,
+      invitees: invitees,
+      organIds: r.organIds,
+      guests: [
+        for (final id in r.organIds)
+          if (organs[id] != null) ...organs[id]!.people.take(1),
+      ],
+      requestId: r.id,
+    );
+    await _ref
+        .read(audienceRepositoryProvider)
+        .update(
+          r.copyWith(
+            status: AudienceStatus.accepted,
+            scheduledStart: start,
+            note: _clean(note),
+            decidedBy: _me?.displayName,
+            decidedAt: _now(),
+            meetingId: meeting.id,
+          ),
+        );
+    _log(AuditAction.audienceAccepted, r.fromName, detail: r.subject);
+    return meeting;
   }
 }
