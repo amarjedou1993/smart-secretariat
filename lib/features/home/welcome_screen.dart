@@ -1,5 +1,7 @@
 import '../../core/office_text.dart';
 
+import 'principal_home.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -54,6 +56,7 @@ class WelcomeScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
     if (user?.role.onlyMySpace ?? false) return const MySpaceScreen();
+    if (user?.role.isPrincipal ?? false) return const PrincipalHome();
     // Minute precision is enough here: no rebuild of the page every second.
     final now = ref.watch(minuteProvider);
     final role = user?.role;

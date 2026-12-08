@@ -2725,4 +2725,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String folderEvVisaed(String name) {
     return 'أشّر عليه $name';
   }
+
+  @override
+  String get homeInAudience => 'في المقابلة';
+
+  @override
+  String homeInAudienceSince(String time) {
+    return 'منذ $time';
+  }
+
+  @override
+  String get homeNextVisitor => 'في الانتظار';
+
+  @override
+  String homeNextIn(String time) {
+    return 'بعد $time';
+  }
+
+  @override
+  String get homeNextAppointment => 'الموعد القادم';
+
+  @override
+  String get homeCalmTitle => 'لا شيء عاجل';
+
+  @override
+  String homeCalmNext(String what, String time) {
+    return 'التالي: $what على الساعة $time.';
+  }
+
+  @override
+  String get homeCalmFree => 'لا شيء آخر في برنامج اليوم.';
+
+  @override
+  String get homeDecide => 'بانتظار قراركم';
+
+  @override
+  String get homeDecideNone => 'كل شيء محدَّث. لا شيء بانتظار قراركم.';
+
+  @override
+  String homeDecideMore(int count) {
+    return 'عرض $count أخرى';
+  }
+
+  @override
+  String get homeToday => 'اليوم';
+
+  @override
+  String get homeTodayEmpty => 'لا مواعيد ولا اجتماعات اليوم.';
+
+  @override
+  String get homeReply => 'الرد';
+
+  @override
+  String get homeKindFolder => 'ملف للتوقيع';
+
+  @override
+  String get homeKindAudience => 'مقابلة';
+
+  @override
+  String get homeKindMeetingRequest => 'طلب اجتماع';
+
+  @override
+  String get homeKindInstruction => 'تعليمة منجزة';
+
+  @override
+  String get homeMeeting => 'اجتماع';
+
+  @override
+  String get showLess => 'عرض أقل';
 }

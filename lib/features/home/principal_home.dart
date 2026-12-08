@@ -1,0 +1,915 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/folders.dart';
+import '../../app/meetings.dart';
+import '../../app/providers.dart';
+import '../../app/reception.dart';
+import '../../app/staff.dart';
+import '../../core/theme/app_theme.dart' show serifFeatures;
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../agenda/agenda_screen.dart' show showAppointmentDetails;
+import '../folders/folders_screen.dart'
+    show showFolderSheet, signFolder, visaFolder, waitedFor;
+import '../meetings/meetings_screen.dart' show showMeetingSheet;
+import '../notifications/notification_center.dart' show NoticeBell;
+import '../reception/availability.dart';
+import '../reception/reception_ui.dart';
+import '../staff/instructions_screen.dart' show showInstructionSheet;
+import '../staff/staff_ui.dart' show showAudienceSheet;
+
+/// Home of the head of an office (the minister, the SG). Airbnb's "Today":
+/// what is happening now, what waits for a decision, and the day ahead.
+/// Nothing else: the rest is one tab away.
+class PrincipalHome extends ConsumerWidget {
+  const PrincipalHome({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    final now = ref.watch(minuteProvider);
+    final office = ref.watch(officeProvider);
+    final greeting = now.hour < 13 ? l.goodMorning : l.goodEvening;
+    final address = office == Office.sg ? l.sgAddress : l.ministerAddress;
+    return AppShell(
+      location: '/',
+      title: '$greeting, $address',
+      showHeader: false,
+      child: LayoutBuilder(
+        builder: (context, page) {
+          final phone = page.maxWidth < 600;
+          final wide = page.maxWidth >= 880;
+          final decide = const _DecideSection();
+          final today = const _TodaySection();
+          return ListView(
+            padding: EdgeInsets.only(
+              top: phone ? Space.s : Space.l,
+              bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+            ),
+            children: [
+              Reveal(
+                child: _Top(
+                  greeting: greeting,
+                  address: address,
+                  now: now,
+                  initials: user?.initials ?? '',
+                  phone: phone,
+                ),
+              ),
+              SizedBox(height: phone ? Space.l : Space.xl2),
+              const Reveal(index: 1, child: _NowCard()),
+              SizedBox(height: phone ? Space.xl2 : Space.xl),
+              if (wide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: Reveal(index: 2, child: decide)),
+                    const SizedBox(width: Space.xl),
+                    Expanded(flex: 2, child: Reveal(index: 3, child: today)),
+                  ],
+                )
+              else ...[
+                Reveal(index: 2, child: decide),
+                const SizedBox(height: Space.xl2),
+                Reveal(index: 3, child: today),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ---- Top ----------------------------------------------------------------------
+
+class _Top extends StatelessWidget {
+  const _Top({
+    required this.greeting,
+    required this.address,
+    required this.now,
+    required this.initials,
+    required this.phone,
+  });
+  final String greeting;
+  final String address;
+  final DateTime now;
+  final String initials;
+  final bool phone;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(now));
+    final title = text.displaySmall?.copyWith(
+      fontSize: phone ? 30 : 38,
+      height: 1.12,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                date,
+                style: text.labelMedium?.copyWith(
+                  color: Palette.gold,
+                  letterSpacing: .6,
+                ),
+              ),
+            ),
+            const NoticeBell(),
+            if (phone) ...[
+              const SizedBox(width: Space.sm),
+              GoldAvatar(initials: initials, size: 44),
+            ],
+          ],
+        ),
+        SizedBox(height: phone ? Space.xs : 0),
+        Text(greeting, style: title?.copyWith(color: Palette.muted)),
+        Text(address, style: title?.copyWith(color: Palette.goldLight)),
+        const SizedBox(height: Space.sm),
+        const MinisterAvailability(),
+      ],
+    );
+  }
+}
+
+// ---- Now ----------------------------------------------------------------------
+
+typedef _NowData = (
+  String kicker,
+  String title,
+  String? subtitle,
+  String? when,
+  Color accent,
+  IconData icon,
+  Widget? action,
+  VoidCallback? onTap,
+);
+
+/// The one thing that matters this minute: the audience under way, the
+/// visitor waiting, the next appointment, or a calm line.
+class _NowCard extends ConsumerWidget {
+  const _NowCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final now = ref.watch(minuteProvider);
+    final cats = ref.watch(visitorCategoryMapProvider);
+    final visits = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
+    final inside = [
+      for (final v in visits)
+        if (v.status == VisitStatus.withHost) v,
+    ];
+    final waiting = ref.watch(waitingVisitsProvider);
+    final agenda = [
+      for (final a
+          in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+        if (a.isActive && a.end.isAfter(now)) a,
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    final reception = ref.read(receptionProvider);
+
+    // Who, what, when, and one action.
+    final _NowData data = switch (()) {
+      _ when inside.isNotEmpty => (
+        l.homeInAudience,
+        inside.map((v) => v.visitorName).join(' · '),
+        inside.first.organisation ??
+            categoryName(context, cats[inside.first.categoryId]),
+        duration(l, now.difference(inside.first.admittedAt ?? now)),
+        const Color(0xFF93BFA8),
+        PhosphorIconsLight.doorOpen,
+        PillButton(
+          label: l.finishVisit,
+          kind: PillKind.outline,
+          height: 44,
+          icon: const Icon(PhosphorIconsLight.check, size: 18),
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            for (final v in inside) {
+              reception.finish(v);
+            }
+          },
+        ),
+        null,
+      ),
+      _ when waiting.isNotEmpty => (
+        l.homeNextVisitor,
+        waiting.first.visitorName,
+        [
+          categoryName(context, cats[waiting.first.categoryId]),
+          ?waiting.first.organisation,
+        ].where((s) => s.isNotEmpty).join(' · '),
+        duration(l, now.difference(waiting.first.arrivedAt)),
+        categoryColor(cats[waiting.first.categoryId]),
+        categoryIcon(cats[waiting.first.categoryId]),
+        PillButton(
+          label: l.admit,
+          height: 44,
+          icon: const Icon(PhosphorIconsLight.signIn, size: 18),
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            reception.admit(waiting.first);
+          },
+        ),
+        null,
+      ),
+      _
+          when agenda.isNotEmpty &&
+              agenda.first.start.difference(now).inMinutes <= 90 =>
+        (
+          l.homeNextAppointment,
+          agenda.first.visitorName,
+          agenda.first.organisation ?? agenda.first.subject,
+          agenda.first.start.isAfter(now)
+              ? l.homeNextIn(duration(l, agenda.first.start.difference(now)))
+              : l.statusNow,
+          categoryColor(cats[agenda.first.categoryId]),
+          PhosphorIconsLight.calendarCheck,
+          null,
+          () {
+            showAppointmentDetails(context, agenda.first, canEdit: true);
+          },
+        ),
+      _ => (
+        l.now,
+        l.homeCalmTitle,
+        agenda.isEmpty
+            ? l.homeCalmFree
+            : l.homeCalmNext(
+                isolate(agenda.first.visitorName),
+                hm(context, agenda.first.start),
+              ),
+        null,
+        Palette.gold,
+        PhosphorIconsLight.coffee,
+        null,
+        null,
+      ),
+    };
+
+    final (kicker, title, subtitle, since, accent, icon, action, onTap) = data;
+    final body = Row(
+      children: [
+        Container(
+          width: 56,
+          height: 56,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: accent.withValues(alpha: .14),
+            border: Border.all(color: accent.withValues(alpha: .5)),
+          ),
+          child: Icon(icon, color: accent, size: 24),
+        ),
+        const SizedBox(width: Space.m),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      kicker.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelSmall?.copyWith(
+                        color: accent,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ),
+                  if (since != null) ...[
+                    const SizedBox(width: Space.s),
+                    Flexible(
+                      child: Text(
+                        '· $since',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelSmall?.copyWith(color: Palette.muted),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: Space.xs),
+              NameText(
+                title,
+                maxLines: 2,
+                style: text.headlineSmall?.copyWith(height: 1.15),
+              ),
+              if (subtitle != null && subtitle.isNotEmpty) ...[
+                const SizedBox(height: Space.xs),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyMedium?.copyWith(color: Palette.muted),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final card = AnimatedContainer(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.all(Space.card),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+          colors: [
+            Color.lerp(Palette.surfaceHigh, accent, .1)!,
+            Palette.surface,
+          ],
+        ),
+        border: Border.all(color: accent.withValues(alpha: .35)),
+        boxShadow: Elevation.card,
+      ),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final a = action;
+          if (a == null) return body;
+          // The action sits beside on wide cards, below on narrow ones.
+          if (box.maxWidth >= 520) {
+            return Row(
+              children: [
+                Expanded(child: body),
+                const SizedBox(width: Space.m),
+                a,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              body,
+              const SizedBox(height: Space.m),
+              a,
+            ],
+          );
+        },
+      ),
+    );
+    return Semantics(
+      container: true,
+      child: onTap == null
+          ? card
+          : Pressable(onTap: onTap, radius: Radii.card, child: card),
+    );
+  }
+}
+
+// ---- To decide ----------------------------------------------------------------
+
+/// One thing waiting for the head of the office, from any page.
+class _Item {
+  const _Item({
+    required this.id,
+    required this.rank,
+    required this.icon,
+    required this.color,
+    required this.kind,
+    required this.title,
+    required this.meta,
+    required this.action,
+    required this.onAction,
+    required this.onOpen,
+  });
+  final String id;
+
+  /// Lower comes first.
+  final int rank;
+  final IconData icon;
+  final Color color;
+  final String kind;
+  final String title;
+  final String meta;
+  final String action;
+  final VoidCallback onAction;
+  final VoidCallback onOpen;
+}
+
+class _DecideSection extends ConsumerStatefulWidget {
+  const _DecideSection();
+
+  @override
+  ConsumerState<_DecideSection> createState() => _DecideSectionState();
+}
+
+class _DecideSectionState extends ConsumerState<_DecideSection> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final now = ref.watch(minuteProvider);
+    final sg = ref.watch(officeProvider) == Office.sg;
+    final ar = isArabic(context);
+    final items = <_Item>[
+      for (final f in ref.watch(waitingFoldersProvider))
+        _Item(
+          id: 'f-${f.id}',
+          rank: switch (f.priority) {
+            FolderPriority.veryUrgent => 0,
+            FolderPriority.urgent => f.isLate(now) ? 1 : 3,
+            FolderPriority.normal => f.isLate(now) ? 2 : 6,
+          },
+          icon: PhosphorIconsLight.signature,
+          color: switch (f.priority) {
+            FolderPriority.veryUrgent => Palette.alert,
+            FolderPriority.urgent => const Color(0xFFE3A774),
+            FolderPriority.normal => Palette.gold,
+          },
+          kind: l.homeKindFolder,
+          title: f.subject,
+          meta:
+              '${f.fromName(ar)} · ${waitedFor(l, now.difference(f.receivedAt))}',
+          action: sg ? l.folderVisa : l.folderSign,
+          onAction: () =>
+              sg ? visaFolder(context, ref, f) : signFolder(context, ref, f),
+          onOpen: () => showFolderSheet(context, f),
+        ),
+      for (final r in ref.watch(pendingAudiencesProvider))
+        _Item(
+          id: 'a-${r.id}',
+          rank: r.urgent ? 1 : 4,
+          icon: r.isMeeting
+              ? PhosphorIconsLight.usersFour
+              : PhosphorIconsLight.handWaving,
+          color: r.urgent ? Palette.alert : const Color(0xFF8FB8D0),
+          kind: r.isMeeting ? l.homeKindMeetingRequest : l.homeKindAudience,
+          title: r.subject,
+          meta: '${r.fromName} · ${waitedFor(l, now.difference(r.createdAt))}',
+          action: l.homeReply,
+          onAction: () => showAudienceSheet(context, r, decider: true),
+          onOpen: () => showAudienceSheet(context, r, decider: true),
+        ),
+      for (final i in ref.watch(instructionsProvider).value ?? const [])
+        if (i.status == InstructionStatus.done)
+          _Item(
+            id: 'i-${i.id}',
+            rank: 5,
+            icon: PhosphorIconsLight.clipboardText,
+            color: const Color(0xFF93BFA8),
+            kind: l.homeKindInstruction,
+            title: i.title,
+            meta: i.toName,
+            action: l.validate,
+            onAction: () {
+              HapticFeedback.mediumImpact();
+              ref.read(staffServiceProvider).validate(i);
+            },
+            onOpen: () => showInstructionSheet(context, i, decider: true),
+          ),
+    ]..sort((a, b) => a.rank.compareTo(b.rank));
+    const shown = 5;
+    final visible = _all ? items : items.take(shown).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(title: l.homeDecide, count: items.length),
+        const SizedBox(height: Space.m),
+        if (items.isEmpty)
+          GlassCard(
+            padding: const EdgeInsets.all(Space.card),
+            child: Row(
+              children: [
+                const IconBadge(
+                  PhosphorIconsLight.sealCheck,
+                  color: Color(0xFF93BFA8),
+                ),
+                const SizedBox(width: Space.m),
+                Expanded(child: Text(l.homeDecideNone, style: text.bodyLarge)),
+              ],
+            ),
+          )
+        else
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: Palette.surface,
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(color: Palette.stroke),
+              boxShadow: Elevation.card,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.card),
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < visible.length; i++) ...[
+                      if (i > 0)
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 72,
+                          color: Palette.stroke,
+                        ),
+                      _DecideRow(
+                        key: ValueKey(visible[i].id),
+                        item: visible[i],
+                      ),
+                    ],
+                    if (items.length > shown)
+                      InkWell(
+                        onTap: () => setState(() => _all = !_all),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Space.m,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _all
+                                    ? l.showLess
+                                    : l.homeDecideMore(items.length - shown),
+                                style: text.labelLarge?.copyWith(
+                                  color: Palette.gold,
+                                ),
+                              ),
+                              const SizedBox(width: Space.xs),
+                              Icon(
+                                _all
+                                    ? PhosphorIconsLight.caretUp
+                                    : PhosphorIconsLight.caretDown,
+                                size: 16,
+                                color: Palette.gold,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DecideRow extends StatelessWidget {
+  const _DecideRow({super.key, required this.item});
+  final _Item item;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final it = item;
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final action = PillButton(
+      label: it.action,
+      kind: PillKind.outline,
+      height: phone ? 36 : 40,
+      onPressed: it.onAction,
+    );
+    final meta = Text(
+      it.meta,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: text.bodySmall?.copyWith(color: Palette.muted),
+    );
+    return InkWell(
+      onTap: it.onOpen,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Space.m,
+          Space.sm,
+          Space.m,
+          Space.sm,
+        ),
+        child: Row(
+          crossAxisAlignment: phone
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            IconBadge(it.icon, color: it.color, size: phone ? 40 : 44),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    it.kind.toUpperCase(),
+                    style: text.labelSmall?.copyWith(
+                      color: it.color,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  const SizedBox(height: Space.xs),
+                  NameText(
+                    it.title,
+                    maxLines: 2,
+                    style: text.titleMedium?.copyWith(height: 1.25),
+                  ),
+                  const SizedBox(height: Space.xs),
+                  if (phone)
+                    // Side by side when both fit, else the action drops
+                    // under the meta line (long labels such as the SG visa).
+                    OverflowBar(
+                      alignment: MainAxisAlignment.spaceBetween,
+                      spacing: Space.s,
+                      overflowSpacing: Space.s,
+                      children: [meta, action],
+                    )
+                  else
+                    meta,
+                ],
+              ),
+            ),
+            if (!phone) ...[const SizedBox(width: Space.sm), action],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---- Today --------------------------------------------------------------------
+
+class _TodaySection extends ConsumerWidget {
+  const _TodaySection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final now = ref.watch(minuteProvider);
+    final cats = ref.watch(visitorCategoryMapProvider);
+    final today = DateTime(now.year, now.month, now.day);
+    bool isToday(DateTime t) =>
+        t.year == today.year && t.month == today.month && t.day == today.day;
+    final entries =
+        <(DateTime, DateTime, String, String?, Color, IconData, VoidCallback)>[
+          for (final a
+              in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+            if (a.isActive || a.status == AppointmentStatus.done)
+              (
+                a.start,
+                a.end,
+                a.visitorName,
+                categoryName(context, cats[a.categoryId]),
+                categoryColor(cats[a.categoryId]),
+                categoryIcon(cats[a.categoryId]),
+                () => showAppointmentDetails(context, a, canEdit: true),
+              ),
+          for (final m
+              in ref.watch(meetingsProvider).value ?? const <Meeting>[])
+            if (!m.cancelled && isToday(m.start))
+              (
+                m.start,
+                m.end,
+                m.title,
+                m.location ?? l.homeMeeting,
+                const Color(0xFF8FB8D0),
+                PhosphorIconsLight.usersFour,
+                () => showMeetingSheet(context, m),
+              ),
+        ]..sort((a, b) => a.$1.compareTo(b.$1));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(
+          title: l.homeToday,
+          count: entries.where((e) => e.$2.isAfter(now)).length,
+          action: l.seeAll,
+          onAction: () => context.go('/agenda'),
+        ),
+        const SizedBox(height: Space.m),
+        if (entries.isEmpty)
+          Text(
+            l.homeTodayEmpty,
+            style: text.bodyLarge?.copyWith(color: Palette.muted),
+          )
+        else
+          for (var i = 0; i < entries.length; i++)
+            _TimelineRow(
+              start: entries[i].$1,
+              end: entries[i].$2,
+              title: entries[i].$3,
+              subtitle: entries[i].$4,
+              color: entries[i].$5,
+              icon: entries[i].$6,
+              onTap: entries[i].$7,
+              now: now,
+              last: i == entries.length - 1,
+            ),
+      ],
+    );
+  }
+}
+
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({
+    required this.start,
+    required this.end,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.icon,
+    required this.onTap,
+    required this.now,
+    required this.last,
+  });
+  final DateTime start;
+  final DateTime end;
+  final String title;
+  final String? subtitle;
+  final Color color;
+  final IconData icon;
+  final VoidCallback onTap;
+  final DateTime now;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final past = !end.isAfter(now);
+    final live = !now.isBefore(start) && now.isBefore(end);
+    final fade = past ? .45 : 1.0;
+    return Opacity(
+      opacity: fade,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.field),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 64,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: Space.sm),
+                  child: Text(
+                    hm(context, start),
+                    style: text.titleLarge?.copyWith(
+                      fontFamily: Fonts.serif,
+                      fontWeight: FontWeight.w400,
+                      fontFeatures: serifFeatures,
+                      color: live ? Palette.goldLight : Palette.text,
+                    ),
+                  ),
+                ),
+              ),
+              // The rail: a dot per entry, gold while it is under way.
+              SizedBox(
+                width: 24,
+                child: Column(
+                  children: [
+                    const SizedBox(height: Space.m),
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: live ? Palette.gold : Palette.surfaceHigh,
+                        border: Border.all(
+                          color: live ? Palette.goldLight : color,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    if (!last)
+                      Expanded(
+                        child: Container(width: 1, color: Palette.cardBorder),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    top: Space.sm,
+                    bottom: Space.m,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NameText(
+                        title,
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Row(
+                        children: [
+                          Icon(icon, size: 14, color: color),
+                          const SizedBox(width: Space.xs),
+                          Flexible(
+                            child: Text(
+                              [
+                                hmRange(context, start, end),
+                                if (subtitle != null && subtitle!.isNotEmpty)
+                                  subtitle!,
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall?.copyWith(
+                                color: Palette.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---- Shared -------------------------------------------------------------------
+
+class _Heading extends StatelessWidget {
+  const _Heading({
+    required this.title,
+    required this.count,
+    this.action,
+    this.onAction,
+  });
+  final String title;
+  final int count;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
+                  title,
+                  style: text.headlineSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (count > 0) ...[
+                const SizedBox(width: Space.s),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.s),
+                  height: 24,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Palette.selected,
+                    borderRadius: BorderRadius.circular(Radii.chip),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: text.labelMedium?.copyWith(color: Palette.goldLight),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (action != null)
+          TextButton.icon(
+            onPressed: onAction,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(PhosphorIconsLight.arrowRight, size: 16),
+            label: Text(action!),
+          ),
+      ],
+    );
+  }
+}

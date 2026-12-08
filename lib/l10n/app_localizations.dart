@@ -4726,6 +4726,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Visé par {name}'**
   String folderEvVisaed(String name);
+
+  /// No description provided for @homeInAudience.
+  ///
+  /// In fr, this message translates to:
+  /// **'En audience'**
+  String get homeInAudience;
+
+  /// No description provided for @homeInAudienceSince.
+  ///
+  /// In fr, this message translates to:
+  /// **'Depuis {time}'**
+  String homeInAudienceSince(String time);
+
+  /// No description provided for @homeNextVisitor.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get homeNextVisitor;
+
+  /// No description provided for @homeNextIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans {time}'**
+  String homeNextIn(String time);
+
+  /// No description provided for @homeNextAppointment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain rendez-vous'**
+  String get homeNextAppointment;
+
+  /// No description provided for @homeCalmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien ne presse'**
+  String get homeCalmTitle;
+
+  /// No description provided for @homeCalmNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain : {what} à {time}.'**
+  String homeCalmNext(String what, String time);
+
+  /// No description provided for @homeCalmFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus rien au programme aujourd\'hui.'**
+  String get homeCalmFree;
+
+  /// No description provided for @homeDecide.
+  ///
+  /// In fr, this message translates to:
+  /// **'À décider'**
+  String get homeDecide;
+
+  /// No description provided for @homeDecideNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout est à jour. Rien n\'attend votre décision.'**
+  String get homeDecideNone;
+
+  /// No description provided for @homeDecideMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les {count} autres'**
+  String homeDecideMore(int count);
+
+  /// No description provided for @homeToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get homeToday;
+
+  /// No description provided for @homeTodayEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun rendez-vous ni réunion aujourd\'hui.'**
+  String get homeTodayEmpty;
+
+  /// No description provided for @homeReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get homeReply;
+
+  /// No description provided for @homeKindFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheur'**
+  String get homeKindFolder;
+
+  /// No description provided for @homeKindAudience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audience'**
+  String get homeKindAudience;
+
+  /// No description provided for @homeKindMeetingRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion demandée'**
+  String get homeKindMeetingRequest;
+
+  /// No description provided for @homeKindInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction terminée'**
+  String get homeKindInstruction;
+
+  /// No description provided for @homeMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion'**
+  String get homeMeeting;
+
+  /// No description provided for @showLess.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir moins'**
+  String get showLess;
 }
 
 class _AppLocalizationsDelegate

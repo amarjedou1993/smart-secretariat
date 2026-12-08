@@ -56,8 +56,8 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pump(tester, _minister);
-    // The home figures open their page.
-    await tester.tap(findText('Instructions en cours'));
+    // The sidebar opens the page.
+    await tester.tap(findText('Instructions').first);
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsOneWidget);
     expect(find.byType(InstructionCard), findsWidgets);
@@ -67,7 +67,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsNothing);
     expect(find.byIcon(PhosphorIconsBold.arrowLeft), findsNothing);
-    await tester.tap(findText('Instructions en cours'));
+    await tester.tap(findText('Instructions').first);
     await tester.pumpAndSettle();
 
     final sb = DemoData.people.firstWhere((p) => p.id == 'p-sb');

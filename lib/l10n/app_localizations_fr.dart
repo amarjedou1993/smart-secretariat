@@ -2705,4 +2705,73 @@ class AppLocalizationsFr extends AppLocalizations {
   String folderEvVisaed(String name) {
     return 'Visé par $name';
   }
+
+  @override
+  String get homeInAudience => 'En audience';
+
+  @override
+  String homeInAudienceSince(String time) {
+    return 'Depuis $time';
+  }
+
+  @override
+  String get homeNextVisitor => 'En attente';
+
+  @override
+  String homeNextIn(String time) {
+    return 'Dans $time';
+  }
+
+  @override
+  String get homeNextAppointment => 'Prochain rendez-vous';
+
+  @override
+  String get homeCalmTitle => 'Rien ne presse';
+
+  @override
+  String homeCalmNext(String what, String time) {
+    return 'Prochain : $what à $time.';
+  }
+
+  @override
+  String get homeCalmFree => 'Plus rien au programme aujourd\'hui.';
+
+  @override
+  String get homeDecide => 'À décider';
+
+  @override
+  String get homeDecideNone =>
+      'Tout est à jour. Rien n\'attend votre décision.';
+
+  @override
+  String homeDecideMore(int count) {
+    return 'Voir les $count autres';
+  }
+
+  @override
+  String get homeToday => 'Aujourd\'hui';
+
+  @override
+  String get homeTodayEmpty => 'Aucun rendez-vous ni réunion aujourd\'hui.';
+
+  @override
+  String get homeReply => 'Répondre';
+
+  @override
+  String get homeKindFolder => 'Parapheur';
+
+  @override
+  String get homeKindAudience => 'Audience';
+
+  @override
+  String get homeKindMeetingRequest => 'Réunion demandée';
+
+  @override
+  String get homeKindInstruction => 'Instruction terminée';
+
+  @override
+  String get homeMeeting => 'Réunion';
+
+  @override
+  String get showLess => 'Voir moins';
 }

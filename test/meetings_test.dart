@@ -114,7 +114,8 @@ void main() {
         .read(meetingServiceProvider)
         .save(
           title: 'Comité des manuscrits',
-          start: _clock.add(const Duration(days: 1)),
+          // The alert compares with the real clock: keep it ahead of now.
+          start: DateTime.now().add(const Duration(days: 1)),
           minutes: 60,
           invitees: [_person('p-sb')],
         );

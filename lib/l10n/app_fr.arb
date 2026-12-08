@@ -1580,5 +1580,56 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeInAudience": "En audience",
+  "homeInAudienceSince": "Depuis {time}",
+  "@homeInAudienceSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextVisitor": "En attente",
+  "homeNextIn": "Dans {time}",
+  "@homeNextIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNextAppointment": "Prochain rendez-vous",
+  "homeCalmTitle": "Rien ne presse",
+  "homeCalmNext": "Prochain : {what} à {time}.",
+  "@homeCalmNext": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCalmFree": "Plus rien au programme aujourd'hui.",
+  "homeDecide": "À décider",
+  "homeDecideNone": "Tout est à jour. Rien n'attend votre décision.",
+  "homeDecideMore": "Voir les {count} autres",
+  "@homeDecideMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeToday": "Aujourd'hui",
+  "homeTodayEmpty": "Aucun rendez-vous ni réunion aujourd'hui.",
+  "homeReply": "Répondre",
+  "homeKindFolder": "Parapheur",
+  "homeKindAudience": "Audience",
+  "homeKindMeetingRequest": "Réunion demandée",
+  "homeKindInstruction": "Instruction terminée",
+  "homeMeeting": "Réunion",
+  "showLess": "Voir moins"
 }
