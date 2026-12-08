@@ -233,7 +233,14 @@ class NotificationsScreen extends StatelessWidget {
     return AppShell(
       location: '/notifications',
       title: l.notices,
-      child: const NotificationList(),
+      // A readable column on wide screens rather than a line across.
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: const NotificationList(),
+        ),
+      ),
     );
   }
 }

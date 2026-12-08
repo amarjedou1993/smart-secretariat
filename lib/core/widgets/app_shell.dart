@@ -13,7 +13,18 @@ import '../theme/phosphor.dart';
 import '../../app/admin.dart';
 import '../../app/nav_counts.dart';
 import '../../app/providers.dart';
-import '../../app/reception.dart' show minuteProvider;
+import '../../app/folders.dart' show foldersProvider, myFoldersProvider;
+import '../../app/meetings.dart' show meetingsProvider, myMeetingsProvider;
+import '../../app/reception.dart'
+    show minuteProvider, todayVisitsProvider, todayAgendaProvider;
+import '../../app/staff.dart'
+    show
+        audiencesProvider,
+        myAudiencesProvider,
+        instructionsProvider,
+        myInstructionsProvider,
+        staffPeopleProvider;
+import '../../app/summons.dart' show todaySummonsProvider;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/daylight.dart';
@@ -422,7 +433,8 @@ class _Page extends StatelessWidget {
                                 height: 1.1,
                               )
                             : text.displaySmall,
-                        maxLines: 1,
+                        // Phones: two lines rather than a cut title.
+                        maxLines: compact ? 2 : 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (subtitle != null && !compact) ...[
@@ -465,11 +477,42 @@ class _Page extends StatelessWidget {
             ),
           ],
           SizedBox(height: compact ? Space.m : Space.l),
-          Expanded(child: child),
+          Expanded(child: compact ? _PullToRefresh(child: child) : child),
         ],
       ),
     );
   }
+}
+
+/// Phones: pull down to reconnect the live lists (after a network
+/// change, for instance). Data is live anyway; this is the reassurance.
+class _PullToRefresh extends ConsumerWidget {
+  const _PullToRefresh({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => RefreshIndicator(
+    color: Palette.gold,
+    backgroundColor: Palette.surfaceHigh,
+    onRefresh: () async {
+      HapticFeedback.lightImpact();
+      ref
+        ..invalidate(foldersProvider)
+        ..invalidate(myFoldersProvider)
+        ..invalidate(audiencesProvider)
+        ..invalidate(myAudiencesProvider)
+        ..invalidate(instructionsProvider)
+        ..invalidate(myInstructionsProvider)
+        ..invalidate(meetingsProvider)
+        ..invalidate(myMeetingsProvider)
+        ..invalidate(todayVisitsProvider)
+        ..invalidate(todayAgendaProvider)
+        ..invalidate(todaySummonsProvider)
+        ..invalidate(staffPeopleProvider);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    },
+    child: child,
+  );
 }
 
 /// Live time (updates every second), full date and the sun arc.

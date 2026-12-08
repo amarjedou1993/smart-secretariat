@@ -13,7 +13,11 @@ const serifFeatures = [FontFeature.liningFigures()];
 ThemeData buildTheme(Locale locale) {
   final isArabic = locale.languageCode == 'ar';
   const body = Fonts.sans;
-  const display = Fonts.serif;
+  // Arabic screens: Latin names and titles in the same sans as the rest,
+  // not a serif next to Kufi (one voice per screen).
+  final display = isArabic ? Fonts.sans : Fonts.serif;
+  // Inter needs a little more weight than the serif at display sizes.
+  final displayWeight = isArabic ? FontWeight.w500 : FontWeight.w400;
   final fallback = isArabic ? const [Fonts.arabic] : null;
 
   // Lining, tabular figures everywhere: old-style digits
@@ -38,12 +42,12 @@ ThemeData buildTheme(Locale locale) {
   );
 
   final textTheme = TextTheme(
-    displayLarge: t(display, 72, FontWeight.w400, height: 1),
-    displayMedium: t(display, 46, FontWeight.w400, height: 1.05),
-    displaySmall: t(display, 38, FontWeight.w400, height: 1.1),
-    headlineMedium: t(display, 30, FontWeight.w400, height: 1.15),
-    headlineSmall: t(display, 24, FontWeight.w400, height: 1.2),
-    titleLarge: t(display, 21, FontWeight.w400, height: 1.2),
+    displayLarge: t(display, 72, displayWeight, height: 1),
+    displayMedium: t(display, 46, displayWeight, height: 1.05),
+    displaySmall: t(display, 38, displayWeight, height: 1.1),
+    headlineMedium: t(display, 30, displayWeight, height: 1.15),
+    headlineSmall: t(display, 24, displayWeight, height: 1.2),
+    titleLarge: t(display, 21, displayWeight, height: 1.2),
     titleMedium: t(body, 16, FontWeight.w500),
     bodyLarge: t(body, 16, FontWeight.w400, height: 1.5),
     bodyMedium: t(body, 14, FontWeight.w400, height: 1.5),

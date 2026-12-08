@@ -372,35 +372,61 @@ class _GroupLabel extends StatelessWidget {
   }
 }
 
-class _FolderGrid extends StatelessWidget {
+class _FolderGrid extends ConsumerWidget {
   const _FolderGrid({required this.folders, required this.now});
   final List<SignFolder> folders;
   final DateTime now;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final cols = box.maxWidth >= 980 ? 2 : 1;
-      final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-      return Wrap(
-        spacing: Space.m,
-        runSpacing: Space.m,
-        children: [
-          for (var i = 0; i < folders.length; i++)
-            SizedBox(
-              width: w,
-              child: Reveal(
-                index: i,
-                child: SplitSelectable(
-                  id: folders[i].id,
-                  child: FolderCard(folder: folders[i], now: now),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final role = ref.watch(currentUserProvider).value?.role;
+    final decide = role?.handlesAudiences ?? false;
+    // Phones: swipe to sign a waiting folder, or to mark one handed back.
+    Widget swipe(SignFolder f, Widget card) {
+      final sign = f.isWaiting && decide;
+      final back = f.toHandBack && _canManage(role);
+      return SwipeAction(
+        key: ValueKey('swipe-${f.id}'),
+        label: sign ? l.folderSign : l.folderHandBack,
+        icon: sign
+            ? PhosphorIconsLight.signature
+            : PhosphorIconsLight.trayArrowDown,
+        enabled: (sign || back) && isPhoneWidth(context),
+        onSwipe: () => sign
+            ? signFolder(context, ref, f)
+            : handBackFolder(context, ref, f),
+        child: card,
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cols = box.maxWidth >= 980 ? 2 : 1;
+        final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
+        return Wrap(
+          spacing: Space.m,
+          runSpacing: Space.m,
+          children: [
+            for (var i = 0; i < folders.length; i++)
+              SizedBox(
+                width: w,
+                child: Reveal(
+                  index: i,
+                  child: SplitSelectable(
+                    id: folders[i].id,
+                    child: swipe(
+                      folders[i],
+                      FolderCard(folder: folders[i], now: now),
+                    ),
+                  ),
                 ),
               ),
-            ),
-        ],
-      );
-    },
-  );
+          ],
+        );
+      },
+    );
+  }
 }
 
 // ---- Card -------------------------------------------------------------------
@@ -517,13 +543,14 @@ class FolderCard extends ConsumerWidget {
                                   ],
                                 ),
                                 const SizedBox(height: Space.s),
-                                Text(
+                                // Its own direction: a French subject on an
+                                // Arabic screen ends with "…" on the right.
+                                NameText(
                                   f.subject,
                                   style: text.titleMedium?.copyWith(
                                     height: 1.3,
                                   ),
                                   maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: Space.xs),
                                 Text(

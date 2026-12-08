@@ -436,10 +436,16 @@ class _PaletteState extends ConsumerState<_Palette> {
         ),
       );
     }
+    // Pinned from the top: the box never jumps while results change.
     return Align(
-      alignment: const Alignment(0, -.6),
+      alignment: Alignment.topCenter,
       child: Padding(
-        padding: const EdgeInsets.all(Space.l),
+        padding: EdgeInsets.fromLTRB(
+          Space.l,
+          (height * .1).clamp(Space.l, 120),
+          Space.l,
+          Space.l,
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 640,
