@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/reception.dart';
+import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
@@ -237,7 +238,14 @@ class _AppointmentTile extends ConsumerWidget {
                   children: [
                     Text(
                       hm(context, a.start),
-                      style: text.titleLarge?.copyWith(color: color),
+                      style: text.titleLarge?.copyWith(
+                        color: color,
+                        // Times stay in the serif's lining figures in
+                        // both languages.
+                        fontFamily: Fonts.serif,
+                        fontWeight: FontWeight.w400,
+                        fontFeatures: serifFeatures,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(

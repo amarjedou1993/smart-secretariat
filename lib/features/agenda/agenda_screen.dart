@@ -9,6 +9,7 @@ import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
 import '../../app/reception.dart';
+import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
@@ -1114,7 +1115,14 @@ class _NextCard extends StatelessWidget {
                 children: [
                   Text(
                     hm(context, a.start),
-                    style: text.headlineSmall?.copyWith(color: color),
+                    style: text.headlineSmall?.copyWith(
+                      color: color,
+                      // Times stay in the serif's lining figures in
+                      // both languages.
+                      fontFamily: Fonts.serif,
+                      fontWeight: FontWeight.w400,
+                      fontFeatures: serifFeatures,
+                    ),
                   ),
                   const SizedBox(width: Space.s),
                   const Spacer(),
@@ -1528,7 +1536,14 @@ class _DayList extends ConsumerWidget {
                             children: [
                               Text(
                                 hm(context, a.start),
-                                style: text.titleLarge?.copyWith(color: color),
+                                style: text.titleLarge?.copyWith(
+                                  color: color,
+                                  // Times stay in the serif's lining figures in
+                                  // both languages.
+                                  fontFamily: Fonts.serif,
+                                  fontWeight: FontWeight.w400,
+                                  fontFeatures: serifFeatures,
+                                ),
                               ),
                               Text(
                                 duration(l, Duration(minutes: a.minutes)),
