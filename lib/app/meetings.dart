@@ -19,6 +19,9 @@ final meetingsProvider = StreamProvider<List<Meeting>>((ref) {
   final role = ref.watch(_roleProvider);
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
+  if (!ref.watch(moduleOnProvider(AppModule.meetings))) {
+    return Stream.value(const []);
+  }
   final host = ref.watch(hostIdProvider);
   return ref
       .watch(meetingRepositoryProvider)
@@ -35,6 +38,9 @@ final meetingsProvider = StreamProvider<List<Meeting>>((ref) {
 final myMeetingsProvider = StreamProvider<List<Meeting>>((ref) {
   final id = ref.watch(currentUserProvider.select((u) => u.value?.personId));
   if (id == null) return const Stream.empty();
+  if (!ref.watch(moduleOnProvider(AppModule.meetings))) {
+    return Stream.value(const []);
+  }
   if (id.isEmpty) return Stream.value(const []);
   return ref.watch(meetingRepositoryProvider).watchFor(id);
 });
@@ -62,6 +68,9 @@ final inMeetingNowProvider = Provider<Set<String>>((ref) {
 /// Bodies under supervision, for everyone signed in.
 final organsProvider = StreamProvider<List<Organ>>((ref) {
   if (ref.watch(_roleProvider) == null) return const Stream.empty();
+  if (!ref.watch(moduleOnProvider(AppModule.organs))) {
+    return Stream.value(const []);
+  }
   return ref.watch(organRepositoryProvider).watchAll();
 });
 

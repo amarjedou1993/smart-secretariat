@@ -13,6 +13,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
+import '../../app/admin.dart' show modulesOffProvider;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show showPersonDetails;
@@ -199,7 +200,7 @@ class _PaletteState extends ConsumerState<_Palette> {
   List<_Hit> _all(AppLocalizations l, bool ar) {
     final role = ref.watch(currentUserProvider).value?.role;
     final now = ref.watch(clockProvider)();
-    final dests = navFor(l, role);
+    final dests = navFor(l, role, off: ref.watch(modulesOffProvider));
     final people = (role?.seesDirectory ?? false)
         ? ref.watch(staffPeopleProvider).value ?? const <Person>[]
         : const <Person>[];

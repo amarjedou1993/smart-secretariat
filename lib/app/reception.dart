@@ -22,12 +22,16 @@ class OfficeController extends Notifier<Office> {
   @override
   Office build() {
     final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
+    // The SG's office switched off: shared roles only work for the minister.
+    ref.watch(moduleOnProvider(AppModule.sgOffice));
     return role?.office ?? Office.minister;
   }
 
-  /// Only roles that work for both offices can switch.
+  /// Only roles that work for both offices can switch, and only while the
+  /// SG's office is on.
   bool get canSwitch =>
-      ref.read(currentUserProvider).value?.role.office == null;
+      ref.read(currentUserProvider).value?.role.office == null &&
+      ref.read(settingsProvider).has(AppModule.sgOffice);
 
   void set(Office office) {
     if (canSwitch) state = office;

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/photo.dart';
@@ -732,7 +733,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
 
 /// « Avec qui ? »: the Minister or the Secretary General. The SG himself
 /// only asks the Minister, so he sees no choice.
-class WithWhom extends StatelessWidget {
+class WithWhom extends ConsumerWidget {
   const WithWhom({
     super.key,
     required this.me,
@@ -744,8 +745,12 @@ class WithWhom extends StatelessWidget {
   final ValueChanged<Office> onChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (me.role == Role.secretaryGeneral) return const SizedBox.shrink();
+    // Without the SG's office every request goes to the minister.
+    if (!ref.watch(moduleOnProvider(AppModule.sgOffice))) {
+      return const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Padding(

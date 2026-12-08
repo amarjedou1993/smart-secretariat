@@ -1811,6 +1811,48 @@ class DeviceStatus {
       );
 }
 
+/// Parts of the app a ministry can switch off in Paramètres. The core
+/// (agenda, waiting room, summons, directory, notifications, Mon espace,
+/// administration) is always there. Off = hidden everywhere, data kept.
+enum AppModule {
+  audiences,
+  instructions,
+  meetings,
+  folders,
+  brief,
+  organs,
+  sgOffice;
+
+  /// The module a page belongs to, or null for a core page.
+  static AppModule? ofPath(String path) => switch (path) {
+    '/audiences' => audiences,
+    '/instructions' => instructions,
+    '/meetings' => meetings,
+    '/folders' => folders,
+    '/brief' => brief,
+    '/admin/organs' => organs,
+    _ => null,
+  };
+}
+
+/// One tap sets several switches.
+enum ModulePack {
+  essential({}),
+  cabinet({AppModule.audiences, AppModule.instructions, AppModule.folders}),
+  full({...AppModule.values});
+
+  const ModulePack(this.on);
+  final Set<AppModule> on;
+
+  /// The pack these switches match exactly, if any.
+  static ModulePack? of(Set<AppModule> on) {
+    for (final p in values) {
+      if (p.on.length == on.length && p.on.containsAll(on)) return p;
+    }
+    return null;
+  }
+}
+
 /// Settings of the whole installation, set by the super-admin.
 @immutable
 class AppSettings {
@@ -1820,7 +1862,13 @@ class AppSettings {
     this.rooms = const [],
     this.reminderMinutes = 15,
     this.voice = true,
+    this.modulesOff = const {},
   });
+
+  /// Switched-off modules (empty: everything on, the default).
+  final Set<AppModule> modulesOff;
+
+  bool has(AppModule m) => !modulesOff.contains(m);
 
   final String ministryFr;
   final String ministryAr;
@@ -1842,12 +1890,14 @@ class AppSettings {
     List<String>? rooms,
     int? reminderMinutes,
     bool? voice,
+    Set<AppModule>? modulesOff,
   }) => AppSettings(
     ministryFr: ministryFr ?? this.ministryFr,
     ministryAr: ministryAr ?? this.ministryAr,
     rooms: rooms ?? this.rooms,
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     voice: voice ?? this.voice,
+    modulesOff: modulesOff ?? this.modulesOff,
   );
 
   Map<String, Object?> toMap() => {
@@ -1856,6 +1906,7 @@ class AppSettings {
     'rooms': rooms,
     'reminderMinutes': reminderMinutes,
     'voice': voice,
+    'modulesOff': [for (final m in modulesOff) m.name],
   };
 
   factory AppSettings.fromMap(Map<String, Object?>? m) {
@@ -1868,6 +1919,10 @@ class AppSettings {
       reminderMinutes:
           (m['reminderMinutes'] as num?)?.toInt() ?? d.reminderMinutes,
       voice: m['voice'] as bool? ?? d.voice,
+      modulesOff: {
+        for (final n in (m['modulesOff'] as List?) ?? const [])
+          ...AppModule.values.where((x) => x.name == n),
+      },
     );
   }
 }

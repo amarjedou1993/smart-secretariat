@@ -21,6 +21,9 @@ final foldersProvider = StreamProvider<List<SignFolder>>((ref) {
   final role = ref.watch(_roleProvider);
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
+  if (!ref.watch(moduleOnProvider(AppModule.folders))) {
+    return Stream.value(const []);
+  }
   final host = ref.watch(hostIdProvider);
   return ref
       .watch(folderRepositoryProvider)
@@ -46,6 +49,9 @@ final waitingFoldersProvider = Provider<List<SignFolder>>((ref) {
 final myFoldersProvider = StreamProvider<List<SignFolder>>((ref) {
   final role = ref.watch(_roleProvider);
   if (role == null) return const Stream.empty();
+  if (!ref.watch(moduleOnProvider(AppModule.folders))) {
+    return Stream.value(const []);
+  }
   if (!role.isStaff) return Stream.value(const []);
   final dir = ref.watch(myPersonProvider.select((p) => p?.directorateId));
   if (dir == null || dir.isEmpty) return Stream.value(const []);

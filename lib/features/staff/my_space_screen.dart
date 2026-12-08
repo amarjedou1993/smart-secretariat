@@ -13,6 +13,7 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../app/admin.dart' show moduleOnProvider;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../folders/folders_screen.dart' show MyFolders;
@@ -57,6 +58,8 @@ class MySpaceScreen extends ConsumerWidget {
           .take(3),
     ];
 
+    final hasRequests = ref.watch(moduleOnProvider(AppModule.audiences));
+    final hasMeetings = ref.watch(moduleOnProvider(AppModule.meetings));
     return AppShell(
       location: '/',
       title: l.navMySpace,
@@ -72,25 +75,28 @@ class MySpaceScreen extends ConsumerWidget {
             ),
           );
           final calls = const Reveal(index: 2, child: _Calls());
-          final requestCta = Reveal(
-            index: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _RequestCta(
-                  onTap: me == null
-                      ? null
-                      : () => showAudienceRequestForm(context, me),
-                ),
-                const SizedBox(height: Space.sm),
-                _MeetingCta(
-                  onTap: me == null
-                      ? null
-                      : () => showMeetingRequestForm(context, me),
-                ),
-              ],
-            ),
-          );
+          final requestCta = !hasRequests
+              ? const SizedBox.shrink()
+              : Reveal(
+                  index: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _RequestCta(
+                        onTap: me == null
+                            ? null
+                            : () => showAudienceRequestForm(context, me),
+                      ),
+                      if (hasMeetings) const SizedBox(height: Space.sm),
+                      if (hasMeetings)
+                        _MeetingCta(
+                          onTap: me == null
+                              ? null
+                              : () => showMeetingRequestForm(context, me),
+                        ),
+                    ],
+                  ),
+                );
           final list = <Widget>[
             if (instructions.isNotEmpty) ...[
               const SizedBox(height: Space.xl),
@@ -108,26 +114,28 @@ class MySpaceScreen extends ConsumerWidget {
                 ),
               ),
             ],
-            const SizedBox(height: Space.xl),
-            SectionHeading(
-              label: l.myRequests,
-              count: requests.isEmpty ? null : requests.length,
-            ),
-            const SizedBox(height: Space.m),
-            if (requests.isEmpty)
-              EmptyState(
-                icon: PhosphorIconsLight.handWaving,
-                message: l.noRequests,
-                art: EmptyArt.night,
+            if (hasRequests) ...[
+              const SizedBox(height: Space.xl),
+              SectionHeading(
+                label: l.myRequests,
+                count: requests.isEmpty ? null : requests.length,
               ),
-            ShowMore<AudienceRequest>(
-              items: [...open, ...past],
-              pageSize: 5,
-              builder: (context, r, _) => Padding(
-                padding: const EdgeInsets.only(bottom: Space.m),
-                child: AudienceCard(request: r, decider: false),
+              const SizedBox(height: Space.m),
+              if (requests.isEmpty)
+                EmptyState(
+                  icon: PhosphorIconsLight.handWaving,
+                  message: l.noRequests,
+                  art: EmptyArt.night,
+                ),
+              ShowMore<AudienceRequest>(
+                items: [...open, ...past],
+                pageSize: 5,
+                builder: (context, r, _) => Padding(
+                  padding: const EdgeInsets.only(bottom: Space.m),
+                  child: AudienceCard(request: r, decider: false),
+                ),
               ),
-            ),
+            ],
           ];
           final bottom = MediaQuery.paddingOf(context).bottom + Space.xl;
           if (!wide) {

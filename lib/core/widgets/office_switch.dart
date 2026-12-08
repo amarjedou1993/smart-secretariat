@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../data/models.dart';
@@ -21,6 +22,9 @@ class OfficeSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
     if (role == null || role.office != null) return const SizedBox.shrink();
+    if (!ref.watch(moduleOnProvider(AppModule.sgOffice))) {
+      return const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context);
     final office = ref.watch(officeProvider);
     Widget option(Office o, IconData icon, String text) {

@@ -2777,4 +2777,55 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get markRead => 'Marquer comme lu';
+
+  @override
+  String get settingsModules => 'Modules';
+
+  @override
+  String get settingsModulesHint =>
+      'Un module désactivé disparaît partout ; ses données sont gardées.';
+
+  @override
+  String get moduleCore =>
+      'Toujours actifs : agenda, salle d\'attente, convocations, annuaire, notifications et Mon espace.';
+
+  @override
+  String get packEssential => 'Essentiel';
+
+  @override
+  String get packCabinet => 'Cabinet';
+
+  @override
+  String get packFull => 'Complet';
+
+  @override
+  String get packCustom => 'Sur mesure';
+
+  @override
+  String get moduleAudiencesBody =>
+      'Les collaborateurs demandent une audience ou une réunion.';
+
+  @override
+  String get moduleInstructionsBody => 'Instructions envoyées et leur suivi.';
+
+  @override
+  String get moduleMeetingsBody =>
+      'Convoquer, suivre les réponses, noter les décisions.';
+
+  @override
+  String get moduleFoldersBody => 'Suivi des parapheurs papier à signer.';
+
+  @override
+  String get moduleBriefBody =>
+      'Le point du matin et le rapport de la semaine.';
+
+  @override
+  String get moduleOrgansBody => 'Fiches des organismes sous tutelle.';
+
+  @override
+  String get moduleSgOffice => 'Bureau du Secrétaire général';
+
+  @override
+  String get moduleSgOfficeBody =>
+      'Agenda, visiteurs et parapheurs propres au SG.';
 }

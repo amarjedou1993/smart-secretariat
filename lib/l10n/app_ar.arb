@@ -792,5 +792,20 @@
   "homeKindInstruction": "تعليمة منجزة",
   "homeMeeting": "اجتماع",
   "showLess": "عرض أقل",
-  "markRead": "تعليم كمقروء"
+  "markRead": "تعليم كمقروء",
+  "settingsModules": "الوحدات",
+  "settingsModulesHint": "الوحدة المعطّلة تختفي من كل مكان، وتُحفظ بياناتها.",
+  "moduleCore": "مفعّلة دائماً: الأجندة، قاعة الانتظار، الاستدعاءات، الدليل، الإشعارات وفضائي.",
+  "packEssential": "أساسي",
+  "packCabinet": "الديوان",
+  "packFull": "كامل",
+  "packCustom": "مخصّص",
+  "moduleAudiencesBody": "يطلب الموظفون مقابلة أو اجتماعاً.",
+  "moduleInstructionsBody": "التعليمات المرسلة ومتابعتها.",
+  "moduleMeetingsBody": "الدعوة، متابعة الردود، وتدوين القرارات.",
+  "moduleFoldersBody": "متابعة ملفات التوقيع الورقية.",
+  "moduleBriefBody": "موجز الصباح والتقرير الأسبوعي.",
+  "moduleOrgansBody": "بطاقات الهيئات الواقعة تحت الوصاية.",
+  "moduleSgOffice": "مكتب الأمين العام",
+  "moduleSgOfficeBody": "أجندة الأمين العام وزواره وملفاته."
 }

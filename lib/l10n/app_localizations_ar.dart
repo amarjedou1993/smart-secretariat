@@ -2796,4 +2796,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get markRead => 'تعليم كمقروء';
+
+  @override
+  String get settingsModules => 'الوحدات';
+
+  @override
+  String get settingsModulesHint =>
+      'الوحدة المعطّلة تختفي من كل مكان، وتُحفظ بياناتها.';
+
+  @override
+  String get moduleCore =>
+      'مفعّلة دائماً: الأجندة، قاعة الانتظار، الاستدعاءات، الدليل، الإشعارات وفضائي.';
+
+  @override
+  String get packEssential => 'أساسي';
+
+  @override
+  String get packCabinet => 'الديوان';
+
+  @override
+  String get packFull => 'كامل';
+
+  @override
+  String get packCustom => 'مخصّص';
+
+  @override
+  String get moduleAudiencesBody => 'يطلب الموظفون مقابلة أو اجتماعاً.';
+
+  @override
+  String get moduleInstructionsBody => 'التعليمات المرسلة ومتابعتها.';
+
+  @override
+  String get moduleMeetingsBody => 'الدعوة، متابعة الردود، وتدوين القرارات.';
+
+  @override
+  String get moduleFoldersBody => 'متابعة ملفات التوقيع الورقية.';
+
+  @override
+  String get moduleBriefBody => 'موجز الصباح والتقرير الأسبوعي.';
+
+  @override
+  String get moduleOrgansBody => 'بطاقات الهيئات الواقعة تحت الوصاية.';
+
+  @override
+  String get moduleSgOffice => 'مكتب الأمين العام';
+
+  @override
+  String get moduleSgOfficeBody => 'أجندة الأمين العام وزواره وملفاته.';
 }

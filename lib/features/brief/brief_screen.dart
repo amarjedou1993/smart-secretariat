@@ -3,7 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/admin.dart' show settingsProvider;
+import '../../app/admin.dart'
+    show moduleOnProvider, modulesOffProvider, settingsProvider;
 import '../../app/brief.dart';
 import '../../app/providers.dart' show currentUserProvider;
 import '../../app/reception.dart'
@@ -38,6 +39,18 @@ class BriefScreen extends ConsumerWidget {
     final decide = _DecideCard(brief: b);
     final follow = _FollowCard(brief: b);
     final sign = _SignCard(brief: b);
+    final hasSign = ref.watch(moduleOnProvider(AppModule.folders));
+    final hasFollow = ref.watch(moduleOnProvider(AppModule.instructions));
+    final hasDecide =
+        hasFollow ||
+        ref.watch(moduleOnProvider(AppModule.audiences)) ||
+        ref.watch(moduleOnProvider(AppModule.meetings));
+    // Cards of switched-off modules are left out.
+    final side = [
+      if (hasSign) sign,
+      if (hasDecide) decide,
+      if (hasFollow) follow,
+    ];
     return AppShell(
       location: '/brief',
       title: l.navBrief,
@@ -72,24 +85,25 @@ class BriefScreen extends ConsumerWidget {
                   flex: 4,
                   child: Column(
                     children: [
-                      Reveal(index: 2, child: sign),
-                      const SizedBox(height: Space.l),
-                      Reveal(index: 3, child: decide),
-                      const SizedBox(height: Space.l),
-                      Reveal(index: 4, child: follow),
+                      for (var i = 0; i < side.length; i++) ...[
+                        if (i > 0) const SizedBox(height: Space.l),
+                        Reveal(index: i + 2, child: side[i]),
+                      ],
                     ],
                   ),
                 ),
               ],
             )
           else ...[
-            Reveal(index: 1, child: sign),
-            const SizedBox(height: Space.m),
-            Reveal(index: 2, child: decide),
-            const SizedBox(height: Space.m),
-            Reveal(index: 3, child: programme),
-            const SizedBox(height: Space.m),
-            Reveal(index: 4, child: follow),
+            for (final (i, w) in [
+              if (hasSign) sign,
+              if (hasDecide) decide,
+              programme,
+              if (hasFollow) follow,
+            ].indexed) ...[
+              if (i > 0) const SizedBox(height: Space.m),
+              Reveal(index: i + 1, child: w),
+            ],
           ],
         ],
       ),
@@ -132,6 +146,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
             ].join(' · '),
       style: text.bodyLarge?.copyWith(color: b.calm ? _calm : Palette.text),
     );
+    final off = ref.watch(modulesOffProvider);
     final facts = [
       _Fact(
         PhosphorIconsLight.calendarBlank,
@@ -175,7 +190,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
         b.late.isEmpty ? _calm : _late,
         '/instructions',
       ),
-    ];
+    ].where((f) => !off.contains(AppModule.ofPath(f.route))).toList();
     return GlassCard(
       highlight: true,
       padding: EdgeInsets.all(phone ? Space.card : Space.xl2),
@@ -810,7 +825,9 @@ class _BriefAutoOpenState extends ConsumerState<BriefAutoOpen> {
     if (_checking || !mounted) return;
     _checking = true;
     try {
-      if (await ref.read(briefScheduleProvider).due() && mounted) {
+      if (ref.read(settingsProvider).has(AppModule.brief) &&
+          await ref.read(briefScheduleProvider).due() &&
+          mounted) {
         final router = GoRouter.of(context);
         if (router.state.matchedLocation != '/brief') router.go('/brief');
       }

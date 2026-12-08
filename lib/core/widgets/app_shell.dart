@@ -68,7 +68,17 @@ class NavDest {
   final String? short;
 }
 
-List<NavDest> navFor(AppLocalizations l, Role? role) => [
+/// The pages this role sees, minus switched-off modules.
+List<NavDest> navFor(
+  AppLocalizations l,
+  Role? role, {
+  Set<AppModule> off = const {},
+}) => [
+  for (final d in _navAll(l, role))
+    if (!off.contains(AppModule.ofPath(d.path))) d,
+];
+
+List<NavDest> _navAll(AppLocalizations l, Role? role) => [
   if (role?.onlyMySpace ?? false)
     NavDest(
       '/',
@@ -264,7 +274,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
-    final dests = navFor(l, user?.role);
+    final dests = navFor(l, user?.role, off: ref.watch(modulesOffProvider));
     final selected = dests
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
@@ -371,7 +381,7 @@ class NavFrame extends ConsumerWidget {
     if (!wide) return _FrameScope(wide: false, child: child);
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
-    final dests = navFor(l, user?.role);
+    final dests = navFor(l, user?.role, off: ref.watch(modulesOffProvider));
     final selected = dests
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
@@ -1057,6 +1067,7 @@ class _BottomNav extends ConsumerWidget {
         final overflow = navFor(
           AppLocalizations.of(context),
           ref.watch(currentUserProvider).value?.role,
+          off: ref.watch(modulesOffProvider),
         ).where((d) => !shownPaths.contains(d.path)).toList();
         return SafeArea(
           child: SingleChildScrollView(

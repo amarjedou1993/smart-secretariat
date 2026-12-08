@@ -35,6 +35,7 @@ import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
 import '../features/staff/my_space_screen.dart';
+import 'admin.dart' show settingsProvider;
 import 'providers.dart';
 
 /// Re-runs the router's redirect whenever the signed-in user changes.
@@ -115,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/';
       }
       if (path == '/directory' && !(role?.seesDirectory ?? false)) return '/';
+      // A switched-off module has no page.
+      final module = AppModule.ofPath(path);
+      if (module != null && !ref.read(settingsProvider).has(module)) {
+        return '/';
+      }
       if (path == '/me' && role != Role.secretaryGeneral) return '/';
       if (state.matchedLocation.startsWith('/admin') &&
           !(role?.canManageDirectory ?? false))

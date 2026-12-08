@@ -4852,6 +4852,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Marquer comme lu'**
   String get markRead;
+
+  /// No description provided for @settingsModules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modules'**
+  String get settingsModules;
+
+  /// No description provided for @settingsModulesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un module désactivé disparaît partout ; ses données sont gardées.'**
+  String get settingsModulesHint;
+
+  /// No description provided for @moduleCore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours actifs : agenda, salle d\'attente, convocations, annuaire, notifications et Mon espace.'**
+  String get moduleCore;
+
+  /// No description provided for @packEssential.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essentiel'**
+  String get packEssential;
+
+  /// No description provided for @packCabinet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cabinet'**
+  String get packCabinet;
+
+  /// No description provided for @packFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Complet'**
+  String get packFull;
+
+  /// No description provided for @packCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur mesure'**
+  String get packCustom;
+
+  /// No description provided for @moduleAudiencesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les collaborateurs demandent une audience ou une réunion.'**
+  String get moduleAudiencesBody;
+
+  /// No description provided for @moduleInstructionsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions envoyées et leur suivi.'**
+  String get moduleInstructionsBody;
+
+  /// No description provided for @moduleMeetingsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquer, suivre les réponses, noter les décisions.'**
+  String get moduleMeetingsBody;
+
+  /// No description provided for @moduleFoldersBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi des parapheurs papier à signer.'**
+  String get moduleFoldersBody;
+
+  /// No description provided for @moduleBriefBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le point du matin et le rapport de la semaine.'**
+  String get moduleBriefBody;
+
+  /// No description provided for @moduleOrgansBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiches des organismes sous tutelle.'**
+  String get moduleOrgansBody;
+
+  /// No description provided for @moduleSgOffice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau du Secrétaire général'**
+  String get moduleSgOffice;
+
+  /// No description provided for @moduleSgOfficeBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda, visiteurs et parapheurs propres au SG.'**
+  String get moduleSgOfficeBody;
 }
 
 class _AppLocalizationsDelegate

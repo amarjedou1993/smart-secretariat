@@ -88,14 +88,18 @@ final audiencesProvider = StreamProvider<List<AudienceRequest>>((ref) {
   // from the first real list.
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
+  if (!ref.watch(moduleOnProvider(AppModule.audiences))) {
+    return Stream.value(const []);
+  }
   final host = ref.watch(hostIdProvider);
+  final meetingsOn = ref.watch(moduleOnProvider(AppModule.meetings));
   return ref
       .watch(audienceRepositoryProvider)
       .watchAll()
       .map(
         (l) => [
           for (final r in l)
-            if (r.hostId == host) r,
+            if (r.hostId == host && (meetingsOn || !r.isMeeting)) r,
         ],
       );
 });
@@ -112,6 +116,9 @@ final pendingAudiencesProvider = Provider<List<AudienceRequest>>(
 final myAudiencesProvider = StreamProvider<List<AudienceRequest>>((ref) {
   final uid = ref.watch(_sessionProvider.select((u) => u?.uid));
   if (uid == null) return const Stream.empty();
+  if (!ref.watch(moduleOnProvider(AppModule.audiences))) {
+    return Stream.value(const []);
+  }
   return ref.watch(audienceRepositoryProvider).watchMine(uid);
 });
 
@@ -120,6 +127,9 @@ final instructionsProvider = StreamProvider<List<Instruction>>((ref) {
   final role = ref.watch(_sessionProvider.select((u) => u?.role));
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
+  if (!ref.watch(moduleOnProvider(AppModule.instructions))) {
+    return Stream.value(const []);
+  }
   final host = ref.watch(hostIdProvider);
   return ref
       .watch(instructionRepositoryProvider)
@@ -136,6 +146,9 @@ final instructionsProvider = StreamProvider<List<Instruction>>((ref) {
 final myInstructionsProvider = StreamProvider<List<Instruction>>((ref) {
   final id = ref.watch(_sessionProvider.select((u) => u?.personId));
   if (id == null) return const Stream.empty();
+  if (!ref.watch(moduleOnProvider(AppModule.instructions))) {
+    return Stream.value(const []);
+  }
   if (id.isEmpty) return Stream.value(const []);
   return ref.watch(instructionRepositoryProvider).watchFor(id);
 });

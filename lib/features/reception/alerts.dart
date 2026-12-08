@@ -811,6 +811,51 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     await ref.read(receptionProvider).admit(v);
   }
 
+  /// A list being reloaded still carries the old one: wait for the new
+  /// list, or a module switched back on would count as all new.
+  static T? _settled<T>(AsyncValue<T> v) => v.isLoading ? null : v.value;
+
+  /// Start counting again without replaying old events.
+  void _restart() {
+    _restartMeetings();
+    _restartFolders();
+    _restartAudiences();
+    _restartInstructions();
+    // A different person: start again without replaying old events.
+    _visitsPrimed = false;
+    _noticesPrimed = false;
+    _summonsPrimed = false;
+  }
+
+  void _restartMeetings() {
+    _myMeetingsPrimed = false;
+    _meetingsPrimed = false;
+    _myMeetings.clear();
+    _meetings.clear();
+    _reminded.clear();
+  }
+
+  void _restartFolders() {
+    _foldersPrimed = false;
+    _myFoldersPrimed = false;
+    _folders.clear();
+    _myFolders.clear();
+    _foldersRemindedOn = null;
+  }
+
+  void _restartAudiences() {
+    _audiencesPrimed = false;
+    _myAudiencesPrimed = false;
+  }
+
+  void _restartInstructions() {
+    _insPrimed = false;
+    _myInsPrimed = false;
+    _dueSoonShown = false;
+    _insStatus.clear();
+    _myInsStatus.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     // Keeps the categories loaded app-wide: alerts and queue ranks need them.
@@ -821,49 +866,56 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     ref.listen(todayVisitsProvider, (_, next) => _onVisits(next.value));
     ref.listen(noticesProvider, (_, next) => _onNotices(next.value));
     ref.listen(todaySummonsProvider, (_, next) => _onSummons(next.value));
-    ref.listen(audiencesProvider, (_, next) => _onAudiences(next.value));
-    ref.listen(myAudiencesProvider, (_, next) => _onMyAudiences(next.value));
-    ref.listen(instructionsProvider, (_, next) => _onInstructions(next.value));
+    ref.listen(audiencesProvider, (_, next) => _onAudiences(_settled(next)));
+    ref.listen(
+      myAudiencesProvider,
+      (_, next) => _onMyAudiences(_settled(next)),
+    );
+    ref.listen(
+      instructionsProvider,
+      (_, next) => _onInstructions(_settled(next)),
+    );
     ref.listen(
       myInstructionsProvider,
-      (_, next) => _onMyInstructions(next.value),
+      (_, next) => _onMyInstructions(_settled(next)),
     );
-    ref.listen(myMeetingsProvider, (_, next) => _onMyMeetings(next.value));
-    ref.listen(meetingsProvider, (_, next) => _onMeetings(next.value));
+    ref.listen(myMeetingsProvider, (_, next) => _onMyMeetings(_settled(next)));
+    ref.listen(meetingsProvider, (_, next) => _onMeetings(_settled(next)));
     ref.listen(minuteProvider, (_, now) {
       _remindMeetings(now);
       _remindFolders(now);
     });
-    ref.listen(foldersProvider, (_, next) => _onFolders(next.value));
-    ref.listen(myFoldersProvider, (_, next) => _onMyFolders(next.value));
+    ref.listen(foldersProvider, (_, next) => _onFolders(_settled(next)));
+    ref.listen(myFoldersProvider, (_, next) => _onMyFolders(_settled(next)));
     ref.listen(currentUserProvider.select((u) => u.value?.uid), (_, _) {
-      _myMeetingsPrimed = false;
-      _meetingsPrimed = false;
-      _myMeetings.clear();
-      _meetings.clear();
-      _reminded.clear();
-      _foldersPrimed = false;
-      _myFoldersPrimed = false;
-      _folders.clear();
-      _myFolders.clear();
-      _foldersRemindedOn = null;
-      // A different person: start again without replaying old events.
-      _visitsPrimed = false;
-      _noticesPrimed = false;
-      _summonsPrimed = false;
-      _audiencesPrimed = false;
-      _myAudiencesPrimed = false;
-      _insPrimed = false;
-      _myInsPrimed = false;
-      _dueSoonShown = false;
-      _insStatus.clear();
-      _myInsStatus.clear();
+      _restart();
       setState(() {
         _special = null;
         _summon = null;
         _banners.clear();
       });
     });
+    // A module switched on again: its lists come back whole; take them
+    // as the new starting point instead of announcing each item.
+    ref.listen(
+      moduleOnProvider(AppModule.meetings),
+      (_, _) => _restartMeetings(),
+    );
+    ref.listen(moduleOnProvider(AppModule.meetings), (_, _) {
+      _restartAudiences(); // meeting requests come and go with meetings
+    });
+    ref.listen(
+      moduleOnProvider(AppModule.audiences),
+      (_, _) => _restartAudiences(),
+    );
+    ref.listen(
+      moduleOnProvider(AppModule.folders),
+      (_, _) => _restartFolders(),
+    );
+    ref.listen(
+      moduleOnProvider(AppModule.instructions),
+      (_, _) => _restartInstructions(),
+    );
 
     final special = _special;
     final phone = MediaQuery.sizeOf(context).width < 600;

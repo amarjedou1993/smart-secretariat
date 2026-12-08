@@ -1632,5 +1632,20 @@
   "homeKindInstruction": "Instruction terminée",
   "homeMeeting": "Réunion",
   "showLess": "Voir moins",
-  "markRead": "Marquer comme lu"
+  "markRead": "Marquer comme lu",
+  "settingsModules": "Modules",
+  "settingsModulesHint": "Un module désactivé disparaît partout ; ses données sont gardées.",
+  "moduleCore": "Toujours actifs : agenda, salle d'attente, convocations, annuaire, notifications et Mon espace.",
+  "packEssential": "Essentiel",
+  "packCabinet": "Cabinet",
+  "packFull": "Complet",
+  "packCustom": "Sur mesure",
+  "moduleAudiencesBody": "Les collaborateurs demandent une audience ou une réunion.",
+  "moduleInstructionsBody": "Instructions envoyées et leur suivi.",
+  "moduleMeetingsBody": "Convoquer, suivre les réponses, noter les décisions.",
+  "moduleFoldersBody": "Suivi des parapheurs papier à signer.",
+  "moduleBriefBody": "Le point du matin et le rapport de la semaine.",
+  "moduleOrgansBody": "Fiches des organismes sous tutelle.",
+  "moduleSgOffice": "Bureau du Secrétaire général",
+  "moduleSgOfficeBody": "Agenda, visiteurs et parapheurs propres au SG."
 }

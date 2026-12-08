@@ -30,6 +30,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   List<String> _rooms = const [];
   int _reminder = 15;
   bool _voice = true;
+  Set<AppModule> _off = const {};
   bool _tried = false;
   bool _busy = false;
 
@@ -40,6 +41,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _rooms = s.rooms.isNotEmpty ? [...s.rooms] : defaultRooms(ar);
     _reminder = s.reminderMinutes;
     _voice = s.voice;
+    _off = {...s.modulesOff};
   }
 
   AppSettings get _draft => AppSettings(
@@ -48,6 +50,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     rooms: _rooms,
     reminderMinutes: _reminder,
     voice: _voice,
+    modulesOff: _off,
   );
 
   bool get _dirty {
@@ -58,6 +61,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         d.ministryAr != b.ministryAr ||
         d.reminderMinutes != b.reminderMinutes ||
         d.voice != b.voice ||
+        d.modulesOff.length != b.modulesOff.length ||
+        !d.modulesOff.containsAll(b.modulesOff) ||
         _rooms.join('|') !=
             (b.rooms.isNotEmpty ? b.rooms.join('|') : _defaults);
   }
@@ -100,6 +105,136 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       context,
       AppLocalizations.of(context).settingsSaved,
       icon: PhosphorIconsLight.checkCircle,
+    );
+  }
+
+  Set<AppModule> get _on => {
+    for (final m in AppModule.values)
+      if (!_off.contains(m)) m,
+  };
+
+  void _setPack(ModulePack p) {
+    HapticFeedback.selectionClick();
+    setState(
+      () => _off = {
+        for (final m in AppModule.values)
+          if (!p.on.contains(m)) m,
+      },
+    );
+  }
+
+  void _toggle(AppModule m, bool on) {
+    HapticFeedback.selectionClick();
+    setState(() => _off = on ? ({..._off}..remove(m)) : {..._off, m});
+  }
+
+  /// Packs in one tap, then one switch per module; the core is named so
+  /// nobody wonders where the agenda went.
+  Widget _modules(AppLocalizations l, TextTheme text) {
+    final pack = ModulePack.of(_on);
+    final rows = <(AppModule, IconData, String, String)>[
+      (
+        AppModule.folders,
+        PhosphorIconsLight.signature,
+        l.navFolders,
+        l.moduleFoldersBody,
+      ),
+      (
+        AppModule.audiences,
+        PhosphorIconsLight.handWaving,
+        l.navAudiences,
+        l.moduleAudiencesBody,
+      ),
+      (
+        AppModule.instructions,
+        PhosphorIconsLight.clipboardText,
+        l.navInstructions,
+        l.moduleInstructionsBody,
+      ),
+      (
+        AppModule.meetings,
+        PhosphorIconsLight.usersFour,
+        l.navMeetings,
+        l.moduleMeetingsBody,
+      ),
+      (
+        AppModule.brief,
+        PhosphorIconsLight.sunHorizon,
+        l.navBrief,
+        l.moduleBriefBody,
+      ),
+      (
+        AppModule.organs,
+        PhosphorIconsLight.buildings,
+        l.organsTitle,
+        l.moduleOrgansBody,
+      ),
+      (
+        AppModule.sgOffice,
+        PhosphorIconsLight.userCircleGear,
+        l.moduleSgOffice,
+        l.moduleSgOfficeBody,
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          children: [
+            for (final (p, label) in [
+              (ModulePack.essential, l.packEssential),
+              (ModulePack.cabinet, l.packCabinet),
+              (ModulePack.full, l.packFull),
+            ])
+              ChoiceChip(
+                label: Text(label),
+                selected: pack == p,
+                showCheckmark: false,
+                onSelected: (_) => _setPack(p),
+              ),
+            if (pack == null)
+              ChoiceChip(
+                label: Text(l.packCustom),
+                selected: true,
+                showCheckmark: false,
+                onSelected: (_) {},
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.m),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              PhosphorIconsLight.lockSimple,
+              size: 16,
+              color: Palette.muted,
+            ),
+            const SizedBox(width: Space.s),
+            Expanded(
+              child: Text(
+                l.moduleCore,
+                style: text.bodySmall?.copyWith(color: Palette.muted),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Space.s),
+        for (final (m, icon, title, body) in rows)
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: !_off.contains(m),
+              onChanged: (v) => _toggle(m, v),
+              secondary: Icon(icon, color: Palette.gold),
+              title: Text(title, style: text.titleMedium),
+              subtitle: Text(body, style: text.bodySmall),
+            ),
+          ),
+      ],
     );
   }
 
@@ -178,6 +313,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   section(
+                    icon: PhosphorIconsLight.squaresFour,
+                    title: l.settingsModules,
+                    hint: l.settingsModulesHint,
+                    children: [_modules(l, text)],
+                  ),
+                  const SizedBox(height: Space.l),
+                  section(
+                    index: 1,
                     icon: PhosphorIconsLight.bank,
                     title: l.settingsMinistry,
                     hint: l.settingsMinistryHint,
@@ -204,7 +347,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: Space.l),
                   section(
-                    index: 1,
+                    index: 2,
                     icon: PhosphorIconsLight.usersFour,
                     title: l.settingsMeetings,
                     children: [
@@ -281,7 +424,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: Space.l),
                   section(
-                    index: 2,
+                    index: 3,
                     icon: PhosphorIconsLight.speakerHigh,
                     title: l.settingsVoice,
                     children: [

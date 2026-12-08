@@ -93,6 +93,8 @@ class WelcomeScreen extends ConsumerWidget {
       _ => (user?.displayName ?? '').split(' ').first,
     };
 
+    final off = ref.watch(modulesOffProvider);
+    bool shown(String path) => !off.contains(AppModule.ofPath(path));
     final stats = [
       if (todayCount != null)
         (
@@ -147,7 +149,7 @@ class WelcomeScreen extends ConsumerWidget {
           l.statAccounts,
           '/admin/accounts',
         ),
-    ];
+    ].where((x) => shown(x.$4)).toList();
     final quick = [
       if (role?.seesAgenda ?? false)
         (
@@ -204,7 +206,7 @@ class WelcomeScreen extends ConsumerWidget {
           l.quickAccountsBody,
           '/admin/accounts',
         ),
-    ];
+    ].where((x) => shown(x.$4)).toList();
 
     final upcoming = role?.seesAgenda ?? false
         ? ((ref.watch(todayAgendaProvider).value ?? const <Appointment>[])

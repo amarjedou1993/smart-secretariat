@@ -42,6 +42,16 @@ final settingsProvider = Provider<AppSettings>(
   (ref) => ref.watch(_settingsStreamProvider).value ?? const AppSettings(),
 );
 
+/// Is this module switched on? (Everything is, by default.)
+final moduleOnProvider = Provider.family<bool, AppModule>(
+  (ref, m) => ref.watch(settingsProvider.select((s) => s.has(m))),
+);
+
+/// The switched-off modules.
+final modulesOffProvider = Provider<Set<AppModule>>(
+  (ref) => ref.watch(settingsProvider.select((s) => s.modulesOff)),
+);
+
 final auditProvider = Provider<AuditLog>(AuditLog.new);
 
 /// Writes the audit log. Never blocks nor fails the action it traces.
