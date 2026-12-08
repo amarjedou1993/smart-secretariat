@@ -185,7 +185,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SpecialArrival), findsOneWidget);
     expect(findText('S.E. Ambassadeur'), findsOneWidget);
-    expect(_lastAnnouncer.spoken, ['fr:Visiteur Diplomate']);
+    expect(_lastAnnouncer.spoken, ['fr:visitor_diplomat']);
     await tester.tap(findText('Faire entrer').last);
     await tester.pumpAndSettle();
     expect(find.byType(SpecialArrival), findsNothing);

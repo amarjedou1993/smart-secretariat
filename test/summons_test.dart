@@ -108,7 +108,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(SummonAlert), findsOneWidget);
-    expect(announcer.spoken, ['fr:Convocation du Ministre']);
+    expect(announcer.spoken, ['fr:summon']);
     await tester.tap(findText("J'arrive"));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

@@ -8,7 +8,6 @@ import '../../app/brief.dart';
 import '../../app/providers.dart' show currentUserProvider;
 import '../../app/reception.dart'
     show minuteProvider, visitorCategoryMapProvider;
-import '../../core/announcer.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -26,7 +25,7 @@ const _late = Palette.alert;
 const _calm = Color(0xFF7FD1A5);
 
 /// The morning brief: the day in one screen for the minister. It opens by
-/// itself at 8:00 on the minister's tablet, and can be listened to.
+/// itself at 8:00 on the minister's tablet.
 class BriefScreen extends ConsumerWidget {
   const BriefScreen({super.key});
 
@@ -98,29 +97,10 @@ class BriefScreen extends ConsumerWidget {
   }
 }
 
-/// The spoken version: the same figures as the masthead, in sentences.
 /// "Bonjour" until 17:00, then "Bonsoir": the brief can be reopened late.
 String briefGreeting(AppLocalizations l, DateTime now) =>
     '${now.hour < 17 ? l.goodMorning : l.goodEvening}'
     '${l.localeName == 'ar' ? '، ' : ', '}${l.ministerAddress}';
-
-String briefSpeech(AppLocalizations l, MorningBrief b) {
-  final comma = l.localeName == 'ar' ? '، ' : ', ';
-  final day = [
-    l.appointmentsCount(b.appointments.length) +
-        (b.vip.isEmpty ? '' : '$comma${l.briefVip(b.vip.length)}'),
-    l.briefMeetings(b.meetings.length),
-  ].join(comma);
-  return [
-    '${briefGreeting(l, b.now)}.',
-    l.briefSpeechDay(day),
-    '${l.briefDecideCount(b.toDecide)}.',
-    if (b.folders.isNotEmpty)
-      '${l.briefSignCount(b.folders.length)}'
-          '${b.veryUrgentFolders == 0 ? '' : '$comma${l.briefSignVery(b.veryUrgentFolders)}'}.',
-    '${l.briefLateCount(b.late.length)}.',
-  ].join(' ');
-}
 
 class _Masthead extends ConsumerStatefulWidget {
   const _Masthead({required this.brief});
@@ -131,26 +111,6 @@ class _Masthead extends ConsumerStatefulWidget {
 }
 
 class _MastheadState extends ConsumerState<_Masthead> {
-  bool _speaking = false;
-
-  Future<void> _toggle() async {
-    final announcer = ref.read(announcerProvider);
-    if (_speaking) {
-      setState(() => _speaking = false);
-      await announcer.stop();
-      return;
-    }
-    final l = AppLocalizations.of(context);
-    final lang = Localizations.localeOf(context).languageCode;
-    setState(() => _speaking = true);
-    await announcer.announce(
-      briefSpeech(l, widget.brief),
-      languageCode: lang,
-      times: 1,
-    );
-    if (mounted) setState(() => _speaking = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -171,14 +131,6 @@ class _MastheadState extends ConsumerState<_Masthead> {
               l.briefLateCount(b.late.length),
             ].join(' · '),
       style: text.bodyLarge?.copyWith(color: b.calm ? _calm : Palette.text),
-    );
-    final listen = PillButton(
-      label: _speaking ? l.briefStop : l.briefListen,
-      icon: Icon(
-        _speaking ? PhosphorIconsLight.stop : PhosphorIconsLight.speakerHigh,
-        size: 20,
-      ),
-      onPressed: _toggle,
     );
     final facts = [
       _Fact(
@@ -258,18 +210,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               const SizedBox(height: Space.m),
               const OrnamentDivider(),
               const SizedBox(height: Space.m),
-              if (phone) ...[
-                summary,
-                const SizedBox(height: Space.m),
-                listen,
-              ] else
-                Row(
-                  children: [
-                    Expanded(child: summary),
-                    const SizedBox(width: Space.m),
-                    listen,
-                  ],
-                ),
+              summary,
               const SizedBox(height: Space.l),
               LayoutBuilder(
                 builder: (context, box) {

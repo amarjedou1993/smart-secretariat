@@ -135,9 +135,7 @@ void main() {
     expect(b.calm, isFalse);
   });
 
-  testWidgets('it opens by itself once a day after 8:00, and reads aloud', (
-    tester,
-  ) async {
+  testWidgets('it opens by itself once a day after 8:00', (tester) async {
     final (container, announcer) = await _pump(
       tester,
       DateTime(2026, 12, 7, 10, 47),
@@ -145,15 +143,6 @@ void main() {
     expect(find.byType(BriefScreen), findsOneWidget);
     expect(findText('Bonjour, Monsieur le Ministre'), findsOneWidget);
     expect(findText('Programme du jour', skipOffstage: false), findsOneWidget);
-
-    await tester.tap(findText('Écouter le point'));
-    for (var i = 0; i < 4; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(
-      announcer.spoken.single,
-      startsWith('fr:Bonjour, Monsieur le Ministre. Aujourd\'hui'),
-    );
 
     // Seen once today: it no longer comes back.
     container.read(routerProvider).go('/');

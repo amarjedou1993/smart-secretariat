@@ -137,17 +137,16 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         if (ref.read(settingsProvider).voice) {
           ref
               .read(announcerProvider)
-              .announce(
-                ar ? 'زائر ${c!.nameAr}' : 'Visiteur ${c!.nameFr}',
-                languageCode: ar ? 'ar' : 'fr',
-              );
+              .say(Cue.visitor(c!.id), languageCode: ar ? 'ar' : 'fr');
+        } else {
+          ref.read(announcerProvider).chime(Tone.urgent);
         }
       } else {
         // Unavailable: only VIP and diplomat arrivals reach the minister;
         // the others still wait in the queue, in silence.
         if (!ref.read(ministerAvailableProvider)) continue;
         if (c?.alert == AlertStyle.priority) {
-          ref.read(announcerProvider).chime();
+          ref.read(announcerProvider).chime(Tone.call);
         }
         _show(
           _arrivalBanner(v, c),
@@ -214,7 +213,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         if (ref.read(settingsProvider).voice) {
           ref
               .read(announcerProvider)
-              .announce(l.summonAlertTitle, languageCode: ar ? 'ar' : 'fr');
+              .say(Cue.summon, languageCode: ar ? 'ar' : 'fr');
+        } else {
+          ref.read(announcerProvider).chime(Tone.urgent);
         }
       }
       // Withdrawn while ringing.
@@ -261,7 +262,6 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           before == AudienceStatus.pending) {
         continue;
       }
-      ref.read(announcerProvider).chime();
       final body = '${r.fromName} · ${r.subject}';
       // An urgent meeting request rings the minister like a priority
       // visitor: spoken aloud, red, and it stays longer.
@@ -275,8 +275,12 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           final ar = Localizations.localeOf(context).languageCode == 'ar';
           ref
               .read(announcerProvider)
-              .announce(title, languageCode: ar ? 'ar' : 'fr');
+              .say(Cue.meetingRequestUrgent, languageCode: ar ? 'ar' : 'fr');
+        } else {
+          ref.read(announcerProvider).chime(Tone.urgent);
         }
+      } else {
+        ref.read(announcerProvider).chime(Tone.call);
       }
       ref.read(devicePresenceProvider).notify(title, body);
       _show(
@@ -381,7 +385,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           ? '${i.title}\n${l.sentBackLabel(i.reviewNote!)}'
           : i.title;
       HapticFeedback.heavyImpact();
-      ref.read(announcerProvider).chime();
+      ref.read(announcerProvider).chime(Tone.call);
       ref.read(devicePresenceProvider).notify(title, body);
       _show(
         _Banner(
@@ -572,7 +576,17 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           '${m.title}\n${hm(context, m.start)}'
           '${m.location == null ? '' : '  ·  ${m.location}'}';
       HapticFeedback.heavyImpact();
-      ref.read(announcerProvider).chime();
+      if (ref.read(settingsProvider).voice) {
+        ref
+            .read(announcerProvider)
+            .say(
+              Cue.meetingSoon,
+              languageCode: _isAr() ? 'ar' : 'fr',
+              times: 1,
+            );
+      } else {
+        ref.read(announcerProvider).chime(Tone.call);
+      }
       ref.read(devicePresenceProvider).notify(l.meetingSoon(lead), body);
       _show(
         _Banner(
@@ -618,12 +632,12 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           if (ref.read(settingsProvider).voice) {
             ref
                 .read(announcerProvider)
-                .announce(title, languageCode: ar ? 'ar' : 'fr');
+                .say(Cue.folderVeryUrgent, languageCode: ar ? 'ar' : 'fr');
           } else {
-            ref.read(announcerProvider).chime();
+            ref.read(announcerProvider).chime(Tone.urgent);
           }
         } else {
-          ref.read(announcerProvider).chime();
+          ref.read(announcerProvider).chime(Tone.call);
         }
         ref.read(devicePresenceProvider).notify(title, body);
         _show(
@@ -641,7 +655,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (!desk) continue;
       if (f.isWanted && !before.isWanted) {
         HapticFeedback.heavyImpact();
-        ref.read(announcerProvider).chime();
+        ref.read(announcerProvider).chime(Tone.call);
         ref.read(devicePresenceProvider).notify(l.alertFolderWanted, body);
         _show(
           _Banner(
@@ -734,7 +748,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     final l = AppLocalizations.of(context);
     final title = l.alertFoldersUrgent(urgent.length);
     final body = urgent.take(3).map((f) => f.subject).join('\n');
-    ref.read(announcerProvider).chime();
+    ref.read(announcerProvider).chime(Tone.call);
     ref.read(devicePresenceProvider).notify(title, body);
     _show(
       _Banner(
