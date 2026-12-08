@@ -236,7 +236,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher un nom, une fonction, une direction'**
+  /// **'Rechercher une personne, un parapheur, une réunion…'**
   String get searchHint;
 
   /// No description provided for @allCategories.
@@ -4474,6 +4474,150 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.'**
   String get foldersEmptyDesk;
+
+  /// No description provided for @navGroupToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get navGroupToday;
+
+  /// No description provided for @navGroupCabinet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cabinet'**
+  String get navGroupCabinet;
+
+  /// No description provided for @navGroupFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get navGroupFollow;
+
+  /// No description provided for @navGroupResources.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ressources'**
+  String get navGroupResources;
+
+  /// No description provided for @navGroupAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get navGroupAdmin;
+
+  /// No description provided for @navFoldersShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'À signer'**
+  String get navFoldersShort;
+
+  /// No description provided for @navVisitorsShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente'**
+  String get navVisitorsShort;
+
+  /// No description provided for @navCountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} en attente'**
+  String navCountHint(int count);
+
+  /// No description provided for @searchButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get searchButton;
+
+  /// No description provided for @searchGroupPages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pages'**
+  String get searchGroupPages;
+
+  /// No description provided for @searchGroupPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes'**
+  String get searchGroupPeople;
+
+  /// No description provided for @searchGroupFolders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs'**
+  String get searchGroupFolders;
+
+  /// No description provided for @searchGroupMeetings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunions'**
+  String get searchGroupMeetings;
+
+  /// No description provided for @searchGroupInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions'**
+  String get searchGroupInstructions;
+
+  /// No description provided for @searchGroupAudiences.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes'**
+  String get searchGroupAudiences;
+
+  /// No description provided for @searchToDo.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get searchToDo;
+
+  /// No description provided for @searchNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat pour « {query} »'**
+  String searchNoResult(String query);
+
+  /// No description provided for @searchKeysChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'choisir'**
+  String get searchKeysChoose;
+
+  /// No description provided for @searchKeysOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'ouvrir'**
+  String get searchKeysOpen;
+
+  /// No description provided for @searchKeysClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'fermer'**
+  String get searchKeysClose;
+
+  /// No description provided for @receivedNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'a encore été reçu aujourd\'hui.'**
+  String get receivedNone;
+
+  /// No description provided for @expectedToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attendus aujourd\'hui'**
+  String get expectedToday;
+
+  /// No description provided for @expectedNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus aucun rendez-vous aujourd\'hui.'**
+  String get expectedNone;
+
+  /// No description provided for @expectedIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'dans {time}'**
+  String expectedIn(String time);
 }
 
 class _AppLocalizationsDelegate

@@ -44,7 +44,7 @@
   "notAuthorized": "Ce compte n'a pas encore accès au tableau de bord.",
   "directoryTitle": "Annuaire",
   "openDirectory": "Ouvrir l'annuaire",
-  "searchHint": "Rechercher un nom, une fonction, une direction",
+  "searchHint": "Rechercher une personne, un parapheur, une réunion…",
   "allCategories": "Tous",
   "noResults": "Aucune personne ne correspond à cette recherche.",
   "peopleCount": "{count, plural, =0{Aucune personne} =1{1 personne} other{{count} personnes}}",
@@ -1337,5 +1337,50 @@
       }
     }
   },
-  "foldersEmptyDesk": "Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée."
+  "foldersEmptyDesk": "Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.",
+  "navGroupToday": "Aujourd'hui",
+  "navGroupCabinet": "Cabinet",
+  "navGroupFollow": "Suivi",
+  "navGroupResources": "Ressources",
+  "navGroupAdmin": "Administration",
+  "navFoldersShort": "À signer",
+  "navVisitorsShort": "Attente",
+  "navCountHint": "{count} en attente",
+  "@navCountHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchButton": "Rechercher",
+  "searchGroupPages": "Pages",
+  "searchGroupPeople": "Personnes",
+  "searchGroupFolders": "Parapheurs",
+  "searchGroupMeetings": "Réunions",
+  "searchGroupInstructions": "Instructions",
+  "searchGroupAudiences": "Demandes",
+  "searchToDo": "À traiter",
+  "searchNoResult": "Aucun résultat pour « {query} »",
+  "@searchNoResult": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchKeysChoose": "choisir",
+  "searchKeysOpen": "ouvrir",
+  "searchKeysClose": "fermer",
+  "receivedNone": "Personne n'a encore été reçu aujourd'hui.",
+  "expectedToday": "Attendus aujourd'hui",
+  "expectedNone": "Plus aucun rendez-vous aujourd'hui.",
+  "expectedIn": "dans {time}",
+  "@expectedIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

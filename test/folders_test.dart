@@ -129,7 +129,7 @@ void main() {
     expect(find.byType(FoldersScreen), findsOneWidget);
     expect(
       findText('Convention de restauration des manuscrits de Chinguetti'),
-      findsOneWidget,
+      findsWidgets, // in the list and in the detail pane
     );
     await tester.tap(findText('Signé').first);
     await tester.pumpAndSettle();
@@ -139,6 +139,8 @@ void main() {
     expect((await _folder(c, 'fol-d1')).status, FolderStatus.waiting);
 
     // « Apportez-le moi » flags it for the secretariat.
+    await tester.ensureVisible(findText('Apportez-le moi').first);
+    await tester.pumpAndSettle();
     await tester.tap(findText('Apportez-le moi').first);
     await tester.pumpAndSettle();
     expect((await _folder(c, 'fol-d1')).isWanted, isTrue);

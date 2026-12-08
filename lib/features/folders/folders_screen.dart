@@ -13,6 +13,7 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
+import '../../core/widgets/split.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -229,6 +230,11 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
       };
     }
 
+    final firstShown = switch (_tab) {
+      _Tab.toSign => waiting.firstOrNull,
+      _Tab.toHandBack => toHandBack.firstOrNull,
+      _Tab.done => done.firstOrNull,
+    };
     return AppShell(
       location: '/folders',
       title: l.navFolders,
@@ -242,11 +248,18 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
             onPressed: () => showFolderForm(context),
           ),
       ],
-      child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+      child: SplitPane(
+        // Each tab starts on its own first folder.
+        key: ValueKey(_tab),
+        initial: firstShown == null
+            ? null
+            : SplitDetail(firstShown.id, (_) => folderPane(firstShown)),
+        list: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+          ),
+          children: body,
         ),
-        children: body,
       ),
     );
   }
@@ -378,7 +391,10 @@ class _FolderGrid extends StatelessWidget {
               width: w,
               child: Reveal(
                 index: i,
-                child: FolderCard(folder: folders[i], now: now),
+                child: SplitSelectable(
+                  id: folders[i].id,
+                  child: FolderCard(folder: folders[i], now: now),
+                ),
               ),
             ),
         ],
@@ -402,7 +418,7 @@ class FolderCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final f = folder;
     final ar = isArabic(context);
-    final phone = isPhoneWidth(context);
+    final phone = compactCards(context);
     final role = ref.watch(currentUserProvider).value?.role;
     final late = f.isLate(now);
     final color = f.isWaiting
@@ -709,7 +725,7 @@ class FolderActions extends ConsumerWidget {
     final manage = _canManage(role);
     final minister = role == Role.minister;
     void close() {
-      if (inSheet) Navigator.of(context).pop();
+      if (inSheet) closeDetail(context);
     }
 
     final buttons = <Widget>[];
@@ -999,26 +1015,42 @@ class _DoneRow extends StatelessWidget {
 
 // ---- Detail sheet ---------------------------------------------------------
 
-Future<void> showFolderSheet(BuildContext context, SignFolder initial) =>
-    showAppDialog<void>(
-      context: context,
-      builder: (_) => SheetFrame(
-        maxWidth: 620,
-        child: Consumer(
-          builder: (context, ref, _) {
-            // Live: shows the folder as it is now.
-            final f =
-                (ref.watch(foldersProvider).value ??
-                        ref.watch(myFoldersProvider).value ??
-                        const <SignFolder>[])
-                    .where((x) => x.id == initial.id)
-                    .firstOrNull ??
-                initial;
-            return _FolderDetail(folder: f);
-          },
-        ),
-      ),
-    );
+Future<void> showFolderSheet(BuildContext context, SignFolder initial) async {
+  // Wide windows: in the detail pane beside the list.
+  if (openDetail(context, initial.id, (_) => folderPane(initial))) return;
+  await showAppDialog<void>(
+    context: context,
+    builder: (_) =>
+        SheetFrame(maxWidth: 620, child: _LiveFolder(initial: initial)),
+  );
+}
+
+/// The pane content beside the split list.
+Widget folderPane(SignFolder f) => Padding(
+  padding: const EdgeInsets.only(bottom: Space.l),
+  child: GlassCard(
+    padding: EdgeInsets.zero,
+    child: _LiveFolder(initial: f),
+  ),
+);
+
+/// Shows the folder as it is now.
+class _LiveFolder extends ConsumerWidget {
+  const _LiveFolder({required this.initial});
+  final SignFolder initial;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final f =
+        (ref.watch(foldersProvider).value ??
+                ref.watch(myFoldersProvider).value ??
+                const <SignFolder>[])
+            .where((x) => x.id == initial.id)
+            .firstOrNull ??
+        initial;
+    return _FolderDetail(folder: f);
+  }
+}
 
 class _FolderDetail extends ConsumerWidget {
   const _FolderDetail({required this.folder});

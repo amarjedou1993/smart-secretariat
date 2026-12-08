@@ -67,7 +67,7 @@ void main() {
     expect(find.byType(MeetingCard), findsWidgets);
     expect(
       findText('Préparation du Festival des villes anciennes'),
-      findsOneWidget,
+      findsWidgets,
     );
 
     // The form names what is missing.

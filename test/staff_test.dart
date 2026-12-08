@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.textContaining('Préparation du Conseil des ministres de jeudi'),
-      findsOneWidget,
+      findsWidgets, // in the list and in the detail pane
     );
     await tester.tap(findText('Accepter').first);
     await tester.pumpAndSettle();

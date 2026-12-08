@@ -11,6 +11,7 @@ import '../frame_meter.dart';
 import '../theme/phosphor.dart';
 
 import '../../app/admin.dart';
+import '../../app/nav_counts.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../data/models.dart';
@@ -18,18 +19,41 @@ import '../../l10n/app_localizations.dart';
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
 import '../../features/notifications/notification_center.dart' show NoticeBell;
+import '../../features/search/command_palette.dart' show SearchLauncher;
 import 'ornaments.dart';
 import 'ui.dart';
 import 'modal.dart';
 import '../nav_history.dart';
 
+/// The sections of the sidebar, in order.
+enum NavGroup { today, cabinet, follow, resources, admin }
+
+String navGroupName(AppLocalizations l, NavGroup g) => switch (g) {
+  NavGroup.today => l.navGroupToday,
+  NavGroup.cabinet => l.navGroupCabinet,
+  NavGroup.follow => l.navGroupFollow,
+  NavGroup.resources => l.navGroupResources,
+  NavGroup.admin => l.navGroupAdmin,
+};
+
 /// One destination of the main navigation.
 class NavDest {
-  const NavDest(this.path, this.icon, this.selectedIcon, this.label);
+  const NavDest(
+    this.path,
+    this.icon,
+    this.selectedIcon,
+    this.label, {
+    this.group = NavGroup.today,
+    this.short,
+  });
   final String path;
   final IconData icon;
   final IconData selectedIcon;
   final String label;
+  final NavGroup group;
+
+  /// A shorter label for the phone tab bar.
+  final String? short;
 }
 
 List<NavDest> navFor(AppLocalizations l, Role? role) => [
@@ -54,19 +78,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsFill.sunHorizon,
       l.navBrief,
     ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/folders',
-      PhosphorIconsLight.signature,
-      PhosphorIconsFill.signature,
-      l.navFolders,
-    ),
   if (role?.seesAgenda ?? false)
     NavDest(
       '/agenda',
       PhosphorIconsLight.calendarBlank,
       PhosphorIconsFill.calendarBlank,
       l.navAgenda,
+      group: NavGroup.cabinet,
     ),
   if (role?.seesVisitors ?? false)
     NavDest(
@@ -74,6 +92,8 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.armchair,
       PhosphorIconsFill.armchair,
       l.navVisitors,
+      group: NavGroup.cabinet,
+      short: l.navVisitorsShort,
     ),
   if (role?.canSummon ?? false)
     NavDest(
@@ -81,6 +101,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.megaphoneSimple,
       PhosphorIconsFill.megaphoneSimple,
       l.navSummons,
+      group: NavGroup.cabinet,
     ),
   if (role?.handlesAudiences ?? false)
     NavDest(
@@ -88,6 +109,16 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.handWaving,
       PhosphorIconsFill.handWaving,
       l.navAudiences,
+      group: NavGroup.cabinet,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/folders',
+      PhosphorIconsLight.signature,
+      PhosphorIconsFill.signature,
+      l.navFolders,
+      group: NavGroup.follow,
+      short: l.navFoldersShort,
     ),
   if (role?.handlesAudiences ?? false)
     NavDest(
@@ -95,6 +126,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.usersFour,
       PhosphorIconsFill.usersFour,
       l.navMeetings,
+      group: NavGroup.follow,
     ),
   if (role?.handlesAudiences ?? false)
     NavDest(
@@ -102,6 +134,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.clipboardText,
       PhosphorIconsFill.clipboardText,
       l.navInstructions,
+      group: NavGroup.follow,
     ),
   if (role?.seesDirectory ?? true)
     NavDest(
@@ -109,6 +142,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.usersThree,
       PhosphorIconsFill.usersThree,
       l.navDirectory,
+      group: NavGroup.resources,
     ),
   if (role?.canManageDirectory ?? false)
     NavDest(
@@ -116,6 +150,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.notePencil,
       PhosphorIconsFill.notePencil,
       l.navManageDirectory,
+      group: NavGroup.resources,
     ),
   if (role?.canManageDirectory ?? false)
     NavDest(
@@ -123,6 +158,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.buildings,
       PhosphorIconsFill.buildings,
       l.navOrgans,
+      group: NavGroup.resources,
     ),
   if (role?.canManageVisitorCategories ?? false)
     NavDest(
@@ -130,6 +166,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.identificationBadge,
       PhosphorIconsFill.identificationBadge,
       l.navVisitorCategories,
+      group: NavGroup.admin,
     ),
   if (role == Role.superAdmin)
     NavDest(
@@ -137,6 +174,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.shieldCheck,
       PhosphorIconsFill.shieldCheck,
       l.navAccounts,
+      group: NavGroup.admin,
     ),
   if (role == Role.superAdmin)
     NavDest(
@@ -144,6 +182,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.deviceTablet,
       PhosphorIconsFill.deviceTablet,
       l.navDevices,
+      group: NavGroup.admin,
     ),
   if (role == Role.superAdmin)
     NavDest(
@@ -151,6 +190,7 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.clockCounterClockwise,
       PhosphorIconsFill.clockCounterClockwise,
       l.navAudit,
+      group: NavGroup.admin,
     ),
   if (role == Role.superAdmin)
     NavDest(
@@ -158,8 +198,23 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.gearSix,
       PhosphorIconsFill.gearSix,
       l.navSettings,
+      group: NavGroup.admin,
     ),
 ];
+
+/// The phone tab bar: the pages each role opens all day, the rest in
+/// « Menu ». Pages the role cannot open are skipped.
+const _phoneTabs = <Role, List<String>>{
+  Role.minister: ['/', '/agenda', '/folders', '/audiences'],
+  Role.secretariat: ['/', '/visitors', '/agenda', '/folders'],
+  Role.superAdmin: ['/', '/folders', '/directory', '/admin/accounts'],
+};
+
+List<NavDest> phoneTabsFor(List<NavDest> dests, Role? role) {
+  final wanted = _phoneTabs[role];
+  if (wanted == null) return dests.take(dests.length <= 4 ? 4 : 3).toList();
+  return [for (final p in wanted) ...dests.where((d) => d.path == p)];
+}
 
 /// Frame of every signed-in screen: daylight background, navigation
 /// (sidebar on wide screens, bottom bar on phones), and a page header with
@@ -474,7 +529,7 @@ class _Sidebar extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
-      width: 264,
+      width: 280,
       decoration: BoxDecoration(
         color: const Color(0x59000000),
         border: BorderDirectional(end: const BorderSide(color: Palette.stroke)),
@@ -535,7 +590,9 @@ class _Sidebar extends ConsumerWidget {
                     padding: EdgeInsets.symmetric(horizontal: Space.s),
                     child: Frieze(height: 10, opacity: .35),
                   ),
-                  const SizedBox(height: Space.l),
+                  const SizedBox(height: Space.m),
+                  const SearchLauncher(),
+                  const SizedBox(height: Space.s),
                   Expanded(
                     child: _NavList(dests: dests, selected: selected),
                   ),
@@ -553,7 +610,7 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
-class _NavItem extends StatelessWidget {
+class _NavItem extends ConsumerWidget {
   const _NavItem({super.key, required this.dest, required this.selected});
 
   final NavDest dest;
@@ -562,7 +619,8 @@ class _NavItem extends StatelessWidget {
   /// Closes the account sheet before navigating.
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(navCountsProvider.select((m) => m[dest.path]));
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
@@ -576,7 +634,7 @@ class _NavItem extends StatelessWidget {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            height: 50,
+            height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
@@ -607,6 +665,10 @@ class _NavItem extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (count != null && count.count > 0) ...[
+                  NavBadge(count: count),
+                  const SizedBox(width: 8),
+                ],
                 if (selected)
                   Container(
                     width: 4,
@@ -710,17 +772,24 @@ class _BottomNav extends ConsumerWidget {
   final List<NavDest> dests;
   final int selected;
 
-  static const _maxItems = 4;
   static const _barHeight = 64.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
-    final shown = dests.length <= _maxItems
-        ? dests
-        : dests.take(_maxItems - 1).toList();
-    final overflowSelected = selected >= shown.length;
+    final shown = phoneTabsFor(dests, user?.role);
+    final here = dests.isEmpty ? '' : dests[selected].path;
+    final overflowSelected = !shown.any((d) => d.path == here);
+    final counts = ref.watch(navCountsProvider);
+    final shownPaths = {for (final d in shown) d.path};
+    // The menu shows a dot when something waits behind one of its pages.
+    final menuWaits = counts.entries.any(
+      (e) =>
+          !shownPaths.contains(e.key) &&
+          e.value.count > 0 &&
+          dests.any((d) => d.path == e.key),
+    );
 
     // Airbnb-style tab: icon over label, the active tab in gold with a
     // short bar above it; nothing else competes for attention.
@@ -731,6 +800,8 @@ class _BottomNav extends ConsumerWidget {
       required String label,
       required bool on,
       required VoidCallback onTap,
+      NavCount? count,
+      bool dot = false,
     }) => Expanded(
       child: Semantics(
         button: true,
@@ -759,13 +830,29 @@ class _BottomNav extends ConsumerWidget {
               AnimatedScale(
                 duration: const Duration(milliseconds: 220),
                 scale: on ? 1.08 : 1,
-                child:
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
                     leading ??
-                    Icon(
-                      on ? selectedIcon : icon,
-                      size: 25,
-                      color: on ? Palette.gold : Palette.muted,
-                    ),
+                        Icon(
+                          on ? selectedIcon : icon,
+                          size: 25,
+                          color: on ? Palette.gold : Palette.muted,
+                        ),
+                    if (count != null && count.count > 0)
+                      PositionedDirectional(
+                        top: -6,
+                        end: -12,
+                        child: NavBadge(count: count, compact: true),
+                      )
+                    else if (dot)
+                      const PositionedDirectional(
+                        top: -1,
+                        end: -1,
+                        child: _Dot(),
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 4),
               ExcludeSemantics(
@@ -804,8 +891,9 @@ class _BottomNav extends ConsumerWidget {
                     item(
                       icon: shown[i].icon,
                       selectedIcon: shown[i].selectedIcon,
-                      label: shown[i].label,
-                      on: i == selected,
+                      label: shown[i].short ?? shown[i].label,
+                      on: shown[i].path == here,
+                      count: counts[shown[i].path],
                       onTap: () => context.go(shown[i].path),
                     ),
                   item(
@@ -826,11 +914,8 @@ class _BottomNav extends ConsumerWidget {
                     ),
                     label: l.menu,
                     on: overflowSelected,
-                    onTap: () => _openAccountSheet(
-                      context,
-                      shown.length,
-                      selected - shown.length,
-                    ),
+                    dot: menuWaits,
+                    onTap: () => _openAccountSheet(context, shownPaths, here),
                   ),
                 ],
               ),
@@ -843,8 +928,8 @@ class _BottomNav extends ConsumerWidget {
 
   void _openAccountSheet(
     BuildContext context,
-    int shownCount,
-    int selectedInOverflow,
+    Set<String> shownPaths,
+    String here,
   ) => showAppSheet<void>(
     context: context,
     backgroundColor: Palette.surfaceLow,
@@ -860,7 +945,7 @@ class _BottomNav extends ConsumerWidget {
         final overflow = navFor(
           AppLocalizations.of(context),
           ref.watch(currentUserProvider).value?.role,
-        ).skip(shownCount).toList();
+        ).where((d) => !shownPaths.contains(d.path)).toList();
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -900,7 +985,7 @@ class _BottomNav extends ConsumerWidget {
                               width: w,
                               child: _MenuTile(
                                 dest: overflow[i],
-                                selected: i == selectedInOverflow,
+                                selected: overflow[i].path == here,
                                 accent: _menuAccents[i % _menuAccents.length],
                               ),
                             ),
@@ -1650,12 +1735,16 @@ class _NavListState extends State<_NavList> {
               controller: _scroll,
               padding: const EdgeInsetsDirectional.only(end: 12),
               children: [
-                for (var i = 0; i < widget.dests.length; i++)
+                for (var i = 0; i < widget.dests.length; i++) ...[
+                  if (i > 0 &&
+                      widget.dests[i].group != widget.dests[i - 1].group)
+                    _GroupHeader(widget.dests[i].group),
                   _NavItem(
                     key: i == widget.selected ? _selectedKey : null,
                     dest: widget.dests[i],
                     selected: i == widget.selected,
                   ),
+                ],
               ],
             ),
           ),
@@ -1663,6 +1752,26 @@ class _NavListState extends State<_NavList> {
       ),
     );
   }
+}
+
+/// A section title in the sidebar: small, spaced, quiet.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader(this.group);
+  final NavGroup group;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 8),
+    child: Text(
+      navGroupName(AppLocalizations.of(context), group).toUpperCase(),
+      style: const TextStyle(
+        fontSize: 11,
+        letterSpacing: 1.4,
+        fontWeight: FontWeight.w600,
+        color: Palette.placeholder,
+      ),
+    ),
+  );
 }
 
 /// Back to the previous screen, shown once there is one.
@@ -1755,7 +1864,7 @@ const _menuAccents = [
 ];
 
 /// One page in the phone menu: a tinted tile with its icon and name.
-class _MenuTile extends StatelessWidget {
+class _MenuTile extends ConsumerWidget {
   const _MenuTile({
     required this.dest,
     required this.selected,
@@ -1767,8 +1876,9 @@ class _MenuTile extends StatelessWidget {
   final Color accent;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final count = ref.watch(navCountsProvider.select((m) => m[dest.path]));
     return Pressable(
       radius: 20,
       semanticLabel: dest.label,
@@ -1808,18 +1918,89 @@ class _MenuTile extends StatelessWidget {
               ),
               child: Icon(dest.selectedIcon, size: 20, color: Palette.night),
             ),
-            Text(
-              dest.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: selected ? accent : Palette.text,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    dest.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: selected ? accent : Palette.text,
+                    ),
+                  ),
+                ),
+                if (count != null && count.count > 0) NavBadge(count: count),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// How many things wait behind a page: gold, or red when one is urgent.
+class NavBadge extends StatelessWidget {
+  const NavBadge({super.key, required this.count, this.compact = false});
+  final NavCount count;
+
+  /// Smaller, ringed, to sit on a tab icon.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = count.urgent ? Palette.alert : Palette.gold;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      // Never from scale 0: a flat transform breaks the semantics tree.
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(
+          scale: Tween(begin: .6, end: 1.0).animate(a),
+          child: child,
+        ),
+      ),
+      child: Container(
+        key: ValueKey(count),
+        constraints: BoxConstraints(minWidth: compact ? 18 : 24),
+        height: compact ? 18 : 22,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: compact ? c : c.withValues(alpha: .16),
+          borderRadius: BorderRadius.circular(11),
+          border: compact
+              ? Border.all(color: Palette.night, width: 2)
+              : Border.all(color: c.withValues(alpha: .35)),
+        ),
+        child: Text(
+          count.count > 99 ? '99+' : '${count.count}',
+          style: TextStyle(
+            fontSize: 11,
+            height: 1,
+            fontWeight: FontWeight.w700,
+            color: compact ? Palette.night : c,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 9,
+    height: 9,
+    decoration: BoxDecoration(
+      color: Palette.gold,
+      shape: BoxShape.circle,
+      border: Border.all(color: Palette.night, width: 1.5),
+    ),
+  );
 }

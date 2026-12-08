@@ -17,6 +17,7 @@ import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
 import '../../core/widgets/modal.dart';
+import '../../core/widgets/split.dart';
 
 /// Shared pieces of "Mon espace" and of the audience requests.
 
@@ -193,7 +194,7 @@ class AudienceCard extends ConsumerWidget {
         ),
     ];
 
-    final compact = !full && isPhoneWidth(context);
+    final compact = !full && compactCards(context);
     final Widget? primary =
         compact &&
             actions.isNotEmpty &&
@@ -453,24 +454,47 @@ Future<void> showAudienceSheet(
   BuildContext context,
   AudienceRequest initial, {
   required bool decider,
-}) => showAppDialog<void>(
-  context: context,
-  builder: (_) => SheetFrame(
-    child: Consumer(
-      builder: (context, ref, _) {
-        final list = ref.watch(
-          decider ? audiencesProvider : myAudiencesProvider,
-        );
-        final r =
-            list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-          child: AudienceCard(request: r, decider: decider, full: true),
-        );
-      },
+}) async {
+  // Wide windows: in the detail pane beside the list.
+  if (openDetail(
+    context,
+    initial.id,
+    (_) => audiencePane(initial, decider: decider),
+  )) {
+    return;
+  }
+  await showAppDialog<void>(
+    context: context,
+    builder: (_) => SheetFrame(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+        child: _LiveAudience(initial: initial, decider: decider),
+      ),
     ),
-  ),
-);
+  );
+}
+
+/// The pane content beside a split list.
+Widget audiencePane(AudienceRequest item, {required bool decider}) =>
+    SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: Space.xl),
+      child: _LiveAudience(initial: item, decider: decider),
+    );
+
+/// The full card, kept live so actions update it.
+class _LiveAudience extends ConsumerWidget {
+  const _LiveAudience({required this.initial, required this.decider});
+  final AudienceRequest initial;
+  final bool decider;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(decider ? audiencesProvider : myAudiencesProvider);
+    final r =
+        list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
+    return AudienceCard(request: r, decider: decider, full: true);
+  }
+}
 
 final _peopleByIdProvider = Provider<Map<String, Person>>((ref) {
   ref.watch(myPersonProvider); // keeps the directory stream alive

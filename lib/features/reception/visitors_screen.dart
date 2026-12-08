@@ -53,7 +53,7 @@ class VisitorsScreen extends ConsumerWidget {
                 const Expanded(child: _Queue(header: true)),
                 const SizedBox(width: Space.l),
                 SizedBox(
-                  width: box.maxWidth >= 1250 ? 400 : 340,
+                  width: box.maxWidth >= 1250 ? 400 : 320,
                   child: SingleChildScrollView(
                     padding: EdgeInsets.only(
                       bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
@@ -436,7 +436,7 @@ class VisitCard extends ConsumerWidget {
             clipBehavior: Clip.antiAlias,
             child: LayoutBuilder(
               builder: (context, box) {
-                final narrow = box.maxWidth < 560;
+                final narrow = box.maxWidth < 700;
                 final identity = Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -953,23 +953,29 @@ class _WithMinister extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  // The switch drops below the label when the column is
+                  // narrow, rather than squeezing either.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Space.s,
+                    runSpacing: Space.s,
                     children: [
-                      _LiveDot(active: busy),
-                      const SizedBox(width: Space.s),
-                      Expanded(
-                        child: Text(
-                          // "AVEC LE MINISTRE · 2" stays short next to
-                          // the availability switch.
-                          inside.length > 1
-                              ? '${l.withMinister.toUpperCase()} · ${inside.length}'
-                              : l.withMinister.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.labelSmall?.copyWith(color: Palette.gold),
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _LiveDot(active: busy),
+                          const SizedBox(width: Space.s),
+                          Text(
+                            inside.length > 1
+                                ? '${l.withMinister.toUpperCase()} · ${inside.length}'
+                                : l.withMinister.toUpperCase(),
+                            style: text.labelSmall?.copyWith(
+                              color: Palette.gold,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: Space.s),
                       const MinisterAvailability(),
                     ],
                   ),
@@ -1174,7 +1180,27 @@ class _Received extends ConsumerWidget {
         SectionHeading(label: l.receivedToday, count: received),
         const SizedBox(height: Space.m),
         if (visits.isEmpty)
-          Text('—', style: text.bodyMedium?.copyWith(color: Palette.muted))
+          _Frame(
+            child: Padding(
+              padding: const EdgeInsets.all(Space.m),
+              child: Row(
+                children: [
+                  const Icon(
+                    PhosphorIconsLight.coffee,
+                    size: 20,
+                    color: Palette.muted,
+                  ),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      l.receivedNone,
+                      style: text.bodyMedium?.copyWith(color: Palette.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
         else
           _Frame(
             child: ShowMore<Visit>(
@@ -1229,6 +1255,114 @@ class _Received extends ConsumerWidget {
               ),
             ),
           ),
+        const SizedBox(height: Space.l),
+        const _Expected(),
+      ],
+    );
+  }
+}
+
+/// The appointments still to come today: who reception should expect next.
+class _Expected extends ConsumerWidget {
+  const _Expected();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final now = ref.watch(minuteProvider);
+    final categories = ref.watch(visitorCategoryMapProvider);
+    final arrived = {
+      for (final v in ref.watch(todayVisitsProvider).value ?? const <Visit>[])
+        if (v.appointmentId != null) v.appointmentId,
+    };
+    final next = [
+      for (final a
+          in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+        if (a.status == AppointmentStatus.scheduled &&
+            a.start.isAfter(now.subtract(const Duration(minutes: 15))) &&
+            !arrived.contains(a.id))
+          a,
+    ]..sort((a, b) => a.start.compareTo(b.start));
+    String until(DateTime t) {
+      final d = t.difference(now);
+      if (d.isNegative) return hm(context, t);
+      final h = d.inHours;
+      final m = d.inMinutes % 60;
+      return l.expectedIn(
+        h == 0 ? '$m min' : '$h h ${m.toString().padLeft(2, '0')}',
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeading(label: l.expectedToday, count: next.length),
+        const SizedBox(height: Space.m),
+        _Frame(
+          child: next.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(Space.m),
+                  child: Text(
+                    l.expectedNone,
+                    style: text.bodyMedium?.copyWith(color: Palette.muted),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (var i = 0; i < next.length && i < 6; i++) ...[
+                      if (i > 0) const Divider(height: 1, color: Palette.line),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.m,
+                          vertical: Space.sm,
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              hm(context, next[i].start),
+                              style: text.titleSmall?.copyWith(
+                                color: i == 0 ? Palette.gold : Palette.text,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: Space.sm),
+                            Icon(
+                              categoryIcon(categories[next[i].categoryId]),
+                              size: 16,
+                              color: categoryColor(
+                                categories[next[i].categoryId],
+                              ),
+                            ),
+                            const SizedBox(width: Space.s),
+                            Expanded(
+                              child: NameText(
+                                next[i].visitorName,
+                                style: text.bodyMedium,
+                              ),
+                            ),
+                            if (i == 0) ...[
+                              const SizedBox(width: Space.s),
+                              Flexible(
+                                child: Text(
+                                  until(next[i].start),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall?.copyWith(
+                                    color: Palette.gold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+        ),
       ],
     );
   }

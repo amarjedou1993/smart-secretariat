@@ -7,6 +7,7 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -41,51 +42,73 @@ class AudiencesScreen extends ConsumerWidget {
       location: '/audiences',
       title: l.audiencesTitle,
       subtitle: l.audiencesSubtitle,
-      child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 860),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SectionHeading(label: l.toDecide, count: pending.length),
-                  const SizedBox(height: Space.m),
-                  if (loading)
-                    const SkeletonList(count: 3, height: 168)
-                  else if (pending.isEmpty)
-                    EmptyState(
-                      icon: PhosphorIconsLight.checkCircle,
-                      message: l.noPendingAudiences,
-                      art: EmptyArt.night,
-                    ),
-                  for (var i = 0; i < pending.length; i++) ...[
-                    Reveal(
-                      index: i,
-                      child: AudienceCard(request: pending[i], decider: true),
-                    ),
+      child: SplitPane(
+        initial: pending.isNotEmpty
+            ? SplitDetail(
+                pending.first.id,
+                (_) => audiencePane(pending.first, decider: true),
+              )
+            : answered.isNotEmpty
+            ? SplitDetail(
+                answered.first.id,
+                (_) => audiencePane(answered.first, decider: true),
+              )
+            : null,
+        list: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+          ),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeading(label: l.toDecide, count: pending.length),
                     const SizedBox(height: Space.m),
-                  ],
-                  if (answered.isNotEmpty) ...[
-                    const SizedBox(height: Space.l),
-                    SectionHeading(label: l.answered, count: answered.length),
-                    const SizedBox(height: Space.m),
-                    ShowMore<AudienceRequest>(
-                      items: answered,
-                      builder: (context, r, _) => Padding(
-                        padding: const EdgeInsets.only(bottom: Space.m),
-                        child: AudienceCard(request: r, decider: true),
+                    if (loading)
+                      const SkeletonList(count: 3, height: 168)
+                    else if (pending.isEmpty)
+                      EmptyState(
+                        icon: PhosphorIconsLight.checkCircle,
+                        message: l.noPendingAudiences,
+                        art: EmptyArt.night,
                       ),
-                    ),
+                    for (var i = 0; i < pending.length; i++) ...[
+                      Reveal(
+                        index: i,
+                        child: SplitSelectable(
+                          id: pending[i].id,
+                          child: AudienceCard(
+                            request: pending[i],
+                            decider: true,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: Space.m),
+                    ],
+                    if (answered.isNotEmpty) ...[
+                      const SizedBox(height: Space.l),
+                      SectionHeading(label: l.answered, count: answered.length),
+                      const SizedBox(height: Space.m),
+                      ShowMore<AudienceRequest>(
+                        items: answered,
+                        builder: (context, r, _) => Padding(
+                          padding: const EdgeInsets.only(bottom: Space.m),
+                          child: SplitSelectable(
+                            id: r.id,
+                            child: AudienceCard(request: r, decider: true),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

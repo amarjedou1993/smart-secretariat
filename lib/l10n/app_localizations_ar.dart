@@ -87,7 +87,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openDirectory => 'فتح الدليل';
 
   @override
-  String get searchHint => 'ابحث عن اسم أو وظيفة أو مديرية';
+  String get searchHint => 'ابحث عن شخص أو ملف أو اجتماع…';
 
   @override
   String get allCategories => 'الكل';
@@ -2536,4 +2536,82 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get foldersEmptyDesk =>
       'لا ملفات لدى الوزير. سجّلوا الملف التالي عند وصوله.';
+
+  @override
+  String get navGroupToday => 'اليوم';
+
+  @override
+  String get navGroupCabinet => 'الديوان';
+
+  @override
+  String get navGroupFollow => 'المتابعة';
+
+  @override
+  String get navGroupResources => 'الموارد';
+
+  @override
+  String get navGroupAdmin => 'الإدارة';
+
+  @override
+  String get navFoldersShort => 'للتوقيع';
+
+  @override
+  String get navVisitorsShort => 'الانتظار';
+
+  @override
+  String navCountHint(int count) {
+    return '$count بالانتظار';
+  }
+
+  @override
+  String get searchButton => 'بحث';
+
+  @override
+  String get searchGroupPages => 'الصفحات';
+
+  @override
+  String get searchGroupPeople => 'الأشخاص';
+
+  @override
+  String get searchGroupFolders => 'الملفات';
+
+  @override
+  String get searchGroupMeetings => 'الاجتماعات';
+
+  @override
+  String get searchGroupInstructions => 'التعليمات';
+
+  @override
+  String get searchGroupAudiences => 'الطلبات';
+
+  @override
+  String get searchToDo => 'بحاجة إلى إجراء';
+
+  @override
+  String searchNoResult(String query) {
+    return 'لا نتائج لـ «$query»';
+  }
+
+  @override
+  String get searchKeysChoose => 'اختيار';
+
+  @override
+  String get searchKeysOpen => 'فتح';
+
+  @override
+  String get searchKeysClose => 'إغلاق';
+
+  @override
+  String get receivedNone => 'لم يُستقبل أحد بعد اليوم.';
+
+  @override
+  String get expectedToday => 'المنتظرون اليوم';
+
+  @override
+  String get expectedNone => 'لا مواعيد أخرى اليوم.';
+
+  @override
+  String expectedIn(String time) {
+    return 'بعد $time';
+  }
 }

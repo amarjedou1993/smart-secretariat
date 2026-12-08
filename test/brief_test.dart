@@ -144,7 +144,7 @@ void main() {
     );
     expect(find.byType(BriefScreen), findsOneWidget);
     expect(findText('Bonjour, Monsieur le Ministre'), findsOneWidget);
-    expect(findText('Programme du jour'), findsOneWidget);
+    expect(findText('Programme du jour', skipOffstage: false), findsOneWidget);
 
     await tester.tap(findText('Écouter le point'));
     for (var i = 0; i < 4; i++) {

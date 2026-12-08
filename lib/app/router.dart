@@ -21,6 +21,7 @@ import '../features/admin/visitor_categories_screen.dart';
 import '../features/agenda/agenda_screen.dart';
 import '../features/brief/brief_screen.dart';
 import '../features/folders/folders_screen.dart';
+import '../features/search/command_palette.dart';
 import '../features/reception/visitors_screen.dart';
 import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
@@ -128,9 +129,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (_, state) => _page(state, const _Splash()),
       ),
       ShellRoute(
-        builder: (context, state, child) => NavFrame(
-          location: state.matchedLocation,
-          child: BriefAutoOpen(child: child),
+        builder: (context, state, child) => CommandPaletteHost(
+          child: NavFrame(
+            location: state.matchedLocation,
+            child: BriefAutoOpen(child: child),
+          ),
         ),
         routes: [
           GoRoute(

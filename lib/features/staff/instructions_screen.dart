@@ -18,6 +18,7 @@ import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
 import 'staff_ui.dart';
 import '../../core/widgets/modal.dart';
+import '../../core/widgets/split.dart';
 
 /// Instructions: the minister's board, the person's card, and the dialogs.
 
@@ -95,6 +96,7 @@ class InstructionsScreen extends ConsumerWidget {
       for (final i in all)
         if (i.status == InstructionStatus.validated) i,
     ];
+    final first = [...toValidate, ...late, ...open, ...closed].firstOrNull;
     Widget section(
       String label,
       List<Instruction> items, {
@@ -122,7 +124,13 @@ class InstructionsScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: Space.m),
                     child: Reveal(
                       index: k,
-                      child: InstructionCard(instruction: item, decider: true),
+                      child: SplitSelectable(
+                        id: item.id,
+                        child: InstructionCard(
+                          instruction: item,
+                          decider: true,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -140,26 +148,34 @@ class InstructionsScreen extends ConsumerWidget {
           onPressed: () => showNewInstruction(context),
         ),
       ],
-      child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 860),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  section(l.toValidate, toValidate),
-                  section(l.lateSection, late),
-                  section(l.openSection, open, showEmpty: true),
-                  section(l.closedSection, closed),
-                ],
+      child: SplitPane(
+        initial: first == null
+            ? null
+            : SplitDetail(
+                first.id,
+                (_) => instructionPane(first, decider: true),
+              ),
+        list: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+          ),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    section(l.toValidate, toValidate),
+                    section(l.lateSection, late),
+                    section(l.openSection, open, showEmpty: true),
+                    section(l.closedSection, closed),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -277,7 +293,7 @@ class InstructionCard extends ConsumerWidget {
       ],
     ];
 
-    final compact = !full && isPhoneWidth(context);
+    final compact = !full && compactCards(context);
     final Widget? primary = !compact
         ? null
         : decider && i.status == InstructionStatus.done
@@ -476,24 +492,49 @@ Future<void> showInstructionSheet(
   BuildContext context,
   Instruction initial, {
   required bool decider,
-}) => showAppDialog<void>(
-  context: context,
-  builder: (_) => SheetFrame(
-    child: Consumer(
-      builder: (context, ref, _) {
-        final list = ref.watch(
-          decider ? instructionsProvider : myInstructionsProvider,
-        );
-        final i =
-            list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-          child: InstructionCard(instruction: i, decider: decider, full: true),
-        );
-      },
+}) async {
+  // Wide windows: in the detail pane beside the list.
+  if (openDetail(
+    context,
+    initial.id,
+    (_) => instructionPane(initial, decider: decider),
+  )) {
+    return;
+  }
+  await showAppDialog<void>(
+    context: context,
+    builder: (_) => SheetFrame(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+        child: _LiveInstruction(initial: initial, decider: decider),
+      ),
     ),
-  ),
-);
+  );
+}
+
+/// The pane content beside a split list.
+Widget instructionPane(Instruction item, {required bool decider}) =>
+    SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: Space.xl),
+      child: _LiveInstruction(initial: item, decider: decider),
+    );
+
+/// The full card, kept live so actions update it.
+class _LiveInstruction extends ConsumerWidget {
+  const _LiveInstruction({required this.initial, required this.decider});
+  final Instruction initial;
+  final bool decider;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(
+      decider ? instructionsProvider : myInstructionsProvider,
+    );
+    final i =
+        list.value?.where((x) => x.id == initial.id).firstOrNull ?? initial;
+    return InstructionCard(instruction: i, decider: decider, full: true);
+  }
+}
 
 class _Note extends StatelessWidget {
   const _Note({required this.icon, required this.text, required this.color});

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
+import 'package:smart_secretariat/app/router.dart';
 import 'package:smart_secretariat/app/summons.dart';
 import 'package:smart_secretariat/core/announcer.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
@@ -60,7 +61,7 @@ void main() {
       tester,
       (a) => a.signInWithPin(DemoData.ministerProfile, '1234'),
     );
-    await tester.tap(findText('Annuaire').first);
+    container.read(routerProvider).go('/directory');
     await tester.pumpAndSettle();
     await tester.ensureVisible(findText('Sidi Mohamed Ould Brahim').first);
     await tester.pumpAndSettle();

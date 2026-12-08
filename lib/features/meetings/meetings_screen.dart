@@ -14,6 +14,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
+import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
@@ -81,6 +82,7 @@ class MeetingsScreen extends ConsumerWidget {
         if (m.isOver(now) || m.cancelled) m,
     ];
 
+    final first = [...live, ...upcoming, ...past].firstOrNull;
     Widget section(String label, List<Meeting> items, {Color? dot}) => Padding(
       padding: const EdgeInsets.only(bottom: Space.l),
       child: Column(
@@ -95,7 +97,10 @@ class MeetingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: Space.m),
               child: Reveal(
                 index: i,
-                child: MeetingCard(meeting: m),
+                child: SplitSelectable(
+                  id: m.id,
+                  child: MeetingCard(meeting: m),
+                ),
               ),
             ),
           ),
@@ -114,35 +119,40 @@ class MeetingsScreen extends ConsumerWidget {
           onPressed: () => showMeetingEditor(context),
         ),
       ],
-      child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 860),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (loading)
-                    const SkeletonList(count: 3, height: 150)
-                  else if (all.isEmpty)
-                    EmptyState(
-                      icon: PhosphorIconsLight.usersThree,
-                      message: l.noMeetings,
-                      art: EmptyArt.dawn,
-                    )
-                  else ...[
-                    if (live.isNotEmpty) section(l.liveNow, live),
-                    section(l.upcomingMeetings, upcoming),
-                    if (past.isNotEmpty) section(l.pastMeetings, past),
+      child: SplitPane(
+        initial: first == null
+            ? null
+            : SplitDetail(first.id, (_) => meetingPane(first)),
+        list: ListView(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+          ),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (loading)
+                      const SkeletonList(count: 3, height: 150)
+                    else if (all.isEmpty)
+                      EmptyState(
+                        icon: PhosphorIconsLight.usersThree,
+                        message: l.noMeetings,
+                        art: EmptyArt.dawn,
+                      )
+                    else ...[
+                      if (live.isNotEmpty) section(l.liveNow, live),
+                      section(l.upcomingMeetings, upcoming),
+                      if (past.isNotEmpty) section(l.pastMeetings, past),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -584,27 +594,44 @@ class _AnswerButton extends StatelessWidget {
   );
 }
 
-/// The full meeting in a sheet, live.
-Future<void> showMeetingSheet(BuildContext context, Meeting initial) =>
-    showCardSheet<void>(
-      context: context,
-      tag: meetingHeroTag(initial),
-      builder: (context, tag) => SheetFrame(
-        heroTag: tag,
-        maxWidth: 600,
-        child: Consumer(
-          builder: (context, ref, _) {
-            final all = [
-              ...ref.watch(meetingsProvider).value ?? const <Meeting>[],
-              ...ref.watch(myMeetingsProvider).value ?? const <Meeting>[],
-            ];
-            final m =
-                all.where((x) => x.id == initial.id).firstOrNull ?? initial;
-            return _MeetingDetails(meeting: m);
-          },
-        ),
-      ),
-    );
+/// The full meeting: in the pane beside the list on wide windows, in a
+/// sheet grown from its card otherwise. Live.
+Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
+  if (openDetail(context, initial.id, (_) => meetingPane(initial))) return;
+  await showCardSheet<void>(
+    context: context,
+    tag: meetingHeroTag(initial),
+    builder: (context, tag) => SheetFrame(
+      heroTag: tag,
+      maxWidth: 600,
+      child: _LiveMeeting(initial: initial),
+    ),
+  );
+}
+
+/// The pane content beside the split list.
+Widget meetingPane(Meeting m) => Padding(
+  padding: const EdgeInsets.only(bottom: Space.l),
+  child: GlassCard(
+    padding: EdgeInsets.zero,
+    child: _LiveMeeting(initial: m),
+  ),
+);
+
+class _LiveMeeting extends ConsumerWidget {
+  const _LiveMeeting({required this.initial});
+  final Meeting initial;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = [
+      ...ref.watch(meetingsProvider).value ?? const <Meeting>[],
+      ...ref.watch(myMeetingsProvider).value ?? const <Meeting>[],
+    ];
+    final m = all.where((x) => x.id == initial.id).firstOrNull ?? initial;
+    return _MeetingDetails(meeting: m);
+  }
+}
 
 class _MeetingDetails extends ConsumerWidget {
   const _MeetingDetails({required this.meeting});
@@ -844,7 +871,7 @@ class _MeetingDetails extends ConsumerWidget {
                         size: 18,
                       ),
                       onPressed: () {
-                        Navigator.of(context).pop();
+                        closeDetail(context);
                         showMeetingEditor(context, existing: m);
                       },
                     ),

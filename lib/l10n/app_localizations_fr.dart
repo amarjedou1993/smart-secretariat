@@ -88,7 +88,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openDirectory => 'Ouvrir l\'annuaire';
 
   @override
-  String get searchHint => 'Rechercher un nom, une fonction, une direction';
+  String get searchHint =>
+      'Rechercher une personne, un parapheur, une réunion…';
 
   @override
   String get allCategories => 'Tous';
@@ -2522,4 +2523,82 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get foldersEmptyDesk =>
       'Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.';
+
+  @override
+  String get navGroupToday => 'Aujourd\'hui';
+
+  @override
+  String get navGroupCabinet => 'Cabinet';
+
+  @override
+  String get navGroupFollow => 'Suivi';
+
+  @override
+  String get navGroupResources => 'Ressources';
+
+  @override
+  String get navGroupAdmin => 'Administration';
+
+  @override
+  String get navFoldersShort => 'À signer';
+
+  @override
+  String get navVisitorsShort => 'Attente';
+
+  @override
+  String navCountHint(int count) {
+    return '$count en attente';
+  }
+
+  @override
+  String get searchButton => 'Rechercher';
+
+  @override
+  String get searchGroupPages => 'Pages';
+
+  @override
+  String get searchGroupPeople => 'Personnes';
+
+  @override
+  String get searchGroupFolders => 'Parapheurs';
+
+  @override
+  String get searchGroupMeetings => 'Réunions';
+
+  @override
+  String get searchGroupInstructions => 'Instructions';
+
+  @override
+  String get searchGroupAudiences => 'Demandes';
+
+  @override
+  String get searchToDo => 'À traiter';
+
+  @override
+  String searchNoResult(String query) {
+    return 'Aucun résultat pour « $query »';
+  }
+
+  @override
+  String get searchKeysChoose => 'choisir';
+
+  @override
+  String get searchKeysOpen => 'ouvrir';
+
+  @override
+  String get searchKeysClose => 'fermer';
+
+  @override
+  String get receivedNone => 'Personne n\'a encore été reçu aujourd\'hui.';
+
+  @override
+  String get expectedToday => 'Attendus aujourd\'hui';
+
+  @override
+  String get expectedNone => 'Plus aucun rendez-vous aujourd\'hui.';
+
+  @override
+  String expectedIn(String time) {
+    return 'dans $time';
+  }
 }

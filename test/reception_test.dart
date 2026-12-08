@@ -146,7 +146,12 @@ void main() {
     await tester.tap(findText('Enregistrer un visiteur').first);
     await tester.pumpAndSettle();
     // Today's appointments are offered; the UNESCO delegation is a VIP.
-    final unesco = findText('Délégation de l’UNESCO');
+    // The page behind also lists it under « Attendus aujourd'hui »: look
+    // in the dialog's list only.
+    final unesco = find.descendant(
+      of: find.byType(ListView).last,
+      matching: findText('Délégation de l’UNESCO'),
+    );
     await tester.scrollUntilVisible(
       unesco,
       300,

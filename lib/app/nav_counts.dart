@@ -1,0 +1,65 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/models.dart';
+import 'folders.dart';
+import 'meetings.dart';
+import 'reception.dart';
+import 'staff.dart';
+import 'summons.dart';
+
+/// A counter next to a navigation entry: how many things wait there, and
+/// whether one of them is urgent (red instead of gold).
+typedef NavCount = ({int count, bool urgent});
+
+/// What waits behind each page, for the sidebar and the phone tabs.
+final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
+  final now = ref.watch(minuteProvider);
+  final folders = ref.watch(waitingFoldersProvider);
+  final audiences = ref.watch(pendingAudiencesProvider);
+  final instructions = ref.watch(instructionsProvider).value ?? const [];
+  final waiting = ref.watch(waitingVisitsProvider);
+  final summons = ref.watch(todaySummonsProvider).value ?? const [];
+  final photos = ref.watch(photoRequestsProvider).value ?? const [];
+  final meetings = ref.watch(visibleMeetingsProvider);
+  final myInstructions = ref.watch(myInstructionsProvider).value ?? const [];
+  final toValidate = instructions
+      .where((i) => i.status == InstructionStatus.done)
+      .length;
+  final late = instructions
+      .where((i) => i.isOpen && i.dueAt != null && i.dueAt!.isBefore(now))
+      .length;
+  final meetingsLeft = meetings
+      .where(
+        (m) =>
+            !m.cancelled &&
+            m.start.year == now.year &&
+            m.start.month == now.month &&
+            m.start.day == now.day &&
+            m.start.add(Duration(minutes: m.minutes)).isAfter(now),
+      )
+      .length;
+  final myOpen = myInstructions
+      .where((i) => i.status == InstructionStatus.sent)
+      .length;
+  return {
+    '/folders': (
+      count: folders.length,
+      urgent: folders.any(
+        (f) => f.priority == FolderPriority.veryUrgent || f.isLate(now),
+      ),
+    ),
+    '/audiences': (
+      count: audiences.length,
+      urgent: audiences.any((r) => r.urgent),
+    ),
+    '/instructions': (count: toValidate + late, urgent: late > 0),
+    '/visitors': (count: waiting.length, urgent: false),
+    '/summons': (
+      count: summons.where((s) => s.status == SummonStatus.sent).length,
+      urgent: false,
+    ),
+    '/meetings': (count: meetingsLeft, urgent: false),
+    '/admin/directory': (count: photos.length, urgent: false),
+    if (myOpen > 0) '/': (count: myOpen, urgent: false),
+  };
+});
