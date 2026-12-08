@@ -4942,6 +4942,216 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Agenda, visiteurs et parapheurs propres au SG.'**
   String get moduleSgOfficeBody;
+
+  /// No description provided for @navPerformance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Performance'**
+  String get navPerformance;
+
+  /// No description provided for @modulePerformanceBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les chiffres du cabinet : délais, attente, décisions.'**
+  String get modulePerformanceBody;
+
+  /// No description provided for @perfSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le travail du cabinet en chiffres, comparé à la période précédente.'**
+  String get perfSubtitle;
+
+  /// No description provided for @perfDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} jours'**
+  String perfDays(Object count);
+
+  /// No description provided for @perfOnTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions à temps'**
+  String get perfOnTime;
+
+  /// No description provided for @perfOnTimeSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} terminées · {late} en retard aujourd\'hui'**
+  String perfOnTimeSub(Object done, Object late);
+
+  /// No description provided for @perfWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente moyenne'**
+  String get perfWait;
+
+  /// No description provided for @perfWaitSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'{visitors} visiteurs · {long} ont attendu 30 min ou plus'**
+  String perfWaitSub(Object long, Object visitors);
+
+  /// No description provided for @perfSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse aux convocations'**
+  String get perfSummons;
+
+  /// No description provided for @perfSummonsSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} convocations'**
+  String perfSummonsSub(Object count);
+
+  /// No description provided for @perfRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes traitées'**
+  String get perfRequests;
+
+  /// No description provided for @perfRequestsSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'{answered} sur {total} · réponse en {time}'**
+  String perfRequestsSub(Object answered, Object time, Object total);
+
+  /// No description provided for @perfRequestsSubNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{answered} sur {total}'**
+  String perfRequestsSubNone(Object answered, Object total);
+
+  /// No description provided for @perfSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai de signature'**
+  String get perfSign;
+
+  /// No description provided for @perfSignSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'{received} parapheurs reçus · {decided} traités'**
+  String perfSignSub(Object decided, Object received);
+
+  /// No description provided for @perfDecisions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décisions exécutées'**
+  String get perfDecisions;
+
+  /// No description provided for @perfDecisionsSub.
+  ///
+  /// In fr, this message translates to:
+  /// **'{done} sur {total} décisions de réunion'**
+  String perfDecisionsSub(Object done, Object total);
+
+  /// No description provided for @perfNoData.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de données'**
+  String get perfNoData;
+
+  /// No description provided for @perfBetter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mieux qu\'avant'**
+  String get perfBetter;
+
+  /// No description provided for @perfWorse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins bien qu\'avant'**
+  String get perfWorse;
+
+  /// No description provided for @perfSame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stable'**
+  String get perfSame;
+
+  /// No description provided for @perfPoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'{sign}{count} pts'**
+  String perfPoints(Object count, Object sign);
+
+  /// No description provided for @perfWaitChart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Salle d\'attente, jour par jour'**
+  String get perfWaitChart;
+
+  /// No description provided for @perfWaitChartHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente moyenne avant d\'être reçu.'**
+  String get perfWaitChartHint;
+
+  /// No description provided for @perfWaitTip.
+  ///
+  /// In fr, this message translates to:
+  /// **'{day} · {visitors} visiteurs · {wait}'**
+  String perfWaitTip(Object day, Object visitors, Object wait);
+
+  /// No description provided for @perfNoVisitors.
+  ///
+  /// In fr, this message translates to:
+  /// **'aucun visiteur'**
+  String get perfNoVisitors;
+
+  /// No description provided for @perfByDirectorate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par direction'**
+  String get perfByDirectorate;
+
+  /// No description provided for @perfLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{given} instructions · {late} en retard · {folders} parapheurs'**
+  String perfLine(Object folders, Object given, Object late);
+
+  /// No description provided for @perfLateBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'retard moyen {time}'**
+  String perfLateBy(Object time);
+
+  /// No description provided for @perfOnTimeShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rate} % à temps'**
+  String perfOnTimeShort(Object rate);
+
+  /// No description provided for @perfTrial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces chiffres servent aussi de mesures pour l\'essai.'**
+  String get perfTrial;
+
+  /// No description provided for @daysHours.
+  ///
+  /// In fr, this message translates to:
+  /// **'{days} j {hours} h'**
+  String daysHours(Object days, Object hours);
+
+  /// No description provided for @perfAverage.
+  ///
+  /// In fr, this message translates to:
+  /// **'moyenne {time}'**
+  String perfAverage(Object time);
+
+  /// No description provided for @perfBetterShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mieux'**
+  String get perfBetterShort;
+
+  /// No description provided for @perfWorseShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moins bien'**
+  String get perfWorseShort;
 }
 
 class _AppLocalizationsDelegate

@@ -34,6 +34,7 @@ import '../features/organs/organs_ui.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
+import '../features/performance/performance_screen.dart';
 import '../features/staff/my_space_screen.dart';
 import 'admin.dart' show settingsProvider;
 import 'providers.dart';
@@ -111,6 +112,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               path == '/brief' ||
               path == '/folders' ||
               path == '/instructions' ||
+              path == '/performance' ||
               path == '/meetings') &&
           !(role?.handlesAudiences ?? false)) {
         return '/';
@@ -175,6 +177,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/audiences',
             pageBuilder: (_, state) => _page(state, const AudiencesScreen()),
+          ),
+          GoRoute(
+            path: '/performance',
+            pageBuilder: (_, state) => _page(state, const PerformanceScreen()),
           ),
           GoRoute(
             path: '/meetings',

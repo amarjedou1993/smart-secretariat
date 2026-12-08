@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake/demo_data.dart';
+import '../fake/demo_history.dart';
 import '../fake/demo_reception.dart';
 import '../models.dart';
 import '../repositories.dart';
@@ -68,6 +69,7 @@ class FirebaseAuthRepository implements AuthRepository {
       unawaited(_seedDemoAgendaOnce());
       unawaited(_syncDemoPortraits());
       unawaited(_seedDemoFoldersOnce());
+      unawaited(_seedDemoHistoryOnce());
     }
     return user;
   }
@@ -102,6 +104,35 @@ class FirebaseAuthRepository implements AuthRepository {
       await batch.commit();
     } on FirebaseException {
       // Rules not updated yet: the list simply starts empty.
+    }
+  }
+
+  /// Demo project only: two months of fictional past activity (visits,
+  /// summons, finished instructions, signed folders), so the performance
+  /// dashboard has figures. Once: the first history visit is the marker.
+  /// Audience requests are left out (only their author may create them).
+  Future<void> _seedDemoHistoryOnce() async {
+    try {
+      final h = DemoHistory.build(DateTime.now());
+      if (h.visits.isEmpty) return;
+      final marker = _db.collection('visits').doc(h.visits.first.id);
+      if ((await marker.get()).exists) return;
+      final writes = <(String, String, Map<String, Object?>)>[
+        for (final x in h.summons) ('summons', x.id, x.toMap()),
+        for (final x in h.instructions) ('instructions', x.id, x.toMap()),
+        for (final x in h.folders) ('folders', x.id, x.toMap()),
+        // The marker last: an interrupted seed is simply redone.
+        for (final x in h.visits.reversed) ('visits', x.id, x.toMap()),
+      ];
+      for (var i = 0; i < writes.length; i += 400) {
+        final batch = _db.batch();
+        for (final (col, id, data) in writes.skip(i).take(400)) {
+          batch.set(_db.collection(col).doc(id), data);
+        }
+        await batch.commit();
+      }
+    } on FirebaseException {
+      // Not allowed or offline: the dashboard shows real activity only.
     }
   }
 

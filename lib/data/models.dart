@@ -1821,7 +1821,8 @@ enum AppModule {
   folders,
   brief,
   organs,
-  sgOffice;
+  sgOffice,
+  performance;
 
   /// The module a page belongs to, or null for a core page.
   static AppModule? ofPath(String path) => switch (path) {
@@ -1831,6 +1832,7 @@ enum AppModule {
     '/folders' => folders,
     '/brief' => brief,
     '/admin/organs' => organs,
+    '/performance' => performance,
     _ => null,
   };
 }

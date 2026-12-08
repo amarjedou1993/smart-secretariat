@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../models.dart';
 import '../repositories.dart';
+import 'demo_history.dart';
 import 'demo_reception.dart';
 
 /// In-memory agenda, waiting room and notices, filled with demo data around
@@ -81,11 +82,29 @@ class FakeAgendaRepository implements AgendaRepository {
 class FakeVisitRepository implements VisitRepository {
   FakeVisitRepository({DateTime Function()? clock, bool demo = true})
     : _store = _Store(
-        demo ? DemoReception.visits((clock ?? DateTime.now)()) : const [],
+        demo
+            ? [
+                ...DemoReception.visits((clock ?? DateTime.now)()),
+                ...DemoHistory.of((clock ?? DateTime.now)()).visits,
+              ]
+            : const [],
         (v) => v.id,
       );
 
   final _Store<Visit> _store;
+
+  @override
+  Future<List<Visit>> fetchRange(
+    String hostId,
+    DateTime from,
+    DateTime to,
+  ) async => [
+    for (final v in _store.map.values)
+      if (v.hostId == hostId &&
+          !v.arrivedAt.isBefore(from) &&
+          v.arrivedAt.isBefore(to))
+        v,
+  ];
 
   @override
   Stream<List<Visit>> watchDay(String hostId, DateTime day) {
@@ -183,7 +202,18 @@ class FakeNoticeRepository implements NoticeRepository {
 }
 
 class FakeSummonRepository implements SummonRepository {
-  final _store = _Store<Summon>(const [], (s) => s.id);
+  FakeSummonRepository({DateTime Function()? clock})
+    : _store = _Store<Summon>(
+        DemoHistory.of((clock ?? DateTime.now)()).summons,
+        (s) => s.id,
+      );
+  final _Store<Summon> _store;
+
+  @override
+  Future<List<Summon>> fetchRange(DateTime from, DateTime to) async => [
+    for (final s in _store.map.values)
+      if (!s.createdAt.isBefore(from) && s.createdAt.isBefore(to)) s,
+  ];
 
   @override
   Stream<List<Summon>> watchDay(DateTime day) {

@@ -42,6 +42,7 @@ void main() {
     '/audiences',
     '/instructions',
     '/meetings',
+    '/performance',
     '/directory',
     '/admin/directory',
     '/admin/accounts',

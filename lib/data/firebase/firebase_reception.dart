@@ -61,6 +61,23 @@ class FirebaseVisitRepository implements VisitRepository {
       _db.collection('visits');
 
   @override
+  Future<List<Visit>> fetchRange(
+    String hostId,
+    DateTime from,
+    DateTime to,
+  ) async {
+    final s = await _col
+        .where('arrivedAt', isGreaterThanOrEqualTo: from)
+        .where('arrivedAt', isLessThan: to)
+        .get();
+    return [
+      for (final d in s.docs)
+        if (Visit.fromMap(d.id, d.data()) case final v when v.hostId == hostId)
+          v,
+    ];
+  }
+
+  @override
   Stream<List<Visit>> watchDay(String hostId, DateTime day) {
     final from = DateTime(day.year, day.month, day.day);
     return _col
@@ -126,6 +143,15 @@ class FirebaseSummonRepository implements SummonRepository {
 
   CollectionReference<Map<String, Object?>> get _col =>
       _db.collection('summons');
+
+  @override
+  Future<List<Summon>> fetchRange(DateTime from, DateTime to) async {
+    final s = await _col
+        .where('createdAt', isGreaterThanOrEqualTo: from)
+        .where('createdAt', isLessThan: to)
+        .get();
+    return [for (final d in s.docs) Summon.fromMap(d.id, d.data())];
+  }
 
   @override
   Stream<List<Summon>> watchDay(DateTime day) {

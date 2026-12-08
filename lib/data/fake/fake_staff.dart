@@ -3,6 +3,7 @@ import 'dart:async';
 import '../models.dart';
 import '../repositories.dart';
 import 'demo_data.dart';
+import 'demo_history.dart';
 
 /// In-memory presence, photo requests and audience requests.
 
@@ -78,7 +79,10 @@ class FakeAudienceRepository implements AudienceRepository {
     bool demo = true,
   }) : _map = {
          if (demo)
-           for (final r in DemoData.audiences((clock ?? DateTime.now)()))
+           for (final r in [
+             ...DemoData.audiences((clock ?? DateTime.now)()),
+             ...DemoHistory.of((clock ?? DateTime.now)()).audiences,
+           ])
              r.id: r,
        };
   final AgendaRepository _agenda;
@@ -128,7 +132,10 @@ class FakeInstructionRepository implements InstructionRepository {
   FakeInstructionRepository({DateTime Function()? clock, bool demo = true})
     : _map = {
         if (demo)
-          for (final i in DemoData.instructions((clock ?? DateTime.now)()))
+          for (final i in [
+            ...DemoData.instructions((clock ?? DateTime.now)()),
+            ...DemoHistory.of((clock ?? DateTime.now)()).instructions,
+          ])
             i.id: i,
       };
   final Map<String, Instruction> _map;
@@ -170,7 +177,11 @@ class FakeFolderRepository implements FolderRepository {
   FakeFolderRepository({DateTime Function()? clock, bool demo = true})
     : _map = {
         if (demo)
-          for (final f in DemoData.folders((clock ?? DateTime.now)())) f.id: f,
+          for (final f in [
+            ...DemoData.folders((clock ?? DateTime.now)()),
+            ...DemoHistory.of((clock ?? DateTime.now)()).folders,
+          ])
+            f.id: f,
       };
   final Map<String, SignFolder> _map;
   final _bus = _Bus();

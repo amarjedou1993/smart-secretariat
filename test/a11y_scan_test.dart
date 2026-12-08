@@ -18,6 +18,7 @@ void main() {
     '/audiences',
     '/instructions',
     '/meetings',
+    '/performance',
     '/directory',
     '/notifications',
   ];

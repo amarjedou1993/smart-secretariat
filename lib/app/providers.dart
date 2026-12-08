@@ -76,7 +76,7 @@ final noticeRepositoryProvider = Provider<NoticeRepository>(
 final summonRepositoryProvider = Provider<SummonRepository>(
   (ref) => ref.watch(backendProvider) == Backend.firebase
       ? FirebaseSummonRepository()
-      : FakeSummonRepository(),
+      : FakeSummonRepository(clock: ref.read(clockProvider)),
 );
 
 final presenceRepositoryProvider = Provider<PresenceRepository>(

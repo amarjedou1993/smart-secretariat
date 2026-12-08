@@ -151,6 +151,14 @@ List<NavDest> _navAll(AppLocalizations l, Role? role) => [
     ),
   if (role?.handlesAudiences ?? false)
     NavDest(
+      '/performance',
+      PhosphorIconsLight.chartBar,
+      PhosphorIconsFill.chartBar,
+      l.navPerformance,
+      group: NavGroup.follow,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
       '/meetings',
       PhosphorIconsLight.usersFour,
       PhosphorIconsFill.usersFour,

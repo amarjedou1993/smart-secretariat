@@ -114,6 +114,9 @@ abstract interface class VisitRepository {
   /// Visits of [hostId] that arrived on [day], sorted by queue rank.
   Stream<List<Visit>> watchDay(String hostId, DateTime day);
 
+  /// Visits of [hostId] that arrived in [from, to), read once (figures).
+  Future<List<Visit>> fetchRange(String hostId, DateTime from, DateTime to);
+
   /// Creates the visit. Returns it with its id.
   Future<Visit> register(Visit visit);
 
@@ -133,6 +136,9 @@ abstract interface class NoticeRepository {
 abstract interface class SummonRepository {
   /// Summons created on [day], newest first.
   Stream<List<Summon>> watchDay(DateTime day);
+
+  /// Summons created in [from, to), read once (figures).
+  Future<List<Summon>> fetchRange(DateTime from, DateTime to);
   Future<Summon> send(Summon summon);
   Future<void> setStatus(
     String id,

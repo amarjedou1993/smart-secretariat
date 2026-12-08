@@ -2828,4 +2828,142 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get moduleSgOfficeBody =>
       'Agenda, visiteurs et parapheurs propres au SG.';
+
+  @override
+  String get navPerformance => 'Performance';
+
+  @override
+  String get modulePerformanceBody =>
+      'Les chiffres du cabinet : délais, attente, décisions.';
+
+  @override
+  String get perfSubtitle =>
+      'Le travail du cabinet en chiffres, comparé à la période précédente.';
+
+  @override
+  String perfDays(Object count) {
+    return '$count jours';
+  }
+
+  @override
+  String get perfOnTime => 'Instructions à temps';
+
+  @override
+  String perfOnTimeSub(Object done, Object late) {
+    return '$done terminées · $late en retard aujourd\'hui';
+  }
+
+  @override
+  String get perfWait => 'Attente moyenne';
+
+  @override
+  String perfWaitSub(Object long, Object visitors) {
+    return '$visitors visiteurs · $long ont attendu 30 min ou plus';
+  }
+
+  @override
+  String get perfSummons => 'Réponse aux convocations';
+
+  @override
+  String perfSummonsSub(Object count) {
+    return '$count convocations';
+  }
+
+  @override
+  String get perfRequests => 'Demandes traitées';
+
+  @override
+  String perfRequestsSub(Object answered, Object time, Object total) {
+    return '$answered sur $total · réponse en $time';
+  }
+
+  @override
+  String perfRequestsSubNone(Object answered, Object total) {
+    return '$answered sur $total';
+  }
+
+  @override
+  String get perfSign => 'Délai de signature';
+
+  @override
+  String perfSignSub(Object decided, Object received) {
+    return '$received parapheurs reçus · $decided traités';
+  }
+
+  @override
+  String get perfDecisions => 'Décisions exécutées';
+
+  @override
+  String perfDecisionsSub(Object done, Object total) {
+    return '$done sur $total décisions de réunion';
+  }
+
+  @override
+  String get perfNoData => 'Pas encore de données';
+
+  @override
+  String get perfBetter => 'Mieux qu\'avant';
+
+  @override
+  String get perfWorse => 'Moins bien qu\'avant';
+
+  @override
+  String get perfSame => 'Stable';
+
+  @override
+  String perfPoints(Object count, Object sign) {
+    return '$sign$count pts';
+  }
+
+  @override
+  String get perfWaitChart => 'Salle d\'attente, jour par jour';
+
+  @override
+  String get perfWaitChartHint => 'Attente moyenne avant d\'être reçu.';
+
+  @override
+  String perfWaitTip(Object day, Object visitors, Object wait) {
+    return '$day · $visitors visiteurs · $wait';
+  }
+
+  @override
+  String get perfNoVisitors => 'aucun visiteur';
+
+  @override
+  String get perfByDirectorate => 'Par direction';
+
+  @override
+  String perfLine(Object folders, Object given, Object late) {
+    return '$given instructions · $late en retard · $folders parapheurs';
+  }
+
+  @override
+  String perfLateBy(Object time) {
+    return 'retard moyen $time';
+  }
+
+  @override
+  String perfOnTimeShort(Object rate) {
+    return '$rate % à temps';
+  }
+
+  @override
+  String get perfTrial =>
+      'Ces chiffres servent aussi de mesures pour l\'essai.';
+
+  @override
+  String daysHours(Object days, Object hours) {
+    return '$days j $hours h';
+  }
+
+  @override
+  String perfAverage(Object time) {
+    return 'moyenne $time';
+  }
+
+  @override
+  String get perfBetterShort => 'Mieux';
+
+  @override
+  String get perfWorseShort => 'Moins bien';
 }

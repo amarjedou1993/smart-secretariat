@@ -2843,4 +2843,140 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moduleSgOfficeBody => 'أجندة الأمين العام وزواره وملفاته.';
+
+  @override
+  String get navPerformance => 'الأداء';
+
+  @override
+  String get modulePerformanceBody =>
+      'أرقام الديوان: الآجال، الانتظار، القرارات.';
+
+  @override
+  String get perfSubtitle => 'عمل الديوان بالأرقام، مقارنةً بالفترة السابقة.';
+
+  @override
+  String perfDays(Object count) {
+    return '$count يوماً';
+  }
+
+  @override
+  String get perfOnTime => 'التعليمات في آجالها';
+
+  @override
+  String perfOnTimeSub(Object done, Object late) {
+    return '$done منجزة · $late متأخرة اليوم';
+  }
+
+  @override
+  String get perfWait => 'متوسط الانتظار';
+
+  @override
+  String perfWaitSub(Object long, Object visitors) {
+    return '$visitors زائراً · $long انتظروا 30 دقيقة أو أكثر';
+  }
+
+  @override
+  String get perfSummons => 'الرد على الاستدعاءات';
+
+  @override
+  String perfSummonsSub(Object count) {
+    return '$count استدعاءً';
+  }
+
+  @override
+  String get perfRequests => 'الطلبات المعالجة';
+
+  @override
+  String perfRequestsSub(Object answered, Object time, Object total) {
+    return '$answered من $total · الرد خلال $time';
+  }
+
+  @override
+  String perfRequestsSubNone(Object answered, Object total) {
+    return '$answered من $total';
+  }
+
+  @override
+  String get perfSign => 'أجل التوقيع';
+
+  @override
+  String perfSignSub(Object decided, Object received) {
+    return '$received ملفاً واردة · $decided معالجة';
+  }
+
+  @override
+  String get perfDecisions => 'القرارات المنفّذة';
+
+  @override
+  String perfDecisionsSub(Object done, Object total) {
+    return '$done من $total قرارات اجتماعات';
+  }
+
+  @override
+  String get perfNoData => 'لا توجد بيانات بعد';
+
+  @override
+  String get perfBetter => 'أفضل من قبل';
+
+  @override
+  String get perfWorse => 'أقل من قبل';
+
+  @override
+  String get perfSame => 'مستقر';
+
+  @override
+  String perfPoints(Object count, Object sign) {
+    return '$sign$count نقطة';
+  }
+
+  @override
+  String get perfWaitChart => 'قاعة الانتظار، يوماً بيوم';
+
+  @override
+  String get perfWaitChartHint => 'متوسط الانتظار قبل الاستقبال.';
+
+  @override
+  String perfWaitTip(Object day, Object visitors, Object wait) {
+    return '$day · $visitors زائراً · $wait';
+  }
+
+  @override
+  String get perfNoVisitors => 'لا زوار';
+
+  @override
+  String get perfByDirectorate => 'حسب المديرية';
+
+  @override
+  String perfLine(Object folders, Object given, Object late) {
+    return '$given تعليمات · $late متأخرة · $folders ملفات';
+  }
+
+  @override
+  String perfLateBy(Object time) {
+    return 'تأخر متوسط $time';
+  }
+
+  @override
+  String perfOnTimeShort(Object rate) {
+    return '$rate % في الآجال';
+  }
+
+  @override
+  String get perfTrial => 'تُستخدم هذه الأرقام أيضاً لقياس التجربة.';
+
+  @override
+  String daysHours(Object days, Object hours) {
+    return '$days ي $hours س';
+  }
+
+  @override
+  String perfAverage(Object time) {
+    return 'المتوسط $time';
+  }
+
+  @override
+  String get perfBetterShort => 'أفضل';
+
+  @override
+  String get perfWorseShort => 'أقل';
 }
