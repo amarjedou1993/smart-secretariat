@@ -161,7 +161,7 @@ final morningBriefProvider = Provider<MorningBrief>(
     meetings: ref.watch(visibleMeetingsProvider),
     audiences: ref.watch(audiencesProvider).value ?? const [],
     instructions: ref.watch(instructionsProvider).value ?? const [],
-    folders: ref.watch(foldersProvider).value ?? const [],
+    folders: ref.watch(waitingFoldersProvider),
   ),
 );
 
@@ -183,7 +183,7 @@ class BriefSchedule {
   Future<bool> due() async {
     if (!enabled) return false;
     final user = _ref.read(currentUserProvider).value;
-    if (user?.role != Role.minister) return false;
+    if (!(user?.role.isPrincipal ?? false)) return false;
     final now = _ref.read(clockProvider)();
     if (now.hour < briefHour) return false;
     final prefs = await SharedPreferences.getInstance();

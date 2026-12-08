@@ -1,3 +1,5 @@
+import '../../core/office_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,8 +109,8 @@ class _Queue extends ConsumerWidget {
     final loading = visitsAsync.isLoading && !visitsAsync.hasValue;
     final role = ref.watch(currentUserProvider).value?.role;
     final canReorder =
-        role == Role.minister ||
-        role == Role.secretariat ||
+        (role?.isPrincipal ?? false) ||
+        (role?.isDesk ?? false) ||
         role == Role.superAdmin;
     final touch = switch (Theme.of(context).platform) {
       TargetPlatform.android || TargetPlatform.iOS => true,
@@ -892,6 +894,7 @@ class _WithMinister extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final visits = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
+    final head = headOf(l, ref.watch(officeProvider));
     // Several visitors can be with the minister at once (a delegation).
     final inside =
         visits.where((v) => v.status == VisitStatus.withHost).toList()..sort(
@@ -966,12 +969,14 @@ class _WithMinister extends ConsumerWidget {
                         children: [
                           _LiveDot(active: busy),
                           const SizedBox(width: Space.s),
-                          Text(
-                            inside.length > 1
-                                ? '${l.withMinister.toUpperCase()} · ${inside.length}'
-                                : l.withMinister.toUpperCase(),
-                            style: text.labelSmall?.copyWith(
-                              color: Palette.gold,
+                          Flexible(
+                            child: Text(
+                              inside.length > 1
+                                  ? '${l.withMinister(head).toUpperCase()} · ${inside.length}'
+                                  : l.withMinister(head).toUpperCase(),
+                              style: text.labelSmall?.copyWith(
+                                color: Palette.gold,
+                              ),
                             ),
                           ),
                         ],
@@ -983,8 +988,8 @@ class _WithMinister extends ConsumerWidget {
                   if (!busy)
                     Text(
                       available
-                          ? l.nobodyWithMinister
-                          : l.ministerUnavailableLine,
+                          ? l.nobodyWithMinister(head)
+                          : l.ministerUnavailableLine(head),
                       style: text.titleLarge?.copyWith(
                         color: available ? Palette.muted : unavailableColor,
                       ),

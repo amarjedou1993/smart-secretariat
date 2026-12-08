@@ -6,7 +6,6 @@ import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
-import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
 const availableColor = Color(0xFF7FD1A5);
@@ -27,7 +26,7 @@ class MinisterAvailability extends ConsumerWidget {
     if (role == null || !role.seesVisitors) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final available = ref.watch(ministerAvailableProvider);
-    final canSwitch = role == Role.minister;
+    final canSwitch = role.isPrincipal;
     final color = available ? availableColor : unavailableColor;
     final label = available ? l.ministerAvailable : l.ministerUnavailable;
     final h = large ? 44.0 : 36.0;

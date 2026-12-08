@@ -98,7 +98,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     final base = widget.existing;
     final a = Appointment(
       id: base?.id ?? '',
-      hostId: base?.hostId ?? pilotHostId,
+      hostId: base?.hostId ?? ref.read(hostIdProvider),
       visitorName: _name.text.trim(),
       organisation: _org.text.trim().isEmpty ? null : _org.text.trim(),
       categoryId: _category!,

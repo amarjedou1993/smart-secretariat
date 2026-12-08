@@ -4,7 +4,7 @@ import '../data/models.dart';
 import '../data/repositories.dart';
 import 'admin.dart';
 import 'providers.dart';
-import 'reception.dart' show minuteProvider;
+import 'reception.dart' show hostIdProvider, minuteProvider;
 import 'staff.dart' show staffServiceProvider;
 
 /// Meetings: the minister's and the secretariat's board, each person's
@@ -19,7 +19,16 @@ final meetingsProvider = StreamProvider<List<Meeting>>((ref) {
   final role = ref.watch(_roleProvider);
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
-  return ref.watch(meetingRepositoryProvider).watchAll();
+  final host = ref.watch(hostIdProvider);
+  return ref
+      .watch(meetingRepositoryProvider)
+      .watchAll()
+      .map(
+        (l) => [
+          for (final m in l)
+            if (m.hostId == host) m,
+        ],
+      );
 });
 
 /// Meetings the signed-in person is invited to.
@@ -102,6 +111,7 @@ class MeetingService {
     List<String>? organIds,
     List<MeetingGuest>? guests,
     String? requestId,
+    String? hostId,
   }) {
     _log(
       existing == null
@@ -112,6 +122,7 @@ class MeetingService {
     return _repo.save(
       Meeting(
         id: existing?.id ?? '',
+        hostId: existing?.hostId ?? hostId ?? _ref.read(hostIdProvider),
         title: title.trim(),
         agenda: _clean(agenda),
         location: _clean(location),
@@ -209,6 +220,7 @@ class MeetingService {
     required List<DateTime> preferred,
     required List<String> organIds,
     required List<String> attendeeIds,
+    Office office = Office.minister,
   }) {
     _log(AuditAction.meetingRequested, me.fullName, detail: subject.trim());
     return _ref
@@ -216,6 +228,7 @@ class MeetingService {
         .create(
           AudienceRequest(
             id: '',
+            hostId: office.hostId,
             kind: RequestKind.meeting,
             fromUid: _me!.uid,
             fromPersonId: me.id,
@@ -260,6 +273,7 @@ class MeetingService {
           if (organs[id] != null) ...organs[id]!.people.take(1),
       ],
       requestId: r.id,
+      hostId: r.hostId,
     );
     await _ref
         .read(audienceRepositoryProvider)

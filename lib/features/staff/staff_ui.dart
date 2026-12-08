@@ -1,3 +1,5 @@
+import '../../core/office_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -568,6 +570,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   bool _urgent = false;
   int _minutes = 30;
   final _times = <DateTime>[];
+  Office _to = Office.minister;
   bool _busy = false;
 
   @override
@@ -616,13 +619,14 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                         urgent: _urgent,
                         minutes: _minutes,
                         preferred: _times,
+                        office: _to,
                       );
                   HapticFeedback.mediumImpact();
                   if (!context.mounted) return;
                   Navigator.of(context).pop();
                   toast(
                     context,
-                    l.requestSent,
+                    l.requestSent(headOf(l, _to)),
                     icon: PhosphorIconsLight.paperPlaneTilt,
                   );
                 }
@@ -632,6 +636,11 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          WithWhom(
+            me: widget.me,
+            value: _to,
+            onChanged: (o) => setState(() => _to = o),
+          ),
           TextField(
             controller: _subject,
             autofocus: true,
@@ -722,6 +731,60 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   }
 }
 
+/// « Avec qui ? »: the Minister or the Secretary General. The SG himself
+/// only asks the Minister, so he sees no choice.
+class WithWhom extends StatelessWidget {
+  const WithWhom({
+    super.key,
+    required this.me,
+    required this.value,
+    required this.onChanged,
+  });
+  final Person me;
+  final Office value;
+  final ValueChanged<Office> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    if (me.role == Role.secretaryGeneral) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.requestWithWhom, style: text.labelSmall),
+          const SizedBox(height: Space.s),
+          Row(
+            children: [
+              Expanded(
+                child: _Choice(
+                  label: l.officeMinister,
+                  icon: PhosphorIconsLight.crown,
+                  color: Palette.gold,
+                  selected: value == Office.minister,
+                  onTap: () => onChanged(Office.minister),
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: _Choice(
+                  label: l.officeSg,
+                  icon: PhosphorIconsLight.briefcase,
+                  color: Palette.gold,
+                  selected: value == Office.sg,
+                  onTap: () => onChanged(Office.sg),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Choice extends StatelessWidget {
   const _Choice({
     required this.label,
@@ -744,6 +807,7 @@ class _Choice extends StatelessWidget {
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: Space.sm),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         color: selected ? color.withValues(alpha: .18) : Palette.surface,
@@ -757,11 +821,17 @@ class _Choice extends StatelessWidget {
         children: [
           Icon(icon, color: selected ? color : Palette.muted, size: 20),
           const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: selected ? Palette.text : Palette.muted,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                height: 1.15,
+                color: selected ? Palette.text : Palette.muted,
+              ),
             ),
           ),
         ],
@@ -1060,6 +1130,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
   final _times = <DateTime>[];
   final _organIds = <String>{};
   final _attendees = <String>{};
+  Office _to = Office.minister;
   String _query = '';
   bool _busy = false;
   bool _tried = false;
@@ -1096,12 +1167,17 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           preferred: _times,
           organIds: [..._organIds],
           attendeeIds: [..._attendees],
+          office: _to,
         );
     HapticFeedback.mediumImpact();
     if (!mounted) return;
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop();
-    toast(context, l.requestSent, icon: PhosphorIconsLight.paperPlaneTilt);
+    toast(
+      context,
+      l.requestSent(headOf(l, _to)),
+      icon: PhosphorIconsLight.paperPlaneTilt,
+    );
   }
 
   @override
@@ -1137,6 +1213,11 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          WithWhom(
+            me: widget.me,
+            value: _to,
+            onChanged: (o) => setState(() => _to = o),
+          ),
           TextField(
             controller: _subject,
             autofocus: true,

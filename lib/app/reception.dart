@@ -8,9 +8,36 @@ import 'providers.dart';
 
 /// Shared state and actions of the agenda and the waiting room.
 
-/// Whose agenda and waiting room the app shows. One host in the pilot: the
-/// minister. Directors get their own in a later version.
+/// The minister's office id, for records that always belong to him.
 const pilotHostId = 'minister';
+
+/// The office the screens show: the user's own (minister and his
+/// secretariat, the SG and his secretary). The super-admin and reception
+/// work for both and switch between them.
+final officeProvider = NotifierProvider<OfficeController, Office>(
+  OfficeController.new,
+);
+
+class OfficeController extends Notifier<Office> {
+  @override
+  Office build() {
+    final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
+    return role?.office ?? Office.minister;
+  }
+
+  /// Only roles that work for both offices can switch.
+  bool get canSwitch =>
+      ref.read(currentUserProvider).value?.role.office == null;
+
+  void set(Office office) {
+    if (canSwitch) state = office;
+  }
+}
+
+/// Whose agenda, waiting room, requests and folders are shown.
+final hostIdProvider = Provider<String>(
+  (ref) => ref.watch(officeProvider).hostId,
+);
 
 /// Today's date (midnight). Follows the ticking clock, so it changes at
 /// midnight without a timer of its own.
@@ -55,13 +82,15 @@ final visitorCategoryMapProvider = Provider<Map<String, VisitorCategory>>(
   },
 );
 
-/// Today's visits of the pilot host, in queue order.
+/// Today's visits of the office shown, in queue order.
 final todayVisitsProvider = StreamProvider<List<Visit>>((ref) {
   final today = ref.watch(todayProvider).value;
   if (today == null || ref.watch(_uidProvider) == null) {
     return const Stream.empty();
   }
-  return ref.watch(visitRepositoryProvider).watchDay(pilotHostId, today);
+  return ref
+      .watch(visitRepositoryProvider)
+      .watchDay(ref.watch(hostIdProvider), today);
 });
 
 final waitingVisitsProvider = Provider<List<Visit>>(
@@ -80,7 +109,7 @@ final weekAgendaProvider = StreamProvider.family<List<Appointment>, DateTime>((
   return ref
       .watch(agendaRepositoryProvider)
       .watchRange(
-        pilotHostId,
+        ref.watch(hostIdProvider),
         weekStart,
         weekStart.add(const Duration(days: 7)),
       );
@@ -94,14 +123,22 @@ final todayAgendaProvider = StreamProvider<List<Appointment>>((ref) {
   }
   return ref
       .watch(agendaRepositoryProvider)
-      .watchRange(pilotHostId, today, today.add(const Duration(days: 1)));
+      .watchRange(
+        ref.watch(hostIdProvider),
+        today,
+        today.add(const Duration(days: 1)),
+      );
 });
 
 final noticesProvider = StreamProvider<List<Notice>>((ref) {
   final role = ref.watch(currentUserProvider).value?.role;
+  final office = ref.watch(officeProvider);
   final audience = switch (role) {
-    Role.secretariat || Role.superAdmin || Role.reception => Role.secretariat,
-    Role.minister => Role.minister,
+    Role.secretariat ||
+    Role.sgSecretariat ||
+    Role.superAdmin ||
+    Role.reception => office.desk,
+    Role.minister || Role.secretaryGeneral => office.principal,
     _ => null,
   };
   if (audience == null) return Stream.value(const []);
@@ -174,7 +211,7 @@ class ReceptionService {
         .register(
           Visit(
             id: '',
-            hostId: pilotHostId,
+            hostId: _ref.read(hostIdProvider),
             visitorName: visitorName.trim(),
             organisation: _blank(organisation),
             categoryId: categoryId,
@@ -275,7 +312,7 @@ class ReceptionService {
     DateTime? to,
   }) async {
     final category = _ref.read(visitorCategoryMapProvider)[a.categoryId];
-    if (_user?.role != Role.minister) return;
+    if (!(_user?.role.isPrincipal ?? false)) return;
     if (!(category?.notifySecretariatOnReschedule ?? false)) return;
     await _ref
         .read(noticeRepositoryProvider)
@@ -283,7 +320,7 @@ class ReceptionService {
           Notice(
             id: '',
             kind: kind,
-            audience: Role.secretariat,
+            audience: Office.fromHost(a.hostId).desk,
             createdAt: _now(),
             visitorName: a.visitorName,
             categoryId: a.categoryId,

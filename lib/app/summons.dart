@@ -14,6 +14,19 @@ final todaySummonsProvider = StreamProvider<List<Summon>>((ref) {
   return ref.watch(summonRepositoryProvider).watchDay(today);
 });
 
+/// Today's summons sent from the office shown (its head or secretary).
+final officeSummonsProvider = Provider<AsyncValue<List<Summon>>>((ref) {
+  final host = ref.watch(hostIdProvider);
+  return ref
+      .watch(todaySummonsProvider)
+      .whenData(
+        (l) => [
+          for (final s in l)
+            if (s.hostId == host) s,
+        ],
+      );
+});
+
 /// Open summons addressed to the signed-in person.
 final mySummonsProvider = Provider<List<Summon>>((ref) {
   final personId = ref.watch(
@@ -46,6 +59,7 @@ class SummonService {
         .send(
           Summon(
             id: '',
+            hostId: _ref.read(hostIdProvider),
             toPersonId: person.id,
             toName: person.fullName,
             fromName: user?.displayName ?? '',

@@ -427,7 +427,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navVisitorCategories => 'فئات الزوار';
 
   @override
-  String get agendaTitle => 'أجندة الوزير';
+  String agendaTitle(String head) {
+    return 'أجندة $head';
+  }
 
   @override
   String get agendaSubtitle => 'مواعيد الأسبوع، ساعة بساعة.';
@@ -514,7 +516,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waitingNow => 'في الانتظار';
 
   @override
-  String get withMinister => 'مع الوزير';
+  String withMinister(String head) {
+    return 'مع $head';
+  }
 
   @override
   String get receivedToday => 'استُقبلوا اليوم';
@@ -541,14 +545,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ministerUnavailable => 'غير متاح';
 
   @override
-  String get ministerUnavailableLine => 'الوزير غير متاح.';
+  String ministerUnavailableLine(String head) {
+    return '$head غير متاح.';
+  }
 
   @override
   String get availabilityHint =>
       'المس للتغيير. عند عدم التوفر: تنبيهات كبار الزوار والدبلوماسيين فقط.';
 
   @override
-  String get nobodyWithMinister => 'الوزير متاح.';
+  String nobodyWithMinister(String head) {
+    return '$head متاح.';
+  }
 
   @override
   String get withoutAppointment => 'بدون موعد';
@@ -717,13 +725,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String noticeRescheduled(String name, String from, String to) {
-    return 'نقل الوزير الموعد مع $name من $from إلى $to.';
+  String noticeRescheduled(String head, String name, String from, String to) {
+    return 'نقل $head الموعد مع $name من $from إلى $to.';
   }
 
   @override
-  String noticeCancelled(String name, String from) {
-    return 'ألغى الوزير الموعد مع $name المقرر في $from.';
+  String noticeCancelled(String head, String name, String from) {
+    return 'ألغى $head الموعد مع $name المقرر في $from.';
   }
 
   @override
@@ -788,13 +796,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get summonsTitle => 'الاستدعاءات';
 
   @override
-  String get summonsSubtitle => 'الأشخاص المستدعون إلى مكتب الوزير اليوم.';
+  String summonsSubtitle(String head) {
+    return 'الأشخاص المستدعون إلى مكتب $head اليوم.';
+  }
 
   @override
-  String get summonAlertTitle => 'استدعاء من الوزير';
+  String summonAlertTitle(String head) {
+    return 'استدعاء من $head';
+  }
 
   @override
-  String get summonAlertBody => 'أنتم مطلوبون في مكتب الوزير.';
+  String summonAlertBody(String head) {
+    return 'أنتم مطلوبون في مكتب $head.';
+  }
 
   @override
   String get replyComing => 'قادم';
@@ -836,7 +850,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pastSummons => 'منتهية';
 
   @override
-  String get quickSummonsBody => 'استدعاء مسؤول إلى مكتب الوزير.';
+  String quickSummonsBody(String head) {
+    return 'استدعاء مسؤول إلى مكتب $head.';
+  }
 
   @override
   String get summonFromDirectory => 'لاستدعاء شخص، افتح بطاقته في الدليل.';
@@ -961,7 +977,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sendRequest => 'إرسال الطلب';
 
   @override
-  String get requestSent => 'أُرسل الطلب إلى الوزير.';
+  String requestSent(String head) {
+    return 'أُرسل الطلب إلى $head.';
+  }
 
   @override
   String get audiencePending => 'في الانتظار';
@@ -1062,8 +1080,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String audienceProposedBody(String when) {
-    return 'يقترح الوزير: $when.';
+  String audienceProposedBody(String head, String when) {
+    return 'يقترح $head: $when.';
   }
 
   @override
@@ -1101,7 +1119,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navInstructions => 'التعليمات';
 
   @override
-  String get instructionsSubtitle => 'ما طلبه الوزير، وأين وصل كل واحد.';
+  String instructionsSubtitle(String head) {
+    return 'ما طلبه $head، وأين وصل كل واحد.';
+  }
 
   @override
   String get newInstruction => 'تعليمة جديدة';
@@ -1214,13 +1234,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressNoteTitle => 'أين وصلت؟';
 
   @override
-  String get progressNoteHint => 'كلمة للوزير (اختياري)';
+  String progressNoteHint(String head) {
+    return 'كلمة إلى $head (اختياري)';
+  }
 
   @override
   String get blockedReason => 'ما الذي يعيق؟';
 
   @override
-  String get newInstructionAlert => 'تعليمة جديدة من الوزير';
+  String newInstructionAlert(String head) {
+    return 'تعليمة جديدة من $head';
+  }
 
   @override
   String get instructionUpdateAlert => 'متابعة التعليمات';
@@ -1257,7 +1281,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickAudiencesBody => 'معالجة طلبات المقابلة من الموظفين.';
 
   @override
-  String get quickInstructionsBody => 'متابعة ما طلبه الوزير.';
+  String quickInstructionsBody(String head) {
+    return 'متابعة ما طلبه $head.';
+  }
 
   @override
   String get appointmentCancelledTitle => 'أُلغي الموعد';
@@ -2259,7 +2285,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get folderWantedSent => 'أُرسل الطلب إلى الأمانة';
 
   @override
-  String get folderWanted => 'الوزير يطلبه';
+  String folderWanted(String head) {
+    return '$head يطلبه';
+  }
 
   @override
   String get folderBrought => 'تم';
@@ -2280,7 +2308,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get folderRemarkHint => 'ما يجب مراجعته (اختياري)';
 
   @override
-  String get folderStatusWaiting => 'لدى الوزير';
+  String folderStatusWaiting(String head) {
+    return 'لدى $head';
+  }
 
   @override
   String get folderStatusSigned => 'موقَّع · للإرجاع';
@@ -2340,7 +2370,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get folderPhoto => 'الصفحة الأولى';
 
   @override
-  String get folderPhotoHint => 'تساعد الصورة الوزير على التعرف على الملف.';
+  String folderPhotoHint(String head) {
+    return 'تساعد الصورة $head على التعرف على الملف.';
+  }
 
   @override
   String get folderPhotoAdd => 'التقاط صورة';
@@ -2355,7 +2387,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get folderPhotoError => 'تعذّرت قراءة هذه الصورة.';
 
   @override
-  String get folderNote => 'ملاحظة للوزير';
+  String folderNote(String head) {
+    return 'ملاحظة إلى $head';
+  }
 
   @override
   String get folderNoteHint => 'اختياري · مثال: الشريك يوقّع غدًا';
@@ -2383,7 +2417,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alertFolderNew => 'ملف جديد للتوقيع';
 
   @override
-  String get alertFolderWanted => 'الوزير يطلب ملفًا';
+  String alertFolderWanted(String head) {
+    return '$head يطلب ملفًا';
+  }
 
   @override
   String get alertFolderSigned => 'ملف موقَّع · للإرجاع';
@@ -2435,10 +2471,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get folderEvWanted => 'طلبه الوزير';
+  String folderEvWanted(String head) {
+    return 'طلبه $head';
+  }
 
   @override
-  String get folderEvBrought => 'أُحضر إلى الوزير';
+  String folderEvBrought(String head) {
+    return 'أُحضر إلى $head';
+  }
 
   @override
   String get folderEvSigned => 'وُقِّع';
@@ -2453,7 +2493,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get folderNoteFrom => 'ملاحظة الأمانة';
 
   @override
-  String get folderRemark => 'ملاحظة الوزير';
+  String folderRemark(String head) {
+    return 'ملاحظة $head';
+  }
 
   @override
   String get folderHistory => 'المسار';
@@ -2519,23 +2561,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get briefNothingToSign => 'لا ملفات بانتظار التوقيع.';
 
   @override
-  String foldersWaitingDesk(int count) {
+  String foldersWaitingDesk(String head, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ملف بانتظار توقيع الوزير',
-      many: '$count ملفًا بانتظار توقيع الوزير',
-      few: '$count ملفات بانتظار توقيع الوزير',
-      two: 'ملفان بانتظار توقيع الوزير',
-      one: 'ملف واحد بانتظار توقيع الوزير',
-      zero: 'لا ملفات لدى الوزير',
+      other: '$count ملف بانتظار توقيع $head',
+      many: '$count ملفًا بانتظار توقيع $head',
+      few: '$count ملفات بانتظار توقيع $head',
+      two: 'ملفان بانتظار توقيع $head',
+      one: 'ملف واحد بانتظار توقيع $head',
+      zero: 'لا ملفات لدى $head',
     );
     return '$_temp0';
   }
 
   @override
-  String get foldersEmptyDesk =>
-      'لا ملفات لدى الوزير. سجّلوا الملف التالي عند وصوله.';
+  String foldersEmptyDesk(String head) {
+    return 'لا ملفات لدى $head. سجّلوا الملف التالي عند وصوله.';
+  }
 
   @override
   String get navGroupToday => 'اليوم';
@@ -2613,5 +2656,73 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String expectedIn(String time) {
     return 'بعد $time';
+  }
+
+  @override
+  String get roleSgSecretariat => 'سكرتارية الأمين العام';
+
+  @override
+  String get officeMinister => 'الوزير';
+
+  @override
+  String get officeSg => 'الأمين العام';
+
+  @override
+  String get officeSwitch => 'المكتب';
+
+  @override
+  String get visitorFor => 'لمن؟';
+
+  @override
+  String get requestWithWhom => 'مع من؟';
+
+  @override
+  String get requestWithMinister => 'مع الوزير';
+
+  @override
+  String get requestWithSg => 'مع الأمين العام';
+
+  @override
+  String get sgAddress => 'السيد الأمين العام';
+
+  @override
+  String get folderVisa => 'تأشير وإحالة للوزير';
+
+  @override
+  String get folderVisaed => 'مؤشَّر من الأمين العام';
+
+  @override
+  String get folderForwarded => 'أُحيل إلى الوزير';
+
+  @override
+  String get alertFolderVisaed => 'ملف مؤشَّر من الأمين العام';
+
+  @override
+  String get auditFolderVisaed => 'أشّر على ملف';
+
+  @override
+  String get headMinister => 'الوزير';
+
+  @override
+  String get headSg => 'الأمين العام';
+
+  @override
+  String foldersWaitingVisa(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف بانتظار تأشيركم',
+      many: '$count ملفًا بانتظار تأشيركم',
+      few: '$count ملفات بانتظار تأشيركم',
+      two: 'ملفان بانتظار تأشيركم',
+      one: 'ملف واحد بانتظار تأشيركم',
+      zero: 'لا ملفات للتأشير',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String folderEvVisaed(String name) {
+    return 'أشّر عليه $name';
   }
 }

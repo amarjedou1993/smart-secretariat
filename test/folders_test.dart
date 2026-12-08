@@ -89,7 +89,10 @@ void main() {
   });
 
   test('the brief and the weekly report count the folders', () {
-    final folders = DemoData.folders(_clock);
+    final folders = [
+      for (final f in DemoData.folders(_clock))
+        if (f.hostId == 'minister') f,
+    ];
     final brief = buildBrief(
       now: _clock,
       agenda: const [],

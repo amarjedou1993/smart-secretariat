@@ -4,7 +4,7 @@ import '../data/models.dart';
 import 'admin.dart';
 import 'providers.dart';
 import 'meetings.dart' show inMeetingNowProvider;
-import 'reception.dart' show pilotHostId;
+import 'reception.dart' show hostIdProvider;
 
 /// State and actions of "Mon espace" (members of staff) and of the audience
 /// requests handled by the minister and the secretariat.
@@ -48,19 +48,24 @@ final presenceProvider = Provider<AsyncValue<Map<String, Presence>>>((ref) {
     (m) => {
       ...m,
       for (final id in inMeeting)
-        if (m[id] != Presence.away && id != pilotHostId) id: Presence.meeting,
+        if (m[id] != Presence.away && !_officeIds.contains(id))
+          id: Presence.meeting,
     },
   );
 });
 
-/// The minister's own switch, "available" or "unavailable", with no reason
-/// asked. Stored as the minister's presence (away = unavailable), so every
+/// Presence entries that are an office's availability, not a person's.
+final _officeIds = {for (final o in Office.values) o.hostId};
+
+/// The head of the office's own switch (the minister's, or the SG's),
+/// "available" or "unavailable", with no reason asked. Stored as the
+/// office's presence (away = unavailable), so every
 /// screen, and later the office screens, show the same state live.
-final ministerAvailableProvider = Provider<bool>(
-  (ref) =>
-      ref.watch(presenceProvider.select((m) => m.value?[pilotHostId])) !=
-      Presence.away,
-);
+final ministerAvailableProvider = Provider<bool>((ref) {
+  final host = ref.watch(hostIdProvider);
+  return ref.watch(presenceProvider.select((m) => m.value?[host])) !=
+      Presence.away;
+});
 
 /// The pending portrait of the signed-in person.
 final myPhotoRequestProvider = StreamProvider<PhotoRequest?>((ref) {
@@ -83,7 +88,16 @@ final audiencesProvider = StreamProvider<List<AudienceRequest>>((ref) {
   // from the first real list.
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
-  return ref.watch(audienceRepositoryProvider).watchAll();
+  final host = ref.watch(hostIdProvider);
+  return ref
+      .watch(audienceRepositoryProvider)
+      .watchAll()
+      .map(
+        (l) => [
+          for (final r in l)
+            if (r.hostId == host) r,
+        ],
+      );
 });
 
 /// Requests waiting for an answer from the minister's side.
@@ -106,7 +120,16 @@ final instructionsProvider = StreamProvider<List<Instruction>>((ref) {
   final role = ref.watch(_sessionProvider.select((u) => u?.role));
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
-  return ref.watch(instructionRepositoryProvider).watchAll();
+  final host = ref.watch(hostIdProvider);
+  return ref
+      .watch(instructionRepositoryProvider)
+      .watchAll()
+      .map(
+        (l) => [
+          for (final i in l)
+            if (i.hostId == host) i,
+        ],
+      );
 });
 
 /// Instructions addressed to the signed-in person.
@@ -135,7 +158,10 @@ class StaffService {
   /// Only the minister sets this, from the switch.
   Future<void> setMinisterAvailable(bool available) => _ref
       .read(presenceRepositoryProvider)
-      .set(pilotHostId, available ? Presence.office : Presence.away);
+      .set(
+        _ref.read(hostIdProvider),
+        available ? Presence.office : Presence.away,
+      );
 
   Future<void> submitPhoto(Person me, String photo) => _ref
       .read(photoRequestRepositoryProvider)
@@ -183,6 +209,7 @@ class StaffService {
     required bool urgent,
     required int minutes,
     required List<DateTime> preferred,
+    Office office = Office.minister,
   }) => _logged(
     AuditAction.audienceRequested,
     me.fullName,
@@ -192,6 +219,7 @@ class StaffService {
         .create(
           AudienceRequest(
             id: '',
+            hostId: office.hostId,
             fromUid: _me!.uid,
             fromPersonId: me.id,
             fromName: me.fullName,
@@ -217,6 +245,7 @@ class StaffService {
           .update(
             AudienceRequest(
               id: r.id,
+              hostId: r.hostId,
               fromUid: r.fromUid,
               fromPersonId: r.fromPersonId,
               fromName: r.fromName,
@@ -299,7 +328,7 @@ class StaffService {
         r.copyWith(scheduledStart: start),
         Appointment(
           id: '',
-          hostId: pilotHostId,
+          hostId: r.hostId,
           visitorName: r.fromName,
           organisation: r.fromTitleFr,
           categoryId: 'staff',
@@ -333,6 +362,7 @@ class StaffService {
       for (final p in to)
         Instruction(
           id: '',
+          hostId: _ref.read(hostIdProvider),
           groupId: group,
           title: title.trim(),
           details: _clean(details),

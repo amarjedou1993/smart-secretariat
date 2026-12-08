@@ -1,3 +1,5 @@
+import '../../core/office_text.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -91,7 +93,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
     return AppShell(
       location: '/agenda',
-      title: l.agendaTitle,
+      title: l.agendaTitle(headOf(l, ref.watch(officeProvider))),
       subtitle: l.agendaSubtitle,
       actions: [
         SizedBox(

@@ -1,10 +1,12 @@
+import '../../core/office_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/folders.dart';
 import '../../app/providers.dart';
-import '../../app/reception.dart' show minuteProvider;
+import '../../app/reception.dart' show hostIdProvider, minuteProvider;
 import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
@@ -44,12 +46,21 @@ String folderPriorityName(AppLocalizations l, FolderPriority p) => switch (p) {
   FolderPriority.veryUrgent => l.folderPriorityVeryUrgent,
 };
 
-String folderStatusName(AppLocalizations l, FolderStatus s) => switch (s) {
-  FolderStatus.waiting => l.folderStatusWaiting,
-  FolderStatus.signed => l.folderStatusSigned,
-  FolderStatus.returned => l.folderStatusReturned,
-  FolderStatus.handedBack => l.folderStatusHandedBack,
-};
+/// Where the folder stands. Seen from the SG's office, a folder the SG
+/// approved is « Transmis au Ministre » until it is handed back.
+String folderStatusName(AppLocalizations l, SignFolder f, {String? viewer}) {
+  if (forwardedFrom(f, viewer)) return l.folderForwarded;
+  return switch (f.status) {
+    FolderStatus.waiting => l.folderStatusWaiting(headOfHost(l, f.hostId)),
+    FolderStatus.signed => l.folderStatusSigned,
+    FolderStatus.returned => l.folderStatusReturned,
+    FolderStatus.handedBack => l.folderStatusHandedBack,
+  };
+}
+
+/// The SG approved it and it now belongs to the minister's office.
+bool forwardedFrom(SignFolder f, String? viewer) =>
+    viewer != null && f.hostId != viewer && f.status != FolderStatus.handedBack;
 
 Color folderStatusColor(FolderStatus s) => switch (s) {
   FolderStatus.waiting => Palette.gold,
@@ -80,7 +91,7 @@ String folderDue(
       : l.folderDueOn(shortDay(context, due));
 }
 
-bool _canManage(Role? r) => r?.canManageDirectory ?? false;
+bool _canManage(Role? r) => (r?.isDesk ?? false) || r == Role.superAdmin;
 
 // ---- Screen -----------------------------------------------------------------
 
@@ -103,11 +114,12 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
     final now = ref.watch(minuteProvider);
     final async = ref.watch(foldersProvider);
     final all = async.value ?? const <SignFolder>[];
+    final host = ref.watch(hostIdProvider);
     final waiting = ref.watch(waitingFoldersProvider);
     final toHandBack =
         [
           for (final f in all)
-            if (f.toHandBack) f,
+            if (f.toHandBack && f.hostId == host) f,
         ]..sort(
           (a, b) => (b.decidedAt ?? b.receivedAt).compareTo(
             a.decidedAt ?? a.receivedAt,
@@ -116,8 +128,10 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
     final done =
         [
           for (final f in all)
-            if (f.status == FolderStatus.handedBack &&
-                now.difference(f.handedBackAt ?? f.receivedAt).inDays <= 30)
+            if ((f.status == FolderStatus.handedBack &&
+                    now.difference(f.handedBackAt ?? f.receivedAt).inDays <=
+                        30) ||
+                forwardedFrom(f, host))
               f,
         ]..sort(
           (a, b) => (b.handedBackAt ?? b.receivedAt).compareTo(
@@ -167,7 +181,9 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
             child: _DeskSummary(
               waiting: waiting,
               now: now,
-              minister: role == Role.minister,
+              minister: role?.isPrincipal ?? false,
+              head: headOfHost(l, host),
+              sg: host == Office.sg.hostId,
             ),
           ),
           if (manage && wanted.isNotEmpty) ...[
@@ -181,9 +197,9 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
           if (waiting.isEmpty)
             EmptyState(
               icon: PhosphorIconsLight.signature,
-              message: role == Role.minister
+              message: role?.isPrincipal ?? false
                   ? l.foldersEmptyMinister
-                  : l.foldersEmptyDesk,
+                  : l.foldersEmptyDesk(headOf(l, Office.fromHost(host))),
               art: EmptyArt.tea,
             )
           else
@@ -271,9 +287,15 @@ class _DeskSummary extends StatelessWidget {
     required this.waiting,
     required this.now,
     required this.minister,
+    required this.head,
+    this.sg = false,
   });
   final List<SignFolder> waiting;
   final DateTime now;
+  final String head;
+
+  /// The SG's desk: folders wait for his visa rather than a signature.
+  final bool sg;
 
   /// The minister reads "your signature"; the secretariat "the minister's".
   final bool minister;
@@ -329,8 +351,10 @@ class _DeskSummary extends StatelessWidget {
               children: [
                 Text(
                   minister
-                      ? l.foldersWaitingCount(waiting.length)
-                      : l.foldersWaitingDesk(waiting.length),
+                      ? (sg
+                            ? l.foldersWaitingVisa(waiting.length)
+                            : l.foldersWaitingCount(waiting.length))
+                      : l.foldersWaitingDesk(head, waiting.length),
                   style: text.titleLarge,
                 ),
                 if (details.isNotEmpty) ...[
@@ -382,19 +406,23 @@ class _FolderGrid extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final role = ref.watch(currentUserProvider).value?.role;
     final decide = role?.handlesAudiences ?? false;
-    // Phones: swipe to sign a waiting folder, or to mark one handed back.
+    final host = ref.watch(hostIdProvider);
+    final sg = host == Office.sg.hostId;
+    // Phones: swipe to sign a waiting folder (the SG: to approve it and send
+    // it on), or to mark one handed back.
     Widget swipe(SignFolder f, Widget card) {
-      final sign = f.isWaiting && decide;
-      final back = f.toHandBack && _canManage(role);
+      final mine = f.hostId == host;
+      final sign = mine && f.isWaiting && decide;
+      final back = mine && f.toHandBack && _canManage(role);
       return SwipeAction(
         key: ValueKey('swipe-${f.id}'),
-        label: sign ? l.folderSign : l.folderHandBack,
+        label: sign ? (sg ? l.folderVisa : l.folderSign) : l.folderHandBack,
         icon: sign
-            ? PhosphorIconsLight.signature
+            ? (sg ? PhosphorIconsLight.sealCheck : PhosphorIconsLight.signature)
             : PhosphorIconsLight.trayArrowDown,
         enabled: (sign || back) && isPhoneWidth(context),
         onSwipe: () => sign
-            ? signFolder(context, ref, f)
+            ? (sg ? visaFolder(context, ref, f) : signFolder(context, ref, f))
             : handBackFolder(context, ref, f),
         child: card,
       );
@@ -446,12 +474,22 @@ class FolderCard extends ConsumerWidget {
     final ar = isArabic(context);
     final phone = compactCards(context);
     final role = ref.watch(currentUserProvider).value?.role;
+    final host = ref.watch(hostIdProvider);
+    final forwarded = forwardedFrom(f, host);
     final late = f.isLate(now);
-    final color = f.isWaiting
+    final color = forwarded
+        ? Palette.muted
+        : f.isWaiting
         ? folderPriorityColor(f.priority)
         : folderStatusColor(f.status);
     final meta = <(IconData, String, Color)>[
-      if (f.isWaiting)
+      if (forwarded)
+        (
+          PhosphorIconsLight.paperPlaneRight,
+          folderStatusName(l, f, viewer: host),
+          Palette.muted,
+        )
+      else if (f.isWaiting)
         (
           PhosphorIconsLight.hourglassMedium,
           l.folderWaitingSince(waitedFor(l, now.difference(f.receivedAt))),
@@ -460,9 +498,11 @@ class FolderCard extends ConsumerWidget {
       else
         (
           PhosphorIconsLight.checkCircle,
-          folderStatusName(l, f.status),
+          folderStatusName(l, f, viewer: host),
           folderStatusColor(f.status),
         ),
+      if (f.visaed && !forwarded)
+        (PhosphorIconsLight.sealCheck, l.folderVisaed, Palette.gold),
       if (f.isWaiting && f.dueAt != null)
         (
           PhosphorIconsLight.calendarBlank,
@@ -535,7 +575,9 @@ class FolderCard extends ConsumerWidget {
                                       ),
                                     if (f.isWanted)
                                       Pill(
-                                        label: l.folderWanted,
+                                        label: l.folderWanted(
+                                          headOfHost(l, f.hostId),
+                                        ),
                                         color: Palette.gold,
                                         icon: PhosphorIconsLight.handGrabbing,
                                         filled: true,
@@ -750,25 +792,50 @@ class FolderActions extends ConsumerWidget {
     final f = folder;
     final decide = role?.handlesAudiences ?? false;
     final manage = _canManage(role);
-    final minister = role == Role.minister;
+    final minister = role?.isPrincipal ?? false;
+    final host = ref.watch(hostIdProvider);
+    // Approved by the SG and now at the minister's office: the SG's side
+    // only follows it.
+    if (f.hostId != host) return const SizedBox.shrink();
+    final sg = host == Office.sg.hostId;
     void close() {
       if (inSheet) closeDetail(context);
     }
 
     final buttons = <Widget>[];
     if (f.isWaiting && decide) {
-      buttons.add(
-        PillButton(
-          label: l.folderSign,
-          height: 44,
-          expand: inSheet,
-          icon: const Icon(PhosphorIconsLight.signature, size: 20),
-          onPressed: () {
-            close();
-            signFolder(context, ref, f);
-          },
-        ),
-      );
+      // Every parapheur passes through the SG: approving it and sending it
+      // on to the minister is his usual answer; signing is for those within
+      // his delegation.
+      if (sg) {
+        buttons.add(
+          PillButton(
+            label: l.folderVisa,
+            height: 44,
+            expand: inSheet,
+            icon: const Icon(PhosphorIconsLight.sealCheck, size: 20),
+            onPressed: () {
+              close();
+              visaFolder(context, ref, f);
+            },
+          ),
+        );
+      }
+      if (!sg || !compact) {
+        buttons.add(
+          PillButton(
+            label: l.folderSign,
+            kind: sg ? PillKind.outline : PillKind.gold,
+            height: 44,
+            expand: inSheet,
+            icon: const Icon(PhosphorIconsLight.signature, size: 20),
+            onPressed: () {
+              close();
+              signFolder(context, ref, f);
+            },
+          ),
+        );
+      }
       if (!compact) {
         buttons.add(
           PillButton(
@@ -891,6 +958,28 @@ class FolderActions extends ConsumerWidget {
   }
 }
 
+/// The SG approves it: it moves on to the minister, with a way back.
+Future<void> visaFolder(
+  BuildContext context,
+  WidgetRef ref,
+  SignFolder f,
+) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final service = ref.read(folderServiceProvider);
+  HapticFeedback.mediumImpact();
+  await service.visa(f);
+  showActionToast(
+    messenger,
+    icon: PhosphorIconsLight.sealCheck,
+    color: Palette.gold,
+    title: l.folderForwarded,
+    body: f.subject,
+    action: l.undo,
+    onAction: () => ref.read(folderRepositoryProvider).save(f),
+  );
+}
+
 /// Marks it signed, with a way back for a mistaken tap.
 Future<void> signFolder(
   BuildContext context,
@@ -958,7 +1047,10 @@ class _WantedBanner extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.alertFolderWanted, style: text.titleSmall),
+                Text(
+                  l.alertFolderWanted(headOfHost(l, folder.hostId)),
+                  style: text.titleSmall,
+                ),
                 Text(
                   folder.subject,
                   style: text.bodySmall,
@@ -1091,7 +1183,11 @@ class _FolderDetail extends ConsumerWidget {
     final ar = isArabic(context);
     final now = ref.watch(minuteProvider);
     final role = ref.watch(currentUserProvider).value?.role;
-    final color = f.isWaiting
+    final host = ref.watch(hostIdProvider);
+    final head = headOfHost(l, f.hostId);
+    final color = forwardedFrom(f, host)
+        ? Palette.muted
+        : f.isWaiting
         ? folderPriorityColor(f.priority)
         : folderStatusColor(f.status);
     final events = <(IconData, String, DateTime, Color)>[
@@ -1101,17 +1197,24 @@ class _FolderDetail extends ConsumerWidget {
         f.receivedAt,
         Palette.muted,
       ),
+      if (f.visaAt != null)
+        (
+          PhosphorIconsLight.sealCheck,
+          l.folderEvVisaed(f.visaBy ?? l.headSg),
+          f.visaAt!,
+          Palette.gold,
+        ),
       if (f.wantedAt != null)
         (
           PhosphorIconsLight.handGrabbing,
-          l.folderEvWanted,
+          l.folderEvWanted(head),
           f.wantedAt!,
           Palette.gold,
         ),
       if (f.broughtAt != null)
         (
           PhosphorIconsLight.check,
-          l.folderEvBrought,
+          l.folderEvBrought(head),
           f.broughtAt!,
           Palette.gold,
         ),
@@ -1162,9 +1265,9 @@ class _FolderDetail extends ConsumerWidget {
                       runSpacing: Space.xs,
                       children: [
                         Pill(
-                          label: f.isWaiting
+                          label: f.isWaiting && !forwardedFrom(f, host)
                               ? folderPriorityName(l, f.priority)
-                              : folderStatusName(l, f.status),
+                              : folderStatusName(l, f, viewer: host),
                           color: color,
                           icon: f.isWaiting
                               ? folderPriorityIcon(f.priority)
@@ -1221,7 +1324,7 @@ class _FolderDetail extends ConsumerWidget {
           ],
           if (f.remark != null) ...[
             const SizedBox(height: Space.l),
-            SectionLabel(l.folderRemark, color: _urgentColor),
+            SectionLabel(l.folderRemark(head), color: _urgentColor),
             const SizedBox(height: Space.s),
             _Quote(text: f.remark!),
           ],
@@ -1456,7 +1559,11 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                     Text(l.folderPhoto, style: text.titleSmall),
                     const SizedBox(height: Space.xs),
                     Text(
-                      _photoError ? l.folderPhotoError : l.folderPhotoHint,
+                      _photoError
+                          ? l.folderPhotoError
+                          : l.folderPhotoHint(
+                              headOfHost(l, ref.watch(hostIdProvider)),
+                            ),
                       style: text.bodySmall?.copyWith(
                         color: _photoError ? Palette.alert : null,
                       ),
@@ -1581,7 +1688,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: l.folderNote,
+              labelText: l.folderNote(headOfHost(l, ref.watch(hostIdProvider))),
               hintText: l.folderNoteHint,
             ),
           ),
@@ -1718,7 +1825,8 @@ class _MyFolderRow extends StatelessWidget {
         PhosphorIconsLight.arrowUUpLeft,
       ),
       _ => (
-        '${l.folderStatusWaiting} · ${waitedFor(l, now.difference(f.receivedAt))}',
+        '${l.folderStatusWaiting(headOfHost(l, f.hostId))} · '
+            '${waitedFor(l, now.difference(f.receivedAt))}',
         Palette.gold,
         PhosphorIconsLight.hourglassMedium,
       ),

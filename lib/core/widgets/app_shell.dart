@@ -31,6 +31,7 @@ import '../theme/daylight.dart';
 import '../theme/tokens.dart';
 import '../../features/notifications/notification_center.dart' show NoticeBell;
 import '../../features/search/command_palette.dart' show SearchLauncher;
+import 'office_switch.dart';
 import 'ornaments.dart';
 import 'ui.dart';
 import 'modal.dart';
@@ -68,7 +69,7 @@ class NavDest {
 }
 
 List<NavDest> navFor(AppLocalizations l, Role? role) => [
-  if (role?.isStaff ?? false)
+  if (role?.onlyMySpace ?? false)
     NavDest(
       '/',
       PhosphorIconsLight.userCircle,
@@ -81,6 +82,13 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.squaresFour,
       PhosphorIconsFill.squaresFour,
       l.navHome,
+    ),
+  if (role == Role.secretaryGeneral)
+    NavDest(
+      '/me',
+      PhosphorIconsLight.userCircle,
+      PhosphorIconsFill.userCircle,
+      l.navMySpace,
     ),
   if (role?.handlesAudiences ?? false)
     NavDest(
@@ -218,6 +226,8 @@ List<NavDest> navFor(AppLocalizations l, Role? role) => [
 const _phoneTabs = <Role, List<String>>{
   Role.minister: ['/', '/agenda', '/folders', '/audiences'],
   Role.secretariat: ['/', '/visitors', '/agenda', '/folders'],
+  Role.secretaryGeneral: ['/', '/agenda', '/folders', '/audiences'],
+  Role.sgSecretariat: ['/', '/visitors', '/agenda', '/folders'],
   Role.superAdmin: ['/', '/folders', '/directory', '/admin/accounts'],
 };
 
@@ -636,6 +646,8 @@ class _Sidebar extends ConsumerWidget {
                   const SizedBox(height: Space.m),
                   const SearchLauncher(),
                   const SizedBox(height: Space.s),
+                  const OfficeSwitch(),
+                  const SizedBox(height: Space.s),
                   Expanded(
                     child: _NavList(dests: dests, selected: selected),
                   ),
@@ -1012,6 +1024,8 @@ class _BottomNav extends ConsumerWidget {
                 ),
                 const SizedBox(height: Space.l),
                 const _UserCard(),
+                const SizedBox(height: Space.m),
+                const OfficeSwitch(),
                 if (overflow.isNotEmpty) ...[
                   const SizedBox(height: Space.m),
                   // Shortcut tiles, two per row, like an app's home grid.
@@ -1106,6 +1120,7 @@ class _LanguageToggle extends ConsumerWidget {
 String officeName(AppLocalizations l, String name) => switch (name) {
   'Monsieur le Ministre' => l.ministerAddress,
   'Secrétariat' => l.roleSecretariat,
+  'Secrétariat du SG' => l.roleSgSecretariat,
   'Super-administrateur' => roleName(l, Role.superAdmin),
   _ => name,
 };
@@ -1115,6 +1130,7 @@ String roleName(AppLocalizations l, Role r) => switch (r) {
   Role.secretariat => l.roleSecretariat,
   Role.reception => l.roleReception,
   Role.secretaryGeneral => l.roleSecretaryGeneral,
+  Role.sgSecretariat => l.roleSgSecretariat,
   Role.director => l.roleDirector,
   Role.deputyDirector => l.roleDeputyDirector,
   Role.adviser => l.roleAdviser,

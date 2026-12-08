@@ -434,7 +434,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navVisitorCategories => 'Catégories de visiteurs';
 
   @override
-  String get agendaTitle => 'Agenda du Ministre';
+  String agendaTitle(String head) {
+    return 'Agenda du $head';
+  }
 
   @override
   String get agendaSubtitle =>
@@ -523,7 +525,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get waitingNow => 'En attente';
 
   @override
-  String get withMinister => 'Avec le Ministre';
+  String withMinister(String head) {
+    return 'Avec le $head';
+  }
 
   @override
   String get receivedToday => 'Reçus aujourd\'hui';
@@ -550,14 +554,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ministerUnavailable => 'Indisponible';
 
   @override
-  String get ministerUnavailableLine => 'Le Ministre est indisponible.';
+  String ministerUnavailableLine(String head) {
+    return 'Le $head est indisponible.';
+  }
 
   @override
   String get availabilityHint =>
       'Touchez pour changer. Indisponible : seules les arrivées VIP et diplomates vous alertent.';
 
   @override
-  String get nobodyWithMinister => 'Le Ministre est disponible.';
+  String nobodyWithMinister(String head) {
+    return 'Le $head est disponible.';
+  }
 
   @override
   String get withoutAppointment => 'Sans rendez-vous';
@@ -727,13 +735,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String noticeRescheduled(String name, String from, String to) {
-    return 'Le Ministre a déplacé le rendez-vous avec $name du $from au $to.';
+  String noticeRescheduled(String head, String name, String from, String to) {
+    return 'Le $head a déplacé le rendez-vous avec $name du $from au $to.';
   }
 
   @override
-  String noticeCancelled(String name, String from) {
-    return 'Le Ministre a annulé le rendez-vous avec $name prévu le $from.';
+  String noticeCancelled(String head, String name, String from) {
+    return 'Le $head a annulé le rendez-vous avec $name prévu le $from.';
   }
 
   @override
@@ -795,14 +803,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get summonsTitle => 'Convocations';
 
   @override
-  String get summonsSubtitle =>
-      'Les personnes appelées au bureau du Ministre aujourd\'hui.';
+  String summonsSubtitle(String head) {
+    return 'Les personnes appelées au bureau du $head aujourd\'hui.';
+  }
 
   @override
-  String get summonAlertTitle => 'Convocation du Ministre';
+  String summonAlertTitle(String head) {
+    return 'Convocation du $head';
+  }
 
   @override
-  String get summonAlertBody => 'Vous êtes attendu au bureau du Ministre.';
+  String summonAlertBody(String head) {
+    return 'Vous êtes attendu au bureau du $head.';
+  }
 
   @override
   String get replyComing => 'J\'arrive';
@@ -844,8 +857,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pastSummons => 'Terminées';
 
   @override
-  String get quickSummonsBody =>
-      'Appeler un responsable au bureau du Ministre.';
+  String quickSummonsBody(String head) {
+    return 'Appeler un responsable au bureau du $head.';
+  }
 
   @override
   String get summonFromDirectory =>
@@ -973,7 +987,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sendRequest => 'Envoyer la demande';
 
   @override
-  String get requestSent => 'Demande envoyée au Ministre.';
+  String requestSent(String head) {
+    return 'Demande envoyée au $head.';
+  }
 
   @override
   String get audiencePending => 'En attente';
@@ -1074,8 +1090,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String audienceProposedBody(String when) {
-    return 'Le Ministre propose : $when.';
+  String audienceProposedBody(String head, String when) {
+    return 'Le $head propose : $when.';
   }
 
   @override
@@ -1113,8 +1129,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navInstructions => 'Instructions';
 
   @override
-  String get instructionsSubtitle =>
-      'Ce que le Ministre a demandé, et où en est chacun.';
+  String instructionsSubtitle(String head) {
+    return 'Ce que le $head a demandé, et où en est chacun.';
+  }
 
   @override
   String get newInstruction => 'Nouvelle instruction';
@@ -1228,13 +1245,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get progressNoteTitle => 'Où en êtes-vous ?';
 
   @override
-  String get progressNoteHint => 'Un mot pour le Ministre (facultatif)';
+  String progressNoteHint(String head) {
+    return 'Un mot pour le $head (facultatif)';
+  }
 
   @override
   String get blockedReason => 'Qu\'est-ce qui bloque ?';
 
   @override
-  String get newInstructionAlert => 'Nouvelle instruction du Ministre';
+  String newInstructionAlert(String head) {
+    return 'Nouvelle instruction du $head';
+  }
 
   @override
   String get instructionUpdateAlert => 'Suivi des instructions';
@@ -1272,7 +1293,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Traiter les demandes d’audience des collaborateurs.';
 
   @override
-  String get quickInstructionsBody => 'Suivre ce que le Ministre a demandé.';
+  String quickInstructionsBody(String head) {
+    return 'Suivre ce que le $head a demandé.';
+  }
 
   @override
   String get appointmentCancelledTitle => 'Rendez-vous annulé';
@@ -2257,7 +2280,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderWantedSent => 'Demande envoyée au secrétariat';
 
   @override
-  String get folderWanted => 'Le ministre le demande';
+  String folderWanted(String head) {
+    return 'Le $head le demande';
+  }
 
   @override
   String get folderBrought => 'C\'est fait';
@@ -2278,7 +2303,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderRemarkHint => 'Ce qu\'il faut revoir (facultatif)';
 
   @override
-  String get folderStatusWaiting => 'Chez le ministre';
+  String folderStatusWaiting(String head) {
+    return 'Chez le $head';
+  }
 
   @override
   String get folderStatusSigned => 'Signé · à rendre';
@@ -2338,8 +2365,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderPhoto => 'Première page';
 
   @override
-  String get folderPhotoHint =>
-      'Une photo aide le ministre à reconnaître le dossier.';
+  String folderPhotoHint(String head) {
+    return 'Une photo aide le $head à reconnaître le dossier.';
+  }
 
   @override
   String get folderPhotoAdd => 'Photographier';
@@ -2354,7 +2382,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderPhotoError => 'Cette image n\'a pas pu être lue.';
 
   @override
-  String get folderNote => 'Note pour le ministre';
+  String folderNote(String head) {
+    return 'Note pour le $head';
+  }
 
   @override
   String get folderNoteHint => 'Facultatif · ex. le partenaire signe demain';
@@ -2382,7 +2412,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alertFolderNew => 'Nouveau parapheur à signer';
 
   @override
-  String get alertFolderWanted => 'Le ministre demande un parapheur';
+  String alertFolderWanted(String head) {
+    return 'Le $head demande un parapheur';
+  }
 
   @override
   String get alertFolderSigned => 'Parapheur signé · à rendre';
@@ -2431,10 +2463,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get folderEvWanted => 'Demandé par le ministre';
+  String folderEvWanted(String head) {
+    return 'Demandé par le $head';
+  }
 
   @override
-  String get folderEvBrought => 'Apporté au ministre';
+  String folderEvBrought(String head) {
+    return 'Apporté au $head';
+  }
 
   @override
   String get folderEvSigned => 'Signé';
@@ -2449,7 +2485,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderNoteFrom => 'Note du secrétariat';
 
   @override
-  String get folderRemark => 'Remarque du ministre';
+  String folderRemark(String head) {
+    return 'Remarque du $head';
+  }
 
   @override
   String get folderHistory => 'Parcours';
@@ -2509,20 +2547,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get briefNothingToSign => 'Aucun parapheur en attente.';
 
   @override
-  String foldersWaitingDesk(int count) {
+  String foldersWaitingDesk(String head, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count parapheurs attendent la signature du ministre',
-      one: '1 parapheur attend la signature du ministre',
-      zero: 'Aucun parapheur chez le ministre',
+      other: '$count parapheurs attendent la signature du $head',
+      one: '1 parapheur attend la signature du $head',
+      zero: 'Aucun parapheur chez le $head',
     );
     return '$_temp0';
   }
 
   @override
-  String get foldersEmptyDesk =>
-      'Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.';
+  String foldersEmptyDesk(String head) {
+    return 'Aucun parapheur chez le $head. Enregistrez le prochain à son arrivée.';
+  }
 
   @override
   String get navGroupToday => 'Aujourd\'hui';
@@ -2600,5 +2639,70 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String expectedIn(String time) {
     return 'dans $time';
+  }
+
+  @override
+  String get roleSgSecretariat => 'Secrétariat du SG';
+
+  @override
+  String get officeMinister => 'Ministre';
+
+  @override
+  String get officeSg => 'Secrétaire général';
+
+  @override
+  String get officeSwitch => 'Bureau';
+
+  @override
+  String get visitorFor => 'Pour qui ?';
+
+  @override
+  String get requestWithWhom => 'Avec qui ?';
+
+  @override
+  String get requestWithMinister => 'Avec le Ministre';
+
+  @override
+  String get requestWithSg => 'Avec le Secrétaire général';
+
+  @override
+  String get sgAddress => 'Monsieur le Secrétaire général';
+
+  @override
+  String get folderVisa => 'Viser · au Ministre';
+
+  @override
+  String get folderVisaed => 'Visé par le SG';
+
+  @override
+  String get folderForwarded => 'Transmis au Ministre';
+
+  @override
+  String get alertFolderVisaed => 'Parapheur visé par le SG';
+
+  @override
+  String get auditFolderVisaed => 'a visé un parapheur';
+
+  @override
+  String get headMinister => 'Ministre';
+
+  @override
+  String get headSg => 'Secrétaire général';
+
+  @override
+  String foldersWaitingVisa(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parapheurs attendent votre visa',
+      one: '1 parapheur attend votre visa',
+      zero: 'Aucun parapheur à viser',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String folderEvVisaed(String name) {
+    return 'Visé par $name';
   }
 }

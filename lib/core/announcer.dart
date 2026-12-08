@@ -23,6 +23,7 @@ enum Cue {
   visitorVip('visitor_vip'),
   visitorSpecial('visitor_special'),
   summon('summon'),
+  summonSg('summon_sg'),
   folderVeryUrgent('folder_very_urgent'),
   meetingRequestUrgent('meeting_request_urgent'),
   meetingSoon('meeting_soon');

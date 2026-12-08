@@ -21,16 +21,19 @@ abstract final class DemoReception {
       String? subject,
       int minutes = 30,
       String? location,
+      String hostId = host,
     }) => Appointment(
       id: id,
-      hostId: host,
+      hostId: hostId,
       visitorName: name,
       organisation: org,
       categoryId: cat,
       subject: subject,
       start: _at(day, h, m),
       minutes: minutes,
-      location: location ?? 'Bureau du Ministre',
+      location:
+          location ??
+          (hostId == host ? 'Bureau du Ministre' : 'Bureau du SG, 201'),
       createdBy: 'demo',
     );
     final d = [for (var i = -1; i <= 6; i++) today.add(Duration(days: i))];
@@ -162,6 +165,51 @@ abstract final class DemoReception {
         org: 'Radio Mauritanie',
         subject: 'Émission spéciale',
       ),
+      // The Secretary General's own agenda.
+      a(
+        'sg-a1',
+        d[1],
+        9,
+        30,
+        'Directeur du Budget',
+        'official',
+        org: 'Ministère des Finances',
+        subject: 'Crédits du patrimoine 2027',
+        hostId: 'sg',
+      ),
+      a(
+        'sg-a2',
+        d[1],
+        11,
+        0,
+        'Mariem Mint Ahmed',
+        'official',
+        org: 'Direction des Arts et du Spectacle',
+        subject: 'Calendrier des festivals',
+        hostId: 'sg',
+      ),
+      a(
+        'sg-a3',
+        d[1],
+        15,
+        0,
+        'Représentant de l’UNESCO',
+        'diplomat',
+        org: 'Bureau de l’UNESCO',
+        subject: 'Inscription des manuscrits',
+        minutes: 45,
+        hostId: 'sg',
+      ),
+      a(
+        'sg-a4',
+        d[2],
+        10,
+        0,
+        'Syndicat des artistes',
+        'artist',
+        subject: 'Statut de l’artiste',
+        hostId: 'sg',
+      ),
     ];
   }
 
@@ -175,9 +223,10 @@ abstract final class DemoReception {
       String? org,
       String? purpose,
       String? appt,
+      String hostId = host,
     }) => Visit(
       id: id,
-      hostId: host,
+      hostId: hostId,
       visitorName: name,
       organisation: org,
       categoryId: cat,
@@ -213,6 +262,25 @@ abstract final class DemoReception {
         'citizen',
         3000,
         purpose: 'Demande d’audience',
+      ),
+      v(
+        'sg-v1',
+        12,
+        'Cheikh Ould Abdallahi',
+        'official',
+        1000,
+        org: 'Musée national',
+        purpose: 'Budget des acquisitions',
+        hostId: 'sg',
+      ),
+      v(
+        'sg-v2',
+        4,
+        'Aminetou Mint Sidi',
+        'citizen',
+        2000,
+        purpose: 'Dossier de bourse',
+        hostId: 'sg',
       ),
     ];
   }

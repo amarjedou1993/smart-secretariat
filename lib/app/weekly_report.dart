@@ -231,20 +231,17 @@ Future<WeeklyStats> gatherWeeklyStats(
   final days = [
     for (var d = from; !d.isAfter(today); d = d.add(const Duration(days: 1))) d,
   ];
+  final host = read(hostIdProvider);
   final agendaRepo = read(agendaRepositoryProvider);
   final visitRepo = read(visitRepositoryProvider);
   final summonRepo = read(summonRepositoryProvider);
   final tomorrow = today.add(const Duration(days: 1));
   final results = await Future.wait([
-    agendaRepo.watchRange(pilotHostId, from, tomorrow).first,
+    agendaRepo.watchRange(host, from, tomorrow).first,
     agendaRepo
-        .watchRange(
-          pilotHostId,
-          tomorrow,
-          tomorrow.add(const Duration(days: 7)),
-        )
+        .watchRange(host, tomorrow, tomorrow.add(const Duration(days: 7)))
         .first,
-    for (final d in days) visitRepo.watchDay(pilotHostId, d).first,
+    for (final d in days) visitRepo.watchDay(host, d).first,
     for (final d in days) summonRepo.watchDay(d).first,
   ]);
   final n = days.length;
@@ -255,11 +252,20 @@ Future<WeeklyStats> gatherWeeklyStats(
     categories: categories,
     visits: [for (final l in results.sublist(2, 2 + n)) ...l as List<Visit>],
     summons: [
-      for (final l in results.sublist(2 + n, 2 + 2 * n)) ...l as List<Summon>,
+      for (final l in results.sublist(2 + n, 2 + 2 * n))
+        for (final s in l as List<Summon>)
+          if (s.hostId == host) s,
     ],
     meetings: meetings,
     instructions: instructions,
     audiences: audiences,
-    folders: folders,
+    // Seen from the SG's office, a folder sent on to the minister counts as
+    // handled by the SG when he approved it.
+    folders: [
+      for (final f in folders)
+        f.hostId == host
+            ? f
+            : f.copyWith(status: FolderStatus.signed, decidedAt: f.visaAt),
+    ],
   );
 }

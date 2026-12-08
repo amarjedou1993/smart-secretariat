@@ -1,8 +1,11 @@
+import '../../core/widgets/office_switch.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/phosphor.dart';
 
+import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
@@ -121,6 +124,10 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (ref.watch(currentUserProvider).value?.role.office == null) ...[
+              OfficeSwitch(label: l.visitorFor),
+              const SizedBox(height: Space.l),
+            ],
             if (expected.isNotEmpty) ...[
               Text(l.linkAppointment, style: text.labelMedium),
               const SizedBox(height: Space.s),

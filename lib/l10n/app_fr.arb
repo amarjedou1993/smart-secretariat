@@ -172,7 +172,7 @@
   "navAgenda": "Agenda",
   "navVisitors": "Salle d'attente",
   "navVisitorCategories": "Catégories de visiteurs",
-  "agendaTitle": "Agenda du Ministre",
+  "agendaTitle": "Agenda du {head}",
   "agendaSubtitle": "Les rendez-vous de la semaine, heure par heure.",
   "today": "Aujourd'hui",
   "previousWeek": "Semaine précédente",
@@ -201,7 +201,7 @@
   "visitorsSubtitle": "Les visiteurs arrivés, dans l'ordre où ils seront reçus.",
   "registerVisitor": "Enregistrer un visiteur",
   "waitingNow": "En attente",
-  "withMinister": "Avec le Ministre",
+  "withMinister": "Avec le {head}",
   "receivedToday": "Reçus aujourd'hui",
   "admit": "Faire entrer",
   "finishVisit": "Terminer l'audience",
@@ -210,9 +210,9 @@
   "emptyQueue": "Personne n'attend pour le moment.",
   "ministerAvailable": "Disponible",
   "ministerUnavailable": "Indisponible",
-  "ministerUnavailableLine": "Le Ministre est indisponible.",
+  "ministerUnavailableLine": "Le {head} est indisponible.",
   "availabilityHint": "Touchez pour changer. Indisponible : seules les arrivées VIP et diplomates vous alertent.",
-  "nobodyWithMinister": "Le Ministre est disponible.",
+  "nobodyWithMinister": "Le {head} est disponible.",
   "withoutAppointment": "Sans rendez-vous",
   "linkAppointment": "A un rendez-vous aujourd'hui",
   "purposeLabel": "Motif de la visite",
@@ -332,9 +332,12 @@
       }
     }
   },
-  "noticeRescheduled": "Le Ministre a déplacé le rendez-vous avec {name} du {from} au {to}.",
+  "noticeRescheduled": "Le {head} a déplacé le rendez-vous avec {name} du {from} au {to}.",
   "@noticeRescheduled": {
     "placeholders": {
+      "head": {
+        "type": "String"
+      },
       "name": {
         "type": "String"
       },
@@ -346,9 +349,12 @@
       }
     }
   },
-  "noticeCancelled": "Le Ministre a annulé le rendez-vous avec {name} prévu le {from}.",
+  "noticeCancelled": "Le {head} a annulé le rendez-vous avec {name} prévu le {from}.",
   "@noticeCancelled": {
     "placeholders": {
+      "head": {
+        "type": "String"
+      },
       "name": {
         "type": "String"
       },
@@ -393,9 +399,9 @@
   "summonSent": "Convocation envoyée.",
   "navSummons": "Convocations",
   "summonsTitle": "Convocations",
-  "summonsSubtitle": "Les personnes appelées au bureau du Ministre aujourd'hui.",
-  "summonAlertTitle": "Convocation du Ministre",
-  "summonAlertBody": "Vous êtes attendu au bureau du Ministre.",
+  "summonsSubtitle": "Les personnes appelées au bureau du {head} aujourd'hui.",
+  "summonAlertTitle": "Convocation du {head}",
+  "summonAlertBody": "Vous êtes attendu au bureau du {head}.",
   "replyComing": "J'arrive",
   "replyDelayed": "Dans 10 minutes",
   "replyUnavailable": "Indisponible",
@@ -409,7 +415,7 @@
   "noSummons": "Aucune convocation aujourd'hui.",
   "openSummons": "En cours",
   "pastSummons": "Terminées",
-  "quickSummonsBody": "Appeler un responsable au bureau du Ministre.",
+  "quickSummonsBody": "Appeler un responsable au bureau du {head}.",
   "summonFromDirectory": "Pour convoquer quelqu'un, ouvrez sa fiche dans l'annuaire.",
   "summonReplyTitle": "Réponse à la convocation",
   "summonTitle": "Convoquer {name}",
@@ -485,7 +491,7 @@
   "preferredTimes": "Moments qui vous conviennent",
   "addTime": "Ajouter un moment",
   "sendRequest": "Envoyer la demande",
-  "requestSent": "Demande envoyée au Ministre.",
+  "requestSent": "Demande envoyée au {head}.",
   "audiencePending": "En attente",
   "audienceAccepted": "Acceptée",
   "audienceProposed": "Autre moment proposé",
@@ -550,9 +556,12 @@
       }
     }
   },
-  "audienceProposedBody": "Le Ministre propose : {when}.",
+  "audienceProposedBody": "Le {head} propose : {when}.",
   "@audienceProposedBody": {
     "placeholders": {
+      "head": {
+        "type": "String"
+      },
       "when": {
         "type": "String"
       }
@@ -582,7 +591,7 @@
   },
   "audiencesTitle": "Demandes d'audience et de réunion",
   "navInstructions": "Instructions",
-  "instructionsSubtitle": "Ce que le Ministre a demandé, et où en est chacun.",
+  "instructionsSubtitle": "Ce que le {head} a demandé, et où en est chacun.",
   "newInstruction": "Nouvelle instruction",
   "instructionTitle": "Instruction",
   "instructionTitleHint": "Ex. : préparer la note sur le budget 2027",
@@ -626,9 +635,9 @@
   "markInProgress": "En cours",
   "markBlocked": "Bloqué",
   "progressNoteTitle": "Où en êtes-vous ?",
-  "progressNoteHint": "Un mot pour le Ministre (facultatif)",
+  "progressNoteHint": "Un mot pour le {head} (facultatif)",
   "blockedReason": "Qu'est-ce qui bloque ?",
-  "newInstructionAlert": "Nouvelle instruction du Ministre",
+  "newInstructionAlert": "Nouvelle instruction du {head}",
   "instructionUpdateAlert": "Suivi des instructions",
   "instructionUpdateBody": "{name} : {status}",
   "@instructionUpdateBody": {
@@ -656,7 +665,7 @@
   "chooseRecipients": "Choisissez au moins une personne.",
   "reportDone": "Instructions terminées",
   "quickAudiencesBody": "Traiter les demandes d’audience des collaborateurs.",
-  "quickInstructionsBody": "Suivre ce que le Ministre a demandé.",
+  "quickInstructionsBody": "Suivre ce que le {head} a demandé.",
   "appointmentCancelledTitle": "Rendez-vous annulé",
   "undo": "Rétablir",
   "hideCancelled": "Masquer les annulés",
@@ -1214,14 +1223,14 @@
   "folderReturn": "Retourner",
   "folderWant": "Apportez-le moi",
   "folderWantedSent": "Demande envoyée au secrétariat",
-  "folderWanted": "Le ministre le demande",
+  "folderWanted": "Le {head} le demande",
   "folderBrought": "C'est fait",
   "folderHandBack": "Rendu",
   "folderReopen": "Remettre à signer",
   "folderReturnTitle": "Retourner sans signer",
   "folderRemarkLabel": "Remarque pour la direction",
   "folderRemarkHint": "Ce qu'il faut revoir (facultatif)",
-  "folderStatusWaiting": "Chez le ministre",
+  "folderStatusWaiting": "Chez le {head}",
   "folderStatusSigned": "Signé · à rendre",
   "folderStatusReturned": "Retourné · à rendre",
   "folderStatusHandedBack": "Rendu",
@@ -1241,12 +1250,12 @@
   "folderDueWeek": "Fin de semaine",
   "folderDuePick": "Autre date…",
   "folderPhoto": "Première page",
-  "folderPhotoHint": "Une photo aide le ministre à reconnaître le dossier.",
+  "folderPhotoHint": "Une photo aide le {head} à reconnaître le dossier.",
   "folderPhotoAdd": "Photographier",
   "folderPhotoChange": "Changer",
   "folderPhotoRemove": "Retirer",
   "folderPhotoError": "Cette image n'a pas pu être lue.",
-  "folderNote": "Note pour le ministre",
+  "folderNote": "Note pour le {head}",
   "folderNoteHint": "Facultatif · ex. le partenaire signe demain",
   "errFolderSubject": "Indiquez l'objet du parapheur",
   "errFolderFrom": "Choisissez la direction qui l'envoie",
@@ -1255,7 +1264,7 @@
   "foldersEmptyDone": "Aucun parapheur rendu ces 30 derniers jours.",
   "alertFolderVeryUrgent": "Parapheur très urgent",
   "alertFolderNew": "Nouveau parapheur à signer",
-  "alertFolderWanted": "Le ministre demande un parapheur",
+  "alertFolderWanted": "Le {head} demande un parapheur",
   "alertFolderSigned": "Parapheur signé · à rendre",
   "alertFolderReturned": "Parapheur retourné · à rendre",
   "alertFolderReady": "Votre parapheur est signé",
@@ -1282,13 +1291,13 @@
       }
     }
   },
-  "folderEvWanted": "Demandé par le ministre",
-  "folderEvBrought": "Apporté au ministre",
+  "folderEvWanted": "Demandé par le {head}",
+  "folderEvBrought": "Apporté au {head}",
   "folderEvSigned": "Signé",
   "folderEvReturned": "Retourné",
   "folderEvHandedBack": "Rendu à la direction",
   "folderNoteFrom": "Note du secrétariat",
-  "folderRemark": "Remarque du ministre",
+  "folderRemark": "Remarque du {head}",
   "folderHistory": "Parcours",
   "agoHours": "{count} h",
   "@agoHours": {
@@ -1329,15 +1338,18 @@
     }
   },
   "briefNothingToSign": "Aucun parapheur en attente.",
-  "foldersWaitingDesk": "{count, plural, =0{Aucun parapheur chez le ministre} =1{1 parapheur attend la signature du ministre} other{{count} parapheurs attendent la signature du ministre}}",
+  "foldersWaitingDesk": "{count, plural, =0{Aucun parapheur chez le {head}} =1{1 parapheur attend la signature du {head}} other{{count} parapheurs attendent la signature du {head}}}",
   "@foldersWaitingDesk": {
     "placeholders": {
+      "head": {
+        "type": "String"
+      },
       "count": {
         "type": "int"
       }
     }
   },
-  "foldersEmptyDesk": "Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.",
+  "foldersEmptyDesk": "Aucun parapheur chez le {head}. Enregistrez le prochain à son arrivée.",
   "navGroupToday": "Aujourd'hui",
   "navGroupCabinet": "Cabinet",
   "navGroupFollow": "Suivi",
@@ -1379,6 +1391,192 @@
   "@expectedIn": {
     "placeholders": {
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roleSgSecretariat": "Secrétariat du SG",
+  "officeMinister": "Ministre",
+  "officeSg": "Secrétaire général",
+  "officeSwitch": "Bureau",
+  "visitorFor": "Pour qui ?",
+  "requestWithWhom": "Avec qui ?",
+  "requestWithMinister": "Avec le Ministre",
+  "requestWithSg": "Avec le Secrétaire général",
+  "sgAddress": "Monsieur le Secrétaire général",
+  "folderVisa": "Viser · au Ministre",
+  "folderVisaed": "Visé par le SG",
+  "folderForwarded": "Transmis au Ministre",
+  "alertFolderVisaed": "Parapheur visé par le SG",
+  "auditFolderVisaed": "a visé un parapheur",
+  "headMinister": "Ministre",
+  "headSg": "Secrétaire général",
+  "@agendaTitle": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@withMinister": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@ministerUnavailableLine": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@nobodyWithMinister": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@summonsSubtitle": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@summonAlertTitle": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@summonAlertBody": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@quickSummonsBody": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@instructionsSubtitle": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@progressNoteHint": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@newInstructionAlert": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@quickInstructionsBody": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderWanted": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderStatusWaiting": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderPhotoHint": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderNote": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@alertFolderWanted": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderEvWanted": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderEvBrought": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@folderRemark": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@foldersEmptyDesk": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "@requestSent": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersWaitingVisa": "{count, plural, =0{Aucun parapheur à viser} =1{1 parapheur attend votre visa} other{{count} parapheurs attendent votre visa}}",
+  "@foldersWaitingVisa": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderEvVisaed": "Visé par {name}",
+  "@folderEvVisaed": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

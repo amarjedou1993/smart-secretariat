@@ -4,6 +4,7 @@ import '../data/models.dart';
 import '../data/repositories.dart';
 import 'admin.dart';
 import 'providers.dart';
+import 'reception.dart' show hostIdProvider;
 import 'staff.dart' show myPersonProvider;
 
 /// « Courrier à signer »: the paper parapheurs on their way to the
@@ -13,21 +14,33 @@ final _roleProvider = Provider<Role?>(
   (ref) => ref.watch(currentUserProvider).value?.role,
 );
 
-/// Every folder (minister, secretariat, super-admin).
+/// The office's folders. Every parapheur starts at the SG's office; those
+/// the SG approves move on to the minister's, and the SG keeps seeing them
+/// as « transmis ».
 final foldersProvider = StreamProvider<List<SignFolder>>((ref) {
   final role = ref.watch(_roleProvider);
   if (role == null) return const Stream.empty();
   if (!role.handlesAudiences) return Stream.value(const []);
-  return ref.watch(folderRepositoryProvider).watchAll();
+  final host = ref.watch(hostIdProvider);
+  return ref
+      .watch(folderRepositoryProvider)
+      .watchAll()
+      .map(
+        (l) => [
+          for (final f in l)
+            if (f.hostId == host || (host == Office.sg.hostId && f.visaed)) f,
+        ],
+      );
 });
 
-/// On the minister's desk, the most pressing first.
-final waitingFoldersProvider = Provider<List<SignFolder>>(
-  (ref) => [
+/// On this office's desk, the most pressing first.
+final waitingFoldersProvider = Provider<List<SignFolder>>((ref) {
+  final host = ref.watch(hostIdProvider);
+  return [
     for (final f in ref.watch(foldersProvider).value ?? const <SignFolder>[])
-      if (f.isWaiting) f,
-  ]..sort(compareFolders),
-);
+      if (f.isWaiting && f.hostId == host) f,
+  ]..sort(compareFolders);
+});
 
 /// The folders sent by the signed-in person's directorate (staff).
 final myFoldersProvider = StreamProvider<List<SignFolder>>((ref) {
@@ -76,6 +89,7 @@ class FolderService {
         existing ??
         SignFolder(
           id: '',
+          hostId: _ref.read(hostIdProvider),
           subject: '',
           fromDirectorateId: '',
           fromNameFr: '',
@@ -123,6 +137,19 @@ class FolderService {
     _log(AuditAction.folderWanted, f);
   }
 
+  /// The SG approves the folder: it moves on to the minister's desk.
+  Future<void> visa(SignFolder f) async {
+    final me = _ref.read(currentUserProvider).value;
+    await _repo.save(
+      f.copyWith(
+        hostId: Office.minister.hostId,
+        visaAt: _now(),
+        visaBy: me?.displayName ?? '',
+      ),
+    );
+    _log(AuditAction.folderVisaed, f);
+  }
+
   Future<void> brought(SignFolder f) =>
       _repo.save(f.copyWith(broughtAt: _now()));
 
@@ -131,6 +158,9 @@ class FolderService {
   Future<void> reopen(SignFolder f) => _repo.save(
     SignFolder(
       id: f.id,
+      hostId: f.hostId,
+      visaAt: f.visaAt,
+      visaBy: f.visaBy,
       subject: f.subject,
       fromDirectorateId: f.fromDirectorateId,
       fromNameFr: f.fromNameFr,

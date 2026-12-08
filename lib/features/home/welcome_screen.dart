@@ -1,3 +1,5 @@
+import '../../core/office_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -51,7 +53,7 @@ class WelcomeScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
-    if (user?.role.isStaff ?? false) return const MySpaceScreen();
+    if (user?.role.onlyMySpace ?? false) return const MySpaceScreen();
     // Minute precision is enough here: no rebuild of the page every second.
     final now = ref.watch(minuteProvider);
     final role = user?.role;
@@ -82,9 +84,11 @@ class WelcomeScreen extends ConsumerWidget {
         ? '،'
         : ',';
     // The minister is addressed by title, everyone else by first name.
-    final firstName = user?.role == Role.minister
-        ? l.ministerAddress
-        : (user?.displayName ?? '').split(' ').first;
+    final firstName = switch (user?.role) {
+      Role.minister => l.ministerAddress,
+      Role.secretaryGeneral => l.sgAddress,
+      _ => (user?.displayName ?? '').split(' ').first,
+    };
 
     final stats = [
       if (todayCount != null)
@@ -160,7 +164,7 @@ class WelcomeScreen extends ConsumerWidget {
         (
           PhosphorIconsFill.megaphoneSimple,
           l.navSummons,
-          l.quickSummonsBody,
+          l.quickSummonsBody(headOf(l, ref.watch(officeProvider))),
           '/summons',
         ),
       if (role?.handlesAudiences ?? false)
@@ -174,7 +178,7 @@ class WelcomeScreen extends ConsumerWidget {
         (
           PhosphorIconsFill.clipboardText,
           l.navInstructions,
-          l.quickInstructionsBody,
+          l.quickInstructionsBody(headOf(l, ref.watch(officeProvider))),
           '/instructions',
         ),
       (

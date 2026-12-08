@@ -34,6 +34,7 @@ import '../features/organs/organs_ui.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
+import '../features/staff/my_space_screen.dart';
 import 'providers.dart';
 
 /// Re-runs the router's redirect whenever the signed-in user changes.
@@ -114,6 +115,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/';
       }
       if (path == '/directory' && !(role?.seesDirectory ?? false)) return '/';
+      if (path == '/me' && role != Role.secretaryGeneral) return '/';
       if (state.matchedLocation.startsWith('/admin') &&
           !(role?.canManageDirectory ?? false))
         return '/';
@@ -139,6 +141,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/',
             pageBuilder: (_, state) => _page(state, const WelcomeScreen()),
+          ),
+          GoRoute(
+            path: '/me',
+            pageBuilder: (_, state) => _page(state, const MySpaceScreen()),
           ),
           GoRoute(
             path: '/brief',

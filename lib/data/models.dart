@@ -2,6 +2,23 @@ import 'package:flutter/foundation.dart';
 
 /// What a signed-in person is allowed to do. Checked by the server (Firestore
 /// rules for the demo, the on-premise API for the trial), never only on screen.
+/// An office that receives visitors, signs folders and gives instructions:
+/// the Minister's, and the Secretary General's ("mini-minister"). Records
+/// carry the office as `hostId`.
+enum Office {
+  minister,
+  sg;
+
+  String get hostId => name;
+
+  /// Who heads the office, and who runs it day to day.
+  Role get principal => this == sg ? Role.secretaryGeneral : Role.minister;
+  Role get desk => this == sg ? Role.sgSecretariat : Role.secretariat;
+
+  static Office fromHost(String? hostId) =>
+      hostId == 'sg' ? Office.sg : Office.minister;
+}
+
 enum Role {
   minister,
   secretariat,
@@ -11,27 +28,42 @@ enum Role {
   deputyDirector,
   adviser,
   chargeDeMission,
-  superAdmin;
+  superAdmin,
+
+  /// The Secretary General's own secretary.
+  sgSecretariat;
+
+  /// Heads an office: decides requests, signs folders, gives instructions.
+  bool get isPrincipal => this == minister || this == secretaryGeneral;
+
+  /// Runs an office day to day (its secretary).
+  bool get isDesk => this == secretariat || this == sgSecretariat;
+
+  /// The office this role works for. Null: works for both and can switch
+  /// (super-admin, reception).
+  Office? get office => switch (this) {
+    minister || secretariat => Office.minister,
+    secretaryGeneral || sgSecretariat => Office.sg,
+    _ => null,
+  };
 
   bool get canManageDirectory => this == secretariat || this == superAdmin;
   bool get canManageVisitorCategories => this == superAdmin;
-  bool get canDecideAudiences => this == minister;
-  bool get usesDashboard => this == secretariat || this == superAdmin;
+  bool get canDecideAudiences => isPrincipal;
+  bool get usesDashboard => isDesk || this == superAdmin;
 
   /// Registers visitors and manages the agenda.
   bool get canReceiveVisitors =>
-      this == secretariat || this == reception || this == superAdmin;
-  bool get canManageAgenda =>
-      this == minister || this == secretariat || this == superAdmin;
+      isDesk || this == reception || this == superAdmin;
+  bool get canManageAgenda => isPrincipal || isDesk || this == superAdmin;
   bool get seesAgenda => canManageAgenda;
-  bool get seesVisitors => canReceiveVisitors || this == minister;
+  bool get seesVisitors => canReceiveVisitors || isPrincipal;
 
-  /// Calls staff to the minister's office.
-  bool get canSummon =>
-      this == minister || this == secretariat || this == superAdmin;
+  /// Calls staff to the office.
+  bool get canSummon => isPrincipal || isDesk || this == superAdmin;
 
-  /// Members of staff (secretary general, directors, advisers...). Their
-  /// app is "Mon espace": profile, status, calls and audience requests.
+  /// Members of staff (secretary general, directors, advisers...): they can
+  /// be invited, summoned, given instructions, and ask for audiences.
   bool get isStaff =>
       this == secretaryGeneral ||
       this == director ||
@@ -39,12 +71,15 @@ enum Role {
       this == adviser ||
       this == chargeDeMission;
 
-  bool get seesDirectory => !isStaff;
+  /// Staff whose whole app is "Mon espace". The secretary general also has
+  /// an office of his own, so he gets the full app plus "Mon espace".
+  bool get onlyMySpace => isStaff && this != secretaryGeneral;
 
-  /// Answers audience requests (the secretariat prepares, the minister
-  /// has the last word).
-  bool get handlesAudiences =>
-      this == minister || this == secretariat || this == superAdmin;
+  bool get seesDirectory => !onlyMySpace;
+
+  /// Answers audience requests (the secretary prepares, the head of the
+  /// office has the last word).
+  bool get handlesAudiences => isPrincipal || isDesk || this == superAdmin;
 }
 
 /// Directory grouping shown as tabs and sections in the staff directory.
@@ -612,6 +647,7 @@ enum SummonStatus {
 class Summon {
   const Summon({
     required this.id,
+    this.hostId = 'minister',
     required this.toPersonId,
     required this.toName,
     required this.fromName,
@@ -624,6 +660,9 @@ class Summon {
   });
 
   final String id;
+
+  /// Whose office it belongs to: 'minister' or 'sg'.
+  final String hostId;
   final String toPersonId;
   final String toName;
   final String fromName;
@@ -640,6 +679,7 @@ class Summon {
       status == SummonStatus.delayed;
 
   Map<String, Object?> toMap() => {
+    'hostId': hostId,
     'toPersonId': toPersonId,
     'toName': toName,
     'fromName': fromName,
@@ -653,6 +693,7 @@ class Summon {
 
   factory Summon.fromMap(String id, Map<String, Object?> m) => Summon(
     id: id,
+    hostId: (m['hostId'] as String?) ?? 'minister',
     toPersonId: m['toPersonId'] as String,
     toName: m['toName'] as String,
     fromName: (m['fromName'] as String?) ?? '',
@@ -666,11 +707,13 @@ class Summon {
 
   Summon copyWith({
     String? id,
+    String? hostId,
     SummonStatus? status,
     DateTime? respondedAt,
     int? etaMinutes,
   }) => Summon(
     id: id ?? this.id,
+    hostId: hostId ?? this.hostId,
     toPersonId: toPersonId,
     toName: toName,
     fromName: fromName,
@@ -738,6 +781,7 @@ enum AudienceStatus {
 class AudienceRequest {
   const AudienceRequest({
     required this.id,
+    this.hostId = 'minister',
     required this.fromUid,
     required this.fromPersonId,
     required this.fromName,
@@ -774,6 +818,9 @@ class AudienceRequest {
   bool get isMeeting => kind == RequestKind.meeting;
 
   final String id;
+
+  /// Whose office it belongs to: 'minister' or 'sg'.
+  final String hostId;
   final String fromUid;
   final String fromPersonId;
   final String fromName;
@@ -805,6 +852,7 @@ class AudienceRequest {
 
   AudienceRequest copyWith({
     String? id,
+    String? hostId,
     AudienceStatus? status,
     DateTime? scheduledStart,
     String? note,
@@ -816,6 +864,7 @@ class AudienceRequest {
     String? meetingId,
   }) => AudienceRequest(
     id: id ?? this.id,
+    hostId: hostId ?? this.hostId,
     kind: kind,
     organIds: organIds,
     attendeeIds: attendeeIds,
@@ -840,6 +889,7 @@ class AudienceRequest {
   );
 
   Map<String, Object?> toMap() => {
+    'hostId': hostId,
     'fromUid': fromUid,
     'fromPersonId': fromPersonId,
     'fromName': fromName,
@@ -868,6 +918,7 @@ class AudienceRequest {
     Map<String, Object?> m,
   ) => AudienceRequest(
     id: id,
+    hostId: (m['hostId'] as String?) ?? 'minister',
     fromUid: m['fromUid'] as String,
     fromPersonId: m['fromPersonId'] as String,
     fromName: m['fromName'] as String,
@@ -919,6 +970,7 @@ enum InstructionStatus {
 class Instruction {
   const Instruction({
     required this.id,
+    this.hostId = 'minister',
     required this.groupId,
     required this.title,
     required this.toPersonId,
@@ -935,6 +987,9 @@ class Instruction {
   });
 
   final String id;
+
+  /// Whose office it belongs to: 'minister' or 'sg'.
+  final String hostId;
   final String groupId;
   final String title;
   final String? details;
@@ -962,12 +1017,14 @@ class Instruction {
 
   Instruction copyWith({
     String? id,
+    String? hostId,
     InstructionStatus? status,
     String? progressNote,
     String? reviewNote,
     DateTime? updatedAt,
   }) => Instruction(
     id: id ?? this.id,
+    hostId: hostId ?? this.hostId,
     groupId: groupId,
     title: title,
     details: details,
@@ -984,6 +1041,7 @@ class Instruction {
   );
 
   Map<String, Object?> toMap() => {
+    'hostId': hostId,
     'groupId': groupId,
     'title': title,
     'details': details,
@@ -1001,6 +1059,7 @@ class Instruction {
 
   factory Instruction.fromMap(String id, Map<String, Object?> m) => Instruction(
     id: id,
+    hostId: (m['hostId'] as String?) ?? 'minister',
     groupId: (m['groupId'] as String?) ?? id,
     title: m['title'] as String,
     details: m['details'] as String?,
@@ -1044,6 +1103,7 @@ enum FolderStatus {
 class SignFolder {
   const SignFolder({
     required this.id,
+    this.hostId = 'minister',
     required this.subject,
     required this.fromDirectorateId,
     required this.fromNameFr,
@@ -1060,9 +1120,14 @@ class SignFolder {
     this.wantedAt,
     this.broughtAt,
     this.handedBackAt,
+    this.visaAt,
+    this.visaBy,
   });
 
   final String id;
+
+  /// Whose office it belongs to: 'minister' or 'sg'.
+  final String hostId;
   final String subject;
 
   /// The directorate that sent it (its people are told when it is ready).
@@ -1090,6 +1155,12 @@ class SignFolder {
   final DateTime? broughtAt;
   final DateTime? handedBackAt;
 
+  /// The SG approved it and sent it on to the minister.
+  final DateTime? visaAt;
+  final String? visaBy;
+
+  bool get visaed => visaAt != null;
+
   String fromName(bool ar) => ar ? fromNameAr : fromNameFr;
 
   bool get isWaiting => status == FolderStatus.waiting;
@@ -1109,6 +1180,7 @@ class SignFolder {
 
   SignFolder copyWith({
     String? id,
+    String? hostId,
     String? subject,
     String? fromDirectorateId,
     String? fromNameFr,
@@ -1123,8 +1195,11 @@ class SignFolder {
     DateTime? wantedAt,
     DateTime? broughtAt,
     DateTime? handedBackAt,
+    DateTime? visaAt,
+    String? visaBy,
   }) => SignFolder(
     id: id ?? this.id,
+    hostId: hostId ?? this.hostId,
     subject: subject ?? this.subject,
     fromDirectorateId: fromDirectorateId ?? this.fromDirectorateId,
     fromNameFr: fromNameFr ?? this.fromNameFr,
@@ -1141,9 +1216,12 @@ class SignFolder {
     wantedAt: wantedAt ?? this.wantedAt,
     broughtAt: broughtAt ?? this.broughtAt,
     handedBackAt: handedBackAt ?? this.handedBackAt,
+    visaAt: visaAt ?? this.visaAt,
+    visaBy: visaBy ?? this.visaBy,
   );
 
   Map<String, Object?> toMap() => {
+    'hostId': hostId,
     'subject': subject,
     'fromDirectorateId': fromDirectorateId,
     'fromNameFr': fromNameFr,
@@ -1160,10 +1238,13 @@ class SignFolder {
     'wantedAt': wantedAt,
     'broughtAt': broughtAt,
     'handedBackAt': handedBackAt,
+    'visaAt': visaAt,
+    'visaBy': visaBy,
   };
 
   factory SignFolder.fromMap(String id, Map<String, Object?> m) => SignFolder(
     id: id,
+    hostId: (m['hostId'] as String?) ?? 'minister',
     subject: (m['subject'] as String?) ?? '',
     fromDirectorateId: (m['fromDirectorateId'] as String?) ?? '',
     fromNameFr: (m['fromNameFr'] as String?) ?? '',
@@ -1182,6 +1263,8 @@ class SignFolder {
     wantedAt: _date(m['wantedAt']),
     broughtAt: _date(m['broughtAt']),
     handedBackAt: _date(m['handedBackAt']),
+    visaAt: _date(m['visaAt']),
+    visaBy: m['visaBy'] as String?,
   );
 }
 
@@ -1314,6 +1397,7 @@ class MeetingDecision {
 class Meeting {
   const Meeting({
     required this.id,
+    this.hostId = 'minister',
     required this.title,
     required this.start,
     required this.minutes,
@@ -1331,6 +1415,9 @@ class Meeting {
   });
 
   final String id;
+
+  /// Whose office it belongs to: 'minister' or 'sg'.
+  final String hostId;
   final String title;
 
   /// Bodies under the ministry's supervision taking part.
@@ -1371,6 +1458,7 @@ class Meeting {
 
   Meeting copyWith({
     String? id,
+    String? hostId,
     String? title,
     String? agenda,
     String? location,
@@ -1384,6 +1472,7 @@ class Meeting {
     List<MeetingGuest>? guests,
   }) => Meeting(
     id: id ?? this.id,
+    hostId: hostId ?? this.hostId,
     organIds: organIds ?? this.organIds,
     guests: guests ?? this.guests,
     requestId: requestId,
@@ -1401,6 +1490,7 @@ class Meeting {
   );
 
   Map<String, Object?> toMap() => {
+    'hostId': hostId,
     'title': title,
     'agenda': agenda,
     'location': location,
@@ -1420,6 +1510,7 @@ class Meeting {
 
   factory Meeting.fromMap(String id, Map<String, Object?> m) => Meeting(
     id: id,
+    hostId: (m['hostId'] as String?) ?? 'minister',
     title: (m['title'] as String?) ?? '',
     agenda: m['agenda'] as String?,
     location: m['location'] as String?,
@@ -1586,6 +1677,7 @@ enum AuditAction {
   meetingRequested(AuditArea.meetings),
   folderLogged(AuditArea.folders),
   folderSigned(AuditArea.folders),
+  folderVisaed(AuditArea.folders),
   folderReturned(AuditArea.folders),
   folderWanted(AuditArea.folders),
   folderHandedBack(AuditArea.folders),

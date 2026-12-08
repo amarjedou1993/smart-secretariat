@@ -56,6 +56,7 @@ void main() {
     'secretariat@demo.mr',
     'admin@demo.mr',
     'directeur@demo.mr',
+    'sg@demo.mr',
   ]) {
     for (final size in sizes) {
       testWidgets('$who ${size.width.toInt()}x${size.height.toInt()}', (

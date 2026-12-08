@@ -82,6 +82,7 @@ String auditVerb(AppLocalizations l, AuditAction a) => switch (a) {
   AuditAction.meetingRequested => l.auditMeetingRequested,
   AuditAction.folderLogged => l.auditFolderLogged,
   AuditAction.folderSigned => l.auditFolderSigned,
+  AuditAction.folderVisaed => l.auditFolderVisaed,
   AuditAction.folderReturned => l.auditFolderReturned,
   AuditAction.folderWanted => l.auditFolderWanted,
   AuditAction.folderHandedBack => l.auditFolderHandedBack,

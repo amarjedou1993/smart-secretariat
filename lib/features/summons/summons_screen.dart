@@ -1,3 +1,5 @@
+import '../../core/office_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,14 +37,14 @@ class SummonsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final all = ref.watch(todaySummonsProvider).value ?? const <Summon>[];
+    final all = ref.watch(officeSummonsProvider).value ?? const <Summon>[];
     final open = all.where((s) => s.isOpen).toList();
     final past = all.where((s) => !s.isOpen).toList();
 
     return AppShell(
       location: '/summons',
       title: l.summonsTitle,
-      subtitle: l.summonsSubtitle,
+      subtitle: l.summonsSubtitle(headOf(l, ref.watch(officeProvider))),
       actions: [
         PillButton(
           label: l.summon,
@@ -269,8 +271,10 @@ class SummonAlert extends ConsumerWidget {
     return AlertStage(
       color: color,
       icon: PhosphorIconsLight.megaphoneSimple,
-      kicker: '${l.summonAlertTitle} · ${urgencyName(l, summon.urgency)}',
-      title: l.summonAlertBody,
+      kicker:
+          '${l.summonAlertTitle(headOfHost(l, summon.hostId))} · '
+          '${urgencyName(l, summon.urgency)}',
+      title: l.summonAlertBody(headOfHost(l, summon.hostId)),
       subtitle: summon.fromName.isEmpty
           ? null
           : l.summonFrom(officeName(l, summon.fromName)),

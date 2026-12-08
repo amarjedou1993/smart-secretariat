@@ -7,6 +7,8 @@ service cloud.firestore {
     function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isSuperAdmin() { return hasProfile() && me().role == 'superAdmin'; }
+    // The two offices (the minister's, the SG's) and the super-admin.
+    function cabinet() { return hasRole(['minister', 'secretariat', 'secretaryGeneral', 'sgSecretariat', 'superAdmin']); }
     function canManageDirectory() { return hasProfile() && me().role in ['superAdmin', 'secretariat']; }
     function hasRole(roles) { return hasProfile() && me().role in roles; }
     function bootstrapped() { return exists(/databases/$(database)/documents/meta/bootstrap); }
@@ -54,7 +56,7 @@ service cloud.firestore {
     // Phase 2: agenda, waiting room, notices.
     match /appointments/{id} {
       allow read: if hasProfile();
-      allow create, update: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow create, update: if cabinet();
       // A member of staff confirms the time the minister proposed: the
       // appointment must match that proposal exactly.
       allow create: if hasProfile()
@@ -63,13 +65,13 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/audiences/$(request.resource.data.audienceId)).data.status == 'proposed'
         && get(/databases/$(database)/documents/audiences/$(request.resource.data.audienceId)).data.scheduledStart == request.resource.data.start
         && request.resource.data.status == 'scheduled'
-        && request.resource.data.hostId == 'minister';
+        && request.resource.data.hostId == get(/databases/$(database)/documents/audiences/$(request.resource.data.audienceId)).data.get('hostId', 'minister');
       allow delete: if isSuperAdmin();
     }
     match /visits/{id} {
       allow read: if hasProfile();
-      allow create: if hasRole(['secretariat', 'reception', 'superAdmin']);
-      allow update: if hasRole(['minister', 'secretariat', 'reception', 'superAdmin']);
+      allow create: if hasRole(['secretariat', 'sgSecretariat', 'reception', 'superAdmin']);
+      allow update: if cabinet() || hasRole(['reception']);
       allow delete: if isSuperAdmin();
     }
     match /notices/{id} {
@@ -81,7 +83,7 @@ service cloud.firestore {
     // Phase 3: summons. Anyone signed in may answer one (status only).
     match /summons/{id} {
       allow read: if hasProfile();
-      allow create: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow create: if cabinet();
       allow update: if hasProfile()
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status', 'respondedAt', 'etaMinutes']);
@@ -90,7 +92,9 @@ service cloud.firestore {
     // Phase 4: staff space. Presence: each person sets their own.
     match /presence/{personId} {
       allow read: if hasProfile();
-      allow write: if hasProfile() && (me().personId == personId || canManageDirectory());
+      allow write: if hasProfile() && (me().personId == personId || canManageDirectory()
+        // The SG's availability switch, stored under his office's id.
+        || (personId == 'sg' && me().role == 'secretaryGeneral'));
     }
     // New portraits wait here until the secretariat approves them.
     match /photoRequests/{personId} {
@@ -101,12 +105,12 @@ service cloud.firestore {
     }
     // Audience requests: staff ask, the minister and the secretariat answer.
     match /audiences/{id} {
-      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow read: if cabinet()
         || (hasProfile() && resource.data.fromUid == request.auth.uid);
       allow create: if hasProfile()
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.status == 'pending';
-      allow update: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow update: if cabinet()
         || (hasProfile() && resource.data.fromUid == request.auth.uid
             && request.resource.data.fromUid == resource.data.fromUid
             && request.resource.data.diff(resource.data).affectedKeys()
@@ -122,17 +126,17 @@ service cloud.firestore {
     // Courrier à signer: paper folders waiting for the minister's signature.
     // The cabinet sees and moves them; a directorate sees its own folders.
     match /folders/{id} {
-      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow read: if cabinet()
         || (hasProfile() && me().personId is string
           && get(/databases/$(database)/documents/people/$(me().personId)).data.directorateId == resource.data.fromDirectorateId);
-      allow create, update: if hasRole(['minister', 'secretariat', 'superAdmin']);
+      allow create, update: if cabinet();
       allow delete: if isSuperAdmin();
     }
     match /instructions/{id} {
-      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow read: if cabinet()
         || (hasProfile() && resource.data.toPersonId == me().personId);
-      allow create: if hasRole(['minister', 'secretariat', 'superAdmin']);
-      allow update: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow create: if cabinet();
+      allow update: if cabinet()
         || (hasProfile() && resource.data.toPersonId == me().personId
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['status', 'progressNote', 'updatedAt'])
@@ -142,10 +146,10 @@ service cloud.firestore {
     // Meetings: convened by the minister or the secretariat. An invitee
     // reads their meetings and changes only the invitees list (their answer).
     match /meetings/{id} {
-      allow read: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow read: if cabinet()
         || (hasProfile() && me().personId in resource.data.inviteeIds);
-      allow create: if hasRole(['minister', 'secretariat', 'superAdmin']);
-      allow update: if hasRole(['minister', 'secretariat', 'superAdmin'])
+      allow create: if cabinet();
+      allow update: if cabinet()
         || (hasProfile() && me().personId in resource.data.inviteeIds
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['invitees']));

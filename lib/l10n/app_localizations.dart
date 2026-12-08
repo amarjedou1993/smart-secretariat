@@ -878,8 +878,8 @@ abstract class AppLocalizations {
   /// No description provided for @agendaTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Agenda du Ministre'**
-  String get agendaTitle;
+  /// **'Agenda du {head}'**
+  String agendaTitle(String head);
 
   /// No description provided for @agendaSubtitle.
   ///
@@ -1052,8 +1052,8 @@ abstract class AppLocalizations {
   /// No description provided for @withMinister.
   ///
   /// In fr, this message translates to:
-  /// **'Avec le Ministre'**
-  String get withMinister;
+  /// **'Avec le {head}'**
+  String withMinister(String head);
 
   /// No description provided for @receivedToday.
   ///
@@ -1106,8 +1106,8 @@ abstract class AppLocalizations {
   /// No description provided for @ministerUnavailableLine.
   ///
   /// In fr, this message translates to:
-  /// **'Le Ministre est indisponible.'**
-  String get ministerUnavailableLine;
+  /// **'Le {head} est indisponible.'**
+  String ministerUnavailableLine(String head);
 
   /// No description provided for @availabilityHint.
   ///
@@ -1118,8 +1118,8 @@ abstract class AppLocalizations {
   /// No description provided for @nobodyWithMinister.
   ///
   /// In fr, this message translates to:
-  /// **'Le Ministre est disponible.'**
-  String get nobodyWithMinister;
+  /// **'Le {head} est disponible.'**
+  String nobodyWithMinister(String head);
 
   /// No description provided for @withoutAppointment.
   ///
@@ -1394,14 +1394,14 @@ abstract class AppLocalizations {
   /// No description provided for @noticeRescheduled.
   ///
   /// In fr, this message translates to:
-  /// **'Le Ministre a déplacé le rendez-vous avec {name} du {from} au {to}.'**
-  String noticeRescheduled(String name, String from, String to);
+  /// **'Le {head} a déplacé le rendez-vous avec {name} du {from} au {to}.'**
+  String noticeRescheduled(String head, String name, String from, String to);
 
   /// No description provided for @noticeCancelled.
   ///
   /// In fr, this message translates to:
-  /// **'Le Ministre a annulé le rendez-vous avec {name} prévu le {from}.'**
-  String noticeCancelled(String name, String from);
+  /// **'Le {head} a annulé le rendez-vous avec {name} prévu le {from}.'**
+  String noticeCancelled(String head, String name, String from);
 
   /// No description provided for @inDuration.
   ///
@@ -1496,20 +1496,20 @@ abstract class AppLocalizations {
   /// No description provided for @summonsSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Les personnes appelées au bureau du Ministre aujourd\'hui.'**
-  String get summonsSubtitle;
+  /// **'Les personnes appelées au bureau du {head} aujourd\'hui.'**
+  String summonsSubtitle(String head);
 
   /// No description provided for @summonAlertTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Convocation du Ministre'**
-  String get summonAlertTitle;
+  /// **'Convocation du {head}'**
+  String summonAlertTitle(String head);
 
   /// No description provided for @summonAlertBody.
   ///
   /// In fr, this message translates to:
-  /// **'Vous êtes attendu au bureau du Ministre.'**
-  String get summonAlertBody;
+  /// **'Vous êtes attendu au bureau du {head}.'**
+  String summonAlertBody(String head);
 
   /// No description provided for @replyComing.
   ///
@@ -1592,8 +1592,8 @@ abstract class AppLocalizations {
   /// No description provided for @quickSummonsBody.
   ///
   /// In fr, this message translates to:
-  /// **'Appeler un responsable au bureau du Ministre.'**
-  String get quickSummonsBody;
+  /// **'Appeler un responsable au bureau du {head}.'**
+  String quickSummonsBody(String head);
 
   /// No description provided for @summonFromDirectory.
   ///
@@ -1820,8 +1820,8 @@ abstract class AppLocalizations {
   /// No description provided for @requestSent.
   ///
   /// In fr, this message translates to:
-  /// **'Demande envoyée au Ministre.'**
-  String get requestSent;
+  /// **'Demande envoyée au {head}.'**
+  String requestSent(String head);
 
   /// No description provided for @audiencePending.
   ///
@@ -2000,8 +2000,8 @@ abstract class AppLocalizations {
   /// No description provided for @audienceProposedBody.
   ///
   /// In fr, this message translates to:
-  /// **'Le Ministre propose : {when}.'**
-  String audienceProposedBody(String when);
+  /// **'Le {head} propose : {when}.'**
+  String audienceProposedBody(String head, String when);
 
   /// No description provided for @audienceDeclinedBody.
   ///
@@ -2066,8 +2066,8 @@ abstract class AppLocalizations {
   /// No description provided for @instructionsSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Ce que le Ministre a demandé, et où en est chacun.'**
-  String get instructionsSubtitle;
+  /// **'Ce que le {head} a demandé, et où en est chacun.'**
+  String instructionsSubtitle(String head);
 
   /// No description provided for @newInstruction.
   ///
@@ -2288,8 +2288,8 @@ abstract class AppLocalizations {
   /// No description provided for @progressNoteHint.
   ///
   /// In fr, this message translates to:
-  /// **'Un mot pour le Ministre (facultatif)'**
-  String get progressNoteHint;
+  /// **'Un mot pour le {head} (facultatif)'**
+  String progressNoteHint(String head);
 
   /// No description provided for @blockedReason.
   ///
@@ -2300,8 +2300,8 @@ abstract class AppLocalizations {
   /// No description provided for @newInstructionAlert.
   ///
   /// In fr, this message translates to:
-  /// **'Nouvelle instruction du Ministre'**
-  String get newInstructionAlert;
+  /// **'Nouvelle instruction du {head}'**
+  String newInstructionAlert(String head);
 
   /// No description provided for @instructionUpdateAlert.
   ///
@@ -2366,8 +2366,8 @@ abstract class AppLocalizations {
   /// No description provided for @quickInstructionsBody.
   ///
   /// In fr, this message translates to:
-  /// **'Suivre ce que le Ministre a demandé.'**
-  String get quickInstructionsBody;
+  /// **'Suivre ce que le {head} a demandé.'**
+  String quickInstructionsBody(String head);
 
   /// No description provided for @appointmentCancelledTitle.
   ///
@@ -4028,8 +4028,8 @@ abstract class AppLocalizations {
   /// No description provided for @folderWanted.
   ///
   /// In fr, this message translates to:
-  /// **'Le ministre le demande'**
-  String get folderWanted;
+  /// **'Le {head} le demande'**
+  String folderWanted(String head);
 
   /// No description provided for @folderBrought.
   ///
@@ -4070,8 +4070,8 @@ abstract class AppLocalizations {
   /// No description provided for @folderStatusWaiting.
   ///
   /// In fr, this message translates to:
-  /// **'Chez le ministre'**
-  String get folderStatusWaiting;
+  /// **'Chez le {head}'**
+  String folderStatusWaiting(String head);
 
   /// No description provided for @folderStatusSigned.
   ///
@@ -4190,8 +4190,8 @@ abstract class AppLocalizations {
   /// No description provided for @folderPhotoHint.
   ///
   /// In fr, this message translates to:
-  /// **'Une photo aide le ministre à reconnaître le dossier.'**
-  String get folderPhotoHint;
+  /// **'Une photo aide le {head} à reconnaître le dossier.'**
+  String folderPhotoHint(String head);
 
   /// No description provided for @folderPhotoAdd.
   ///
@@ -4220,8 +4220,8 @@ abstract class AppLocalizations {
   /// No description provided for @folderNote.
   ///
   /// In fr, this message translates to:
-  /// **'Note pour le ministre'**
-  String get folderNote;
+  /// **'Note pour le {head}'**
+  String folderNote(String head);
 
   /// No description provided for @folderNoteHint.
   ///
@@ -4274,8 +4274,8 @@ abstract class AppLocalizations {
   /// No description provided for @alertFolderWanted.
   ///
   /// In fr, this message translates to:
-  /// **'Le ministre demande un parapheur'**
-  String get alertFolderWanted;
+  /// **'Le {head} demande un parapheur'**
+  String alertFolderWanted(String head);
 
   /// No description provided for @alertFolderSigned.
   ///
@@ -4352,14 +4352,14 @@ abstract class AppLocalizations {
   /// No description provided for @folderEvWanted.
   ///
   /// In fr, this message translates to:
-  /// **'Demandé par le ministre'**
-  String get folderEvWanted;
+  /// **'Demandé par le {head}'**
+  String folderEvWanted(String head);
 
   /// No description provided for @folderEvBrought.
   ///
   /// In fr, this message translates to:
-  /// **'Apporté au ministre'**
-  String get folderEvBrought;
+  /// **'Apporté au {head}'**
+  String folderEvBrought(String head);
 
   /// No description provided for @folderEvSigned.
   ///
@@ -4388,8 +4388,8 @@ abstract class AppLocalizations {
   /// No description provided for @folderRemark.
   ///
   /// In fr, this message translates to:
-  /// **'Remarque du ministre'**
-  String get folderRemark;
+  /// **'Remarque du {head}'**
+  String folderRemark(String head);
 
   /// No description provided for @folderHistory.
   ///
@@ -4466,14 +4466,14 @@ abstract class AppLocalizations {
   /// No description provided for @foldersWaitingDesk.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =0{Aucun parapheur chez le ministre} =1{1 parapheur attend la signature du ministre} other{{count} parapheurs attendent la signature du ministre}}'**
-  String foldersWaitingDesk(int count);
+  /// **'{count, plural, =0{Aucun parapheur chez le {head}} =1{1 parapheur attend la signature du {head}} other{{count} parapheurs attendent la signature du {head}}}'**
+  String foldersWaitingDesk(String head, int count);
 
   /// No description provided for @foldersEmptyDesk.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun parapheur chez le ministre. Enregistrez le prochain à son arrivée.'**
-  String get foldersEmptyDesk;
+  /// **'Aucun parapheur chez le {head}. Enregistrez le prochain à son arrivée.'**
+  String foldersEmptyDesk(String head);
 
   /// No description provided for @navGroupToday.
   ///
@@ -4618,6 +4618,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'dans {time}'**
   String expectedIn(String time);
+
+  /// No description provided for @roleSgSecretariat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétariat du SG'**
+  String get roleSgSecretariat;
+
+  /// No description provided for @officeMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ministre'**
+  String get officeMinister;
+
+  /// No description provided for @officeSg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétaire général'**
+  String get officeSg;
+
+  /// No description provided for @officeSwitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau'**
+  String get officeSwitch;
+
+  /// No description provided for @visitorFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour qui ?'**
+  String get visitorFor;
+
+  /// No description provided for @requestWithWhom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec qui ?'**
+  String get requestWithWhom;
+
+  /// No description provided for @requestWithMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le Ministre'**
+  String get requestWithMinister;
+
+  /// No description provided for @requestWithSg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le Secrétaire général'**
+  String get requestWithSg;
+
+  /// No description provided for @sgAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monsieur le Secrétaire général'**
+  String get sgAddress;
+
+  /// No description provided for @folderVisa.
+  ///
+  /// In fr, this message translates to:
+  /// **'Viser · au Ministre'**
+  String get folderVisa;
+
+  /// No description provided for @folderVisaed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visé par le SG'**
+  String get folderVisaed;
+
+  /// No description provided for @folderForwarded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Transmis au Ministre'**
+  String get folderForwarded;
+
+  /// No description provided for @alertFolderVisaed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheur visé par le SG'**
+  String get alertFolderVisaed;
+
+  /// No description provided for @auditFolderVisaed.
+  ///
+  /// In fr, this message translates to:
+  /// **'a visé un parapheur'**
+  String get auditFolderVisaed;
+
+  /// No description provided for @headMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ministre'**
+  String get headMinister;
+
+  /// No description provided for @headSg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétaire général'**
+  String get headSg;
+
+  /// No description provided for @foldersWaitingVisa.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun parapheur à viser} =1{1 parapheur attend votre visa} other{{count} parapheurs attendent votre visa}}'**
+  String foldersWaitingVisa(int count);
+
+  /// No description provided for @folderEvVisaed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visé par {name}'**
+  String folderEvVisaed(String name);
 }
 
 class _AppLocalizationsDelegate

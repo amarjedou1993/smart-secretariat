@@ -1,9 +1,11 @@
+import '../../core/office_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
-import '../../app/reception.dart' show minuteProvider;
+import '../../app/reception.dart' show minuteProvider, officeProvider;
 import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
@@ -140,7 +142,7 @@ class InstructionsScreen extends ConsumerWidget {
     return AppShell(
       location: '/instructions',
       title: l.navInstructions,
-      subtitle: l.instructionsSubtitle,
+      subtitle: l.instructionsSubtitle(headOf(l, ref.watch(officeProvider))),
       actions: [
         PillButton(
           label: l.newInstruction,
@@ -220,7 +222,7 @@ class InstructionCard extends ConsumerWidget {
           title: s == InstructionStatus.blocked
               ? l.blockedReason
               : l.progressNoteTitle,
-          hint: l.progressNoteHint,
+          hint: l.progressNoteHint(headOfHost(l, i.hostId)),
           icon: instructionIcon(s),
           action: instructionStatusName(l, s),
         );

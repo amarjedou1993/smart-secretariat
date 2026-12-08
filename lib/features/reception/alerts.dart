@@ -1,3 +1,5 @@
+import '../../core/office_text.dart';
+
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
@@ -121,7 +123,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
     for (final v in visits) {
       if (!_seenVisits.add(v.id)) continue;
-      if (v.status != VisitStatus.waiting || _role != Role.minister) continue;
+      if (v.status != VisitStatus.waiting || !(_role?.isPrincipal ?? false)) {
+        continue;
+      }
       final c = ref.read(visitorCategoryMapProvider)[v.categoryId];
       if (c?.alert == AlertStyle.special) {
         HapticFeedback.heavyImpact();
@@ -209,11 +213,17 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         setState(() => _summon = x);
         ref
             .read(devicePresenceProvider)
-            .notify(l.summonAlertTitle, l.summonAlertBody);
+            .notify(
+              l.summonAlertTitle(headOfHost(l, x.hostId)),
+              l.summonAlertBody(headOfHost(l, x.hostId)),
+            );
         if (ref.read(settingsProvider).voice) {
           ref
               .read(announcerProvider)
-              .say(Cue.summon, languageCode: ar ? 'ar' : 'fr');
+              .say(
+                x.hostId == Office.sg.hostId ? Cue.summonSg : Cue.summon,
+                languageCode: ar ? 'ar' : 'fr',
+              );
         } else {
           ref.read(announcerProvider).chime(Tone.urgent);
         }
@@ -223,6 +233,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       // The minister's side: the answer comes back.
       if ((user?.role.canSummon ?? false) &&
           x.toPersonId != user?.personId &&
+          x.hostId == ref.read(hostIdProvider) &&
           before != null &&
           before != x.status &&
           (x.status == SummonStatus.coming ||
@@ -265,7 +276,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       final body = '${r.fromName} · ${r.subject}';
       // An urgent meeting request rings the minister like a priority
       // visitor: spoken aloud, red, and it stays longer.
-      final special = r.isMeeting && r.urgent && _role == Role.minister;
+      final special = r.isMeeting && r.urgent && (_role?.isPrincipal ?? false);
       final title = r.isMeeting
           ? (r.urgent ? l.urgentMeetingRequest : l.newMeetingRequestAlert)
           : l.newAudienceAlert;
@@ -380,7 +391,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           before == InstructionStatus.done &&
           i.status == InstructionStatus.inProgress;
       if (!isNew && !sentBack) continue;
-      final title = isNew ? l.newInstructionAlert : l.instructionUpdateAlert;
+      final title = isNew
+          ? l.newInstructionAlert(headOfHost(l, i.hostId))
+          : l.instructionUpdateAlert;
       final body = sentBack && i.reviewNote != null
           ? '${i.title}\n${l.sentBackLabel(i.reviewNote!)}'
           : i.title;
@@ -427,7 +440,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         case AudienceStatus.accepted:
           body = l.audienceAcceptedBody(at);
         case AudienceStatus.proposed:
-          body = l.audienceProposedBody(at);
+          body = l.audienceProposedBody(headOfHost(l, r.hostId), at);
         case AudienceStatus.declined:
           body = l.audienceDeclinedBody;
         default:
@@ -520,7 +533,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
     final l = AppLocalizations.of(context);
     final role = _role;
-    if (role != Role.minister && role != Role.secretariat) return;
+    if (!(role?.isPrincipal ?? false) && !(role?.isDesk ?? false)) return;
     for (final m in all) {
       final before = _meetings[m.id];
       _meetings[m.id] = m;
@@ -557,7 +570,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     final personId = ref.read(currentUserProvider).value?.personId;
     final candidates = <Meeting>[
       ...?ref.read(myMeetingsProvider).value,
-      if (role == Role.minister) ...?ref.read(meetingsProvider).value,
+      if (role?.isPrincipal ?? false) ...?ref.read(meetingsProvider).value,
     ];
     final l = AppLocalizations.of(context);
     final lead = ref.read(settingsProvider).reminderMinutes;
@@ -616,8 +629,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
     final l = AppLocalizations.of(context);
     final role = _role;
-    final minister = role == Role.minister;
-    final desk = role == Role.secretariat || role == Role.superAdmin;
+    final minister = role?.isPrincipal ?? false;
+    final desk = (role?.isDesk ?? false) || role == Role.superAdmin;
     final ar = _isAr();
     for (final f in all) {
       final before = _folders[f.id];
@@ -625,8 +638,13 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       final body = '${f.subject}\n${f.fromName(ar)}';
       if (before == null) {
         if (!minister || !f.isWaiting) continue;
+        if (f.hostId != ref.read(hostIdProvider)) continue;
         final very = f.priority == FolderPriority.veryUrgent;
-        final title = very ? l.alertFolderVeryUrgent : l.alertFolderNew;
+        final title = very
+            ? l.alertFolderVeryUrgent
+            : f.visaed
+            ? l.alertFolderVisaed
+            : l.alertFolderNew;
         if (very) {
           HapticFeedback.heavyImpact();
           if (ref.read(settingsProvider).voice) {
@@ -656,11 +674,13 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (f.isWanted && !before.isWanted) {
         HapticFeedback.heavyImpact();
         ref.read(announcerProvider).chime(Tone.call);
-        ref.read(devicePresenceProvider).notify(l.alertFolderWanted, body);
+        ref
+            .read(devicePresenceProvider)
+            .notify(l.alertFolderWanted(headOfHost(l, f.hostId)), body);
         _show(
           _Banner(
             id: 'folwant-${f.id}-${f.wantedAt?.millisecondsSinceEpoch}',
-            title: l.alertFolderWanted,
+            title: l.alertFolderWanted(headOfHost(l, f.hostId)),
             body: body,
             color: Palette.gold,
             icon: PhosphorIconsLight.handGrabbing,
@@ -735,7 +755,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   /// Minister, once each afternoon from 14:00: urgent folders still waiting.
   /// (Normal ones go in the morning « Point du jour ».)
   void _remindFolders(DateTime now) {
-    if (_role != Role.minister || now.hour < 14) return;
+    if (!(_role?.isPrincipal ?? false) || now.hour < 14) return;
     final today = DateTime(now.year, now.month, now.day);
     if (_foldersRemindedOn == today) return;
     final urgent = [
@@ -921,13 +941,15 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
 String noticeText(BuildContext context, Notice n) {
   final l = AppLocalizations.of(context);
   final from = n.from == null ? '' : dayAndTime(context, n.from!);
+  final head = headOf(l, n.audience.office ?? Office.minister);
   return switch (n.kind) {
     NoticeKind.rescheduled => l.noticeRescheduled(
+      head,
       n.visitorName,
       from,
       n.to == null ? '' : dayAndTime(context, n.to!),
     ),
-    NoticeKind.cancelled => l.noticeCancelled(n.visitorName, from),
+    NoticeKind.cancelled => l.noticeCancelled(head, n.visitorName, from),
   };
 }
 

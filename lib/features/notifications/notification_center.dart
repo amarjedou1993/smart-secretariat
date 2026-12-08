@@ -566,7 +566,11 @@ Future<void> _openNotice(
     final start = DateTime(day.year, day.month, day.day);
     final list = await ref
         .read(agendaRepositoryProvider)
-        .watchRange(pilotHostId, start, start.add(const Duration(days: 1)))
+        .watchRange(
+          ref.read(hostIdProvider),
+          start,
+          start.add(const Duration(days: 1)),
+        )
         .first;
     a = list.where((x) => x.id == id).firstOrNull;
   }
