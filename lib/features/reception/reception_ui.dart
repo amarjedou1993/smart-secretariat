@@ -438,3 +438,18 @@ void showActionToast(
       ),
     );
 }
+
+/// A day heading for lists grouped by day: "Aujourd'hui", "Hier", then
+/// "lundi 7 décembre".
+String dayHeading(
+  BuildContext context,
+  AppLocalizations l,
+  DateTime day,
+  DateTime now,
+) {
+  final today = DateUtils.dateOnly(now);
+  final d = DateUtils.dateOnly(day);
+  if (d == today) return l.auditToday;
+  if (d == today.subtract(const Duration(days: 1))) return l.auditYesterday;
+  return latinDigits(DateFormat.MMMMEEEEd(_locale(context)).format(d));
+}

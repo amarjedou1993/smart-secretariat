@@ -398,7 +398,7 @@ class _FrameScope extends InheritedWidget {
   bool updateShouldNotify(_FrameScope old) => old.wide != wide;
 }
 
-class _Page extends StatelessWidget {
+class _Page extends StatefulWidget {
   const _Page({
     required this.title,
     required this.subtitle,
@@ -416,41 +416,71 @@ class _Page extends StatelessWidget {
   final Widget child;
 
   @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  /// Phones: once the list scrolls, the large title folds into a slim
+  /// bar (as in native apps) and gives its height back to the content.
+  bool _collapsed = false;
+
+  bool _onScroll(ScrollNotification n) {
+    if (!widget.compact || !widget.showHeader) return false;
+    if (n.metrics.axis != Axis.vertical) return false;
+    final y = n.metrics.pixels;
+    // Hysteresis: fold past 32 px, unfold back near the top, so the
+    // header never flickers while the list moves.
+    if (!_collapsed && y > 32) {
+      setState(() => _collapsed = true);
+    } else if (_collapsed && y < 4) {
+      setState(() => _collapsed = false);
+    }
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final compact = widget.compact;
+    final folded = compact && _collapsed;
     final pad = compact ? 20.0 : Space.xl;
+    const motion = Duration(milliseconds: 220);
+    final big = compact
+        ? text.displaySmall?.copyWith(fontSize: 30, height: 1.1)
+        : text.displaySmall;
+    final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
     return Padding(
       padding: EdgeInsets.fromLTRB(pad, compact ? Space.m : Space.l, pad, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showHeader) ...[
+          if (widget.showHeader) ...[
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: folded
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               children: [
                 const _BackArrow(),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        // Phones: one large title, as in Airbnb; the
-                        // explanatory subtitle is for wide screens.
-                        style: compact
-                            ? text.displaySmall?.copyWith(
-                                fontSize: 30,
-                                height: 1.1,
-                              )
-                            : text.displaySmall,
-                        // Phones: two lines rather than a cut title.
-                        maxLines: compact ? 2 : 1,
-                        overflow: TextOverflow.ellipsis,
+                      AnimatedDefaultTextStyle(
+                        duration: motion,
+                        curve: Curves.easeOutCubic,
+                        style: (folded ? small : big) ?? const TextStyle(),
+                        child: Text(
+                          widget.title,
+                          // Phones: two lines rather than a cut title,
+                          // one once folded.
+                          maxLines: compact && !folded ? 2 : 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      if (subtitle != null && !compact) ...[
+                      if (widget.subtitle != null && !compact) ...[
                         const SizedBox(height: Space.xs),
                         Text(
-                          subtitle!,
+                          widget.subtitle!,
                           style: text.bodyMedium?.copyWith(
                             color: Palette.muted,
                           ),
@@ -477,17 +507,44 @@ class _Page extends StatelessWidget {
               ),
             ],
           ],
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: Space.l),
+          if (widget.actions.isNotEmpty) ...[
+            AnimatedContainer(
+              duration: motion,
+              height: folded ? Space.s : Space.l,
+            ),
             Wrap(
               spacing: Space.s,
               runSpacing: Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
-              children: actions,
+              children: widget.actions,
             ),
           ],
-          SizedBox(height: compact ? Space.m : Space.l),
-          Expanded(child: compact ? _PullToRefresh(child: child) : child),
+          AnimatedContainer(
+            duration: motion,
+            height: compact ? (folded ? Space.s : Space.m) : Space.l,
+          ),
+          Expanded(
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              child: compact
+                  ? ShaderMask(
+                      // Folded: the list melts under the bar instead of
+                      // being cut by a hard edge.
+                      blendMode: BlendMode.dstIn,
+                      shaderCallback: (r) => LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          folded ? Colors.transparent : Colors.black,
+                          Colors.black,
+                        ],
+                        stops: [0, Space.l / r.height],
+                      ).createShader(r),
+                      child: _PullToRefresh(child: widget.child),
+                    )
+                  : widget.child,
+            ),
+          ),
         ],
       ),
     );

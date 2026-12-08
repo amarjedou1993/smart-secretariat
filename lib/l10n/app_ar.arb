@@ -791,5 +791,6 @@
   "homeKindMeetingRequest": "طلب اجتماع",
   "homeKindInstruction": "تعليمة منجزة",
   "homeMeeting": "اجتماع",
-  "showLess": "عرض أقل"
+  "showLess": "عرض أقل",
+  "markRead": "تعليم كمقروء"
 }

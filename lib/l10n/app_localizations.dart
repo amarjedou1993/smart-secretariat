@@ -4846,6 +4846,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir moins'**
   String get showLess;
+
+  /// No description provided for @markRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer comme lu'**
+  String get markRead;
 }
 
 class _AppLocalizationsDelegate

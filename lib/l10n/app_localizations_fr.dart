@@ -2774,4 +2774,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get showLess => 'Voir moins';
+
+  @override
+  String get markRead => 'Marquer comme lu';
 }

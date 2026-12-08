@@ -1631,5 +1631,6 @@
   "homeKindMeetingRequest": "Réunion demandée",
   "homeKindInstruction": "Instruction terminée",
   "homeMeeting": "Réunion",
-  "showLess": "Voir moins"
+  "showLess": "Voir moins",
+  "markRead": "Marquer comme lu"
 }

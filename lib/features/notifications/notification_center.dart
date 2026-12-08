@@ -261,6 +261,12 @@ class NotificationList extends ConsumerWidget {
     final toHandle = items.where((i) => i.toHandle).toList();
     final news = items.where((i) => !i.toHandle).toList();
     final pad = dense ? Space.card : 0.0;
+    final now = ref.watch(minuteProvider);
+    final today = DateUtils.dateOnly(now);
+    final byDay = <DateTime, List<NotifItem>>{};
+    for (final i in [...news]..sort((a, b) => b.time.compareTo(a.time))) {
+      byDay.putIfAbsent(DateUtils.dateOnly(i.time), () => []).add(i);
+    }
 
     Widget section(String label, List<NotifItem> list) => Padding(
       padding: EdgeInsets.fromLTRB(pad, Space.m, pad, Space.s),
@@ -284,7 +290,33 @@ class NotificationList extends ConsumerWidget {
       ],
       if (news.isNotEmpty) ...[
         section(l.notifNew, news),
-        for (final i in news) _NotifRow(item: i, onDone: onDone, inset: pad),
+        // By day, newest first: Aujourd'hui, Hier, then the date.
+        for (final day in byDay.keys) ...[
+          if (byDay.length > 1 || day != today)
+            Padding(
+              padding: EdgeInsets.fromLTRB(pad, Space.s, pad, Space.xs),
+              child: Text(
+                dayHeading(context, l, day, now),
+                style: text.bodySmall?.copyWith(color: Palette.muted),
+              ),
+            ),
+          for (final i in byDay[day]!)
+            // Swipe a news line away once read, as in a phone inbox.
+            SwipeAction(
+              key: ValueKey('notif-${i.notice?.id ?? i.time}'),
+              enabled: !dense && i.notice != null,
+              label: l.markRead,
+              icon: PhosphorIconsLight.checks,
+              onSwipe: () =>
+                  ref.read(receptionProvider).markNoticeRead(i.notice!),
+              child: _NotifRow(
+                item: i,
+                onDone: onDone,
+                inset: pad,
+                grouped: true,
+              ),
+            ),
+        ],
       ],
     ];
 
@@ -357,7 +389,15 @@ class NotificationList extends ConsumerWidget {
 }
 
 class _NotifRow extends ConsumerWidget {
-  const _NotifRow({required this.item, required this.onDone, this.inset = 0});
+  const _NotifRow({
+    required this.item,
+    required this.onDone,
+    this.inset = 0,
+    this.grouped = false,
+  });
+
+  /// Under a day heading: the time alone is enough.
+  final bool grouped;
   final NotifItem item;
   final VoidCallback? onDone;
   final double inset;
@@ -477,7 +517,9 @@ class _NotifRow extends ConsumerWidget {
                     ],
                     const SizedBox(height: Space.xs),
                     Text(
-                      _ago(context, l, i.time, now),
+                      grouped && !DateUtils.isSameDay(i.time, now)
+                          ? hm(context, i.time)
+                          : _ago(context, l, i.time, now),
                       style: text.labelMedium?.copyWith(color: tint),
                     ),
                     if (i.kind == NotifKind.photo) ...[

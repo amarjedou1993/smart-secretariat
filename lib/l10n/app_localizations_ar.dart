@@ -2793,4 +2793,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showLess => 'عرض أقل';
+
+  @override
+  String get markRead => 'تعليم كمقروء';
 }
