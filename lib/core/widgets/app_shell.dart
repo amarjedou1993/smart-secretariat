@@ -1907,8 +1907,8 @@ class _BackArrow extends StatelessWidget {
           semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
           onTap: navHistory.back,
           child: Container(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Palette.surfaceHigh,

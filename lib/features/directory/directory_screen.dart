@@ -764,23 +764,32 @@ class PersonTap extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = person;
     if (p == null) return child;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () async {
-          final dirs = await ref
-              .read(directoryRepositoryProvider)
-              .watchDirectorates()
-              .first;
-          if (!context.mounted) return;
-          await showPersonDetails(
-            context,
-            p,
-            dirs.where((d) => d.id == p.directorateId).firstOrNull,
-          );
-        },
-        child: child,
+    return Semantics(
+      button: true,
+      label: p.fullName,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () async {
+            final dirs = await ref
+                .read(directoryRepositoryProvider)
+                .watchDirectorates()
+                .first;
+            if (!context.mounted) return;
+            await showPersonDetails(
+              context,
+              p,
+              dirs.where((d) => d.id == p.directorateId).firstOrNull,
+            );
+          },
+          // At least a thumb wide, even around a small portrait.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          ),
+        ),
       ),
     );
   }

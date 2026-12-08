@@ -270,10 +270,9 @@ class MeetingCard extends ConsumerWidget {
                         state,
                         const SizedBox(height: Space.s),
                       ],
-                      Text(
-                        isolate(m.title),
+                      NameText(
+                        m.title,
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: text.titleLarge?.copyWith(
                           height: 1.25,
                           decoration: m.cancelled
@@ -287,10 +286,9 @@ class MeetingCard extends ConsumerWidget {
                         style: text.bodySmall,
                       ),
                       if (m.location != null)
-                        Text(
-                          isolate(m.location!),
+                        NameText(
+                          m.location!,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: text.bodySmall,
                         ),
                       if (m.organIds.isNotEmpty)

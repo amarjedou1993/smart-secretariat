@@ -255,10 +255,9 @@ class _AppointmentTile extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      isolate(a.visitorName),
+                    NameText(
+                      a.visitorName,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: text.labelMedium?.copyWith(height: 1.3),
                     ),
                   ],

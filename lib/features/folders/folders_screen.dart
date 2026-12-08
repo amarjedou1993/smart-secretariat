@@ -741,7 +741,12 @@ class PagePhoto extends StatelessWidget {
     );
     return onTap == null
         ? page
-        : Pressable(onTap: onTap, radius: 6, child: page);
+        : Pressable(
+            onTap: onTap,
+            radius: 6,
+            semanticLabel: AppLocalizations.of(context).folderPhoto,
+            child: page,
+          );
   }
 }
 

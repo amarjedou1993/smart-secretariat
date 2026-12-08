@@ -191,12 +191,7 @@ class _PeopleTable extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          isolate(p.fullName),
-                          style: text.titleMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        NameText(p.fullName, style: text.titleMedium),
                         Text(
                           ar ? p.titleAr : p.titleFr,
                           style: text.bodySmall,

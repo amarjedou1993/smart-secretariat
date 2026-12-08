@@ -589,7 +589,7 @@
       }
     }
   },
-  "audiencesTitle": "Demandes d'audience et de réunion",
+  "audiencesTitle": "Audiences et réunions",
   "navInstructions": "Instructions",
   "instructionsSubtitle": "Ce que le {head} a demandé, et où en est chacun.",
   "newInstruction": "Nouvelle instruction",

@@ -27,9 +27,12 @@ class GoldAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ring = (size / 30).clamp(1.5, 4.0);
     final gap = (size / 22).clamp(2.0, 6.0);
+    // Without a label the portrait is decoration: it adds nothing for a
+    // screen reader and must not become its own (tiny) tap target.
     return Semantics(
       label: semanticLabel,
-      image: true,
+      image: semanticLabel != null,
+      excludeSemantics: semanticLabel == null,
       child: Container(
         width: size,
         height: size,
@@ -621,7 +624,9 @@ class NameText extends StatelessWidget {
 
   final String name;
   final TextStyle? style;
-  final int maxLines;
+
+  /// Null lets the text run on (a full card), still in its own direction.
+  final int? maxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -629,7 +634,7 @@ class NameText extends StatelessWidget {
     return Text(
       name,
       maxLines: maxLines,
-      overflow: TextOverflow.ellipsis,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
       textDirection: _arabic.hasMatch(name)
           ? TextDirection.rtl
           : TextDirection.ltr,

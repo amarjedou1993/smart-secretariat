@@ -379,10 +379,9 @@ class InstructionCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            Text(
-              isolate(i.title),
+            NameText(
+              i.title,
               maxLines: compact ? 2 : null,
-              overflow: compact ? TextOverflow.ellipsis : null,
               style: text.titleLarge?.copyWith(height: 1.25),
             ),
             if (i.details != null && !compact) ...[

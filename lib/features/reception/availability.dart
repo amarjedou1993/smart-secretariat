@@ -95,7 +95,11 @@ class MinisterAvailability extends ConsumerWidget {
             HapticFeedback.mediumImpact();
             ref.read(staffServiceProvider).setMinisterAvailable(!available);
           },
-          child: pill,
+          // The pill stays slim; its tap area is a full thumb high.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Align(widthFactor: 1, heightFactor: 1, child: pill),
+          ),
         ),
       ),
     );

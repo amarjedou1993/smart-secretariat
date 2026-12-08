@@ -497,10 +497,9 @@ class _NotifRow extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      isolate(title),
+                    NameText(
+                      title,
                       maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
                       style: text.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         height: 1.35,
@@ -508,12 +507,7 @@ class _NotifRow extends ConsumerWidget {
                     ),
                     if (body != null) ...[
                       const SizedBox(height: Space.xs),
-                      Text(
-                        isolate(body),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall,
-                      ),
+                      NameText(body, maxLines: 2, style: text.bodySmall),
                     ],
                     const SizedBox(height: Space.xs),
                     Text(

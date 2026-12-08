@@ -1123,7 +1123,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get audiencesTitle => 'Demandes d\'audience et de réunion';
+  String get audiencesTitle => 'Audiences et réunions';
 
   @override
   String get navInstructions => 'Instructions';

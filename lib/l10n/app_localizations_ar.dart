@@ -681,7 +681,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hoursMinutes(int hours, String minutes) {
-    return '$hours س $minutes';
+    return '$hours:$minutes س';
   }
 
   @override
@@ -1113,7 +1113,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get audiencesTitle => 'طلبات المقابلات والاجتماعات';
+  String get audiencesTitle => 'المقابلات والاجتماعات';
 
   @override
   String get navInstructions => 'التعليمات';

@@ -312,10 +312,9 @@ class AudienceCard extends ConsumerWidget {
             ),
             const SizedBox(height: Space.xs),
           ],
-          Text(
-            isolate(r.subject),
+          NameText(
+            r.subject,
             maxLines: compact ? 2 : null,
-            overflow: compact ? TextOverflow.ellipsis : null,
             style: text.titleLarge?.copyWith(height: 1.25),
           ),
           const SizedBox(height: 8),

@@ -2054,7 +2054,7 @@ abstract class AppLocalizations {
   /// No description provided for @audiencesTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Demandes d\'audience et de réunion'**
+  /// **'Audiences et réunions'**
   String get audiencesTitle;
 
   /// No description provided for @navInstructions.

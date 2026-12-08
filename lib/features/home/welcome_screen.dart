@@ -1113,18 +1113,24 @@ class _Shortcuts extends StatelessWidget {
   final List<(IconData, String, String)> items;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 112,
-    child: ListView.separated(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 4),
-      itemBuilder: (context, i) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // When they all fit, share the width evenly: no shortcut is cut by
+      // the screen edge. Otherwise scroll sideways.
+      final fits = items.length * 80.0 <= box.maxWidth;
+      // Scrolling: show four and a half, so the half tile says "more".
+      final width = fits ? box.maxWidth / items.length : box.maxWidth / 4.5;
+      Widget tile(int i) {
         final (icon, label, path) = items[i];
         final accent = _accents[i % _accents.length];
+        const style = TextStyle(
+          fontSize: 13,
+          height: 1.2,
+          fontWeight: FontWeight.w600,
+          color: Palette.text,
+        );
         return SizedBox(
-          width: 88,
+          width: width,
           child: Pressable(
             radius: 20,
             semanticLabel: label,
@@ -1152,26 +1158,43 @@ class _Shortcuts extends StatelessWidget {
                   child: Icon(icon, size: 26, color: Palette.night),
                 ),
                 const SizedBox(height: 8),
-                // Two short lines rather than a cut word ("Salle
-                // d'attente", "Convocations").
-                Text(
-                  label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
-                    color: Palette.text,
-                  ),
+                // Two short lines for two words ("Salle d'attente"); one
+                // word is never broken in the middle ("Convocations"): it
+                // shrinks a little instead.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: label.trim().contains(' ')
+                      ? Text(
+                          label,
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
+                          style: style,
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(label, maxLines: 1, style: style),
+                        ),
                 ),
               ],
             ),
           ),
         );
-      },
-    ),
+      }
+
+      return SizedBox(
+        height: 112,
+        child: fits
+            ? Row(children: [for (var i = 0; i < items.length; i++) tile(i)])
+            : ListView.separated(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                itemCount: items.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 4),
+                itemBuilder: (context, i) => tile(i),
+              ),
+      );
+    },
   );
 }
 

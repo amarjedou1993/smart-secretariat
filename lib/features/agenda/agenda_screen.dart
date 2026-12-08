@@ -397,7 +397,9 @@ class _WeekStrip extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final compact = box.maxWidth < 620;
-        Widget tile(DateTime d) {
+        final gap = compact ? Space.s : Space.sm;
+        Widget tile(int i) {
+          final d = days[i];
           final isSel = d == selected;
           final isToday = d == today;
           final count = items
@@ -418,58 +420,68 @@ class _WeekStrip extends StatelessWidget {
             child: GestureDetector(
               onTap: () => onSelect(d),
               behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                height: compact ? 78 : 96,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(compact ? 16 : 20),
-                  color: isSel ? Palette.selected : Palette.surface,
-                  border: Border.all(
-                    color: isSel ? Palette.gold : Palette.line,
-                    width: isSel ? 1.4 : 1,
-                  ),
-                  boxShadow: isSel
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x33D4B25A),
-                            blurRadius: 24,
-                            spreadRadius: -6,
-                          ),
-                        ]
-                      : null,
+              // The gaps between days belong to the tap area: each day is
+              // a full thumb wide on a phone even when drawn narrower.
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: i > 0 ? gap / 2 : 0,
+                  end: i < 6 ? gap / 2 : 0,
                 ),
-                // Scales down instead of overflowing with large text sizes.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        (isToday && !compact ? l.today : weekday).toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.fade,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: isToday ? Palette.gold : Palette.muted,
-                          fontSize: compact ? 11 : null,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  height: compact ? 78 : 96,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(compact ? 16 : 20),
+                    color: isSel ? Palette.selected : Palette.surface,
+                    border: Border.all(
+                      color: isSel ? Palette.gold : Palette.line,
+                      width: isSel ? 1.4 : 1,
+                    ),
+                    boxShadow: isSel
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x33D4B25A),
+                              blurRadius: 24,
+                              spreadRadius: -6,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  // Scales down instead of overflowing with large text sizes.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          (isToday && !compact ? l.today : weekday)
+                              .toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.fade,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: isToday ? Palette.gold : Palette.muted,
+                                fontSize: compact ? 11 : null,
+                              ),
                         ),
-                      ),
-                      const SizedBox(height: Space.xs),
-                      Text(
-                        '${d.day}',
-                        style: TextStyle(
-                          fontFamily: Fonts.serif,
-                          fontSize: compact ? 24 : 30,
-                          height: 1.1,
-                          color: isSel || isToday
-                              ? Palette.text
-                              : Palette.muted,
-                          fontFeatures: const [FontFeature.liningFigures()],
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          '${d.day}',
+                          style: TextStyle(
+                            fontFamily: Fonts.serif,
+                            fontSize: compact ? 24 : 30,
+                            height: 1.1,
+                            color: isSel || isToday
+                                ? Palette.text
+                                : Palette.muted,
+                            fontFeatures: const [FontFeature.liningFigures()],
+                          ),
                         ),
-                      ),
-                      SizedBox(height: compact ? Space.xs : Space.s),
-                      _CountDots(count: count, highlight: isSel),
-                    ],
+                        SizedBox(height: compact ? Space.xs : Space.s),
+                        _CountDots(count: count, highlight: isSel),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -478,12 +490,7 @@ class _WeekStrip extends StatelessWidget {
         }
 
         return Row(
-          children: [
-            for (var i = 0; i < 7; i++) ...[
-              if (i > 0) SizedBox(width: compact ? Space.s : Space.sm),
-              Expanded(child: tile(days[i])),
-            ],
-          ],
+          children: [for (var i = 0; i < 7; i++) Expanded(child: tile(i))],
         );
       },
     );
@@ -1564,10 +1571,9 @@ class _DayList extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                isolate(a.visitorName),
+                              NameText(
+                                a.visitorName,
                                 maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
                                 style: text.titleLarge?.copyWith(
                                   fontSize: 18,
                                   height: 1.2,
