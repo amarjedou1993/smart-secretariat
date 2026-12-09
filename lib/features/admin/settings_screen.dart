@@ -41,6 +41,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _tried = false;
   bool _busy = false;
 
+  /// The section shown (Modules, Protocole, Ministère, Réunions, Voix).
+  int _section = 0;
+
   void _load(AppSettings s, bool ar) {
     _base = s;
     _fr.text = s.ministryFr;
@@ -111,7 +114,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _save() async {
     setState(() => _tried = true);
-    if (_fr.text.trim().isEmpty || _ar.text.trim().isEmpty) return;
+    if (_fr.text.trim().isEmpty || _ar.text.trim().isEmpty) {
+      // Show the section with the missing name.
+      setState(() => _section = _off.contains(AppModule.protocol) ? 1 : 2);
+      return;
+    }
     setState(() => _busy = true);
     final s = _apply(ref.read(settingsProvider));
     await ref.read(settingsServiceProvider).save(s);
@@ -465,161 +472,199 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
       ],
-      child: ListView(
-        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-        children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  section(
-                    icon: PhosphorIconsLight.squaresFour,
-                    title: l.settingsModules,
-                    hint: l.settingsModulesHint,
-                    children: [_modules(l, text)],
-                  ),
-                  const SizedBox(height: Space.l),
-                  if (!_off.contains(AppModule.protocol)) ...[
-                    section(
-                      index: 1,
-                      icon: PhosphorIconsLight.starAndCrescent,
-                      title: l.settingsProtocol,
-                      hint: l.settingsProtocolHint,
-                      children: [_protocol(l, text)],
-                    ),
-                    const SizedBox(height: Space.l),
-                  ],
-                  section(
-                    index: 1,
-                    icon: PhosphorIconsLight.bank,
-                    title: l.settingsMinistry,
-                    hint: l.settingsMinistryHint,
-                    children: [
-                      TextField(
-                        controller: _fr,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          labelText: l.ministryFrLabel,
-                          errorText: frMissing ? l.errMinistryName : null,
-                        ),
-                      ),
-                      const SizedBox(height: Space.m),
-                      TextField(
-                        controller: _ar,
-                        onChanged: (_) => setState(() {}),
-                        textDirection: TextDirection.rtl,
-                        decoration: InputDecoration(
-                          labelText: l.ministryArLabel,
-                          errorText: arMissing ? l.errMinistryName : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Space.l),
-                  section(
-                    index: 2,
-                    icon: PhosphorIconsLight.usersFour,
-                    title: l.settingsMeetings,
-                    children: [
-                      Text(l.roomsLabel, style: text.labelSmall),
-                      Text(l.roomsHint, style: text.bodySmall),
-                      const SizedBox(height: Space.sm),
-                      Wrap(
-                        spacing: Space.s,
-                        runSpacing: Space.s,
-                        children: [
-                          for (final r in _rooms)
-                            InputChip(
-                              avatar: const Icon(
-                                PhosphorIconsLight.mapPin,
-                                size: 16,
-                              ),
-                              label: Text(r),
-                              deleteIcon: const Icon(
-                                PhosphorIconsLight.x,
-                                size: 14,
-                              ),
-                              onDeleted: () => setState(
-                                () => _rooms = [
-                                  for (final x in _rooms)
-                                    if (x != r) x,
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: Space.sm),
-                      TextField(
-                        controller: _room,
-                        onSubmitted: (_) => _addRoom(),
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          hintText: l.roomName,
-                          prefixIcon: const Icon(
-                            PhosphorIconsLight.mapPin,
-                            size: 20,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: l.addRoom,
-                            onPressed: _room.text.trim().isEmpty
-                                ? null
-                                : _addRoom,
-                            icon: const Icon(
-                              PhosphorIconsLight.plusCircle,
-                              color: Palette.gold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: Space.l),
-                      Text(l.reminderLabel, style: text.labelSmall),
-                      const SizedBox(height: Space.s),
-                      Wrap(
-                        spacing: Space.s,
-                        runSpacing: Space.s,
-                        children: [
-                          for (final m in const [5, 10, 15, 30])
-                            ChoiceChip(
-                              label: Text(l.minutesShort(m)),
-                              selected: _reminder == m,
-                              showCheckmark: false,
-                              onSelected: (_) {
-                                HapticFeedback.selectionClick();
-                                setState(() => _reminder = m);
-                              },
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Space.l),
-                  section(
-                    index: 3,
-                    icon: PhosphorIconsLight.speakerHigh,
-                    title: l.settingsVoice,
-                    children: [
-                      Material(
-                        type: MaterialType.transparency,
-                        child: SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: _voice,
-                          onChanged: (v) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _voice = v);
-                          },
-                          title: Text(l.voiceLabel, style: text.titleMedium),
-                          subtitle: Text(l.voiceHint, style: text.bodySmall),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+      child: Builder(
+        builder: (context) {
+          final parts = <Widget>[
+            section(
+              icon: PhosphorIconsLight.squaresFour,
+              title: l.settingsModules,
+              hint: l.settingsModulesHint,
+              children: [_modules(l, text)],
             ),
-          ),
-        ],
+            if (!_off.contains(AppModule.protocol))
+              section(
+                index: 1,
+                icon: PhosphorIconsLight.starAndCrescent,
+                title: l.settingsProtocol,
+                hint: l.settingsProtocolHint,
+                children: [_protocol(l, text)],
+              ),
+            section(
+              index: 1,
+              icon: PhosphorIconsLight.bank,
+              title: l.settingsMinistry,
+              hint: l.settingsMinistryHint,
+              children: [
+                TextField(
+                  controller: _fr,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: l.ministryFrLabel,
+                    errorText: frMissing ? l.errMinistryName : null,
+                  ),
+                ),
+                const SizedBox(height: Space.m),
+                TextField(
+                  controller: _ar,
+                  onChanged: (_) => setState(() {}),
+                  textDirection: TextDirection.rtl,
+                  decoration: InputDecoration(
+                    labelText: l.ministryArLabel,
+                    errorText: arMissing ? l.errMinistryName : null,
+                  ),
+                ),
+              ],
+            ),
+            section(
+              index: 2,
+              icon: PhosphorIconsLight.usersFour,
+              title: l.settingsMeetings,
+              children: [
+                Text(l.roomsLabel, style: text.labelSmall),
+                Text(l.roomsHint, style: text.bodySmall),
+                const SizedBox(height: Space.sm),
+                Wrap(
+                  spacing: Space.s,
+                  runSpacing: Space.s,
+                  children: [
+                    for (final r in _rooms)
+                      InputChip(
+                        avatar: const Icon(PhosphorIconsLight.mapPin, size: 16),
+                        label: Text(r),
+                        deleteIcon: const Icon(PhosphorIconsLight.x, size: 14),
+                        onDeleted: () => setState(
+                          () => _rooms = [
+                            for (final x in _rooms)
+                              if (x != r) x,
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: Space.sm),
+                TextField(
+                  controller: _room,
+                  onSubmitted: (_) => _addRoom(),
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: l.roomName,
+                    prefixIcon: const Icon(PhosphorIconsLight.mapPin, size: 20),
+                    suffixIcon: IconButton(
+                      tooltip: l.addRoom,
+                      onPressed: _room.text.trim().isEmpty ? null : _addRoom,
+                      icon: const Icon(
+                        PhosphorIconsLight.plusCircle,
+                        color: Palette.gold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Space.l),
+                Text(l.reminderLabel, style: text.labelSmall),
+                const SizedBox(height: Space.s),
+                Wrap(
+                  spacing: Space.s,
+                  runSpacing: Space.s,
+                  children: [
+                    for (final m in const [5, 10, 15, 30])
+                      ChoiceChip(
+                        label: Text(l.minutesShort(m)),
+                        selected: _reminder == m,
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _reminder = m);
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            section(
+              index: 3,
+              icon: PhosphorIconsLight.speakerHigh,
+              title: l.settingsVoice,
+              children: [
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _voice,
+                    onChanged: (v) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _voice = v);
+                    },
+                    title: Text(l.voiceLabel, style: text.titleMedium),
+                    subtitle: Text(l.voiceHint, style: text.bodySmall),
+                  ),
+                ),
+              ],
+            ),
+          ];
+          final titles = [
+            (PhosphorIconsLight.squaresFour, l.settingsModules),
+            if (!_off.contains(AppModule.protocol))
+              (PhosphorIconsLight.starAndCrescent, l.settingsProtocol),
+            (PhosphorIconsLight.bank, l.settingsMinistry),
+            (PhosphorIconsLight.usersFour, l.settingsMeetings),
+            (PhosphorIconsLight.speakerHigh, l.settingsVoice),
+          ];
+          final at = _section.clamp(0, parts.length - 1);
+          // One short section at a time, picked from a row of chips that
+          // stays on top: no long scroll through every setting.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: FadingRow(
+                    children: [
+                      for (final (i, (icon, title)) in titles.indexed)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: Space.s,
+                          ),
+                          child: ChoiceChip(
+                            avatar: Icon(
+                              icon,
+                              size: 16,
+                              color: i == at ? Palette.night : Palette.gold,
+                            ),
+                            label: Text(title),
+                            selected: i == at,
+                            showCheckmark: false,
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              setState(() => _section = i);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.m),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: ListView(
+                    key: ValueKey(at),
+                    padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                    children: [
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 760),
+                          child: parts[at],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

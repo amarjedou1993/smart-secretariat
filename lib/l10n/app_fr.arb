@@ -1824,5 +1824,12 @@
   "wallExit": "Quitter l'écran d'accueil",
   "wallOfficeMinister": "Bureau du Ministre",
   "wallOfficeSg": "Bureau du Secrétaire général",
-  "wallNobodyWaiting": "Personne en attente"
+  "wallNobodyWaiting": "Personne en attente",
+  "visitorMoreDetails": "Organisation et motif (facultatif)",
+  "mySpaceTabMe": "Moi",
+  "mySpaceTabRequests": "Demandes",
+  "mySpaceTabFollow": "Suivi",
+  "perfTabFigures": "Chiffres",
+  "perfTabWait": "Attente",
+  "perfTabDirectorates": "Directions"
 }

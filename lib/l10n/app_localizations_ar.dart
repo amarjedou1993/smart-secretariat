@@ -3227,4 +3227,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallNobodyWaiting => 'لا أحد في الانتظار';
+
+  @override
+  String get visitorMoreDetails => 'الجهة وسبب الزيارة (اختياري)';
+
+  @override
+  String get mySpaceTabMe => 'أنا';
+
+  @override
+  String get mySpaceTabRequests => 'الطلبات';
+
+  @override
+  String get mySpaceTabFollow => 'المتابعة';
+
+  @override
+  String get perfTabFigures => 'الأرقام';
+
+  @override
+  String get perfTabWait => 'الانتظار';
+
+  @override
+  String get perfTabDirectorates => 'المديريات';
 }

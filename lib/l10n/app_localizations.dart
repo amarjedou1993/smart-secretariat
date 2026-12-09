@@ -5566,6 +5566,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Personne en attente'**
   String get wallNobodyWaiting;
+
+  /// No description provided for @visitorMoreDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisation et motif (facultatif)'**
+  String get visitorMoreDetails;
+
+  /// No description provided for @mySpaceTabMe.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moi'**
+  String get mySpaceTabMe;
+
+  /// No description provided for @mySpaceTabRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes'**
+  String get mySpaceTabRequests;
+
+  /// No description provided for @mySpaceTabFollow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi'**
+  String get mySpaceTabFollow;
+
+  /// No description provided for @perfTabFigures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffres'**
+  String get perfTabFigures;
+
+  /// No description provided for @perfTabWait.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attente'**
+  String get perfTabWait;
+
+  /// No description provided for @perfTabDirectorates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directions'**
+  String get perfTabDirectorates;
 }
 
 class _AppLocalizationsDelegate

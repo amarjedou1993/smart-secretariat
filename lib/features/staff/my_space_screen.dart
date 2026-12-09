@@ -97,7 +97,7 @@ class MySpaceScreen extends ConsumerWidget {
                     ],
                   ),
                 );
-          final list = <Widget>[
+          final instructionList = <Widget>[
             if (instructions.isNotEmpty) ...[
               const SizedBox(height: Space.xl),
               SectionHeading(
@@ -114,6 +114,8 @@ class MySpaceScreen extends ConsumerWidget {
                 ),
               ),
             ],
+          ];
+          final requestList = <Widget>[
             if (hasRequests) ...[
               const SizedBox(height: Space.xl),
               SectionHeading(
@@ -137,19 +139,46 @@ class MySpaceScreen extends ConsumerWidget {
               ),
             ],
           ];
+          final list = [...instructionList, ...requestList];
           final bottom = pageEndPadding(context);
           if (!wide) {
-            return ListView(
-              padding: EdgeInsets.only(bottom: bottom),
-              children: [
-                profile,
-                const SizedBox(height: Space.l),
-                requestCta,
-                const MyMeetings(),
-                const SizedBox(height: Space.l),
-                calls,
-                ...list,
-                const MyFolders(),
+            // Phones and portrait tablets: three short tabs instead of one
+            // long scroll.
+            final openInstructions = instructions.where((i) => i.isOpen).length;
+            final fresh = instructions.any(
+              (i) => i.status == InstructionStatus.sent,
+            );
+            return _SpaceTabs(
+              bottom: bottom,
+              // A new instruction opens on « Suivi », where it waits.
+              initial: fresh ? (hasRequests ? 2 : 1) : 0,
+              tabs: [
+                (
+                  l.mySpaceTabMe,
+                  null,
+                  [
+                    profile,
+                    const SizedBox(height: Space.l),
+                    calls,
+                    const MyMeetings(),
+                  ],
+                ),
+                if (hasRequests)
+                  (
+                    l.mySpaceTabRequests,
+                    open.isEmpty ? null : open.length,
+                    [requestCta, ...requestList],
+                  ),
+                (
+                  l.mySpaceTabFollow,
+                  openInstructions == 0 ? null : openInstructions,
+                  [
+                    if (instructionList.isEmpty)
+                      const SizedBox(height: Space.l),
+                    ...instructionList,
+                    const MyFolders(),
+                  ],
+                ),
               ],
             );
           }
@@ -179,6 +208,76 @@ class MySpaceScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Mon espace on a phone: a segmented bar that stays on top, and the
+/// chosen tab's list under it.
+class _SpaceTabs extends StatefulWidget {
+  const _SpaceTabs({
+    required this.tabs,
+    required this.bottom,
+    this.initial = 0,
+  });
+  final List<(String, int?, List<Widget>)> tabs;
+  final double bottom;
+  final int initial;
+
+  @override
+  State<_SpaceTabs> createState() => _SpaceTabsState();
+}
+
+class _SpaceTabsState extends State<_SpaceTabs> {
+  late int _tab = widget.initial;
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = _tab.clamp(0, widget.tabs.length - 1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<int>(
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            selectedBackgroundColor: Palette.gold,
+            selectedForegroundColor: Palette.night,
+            foregroundColor: Palette.text,
+            side: const BorderSide(color: Palette.cardBorder),
+            minimumSize: const Size(0, 48),
+          ),
+          segments: [
+            for (final (i, (label, count, _)) in widget.tabs.indexed)
+              ButtonSegment(
+                value: i,
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    count == null ? label : '$label · $count',
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
+                ),
+              ),
+          ],
+          selected: {tab},
+          onSelectionChanged: (v) {
+            HapticFeedback.selectionClick();
+            setState(() => _tab = v.first);
+          },
+        ),
+        const SizedBox(height: Space.m),
+        Expanded(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: ListView(
+              key: ValueKey(tab),
+              padding: EdgeInsets.only(bottom: widget.bottom),
+              children: widget.tabs[tab].$3,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

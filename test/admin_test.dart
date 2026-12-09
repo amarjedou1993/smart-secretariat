@@ -129,11 +129,26 @@ void main() {
     c.read(routerProvider).go('/admin/settings');
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
+    // One section at a time: Ministère, then Réunions.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ChoiceChip),
+        matching: findText('Ministère'),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField).first,
       'Ministère de la Culture et des Arts',
     );
-    await tester.enterText(find.byType(TextField).at(2), 'Salle Chinguetti');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ChoiceChip),
+        matching: findText('Réunions'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Salle Chinguetti');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     await tester.tap(findText('Enregistrer'));

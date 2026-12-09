@@ -550,27 +550,53 @@ class _CallCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: Space.xl),
-                  // The number, as large as the card allows.
-                  SizedBox(
-                    width: 300,
-                    height: 220,
-                    child: FittedBox(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            const TextSpan(
-                              text: 'N° ',
-                              style: TextStyle(fontSize: 30),
+                  // The number, as large as the card allows; it lands with
+                  // a small bounce and a gold glow, so eyes in the hall
+                  // catch the change.
+                  TweenAnimationBuilder<double>(
+                    key: ValueKey('n-${c.visit.id}'),
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 1200),
+                    curve: Curves.easeOut,
+                    builder: (context, t, child) => DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Palette.gold.withValues(
+                              alpha: .35 * (1 - t),
                             ),
-                            TextSpan(text: '${c.ticket}'),
-                          ],
-                        ),
-                        style: const TextStyle(
-                          fontFamily: Fonts.serif,
-                          fontSize: 72,
-                          height: 1,
-                          color: Palette.gold,
-                          fontFeatures: [FontFeature.liningFigures()],
+                            blurRadius: 80,
+                            spreadRadius: 20 * (1 - t),
+                          ),
+                        ],
+                      ),
+                      child: Transform.scale(
+                        scale: 1 + .12 * Curves.elasticIn.transform(1 - t),
+                        child: child,
+                      ),
+                    ),
+                    child: SizedBox(
+                      width: 300,
+                      height: 220,
+                      child: FittedBox(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              const TextSpan(
+                                text: 'N° ',
+                                style: TextStyle(fontSize: 30),
+                              ),
+                              TextSpan(text: '${c.ticket}'),
+                            ],
+                          ),
+                          style: const TextStyle(
+                            fontFamily: Fonts.serif,
+                            fontSize: 72,
+                            height: 1,
+                            color: Palette.gold,
+                            fontFeatures: [FontFeature.liningFigures()],
+                          ),
                         ),
                       ),
                     ),

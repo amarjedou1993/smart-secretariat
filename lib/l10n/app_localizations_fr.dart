@@ -3207,4 +3207,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wallNobodyWaiting => 'Personne en attente';
+
+  @override
+  String get visitorMoreDetails => 'Organisation et motif (facultatif)';
+
+  @override
+  String get mySpaceTabMe => 'Moi';
+
+  @override
+  String get mySpaceTabRequests => 'Demandes';
+
+  @override
+  String get mySpaceTabFollow => 'Suivi';
+
+  @override
+  String get perfTabFigures => 'Chiffres';
+
+  @override
+  String get perfTabWait => 'Attente';
+
+  @override
+  String get perfTabDirectorates => 'Directions';
 }

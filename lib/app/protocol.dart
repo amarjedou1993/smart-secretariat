@@ -314,5 +314,9 @@ final builtInProtocolDays = <ProtocolDay>[
 
 /// "Mercredi 9 décembre · 29 Joumada al-Akhira 1448", or [date] alone when
 /// the module is off ([h] null).
-String withHijri(String date, HijriDate? h, {required bool ar}) =>
-    h == null ? date : '$date · ${hijriLabel(h, ar: ar)}';
+/// The Hijri part never breaks inside: when the line is too short it moves
+/// to the next line whole (« 29 جمادى الآخرة 1448 هـ », not « … 1448 » then
+/// « هـ » alone).
+String withHijri(String date, HijriDate? h, {required bool ar}) => h == null
+    ? date
+    : '$date · ${hijriLabel(h, ar: ar).replaceAll(' ', '\u00A0')}';

@@ -38,34 +38,124 @@ class PerformanceScreen extends ConsumerWidget {
       ],
       child: switch (report.value) {
         null => const SkeletonList(count: 3, height: 140),
-        final r => ListView(
-          padding: EdgeInsets.only(bottom: bottom),
-          children: [
-            Reveal(child: _Figures(report: r)),
-            const SizedBox(height: Space.l),
-            Reveal(index: 1, child: _WaitChart(stats: r.current)),
-            const SizedBox(height: Space.l),
-            Reveal(index: 2, child: _Directorates(stats: r.current)),
-            const SizedBox(height: Space.m),
-            Row(
-              children: [
-                const Icon(
-                  PhosphorIconsLight.info,
-                  size: 16,
-                  color: Palette.muted,
-                ),
-                const SizedBox(width: Space.s),
-                Expanded(
-                  child: Text(
-                    l.perfTrial,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: Palette.muted),
+        final r => _PerfBody(report: r, bottom: bottom),
+      },
+    );
+  }
+}
+
+/// Wide: the figures, then the wait chart and the directorates side by
+/// side. Narrower: one of the three at a time, under a segmented bar.
+class _PerfBody extends StatefulWidget {
+  const _PerfBody({required this.report, required this.bottom});
+  final PerfReport report;
+  final double bottom;
+
+  @override
+  State<_PerfBody> createState() => _PerfBodyState();
+}
+
+class _PerfBodyState extends State<_PerfBody> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final r = widget.report;
+    final note = Row(
+      children: [
+        const Icon(PhosphorIconsLight.info, size: 16, color: Palette.muted),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Text(
+            l.perfTrial,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Palette.muted),
+          ),
+        ),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 1100) {
+          return ListView(
+            padding: EdgeInsets.only(bottom: widget.bottom),
+            children: [
+              Reveal(child: _Figures(report: r)),
+              const SizedBox(height: Space.l),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Reveal(
+                      index: 1,
+                      child: _WaitChart(stats: r.current),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: Space.l),
+                  Expanded(
+                    child: Reveal(
+                      index: 2,
+                      child: _Directorates(stats: r.current),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.m),
+              note,
+            ],
+          );
+        }
+        final tabs = [
+          (l.perfTabFigures, _Figures(report: r)),
+          (l.perfTabWait, _WaitChart(stats: r.current)),
+          (l.perfTabDirectorates, _Directorates(stats: r.current)),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SegmentedButton<int>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(
+                selectedBackgroundColor: Palette.gold,
+                selectedForegroundColor: Palette.night,
+                foregroundColor: Palette.text,
+                side: const BorderSide(color: Palette.cardBorder),
+                minimumSize: const Size(0, 48),
+              ),
+              segments: [
+                for (final (i, (label, _)) in tabs.indexed)
+                  ButtonSegment(
+                    value: i,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1, softWrap: false),
+                    ),
+                  ),
               ],
+              selected: {_tab},
+              onSelectionChanged: (v) {
+                HapticFeedback.selectionClick();
+                setState(() => _tab = v.first);
+              },
+            ),
+            const SizedBox(height: Space.m),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: ListView(
+                  key: ValueKey(_tab),
+                  padding: EdgeInsets.only(bottom: widget.bottom),
+                  children: [
+                    tabs[_tab].$2,
+                    const SizedBox(height: Space.m),
+                    note,
+                  ],
+                ),
+              ),
             ),
           ],
-        ),
+        );
       },
     );
   }

@@ -911,5 +911,12 @@
   "wallExit": "الخروج من شاشة الاستقبال",
   "wallOfficeMinister": "مكتب الوزير",
   "wallOfficeSg": "مكتب الأمين العام",
-  "wallNobodyWaiting": "لا أحد في الانتظار"
+  "wallNobodyWaiting": "لا أحد في الانتظار",
+  "visitorMoreDetails": "الجهة وسبب الزيارة (اختياري)",
+  "mySpaceTabMe": "أنا",
+  "mySpaceTabRequests": "الطلبات",
+  "mySpaceTabFollow": "المتابعة",
+  "perfTabFigures": "الأرقام",
+  "perfTabWait": "الانتظار",
+  "perfTabDirectorates": "المديريات"
 }
