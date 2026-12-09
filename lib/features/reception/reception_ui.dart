@@ -272,12 +272,16 @@ class SectionHeading extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Palette.selected,
+                    color: lightPage
+                        ? Palette.goldOnPage.withValues(alpha: .14)
+                        : Palette.selected,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
                     '$count',
-                    style: text.labelMedium?.copyWith(color: Palette.gold),
+                    style: text.labelMedium?.copyWith(
+                      color: Palette.goldOnPage,
+                    ),
                   ),
                 ),
               ],

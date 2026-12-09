@@ -538,7 +538,7 @@ class _PageState extends State<_Page> {
                 alignment: AlignmentDirectional.centerStart,
                 child: SizedBox(
                   width: 132,
-                  child: Frieze(height: 9, opacity: .55),
+                  child: Frieze(height: 9, opacity: lightPage ? .9 : .55),
                 ),
               ),
             ],
