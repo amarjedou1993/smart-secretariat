@@ -482,7 +482,10 @@ class _SectionTitle extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: text.headlineSmall),
+            child: Text(
+              title,
+              style: text.headlineSmall?.copyWith(color: Palette.onPage),
+            ),
           ),
         ),
         if (action != null)
@@ -1038,14 +1041,18 @@ class _PhoneTop extends ConsumerWidget {
                 Text(
                   date,
                   style: text.labelMedium?.copyWith(
-                    color: Palette.gold,
+                    color: Palette.goldOnPage,
                     letterSpacing: .6,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   greeting,
-                  style: text.displaySmall?.copyWith(fontSize: 30, height: 1.1),
+                  style: text.displaySmall?.copyWith(
+                    fontSize: 30,
+                    height: 1.1,
+                    color: Palette.onPage,
+                  ),
                 ),
                 if (name.isNotEmpty)
                   Text(
@@ -1053,7 +1060,7 @@ class _PhoneTop extends ConsumerWidget {
                     style: text.displaySmall?.copyWith(
                       fontSize: 30,
                       height: 1.15,
-                      color: Palette.goldLight,
+                      color: lightPage ? Palette.goldOnPage : Palette.goldLight,
                     ),
                   ),
                 const SizedBox(height: 12),
@@ -1144,7 +1151,7 @@ class _Shortcuts extends StatelessWidget {
           fontSize: 13,
           height: 1.2,
           fontWeight: FontWeight.w600,
-          color: Palette.text,
+          color: Palette.onPage,
         );
         return SizedBox(
           width: width,

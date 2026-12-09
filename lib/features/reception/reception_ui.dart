@@ -261,7 +261,7 @@ class SectionHeading extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.titleLarge,
+                  style: text.titleLarge?.copyWith(color: Palette.onPage),
                 ),
               ),
               if (count != null) ...[

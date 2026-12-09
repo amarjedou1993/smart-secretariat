@@ -472,55 +472,65 @@ class _PageState extends State<_Page> {
     final pad = compact ? 20.0 : Space.xl;
     const motion = Duration(milliseconds: 220);
     final big = compact
-        ? text.displaySmall?.copyWith(fontSize: 30, height: 1.1)
-        : text.displaySmall;
-    final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
+        ? text.displaySmall?.copyWith(
+            fontSize: 30,
+            height: 1.1,
+            color: Palette.onPage,
+          )
+        : text.displaySmall?.copyWith(color: Palette.onPage);
+    final small = text.displaySmall?.copyWith(
+      fontSize: 21,
+      height: 1.2,
+      color: Palette.onPage,
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(pad, compact ? Space.m : Space.l, pad, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showHeader) ...[
-            Row(
-              crossAxisAlignment: folded
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                const _BackArrow(),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AnimatedDefaultTextStyle(
-                        duration: motion,
-                        curve: Curves.easeOutCubic,
-                        style: (folded ? small : big) ?? const TextStyle(),
-                        child: Text(
-                          widget.title,
-                          // Phones: two lines rather than a cut title,
-                          // one once folded.
-                          maxLines: compact && !folded ? 2 : 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (widget.subtitle != null && !compact) ...[
-                        const SizedBox(height: Space.xs),
-                        Text(
-                          widget.subtitle!,
-                          style: text.bodyMedium?.copyWith(
-                            color: Palette.muted,
+            _OnPage(
+              child: Row(
+                crossAxisAlignment: folded
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.start,
+                children: [
+                  const _BackArrow(),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedDefaultTextStyle(
+                          duration: motion,
+                          curve: Curves.easeOutCubic,
+                          style: (folded ? small : big) ?? const TextStyle(),
+                          child: Text(
+                            widget.title,
+                            // Phones: two lines rather than a cut title,
+                            // one once folded.
+                            maxLines: compact && !folded ? 2 : 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
+                        if (widget.subtitle != null && !compact) ...[
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            widget.subtitle!,
+                            style: text.bodyMedium?.copyWith(
+                              color: Palette.onPageMuted,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const NoticeBell(),
-                if (!compact) ...[
-                  const SizedBox(width: Space.l),
-                  const HeaderClock(),
+                  const NoticeBell(),
+                  if (!compact) ...[
+                    const SizedBox(width: Space.l),
+                    const HeaderClock(),
+                  ],
                 ],
-              ],
+              ),
             ),
             if (!compact) ...[
               const SizedBox(height: Space.m),
@@ -634,7 +644,7 @@ class HeaderClock extends ConsumerWidget {
                 fontSize: 30,
                 fontWeight: FontWeight.w200,
                 height: 1,
-                color: Palette.text,
+                color: Palette.onPage,
                 fontFeatures: [
                   FontFeature.liningFigures(),
                   FontFeature.tabularFigures(),
@@ -667,7 +677,7 @@ class _Sidebar extends ConsumerWidget {
     return Container(
       width: 280,
       decoration: BoxDecoration(
-        color: const Color(0x59000000),
+        color: lightPage ? Palette.night : const Color(0x59000000),
         border: BorderDirectional(end: const BorderSide(color: Palette.stroke)),
       ),
       child: Stack(
@@ -2146,4 +2156,34 @@ class _Dot extends StatelessWidget {
       border: Border.all(color: Palette.night, width: 1.5),
     ),
   );
+}
+
+/// Text straight on the page: dark when the page is light (design review),
+/// unchanged otherwise.
+class _OnPage extends StatelessWidget {
+  const _OnPage({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!lightPage) return child;
+    final t = Theme.of(context);
+    return Theme(
+      data: t.copyWith(
+        textTheme: t.textTheme.apply(
+          bodyColor: Palette.onPage,
+          displayColor: Palette.onPage,
+        ),
+      ),
+      child: DefaultTextStyle.merge(
+        style: const TextStyle(color: Palette.onPage),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Public for pages: section titles and labels placed on the page.
+class OnPage extends _OnPage {
+  const OnPage({required super.child});
 }

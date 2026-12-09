@@ -139,7 +139,7 @@ class _Queue extends ConsumerWidget {
                           const Icon(
                             PhosphorIconsLight.arrowsDownUp,
                             size: 16,
-                            color: Palette.muted,
+                            color: Palette.onPageMuted,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -147,7 +147,8 @@ class _Queue extends ConsumerWidget {
                               l.dragToReorder,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: Palette.onPageMuted),
                             ),
                           ),
                         ],

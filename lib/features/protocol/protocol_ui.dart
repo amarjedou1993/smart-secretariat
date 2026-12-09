@@ -82,13 +82,13 @@ class ProtocolDayStrip extends ConsumerWidget {
             const Icon(
               PhosphorIconsLight.moonStars,
               size: 16,
-              color: Palette.gold,
+              color: Palette.goldOnPage,
             ),
             const SizedBox(width: Space.s),
             Flexible(
               child: Text(
                 hijriLabel(h, ar: ar),
-                style: text.bodySmall?.copyWith(color: Palette.gold),
+                style: text.bodySmall?.copyWith(color: Palette.goldOnPage),
               ),
             ),
           ],

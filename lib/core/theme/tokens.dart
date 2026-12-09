@@ -3,7 +3,24 @@ import 'package:flutter/widgets.dart';
 /// Design tokens of the "Nuit et lumière" direction (final mockups, Dec 2026).
 ///
 /// Dark only, by decision of the product owner: there is no light mode.
+/// Design review only: `--dart-define=BG=ivory|grey` paints the page
+/// background light while cards, buttons and the sidebar stay night green.
+const pageTone = String.fromEnvironment('BG');
+const lightPage = pageTone != '';
+
 abstract final class Palette {
+  /// The page background behind the cards.
+  static const page = pageTone == 'grey'
+      ? Color(0xFFEDEFEE)
+      : pageTone == 'ivory'
+      ? Color(0xFFF4F0E6)
+      : night;
+
+  /// Text and icons placed straight on the page (titles, section names).
+  static const onPage = lightPage ? Color(0xFF0A2C22) : text;
+  static const goldOnPage = lightPage ? Color(0xFF8A6A1C) : gold;
+  static const onPageMuted = lightPage ? Color(0xFF55675E) : muted;
+
   /// Base background, deep green-black.
   static const night = Color(0xFF0A2C22);
 

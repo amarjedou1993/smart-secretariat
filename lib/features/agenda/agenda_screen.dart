@@ -361,7 +361,8 @@ class _WeekNavigator extends StatelessWidget {
             child: Text(
               latinDigits(label),
               maxLines: 1,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: Palette.onPage),
             ),
           ),
         ),
@@ -438,7 +439,9 @@ class _WeekStrip extends StatelessWidget {
                   height: compact ? 78 : 96,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(compact ? 16 : 20),
-                    color: isSel ? Palette.selected : Palette.surface,
+                    color: isSel
+                        ? Color.alphaBlend(Palette.selected, Palette.surface)
+                        : Palette.surface,
                     border: Border.all(
                       color: isSel ? Palette.gold : Palette.line,
                       width: isSel ? 1.4 : 1,

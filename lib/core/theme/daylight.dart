@@ -124,6 +124,22 @@ class _DaylightBackgroundState extends State<DaylightBackground> {
 
   @override
   Widget build(BuildContext context) {
+    if (lightPage) {
+      return ColoredBox(
+        color: Palette.page,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const RepaintBoundary(
+              child: CustomPaint(
+                painter: DiamondPatternPainter(color: Color(0x0A0A2C22)),
+              ),
+            ),
+            RepaintBoundary(child: widget.child),
+          ],
+        ),
+      );
+    }
     final light = daylightAt(_now);
     return AnimatedContainer(
       duration: const Duration(seconds: 30),
