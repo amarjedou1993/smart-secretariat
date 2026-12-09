@@ -1792,5 +1792,37 @@
       }
     }
   },
-  "settingsUnsaved": "Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils."
+  "settingsUnsaved": "Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils.",
+  "wallShow": "Afficher sur l'écran d'accueil",
+  "wallShowHint": "Visible par tous dans le hall d'entrée.",
+  "wallTicket": "N° {n}",
+  "@wallTicket": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorRegisteredTicket": "Visiteur enregistré · numéro {n}, à lui indiquer.",
+  "@visitorRegisteredTicket": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "navWall": "Écran d'accueil",
+  "moduleWall": "Écran d'accueil",
+  "moduleWallBody": "Programme public du jour et appel des visiteurs par numéro, sur l'écran du hall.",
+  "wallProgramme": "Programme du jour",
+  "wallCalling": "Appel en cours",
+  "wallProceed": "Veuillez vous présenter.",
+  "wallPatience": "Merci de votre patience : vous serez appelé par votre numéro.",
+  "wallNext": "En attente",
+  "wallNoProgramme": "Aucun événement public aujourd'hui.",
+  "wallWelcome": "Bienvenue",
+  "wallExit": "Quitter l'écran d'accueil",
+  "wallOfficeMinister": "Bureau du Ministre",
+  "wallOfficeSg": "Bureau du Secrétaire général",
+  "wallNobodyWaiting": "Personne en attente"
 }

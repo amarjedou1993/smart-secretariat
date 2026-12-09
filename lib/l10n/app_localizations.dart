@@ -5458,6 +5458,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils.'**
   String get settingsUnsaved;
+
+  /// No description provided for @wallShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher sur l\'écran d\'accueil'**
+  String get wallShow;
+
+  /// No description provided for @wallShowHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible par tous dans le hall d\'entrée.'**
+  String get wallShowHint;
+
+  /// No description provided for @wallTicket.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {n}'**
+  String wallTicket(int n);
+
+  /// No description provided for @visitorRegisteredTicket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteur enregistré · numéro {n}, à lui indiquer.'**
+  String visitorRegisteredTicket(int n);
+
+  /// No description provided for @navWall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écran d\'accueil'**
+  String get navWall;
+
+  /// No description provided for @moduleWall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écran d\'accueil'**
+  String get moduleWall;
+
+  /// No description provided for @moduleWallBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme public du jour et appel des visiteurs par numéro, sur l\'écran du hall.'**
+  String get moduleWallBody;
+
+  /// No description provided for @wallProgramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme du jour'**
+  String get wallProgramme;
+
+  /// No description provided for @wallCalling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel en cours'**
+  String get wallCalling;
+
+  /// No description provided for @wallProceed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez vous présenter.'**
+  String get wallProceed;
+
+  /// No description provided for @wallPatience.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci de votre patience : vous serez appelé par votre numéro.'**
+  String get wallPatience;
+
+  /// No description provided for @wallNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get wallNext;
+
+  /// No description provided for @wallNoProgramme.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun événement public aujourd\'hui.'**
+  String get wallNoProgramme;
+
+  /// No description provided for @wallWelcome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue'**
+  String get wallWelcome;
+
+  /// No description provided for @wallExit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter l\'écran d\'accueil'**
+  String get wallExit;
+
+  /// No description provided for @wallOfficeMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau du Ministre'**
+  String get wallOfficeMinister;
+
+  /// No description provided for @wallOfficeSg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bureau du Secrétaire général'**
+  String get wallOfficeSg;
+
+  /// No description provided for @wallNobodyWaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne en attente'**
+  String get wallNobodyWaiting;
 }
 
 class _AppLocalizationsDelegate

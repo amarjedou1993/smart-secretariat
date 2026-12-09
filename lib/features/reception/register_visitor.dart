@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
+import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
 import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
@@ -75,6 +76,9 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     setState(() => _categoryError = _category == null);
     if (!valid || _category == null) return;
     setState(() => _saving = true);
+    // The next number of the day, told to the visitor for the wall screen.
+    final ticket = (ref.read(todayVisitsProvider).value?.length ?? 0) + 1;
+    final wall = ref.read(moduleOnProvider(AppModule.wall));
     await ref
         .read(receptionProvider)
         .registerVisit(
@@ -89,7 +93,11 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     if (!mounted) return;
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop();
-    toast(context, l.visitorRegistered, icon: PhosphorIconsLight.userCheck);
+    toast(
+      context,
+      wall ? l.visitorRegisteredTicket(ticket) : l.visitorRegistered,
+      icon: PhosphorIconsLight.userCheck,
+    );
   }
 
   @override

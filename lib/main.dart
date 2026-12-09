@@ -68,6 +68,18 @@ Future<void> main() async {
           );
     });
   }
+  // `--dart-define=DEMO_CALL=true`: the first waiting visitor is admitted
+  // after a few seconds (the wall screen calls their number).
+  const call = bool.fromEnvironment('DEMO_CALL');
+  if (backend == Backend.fake && call) {
+    container.listen(todayVisitsProvider, (_, _) {});
+    Future<void>.delayed(const Duration(seconds: 6), () {
+      final waiting = container.read(waitingVisitsProvider);
+      if (waiting.isNotEmpty) {
+        container.read(receptionProvider).admit(waiting.first);
+      }
+    });
+  }
   if (backend == Backend.fake && arrival.isNotEmpty) {
     Future<void>.delayed(const Duration(seconds: 4), () {
       container

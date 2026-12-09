@@ -22,6 +22,7 @@ abstract final class DemoReception {
       int minutes = 30,
       String? location,
       String hostId = host,
+      bool onWall = false,
     }) => Appointment(
       id: id,
       hostId: hostId,
@@ -35,6 +36,7 @@ abstract final class DemoReception {
           location ??
           (hostId == host ? 'Bureau du Ministre' : 'Bureau du SG, 201'),
       createdBy: 'demo',
+      onWall: onWall,
     );
     final d = [for (var i = -1; i <= 6; i++) today.add(Duration(days: i))];
     return [
@@ -81,6 +83,7 @@ abstract final class DemoReception {
         subject: 'Programme du festival',
         minutes: 60,
         location: 'Salle de réunion',
+        onWall: true,
       ),
       a(
         'a5',
@@ -103,6 +106,7 @@ abstract final class DemoReception {
         subject: 'Patrimoine mondial: Ouadane et Oualata',
         minutes: 60,
         location: 'Salle de réunion',
+        onWall: true,
       ),
       a(
         'a7',

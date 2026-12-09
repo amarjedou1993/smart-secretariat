@@ -207,6 +207,14 @@ List<NavDest> _navAll(AppLocalizations l, Role? role) => [
       l.protocolCalendar,
       group: NavGroup.resources,
     ),
+  if ((role?.canReceiveVisitors ?? false) || role == Role.superAdmin)
+    NavDest(
+      '/wall',
+      PhosphorIconsLight.television,
+      PhosphorIconsFill.television,
+      l.navWall,
+      group: NavGroup.resources,
+    ),
   if (role?.canManageVisitorCategories ?? false)
     NavDest(
       '/admin/visitor-categories',

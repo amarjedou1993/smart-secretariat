@@ -1,0 +1,758 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart' show initializeDateFormatting;
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/admin.dart';
+import '../../app/protocol.dart';
+import '../../app/providers.dart';
+import '../../app/reception.dart';
+import '../../core/announcer.dart';
+import '../../core/nav_history.dart';
+import '../../core/theme/daylight.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart' show latinDigits;
+import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../protocol/protocol_ui.dart' show protocolIcon, protocolTitle;
+
+/// How long an admitted visitor's number stays « en cours » on the wall.
+const wallCallFor = Duration(minutes: 4);
+
+/// A call shown on the wall: a ticket number and the office that calls.
+typedef WallCall = ({Visit visit, int ticket, Office office});
+
+/// What the lobby's screen shows, from the visits and appointments of the
+/// offices (pure, so it is tested without a screen).
+({WallCall? current, Map<Office, List<int>> next, List<Appointment> programme})
+wallBoard({
+  required DateTime now,
+  required Map<Office, List<Visit>> visits,
+  required Map<Office, List<Appointment>> agenda,
+}) {
+  WallCall? current;
+  final next = <Office, List<int>>{};
+  for (final MapEntry(key: office, value: day) in visits.entries) {
+    for (final v in day) {
+      final at = v.admittedAt;
+      if (v.status == VisitStatus.withHost &&
+          at != null &&
+          now.difference(at) < wallCallFor &&
+          (current == null || at.isAfter(current.visit.admittedAt!))) {
+        current = (visit: v, ticket: ticketOf(v, day), office: office);
+      }
+    }
+    final waiting = [
+      for (final v in day)
+        if (v.status == VisitStatus.waiting) v,
+    ]..sort((a, b) => a.rank.compareTo(b.rank));
+    next[office] = [for (final v in waiting.take(4)) ticketOf(v, day)];
+  }
+  final programme = [
+    for (final list in agenda.values)
+      for (final a in list)
+        if (a.onWall && a.isActive && a.end.isAfter(now)) a,
+  ]..sort((a, b) => a.start.compareTo(b.start));
+  return (current: current, next: next, programme: programme);
+}
+
+/// The lobby's TV: full screen, French and Arabic side by side, no names of
+/// visitors (calls are by ticket number). Opened from the Menu by a
+/// reception account; Android back or the faint corner button leaves it.
+class WallScreen extends ConsumerStatefulWidget {
+  const WallScreen({super.key});
+
+  @override
+  ConsumerState<WallScreen> createState() => _WallScreenState();
+}
+
+class _WallScreenState extends ConsumerState<WallScreen> {
+  bool _dates = false;
+  String? _lastCall;
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    Future.wait([
+      initializeDateFormatting('fr'),
+      initializeDateFormatting('ar'),
+    ]).then((_) {
+      if (mounted) setState(() => _dates = true);
+    }).ignore();
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  void _leave() {
+    if (!navHistory.back()) context.go('/');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider)();
+    final offices = [
+      Office.minister,
+      if (ref.watch(moduleOnProvider(AppModule.sgOffice))) Office.sg,
+    ];
+    final board = wallBoard(
+      now: now,
+      visits: {
+        for (final o in offices)
+          o: ref.watch(officeVisitsProvider(o.hostId)).value ?? const [],
+      },
+      agenda: {
+        for (final o in offices)
+          o: ref.watch(officeAgendaProvider(o.hostId)).value ?? const [],
+      },
+    );
+    // A new number: one call chime, as in a bank or a clinic.
+    final call = board.current?.visit.id;
+    if (call != null && call != _lastCall) {
+      final first = _lastCall == null && board.current != null;
+      _lastCall = call;
+      if (!first ||
+          now.difference(board.current!.visit.admittedAt!) <
+              const Duration(seconds: 30)) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => ref.read(announcerProvider).chime(Tone.call),
+        );
+      }
+    }
+
+    return BackButtonListener(
+      onBackButtonPressed: () async {
+        _leave();
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: Palette.midnight,
+        body: DaylightBackground(
+          clock: ref.watch(clockProvider),
+          child: Stack(
+            children: [
+              // One 1280 × 720 design, scaled to any screen of the lobby.
+              Positioned.fill(
+                child: FittedBox(
+                  child: SizedBox(
+                    width: 1280,
+                    height: 720,
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: _Board(now: now, board: board, dates: _dates),
+                    ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                top: Space.s,
+                end: Space.s,
+                child: SafeArea(
+                  child: Opacity(
+                    opacity: .35,
+                    child: IconButton(
+                      tooltip: AppLocalizations.of(context).wallExit,
+                      onPressed: _leave,
+                      icon: const Icon(
+                        PhosphorIconsLight.x,
+                        color: Palette.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+AppLocalizations get _fr => lookupAppLocalizations(const Locale('fr'));
+AppLocalizations get _ar => lookupAppLocalizations(const Locale('ar'));
+
+String _hm(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+String _officeFr(Office o) =>
+    o == Office.sg ? _fr.wallOfficeSg : _fr.wallOfficeMinister;
+String _officeAr(Office o) =>
+    o == Office.sg ? _ar.wallOfficeSg : _ar.wallOfficeMinister;
+
+/// Arabic text in the bilingual board.
+class _Ar extends StatelessWidget {
+  const _Ar(
+    this.text, {
+    required this.size,
+    this.color,
+    this.maxLines,
+    this.align,
+  });
+  final String text;
+  final double size;
+  final Color? color;
+  final int? maxLines;
+
+  /// Left in the board's columns, so both languages start on one edge.
+  final TextAlign? align;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    maxLines: maxLines,
+    overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    textAlign: align,
+    textDirection: TextDirection.rtl,
+    style: TextStyle(
+      fontFamily: Fonts.arabic,
+      fontSize: size,
+      height: 1.5,
+      color: color ?? Palette.text,
+    ),
+  );
+}
+
+class _Fr extends StatelessWidget {
+  const _Fr(
+    this.text, {
+    required this.size,
+    this.color,
+    this.serif = false,
+    this.weight,
+    this.maxLines,
+  });
+  final String text;
+  final double size;
+  final Color? color;
+  final bool serif;
+  final FontWeight? weight;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    maxLines: maxLines,
+    overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    style: TextStyle(
+      fontFamily: serif ? Fonts.serif : Fonts.sans,
+      fontSize: size,
+      height: 1.25,
+      fontWeight: weight,
+      color: color ?? Palette.text,
+      fontFeatures: const [FontFeature.liningFigures()],
+    ),
+  );
+}
+
+class _Board extends ConsumerWidget {
+  const _Board({required this.now, required this.board, required this.dates});
+  final DateTime now;
+  final ({
+    WallCall? current,
+    Map<Office, List<int>> next,
+    List<Appointment> programme,
+  })
+  board;
+  final bool dates;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(settingsProvider);
+    final hijri = ref.watch(hijriTodayProvider);
+    final day = DateTime(now.year, now.month, now.day);
+    final events = ref.watch(protocolOfDayProvider(day));
+    String date(String locale) {
+      if (!dates) return '';
+      final t = latinDigits(DateFormat('EEEE d MMMM y', locale).format(now));
+      return locale == 'fr' ? t[0].toUpperCase() + t.substring(1) : t;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(Space.xl),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The hall's clock and the day.
+          SizedBox(
+            width: 400,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const BrandMark(size: 56),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _Fr(s.ministryFr, size: 21, serif: true, maxLines: 1),
+                          _Ar(s.ministryAr, size: 16, color: Palette.gold),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                SizedBox(
+                  height: 168,
+                  child: FittedBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _Fr(_hm(now), size: 72, serif: true),
+                  ),
+                ),
+                const SizedBox(height: Space.s),
+                _Fr(date('fr'), size: 21),
+                _Ar(date('ar'), size: 18, color: Palette.muted),
+                if (hijri != null) ...[
+                  const SizedBox(height: Space.s),
+                  _Fr(
+                    hijriLabel(hijri, ar: false),
+                    size: 16,
+                    color: Palette.gold,
+                  ),
+                  _Ar(
+                    hijriLabel(hijri, ar: true),
+                    size: 16,
+                    color: Palette.gold,
+                  ),
+                ],
+                for (final e in events.take(1)) ...[
+                  const SizedBox(height: Space.m),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.m,
+                      vertical: Space.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.field),
+                      color: Palette.surface,
+                      border: Border.all(
+                        color: Palette.gold.withValues(alpha: .5),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          protocolIcon(e.day.kind),
+                          color: Palette.gold,
+                          size: 24,
+                        ),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _Fr(
+                                protocolTitle(_fr, e.day, false),
+                                size: 16,
+                                weight: FontWeight.w600,
+                              ),
+                              _Ar(protocolTitle(_ar, e.day, true), size: 15),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                const SizedBox(
+                  width: 180,
+                  child: Frieze(height: 9, opacity: .55),
+                ),
+                const SizedBox(height: Space.m),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      child: _Fr(
+                        _fr.wallWelcome,
+                        size: 38,
+                        serif: true,
+                        maxLines: 1,
+                      ),
+                    ),
+                    const SizedBox(width: Space.m),
+                    Flexible(
+                      child: _Ar(
+                        _ar.wallWelcome,
+                        size: 24,
+                        color: Palette.gold,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.xl),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(height: 300, child: _CallCard(call: board.current)),
+                const SizedBox(height: Space.l),
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: _Programme(items: board.programme),
+                      ),
+                      const SizedBox(width: Space.l),
+                      Expanded(flex: 4, child: _Next(next: board.next)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Two-language card title: « Programme du jour · برنامج اليوم ».
+class _Heading extends StatelessWidget {
+  const _Heading(this.fr, this.ar, {this.icon});
+  final String fr;
+  final String ar;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      if (icon != null) ...[
+        Icon(icon, size: 24, color: Palette.gold),
+        const SizedBox(width: Space.sm),
+      ],
+      Expanded(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              flex: 2,
+              child: _Fr(
+                fr.toUpperCase(),
+                size: 14,
+                color: Palette.gold,
+                weight: FontWeight.w600,
+                maxLines: 1,
+              ),
+            ),
+            const SizedBox(width: Space.s),
+            Flexible(
+              child: _Ar(ar, size: 15, color: Palette.gold, maxLines: 1),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _CallCard extends StatelessWidget {
+  const _CallCard({required this.call});
+  final WallCall? call;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = call;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 450),
+      switchInCurve: Curves.easeOutBack,
+      transitionBuilder: (child, a) => FadeTransition(
+        opacity: a,
+        child: ScaleTransition(
+          scale: Tween(begin: .94, end: 1.0).animate(a),
+          child: child,
+        ),
+      ),
+      child: GlassCard(
+        key: ValueKey(c?.visit.id),
+        highlight: c != null,
+        padding: const EdgeInsets.all(Space.xl),
+        child: c == null
+            ? Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: 640,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          PhosphorIconsLight.armchair,
+                          color: Palette.gold,
+                          size: 46,
+                        ),
+                        const SizedBox(height: Space.m),
+                        _Fr(_fr.wallPatience, size: 24, serif: true),
+                        const SizedBox(height: Space.s),
+                        _Ar(_ar.wallPatience, size: 21, color: Palette.muted),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            : Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _Heading(
+                          _fr.wallCalling,
+                          _ar.wallCalling,
+                          icon: PhosphorIconsLight.bellRinging,
+                        ),
+                        const SizedBox(height: Space.l),
+                        _Fr(
+                          _officeFr(c.office),
+                          size: 30,
+                          serif: true,
+                          maxLines: 2,
+                        ),
+                        _Ar(
+                          _officeAr(c.office),
+                          size: 24,
+                          color: Palette.gold,
+                          maxLines: 1,
+                        ),
+                        const SizedBox(height: Space.m),
+                        _Fr(
+                          _fr.wallProceed,
+                          size: 21,
+                          color: Palette.muted,
+                          maxLines: 1,
+                        ),
+                        _Ar(
+                          _ar.wallProceed,
+                          size: 18,
+                          color: Palette.muted,
+                          maxLines: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Space.xl),
+                  // The number, as large as the card allows.
+                  SizedBox(
+                    width: 300,
+                    height: 220,
+                    child: FittedBox(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(
+                              text: 'N° ',
+                              style: TextStyle(fontSize: 30),
+                            ),
+                            TextSpan(text: '${c.ticket}'),
+                          ],
+                        ),
+                        style: const TextStyle(
+                          fontFamily: Fonts.serif,
+                          fontSize: 72,
+                          height: 1,
+                          color: Palette.gold,
+                          fontFeatures: [FontFeature.liningFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _Programme extends StatelessWidget {
+  const _Programme({required this.items});
+  final List<Appointment> items;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    padding: const EdgeInsets.all(Space.l),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(
+          _fr.wallProgramme,
+          _ar.wallProgramme,
+          icon: PhosphorIconsLight.calendarStar,
+        ),
+        const SizedBox(height: Space.m),
+        if (items.isEmpty)
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _Fr(_fr.wallNoProgramme, size: 16, color: Palette.muted),
+                  _Ar(_ar.wallNoProgramme, size: 15, color: Palette.muted),
+                ],
+              ),
+            ),
+          )
+        else
+          Expanded(
+            child: _Fit(
+              children: [
+                for (final (i, a) in items.take(4).indexed) ...[
+                  if (i > 0)
+                    const Divider(height: Space.l, color: Palette.line),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 88,
+                        child: _Fr(
+                          _hm(a.start),
+                          size: 24,
+                          serif: true,
+                          color: Palette.gold,
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _Fr(
+                              a.visitorName,
+                              size: 18,
+                              weight: FontWeight.w600,
+                              maxLines: 1,
+                            ),
+                            if ((a.subject ?? a.organisation) != null)
+                              _Fr(
+                                a.subject ?? a.organisation!,
+                                size: 14,
+                                color: Palette.muted,
+                                maxLines: 1,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+class _Next extends StatelessWidget {
+  const _Next({required this.next});
+  final Map<Office, List<int>> next;
+
+  @override
+  Widget build(BuildContext context) => GlassCard(
+    padding: const EdgeInsets.all(Space.l),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Heading(_fr.wallNext, _ar.wallNext, icon: PhosphorIconsLight.ticket),
+        const SizedBox(height: Space.m),
+        Expanded(
+          child: _Fit(
+            children: [
+              for (final (k, MapEntry(key: office, value: numbers))
+                  in next.entries.indexed) ...[
+                if (k > 0) const SizedBox(height: Space.l),
+                _Fr(
+                  _officeFr(office),
+                  size: 14,
+                  color: Palette.muted,
+                  maxLines: 1,
+                ),
+                _Ar(
+                  _officeAr(office),
+                  size: 13,
+                  color: Palette.muted,
+                  maxLines: 1,
+                  align: TextAlign.left,
+                ),
+                const SizedBox(height: Space.s),
+                if (numbers.isEmpty)
+                  _Fr(_fr.wallNobodyWaiting, size: 15, color: Palette.muted)
+                else
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.s,
+                    children: [
+                      for (final (i, n) in numbers.indexed)
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 64),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Space.m,
+                            vertical: Space.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(Radii.field),
+                            color: i == 0
+                                ? Palette.selected
+                                : Palette.surfaceHigh,
+                            border: Border.all(
+                              color: i == 0
+                                  ? Palette.gold.withValues(alpha: .6)
+                                  : Palette.stroke,
+                            ),
+                          ),
+                          child: _Fr(
+                            '$n',
+                            size: 30,
+                            serif: true,
+                            color: i == 0 ? Palette.gold : Palette.text,
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The card's rows at their size, or a little smaller when more of them
+/// arrive than the TV's card can hold: never cut.
+class _Fit extends StatelessWidget {
+  const _Fit({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.topStart,
+      child: SizedBox(
+        width: box.maxWidth,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    ),
+  );
+}

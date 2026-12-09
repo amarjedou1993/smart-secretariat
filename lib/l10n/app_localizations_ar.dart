@@ -3168,4 +3168,63 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsUnsaved =>
       'تعديلات غير محفوظة: اضغط على «حفظ» لتطبيقها على جميع الأجهزة.';
+
+  @override
+  String get wallShow => 'عرض على شاشة الاستقبال';
+
+  @override
+  String get wallShowHint => 'يراه الجميع في بهو الاستقبال.';
+
+  @override
+  String wallTicket(int n) {
+    return 'رقم $n';
+  }
+
+  @override
+  String visitorRegisteredTicket(int n) {
+    return 'تم تسجيل الزائر · رقمه $n، أخبره به.';
+  }
+
+  @override
+  String get navWall => 'شاشة الاستقبال';
+
+  @override
+  String get moduleWall => 'شاشة الاستقبال';
+
+  @override
+  String get moduleWallBody =>
+      'برنامج اليوم العام ونداء الزوار بالأرقام على شاشة البهو.';
+
+  @override
+  String get wallProgramme => 'برنامج اليوم';
+
+  @override
+  String get wallCalling => 'النداء الحالي';
+
+  @override
+  String get wallProceed => 'تفضلوا بالدخول.';
+
+  @override
+  String get wallPatience => 'شكرا على صبركم، سننادي عليكم برقمكم.';
+
+  @override
+  String get wallNext => 'في الانتظار';
+
+  @override
+  String get wallNoProgramme => 'لا توجد فعاليات عامة اليوم.';
+
+  @override
+  String get wallWelcome => 'مرحبا بكم';
+
+  @override
+  String get wallExit => 'الخروج من شاشة الاستقبال';
+
+  @override
+  String get wallOfficeMinister => 'مكتب الوزير';
+
+  @override
+  String get wallOfficeSg => 'مكتب الأمين العام';
+
+  @override
+  String get wallNobodyWaiting => 'لا أحد في الانتظار';
 }

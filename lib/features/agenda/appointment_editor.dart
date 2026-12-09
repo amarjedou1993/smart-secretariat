@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/phosphor.dart';
 
+import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -63,6 +64,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       widget.existing?.categoryId ?? widget.fromVisit?.categoryId;
   late DateTime _start = widget.start;
   late int _minutes = widget.existing?.minutes ?? 30;
+  late bool _onWall = widget.existing?.onWall ?? false;
   bool _saving = false;
   bool _categoryError = false;
 
@@ -118,6 +120,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       status: base?.status ?? AppointmentStatus.scheduled,
       rescheduledFrom: base?.rescheduledFrom,
       createdBy: base?.createdBy,
+      onWall: _onWall,
     );
     final Appointment saved;
     if (widget.fromVisit != null) {
@@ -239,6 +242,23 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 prefixIcon: const Icon(PhosphorIconsLight.mapPin, size: 20),
               ),
             ),
+            if (ref.watch(moduleOnProvider(AppModule.wall))) ...[
+              const SizedBox(height: Space.s),
+              Material(
+                type: MaterialType.transparency,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _onWall,
+                  onChanged: (v) => setState(() => _onWall = v),
+                  secondary: const Icon(
+                    PhosphorIconsLight.television,
+                    color: Palette.gold,
+                  ),
+                  title: Text(l.wallShow, style: text.titleSmall),
+                  subtitle: Text(l.wallShowHint, style: text.bodySmall),
+                ),
+              ),
+            ],
           ],
         ),
       ),

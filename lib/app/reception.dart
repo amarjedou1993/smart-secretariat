@@ -97,6 +97,51 @@ final todayVisitsProvider = StreamProvider<List<Visit>>((ref) {
       .watchDay(ref.watch(hostIdProvider), today);
 });
 
+/// The visitor's number for the day (1, 2, 3…), by order of arrival in
+/// that office. Reception tells it to the visitor; the lobby's wall screen
+/// calls by number, never by name.
+int ticketOf(Visit v, Iterable<Visit> day) =>
+    1 +
+    day
+        .where(
+          (o) =>
+              o.arrivedAt.isBefore(v.arrivedAt) ||
+              (o.arrivedAt == v.arrivedAt && o.id.compareTo(v.id) < 0),
+        )
+        .length;
+
+/// Ticket numbers of today's visitors in this office, by visit id.
+final ticketsProvider = Provider<Map<String, int>>((ref) {
+  final day = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
+  return {for (final v in day) v.id: ticketOf(v, day)};
+});
+
+/// Today's visitors of one office (the wall screen shows both).
+final officeVisitsProvider = StreamProvider.family<List<Visit>, String>((
+  ref,
+  hostId,
+) {
+  final today = ref.watch(todayProvider).value;
+  if (today == null || ref.watch(_uidProvider) == null) {
+    return const Stream.empty();
+  }
+  return ref.watch(visitRepositoryProvider).watchDay(hostId, today);
+});
+
+/// Today's appointments of one office (the wall screen shows both).
+final officeAgendaProvider = StreamProvider.family<List<Appointment>, String>((
+  ref,
+  hostId,
+) {
+  final today = ref.watch(todayProvider).value;
+  if (today == null || ref.watch(_uidProvider) == null) {
+    return const Stream.empty();
+  }
+  return ref
+      .watch(agendaRepositoryProvider)
+      .watchRange(hostId, today, today.add(const Duration(days: 1)));
+});
+
 final waitingVisitsProvider = Provider<List<Visit>>(
   (ref) => [
     for (final v in ref.watch(todayVisitsProvider).value ?? const <Visit>[])

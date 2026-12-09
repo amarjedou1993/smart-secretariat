@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
+import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
@@ -346,6 +347,11 @@ class VisitCard extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(l.arrivedAt(hm(context, v.arrivedAt)), style: text.bodySmall),
+        if (_ticket(ref, v) case final n?)
+          Text(
+            l.wallTicket(n),
+            style: text.labelMedium?.copyWith(color: Palette.gold),
+          ),
       ],
     );
 
@@ -785,7 +791,7 @@ class _VisitDetails extends ConsumerWidget {
             children: [
               fact(
                 PhosphorIconsLight.clock,
-                l.arrivedAt(hm(context, v.arrivedAt)),
+                _arrival(context, ref, l, v),
                 duration(l, waited),
                 tint: long ? Palette.alert : null,
               ),
@@ -1445,3 +1451,22 @@ class _Expected extends ConsumerWidget {
     );
   }
 }
+
+/// « Arrivé à 11:46 », with the visitor's ticket number when the lobby's
+/// wall screen calls by number.
+String _arrival(
+  BuildContext context,
+  WidgetRef ref,
+  AppLocalizations l,
+  Visit v,
+) {
+  final at = l.arrivedAt(hm(context, v.arrivedAt));
+  final n = _ticket(ref, v);
+  return n == null ? at : '$at · ${l.wallTicket(n)}';
+}
+
+/// The visitor's number of the day, when the wall screen is on.
+int? _ticket(WidgetRef ref, Visit v) =>
+    ref.watch(moduleOnProvider(AppModule.wall))
+    ? ref.watch(ticketsProvider)[v.id]
+    : null;

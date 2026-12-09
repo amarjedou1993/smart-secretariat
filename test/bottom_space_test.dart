@@ -139,9 +139,7 @@ Future<List<String>> _scan(WidgetTester tester, Size size, String route) async {
     box.visitChildren(visit);
     // Phones and portrait tablets: the floating tab bar (64 + 8) and a
     // 16 px breath. Wide: 16 px above the window's edge.
-    final limit = phoneBar
-        ? size.height - 64 - 8 - 16
-        : rect.bottom - 16;
+    final limit = phoneBar ? size.height - 64 - 8 - 16 : rect.bottom - 16;
     if (lowest > limit) {
       final name = (what ?? '').replaceAll('\n', ' ');
       out.add(

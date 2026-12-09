@@ -3147,4 +3147,64 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsUnsaved =>
       'Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils.';
+
+  @override
+  String get wallShow => 'Afficher sur l\'écran d\'accueil';
+
+  @override
+  String get wallShowHint => 'Visible par tous dans le hall d\'entrée.';
+
+  @override
+  String wallTicket(int n) {
+    return 'N° $n';
+  }
+
+  @override
+  String visitorRegisteredTicket(int n) {
+    return 'Visiteur enregistré · numéro $n, à lui indiquer.';
+  }
+
+  @override
+  String get navWall => 'Écran d\'accueil';
+
+  @override
+  String get moduleWall => 'Écran d\'accueil';
+
+  @override
+  String get moduleWallBody =>
+      'Programme public du jour et appel des visiteurs par numéro, sur l\'écran du hall.';
+
+  @override
+  String get wallProgramme => 'Programme du jour';
+
+  @override
+  String get wallCalling => 'Appel en cours';
+
+  @override
+  String get wallProceed => 'Veuillez vous présenter.';
+
+  @override
+  String get wallPatience =>
+      'Merci de votre patience : vous serez appelé par votre numéro.';
+
+  @override
+  String get wallNext => 'En attente';
+
+  @override
+  String get wallNoProgramme => 'Aucun événement public aujourd\'hui.';
+
+  @override
+  String get wallWelcome => 'Bienvenue';
+
+  @override
+  String get wallExit => 'Quitter l\'écran d\'accueil';
+
+  @override
+  String get wallOfficeMinister => 'Bureau du Ministre';
+
+  @override
+  String get wallOfficeSg => 'Bureau du Secrétaire général';
+
+  @override
+  String get wallNobodyWaiting => 'Personne en attente';
 }

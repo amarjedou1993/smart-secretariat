@@ -208,6 +208,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleProtocol,
         l.moduleProtocolBody,
       ),
+      (
+        AppModule.wall,
+        PhosphorIconsLight.television,
+        l.moduleWall,
+        l.moduleWallBody,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

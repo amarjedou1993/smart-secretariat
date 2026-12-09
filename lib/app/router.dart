@@ -36,6 +36,7 @@ import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
 import '../features/performance/performance_screen.dart';
+import '../features/wall/wall_screen.dart';
 import '../features/staff/my_space_screen.dart';
 import 'admin.dart' show settingsProvider;
 import 'providers.dart';
@@ -107,6 +108,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           role != Role.superAdmin) {
         return '/';
       }
+      if (path == '/wall' &&
+          !((role?.canReceiveVisitors ?? false) || role == Role.superAdmin)) {
+        return '/';
+      }
       if ((path == '/agenda' || path == '/protocol') &&
           !(role?.seesAgenda ?? false)) {
         return '/';
@@ -138,6 +143,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         pageBuilder: (_, state) => _page(state, const LoginScreen()),
+      ),
+      // The lobby's TV: full screen, outside the frame with the sidebar.
+      GoRoute(
+        path: '/wall',
+        pageBuilder: (_, state) => _page(state, const WallScreen()),
       ),
       GoRoute(
         path: '/splash',

@@ -391,9 +391,14 @@ class Appointment {
     this.rescheduledFrom,
     this.createdBy,
     this.audienceId,
+    this.onWall = false,
   });
 
   final String id;
+
+  /// Shown in the lobby's « Programme du jour » (wall screen). Off by
+  /// default: the agenda stays private unless the secretariat says so.
+  final bool onWall;
 
   /// Person whose agenda this is (the minister in the pilot).
   final String hostId;
@@ -427,6 +432,7 @@ class Appointment {
     int? minutes,
     AppointmentStatus? status,
     DateTime? rescheduledFrom,
+    bool? onWall,
   }) => Appointment(
     id: id ?? this.id,
     hostId: hostId,
@@ -441,11 +447,13 @@ class Appointment {
     rescheduledFrom: rescheduledFrom ?? this.rescheduledFrom,
     createdBy: createdBy,
     audienceId: audienceId,
+    onWall: onWall ?? this.onWall,
   );
 
   Map<String, Object?> toMap() => {
     'hostId': hostId,
     'visitorName': visitorName,
+    if (onWall) 'onWall': true,
     'organisation': organisation,
     'categoryId': categoryId,
     'subject': subject,
@@ -474,6 +482,7 @@ class Appointment {
     rescheduledFrom: _date(m['rescheduledFrom']),
     createdBy: m['createdBy'] as String?,
     audienceId: m['audienceId'] as String?,
+    onWall: m['onWall'] == true,
   );
 }
 
@@ -1841,7 +1850,10 @@ enum AppModule {
   organs,
   sgOffice,
   performance,
-  protocol;
+  protocol,
+
+  /// The lobby's wall screen: programme of the day, calls by number.
+  wall;
 
   /// The module a page belongs to, or null for a core page.
   static AppModule? ofPath(String path) => switch (path) {
@@ -1853,6 +1865,7 @@ enum AppModule {
     '/admin/organs' => organs,
     '/performance' => performance,
     '/admin/protocol' || '/protocol' => protocol,
+    '/wall' => wall,
     _ => null,
   };
 }

@@ -9,7 +9,10 @@ import 'package:smart_secretariat/data/repositories.dart';
 void main() {
   group('daylight', () {
     test('matches the key moments exactly', () {
-      expect(daylightAt(DateTime(2026, 12, 5, 10, 45)).base, kDaylightKeys[3].base);
+      expect(
+        daylightAt(DateTime(2026, 12, 5, 10, 45)).base,
+        kDaylightKeys[3].base,
+      );
       expect(daylightAt(DateTime(2026, 12, 5, 19, 30)).base, Palette.midnight);
     });
 
