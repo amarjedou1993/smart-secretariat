@@ -1834,5 +1834,9 @@
   "perfTabDirectorates": "Directions",
   "wallOpenAtStart": "Ouvrir cet écran au démarrage de l'appareil",
   "wallOpenAtStartOn": "Cet écran s'ouvrira au démarrage de l'appareil",
-  "wallOpenAtStartOff": "Cet écran ne s'ouvrira plus au démarrage"
+  "wallOpenAtStartOff": "Cet écran ne s'ouvrira plus au démarrage",
+  "roleWallScreen": "Écran d'accueil",
+  "wallSignOut": "Se déconnecter de l'écran d'accueil",
+  "wallSignOutTitle": "Se déconnecter ?",
+  "wallSignOutBody": "Cet écran reviendra à la page de connexion."
 }

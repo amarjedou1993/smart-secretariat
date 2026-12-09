@@ -3257,4 +3257,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallOpenAtStartOff => 'لن تُفتح هذه الشاشة عند التشغيل بعد الآن';
+
+  @override
+  String get roleWallScreen => 'شاشة الاستقبال';
+
+  @override
+  String get wallSignOut => 'تسجيل الخروج من شاشة الاستقبال';
+
+  @override
+  String get wallSignOutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get wallSignOutBody => 'ستعود هذه الشاشة إلى صفحة تسجيل الدخول.';
 }

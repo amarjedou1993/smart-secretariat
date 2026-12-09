@@ -18,7 +18,8 @@ import '../../core/photo.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/app_shell.dart' show latinDigits;
+import '../../core/widgets/app_shell.dart' show FormDialog, latinDigits;
+import '../../core/widgets/modal.dart' show showAppDialog;
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -111,7 +112,38 @@ class _WallScreenState extends ConsumerState<WallScreen> {
     );
   }
 
+  bool get _wallOnly =>
+      ref.read(currentUserProvider).value?.role == Role.wallScreen;
+
+  /// The TV's own account cannot leave the wall by mistake: back does
+  /// nothing, and the corner button signs out after a confirmation.
+  Future<void> _signOut() async {
+    final l = AppLocalizations.of(context);
+    final yes = await showAppDialog<bool>(
+      context: context,
+      builder: (dialogContext) => FormDialog(
+        title: l.wallSignOutTitle,
+        icon: PhosphorIconsLight.signOut,
+        maxWidth: 460,
+        actions: [
+          PillButton(
+            label: l.cancel,
+            kind: PillKind.ghost,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+          ),
+          PillButton(
+            label: l.signOut,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+          ),
+        ],
+        child: Text(l.wallSignOutBody),
+      ),
+    );
+    if (yes ?? false) await ref.read(authRepositoryProvider).signOut();
+  }
+
   void _leave() {
+    if (_wallOnly) return;
     if (!navHistory.back()) context.go('/');
   }
 
@@ -147,6 +179,8 @@ class _WallScreenState extends ConsumerState<WallScreen> {
       }
     }
 
+    final wallOnly =
+        ref.watch(currentUserProvider).value?.role == Role.wallScreen;
     return BackButtonListener(
       onBackButtonPressed: () async {
         _leave();
@@ -180,27 +214,39 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          tooltip: AppLocalizations.of(context).wallOpenAtStart,
-                          isSelected: WallStart.enabled,
-                          onPressed: _togglePin,
-                          icon: const Icon(
-                            PhosphorIconsLight.pushPin,
-                            color: Palette.muted,
+                        if (wallOnly)
+                          IconButton(
+                            tooltip: AppLocalizations.of(context).wallSignOut,
+                            onPressed: _signOut,
+                            icon: const Icon(
+                              PhosphorIconsLight.signOut,
+                              color: Palette.muted,
+                            ),
+                          )
+                        else ...[
+                          IconButton(
+                            tooltip: AppLocalizations.of(context)
+                                .wallOpenAtStart,
+                            isSelected: WallStart.enabled,
+                            onPressed: _togglePin,
+                            icon: const Icon(
+                              PhosphorIconsLight.pushPin,
+                              color: Palette.muted,
+                            ),
+                            selectedIcon: const Icon(
+                              PhosphorIconsFill.pushPin,
+                              color: Palette.gold,
+                            ),
                           ),
-                          selectedIcon: const Icon(
-                            PhosphorIconsFill.pushPin,
-                            color: Palette.gold,
+                          IconButton(
+                            tooltip: AppLocalizations.of(context).wallExit,
+                            onPressed: _leave,
+                            icon: const Icon(
+                              PhosphorIconsLight.x,
+                              color: Palette.muted,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: AppLocalizations.of(context).wallExit,
-                          onPressed: _leave,
-                          icon: const Icon(
-                            PhosphorIconsLight.x,
-                            color: Palette.muted,
-                          ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -480,6 +526,7 @@ class _Heading extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
+              flex: 3,
               child: _Fr(
                 fr.toUpperCase(),
                 size: 14,
@@ -490,6 +537,7 @@ class _Heading extends StatelessWidget {
             ),
             const SizedBox(width: Space.s),
             Flexible(
+              flex: 2,
               child: _Ar(ar, size: 15, color: Palette.gold, maxLines: 1),
             ),
           ],

@@ -31,7 +31,10 @@ enum Role {
   superAdmin,
 
   /// The Secretary General's own secretary.
-  sgSecretariat;
+  sgSecretariat,
+
+  /// The lobby's TV: signs in, shows the wall screen, and nothing else.
+  wallScreen;
 
   /// Heads an office: decides requests, signs folders, gives instructions.
   bool get isPrincipal => this == minister || this == secretaryGeneral;

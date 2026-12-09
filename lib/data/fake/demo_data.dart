@@ -316,6 +316,14 @@ abstract final class DemoData {
       email: 'accueil@demo.mr',
     ),
     Account(
+      uid: 'u-wall',
+      displayName: "Écran d'accueil",
+      initials: 'EA',
+      role: Role.wallScreen,
+      kind: AccountKind.dashboard,
+      email: 'ecran@demo.mr',
+    ),
+    Account(
       uid: 'u-admin',
       displayName: 'Super-administrateur',
       initials: 'SA',
@@ -374,6 +382,16 @@ abstract final class DemoData {
         displayName: 'Accueil',
         initials: 'AC',
         role: Role.reception,
+      ),
+    ),
+    'ecran@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(
+        uid: 'u-wall',
+        personId: 'wall',
+        displayName: "Écran d'accueil",
+        initials: 'EA',
+        role: Role.wallScreen,
       ),
     ),
     'admin@demo.mr': (

@@ -3238,4 +3238,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wallOpenAtStartOff => 'Cet écran ne s\'ouvrira plus au démarrage';
+
+  @override
+  String get roleWallScreen => 'Écran d\'accueil';
+
+  @override
+  String get wallSignOut => 'Se déconnecter de l\'écran d\'accueil';
+
+  @override
+  String get wallSignOutTitle => 'Se déconnecter ?';
+
+  @override
+  String get wallSignOutBody => 'Cet écran reviendra à la page de connexion.';
 }

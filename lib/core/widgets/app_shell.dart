@@ -1280,6 +1280,7 @@ String roleName(AppLocalizations l, Role r) => switch (r) {
   Role.adviser => l.roleAdviser,
   Role.chargeDeMission => l.roleChargeDeMission,
   Role.superAdmin => l.roleSuperAdmin,
+  Role.wallScreen => l.roleWallScreen,
 };
 
 /// Small rounded status label ("Visible", "Tablette").

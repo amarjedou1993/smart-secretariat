@@ -5626,6 +5626,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cet écran ne s\'ouvrira plus au démarrage'**
   String get wallOpenAtStartOff;
+
+  /// No description provided for @roleWallScreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écran d\'accueil'**
+  String get roleWallScreen;
+
+  /// No description provided for @wallSignOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter de l\'écran d\'accueil'**
+  String get wallSignOut;
+
+  /// No description provided for @wallSignOutTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter ?'**
+  String get wallSignOutTitle;
+
+  /// No description provided for @wallSignOutBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet écran reviendra à la page de connexion.'**
+  String get wallSignOutBody;
 }
 
 class _AppLocalizationsDelegate

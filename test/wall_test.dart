@@ -160,4 +160,50 @@ void main() {
     expect(find.text('Ahmed Salem Ould Mohamed'), findsWidgets);
     expect(find.textContaining('Brahim'), findsNothing);
   });
+
+  testWidgets('the wall account sees the wall and nothing else', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final auth = FakeAuthRepository();
+    await auth.signInWithEmail('ecran@demo.mr', 'demo1234');
+    final c = ProviderContainer(
+      overrides: [
+        surfaceProvider.overrideWithValue(Surface.device),
+        authRepositoryProvider.overrideWithValue(auth),
+        announcerProvider.overrideWithValue(SilentAnnouncer()),
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 10, 47)),
+      ],
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const SmartSecretariatApp(),
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(c.read(routerProvider).state.uri.path, '/wall');
+    for (final path in ['/', '/agenda', '/visitors', '/admin/settings']) {
+      c.read(routerProvider).go(path);
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(c.read(routerProvider).state.uri.path, '/wall', reason: path);
+    }
+    // Back keeps the TV on the wall.
+    await tester.binding.handlePopRoute();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(c.read(routerProvider).state.uri.path, '/wall');
+    expect(
+      find.byTooltip("Se déconnecter de l'écran d'accueil"),
+      findsOneWidget,
+    );
+  });
 }

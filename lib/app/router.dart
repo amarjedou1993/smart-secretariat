@@ -96,6 +96,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 !back.startsWith('/login') &&
                 !back.startsWith('/splash')
             ? back
+            : auth.currentUser?.role == Role.wallScreen
+            ? '/wall'
             : WallStart.enabled &&
                   ((auth.currentUser?.role.canReceiveVisitors ?? false))
             ? '/wall'
@@ -103,6 +105,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       final role = auth.currentUser?.role;
       final path = state.matchedLocation;
+      // The lobby's TV account: the wall and nothing else.
+      if (role == Role.wallScreen) return path == '/wall' ? null : '/wall';
       if ((path == '/admin/accounts' ||
               path == '/admin/visitor-categories' ||
               path == '/admin/audit' ||
