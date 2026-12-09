@@ -1581,7 +1581,13 @@ class _DayList extends ConsumerWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: color.withValues(alpha: .4)),
-                      color: color.withValues(alpha: .07),
+                      // On a light page the card needs its own night base.
+                      color: lightPage
+                          ? Color.alphaBlend(
+                              color.withValues(alpha: .07),
+                              Palette.surface,
+                            )
+                          : color.withValues(alpha: .07),
                     ),
                     child: Row(
                       children: [
