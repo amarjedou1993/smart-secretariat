@@ -76,7 +76,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         ),
       ],
       child: Padding(
-        padding: const EdgeInsets.only(bottom: Space.l),
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         child: TableFrame(
           columns: [
             TCol(l.colPerson, flex: 4),

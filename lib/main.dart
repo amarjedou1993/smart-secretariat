@@ -14,6 +14,7 @@ const _backendDefine = String.fromEnvironment('BACKEND');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await WallStart.load();
   var backend = Backend.fake;
   final options = DefaultFirebaseOptions.currentPlatform;
   if (_backendDefine != 'fake' && options != null) {

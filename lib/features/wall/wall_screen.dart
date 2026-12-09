@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,8 +11,10 @@ import '../../app/admin.dart';
 import '../../app/protocol.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
+import '../../app/staff.dart' show staffPeopleProvider;
 import '../../core/announcer.dart';
 import '../../core/nav_history.dart';
+import '../../core/photo.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
@@ -19,6 +23,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart' show toast;
 import '../protocol/protocol_ui.dart' show protocolIcon, protocolTitle;
 
 /// How long an admitted visitor's number stays « en cours » on the wall.
@@ -93,6 +98,19 @@ class _WallScreenState extends ConsumerState<WallScreen> {
     super.dispose();
   }
 
+  Future<void> _togglePin() async {
+    final on = !WallStart.enabled;
+    await WallStart.set(on);
+    if (!mounted) return;
+    setState(() {});
+    final l = AppLocalizations.of(context);
+    toast(
+      context,
+      on ? l.wallOpenAtStartOn : l.wallOpenAtStartOff,
+      icon: PhosphorIconsLight.pushPin,
+    );
+  }
+
   void _leave() {
     if (!navHistory.back()) context.go('/');
   }
@@ -159,13 +177,31 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                 child: SafeArea(
                   child: Opacity(
                     opacity: .35,
-                    child: IconButton(
-                      tooltip: AppLocalizations.of(context).wallExit,
-                      onPressed: _leave,
-                      icon: const Icon(
-                        PhosphorIconsLight.x,
-                        color: Palette.muted,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: AppLocalizations.of(context).wallOpenAtStart,
+                          isSelected: WallStart.enabled,
+                          onPressed: _togglePin,
+                          icon: const Icon(
+                            PhosphorIconsLight.pushPin,
+                            color: Palette.muted,
+                          ),
+                          selectedIcon: const Icon(
+                            PhosphorIconsFill.pushPin,
+                            color: Palette.gold,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: AppLocalizations.of(context).wallExit,
+                          onPressed: _leave,
+                          icon: const Icon(
+                            PhosphorIconsLight.x,
+                            color: Palette.muted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -444,7 +480,6 @@ class _Heading extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-              flex: 2,
               child: _Fr(
                 fr.toUpperCase(),
                 size: 14,
@@ -464,13 +499,38 @@ class _Heading extends StatelessWidget {
   );
 }
 
-class _CallCard extends StatelessWidget {
+class _CallCard extends ConsumerWidget {
   const _CallCard({required this.call});
   final WallCall? call;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = call;
+    final heads = ref.watch(_headsProvider);
+    final shown = [
+      Office.minister,
+      if (ref.watch(moduleOnProvider(AppModule.sgOffice))) Office.sg,
+    ].where(heads.containsKey).toList();
+    final head = c == null ? null : heads[c.office];
+    Widget patience(bool center) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: center
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        const Icon(PhosphorIconsLight.armchair, color: Palette.gold, size: 46),
+        const SizedBox(height: Space.m),
+        _Fr(_fr.wallPatience, size: 24, serif: true, maxLines: 3),
+        const SizedBox(height: Space.s),
+        _Ar(
+          _ar.wallPatience,
+          size: 21,
+          color: Palette.muted,
+          maxLines: 2,
+          align: center ? null : TextAlign.left,
+        ),
+      ],
+    );
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 450),
       switchInCurve: Curves.easeOutBack,
@@ -486,30 +546,49 @@ class _CallCard extends StatelessWidget {
         highlight: c != null,
         padding: const EdgeInsets.all(Space.xl),
         child: c == null
-            ? Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                    width: 640,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+            ? (heads.isEmpty
+                  ? Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: SizedBox(width: 640, child: patience(true)),
+                      ),
+                    )
+                  : Row(
                       children: [
-                        const Icon(
-                          PhosphorIconsLight.armchair,
-                          color: Palette.gold,
-                          size: 46,
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, box) => FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: SizedBox(
+                                width: box.maxWidth,
+                                child: patience(false),
+                              ),
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: Space.m),
-                        _Fr(_fr.wallPatience, size: 24, serif: true),
-                        const SizedBox(height: Space.s),
-                        _Ar(_ar.wallPatience, size: 21, color: Palette.muted),
+                        for (final o in shown) ...[
+                          const SizedBox(width: Space.l),
+                          SizedBox(
+                            width: 184,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _ArchPortrait(person: heads[o]!, width: 128),
+                                const SizedBox(height: Space.s),
+                                _HeadCaption(person: heads[o]!, center: true),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
-                    ),
-                  ),
-                ),
-              )
+                    ))
             : Row(
                 children: [
+                  if (head != null) ...[
+                    _ArchPortrait(person: head, width: 152),
+                    const SizedBox(width: Space.l),
+                  ],
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -549,7 +628,7 @@ class _CallCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: Space.xl),
+                  SizedBox(width: head == null ? Space.xl : Space.l),
                   // The number, as large as the card allows; it lands with
                   // a small bounce and a gold glow, so eyes in the hall
                   // catch the change.
@@ -577,8 +656,8 @@ class _CallCard extends StatelessWidget {
                       ),
                     ),
                     child: SizedBox(
-                      width: 300,
-                      height: 220,
+                      width: head == null ? 300 : 200,
+                      height: head == null ? 220 : 190,
                       child: FittedBox(
                         child: Text.rich(
                           TextSpan(
@@ -685,79 +764,115 @@ class _Programme extends StatelessWidget {
   );
 }
 
-class _Next extends StatelessWidget {
+class _Next extends ConsumerWidget {
   const _Next({required this.next});
   final Map<Office, List<int>> next;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    padding: const EdgeInsets.all(Space.l),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Heading(_fr.wallNext, _ar.wallNext, icon: PhosphorIconsLight.ticket),
-        const SizedBox(height: Space.m),
-        Expanded(
-          child: _Fit(
-            children: [
-              for (final (k, MapEntry(key: office, value: numbers))
-                  in next.entries.indexed) ...[
-                if (k > 0) const SizedBox(height: Space.l),
-                _Fr(
-                  _officeFr(office),
-                  size: 14,
-                  color: Palette.muted,
-                  maxLines: 1,
-                ),
-                _Ar(
-                  _officeAr(office),
-                  size: 13,
-                  color: Palette.muted,
-                  maxLines: 1,
-                  align: TextAlign.left,
-                ),
-                const SizedBox(height: Space.s),
-                if (numbers.isEmpty)
-                  _Fr(_fr.wallNobodyWaiting, size: 15, color: Palette.muted)
-                else
-                  Wrap(
-                    spacing: Space.s,
-                    runSpacing: Space.s,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final heads = ref.watch(_headsProvider);
+    return GlassCard(
+      padding: const EdgeInsets.all(Space.l),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Heading(_fr.wallNext, _ar.wallNext, icon: PhosphorIconsLight.ticket),
+          const SizedBox(height: Space.m),
+          Expanded(
+            child: _Fit(
+              children: [
+                for (final (k, MapEntry(key: office, value: numbers))
+                    in next.entries.indexed) ...[
+                  if (k > 0) const SizedBox(height: Space.l),
+                  Row(
                     children: [
-                      for (final (i, n) in numbers.indexed)
+                      if (heads[office] case final head?) ...[
                         Container(
-                          constraints: const BoxConstraints(minWidth: 64),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Space.m,
-                            vertical: Space.xs,
-                          ),
+                          width: 40,
+                          height: 40,
+                          padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Radii.field),
-                            color: i == 0
-                                ? Palette.selected
-                                : Palette.surfaceHigh,
+                            shape: BoxShape.circle,
                             border: Border.all(
-                              color: i == 0
-                                  ? Palette.gold.withValues(alpha: .6)
-                                  : Palette.stroke,
+                              color: Palette.gold.withValues(alpha: .7),
                             ),
                           ),
-                          child: _Fr(
-                            '$n',
-                            size: 30,
-                            serif: true,
-                            color: i == 0 ? Palette.gold : Palette.text,
+                          child: ClipOval(
+                            child: PersonPortrait(
+                              name: head.fullName,
+                              initials: head.initials,
+                              photo: photoProvider(head.photoUrl),
+                              radius: 0,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: Space.s),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _Fr(
+                              _officeFr(office),
+                              size: 14,
+                              color: Palette.muted,
+                              maxLines: 1,
+                            ),
+                            _Ar(
+                              _officeAr(office),
+                              size: 13,
+                              color: Palette.muted,
+                              maxLines: 1,
+                              align: TextAlign.left,
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
+                  const SizedBox(height: Space.s),
+                  if (numbers.isEmpty)
+                    _Fr(_fr.wallNobodyWaiting, size: 15, color: Palette.muted)
+                  else
+                    Wrap(
+                      spacing: Space.s,
+                      runSpacing: Space.s,
+                      children: [
+                        for (final (i, n) in numbers.indexed)
+                          Container(
+                            constraints: const BoxConstraints(minWidth: 64),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.m,
+                              vertical: Space.xs,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(Radii.field),
+                              color: i == 0
+                                  ? Palette.selected
+                                  : Palette.surfaceHigh,
+                              border: Border.all(
+                                color: i == 0
+                                    ? Palette.gold.withValues(alpha: .6)
+                                    : Palette.stroke,
+                              ),
+                            ),
+                            child: _Fr(
+                              '$n',
+                              size: 30,
+                              serif: true,
+                              color: i == 0 ? Palette.gold : Palette.text,
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 /// The card's rows at their size, or a little smaller when more of them
@@ -781,4 +896,180 @@ class _Fit extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The head of each office shown on the wall (Minister, SG), from the
+/// directory. Missing when the directory has no such person yet.
+final _headsProvider = Provider<Map<Office, Person>>((ref) {
+  final people = ref.watch(staffPeopleProvider).value ?? const <Person>[];
+  final heads = <Office, Person>{};
+  for (final p in people.where((p) => p.active)) {
+    final office = switch (p.role) {
+      Role.minister => Office.minister,
+      Role.secretaryGeneral => Office.sg,
+      _ => null,
+    };
+    if (office != null) heads.putIfAbsent(office, () => p);
+  }
+  return heads;
+});
+
+/// A round-topped arch, like the doorways of the old ksour.
+Path _archPath(Size s) {
+  final r = s.width / 2;
+  return Path()
+    ..moveTo(0, s.height)
+    ..lineTo(0, r)
+    ..arcTo(Rect.fromLTWH(0, 0, s.width, s.width), math.pi, math.pi, false)
+    ..lineTo(s.width, s.height)
+    ..close();
+}
+
+class _ArchClip extends CustomClipper<Path> {
+  const _ArchClip();
+  @override
+  Path getClip(Size size) => _archPath(size);
+  @override
+  bool shouldReclip(_ArchClip oldClipper) => false;
+}
+
+/// Gold double hairline around the arch, brighter at the top.
+class _ArchFrame extends CustomPainter {
+  const _ArchFrame();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final gold = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFF6E3A6), Palette.gold, Color(0x66D4B25A)],
+      ).createShader(rect);
+    canvas.drawPath(_archPath(size), gold);
+    const inset = 7.0;
+    canvas.save();
+    canvas.translate(inset, inset);
+    canvas.drawPath(
+      _archPath(Size(size.width - 2 * inset, size.height - 2 * inset)),
+      gold
+        ..strokeWidth = 1
+        ..color = Palette.gold.withValues(alpha: .45),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_ArchFrame oldDelegate) => false;
+}
+
+/// The head's portrait in a gold arch, with a soft glow behind it.
+class _ArchPortrait extends StatelessWidget {
+  const _ArchPortrait({required this.person, required this.width});
+  final Person person;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = width * 1.3;
+    final photo = photoProvider(person.photoUrl);
+    return SizedBox(
+      width: width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(width / 2)),
+          boxShadow: [
+            BoxShadow(
+              color: Palette.gold.withValues(alpha: .18),
+              blurRadius: 40,
+              spreadRadius: 2,
+            ),
+            const BoxShadow(
+              color: Color(0x66000000),
+              blurRadius: 24,
+              offset: Offset(0, 12),
+            ),
+          ],
+        ),
+        child: CustomPaint(
+          foregroundPainter: const _ArchFrame(),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.xs),
+            child: ClipPath(
+              clipper: const _ArchClip(),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (photo != null)
+                    Image(
+                      image: photo,
+                      fit: BoxFit.cover,
+                      alignment: const Alignment(0, -.5),
+                      gaplessPlayback: true,
+                    )
+                  else
+                    PersonPortrait(
+                      name: person.fullName,
+                      initials: person.initials,
+                      radius: 0,
+                    ),
+                  // A warm light from above and a deep base, so any photo
+                  // sits in the night-green of the board.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0, .55, 1],
+                        colors: [
+                          Color(0x14F6E3A6),
+                          Color(0x00000000),
+                          Color(0x99072219),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The head's name and title under or beside the arch, in FR and AR.
+class _HeadCaption extends StatelessWidget {
+  const _HeadCaption({required this.person, this.center = false});
+  final Person person;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    final align = center ? TextAlign.center : TextAlign.left;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: center
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        // The whole name, a little smaller when it is long: never cut.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _Fr(person.fullName, size: 16, serif: true, maxLines: 1),
+        ),
+        _Ar(
+          person.titleAr,
+          size: 14,
+          color: Palette.gold,
+          maxLines: 1,
+          align: align,
+        ),
+      ],
+    );
+  }
 }

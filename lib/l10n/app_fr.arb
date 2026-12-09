@@ -1831,5 +1831,8 @@
   "mySpaceTabFollow": "Suivi",
   "perfTabFigures": "Chiffres",
   "perfTabWait": "Attente",
-  "perfTabDirectorates": "Directions"
+  "perfTabDirectorates": "Directions",
+  "wallOpenAtStart": "Ouvrir cet écran au démarrage de l'appareil",
+  "wallOpenAtStartOn": "Cet écran s'ouvrira au démarrage de l'appareil",
+  "wallOpenAtStartOff": "Cet écran ne s'ouvrira plus au démarrage"
 }

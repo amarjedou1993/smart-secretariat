@@ -308,6 +308,14 @@ abstract final class DemoData {
       email: 'directeur@demo.mr',
     ),
     Account(
+      uid: 'u-hall',
+      displayName: 'Accueil',
+      initials: 'AC',
+      role: Role.reception,
+      kind: AccountKind.dashboard,
+      email: 'accueil@demo.mr',
+    ),
+    Account(
       uid: 'u-admin',
       displayName: 'Super-administrateur',
       initials: 'SA',
@@ -356,6 +364,16 @@ abstract final class DemoData {
         displayName: 'Sidi Mohamed Ould Brahim',
         initials: 'SB',
         role: Role.director,
+      ),
+    ),
+    'accueil@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(
+        uid: 'u-hall',
+        personId: 'hall',
+        displayName: 'Accueil',
+        initials: 'AC',
+        role: Role.reception,
       ),
     ),
     'admin@demo.mr': (

@@ -123,4 +123,41 @@ void main() {
     }
     expect(c.read(routerProvider).state.uri.path, isNot('/wall'));
   });
+
+  testWidgets('a hall device pinned to the wall opens it after sign-in', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    WallStart.enabled = true;
+    addTearDown(() => WallStart.enabled = false);
+    final auth = FakeAuthRepository();
+    final c = ProviderContainer(
+      overrides: [
+        surfaceProvider.overrideWithValue(Surface.device),
+        authRepositoryProvider.overrideWithValue(auth),
+        announcerProvider.overrideWithValue(SilentAnnouncer()),
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 7, 10, 47)),
+      ],
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const SmartSecretariatApp(),
+      ),
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await auth.signInWithEmail('accueil@demo.mr', 'demo1234');
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(c.read(routerProvider).state.uri.path, '/wall');
+    // The heads of both offices are on the board, never a visitor's name.
+    expect(find.text('Ahmed Salem Ould Mohamed'), findsWidgets);
+    expect(find.textContaining('Brahim'), findsNothing);
+  });
 }

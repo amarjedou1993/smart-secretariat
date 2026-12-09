@@ -23,6 +23,7 @@ import '../features/brief/brief_screen.dart';
 import '../features/folders/folders_screen.dart';
 import '../features/search/command_palette.dart';
 import '../features/reception/visitors_screen.dart';
+import 'reception.dart' show WallStart;
 import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
 import '../features/staff/instructions_screen.dart';
@@ -95,6 +96,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 !back.startsWith('/login') &&
                 !back.startsWith('/splash')
             ? back
+            : WallStart.enabled &&
+                  ((auth.currentUser?.role.canReceiveVisitors ?? false))
+            ? '/wall'
             : '/';
       }
       final role = auth.currentUser?.role;

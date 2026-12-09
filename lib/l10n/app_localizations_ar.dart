@@ -3248,4 +3248,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get perfTabDirectorates => 'المديريات';
+
+  @override
+  String get wallOpenAtStart => 'فتح هذه الشاشة عند تشغيل الجهاز';
+
+  @override
+  String get wallOpenAtStartOn => 'ستُفتح هذه الشاشة عند تشغيل الجهاز';
+
+  @override
+  String get wallOpenAtStartOff => 'لن تُفتح هذه الشاشة عند التشغيل بعد الآن';
 }

@@ -918,5 +918,8 @@
   "mySpaceTabFollow": "المتابعة",
   "perfTabFigures": "الأرقام",
   "perfTabWait": "الانتظار",
-  "perfTabDirectorates": "المديريات"
+  "perfTabDirectorates": "المديريات",
+  "wallOpenAtStart": "فتح هذه الشاشة عند تشغيل الجهاز",
+  "wallOpenAtStartOn": "ستُفتح هذه الشاشة عند تشغيل الجهاز",
+  "wallOpenAtStartOff": "لن تُفتح هذه الشاشة عند التشغيل بعد الآن"
 }

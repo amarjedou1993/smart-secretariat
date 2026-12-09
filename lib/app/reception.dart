@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
 import 'admin.dart';
@@ -389,3 +390,28 @@ class ReceptionService {
 }
 
 String? _blank(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
+
+/// This device opens the wall screen (« Écran d'accueil ») by itself after
+/// sign-in: the hall's TV box restarts straight on the board. Kept on the
+/// device only, never in the account.
+abstract final class WallStart {
+  static const _key = 'wall_on_start';
+  static bool enabled = false;
+
+  static Future<void> load() async {
+    try {
+      enabled = (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+    } on Object {
+      enabled = false; // No storage (tests).
+    }
+  }
+
+  static Future<void> set(bool on) async {
+    enabled = on;
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_key, on);
+    } on Object {
+      // No storage (tests): the choice lasts this run.
+    }
+  }
+}

@@ -5608,6 +5608,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Directions'**
   String get perfTabDirectorates;
+
+  /// No description provided for @wallOpenAtStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir cet écran au démarrage de l\'appareil'**
+  String get wallOpenAtStart;
+
+  /// No description provided for @wallOpenAtStartOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet écran s\'ouvrira au démarrage de l\'appareil'**
+  String get wallOpenAtStartOn;
+
+  /// No description provided for @wallOpenAtStartOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cet écran ne s\'ouvrira plus au démarrage'**
+  String get wallOpenAtStartOff;
 }
 
 class _AppLocalizationsDelegate

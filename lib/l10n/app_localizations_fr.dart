@@ -3228,4 +3228,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get perfTabDirectorates => 'Directions';
+
+  @override
+  String get wallOpenAtStart => 'Ouvrir cet écran au démarrage de l\'appareil';
+
+  @override
+  String get wallOpenAtStartOn =>
+      'Cet écran s\'ouvrira au démarrage de l\'appareil';
+
+  @override
+  String get wallOpenAtStartOff => 'Cet écran ne s\'ouvrira plus au démarrage';
 }
