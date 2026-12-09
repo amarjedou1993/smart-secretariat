@@ -849,8 +849,8 @@ class _HeroBanner extends ConsumerWidget {
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
               colors: [
-                const Color(0xFF0D3428),
-                Color.lerp(const Color(0xFF123F30), light.glow, .35)!,
+                Palette.surfaceLow,
+                Color.lerp(Palette.surfaceTop, light.glow, .35)!,
               ],
             ),
             boxShadow: Elevation.lifted,

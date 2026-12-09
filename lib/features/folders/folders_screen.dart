@@ -156,13 +156,13 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
       segments: [
         ButtonSegment(
           value: _Tab.toSign,
-          label: Text('${l.foldersToSign} · ${waiting.length}'),
+          label: _OneLine('${l.foldersToSign} · ${waiting.length}'),
         ),
         ButtonSegment(
           value: _Tab.toHandBack,
-          label: Text('${l.foldersToHandBack} · ${toHandBack.length}'),
+          label: _OneLine('${l.foldersToHandBack} · ${toHandBack.length}'),
         ),
-        ButtonSegment(value: _Tab.done, label: Text(l.foldersDone)),
+        ButtonSegment(value: _Tab.done, label: _OneLine(l.foldersDone)),
       ],
       selected: {_tab},
       onSelectionChanged: (v) {
@@ -1869,4 +1869,17 @@ class _MyFolderRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A segment label that shrinks a little rather than wrap on a phone.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
 }

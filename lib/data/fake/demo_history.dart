@@ -185,10 +185,11 @@ class DemoHistory {
             priority: FolderPriority.values[r.nextInt(10) < 7 ? 0 : 1],
             receivedAt: received,
             receivedBy: 'Secrétariat du SG',
-            status: r.nextInt(8) == 0
-                ? FolderStatus.returned
-                : FolderStatus.signed,
+            // Past folders went back to their directorate long ago: only
+            // today's demo folders wait to be handed back.
+            status: FolderStatus.handedBack,
             decidedAt: decided,
+            handedBackAt: decided.add(Duration(hours: 1 + r.nextInt(20))),
             visaAt: received.add(const Duration(hours: 1)),
             visaBy: 'Secrétaire général',
           ),

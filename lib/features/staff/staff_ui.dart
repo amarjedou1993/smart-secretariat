@@ -220,7 +220,7 @@ class AudienceCard extends ConsumerWidget {
           colors: [
             Color.alphaBlend(
               color.withValues(alpha: r.isOpen ? .13 : .04),
-              const Color(0xFF143D30),
+              Palette.surfaceTop,
             ),
             Palette.surfaceLow,
           ],

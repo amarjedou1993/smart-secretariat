@@ -169,10 +169,7 @@ class _DeviceCard extends StatelessWidget {
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
           colors: [
-            Color.alphaBlend(
-              color.withValues(alpha: .08),
-              const Color(0xFF143D30),
-            ),
+            Color.alphaBlend(color.withValues(alpha: .08), Palette.surfaceTop),
             Palette.surfaceLow,
           ],
         ),

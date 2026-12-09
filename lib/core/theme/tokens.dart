@@ -29,7 +29,7 @@ abstract final class Palette {
   static const line = Color(0x1AF2EDE1); // cream at 10 %
 
   /// Card borders.
-  static const cardBorder = Color(0x24F2EDE1); // cream at 14 %
+  static const cardBorder = Color(0x2EF2EDE1); // cream at 18 %
 
   /// Border of secondary ("ghost") buttons.
   static const ghost = Color(0x59F2EDE1); // cream at 35 %
@@ -44,12 +44,17 @@ abstract final class Palette {
   static const placeholder = Color(0xFF7F948A);
 
   /// Raised surfaces (cards, fields, bars): tonal layers instead of borders.
-  static const surface = Color(0xFF0F3529);
-  static const surfaceHigh = Color(0xFF15402F);
-  static const surfaceLow = Color(0xFF0B2C22);
+  /// Clearly lighter than the page (which stays deep at every hour, see
+  /// kDaylightKeys) so cards read as objects lifted off the night.
+  static const surface = Color(0xFF164535);
+  static const surfaceHigh = Color(0xFF1D5040);
+  static const surfaceLow = Color(0xFF113A2D);
 
-  /// Hairline on raised surfaces: cream at 8 %.
-  static const stroke = Color(0x14F2EDE1);
+  /// The lit top of a raised card (start of its gradient).
+  static const surfaceTop = Color(0xFF1C4C3B);
+
+  /// Hairline on raised surfaces: cream at 12 %, so card edges hold.
+  static const stroke = Color(0x1FF2EDE1);
 
   /// Soft drop shadow under raised surfaces.
   static const shadow = Color(0x66000000);
@@ -58,8 +63,8 @@ abstract final class Palette {
 /// Shadows of the design: soft, long and low, like Airbnb cards at night.
 abstract final class Elevation {
   static const card = [
-    BoxShadow(color: Color(0x4D000000), blurRadius: 28, offset: Offset(0, 14)),
-    BoxShadow(color: Color(0x26000000), blurRadius: 6, offset: Offset(0, 2)),
+    BoxShadow(color: Color(0x66000000), blurRadius: 28, offset: Offset(0, 14)),
+    BoxShadow(color: Color(0x40000000), blurRadius: 4, offset: Offset(0, 2)),
   ];
   static const lifted = [
     BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 22)),
@@ -73,7 +78,7 @@ abstract final class Elevation {
   static const fill = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xF2143D30), Color(0xF20E3127)],
+    colors: [Palette.surfaceTop, Color(0xFF154334)],
   );
 }
 

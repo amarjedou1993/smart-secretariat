@@ -300,7 +300,7 @@ class AppShell extends ConsumerWidget {
     // so changing page never rebuilds or moves the sidebar.
     if (NavFrame.hostsSidebar(context)) {
       return BackButtonListener(
-        onBackButtonPressed: () async => navHistory.back(),
+        onBackButtonPressed: () => _onBack(context),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -319,7 +319,7 @@ class AppShell extends ConsumerWidget {
     }
 
     return BackButtonListener(
-      onBackButtonPressed: () async => navHistory.back(),
+      onBackButtonPressed: () => _onBack(context),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: DaylightBackground(
@@ -1147,6 +1147,24 @@ class _BottomNav extends ConsumerWidget {
       },
     ),
   );
+}
+
+/// Android back: closes what is open above the page first (a dialog or
+/// sheet on the root navigator, then a card sheet on the page's own
+/// navigator), and only then returns to the previous screen. Uses
+/// maybePop so a form that guards unsaved input can still refuse.
+Future<bool> _onBack(BuildContext context) async {
+  final root = Navigator.of(context, rootNavigator: true);
+  if (root.canPop()) {
+    await root.maybePop();
+    return true;
+  }
+  final local = Navigator.maybeOf(context);
+  if (local != null && local != root && local.canPop()) {
+    await local.maybePop();
+    return true;
+  }
+  return navHistory.back();
 }
 
 class _LanguageToggle extends ConsumerWidget {

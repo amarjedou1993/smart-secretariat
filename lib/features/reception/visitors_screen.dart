@@ -425,7 +425,7 @@ class VisitCard extends ConsumerWidget {
                   colors: [
                     Color.alphaBlend(
                       color.withValues(alpha: first ? .16 : .07),
-                      const Color(0xFF143D30),
+                      Palette.surfaceTop,
                     ),
                     Palette.surfaceLow,
                   ],

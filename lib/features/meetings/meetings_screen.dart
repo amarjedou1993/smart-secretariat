@@ -220,7 +220,7 @@ class MeetingCard extends ConsumerWidget {
           colors: [
             Color.alphaBlend(
               accent.withValues(alpha: live ? .14 : .07),
-              const Color(0xFF143D30),
+              Palette.surfaceTop,
             ),
             Palette.surfaceLow,
           ],
