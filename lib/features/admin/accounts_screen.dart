@@ -288,6 +288,9 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
   bool _busy = false;
   Account? _created;
 
+  /// The lobby's TV is nobody from the directory: no person to pick.
+  bool get _noPerson => _role == Role.wallScreen;
+
   @override
   void dispose() {
     for (final c in [_pin, _name, _email, _password]) {
@@ -306,7 +309,18 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     try {
       final Account created;
       if (_kind == AccountKind.device) {
-        final person = people.firstWhere((p) => p.id == _personId);
+        final l = AppLocalizations.of(context);
+        final person = _noPerson
+            ? Person(
+                id: 'wall-${DateTime.now().millisecondsSinceEpoch}',
+                fullName: l.roleWallScreen,
+                titleFr: l.roleWallScreen,
+                titleAr: l.roleWallScreen,
+                categoryId: '',
+                role: Role.wallScreen,
+                canBeSummoned: false,
+              )
+            : people.firstWhere((p) => p.id == _personId);
         created = await repo.createDeviceAccount(
           person: person,
           role: _role,
@@ -318,7 +332,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           role: _role,
           email: _email.text,
           password: _password.text,
-          personId: _personId,
+          personId: _noPerson ? null : _personId,
         );
       }
       ref
@@ -420,42 +434,45 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               }),
             ),
             const SizedBox(height: Space.l),
-            AppSelect<String?>(
-              label: l.personLabel,
-              initialValue: _personId,
-              icon: PhosphorIconsLight.userCircle,
-              searchHint: l.searchHint,
-              options: [
-                if (_kind == AccountKind.dashboard)
-                  SelectOption(value: null, label: l.noneOption),
-                for (final p in people)
-                  SelectOption(
-                    value: p.id,
-                    label: p.fullName,
-                    subtitle:
-                        Localizations.localeOf(context).languageCode == 'ar'
-                        ? p.titleAr
-                        : p.titleFr,
-                    leading: GoldAvatar(
-                      initials: p.initials,
-                      size: 36,
-                      photo: photoProvider(p.photoUrl),
+            if (!_noPerson) ...[
+              AppSelect<String?>(
+                label: l.personLabel,
+                initialValue: _personId,
+                icon: PhosphorIconsLight.userCircle,
+                searchHint: l.searchHint,
+                options: [
+                  if (_kind == AccountKind.dashboard)
+                    SelectOption(value: null, label: l.noneOption),
+                  for (final p in people)
+                    SelectOption(
+                      value: p.id,
+                      label: p.fullName,
+                      subtitle:
+                          Localizations.localeOf(context).languageCode == 'ar'
+                          ? p.titleAr
+                          : p.titleFr,
+                      leading: GoldAvatar(
+                        initials: p.initials,
+                        size: 36,
+                        photo: photoProvider(p.photoUrl),
+                      ),
                     ),
-                  ),
-              ],
-              validator: (v) => _kind == AccountKind.device && v == null
-                  ? l.errDevicePerson
-                  : null,
-              onChanged: (v) => setState(() {
-                _personId = v;
-                final p = people.where((p) => p.id == v).firstOrNull;
-                if (p != null) {
-                  _role = p.role;
-                  if (_name.text.isEmpty) _name.text = p.fullName;
-                }
-              }),
-            ),
-            const SizedBox(height: Space.m),
+                ],
+                validator: (v) =>
+                    _kind == AccountKind.device && !_noPerson && v == null
+                    ? l.errDevicePerson
+                    : null,
+                onChanged: (v) => setState(() {
+                  _personId = v;
+                  final p = people.where((p) => p.id == v).firstOrNull;
+                  if (p != null) {
+                    _role = p.role;
+                    if (_name.text.isEmpty) _name.text = p.fullName;
+                  }
+                }),
+              ),
+              const SizedBox(height: Space.m),
+            ],
             AppSelect<Role>(
               key: ValueKey(_role),
               label: l.roleLabel,
@@ -465,7 +482,13 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 for (final r in Role.values)
                   SelectOption(value: r, label: roleLabel(l, r)),
               ],
-              onChanged: (r) => setState(() => _role = r),
+              onChanged: (r) => setState(() {
+                _role = r;
+                if (_noPerson) {
+                  _personId = null;
+                  _name.text = l.roleWallScreen;
+                }
+              }),
             ),
             const SizedBox(height: Space.m),
             if (_kind == AccountKind.device)

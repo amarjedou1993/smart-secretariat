@@ -9,6 +9,8 @@ import 'package:smart_secretariat/app/router.dart';
 import 'package:smart_secretariat/core/announcer.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
+import 'package:smart_secretariat/core/widgets/app_shell.dart' show FormDialog;
+import 'package:smart_secretariat/core/widgets/select.dart';
 import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/admin/audit_screen.dart';
 import 'package:smart_secretariat/features/admin/devices_screen.dart';
@@ -157,5 +159,40 @@ void main() {
     expect(s.ministryFr, 'Ministère de la Culture et des Arts');
     expect(s.rooms, contains('Salle Chinguetti'));
     expect(findText('Ministère de la Culture et des Arts'), findsWidgets);
+  });
+
+  testWidgets('a wall-screen tablet account needs no person', (tester) async {
+    final c = await _pump(tester, _admin);
+    c.read(routerProvider).go('/admin/accounts');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Créer un compte').first);
+    await tester.pumpAndSettle();
+    // Pick the role « Écran d'accueil »: the person field goes away.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FormDialog),
+        matching: find.byType(AppSelect<Role>),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // More than 7 roles: the open list has its own search field.
+    await tester.enterText(
+      find.byWidgetPredicate((w) => w is TextField && w.autofocus),
+      'Écran',
+    );
+    await tester.pumpAndSettle();
+    final option = find.descendant(
+      of: find.byType(ListView).last,
+      matching: find.textContaining("Écran d'accueil"),
+    );
+    await tester.tap(option);
+    await tester.pumpAndSettle();
+    expect(find.text("Personne de l'annuaire"), findsNothing);
+    await tester.enterText(find.byType(TextFormField).first, '4321');
+    await tester.tap(find.text('Enregistrer').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('CODE'), findsOneWidget);
+    final accounts = await c.read(accountRepositoryProvider).watchAll().first;
+    expect(accounts.where((a) => a.role == Role.wallScreen), hasLength(2));
   });
 }
