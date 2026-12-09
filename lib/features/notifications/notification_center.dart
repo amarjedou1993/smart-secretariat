@@ -376,9 +376,7 @@ class NotificationList extends ConsumerWidget {
           child: ListView(
             shrinkWrap: dense,
             padding: EdgeInsets.only(
-              bottom: dense
-                  ? Space.s
-                  : MediaQuery.paddingOf(context).bottom + Space.xl,
+              bottom: dense ? Space.s : pageEndPadding(context),
             ),
             children: body,
           ),

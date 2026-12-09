@@ -133,19 +133,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!_off.contains(m)) m,
   };
 
-  void _setPack(ModulePack p) {
-    HapticFeedback.selectionClick();
-    setState(
-      () => _off = {
-        for (final m in AppModule.values)
-          if (!p.on.contains(m)) m,
-      },
-    );
-  }
+  void _setPack(ModulePack p) => _setModules({
+    for (final m in AppModule.values)
+      if (!p.on.contains(m)) m,
+  });
 
-  void _toggle(AppModule m, bool on) {
+  void _toggle(AppModule m, bool on) =>
+      _setModules(on ? ({..._off}..remove(m)) : {..._off, m});
+
+  /// Module switches apply at once, on every device: they are saved right
+  /// away (only this field), not held for the page's « Enregistrer ».
+  Future<void> _setModules(Set<AppModule> off) async {
     HapticFeedback.selectionClick();
-    setState(() => _off = on ? ({..._off}..remove(m)) : {..._off, m});
+    setState(() => _off = off);
+    final live = ref.read(settingsProvider).copyWith(modulesOff: off);
+    await ref.read(settingsServiceProvider).save(live);
+    if (!mounted) return;
+    setState(() => _base = (_base ?? live).copyWith(modulesOff: off));
   }
 
   /// Packs in one tap, then one switch per module; the core is named so
@@ -439,9 +443,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ],
       child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(
             child: ConstrainedBox(

@@ -69,9 +69,7 @@ class BriefScreen extends ConsumerWidget {
         ),
       ],
       child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Reveal(child: _Masthead(brief: b)),
           // Thursday afternoon: the week's report is ready for the cabinet.

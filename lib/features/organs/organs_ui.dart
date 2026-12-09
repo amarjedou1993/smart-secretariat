@@ -324,9 +324,7 @@ class OrgansAdminScreen extends ConsumerWidget {
         ),
       ],
       child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 4, height: 104)

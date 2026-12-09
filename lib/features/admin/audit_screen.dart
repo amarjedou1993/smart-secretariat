@@ -173,9 +173,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
         ),
       ],
       child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(
             child: ConstrainedBox(

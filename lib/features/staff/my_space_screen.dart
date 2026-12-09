@@ -137,7 +137,7 @@ class MySpaceScreen extends ConsumerWidget {
               ),
             ],
           ];
-          final bottom = MediaQuery.paddingOf(context).bottom + Space.xl;
+          final bottom = pageEndPadding(context);
           if (!wide) {
             return ListView(
               padding: EdgeInsets.only(bottom: bottom),

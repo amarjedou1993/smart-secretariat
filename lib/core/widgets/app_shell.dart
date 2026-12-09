@@ -197,6 +197,16 @@ List<NavDest> _navAll(AppLocalizations l, Role? role) => [
       l.navOrgans,
       group: NavGroup.resources,
     ),
+  // The protocol calendar, read-only, for those who keep the agenda (the
+  // super-admin edits it under Administration).
+  if ((role?.seesAgenda ?? false) && role != Role.superAdmin)
+    NavDest(
+      '/protocol',
+      PhosphorIconsLight.calendarStar,
+      PhosphorIconsFill.calendarStar,
+      l.protocolCalendar,
+      group: NavGroup.resources,
+    ),
   if (role?.canManageVisitorCategories ?? false)
     NavDest(
       '/admin/visitor-categories',
@@ -356,7 +366,9 @@ class AppShell extends ConsumerWidget {
                               8,
                         ),
                       ),
-                      child: SafeArea(bottom: false, child: page),
+                      child: _BarInsetScope(
+                        child: SafeArea(bottom: false, child: page),
+                      ),
                     ),
                   ),
                   Positioned(
@@ -414,6 +426,28 @@ class NavFrame extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Space to leave under the last item of a page's scroll view: the
+/// device's own inset, the phone tab bar when there is one, and a breath.
+/// Works from the screen's own context (above [AppShell], where the tab
+/// bar is not yet in the padding) and from inside it.
+double pageEndPadding(BuildContext context) {
+  final inside =
+      context.dependOnInheritedWidgetOfExactType<_BarInsetScope>() != null;
+  final phoneBar =
+      !inside && MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
+  return MediaQuery.paddingOf(context).bottom +
+      (phoneBar ? _BottomNav._barHeight + 8 : 0) +
+      Space.xl;
+}
+
+/// Marks the part of a phone page whose padding already holds the tab bar.
+class _BarInsetScope extends InheritedWidget {
+  const _BarInsetScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_BarInsetScope old) => false;
 }
 
 class _FrameScope extends InheritedWidget {

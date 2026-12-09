@@ -25,7 +25,7 @@ class PerformanceScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final period = ref.watch(perfPeriodProvider);
     final report = ref.watch(perfReportProvider);
-    final bottom = MediaQuery.paddingOf(context).bottom + Space.xl;
+    final bottom = pageEndPadding(context);
     return AppShell(
       location: '/performance',
       title: l.navPerformance,
@@ -251,11 +251,10 @@ class _FigureTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final f = figure;
+    // Never cut: the rows take the height of their longest caption.
     final label = Text(
       f.label,
       style: compact ? text.labelLarge : text.titleMedium,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
     );
     return GlassCard(
       padding: EdgeInsets.all(compact ? Space.m : Space.card),
@@ -263,8 +262,8 @@ class _FigureTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (compact)
-            SizedBox(
-              height: 40,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 40),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: label,
@@ -295,8 +294,6 @@ class _FigureTile extends StatelessWidget {
           Text(
             f.value == null ? l.perfNoData : f.sub,
             style: text.bodySmall?.copyWith(color: Palette.muted),
-            maxLines: compact ? 3 : 2,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: Space.sm),
           _Trend(figure: f, compact: compact),
@@ -353,8 +350,6 @@ class _Trend extends StatelessWidget {
         Flexible(
           child: Text(
             '$words$detail',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: text.labelMedium?.copyWith(color: Palette.text),
           ),
         ),
@@ -429,8 +424,6 @@ class _WaitChartState extends State<_WaitChart> {
             child: Text(
               caption,
               key: ValueKey(caption),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: text.labelLarge?.copyWith(
                 color: picked == null ? Palette.muted : Palette.text,
               ),
@@ -617,8 +610,6 @@ class _DirectorateRow extends StatelessWidget {
               child: Text(
                 ar ? line.directorate.nameAr : line.directorate.nameFr,
                 style: text.titleMedium,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(width: Space.s),

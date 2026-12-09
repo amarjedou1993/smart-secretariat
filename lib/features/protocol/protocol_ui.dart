@@ -495,7 +495,11 @@ class DelegationList extends StatelessWidget {
 // Calendar page (super-admin).
 
 class ProtocolCalendarScreen extends ConsumerStatefulWidget {
-  const ProtocolCalendarScreen({super.key});
+  const ProtocolCalendarScreen({super.key, this.readOnly = false});
+
+  /// The cabinet's view (/protocol): the same calendar, without editing,
+  /// which stays with the super-admin (/admin/protocol).
+  final bool readOnly;
 
   @override
   ConsumerState<ProtocolCalendarScreen> createState() =>
@@ -616,27 +620,26 @@ class _ProtocolCalendarScreenState
             day: e.day,
             date: e.date,
             today: today,
-            onTap: () => _edit(all, e.day),
+            onTap: widget.readOnly ? null : () => _edit(all, e.day),
           ),
         ),
       );
     }
 
     return AppShell(
-      location: '/admin/protocol',
+      location: widget.readOnly ? '/protocol' : '/admin/protocol',
       title: l.protocolCalendar,
       subtitle: l.protocolCalendarSubtitle,
       actions: [
-        PillButton(
-          label: l.protocolAdd,
-          icon: const Icon(PhosphorIconsLight.plus, size: 20),
-          onPressed: () => _edit(all),
-        ),
+        if (!widget.readOnly)
+          PillButton(
+            label: l.protocolAdd,
+            icon: const Icon(PhosphorIconsLight.plus, size: 20),
+            onPressed: () => _edit(all),
+          ),
       ],
       child: ListView(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-        ),
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(
             child: ConstrainedBox(
@@ -694,7 +697,7 @@ class _ProtocolCalendarScreenState
                     )
                   else
                     ...rows,
-                  if (s.protocolDays != null) ...[
+                  if (s.protocolDays != null && !widget.readOnly) ...[
                     const SizedBox(height: Space.xl),
                     Center(
                       child: PillButton(
@@ -729,7 +732,7 @@ class _ProtocolRow extends ConsumerWidget {
   final ProtocolDay day;
   final DateTime date;
   final DateTime today;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

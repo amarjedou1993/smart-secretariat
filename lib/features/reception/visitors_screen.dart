@@ -59,9 +59,7 @@ class VisitorsScreen extends ConsumerWidget {
                 SizedBox(
                   width: box.maxWidth >= 1250 ? 400 : 320,
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-                    ),
+                    padding: EdgeInsets.only(bottom: pageEndPadding(context)),
                     child: Column(
                       children: [
                         _WithMinister(),
@@ -233,11 +231,7 @@ class _Queue extends ConsumerWidget {
         for (final w in trailing) SliverToBoxAdapter(child: w),
         const SliverToBoxAdapter(child: SizedBox(height: Space.l)),
         // Room for the floating phone bar.
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: MediaQuery.paddingOf(context).bottom + Space.xl,
-          ),
-        ),
+        SliverToBoxAdapter(child: SizedBox(height: pageEndPadding(context))),
       ],
     );
   }

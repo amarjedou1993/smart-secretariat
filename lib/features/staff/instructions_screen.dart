@@ -158,9 +158,7 @@ class InstructionsScreen extends ConsumerWidget {
                 (_) => instructionPane(first, decider: true),
               ),
         list: ListView(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-          ),
+          padding: EdgeInsets.only(bottom: pageEndPadding(context)),
           children: [
             Center(
               child: ConstrainedBox(

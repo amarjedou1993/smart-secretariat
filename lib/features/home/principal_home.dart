@@ -55,7 +55,7 @@ class PrincipalHome extends ConsumerWidget {
           return ListView(
             padding: EdgeInsets.only(
               top: phone ? Space.s : Space.l,
-              bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
+              bottom: pageEndPadding(context),
             ),
             children: [
               Reveal(

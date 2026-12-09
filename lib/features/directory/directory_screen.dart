@@ -290,17 +290,9 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               },
             ),
           ],
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: MediaQuery.paddingOf(context).bottom + Space.xl,
-            ),
-          ),
+          SliverToBoxAdapter(child: SizedBox(height: pageEndPadding(context))),
           // Room for the floating phone bar.
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: MediaQuery.paddingOf(context).bottom + Space.xl,
-            ),
-          ),
+          SliverToBoxAdapter(child: SizedBox(height: pageEndPadding(context))),
         ],
       ),
     );

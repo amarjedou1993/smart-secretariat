@@ -107,7 +107,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           role != Role.superAdmin) {
         return '/';
       }
-      if (path == '/agenda' && !(role?.seesAgenda ?? false)) return '/';
+      if ((path == '/agenda' || path == '/protocol') &&
+          !(role?.seesAgenda ?? false)) {
+        return '/';
+      }
       if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
       if ((path == '/audiences' ||
@@ -222,6 +225,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/admin/devices',
             pageBuilder: (_, state) => _page(state, const DevicesScreen()),
+          ),
+          GoRoute(
+            path: '/protocol',
+            pageBuilder: (_, state) =>
+                _page(state, const ProtocolCalendarScreen(readOnly: true)),
           ),
           GoRoute(
             path: '/admin/protocol',

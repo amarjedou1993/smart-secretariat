@@ -177,13 +177,20 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _DayTimeline(
-                        key: ValueKey(day),
-                        day: day,
-                        isToday: day == today,
-                        items: dayItems,
-                        selectedId: _selectedId,
-                        onSelect: (a) => setState(() => _selectedId = a.id),
+                      // The card ends above the window's edge (or the tab
+                      // bar), never cut by it.
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          bottom: pageEndPadding(context),
+                        ),
+                        child: _DayTimeline(
+                          key: ValueKey(day),
+                          day: day,
+                          isToday: day == today,
+                          items: dayItems,
+                          selectedId: _selectedId,
+                          onSelect: (a) => setState(() => _selectedId = a.id),
+                        ),
                       ),
                     ),
                     const SizedBox(width: Space.l),
@@ -200,9 +207,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                             ? SingleChildScrollView(
                                 key: const ValueKey('summary'),
                                 padding: EdgeInsets.only(
-                                  bottom:
-                                      MediaQuery.paddingOf(context).bottom +
-                                      Space.xl,
+                                  bottom: pageEndPadding(context),
                                 ),
                                 child: _DaySummary(
                                   day: day,
@@ -214,9 +219,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                             : SingleChildScrollView(
                                 key: ValueKey(selected.id),
                                 padding: EdgeInsets.only(
-                                  bottom:
-                                      MediaQuery.paddingOf(context).bottom +
-                                      Space.xl,
+                                  bottom: pageEndPadding(context),
                                 ),
                                 child: AppointmentDetails(
                                   appointment: selected,
@@ -609,7 +612,11 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
             controller: _scroll,
             child: SingleChildScrollView(
               controller: _scroll,
-              padding: const EdgeInsets.symmetric(vertical: Space.m),
+              // The last hour's label sits on its line: room below it.
+              padding: const EdgeInsets.only(
+                top: Space.m,
+                bottom: Space.xl + Space.s,
+              ),
               child: SizedBox(
                 height: total + 1,
                 child: LayoutBuilder(
@@ -1524,9 +1531,7 @@ class _DayList extends ConsumerWidget {
       ],
     ];
     return ListView.separated(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-      ),
+      padding: EdgeInsets.only(bottom: pageEndPadding(context)),
       itemCount: entries.length + (cancelledCount > 0 ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: Space.s),
       itemBuilder: (context, i) {

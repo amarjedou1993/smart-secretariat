@@ -1852,7 +1852,7 @@ enum AppModule {
     '/brief' => brief,
     '/admin/organs' => organs,
     '/performance' => performance,
-    '/admin/protocol' => protocol,
+    '/admin/protocol' || '/protocol' => protocol,
     _ => null,
   };
 }

@@ -271,9 +271,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
             ? null
             : SplitDetail(firstShown.id, (_) => folderPane(firstShown)),
         list: ListView(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-          ),
+          padding: EdgeInsets.only(bottom: pageEndPadding(context)),
           children: body,
         ),
       ),

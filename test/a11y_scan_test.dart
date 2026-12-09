@@ -19,6 +19,7 @@ void main() {
     '/instructions',
     '/meetings',
     '/performance',
+    '/protocol',
     '/admin/protocol',
     '/directory',
     '/notifications',

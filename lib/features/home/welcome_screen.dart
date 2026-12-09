@@ -229,9 +229,7 @@ class WelcomeScreen extends ConsumerWidget {
         builder: (context, page) {
           final phone = page.maxWidth < 600;
           return ListView(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
-            ),
+            padding: EdgeInsets.only(bottom: pageEndPadding(context)),
             children: [
               if (phone) ...[
                 Reveal(
