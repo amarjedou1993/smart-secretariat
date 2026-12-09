@@ -2690,7 +2690,7 @@ abstract class AppLocalizations {
   /// No description provided for @delegateTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Qui vous représente ?'**
+  /// **'Fonction'**
   String get delegateTitle;
 
   /// No description provided for @delegateHint.
@@ -5152,6 +5152,306 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Moins bien'**
   String get perfWorseShort;
+
+  /// No description provided for @moduleProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protocole'**
+  String get moduleProtocol;
+
+  /// No description provided for @moduleProtocolBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date hégirienne, jours fériés et fêtes nationales, prière du vendredi, photo et délégation des VIP.'**
+  String get moduleProtocolBody;
+
+  /// No description provided for @fridayPrayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prière du vendredi'**
+  String get fridayPrayer;
+
+  /// No description provided for @errPrayerClash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce créneau chevauche la prière du vendredi ({start} – {end}). Choisissez une autre heure.'**
+  String errPrayerClash(String end, String start);
+
+  /// No description provided for @holidayWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour férié : {name}. Vérifiez que le rendez-vous est voulu.'**
+  String holidayWarning(String name);
+
+  /// No description provided for @protocolKindHoliday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour férié'**
+  String get protocolKindHoliday;
+
+  /// No description provided for @protocolKindNational.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fête nationale'**
+  String get protocolKindNational;
+
+  /// No description provided for @protocolKindObservance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journée à marquer'**
+  String get protocolKindObservance;
+
+  /// No description provided for @protocolNationalDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fête nationale · {country}'**
+  String protocolNationalDay(String country);
+
+  /// No description provided for @briefProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier protocolaire'**
+  String get briefProtocol;
+
+  /// No description provided for @briefProtocolHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les 7 prochains jours : pensez aux messages de félicitations.'**
+  String get briefProtocolHint;
+
+  /// No description provided for @protocolTomorrow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demain'**
+  String get protocolTomorrow;
+
+  /// No description provided for @protocolInDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans {count} jours'**
+  String protocolInDays(int count);
+
+  /// No description provided for @protocolCalendar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier protocolaire'**
+  String get protocolCalendar;
+
+  /// No description provided for @protocolCalendarSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours fériés, fêtes nationales et journées que le ministère marque. Ils s\'affichent dans l\'agenda et le point du jour.'**
+  String get protocolCalendarSubtitle;
+
+  /// No description provided for @protocolAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une date'**
+  String get protocolAdd;
+
+  /// No description provided for @protocolEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la date'**
+  String get protocolEdit;
+
+  /// No description provided for @protocolNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en français'**
+  String get protocolNameFr;
+
+  /// No description provided for @protocolNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom en arabe'**
+  String get protocolNameAr;
+
+  /// No description provided for @protocolCountryFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays en français'**
+  String get protocolCountryFr;
+
+  /// No description provided for @protocolCountryAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pays en arabe'**
+  String get protocolCountryAr;
+
+  /// No description provided for @protocolHijri.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier hégirien'**
+  String get protocolHijri;
+
+  /// No description provided for @protocolGregorian.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier grégorien'**
+  String get protocolGregorian;
+
+  /// No description provided for @protocolMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois'**
+  String get protocolMonth;
+
+  /// No description provided for @protocolDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get protocolDay;
+
+  /// No description provided for @errProtocolNameFr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez le nom en français'**
+  String get errProtocolNameFr;
+
+  /// No description provided for @errProtocolNameAr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez le nom en arabe'**
+  String get errProtocolNameAr;
+
+  /// No description provided for @protocolRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir au calendrier d\'origine'**
+  String get protocolRestore;
+
+  /// No description provided for @protocolRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier d\'origine rétabli'**
+  String get protocolRestored;
+
+  /// No description provided for @protocolSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calendrier enregistré'**
+  String get protocolSaved;
+
+  /// No description provided for @protocolDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date retirée du calendrier'**
+  String get protocolDeleted;
+
+  /// No description provided for @protocolDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer du calendrier'**
+  String get protocolDelete;
+
+  /// No description provided for @protocolSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chercher un pays ou une fête'**
+  String get protocolSearch;
+
+  /// No description provided for @protocolEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune date ne correspond'**
+  String get protocolEmpty;
+
+  /// No description provided for @protocolNextOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochaine fois : {date}'**
+  String protocolNextOn(String date);
+
+  /// No description provided for @settingsProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protocole'**
+  String get settingsProtocol;
+
+  /// No description provided for @settingsProtocolHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La prière du vendredi reste libre dans tous les agendas.'**
+  String get settingsProtocolHint;
+
+  /// No description provided for @prayerFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get prayerFrom;
+
+  /// No description provided for @prayerTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get prayerTo;
+
+  /// No description provided for @hijriAdjust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date hégirienne'**
+  String get hijriAdjust;
+
+  /// No description provided for @hijriAdjustHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décalez d\'un jour si l\'annonce officielle du croissant diffère. Aujourd\'hui : {date}'**
+  String hijriAdjustHint(String date);
+
+  /// No description provided for @delegation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délégation'**
+  String get delegation;
+
+  /// No description provided for @delegationHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les personnes qui accompagnent le visiteur, pour le protocole.'**
+  String get delegationHint;
+
+  /// No description provided for @delegationAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un membre'**
+  String get delegationAdd;
+
+  /// No description provided for @delegateName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get delegateName;
+
+  /// No description provided for @delegationCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 personne l\'accompagne} other{{count} personnes l\'accompagnent}}'**
+  String delegationCount(int count);
+
+  /// No description provided for @visitorPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du visiteur'**
+  String get visitorPhoto;
+
+  /// No description provided for @visitorPhotoTake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre la photo'**
+  String get visitorPhotoTake;
+
+  /// No description provided for @visitorPhotoRetake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre'**
+  String get visitorPhotoRetake;
+
+  /// No description provided for @delegateRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name}'**
+  String delegateRemove(String name);
 }
 
 class _AppLocalizationsDelegate

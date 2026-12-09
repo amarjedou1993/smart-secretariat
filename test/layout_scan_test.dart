@@ -43,6 +43,7 @@ void main() {
     '/instructions',
     '/meetings',
     '/performance',
+    '/admin/protocol',
     '/directory',
     '/admin/directory',
     '/admin/accounts',

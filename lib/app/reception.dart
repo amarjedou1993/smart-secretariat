@@ -201,6 +201,8 @@ class ReceptionService {
     String? organisation,
     String? purpose,
     String? appointmentId,
+    String? photo,
+    List<DelegationMember> delegation = const [],
   }) async {
     final categories = _ref.read(visitorCategoryMapProvider);
     final waiting = _ref.read(waitingVisitsProvider);
@@ -224,6 +226,8 @@ class ReceptionService {
             arrivedAt: _now(),
             rank: rankForNewVisit(waiting, priority, categories),
             registeredBy: _user?.uid,
+            photo: photo,
+            delegation: delegation,
           ),
         );
   }

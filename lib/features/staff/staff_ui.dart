@@ -19,6 +19,7 @@ import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
+import '../protocol/protocol_ui.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/split.dart';
 
@@ -588,7 +589,8 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           : _times.last.add(const Duration(days: 1)),
       first: now,
     );
-    if (t != null) setState(() => _times.add(t));
+    if (t == null || !mounted || refusePrayerTime(ref, context, t)) return;
+    setState(() => _times.add(t));
   }
 
   @override
@@ -891,7 +893,8 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
       initial: _time ?? suggestedStart(now),
       first: now,
     );
-    if (t != null) setState(() => _time = t);
+    if (t == null || !mounted || refusePrayerTime(ref, context, t)) return;
+    setState(() => _time = t);
   }
 
   @override
@@ -1090,7 +1093,9 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
                   initial: _time ?? suggestedStart(now),
                   first: now,
                 );
-                if (t != null) setState(() => _time = t);
+                if (t == null || !mounted || refusePrayerTime(ref, context, t))
+                  return;
+                setState(() => _time = t);
               },
             ),
           ),
@@ -1154,7 +1159,8 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           : _times.last.add(const Duration(days: 1)),
       first: now,
     );
-    if (t != null) setState(() => _times.add(t));
+    if (t == null || !mounted || refusePrayerTime(ref, context, t)) return;
+    setState(() => _times.add(t));
   }
 
   Future<void> _send() async {

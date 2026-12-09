@@ -22,6 +22,8 @@ import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import 'appointment_editor.dart';
 import '../../core/widgets/modal.dart';
+import '../../app/protocol.dart';
+import '../protocol/protocol_ui.dart';
 
 /// The minister's agenda: a week strip, the day as a timeline, and the
 /// selected appointment in a side panel (a dialog on phones).
@@ -148,8 +150,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               children: [
                 strip,
                 const SizedBox(height: Space.m),
+                _ProtocolLine(day: day),
                 Expanded(
                   child: _DayList(
+                    prayer: ref.watch(prayerOfDayProvider(day)),
                     items: dayItems,
                     onOpen: (a) => _openDetails(context, a, canEdit),
                     cancelledCount: cancelledCount,
@@ -167,6 +171,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             children: [
               strip,
               const SizedBox(height: Space.l),
+              _ProtocolLine(day: day),
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -588,6 +593,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
     final now = ref.watch(minuteProvider);
     final total = (_lastHour - _firstHour) * _hourHeight;
     final lanes = _lanes(widget.items);
+    final prayer = ref.watch(prayerOfDayProvider(widget.day));
 
     return Container(
       decoration: BoxDecoration(
@@ -639,6 +645,17 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                   FontFeature.liningFigures(),
                                 ],
                               ),
+                            ),
+                          ),
+                        if (prayer != null)
+                          PositionedDirectional(
+                            top: _y(prayer.start),
+                            height: _y(prayer.end) - _y(prayer.start),
+                            start: _gutter,
+                            end: Space.m,
+                            child: _PrayerBlock(
+                              start: prayer.start,
+                              end: prayer.end,
                             ),
                           ),
                         for (final a in widget.items)
@@ -1228,7 +1245,12 @@ class AppointmentDetails extends ConsumerWidget {
 
     Future<void> reschedule() async {
       final t = await pickDateTime(context, initial: a.start, first: now);
-      if (t == null) return;
+      if (t == null || !context.mounted) return;
+      final clash = prayerClashText(ref, context, t, a.minutes);
+      if (clash != null) {
+        toast(context, clash, icon: PhosphorIconsLight.mosque);
+        return;
+      }
       await service.reschedule(a, t);
       onMoved(t);
       if (context.mounted) {
@@ -1456,6 +1478,7 @@ class _Fact extends StatelessWidget {
 /// Phone layout: the day as a list of cards.
 class _DayList extends ConsumerWidget {
   const _DayList({
+    this.prayer,
     required this.items,
     required this.onOpen,
     this.cancelledCount = 0,
@@ -1464,6 +1487,9 @@ class _DayList extends ConsumerWidget {
     this.loading = false,
   });
   final bool loading;
+
+  /// The Friday prayer, shown in its place among the appointments.
+  final ({DateTime start, DateTime end})? prayer;
   final List<Appointment> items;
   final ValueChanged<Appointment> onOpen;
   final int cancelledCount;
@@ -1486,14 +1512,31 @@ class _DayList extends ConsumerWidget {
         ),
       );
     }
+    // Appointments by time, with the prayer (null) at its hour.
+    final p = prayer;
+    final at = p == null
+        ? -1
+        : items.where((a) => a.start.isBefore(p.start)).length;
+    final entries = <Appointment?>[
+      for (var k = 0; k <= items.length; k++) ...[
+        if (k == at) null,
+        if (k < items.length) items[k],
+      ],
+    ];
     return ListView.separated(
       padding: EdgeInsets.only(
         bottom: MediaQuery.paddingOf(context).bottom + Space.xl,
       ),
-      itemCount: items.length + (cancelledCount > 0 ? 1 : 0),
+      itemCount: entries.length + (cancelledCount > 0 ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: Space.s),
       itemBuilder: (context, i) {
-        if (i == items.length) {
+        if (i < entries.length && entries[i] == null) {
+          return SizedBox(
+            height: 64,
+            child: _PrayerBlock(start: prayer!.start, end: prayer!.end),
+          );
+        }
+        if (i == entries.length) {
           return Padding(
             padding: const EdgeInsets.only(top: Space.s),
             child: Center(
@@ -1514,7 +1557,7 @@ class _DayList extends ConsumerWidget {
             ),
           );
         }
-        final a = items[i];
+        final a = entries[i]!;
         final c = categories[a.categoryId];
         final color = categoryColor(c);
         final faded = a.status != AppointmentStatus.scheduled;
@@ -1608,4 +1651,99 @@ class _DayList extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Hijri date, holidays and national days of the agenda's day (protocol
+/// module); nothing when it is off.
+class _ProtocolLine extends ConsumerWidget {
+  const _ProtocolLine({required this.day});
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(hijriOfDayProvider(day)) == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: ProtocolDayStrip(day: day),
+    );
+  }
+}
+
+/// The Friday prayer in the day: a quiet hatched band nobody books over.
+class _PrayerBlock extends StatelessWidget {
+  const _PrayerBlock({required this.start, required this.end});
+  final DateTime start;
+  final DateTime end;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Semantics(
+      label: '${l.fridayPrayer}, ${hm(context, start)} – ${hm(context, end)}',
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Palette.gold.withValues(alpha: .28)),
+          color: Palette.gold.withValues(alpha: .05),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: CustomPaint(
+          painter: const _HatchPainter(),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.m,
+              vertical: Space.s,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  PhosphorIconsLight.mosque,
+                  size: 18,
+                  color: Palette.gold,
+                ),
+                const SizedBox(width: Space.s),
+                Expanded(
+                  child: Text(
+                    '${l.fridayPrayer} · ${hm(context, start)} – ${hm(context, end)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Palette.gold,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HatchPainter extends CustomPainter {
+  const _HatchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Palette.gold.withValues(alpha: .07)
+      ..strokeWidth = 1;
+    for (var x = -size.height; x < size.width; x += 12) {
+      canvas.drawLine(
+        Offset(x, size.height),
+        Offset(x + size.height, 0),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HatchPainter old) => false;
 }

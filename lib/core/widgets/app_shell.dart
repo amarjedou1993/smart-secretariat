@@ -231,6 +231,14 @@ List<NavDest> _navAll(AppLocalizations l, Role? role) => [
     ),
   if (role == Role.superAdmin)
     NavDest(
+      '/admin/protocol',
+      PhosphorIconsLight.calendarStar,
+      PhosphorIconsFill.calendarStar,
+      l.protocolCalendar,
+      group: NavGroup.admin,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
       '/admin/settings',
       PhosphorIconsLight.gearSix,
       PhosphorIconsFill.gearSix,

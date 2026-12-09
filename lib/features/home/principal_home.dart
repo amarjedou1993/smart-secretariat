@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/folders.dart';
+import '../../app/protocol.dart';
 import '../../app/meetings.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
@@ -93,7 +94,7 @@ class PrincipalHome extends ConsumerWidget {
 
 // ---- Top ----------------------------------------------------------------------
 
-class _Top extends StatelessWidget {
+class _Top extends ConsumerWidget {
   const _Top({
     required this.greeting,
     required this.address,
@@ -108,10 +109,14 @@ class _Top extends StatelessWidget {
   final bool phone;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(now));
+    final date = withHijri(
+      latinDigits(DateFormat.MMMMEEEEd(locale).format(now)),
+      ref.watch(hijriTodayProvider),
+      ar: locale.startsWith('ar'),
+    );
     final title = text.displaySmall?.copyWith(
       fontSize: phone ? 30 : 38,
       height: 1.12,

@@ -29,6 +29,8 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import 'reception_ui.dart';
+import '../../core/photo.dart';
+import '../protocol/protocol_ui.dart';
 import '../staff/instructions_screen.dart'
     show instructionColor, instructionIcon, instructionStatusName;
 
@@ -1140,6 +1142,10 @@ class SpecialArrival extends ConsumerWidget {
       title: v.visitorName,
       subtitle: v.organisation,
       body: [l.arrivedAt(hm(context, v.arrivedAt)), ?v.purpose].join(' · '),
+      image: photoProvider(v.photo),
+      footer: v.delegation.isEmpty
+          ? null
+          : DelegationList(members: v.delegation, center: true),
       actions: [
         PillButton(
           label: l.admit,
@@ -1170,7 +1176,15 @@ class AlertStage extends StatefulWidget {
     this.subtitle,
     this.body,
     this.titleStyle,
+    this.image,
+    this.footer,
   });
+
+  /// A portrait in place of the icon (a VIP photographed at the desk).
+  final ImageProvider? image;
+
+  /// Under the body (a VIP's delegation).
+  final Widget? footer;
 
   final Color color;
   final IconData icon;
@@ -1267,12 +1281,20 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
                                         color: color,
                                         width: 2,
                                       ),
+                                      image: widget.image == null
+                                          ? null
+                                          : DecorationImage(
+                                              image: widget.image!,
+                                              fit: BoxFit.cover,
+                                            ),
                                     ),
-                                    child: Icon(
-                                      widget.icon,
-                                      color: color,
-                                      size: 54,
-                                    ),
+                                    child: widget.image != null
+                                        ? null
+                                        : Icon(
+                                            widget.icon,
+                                            color: color,
+                                            size: 54,
+                                          ),
                                   ),
                                 ),
                               ),
@@ -1312,6 +1334,10 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
                                     color: Palette.muted,
                                   ),
                                 ),
+                              ],
+                              if (widget.footer != null) ...[
+                                const SizedBox(height: Space.l),
+                                widget.footer!,
                               ],
                               const SizedBox(height: Space.xl),
                               Wrap(

@@ -21,6 +21,8 @@ import '../../app/staff.dart';
 import 'availability.dart';
 import 'reception_ui.dart';
 import 'register_visitor.dart';
+import '../../core/photo.dart';
+import '../protocol/protocol_ui.dart';
 
 /// The waiting room: visitors in the order they will be received, who is
 /// with the minister now, and who was received today.
@@ -444,7 +446,11 @@ class VisitCard extends ConsumerWidget {
                   final identity = Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _Position(position: position, highlight: first),
+                      _Position(
+                        position: position,
+                        highlight: first,
+                        photo: v.photo,
+                      ),
                       const SizedBox(width: Space.m),
                       Expanded(
                         child: Column(
@@ -490,6 +496,13 @@ class VisitCard extends ConsumerWidget {
                                     label: l.withoutAppointment,
                                     color: Palette.muted,
                                   ),
+                                if (v.delegation.isNotEmpty)
+                                  Pill(
+                                    label: l.delegationCount(
+                                      v.delegation.length,
+                                    ),
+                                    icon: PhosphorIconsLight.usersThree,
+                                  ),
                               ],
                             ),
                             if (v.purpose != null) ...[
@@ -528,6 +541,7 @@ class VisitCard extends ConsumerWidget {
                                   _Position(
                                     position: position,
                                     highlight: first,
+                                    photo: v.photo,
                                   ),
                                   const SizedBox(width: 16),
                                   Expanded(
@@ -732,7 +746,11 @@ class _VisitDetails extends ConsumerWidget {
         children: [
           Row(
             children: [
-              _Position(position: position, highlight: position == 1),
+              _Position(
+                position: position,
+                highlight: position == 1,
+                photo: v.photo,
+              ),
               const SizedBox(width: Space.m),
               Expanded(
                 child: Column(
@@ -790,6 +808,10 @@ class _VisitDetails extends ConsumerWidget {
             const SizedBox(height: Space.m),
             Text(isolate(v.purpose!), style: text.bodyLarge),
           ],
+          if (v.delegation.isNotEmpty) ...[
+            const SizedBox(height: Space.m),
+            DelegationList(members: v.delegation),
+          ],
           const SizedBox(height: Space.l),
           PillButton(
             label: l.admit,
@@ -833,43 +855,96 @@ class _VisitDetails extends ConsumerWidget {
 }
 
 class _Position extends StatelessWidget {
-  const _Position({required this.position, required this.highlight});
+  const _Position({
+    required this.position,
+    required this.highlight,
+    this.photo,
+  });
   final int position;
   final bool highlight;
 
+  /// The VIP's portrait: it takes the circle, the place in the queue moves
+  /// to a small badge.
+  final String? photo;
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: 46,
-    height: 46,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: highlight
-          ? const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFF0D88E), Palette.gold],
-            )
-          : null,
-      color: highlight ? null : Palette.surfaceHigh,
-      border: Border.all(
-        color: highlight ? Colors.transparent : Palette.stroke,
+  Widget build(BuildContext context) {
+    final number = Container(
+      width: 46,
+      height: 46,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: highlight
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF0D88E), Palette.gold],
+              )
+            : null,
+        color: highlight ? null : Palette.surfaceHigh,
+        border: Border.all(
+          color: highlight ? Colors.transparent : Palette.stroke,
+        ),
+        boxShadow: highlight
+            ? const [BoxShadow(color: Color(0x55D4B25A), blurRadius: 18)]
+            : null,
       ),
-      boxShadow: highlight
-          ? const [BoxShadow(color: Color(0x55D4B25A), blurRadius: 18)]
-          : null,
-    ),
-    child: Text(
-      '$position',
-      style: TextStyle(
-        fontFamily: Fonts.serif,
-        fontSize: 24,
-        height: 1,
-        color: highlight ? Palette.night : Palette.gold,
-        fontFeatures: const [FontFeature.liningFigures()],
+      child: Text(
+        '$position',
+        style: TextStyle(
+          fontFamily: Fonts.serif,
+          fontSize: 24,
+          height: 1,
+          color: highlight ? Palette.night : Palette.gold,
+          fontFeatures: const [FontFeature.liningFigures()],
+        ),
       ),
-    ),
-  );
+    );
+    final image = photoProvider(photo);
+    if (image == null) return number;
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Palette.gold, width: 1.6),
+              image: DecorationImage(image: image, fit: BoxFit.cover),
+            ),
+          ),
+          PositionedDirectional(
+            end: -4,
+            bottom: -4,
+            child: Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: highlight ? Palette.gold : Palette.surfaceHigh,
+                border: Border.all(color: Palette.night, width: 2),
+              ),
+              child: Text(
+                '$position',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                  color: highlight ? Palette.night : Palette.gold,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Frame extends StatelessWidget {

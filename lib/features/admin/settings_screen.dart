@@ -2,7 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:go_router/go_router.dart';
+
 import '../../app/admin.dart';
+import '../../app/protocol.dart';
+import '../../app/reception.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -31,6 +35,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   int _reminder = 15;
   bool _voice = true;
   Set<AppModule> _off = const {};
+  int _prayerStart = 13 * 60 + 30;
+  int _prayerEnd = 15 * 60;
+  int _hijriAdjust = 0;
   bool _tried = false;
   bool _busy = false;
 
@@ -42,16 +49,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _reminder = s.reminderMinutes;
     _voice = s.voice;
     _off = {...s.modulesOff};
+    _prayerStart = s.prayerStart;
+    _prayerEnd = s.prayerEnd;
+    _hijriAdjust = s.hijriAdjust;
   }
 
-  AppSettings get _draft => AppSettings(
+  /// This page's fields over [base]: what other pages keep there (the
+  /// protocol calendar) is never overwritten.
+  AppSettings _apply(AppSettings base) => base.copyWith(
     ministryFr: _fr.text.trim(),
     ministryAr: _ar.text.trim(),
     rooms: _rooms,
     reminderMinutes: _reminder,
     voice: _voice,
     modulesOff: _off,
+    prayerStart: _prayerStart,
+    prayerEnd: _prayerEnd,
+    hijriAdjust: _hijriAdjust,
   );
+
+  AppSettings get _draft => _apply(_base ?? const AppSettings());
 
   bool get _dirty {
     final b = _base;
@@ -61,6 +78,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         d.ministryAr != b.ministryAr ||
         d.reminderMinutes != b.reminderMinutes ||
         d.voice != b.voice ||
+        d.prayerStart != b.prayerStart ||
+        d.prayerEnd != b.prayerEnd ||
+        d.hijriAdjust != b.hijriAdjust ||
         d.modulesOff.length != b.modulesOff.length ||
         !d.modulesOff.containsAll(b.modulesOff) ||
         _rooms.join('|') !=
@@ -93,7 +113,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() => _tried = true);
     if (_fr.text.trim().isEmpty || _ar.text.trim().isEmpty) return;
     setState(() => _busy = true);
-    final s = _draft;
+    final s = _apply(ref.read(settingsProvider));
     await ref.read(settingsServiceProvider).save(s);
     if (!mounted) return;
     HapticFeedback.mediumImpact();
@@ -175,6 +195,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleSgOffice,
         l.moduleSgOfficeBody,
       ),
+      (
+        AppModule.performance,
+        PhosphorIconsLight.chartBar,
+        l.navPerformance,
+        l.modulePerformanceBody,
+      ),
+      (
+        AppModule.protocol,
+        PhosphorIconsLight.starAndCrescent,
+        l.moduleProtocol,
+        l.moduleProtocolBody,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,6 +266,111 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: Text(body, style: text.bodySmall),
             ),
           ),
+      ],
+    );
+  }
+
+  Future<void> _pickTime(bool start) async {
+    final m = start ? _prayerStart : _prayerEnd;
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+    );
+    if (t == null) return;
+    final v = t.hour * 60 + t.minute;
+    setState(() {
+      if (start) {
+        _prayerStart = v;
+        if (_prayerEnd <= v) _prayerEnd = v + 60;
+      } else if (v > _prayerStart) {
+        _prayerEnd = v;
+      }
+    });
+  }
+
+  /// Friday prayer hours, Hijri shift (with today's result) and the way to
+  /// the protocol calendar.
+  Widget _protocol(AppLocalizations l, TextTheme text) {
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final now = ref.watch(minuteProvider);
+    String time(int m) =>
+        '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+    Widget timeField(String label, int m, bool start) => Expanded(
+      child: InkWell(
+        onTap: () => _pickTime(start),
+        borderRadius: BorderRadius.circular(Radii.field),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: const Icon(PhosphorIconsLight.clock, size: 20),
+          ),
+          child: Text(time(m)),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(PhosphorIconsLight.mosque, color: Palette.gold),
+            const SizedBox(width: Space.s),
+            Expanded(child: Text(l.fridayPrayer, style: text.titleMedium)),
+          ],
+        ),
+        const SizedBox(height: Space.sm),
+        Row(
+          children: [
+            timeField(l.prayerFrom, _prayerStart, true),
+            const SizedBox(width: Space.s),
+            timeField(l.prayerTo, _prayerEnd, false),
+          ],
+        ),
+        const SizedBox(height: Space.l),
+        Row(
+          children: [
+            const Icon(PhosphorIconsLight.moonStars, color: Palette.gold),
+            const SizedBox(width: Space.s),
+            Expanded(child: Text(l.hijriAdjust, style: text.titleMedium)),
+          ],
+        ),
+        const SizedBox(height: Space.xs),
+        Text(
+          l.hijriAdjustHint(
+            hijriLabel(hijriOf(now, adjust: _hijriAdjust), ar: ar),
+          ),
+          style: text.bodySmall,
+        ),
+        const SizedBox(height: Space.sm),
+        Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          children: [
+            for (final d in const [-2, -1, 0, 1, 2])
+              ChoiceChip(
+                label: Text(
+                  d == 0 ? '0' : (d > 0 ? '+$d' : '−${-d}'),
+                  textDirection: TextDirection.ltr,
+                ),
+                selected: _hijriAdjust == d,
+                showCheckmark: false,
+                onSelected: (_) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _hijriAdjust = d);
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.l),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PillButton(
+            label: l.protocolCalendar,
+            kind: PillKind.outline,
+            icon: const Icon(PhosphorIconsLight.calendarStar, size: 18),
+            onPressed: () => context.go('/admin/protocol'),
+          ),
+        ),
       ],
     );
   }
@@ -319,6 +456,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [_modules(l, text)],
                   ),
                   const SizedBox(height: Space.l),
+                  if (!_off.contains(AppModule.protocol)) ...[
+                    section(
+                      index: 1,
+                      icon: PhosphorIconsLight.starAndCrescent,
+                      title: l.settingsProtocol,
+                      hint: l.settingsProtocolHint,
+                      children: [_protocol(l, text)],
+                    ),
+                    const SizedBox(height: Space.l),
+                  ],
                   section(
                     index: 1,
                     icon: PhosphorIconsLight.bank,

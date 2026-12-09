@@ -137,6 +137,8 @@ class FakeVisitRepository implements VisitRepository {
       arrivedAt: visit.arrivedAt,
       rank: visit.rank,
       registeredBy: visit.registeredBy,
+      photo: visit.photo,
+      delegation: visit.delegation,
     );
     _store.put(v);
     return v;

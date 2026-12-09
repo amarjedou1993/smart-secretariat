@@ -788,7 +788,7 @@
       }
     }
   },
-  "delegateTitle": "Qui vous représente ?",
+  "delegateTitle": "Fonction",
   "delegateHint": "Nom et fonction",
   "yourAnswer": "Votre réponse",
   "agendaSection": "Ordre du jour",
@@ -1682,5 +1682,114 @@
   "daysHours": "{days} j {hours} h",
   "perfAverage": "moyenne {time}",
   "perfBetterShort": "Mieux",
-  "perfWorseShort": "Moins bien"
+  "perfWorseShort": "Moins bien",
+  "moduleProtocol": "Protocole",
+  "moduleProtocolBody": "Date hégirienne, jours fériés et fêtes nationales, prière du vendredi, photo et délégation des VIP.",
+  "fridayPrayer": "Prière du vendredi",
+  "errPrayerClash": "Ce créneau chevauche la prière du vendredi ({start} – {end}). Choisissez une autre heure.",
+  "@errPrayerClash": {
+    "placeholders": {
+      "end": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayWarning": "Jour férié : {name}. Vérifiez que le rendez-vous est voulu.",
+  "@holidayWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "protocolKindHoliday": "Jour férié",
+  "protocolKindNational": "Fête nationale",
+  "protocolKindObservance": "Journée à marquer",
+  "protocolNationalDay": "Fête nationale · {country}",
+  "@protocolNationalDay": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "briefProtocol": "Calendrier protocolaire",
+  "briefProtocolHint": "Les 7 prochains jours : pensez aux messages de félicitations.",
+  "protocolTomorrow": "Demain",
+  "protocolInDays": "Dans {count} jours",
+  "@protocolInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "protocolCalendar": "Calendrier protocolaire",
+  "protocolCalendarSubtitle": "Jours fériés, fêtes nationales et journées que le ministère marque. Ils s'affichent dans l'agenda et le point du jour.",
+  "protocolAdd": "Ajouter une date",
+  "protocolEdit": "Modifier la date",
+  "protocolNameFr": "Nom en français",
+  "protocolNameAr": "Nom en arabe",
+  "protocolCountryFr": "Pays en français",
+  "protocolCountryAr": "Pays en arabe",
+  "protocolHijri": "Calendrier hégirien",
+  "protocolGregorian": "Calendrier grégorien",
+  "protocolMonth": "Mois",
+  "protocolDay": "Jour",
+  "errProtocolNameFr": "Écrivez le nom en français",
+  "errProtocolNameAr": "Écrivez le nom en arabe",
+  "protocolRestore": "Revenir au calendrier d'origine",
+  "protocolRestored": "Calendrier d'origine rétabli",
+  "protocolSaved": "Calendrier enregistré",
+  "protocolDeleted": "Date retirée du calendrier",
+  "protocolDelete": "Retirer du calendrier",
+  "protocolSearch": "Chercher un pays ou une fête",
+  "protocolEmpty": "Aucune date ne correspond",
+  "protocolNextOn": "Prochaine fois : {date}",
+  "@protocolNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProtocol": "Protocole",
+  "settingsProtocolHint": "La prière du vendredi reste libre dans tous les agendas.",
+  "prayerFrom": "Début",
+  "prayerTo": "Fin",
+  "hijriAdjust": "Date hégirienne",
+  "hijriAdjustHint": "Décalez d'un jour si l'annonce officielle du croissant diffère. Aujourd'hui : {date}",
+  "@hijriAdjustHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "delegation": "Délégation",
+  "delegationHint": "Les personnes qui accompagnent le visiteur, pour le protocole.",
+  "delegationAdd": "Ajouter un membre",
+  "delegateName": "Nom",
+  "delegationCount": "{count, plural, =1{1 personne l'accompagne} other{{count} personnes l'accompagnent}}",
+  "@delegationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitorPhoto": "Photo du visiteur",
+  "visitorPhotoTake": "Prendre la photo",
+  "visitorPhotoRetake": "Reprendre",
+  "delegateRemove": "Retirer {name}",
+  "@delegateRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

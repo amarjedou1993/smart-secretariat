@@ -1475,7 +1475,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get delegateTitle => 'من يمثلك؟';
+  String get delegateTitle => 'الصفة';
 
   @override
   String get delegateHint => 'الاسم والوظيفة';
@@ -2979,4 +2979,189 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get perfWorseShort => 'أقل';
+
+  @override
+  String get moduleProtocol => 'البروتوكول';
+
+  @override
+  String get moduleProtocolBody =>
+      'التاريخ الهجري، العطل والأعياد الوطنية، صلاة الجمعة، صورة ووفد كبار الزوار.';
+
+  @override
+  String get fridayPrayer => 'صلاة الجمعة';
+
+  @override
+  String errPrayerClash(String end, String start) {
+    return 'هذا الوقت يتداخل مع صلاة الجمعة ($start – $end). اختر وقتا آخر.';
+  }
+
+  @override
+  String holidayWarning(String name) {
+    return 'عطلة رسمية: $name. تأكد أن الموعد مقصود.';
+  }
+
+  @override
+  String get protocolKindHoliday => 'عطلة رسمية';
+
+  @override
+  String get protocolKindNational => 'عيد وطني';
+
+  @override
+  String get protocolKindObservance => 'يوم يُحتفى به';
+
+  @override
+  String protocolNationalDay(String country) {
+    return 'العيد الوطني · $country';
+  }
+
+  @override
+  String get briefProtocol => 'الأجندة البروتوكولية';
+
+  @override
+  String get briefProtocolHint =>
+      'الأيام السبعة القادمة: لا تنسوا رسائل التهنئة.';
+
+  @override
+  String get protocolTomorrow => 'غدا';
+
+  @override
+  String protocolInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بعد $count يوما',
+      few: 'بعد $count أيام',
+      two: 'بعد يومين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get protocolCalendar => 'الأجندة البروتوكولية';
+
+  @override
+  String get protocolCalendarSubtitle =>
+      'العطل الرسمية والأعياد الوطنية والأيام التي تحتفي بها الوزارة. تظهر في الأجندة وفي موجز اليوم.';
+
+  @override
+  String get protocolAdd => 'إضافة تاريخ';
+
+  @override
+  String get protocolEdit => 'تعديل التاريخ';
+
+  @override
+  String get protocolNameFr => 'الاسم بالفرنسية';
+
+  @override
+  String get protocolNameAr => 'الاسم بالعربية';
+
+  @override
+  String get protocolCountryFr => 'البلد بالفرنسية';
+
+  @override
+  String get protocolCountryAr => 'البلد بالعربية';
+
+  @override
+  String get protocolHijri => 'التقويم الهجري';
+
+  @override
+  String get protocolGregorian => 'التقويم الميلادي';
+
+  @override
+  String get protocolMonth => 'الشهر';
+
+  @override
+  String get protocolDay => 'اليوم';
+
+  @override
+  String get errProtocolNameFr => 'اكتب الاسم بالفرنسية';
+
+  @override
+  String get errProtocolNameAr => 'اكتب الاسم بالعربية';
+
+  @override
+  String get protocolRestore => 'العودة إلى الأجندة الأصلية';
+
+  @override
+  String get protocolRestored => 'تمت استعادة الأجندة الأصلية';
+
+  @override
+  String get protocolSaved => 'تم حفظ الأجندة';
+
+  @override
+  String get protocolDeleted => 'تم حذف التاريخ من الأجندة';
+
+  @override
+  String get protocolDelete => 'حذف من الأجندة';
+
+  @override
+  String get protocolSearch => 'ابحث عن بلد أو مناسبة';
+
+  @override
+  String get protocolEmpty => 'لا يوجد تاريخ مطابق';
+
+  @override
+  String protocolNextOn(String date) {
+    return 'المرة القادمة: $date';
+  }
+
+  @override
+  String get settingsProtocol => 'البروتوكول';
+
+  @override
+  String get settingsProtocolHint =>
+      'يبقى وقت صلاة الجمعة فارغا في كل الأجندات.';
+
+  @override
+  String get prayerFrom => 'البداية';
+
+  @override
+  String get prayerTo => 'النهاية';
+
+  @override
+  String get hijriAdjust => 'التاريخ الهجري';
+
+  @override
+  String hijriAdjustHint(String date) {
+    return 'قدّم أو أخّر يوما إذا اختلف الإعلان الرسمي لرؤية الهلال. اليوم: $date';
+  }
+
+  @override
+  String get delegation => 'الوفد';
+
+  @override
+  String get delegationHint => 'الأشخاص المرافقون للزائر، لأغراض البروتوكول.';
+
+  @override
+  String get delegationAdd => 'إضافة عضو';
+
+  @override
+  String get delegateName => 'الاسم';
+
+  @override
+  String delegationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يرافقه $count شخصا',
+      few: 'يرافقه $count أشخاص',
+      two: 'يرافقه شخصان',
+      one: 'يرافقه شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitorPhoto => 'صورة الزائر';
+
+  @override
+  String get visitorPhotoTake => 'التقاط الصورة';
+
+  @override
+  String get visitorPhotoRetake => 'إعادة';
+
+  @override
+  String delegateRemove(String name) {
+    return 'إزالة $name';
+  }
 }

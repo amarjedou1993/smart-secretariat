@@ -9,6 +9,10 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+
+import 'package:flutter/services.dart';
+
+import '../protocol/protocol_ui.dart';
 import '../reception/reception_ui.dart';
 import '../../core/widgets/modal.dart';
 
@@ -93,6 +97,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     final valid = _form.currentState!.validate();
     setState(() => _categoryError = _category == null);
     if (!valid || _category == null) return;
+    // The Friday prayer stays free: the note under the time says why.
+    if (prayerClashText(ref, context, _start, _minutes) != null) {
+      HapticFeedback.heavyImpact();
+      return;
+    }
     setState(() => _saving = true);
     final service = ref.read(receptionProvider);
     final base = widget.existing;
@@ -191,6 +200,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 if (t != null) setState(() => _start = t);
               },
             ),
+            ProtocolTimeNote(start: _start, minutes: _minutes),
             const SizedBox(height: Space.m),
             Text(l.durationLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),

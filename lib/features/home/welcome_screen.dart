@@ -11,6 +11,7 @@ import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
 import '../../app/folders.dart';
+import '../../app/protocol.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
@@ -675,7 +676,13 @@ class _UpcomingCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   if (ongoing)
-                    Pill(label: l.now, color: Palette.alert, filled: true)
+                    Flexible(
+                      child: Pill(
+                        label: l.now,
+                        color: Palette.alert,
+                        filled: true,
+                      ),
+                    )
                   else
                     IconBadge(categoryIcon(category), color: color, size: 34),
                 ],
@@ -807,21 +814,25 @@ class _QuickCard extends StatelessWidget {
 
 /// Welcome banner: greeting in both languages, live time, date, and the
 /// sun's course over a sky tinted by the hour.
-class _HeroBanner extends StatelessWidget {
+class _HeroBanner extends ConsumerWidget {
   const _HeroBanner({required this.greeting, required this.now});
 
   final String greeting;
   final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final locale = ar ? 'ar' : 'fr';
     final light = daylightAt(now);
     final hhmm = latinDigits(DateFormat.Hm(locale).format(now));
-    final date = latinDigits(DateFormat.yMMMMEEEEd(locale).format(now));
+    final date = withHijri(
+      latinDigits(DateFormat.yMMMMEEEEd(locale).format(now)),
+      ref.watch(hijriTodayProvider),
+      ar: ar,
+    );
     final otherGreeting = ar
         ? (now.hour < 13 ? 'Bonjour' : 'Bonsoir')
         : (now.hour < 13 ? 'صباح الخير' : 'مساء الخير');
@@ -993,7 +1004,7 @@ TextStyle _clock(double size) => TextStyle(
 
 /// Phone home, top: date, a large greeting and the person's initials, the
 /// way Airbnb opens on a single confident line of type.
-class _PhoneTop extends StatelessWidget {
+class _PhoneTop extends ConsumerWidget {
   const _PhoneTop({
     required this.greeting,
     required this.name,
@@ -1007,10 +1018,14 @@ class _PhoneTop extends StatelessWidget {
   final String initials;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(now));
+    final date = withHijri(
+      latinDigits(DateFormat.MMMMEEEEd(locale).format(now)),
+      ref.watch(hijriTodayProvider),
+      ar: locale.startsWith('ar'),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: Space.s),
       child: Row(

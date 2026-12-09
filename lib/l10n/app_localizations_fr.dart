@@ -1489,7 +1489,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get delegateTitle => 'Qui vous représente ?';
+  String get delegateTitle => 'Fonction';
 
   @override
   String get delegateHint => 'Nom et fonction';
@@ -2966,4 +2966,181 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get perfWorseShort => 'Moins bien';
+
+  @override
+  String get moduleProtocol => 'Protocole';
+
+  @override
+  String get moduleProtocolBody =>
+      'Date hégirienne, jours fériés et fêtes nationales, prière du vendredi, photo et délégation des VIP.';
+
+  @override
+  String get fridayPrayer => 'Prière du vendredi';
+
+  @override
+  String errPrayerClash(String end, String start) {
+    return 'Ce créneau chevauche la prière du vendredi ($start – $end). Choisissez une autre heure.';
+  }
+
+  @override
+  String holidayWarning(String name) {
+    return 'Jour férié : $name. Vérifiez que le rendez-vous est voulu.';
+  }
+
+  @override
+  String get protocolKindHoliday => 'Jour férié';
+
+  @override
+  String get protocolKindNational => 'Fête nationale';
+
+  @override
+  String get protocolKindObservance => 'Journée à marquer';
+
+  @override
+  String protocolNationalDay(String country) {
+    return 'Fête nationale · $country';
+  }
+
+  @override
+  String get briefProtocol => 'Calendrier protocolaire';
+
+  @override
+  String get briefProtocolHint =>
+      'Les 7 prochains jours : pensez aux messages de félicitations.';
+
+  @override
+  String get protocolTomorrow => 'Demain';
+
+  @override
+  String protocolInDays(int count) {
+    return 'Dans $count jours';
+  }
+
+  @override
+  String get protocolCalendar => 'Calendrier protocolaire';
+
+  @override
+  String get protocolCalendarSubtitle =>
+      'Jours fériés, fêtes nationales et journées que le ministère marque. Ils s\'affichent dans l\'agenda et le point du jour.';
+
+  @override
+  String get protocolAdd => 'Ajouter une date';
+
+  @override
+  String get protocolEdit => 'Modifier la date';
+
+  @override
+  String get protocolNameFr => 'Nom en français';
+
+  @override
+  String get protocolNameAr => 'Nom en arabe';
+
+  @override
+  String get protocolCountryFr => 'Pays en français';
+
+  @override
+  String get protocolCountryAr => 'Pays en arabe';
+
+  @override
+  String get protocolHijri => 'Calendrier hégirien';
+
+  @override
+  String get protocolGregorian => 'Calendrier grégorien';
+
+  @override
+  String get protocolMonth => 'Mois';
+
+  @override
+  String get protocolDay => 'Jour';
+
+  @override
+  String get errProtocolNameFr => 'Écrivez le nom en français';
+
+  @override
+  String get errProtocolNameAr => 'Écrivez le nom en arabe';
+
+  @override
+  String get protocolRestore => 'Revenir au calendrier d\'origine';
+
+  @override
+  String get protocolRestored => 'Calendrier d\'origine rétabli';
+
+  @override
+  String get protocolSaved => 'Calendrier enregistré';
+
+  @override
+  String get protocolDeleted => 'Date retirée du calendrier';
+
+  @override
+  String get protocolDelete => 'Retirer du calendrier';
+
+  @override
+  String get protocolSearch => 'Chercher un pays ou une fête';
+
+  @override
+  String get protocolEmpty => 'Aucune date ne correspond';
+
+  @override
+  String protocolNextOn(String date) {
+    return 'Prochaine fois : $date';
+  }
+
+  @override
+  String get settingsProtocol => 'Protocole';
+
+  @override
+  String get settingsProtocolHint =>
+      'La prière du vendredi reste libre dans tous les agendas.';
+
+  @override
+  String get prayerFrom => 'Début';
+
+  @override
+  String get prayerTo => 'Fin';
+
+  @override
+  String get hijriAdjust => 'Date hégirienne';
+
+  @override
+  String hijriAdjustHint(String date) {
+    return 'Décalez d\'un jour si l\'annonce officielle du croissant diffère. Aujourd\'hui : $date';
+  }
+
+  @override
+  String get delegation => 'Délégation';
+
+  @override
+  String get delegationHint =>
+      'Les personnes qui accompagnent le visiteur, pour le protocole.';
+
+  @override
+  String get delegationAdd => 'Ajouter un membre';
+
+  @override
+  String get delegateName => 'Nom';
+
+  @override
+  String delegationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes l\'accompagnent',
+      one: '1 personne l\'accompagne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get visitorPhoto => 'Photo du visiteur';
+
+  @override
+  String get visitorPhotoTake => 'Prendre la photo';
+
+  @override
+  String get visitorPhotoRetake => 'Reprendre';
+
+  @override
+  String delegateRemove(String name) {
+    return 'Retirer $name';
+  }
 }

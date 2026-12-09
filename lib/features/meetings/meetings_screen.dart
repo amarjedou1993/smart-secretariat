@@ -23,6 +23,7 @@ import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../organs/organs_ui.dart';
 import '../reception/reception_ui.dart';
+import '../protocol/protocol_ui.dart';
 import '../staff/instructions_screen.dart' show askNote;
 import '../staff/staff_ui.dart' show when;
 
@@ -1114,6 +1115,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
     Future<void> save() async {
       setState(() => _tried = true);
       if (titleMissing || nobody) return;
+      if (prayerClashText(ref, context, _start, _minutes) != null) return;
       setState(() => _busy = true);
       await ref
           .read(meetingServiceProvider)
@@ -1210,6 +1212,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
                 ),
             ],
           ),
+          ProtocolTimeNote(start: _start, minutes: _minutes),
           const SizedBox(height: Space.l),
           TextField(
             controller: _location,

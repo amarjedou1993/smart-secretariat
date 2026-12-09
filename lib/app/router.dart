@@ -30,6 +30,7 @@ import '../features/meetings/meetings_screen.dart';
 import '../features/admin/audit_screen.dart';
 import '../features/admin/devices_screen.dart';
 import '../features/admin/settings_screen.dart';
+import '../features/protocol/protocol_ui.dart';
 import '../features/organs/organs_ui.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
@@ -101,7 +102,8 @@ final routerProvider = Provider<GoRouter>((ref) {
               path == '/admin/visitor-categories' ||
               path == '/admin/audit' ||
               path == '/admin/devices' ||
-              path == '/admin/settings') &&
+              path == '/admin/settings' ||
+              path == '/admin/protocol') &&
           role != Role.superAdmin) {
         return '/';
       }
@@ -220,6 +222,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/admin/devices',
             pageBuilder: (_, state) => _page(state, const DevicesScreen()),
+          ),
+          GoRoute(
+            path: '/admin/protocol',
+            pageBuilder: (_, state) =>
+                _page(state, const ProtocolCalendarScreen()),
           ),
           GoRoute(
             path: '/admin/settings',

@@ -495,11 +495,19 @@ class Visit {
     this.status = VisitStatus.waiting,
     this.admittedAt,
     this.registeredBy,
+    this.photo,
+    this.delegation = const [],
   });
 
   final String id;
   final String hostId;
   final String visitorName;
+
+  /// Portrait taken at the desk (VIPs and diplomats), as a data URI.
+  final String? photo;
+
+  /// The people who came with the visitor (protocol extras).
+  final List<DelegationMember> delegation;
   final String? organisation;
   final String categoryId;
   final String? purpose;
@@ -529,11 +537,16 @@ class Visit {
         status: status ?? this.status,
         rank: rank ?? this.rank,
         registeredBy: registeredBy,
+        photo: photo,
+        delegation: delegation,
       );
 
   Map<String, Object?> toMap() => {
     'hostId': hostId,
     'visitorName': visitorName,
+    if (photo != null) 'photo': photo,
+    if (delegation.isNotEmpty)
+      'delegation': [for (final d in delegation) d.toMap()],
     'organisation': organisation,
     'categoryId': categoryId,
     'purpose': purpose,
@@ -558,6 +571,11 @@ class Visit {
     status: VisitStatus.values.byName((m['status'] as String?) ?? 'waiting'),
     rank: (m['rank'] as num).toDouble(),
     registeredBy: m['registeredBy'] as String?,
+    photo: m['photo'] as String?,
+    delegation: [
+      for (final d in (m['delegation'] as List?) ?? const [])
+        DelegationMember.fromMap(Map<String, Object?>.from(d as Map)),
+    ],
   );
 }
 
@@ -1822,7 +1840,8 @@ enum AppModule {
   brief,
   organs,
   sgOffice,
-  performance;
+  performance,
+  protocol;
 
   /// The module a page belongs to, or null for a core page.
   static AppModule? ofPath(String path) => switch (path) {
@@ -1833,6 +1852,7 @@ enum AppModule {
     '/brief' => brief,
     '/admin/organs' => organs,
     '/performance' => performance,
+    '/admin/protocol' => protocol,
     _ => null,
   };
 }
@@ -1865,7 +1885,23 @@ class AppSettings {
     this.reminderMinutes = 15,
     this.voice = true,
     this.modulesOff = const {},
+    this.prayerStart = 13 * 60 + 30,
+    this.prayerEnd = 15 * 60,
+    this.hijriAdjust = 0,
+    this.protocolDays,
   });
+
+  /// Friday prayer, in minutes after midnight: blocked in every agenda.
+  final int prayerStart;
+  final int prayerEnd;
+
+  /// Days added to the computed (Umm al-Qura) Hijri date, so it follows the
+  /// moon sighting announced in Mauritania (-2 to +2).
+  final int hijriAdjust;
+
+  /// The protocol calendar as edited by the super-admin; null means the
+  /// built-in one.
+  final List<ProtocolDay>? protocolDays;
 
   /// Switched-off modules (empty: everything on, the default).
   final Set<AppModule> modulesOff;
@@ -1893,6 +1929,10 @@ class AppSettings {
     int? reminderMinutes,
     bool? voice,
     Set<AppModule>? modulesOff,
+    int? prayerStart,
+    int? prayerEnd,
+    int? hijriAdjust,
+    List<ProtocolDay>? protocolDays,
   }) => AppSettings(
     ministryFr: ministryFr ?? this.ministryFr,
     ministryAr: ministryAr ?? this.ministryAr,
@@ -1900,6 +1940,10 @@ class AppSettings {
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     voice: voice ?? this.voice,
     modulesOff: modulesOff ?? this.modulesOff,
+    prayerStart: prayerStart ?? this.prayerStart,
+    prayerEnd: prayerEnd ?? this.prayerEnd,
+    hijriAdjust: hijriAdjust ?? this.hijriAdjust,
+    protocolDays: protocolDays ?? this.protocolDays,
   );
 
   Map<String, Object?> toMap() => {
@@ -1909,6 +1953,12 @@ class AppSettings {
     'reminderMinutes': reminderMinutes,
     'voice': voice,
     'modulesOff': [for (final m in modulesOff) m.name],
+    'prayerStart': prayerStart,
+    'prayerEnd': prayerEnd,
+    'hijriAdjust': hijriAdjust,
+    'protocolDays': protocolDays == null
+        ? null
+        : [for (final d in protocolDays!) d.toMap()],
   };
 
   factory AppSettings.fromMap(Map<String, Object?>? m) {
@@ -1925,6 +1975,109 @@ class AppSettings {
         for (final n in (m['modulesOff'] as List?) ?? const [])
           ...AppModule.values.where((x) => x.name == n),
       },
+      prayerStart: (m['prayerStart'] as num?)?.toInt() ?? d.prayerStart,
+      prayerEnd: (m['prayerEnd'] as num?)?.toInt() ?? d.prayerEnd,
+      hijriAdjust: (m['hijriAdjust'] as num?)?.toInt() ?? d.hijriAdjust,
+      protocolDays: (m['protocolDays'] as List?) == null
+          ? null
+          : [
+              for (final x in m['protocolDays'] as List)
+                ProtocolDay.fromMap(Map<String, Object?>.from(x as Map)),
+            ],
     );
   }
+}
+
+/// What a protocol date is.
+enum ProtocolKind {
+  /// A public holiday in Mauritania (offices closed).
+  holiday,
+
+  /// A country's national day: the cabinet sends congratulations.
+  nationalDay,
+
+  /// A day the ministry marks (heritage, museums, Arabic language…).
+  observance,
+}
+
+/// One yearly date of the protocol calendar, on the Gregorian or the Hijri
+/// calendar.
+@immutable
+class ProtocolDay {
+  const ProtocolDay({
+    required this.id,
+    required this.kind,
+    required this.nameFr,
+    required this.nameAr,
+    required this.month,
+    required this.day,
+    this.hijri = false,
+  });
+
+  final String id;
+  final ProtocolKind kind;
+
+  /// The holiday or observance; for a national day, the country.
+  final String nameFr;
+  final String nameAr;
+  final int month;
+  final int day;
+
+  /// Month and day are Hijri (Eid, Mawlid…).
+  final bool hijri;
+
+  String name(bool ar) => ar ? nameAr : nameFr;
+
+  ProtocolDay copyWith({
+    ProtocolKind? kind,
+    String? nameFr,
+    String? nameAr,
+    int? month,
+    int? day,
+    bool? hijri,
+  }) => ProtocolDay(
+    id: id,
+    kind: kind ?? this.kind,
+    nameFr: nameFr ?? this.nameFr,
+    nameAr: nameAr ?? this.nameAr,
+    month: month ?? this.month,
+    day: day ?? this.day,
+    hijri: hijri ?? this.hijri,
+  );
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'kind': kind.name,
+    'nameFr': nameFr,
+    'nameAr': nameAr,
+    'month': month,
+    'day': day,
+    'hijri': hijri,
+  };
+
+  factory ProtocolDay.fromMap(Map<String, Object?> m) => ProtocolDay(
+    id: m['id'] as String,
+    kind: ProtocolKind.values.byName(m['kind'] as String),
+    nameFr: m['nameFr'] as String,
+    nameAr: m['nameAr'] as String,
+    month: (m['month'] as num).toInt(),
+    day: (m['day'] as num).toInt(),
+    hijri: m['hijri'] as bool? ?? false,
+  );
+}
+
+/// One member of a visiting delegation.
+@immutable
+class DelegationMember {
+  const DelegationMember({required this.name, this.title});
+
+  final String name;
+
+  /// Function or rank ("Ambassadeur", "Conseiller culturel"…).
+  final String? title;
+
+  Map<String, Object?> toMap() => {'name': name, 'title': title};
+
+  factory DelegationMember.fromMap(Map<String, Object?> m) =>
+      DelegationMember(name: m['name'] as String, title: m['title'] as String?);
 }

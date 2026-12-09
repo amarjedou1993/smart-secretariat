@@ -77,6 +77,16 @@ Future<void> main() async {
             organisation: "Ambassade d'Italie",
             purpose: 'Exposition des manuscrits de Chinguetti à Rome',
             categoryId: arrival,
+            delegation: const [
+              DelegationMember(
+                name: 'Giulia Bianchi',
+                title: 'Conseillère culturelle',
+              ),
+              DelegationMember(
+                name: 'Marco Rossi',
+                title: 'Premier secrétaire',
+              ),
+            ],
           );
     });
   }

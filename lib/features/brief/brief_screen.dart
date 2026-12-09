@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/protocol.dart';
+import '../protocol/protocol_ui.dart';
 import '../../app/admin.dart'
     show moduleOnProvider, modulesOffProvider, settingsProvider;
 import '../../app/brief.dart';
@@ -39,6 +41,8 @@ class BriefScreen extends ConsumerWidget {
     final decide = _DecideCard(brief: b);
     final follow = _FollowCard(brief: b);
     final sign = _SignCard(brief: b);
+    final protocol = ref.watch(protocolWeekProvider);
+    final protocolCard = _ProtocolCard(events: protocol, now: b.now);
     final hasSign = ref.watch(moduleOnProvider(AppModule.folders));
     final hasFollow = ref.watch(moduleOnProvider(AppModule.instructions));
     final hasDecide =
@@ -50,6 +54,7 @@ class BriefScreen extends ConsumerWidget {
       if (hasSign) sign,
       if (hasDecide) decide,
       if (hasFollow) follow,
+      if (protocol.isNotEmpty) protocolCard,
     ];
     return AppShell(
       location: '/brief',
@@ -100,6 +105,7 @@ class BriefScreen extends ConsumerWidget {
               if (hasDecide) decide,
               programme,
               if (hasFollow) follow,
+              if (protocol.isNotEmpty) protocolCard,
             ].indexed) ...[
               if (i > 0) const SizedBox(height: Space.m),
               Reveal(index: i + 1, child: w),
@@ -132,8 +138,10 @@ class _MastheadState extends ConsumerState<_Masthead> {
     final b = widget.brief;
     final ar = isArabic(context);
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final date = latinDigits(
-      DateFormat.MMMMEEEEd(ar ? 'ar' : 'fr').format(b.now),
+    final date = withHijri(
+      latinDigits(DateFormat.MMMMEEEEd(ar ? 'ar' : 'fr').format(b.now)),
+      ref.watch(hijriTodayProvider),
+      ar: ar,
     );
     final ministry = ref.watch(settingsProvider).ministry(ar);
     final summary = Text(
@@ -706,6 +714,69 @@ class _FollowCard extends StatelessWidget {
       children: rows.isEmpty ? [_Quiet(l.briefNothingLate)] : rows,
     );
   }
+}
+
+/// Holidays, national days and observances of the coming week: the time
+/// to prepare congratulations.
+class _ProtocolCard extends StatelessWidget {
+  const _ProtocolCard({required this.events, required this.now});
+  final List<ProtocolEvent> events;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = isArabic(context);
+    return _Panel(
+      icon: PhosphorIconsLight.flagBanner,
+      title: l.briefProtocol,
+      children: [
+        Text(l.briefProtocolHint, style: text.bodySmall),
+        const SizedBox(height: Space.s),
+        for (final e in events.take(6))
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.s),
+            child: Row(
+              children: [
+                Icon(
+                  protocolIcon(e.day.kind),
+                  size: 20,
+                  color: protocolColor(e.day.kind),
+                ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NameText(
+                        protocolTitle(l, e.day, ar),
+                        style: text.titleSmall,
+                      ),
+                      Text(_weekday(context, e.date), style: text.bodySmall),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.s),
+                Pill(
+                  label: protocolWhen(l, e.date, now),
+                  color: DateUtils.isSameDay(e.date, now)
+                      ? Palette.gold
+                      : Palette.muted,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+String _weekday(BuildContext context, DateTime d) {
+  final s = latinDigits(
+    DateFormat.MMMMEEEEd(isArabic(context) ? 'ar' : 'fr').format(d),
+  );
+  return s[0].toUpperCase() + s.substring(1);
 }
 
 class _LineRow extends StatelessWidget {

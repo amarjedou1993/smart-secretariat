@@ -13,7 +13,9 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../app/protocol.dart';
 import '../agenda/appointment_editor.dart';
+import '../protocol/protocol_ui.dart';
 import 'reception_ui.dart';
 import '../../core/widgets/modal.dart';
 
@@ -40,6 +42,14 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
   String? _appointmentId;
   bool _categoryError = false;
   bool _saving = false;
+  String? _photo;
+  List<DelegationMember> _delegation = const [];
+
+  /// VIPs and diplomats get a photo and a delegation list (protocol).
+  bool get _vip =>
+      ref.read(protocolOnProvider) &&
+      ref.read(visitorCategoryMapProvider)[_category]?.alert ==
+          AlertStyle.special;
 
   @override
   void dispose() {
@@ -73,6 +83,8 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
           organisation: _org.text,
           purpose: _purpose.text,
           appointmentId: _appointmentId,
+          photo: _vip ? _photo : null,
+          delegation: _vip ? _delegation : const [],
         );
     if (!mounted) return;
     final l = AppLocalizations.of(context);
@@ -174,6 +186,25 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                 _category = id;
                 _categoryError = false;
               }),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child:
+                  ref.watch(protocolOnProvider) &&
+                      ref.watch(visitorCategoryMapProvider)[_category]?.alert ==
+                          AlertStyle.special
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: Space.l),
+                      child: VipFields(
+                        photo: _photo,
+                        onPhoto: (p) => setState(() => _photo = p),
+                        delegation: _delegation,
+                        onChanged: (d) => _delegation = d,
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
             ),
             const SizedBox(height: Space.l),
             TextFormField(
