@@ -3143,4 +3143,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String delegateRemove(String name) {
     return 'Retirer $name';
   }
+
+  @override
+  String get settingsUnsaved =>
+      'Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils.';
 }

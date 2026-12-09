@@ -1791,5 +1791,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsUnsaved": "Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils."
 }

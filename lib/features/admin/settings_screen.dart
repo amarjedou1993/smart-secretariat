@@ -141,15 +141,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _toggle(AppModule m, bool on) =>
       _setModules(on ? ({..._off}..remove(m)) : {..._off, m});
 
-  /// Module switches apply at once, on every device: they are saved right
-  /// away (only this field), not held for the page's « Enregistrer ».
-  Future<void> _setModules(Set<AppModule> off) async {
+  /// Module switches wait for « Enregistrer », like every other setting:
+  /// nothing reaches the devices by a mistaken tap. Once saved, every
+  /// device follows at once.
+  void _setModules(Set<AppModule> off) {
     HapticFeedback.selectionClick();
     setState(() => _off = off);
-    final live = ref.read(settingsProvider).copyWith(modulesOff: off);
-    await ref.read(settingsServiceProvider).save(live);
-    if (!mounted) return;
-    setState(() => _base = (_base ?? live).copyWith(modulesOff: off));
   }
 
   /// Packs in one tap, then one switch per module; the core is named so
@@ -441,6 +438,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onPressed: dirty && !_busy ? _save : null,
           ),
         ),
+        // Says why the button lit up, so a switch is never left unsaved.
+        if (dirty)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                PhosphorIconsLight.info,
+                size: 18,
+                color: Palette.gold,
+              ),
+              const SizedBox(width: Space.s),
+              Flexible(
+                child: Text(
+                  l.settingsUnsaved,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Palette.gold),
+                ),
+              ),
+            ],
+          ),
       ],
       child: ListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),

@@ -3164,4 +3164,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String delegateRemove(String name) {
     return 'إزالة $name';
   }
+
+  @override
+  String get settingsUnsaved =>
+      'تعديلات غير محفوظة: اضغط على «حفظ» لتطبيقها على جميع الأجهزة.';
 }

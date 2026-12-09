@@ -892,5 +892,6 @@
   "visitorPhoto": "صورة الزائر",
   "visitorPhotoTake": "التقاط الصورة",
   "visitorPhotoRetake": "إعادة",
-  "delegateRemove": "إزالة {name}"
+  "delegateRemove": "إزالة {name}",
+  "settingsUnsaved": "تعديلات غير محفوظة: اضغط على «حفظ» لتطبيقها على جميع الأجهزة."
 }

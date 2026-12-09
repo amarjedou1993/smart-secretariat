@@ -5452,6 +5452,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retirer {name}'**
   String delegateRemove(String name);
+
+  /// No description provided for @settingsUnsaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications non enregistrées : appuyez sur Enregistrer pour les appliquer sur tous les appareils.'**
+  String get settingsUnsaved;
 }
 
 class _AppLocalizationsDelegate
