@@ -67,7 +67,11 @@ class AudiencesScreen extends ConsumerWidget {
                   children: [
                     SectionHeading(label: l.toDecide, count: pending.length),
                     const SizedBox(height: Space.m),
-                    if (loading)
+                    if (failedEmpty(async))
+                      LoadError(
+                        onRetry: () => ref.invalidate(audiencesProvider),
+                      )
+                    else if (loading)
                       const SkeletonList(count: 3, height: 168)
                     else if (pending.isEmpty)
                       EmptyState(

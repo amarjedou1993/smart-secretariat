@@ -3400,4 +3400,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navAccountsShort => 'الحسابات';
+
+  @override
+  String get loadError =>
+      'تعذّر تحميل هذه البيانات\nتحقّق من الاتصال بالخادم ثم أعد المحاولة.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
 }

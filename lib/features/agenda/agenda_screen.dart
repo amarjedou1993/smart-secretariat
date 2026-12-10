@@ -286,6 +286,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                         onOpen: (a) => _openDetails(context, a, canEdit),
                         cancelledCount: cancelledCount,
                         loading: loading,
+                        onRetry: failedEmpty(weekAsync)
+                            ? () =>
+                                  ref.invalidate(weekAgendaProvider(weekStart))
+                            : null,
                         showCancelled: _showCancelled,
                         onToggleCancelled: () =>
                             setState(() => _showCancelled = !_showCancelled),
@@ -1664,8 +1668,12 @@ class _DayList extends ConsumerWidget {
     this.showCancelled = false,
     this.onToggleCancelled,
     this.loading = false,
+    this.onRetry,
   });
   final bool loading;
+
+  /// Set when the week could not be read: shows the retry card.
+  final VoidCallback? onRetry;
   final bool isToday;
 
   /// The Friday prayer, shown in its place among the appointments.
@@ -1684,6 +1692,12 @@ class _DayList extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final categories = ref.watch(visitorCategoryMapProvider);
     final now = ref.watch(minuteProvider);
+    if (onRetry case final retry?) {
+      return Align(
+        alignment: Alignment.topCenter,
+        child: LoadError(onRetry: retry),
+      );
+    }
     if (loading) return const SkeletonList(count: 5, height: 88);
     if (items.isEmpty) {
       return Align(

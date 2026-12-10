@@ -14,6 +14,7 @@ import '../../data/models.dart';
 import '../../app/meetings.dart' show organsProvider;
 import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart' show LoadError, failedEmpty;
 import '../summons/summon_ui.dart';
 import '../../app/staff.dart' show presenceProvider;
 import '../staff/staff_ui.dart';
@@ -172,7 +173,16 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ],
             ),
           ),
-          if (loading)
+          if (failedEmpty(peopleAsync))
+            SliverPadding(
+              padding: const EdgeInsets.only(top: Space.l),
+              sliver: SliverToBoxAdapter(
+                child: LoadError(
+                  onRetry: () => ref.invalidate(_peopleProvider),
+                ),
+              ),
+            )
+          else if (loading)
             const SliverPadding(
               padding: EdgeInsets.only(top: Space.l),
               sliver: SliverToBoxAdapter(

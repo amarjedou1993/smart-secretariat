@@ -169,10 +169,16 @@ class InstructionsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    section(l.toValidate, toValidate),
-                    section(l.lateSection, late),
-                    section(l.openSection, open, showEmpty: true),
-                    section(l.closedSection, closed),
+                    if (failedEmpty(async))
+                      LoadError(
+                        onRetry: () => ref.invalidate(instructionsProvider),
+                      )
+                    else ...[
+                      section(l.toValidate, toValidate),
+                      section(l.lateSection, late),
+                      section(l.openSection, open, showEmpty: true),
+                      section(l.closedSection, closed),
+                    ],
                   ],
                 ),
               ),

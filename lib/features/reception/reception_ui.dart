@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
+import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -169,9 +171,15 @@ class EmptyState extends StatelessWidget {
     required this.icon,
     required this.message,
     this.art,
+    this.action,
+    this.onAction,
   });
   final IconData icon;
   final String message;
+
+  /// One optional way out, e.g. « Réessayer ».
+  final String? action;
+  final VoidCallback? onAction;
 
   /// A warm scene instead of the icon (see empty_art.dart).
   final EmptyArt? art;
@@ -230,11 +238,42 @@ class EmptyState extends StatelessWidget {
               ),
             ),
           ],
+          if (action != null && onAction != null) ...[
+            const SizedBox(height: Space.l),
+            PillButton(
+              label: action!,
+              kind: PillKind.outline,
+              height: 44,
+              icon: const Icon(PhosphorIconsLight.arrowClockwise, size: 18),
+              onPressed: onAction,
+            ),
+          ],
         ],
       ),
     );
   }
 }
+
+/// Shown instead of a list when it could not be read (server unreachable,
+/// access refused), so an empty page never pretends there is nothing.
+class LoadError extends StatelessWidget {
+  const LoadError({super.key, required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return EmptyState(
+      icon: PhosphorIconsLight.cloudSlash,
+      message: l.loadError,
+      action: l.retry,
+      onAction: onRetry,
+    );
+  }
+}
+
+/// True when [v] failed and has nothing to show.
+bool failedEmpty(AsyncValue<Object?> v) => v.hasError && !v.hasValue;
 
 /// Section title with a count, used in side columns.
 class SectionHeading extends StatelessWidget {

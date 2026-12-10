@@ -173,7 +173,9 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
     );
 
     final List<Widget> body;
-    if (async.isLoading && !async.hasValue) {
+    if (failedEmpty(async)) {
+      body = [LoadError(onRetry: () => ref.invalidate(foldersProvider))];
+    } else if (async.isLoading && !async.hasValue) {
       body = [const SkeletonList(count: 3, height: 140)];
     } else {
       body = switch (_tab) {

@@ -5902,6 +5902,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Comptes'**
   String get navAccountsShort;
+
+  /// No description provided for @loadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger ces données\nVérifiez la connexion au serveur, puis réessayez.'**
+  String get loadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

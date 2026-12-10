@@ -51,7 +51,9 @@ class DevicesScreen extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
-          if (async.isLoading && !async.hasValue)
+          if (failedEmpty(async))
+            LoadError(onRetry: () => ref.invalidate(devicesProvider))
+          else if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 3, height: 120)
           else if (devices.isEmpty)
             EmptyState(

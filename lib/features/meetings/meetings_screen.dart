@@ -134,7 +134,9 @@ class MeetingsScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (loading)
+                    if (failedEmpty(async))
+                      LoadError(onRetry: () => ref.invalidate(meetingsProvider))
+                    else if (loading)
                       const SkeletonList(count: 3, height: 150)
                     else if (all.isEmpty)
                       EmptyState(

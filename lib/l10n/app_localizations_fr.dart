@@ -3382,4 +3382,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navAccountsShort => 'Comptes';
+
+  @override
+  String get loadError =>
+      'Impossible de charger ces données\nVérifiez la connexion au serveur, puis réessayez.';
+
+  @override
+  String get retry => 'Réessayer';
 }

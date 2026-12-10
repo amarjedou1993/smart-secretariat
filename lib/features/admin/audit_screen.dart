@@ -220,7 +220,9 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     ),
                   ),
                   const SizedBox(height: Space.l),
-                  if (async.isLoading && !async.hasValue)
+                  if (failedEmpty(async))
+                    LoadError(onRetry: () => ref.invalidate(auditLogProvider))
+                  else if (async.isLoading && !async.hasValue)
                     const SkeletonList(count: 6, height: 64)
                   else if (shown.isEmpty)
                     EmptyState(

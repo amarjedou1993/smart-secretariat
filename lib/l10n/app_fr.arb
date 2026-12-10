@@ -1894,5 +1894,7 @@
   "previousDay": "Jour précédent",
   "nextDay": "Jour suivant",
   "settingsUnsavedShort": "Modifications non enregistrées",
-  "navAccountsShort": "Comptes"
+  "navAccountsShort": "Comptes",
+  "loadError": "Impossible de charger ces données\nVérifiez la connexion au serveur, puis réessayez.",
+  "retry": "Réessayer"
 }

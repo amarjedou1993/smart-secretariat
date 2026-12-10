@@ -160,7 +160,15 @@ class _Queue extends ConsumerWidget {
               ),
             ),
           ),
-        if (loading)
+        if (failedEmpty(visitsAsync))
+          SliverToBoxAdapter(
+            child: _Frame(
+              child: LoadError(
+                onRetry: () => ref.invalidate(todayVisitsProvider),
+              ),
+            ),
+          )
+        else if (loading)
           const SliverToBoxAdapter(child: SkeletonList(count: 3, height: 120))
         else if (waiting.isEmpty)
           SliverToBoxAdapter(

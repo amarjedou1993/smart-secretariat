@@ -967,5 +967,7 @@
   "previousDay": "اليوم السابق",
   "nextDay": "اليوم التالي",
   "settingsUnsavedShort": "تعديلات غير محفوظة",
-  "navAccountsShort": "الحسابات"
+  "navAccountsShort": "الحسابات",
+  "loadError": "تعذّر تحميل هذه البيانات\nتحقّق من الاتصال بالخادم ثم أعد المحاولة.",
+  "retry": "إعادة المحاولة"
 }
