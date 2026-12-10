@@ -5830,6 +5830,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pour appeler quelqu\'un d\'autre, ouvrez sa fiche dans l\'annuaire.'**
   String get callsHint;
+
+  /// No description provided for @sidebarCollapse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Replier le menu'**
+  String get sidebarCollapse;
+
+  /// No description provided for @sidebarExpand.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplier le menu'**
+  String get sidebarExpand;
+
+  /// No description provided for @officeSgShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'SG'**
+  String get officeSgShort;
 }
 
 class _AppLocalizationsDelegate

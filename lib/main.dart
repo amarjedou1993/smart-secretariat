@@ -6,6 +6,7 @@ import 'app/calls.dart' show lineOf;
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'app/reception.dart';
+import 'core/widgets/app_shell.dart' show SidebarPref;
 import 'data/models.dart';
 import 'data/fake/fake_repositories.dart';
 import 'firebase_options.dart';
@@ -16,6 +17,7 @@ const _backendDefine = String.fromEnvironment('BACKEND');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await WallStart.load();
+  await SidebarPref.load();
   var backend = Backend.fake;
   final options = DefaultFirebaseOptions.currentPlatform;
   if (_backendDefine != 'fake' && options != null) {

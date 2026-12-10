@@ -3362,4 +3362,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get callsHint => 'للاتصال بشخص آخر، افتح بطاقته في الدليل.';
+
+  @override
+  String get sidebarCollapse => 'طيّ القائمة';
+
+  @override
+  String get sidebarExpand => 'توسيع القائمة';
+
+  @override
+  String get officeSgShort => 'الأمين العام';
 }

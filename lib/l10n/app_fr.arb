@@ -1875,5 +1875,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "sidebarCollapse": "Replier le menu",
+  "sidebarExpand": "Déplier le menu",
+  "officeSgShort": "SG"
 }

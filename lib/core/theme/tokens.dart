@@ -93,7 +93,7 @@ abstract final class Fonts {
   static const serif = 'EBGaramond';
 
   /// Interface text.
-  static const sans = 'Inter';
+  static const sans = 'PlusJakartaSans';
 
   /// Arabic text.
   static const arabic = 'NotoKufiArabic';

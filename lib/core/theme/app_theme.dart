@@ -4,7 +4,7 @@ import 'tokens.dart';
 
 /// Builds the single (dark) theme of the app for a given locale.
 ///
-/// French uses Inter for text and EB Garamond for display styles. Arabic
+/// French uses Plus Jakarta Sans for text and EB Garamond for display styles. Arabic
 /// keeps the same Latin fonts and falls back to Noto Kufi Arabic for Arabic
 /// letters, so a Latin name or a number looks the same in both interfaces.
 /// Font features for the display serif: lining figures for times.
@@ -16,7 +16,7 @@ ThemeData buildTheme(Locale locale) {
   // Arabic screens: Latin names and titles in the same sans as the rest,
   // not a serif next to Kufi (one voice per screen).
   final display = isArabic ? Fonts.sans : Fonts.serif;
-  // Inter needs a little more weight than the serif at display sizes.
+  // The sans needs a little more weight than the serif at display sizes.
   final displayWeight = isArabic ? FontWeight.w500 : FontWeight.w400;
   final fallback = isArabic ? const [Fonts.arabic] : null;
 

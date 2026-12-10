@@ -108,7 +108,7 @@ void main() {
   ) async {
     final c = await _pump(tester, _admin);
     expect(c.read(officeProvider), Office.minister);
-    await tester.tap(findText('Secrétaire général').first);
+    await tester.tap(findText('SG').first);
     await tester.pumpAndSettle();
     expect(c.read(officeProvider), Office.sg);
     expect(c.read(hostIdProvider), 'sg');

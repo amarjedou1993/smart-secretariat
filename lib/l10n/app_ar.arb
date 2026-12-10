@@ -955,5 +955,8 @@
   "callOutgoing": "صادرة",
   "callIncomingShort": "واردة",
   "callMissedShort": "فائتة",
-  "callsHint": "للاتصال بشخص آخر، افتح بطاقته في الدليل."
+  "callsHint": "للاتصال بشخص آخر، افتح بطاقته في الدليل.",
+  "sidebarCollapse": "طيّ القائمة",
+  "sidebarExpand": "توسيع القائمة",
+  "officeSgShort": "الأمين العام"
 }

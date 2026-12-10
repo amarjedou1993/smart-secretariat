@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../frame_meter.dart';
@@ -31,7 +32,8 @@ import '../../l10n/app_localizations.dart';
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
 import '../../features/notifications/notification_center.dart' show NoticeBell;
-import '../../features/search/command_palette.dart' show SearchLauncher;
+import '../../features/search/command_palette.dart'
+    show SearchLauncher, showCommandPalette;
 import 'office_switch.dart';
 import 'ornaments.dart';
 import 'ui.dart';
@@ -404,6 +406,38 @@ class AppShell extends ConsumerWidget {
   }
 }
 
+/// Folded sidebar (icons only) on wide windows, kept on the device.
+abstract final class SidebarPref {
+  static const _key = 'sidebar_collapsed';
+  static bool collapsed = false;
+
+  static Future<void> load() async {
+    try {
+      collapsed =
+          (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+    } on Object {
+      collapsed = false; // No storage (tests).
+    }
+  }
+}
+
+final sidebarCollapsedProvider = NotifierProvider<SidebarCollapsed, bool>(
+  SidebarCollapsed.new,
+);
+
+class SidebarCollapsed extends Notifier<bool> {
+  @override
+  bool build() => SidebarPref.collapsed;
+
+  void toggle() {
+    state = !state;
+    SidebarPref.collapsed = state;
+    SharedPreferences.getInstance()
+        .then((p) => p.setBool(SidebarPref._key, state))
+        .catchError((_) => true);
+  }
+}
+
 /// The frame that stays put while signed-in pages change (a [ShellRoute]
 /// builder). On wide windows it owns the background and the sidebar, so the
 /// sidebar keeps its scroll and never fades with the page; on narrower ones
@@ -715,8 +749,12 @@ class _Sidebar extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return Container(
-      width: 280,
+    final collapsed = ref.watch(sidebarCollapsedProvider);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 240),
+      curve: Curves.easeOutCubic,
+      width: collapsed ? _Rail.width : 280,
+      clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         color: const Color(0x59000000),
         border: BorderDirectional(end: const BorderSide(color: Palette.stroke)),
@@ -728,75 +766,211 @@ class _Sidebar extends ConsumerWidget {
           ),
           SafeArea(
             right: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.m,
-                Space.l,
-                Space.m,
-                Space.m,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.s),
-                    child: Row(
-                      children: [
-                        const BrandMark(size: 46),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ar ? l.appName : 'Smart Secretariat',
-                                style: text.titleLarge,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                ref
-                                    .watch(settingsProvider)
-                                    .ministry(
-                                      Localizations.localeOf(context)
-                                              .languageCode ==
-                                          'ar',
-                                    ),
-                                style: text.bodySmall?.copyWith(fontSize: 11),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Space.l),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: Space.s),
-                    child: Frieze(height: 10, opacity: .35),
-                  ),
-                  const SizedBox(height: Space.m),
-                  const SearchLauncher(),
-                  const SizedBox(height: Space.s),
-                  const OfficeSwitch(),
-                  const SizedBox(height: Space.s),
-                  Expanded(
-                    child: _NavList(dests: dests, selected: selected),
-                  ),
-                  const _LanguageToggle(),
-                  const SizedBox(height: Space.m),
-                  const _UserCard(),
-                  const BuildTag(),
-                ],
-              ),
+            // While the width moves, the rail shows until the full
+            // layout has room: nothing squeezes or overflows.
+            child: LayoutBuilder(
+              builder: (context, box) => box.maxWidth < 260
+                  ? _Rail(dests: dests, selected: selected)
+                  : _full(context, ref, l, text, ar),
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _full(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l,
+    TextTheme text,
+    bool ar,
+  ) {
+    return OverflowBox(
+      alignment: AlignmentDirectional.topStart,
+      minWidth: 280,
+      maxWidth: 280,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.s),
+              child: Row(
+                children: [
+                  const BrandMark(size: 46),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            ar ? l.appName : 'Smart Secretariat',
+                            style: text.titleLarge,
+                            maxLines: 1,
+                          ),
+                        ),
+                        Text(
+                          ref
+                              .watch(settingsProvider)
+                              .ministry(
+                                Localizations.localeOf(context).languageCode ==
+                                    'ar',
+                              ),
+                          style: text.bodySmall?.copyWith(fontSize: 11),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const _FoldButton(),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.l),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: Space.s),
+              child: Frieze(height: 10, opacity: .35),
+            ),
+            const SizedBox(height: Space.m),
+            const SearchLauncher(),
+            const SizedBox(height: Space.s),
+            const OfficeSwitch(),
+            const SizedBox(height: Space.s),
+            Expanded(
+              child: _NavList(dests: dests, selected: selected),
+            ),
+            const _LanguageToggle(),
+            const SizedBox(height: Space.m),
+            const _UserCard(),
+            const BuildTag(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Folds or unfolds the sidebar.
+class _FoldButton extends ConsumerWidget {
+  const _FoldButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final collapsed = ref.watch(sidebarCollapsedProvider);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Points the way the sidebar will move.
+    final towardsStart = !collapsed;
+    return IconButton(
+      tooltip: collapsed ? l.sidebarExpand : l.sidebarCollapse,
+      onPressed: () => ref.read(sidebarCollapsedProvider.notifier).toggle(),
+      icon: Icon(
+        (towardsStart != rtl)
+            ? PhosphorIconsLight.caretDoubleLeft
+            : PhosphorIconsLight.caretDoubleRight,
+        size: 20,
+        color: Palette.muted,
+      ),
+    );
+  }
+}
+
+/// The folded sidebar: brand, unfold, search, icons with tooltips and
+/// counters, and the signed-in person.
+class _Rail extends ConsumerWidget {
+  const _Rail({required this.dests, required this.selected});
+  static const width = 88.0;
+
+  final List<NavDest> dests;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    return OverflowBox(
+      alignment: AlignmentDirectional.topStart,
+      minWidth: width,
+      maxWidth: width,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Space.sm,
+          Space.l,
+          Space.sm,
+          Space.m,
+        ),
+        child: Column(
+          children: [
+            const BrandMark(size: 40),
+            const SizedBox(height: Space.s),
+            const _FoldButton(),
+            const SizedBox(height: Space.xs),
+            Tooltip(
+              message: '${l.searchButton} · Ctrl K',
+              child: _RailButton(
+                label: l.searchButton,
+                icon: PhosphorIconsLight.magnifyingGlass,
+                onTap: () => showCommandPalette(context),
+              ),
+            ),
+            const SizedBox(height: Space.s),
+            Expanded(
+              child: _NavList(dests: dests, selected: selected, rail: true),
+            ),
+            const SizedBox(height: Space.s),
+            if (user != null) ...[
+              Tooltip(
+                message: '${user.displayName} · ${roleName(l, user.role)}',
+                child: GoldAvatar(initials: user.initials, size: 40),
+              ),
+              const SizedBox(height: Space.xs),
+              _RailButton(
+                label: l.signOut,
+                icon: PhosphorIconsLight.signOut,
+                onTap: () => ref.read(authRepositoryProvider).signOut(),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RailButton extends StatelessWidget {
+  const _RailButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: SizedBox(
+          width: 56,
+          height: 48,
+          child: Icon(icon, size: 22, color: Palette.muted),
+        ),
+      ),
+    ),
+  );
 }
 
 class _NavItem extends ConsumerWidget {
@@ -843,14 +1017,24 @@ class _NavItem extends ConsumerWidget {
                   size: 22,
                   color: selected ? Palette.gold : Palette.muted,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
+                // Always one line: a long label shrinks a little rather
+                // than wrap ("Catégories de visiteurs").
                 Expanded(
-                  child: Text(
-                    dest.label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected ? Palette.text : Palette.muted,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      dest.label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                        color: selected ? Palette.text : Palette.muted,
+                      ),
                     ),
                   ),
                 ),
@@ -1841,9 +2025,14 @@ String latinDigits(String s) {
 /// The sidebar's destinations. When they outgrow the window they scroll,
 /// with the gold rail beside them and soft fades at the cut edges.
 class _NavList extends StatefulWidget {
-  const _NavList({required this.dests, required this.selected});
+  const _NavList({
+    required this.dests,
+    required this.selected,
+    this.rail = false,
+  });
   final List<NavDest> dests;
   final int selected;
+  final bool rail;
 
   @override
   State<_NavList> createState() => _NavListState();
@@ -1942,21 +2131,34 @@ class _NavListState extends State<_NavList> {
         ).createShader(r),
         child: ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-          child: Scrollbar(
+          child: RawScrollbar(
             controller: _scroll,
+            // The rail is too narrow for a thumb beside its icons.
+            thickness: widget.rail ? 0 : null,
+            thumbColor: Palette.gold.withValues(alpha: .35),
+            radius: const Radius.circular(2),
             child: ListView(
               controller: _scroll,
-              padding: const EdgeInsetsDirectional.only(end: 12),
+              padding: EdgeInsetsDirectional.only(end: widget.rail ? 0 : 12),
               children: [
                 for (var i = 0; i < widget.dests.length; i++) ...[
                   if (i > 0 &&
                       widget.dests[i].group != widget.dests[i - 1].group)
-                    _GroupHeader(widget.dests[i].group),
-                  _NavItem(
-                    key: i == widget.selected ? _selectedKey : null,
-                    dest: widget.dests[i],
-                    selected: i == widget.selected,
-                  ),
+                    widget.rail
+                        ? const _RailDivider()
+                        : _GroupHeader(widget.dests[i].group),
+                  if (widget.rail)
+                    _RailItem(
+                      key: i == widget.selected ? _selectedKey : null,
+                      dest: widget.dests[i],
+                      selected: i == widget.selected,
+                    )
+                  else
+                    _NavItem(
+                      key: i == widget.selected ? _selectedKey : null,
+                      dest: widget.dests[i],
+                      selected: i == widget.selected,
+                    ),
                 ],
               ],
             ),
@@ -1985,6 +2187,87 @@ class _GroupHeader extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _RailDivider extends StatelessWidget {
+  const _RailDivider();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      margin: const EdgeInsets.symmetric(vertical: Space.s),
+      width: 24,
+      height: 1,
+      color: Palette.gold.withValues(alpha: .3),
+    ),
+  );
+}
+
+/// One icon of the folded sidebar: label in a tooltip, counter as a
+/// small ringed badge on the icon.
+class _RailItem extends ConsumerWidget {
+  const _RailItem({super.key, required this.dest, required this.selected});
+  final NavDest dest;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(navCountsProvider.select((m) => m[dest.path]));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Tooltip(
+        message: dest.label,
+        preferBelow: false,
+        waitDuration: const Duration(milliseconds: 250),
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: dest.label,
+          excludeSemantics: true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              hoverColor: Palette.text.withValues(alpha: .04),
+              onTap: () => GoRouter.of(context).go(dest.path),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                height: 48,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  color: selected
+                      ? Palette.gold.withValues(alpha: .16)
+                      : Colors.transparent,
+                  border: Border.all(
+                    color: selected
+                        ? Palette.gold.withValues(alpha: .35)
+                        : Colors.transparent,
+                  ),
+                ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      selected ? dest.selectedIcon : dest.icon,
+                      size: 22,
+                      color: selected ? Palette.gold : Palette.muted,
+                    ),
+                    if (count != null && count.count > 0)
+                      PositionedDirectional(
+                        top: 4,
+                        end: 4,
+                        child: NavBadge(count: count, compact: true),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Back to the previous screen, shown once there is one.

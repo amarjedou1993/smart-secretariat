@@ -41,7 +41,7 @@ class _Fonts {
         pw.Font.ttf(await rootBundle.load('assets/fonts/$name'));
     return _Fonts(
       await f('EBGaramond-500.ttf'),
-      await f('Inter.ttf'),
+      await f('PlusJakartaSans.ttf'),
       await f('NotoKufiArabic.ttf'),
     );
   }

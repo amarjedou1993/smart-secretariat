@@ -3344,4 +3344,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get callsHint =>
       'Pour appeler quelqu\'un d\'autre, ouvrez sa fiche dans l\'annuaire.';
+
+  @override
+  String get sidebarCollapse => 'Replier le menu';
+
+  @override
+  String get sidebarExpand => 'Déplier le menu';
+
+  @override
+  String get officeSgShort => 'SG';
 }
