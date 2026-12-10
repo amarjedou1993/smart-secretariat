@@ -1,3 +1,4 @@
+import '../../core/greeting.dart';
 import '../../core/office_text.dart';
 
 import 'principal_home.dart';
@@ -83,7 +84,7 @@ class WelcomeScreen extends ConsumerWidget {
     final accounts = ref.watch(_accountsProvider).value ?? const <Account>[];
     final isAdmin = user?.role == Role.superAdmin;
     final canManage = user?.role.canManageDirectory ?? false;
-    final greeting = now.hour < 13 ? l.goodMorning : l.goodEvening;
+    final greeting = greetingFor(l, now);
     final comma = Localizations.localeOf(context).languageCode == 'ar'
         ? '،'
         : ',';

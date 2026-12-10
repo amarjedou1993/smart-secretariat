@@ -1,3 +1,5 @@
+import '../../core/greeting.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,7 +42,7 @@ class PrincipalHome extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).value;
     final now = ref.watch(minuteProvider);
     final office = ref.watch(officeProvider);
-    final greeting = now.hour < 13 ? l.goodMorning : l.goodEvening;
+    final greeting = greetingFor(l, now);
     final address = office == Office.sg ? l.sgAddress : l.ministerAddress;
     return AppShell(
       location: '/',
@@ -121,6 +123,42 @@ class _Top extends ConsumerWidget {
       fontSize: phone ? 30 : 38,
       height: 1.12,
     );
+    if (!phone) {
+      // Wide: the greeting on the reading side, the live clock and the
+      // bell balancing it on the other.
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  date,
+                  style: text.labelMedium?.copyWith(
+                    color: Palette.gold,
+                    letterSpacing: .6,
+                  ),
+                ),
+                Text(greeting, style: title?.copyWith(color: Palette.muted)),
+                Text(address, style: title?.copyWith(color: Palette.goldLight)),
+                const SizedBox(height: Space.sm),
+                const MinisterAvailability(),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.l),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              NoticeBell(),
+              SizedBox(height: Space.l),
+              HeaderClock(showDate: false),
+            ],
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

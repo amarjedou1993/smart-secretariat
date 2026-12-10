@@ -1,3 +1,5 @@
+import '../../core/greeting.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -117,7 +119,7 @@ class BriefScreen extends ConsumerWidget {
 
 /// "Bonjour" until 17:00, then "Bonsoir": the brief can be reopened late.
 String briefGreeting(AppLocalizations l, DateTime now) =>
-    '${now.hour < 17 ? l.goodMorning : l.goodEvening}'
+    '${greetingFor(l, now)}'
     '${l.localeName == 'ar' ? '، ' : ', '}${l.ministerAddress}';
 
 class _Masthead extends ConsumerStatefulWidget {

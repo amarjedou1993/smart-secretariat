@@ -1,3 +1,5 @@
+import '../../core/greeting.dart';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +37,7 @@ class MySpaceScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).value;
     final me = ref.watch(myPersonProvider);
     final now = ref.watch(minuteProvider);
-    final greeting = now.hour < 13 ? l.goodMorning : l.goodEvening;
+    final greeting = greetingFor(l, now);
     final requests = ref.watch(myAudiencesProvider).value ?? const [];
     final open = requests
         .where(

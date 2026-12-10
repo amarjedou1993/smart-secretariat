@@ -114,12 +114,15 @@ class _MiniSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 240),
-    width: 34,
-    height: 20,
+    width: 38,
+    height: 22,
     padding: const EdgeInsets.all(2),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(99),
-      color: on ? color.withValues(alpha: .55) : Palette.surfaceHigh,
+      // A full colour track when on, as on the phone's own switches, so
+      // its state never reads as "off".
+      color: on ? color : Palette.surfaceHigh,
+      border: Border.all(color: on ? color : Palette.ghost),
     ),
     child: AnimatedAlign(
       duration: const Duration(milliseconds: 240),

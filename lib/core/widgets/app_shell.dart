@@ -688,7 +688,10 @@ class _PullToRefresh extends ConsumerWidget {
 
 /// Live time (updates every second), full date and the sun arc.
 class HeaderClock extends ConsumerWidget {
-  const HeaderClock({super.key});
+  const HeaderClock({super.key, this.showDate = true});
+
+  /// False where the page already shows the date (principal home).
+  final bool showDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -719,11 +722,13 @@ class HeaderClock extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              date[0].toUpperCase() + date.substring(1),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            if (showDate) ...[
+              const SizedBox(height: 8),
+              Text(
+                date[0].toUpperCase() + date.substring(1),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ],
         ),
       ],
