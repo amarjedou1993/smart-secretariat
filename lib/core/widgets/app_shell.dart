@@ -241,6 +241,7 @@ List<NavDest> _navAll(AppLocalizations l, Role? role) => [
       PhosphorIconsFill.shieldCheck,
       l.navAccounts,
       group: NavGroup.admin,
+      short: l.navAccountsShort,
     ),
   if (role == Role.superAdmin)
     NavDest(
@@ -556,8 +557,10 @@ class _PageState extends State<_Page> {
     final folded = compact && _collapsed;
     final pad = compact ? 20.0 : Space.xl;
     const motion = Duration(milliseconds: 220);
+    // Long phone titles step down a size so they hold on one line.
+    final long = widget.title.characters.length > 16;
     final big = compact
-        ? text.displaySmall?.copyWith(fontSize: 30, height: 1.1)
+        ? text.displaySmall?.copyWith(fontSize: long ? 24 : 30, height: 1.15)
         : text.displaySmall;
     final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
     return Padding(
@@ -607,16 +610,6 @@ class _PageState extends State<_Page> {
                 ],
               ],
             ),
-            if (!compact) ...[
-              const SizedBox(height: Space.m),
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: SizedBox(
-                  width: 132,
-                  child: Frieze(height: 9, opacity: .55),
-                ),
-              ),
-            ],
           ],
           if (widget.actions.isNotEmpty) ...[
             AnimatedContainer(

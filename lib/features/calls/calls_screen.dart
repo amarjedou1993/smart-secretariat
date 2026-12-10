@@ -9,6 +9,7 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
+import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -67,13 +68,30 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
           if (canCall) ...[
             SectionHeading(label: l.callsQuick),
             const SizedBox(height: Space.m),
-            Wrap(
-              spacing: Space.m,
-              runSpacing: Space.m,
-              children: [
-                for (final (line, name, _) in quick)
-                  _QuickLine(line: line, name: lineName(l, line, name)),
-              ],
+            // A grid that fills the width: two across on a phone, up to
+            // four on a wide page.
+            LayoutBuilder(
+              builder: (context, box) {
+                final cols = (box.maxWidth / 220).floor().clamp(2, 4);
+                final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: Space.m,
+                  runSpacing: Space.m,
+                  children: [
+                    for (final (i, (line, name, _)) in quick.indexed)
+                      SizedBox(
+                        width: w,
+                        child: Reveal(
+                          index: i,
+                          child: _QuickLine(
+                            line: line,
+                            name: lineName(l, line, name),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: Space.s),
             Text(l.callsHint, style: Theme.of(context).textTheme.bodySmall),
@@ -108,14 +126,13 @@ class _QuickLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return SizedBox(
-      width: 168,
       child: Pressable(
         semanticLabel: '${l.callAction} · $name',
         onTap: () => ref
             .read(callControllerProvider.notifier)
             .call(line: line, name: name),
         child: Container(
-          padding: const EdgeInsets.all(Space.m),
+          padding: const EdgeInsets.all(Space.card),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
             gradient: Elevation.fill,
@@ -126,28 +143,54 @@ class _QuickLine extends ConsumerWidget {
             children: [
               LineAvatar(line: line, name: name, size: 64),
               const SizedBox(height: Space.sm),
-              NameText(
-                name,
-                maxLines: 2,
-                style: const TextStyle(fontSize: 15, color: Palette.text),
-              ),
-              const SizedBox(height: Space.s),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    PhosphorIconsFill.phone,
-                    size: 16,
-                    color: Palette.gold,
-                  ),
-                  const SizedBox(width: Space.xs),
-                  Flexible(
-                    child: Text(
-                      l.callAction,
-                      style: const TextStyle(fontSize: 13, color: Palette.gold),
+              SizedBox(
+                height: 40,
+                child: Center(
+                  child: NameText(
+                    name,
+                    maxLines: 2,
+                    center: true,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: Palette.text,
                     ),
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(height: Space.sm),
+              Container(
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                decoration: BoxDecoration(
+                  color: Palette.gold.withValues(alpha: .14),
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  border: Border.all(color: Palette.gold.withValues(alpha: .4)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      PhosphorIconsFill.phone,
+                      size: 16,
+                      color: Palette.gold,
+                    ),
+                    const SizedBox(width: Space.s),
+                    Flexible(
+                      child: Text(
+                        l.callAction,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Palette.gold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

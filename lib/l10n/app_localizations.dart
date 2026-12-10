@@ -5890,6 +5890,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Jour suivant'**
   String get nextDay;
+
+  /// No description provided for @settingsUnsavedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications non enregistrées'**
+  String get settingsUnsavedShort;
+
+  /// No description provided for @navAccountsShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes'**
+  String get navAccountsShort;
 }
 
 class _AppLocalizationsDelegate

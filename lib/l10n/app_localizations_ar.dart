@@ -3394,4 +3394,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextDay => 'اليوم التالي';
+
+  @override
+  String get settingsUnsavedShort => 'تعديلات غير محفوظة';
+
+  @override
+  String get navAccountsShort => 'الحسابات';
 }

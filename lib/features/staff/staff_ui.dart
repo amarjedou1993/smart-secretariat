@@ -28,7 +28,7 @@ import '../../core/widgets/split.dart';
 Color presenceColor(Presence? p) => switch (p) {
   Presence.office => const Color(0xFF7FD1A5),
   Presence.meeting => const Color(0xFFE3A774),
-  Presence.away => const Color(0xFFE8806E),
+  Presence.away => Palette.alert,
   null => Palette.muted,
 };
 

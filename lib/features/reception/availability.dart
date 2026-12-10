@@ -9,7 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 
 const availableColor = Color(0xFF7FD1A5);
-const unavailableColor = Color(0xFFE8806E);
+const unavailableColor = Palette.alert;
 
 /// "Disponible / Indisponible": the minister flips it with one tap, no
 /// reason asked. Everyone who handles visitors sees it, read-only.

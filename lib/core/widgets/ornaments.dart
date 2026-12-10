@@ -239,3 +239,44 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
     );
   }
 }
+
+/// A whole number that counts up to its value when it first shows, and
+/// rolls to the new value when it changes. Still under reduced motion.
+class CountUp extends StatefulWidget {
+  const CountUp(this.value, {super.key, this.style});
+  final int value;
+  final TextStyle? style;
+
+  @override
+  State<CountUp> createState() => _CountUpState();
+}
+
+class _CountUpState extends State<CountUp> {
+  int _from = 0;
+
+  @override
+  void didUpdateWidget(CountUp old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) _from = old.value;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return Text('${widget.value}', style: widget.style);
+    }
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(widget.value),
+      tween: Tween(begin: _from.toDouble(), end: widget.value.toDouble()),
+      duration: Duration(
+        milliseconds: (300 + 60 * (widget.value - _from).abs()).clamp(300, 900),
+      ),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) => Text(
+        '${v.round()}',
+        style: widget.style,
+        semanticsLabel: '${widget.value}',
+      ),
+    );
+  }
+}

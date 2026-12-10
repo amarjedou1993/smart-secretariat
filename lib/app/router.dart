@@ -300,6 +300,10 @@ CustomTransitionPage<void> _page(GoRouterState state, Widget child) =>
       transitionDuration: const Duration(milliseconds: 260),
       reverseTransitionDuration: const Duration(milliseconds: 180),
       transitionsBuilder: (context, animation, secondary, child) {
+        // Reduced motion: a plain cross-fade, no travel.
+        if (MediaQuery.disableAnimationsOf(context)) {
+          return FadeTransition(opacity: animation, child: child);
+        }
         final t = CurvedAnimation(
           parent: animation,
           curve: Curves.easeOutCubic,

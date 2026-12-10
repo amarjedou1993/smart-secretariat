@@ -244,17 +244,30 @@ class Pressable extends StatefulWidget {
 class _PressableState extends State<Pressable> {
   bool _down = false;
   bool _hover = false;
+  bool _focus = false;
 
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onTap != null;
+    final still = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: enabled,
       label: widget.semanticLabel,
-      child: MouseRegion(
-        cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
+      // Reachable with Tab and opened with Enter or Space on the web
+      // dashboard, with a gold ring while focused.
+      child: FocusableActionDetector(
+        enabled: enabled,
+        mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        onShowHoverHighlight: (v) => setState(() => _hover = v),
+        onShowFocusHighlight: (v) => setState(() => _focus = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap?.call();
+              return null;
+            },
+          ),
+        },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: enabled ? (_) => setState(() => _down = true) : null,
@@ -262,14 +275,25 @@ class _PressableState extends State<Pressable> {
           onTapUp: enabled ? (_) => setState(() => _down = false) : null,
           onTap: widget.onTap,
           child: AnimatedScale(
-            scale: _down ? .965 : 1,
+            scale: _down && !still ? .965 : 1,
             duration: const Duration(milliseconds: 140),
             curve: Curves.easeOut,
             child: AnimatedSlide(
-              offset: _hover && enabled ? const Offset(0, -.012) : Offset.zero,
+              offset: _hover && enabled && !still
+                  ? const Offset(0, -.012)
+                  : Offset.zero,
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
-              child: widget.child,
+              child: _focus
+                  ? DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(widget.radius),
+                        border: Border.all(color: Palette.gold, width: 2),
+                      ),
+                      child: widget.child,
+                    )
+                  : widget.child,
             ),
           ),
         ),
@@ -620,10 +644,19 @@ final _arabic = RegExp(
 /// reading side, so a Latin name in the Arabic interface is cut at its end
 /// ("Ahmed Salem Ould…") and not at its start.
 class NameText extends StatelessWidget {
-  const NameText(this.name, {super.key, this.style, this.maxLines = 1});
+  const NameText(
+    this.name, {
+    super.key,
+    this.style,
+    this.maxLines = 1,
+    this.center = false,
+  });
 
   final String name;
   final TextStyle? style;
+
+  /// Centred (a tile), whatever the name's direction.
+  final bool center;
 
   /// Null lets the text run on (a full card), still in its own direction.
   final int? maxLines;
@@ -638,7 +671,9 @@ class NameText extends StatelessWidget {
       textDirection: _arabic.hasMatch(name)
           ? TextDirection.rtl
           : TextDirection.ltr,
-      textAlign: rtlUi ? TextAlign.right : TextAlign.left,
+      textAlign: center
+          ? TextAlign.center
+          : (rtlUi ? TextAlign.right : TextAlign.left),
       style: style,
     );
   }

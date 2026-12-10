@@ -3376,4 +3376,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nextDay => 'Jour suivant';
+
+  @override
+  String get settingsUnsavedShort => 'Modifications non enregistrées';
+
+  @override
+  String get navAccountsShort => 'Comptes';
 }

@@ -447,37 +447,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       location: '/admin/settings',
       title: l.navSettings,
       subtitle: l.settingsSubtitle,
-      actions: [
-        AnimatedOpacity(
-          duration: const Duration(milliseconds: 200),
-          opacity: dirty ? 1 : .45,
-          child: PillButton(
-            label: l.save,
-            icon: const Icon(PhosphorIconsLight.checkCircle, size: 20),
-            onPressed: dirty && !_busy ? _save : null,
-          ),
-        ),
-        // Says why the button lit up, so a switch is never left unsaved.
-        if (dirty)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                PhosphorIconsLight.info,
-                size: 18,
-                color: Palette.gold,
-              ),
-              const SizedBox(width: Space.s),
-              Flexible(
-                child: Text(
-                  l.settingsUnsaved,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: Palette.gold),
-                ),
-              ),
-            ],
-          ),
-      ],
       child: Builder(
         builder: (context) {
           final parts = <Widget>[
@@ -617,60 +586,197 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ];
           final at = _section.clamp(0, parts.length - 1);
           // One short section at a time, picked from a row of chips that
-          // stays on top: no long scroll through every setting.
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          // stays on top: no long scroll through every setting. Changes
+          // raise a save bar at the bottom, as in native settings.
+          return Stack(
             children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: FadingRow(
-                    children: [
-                      for (final (i, (icon, title)) in titles.indexed)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: Space.s,
-                          ),
-                          child: ChoiceChip(
-                            avatar: Icon(
-                              icon,
-                              size: 16,
-                              color: i == at ? Palette.night : Palette.gold,
-                            ),
-                            label: Text(title),
-                            selected: i == at,
-                            showCheckmark: false,
-                            onSelected: (_) {
-                              HapticFeedback.selectionClick();
-                              setState(() => _section = i);
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: Space.m),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  child: ListView(
-                    key: ValueKey(at),
-                    padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-                    children: [
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 760),
-                          child: parts[at],
+              Positioned.fill(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: FadingRow(
+                          children: [
+                            for (final (i, (icon, title)) in titles.indexed)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: Space.s,
+                                ),
+                                child: ChoiceChip(
+                                  avatar: Icon(
+                                    icon,
+                                    size: 16,
+                                    color: i == at
+                                        ? Palette.night
+                                        : Palette.gold,
+                                  ),
+                                  label: Text(title),
+                                  selected: i == at,
+                                  showCheckmark: false,
+                                  onSelected: (_) {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => _section = i);
+                                  },
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: Space.m),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: ListView(
+                          key: ValueKey(at),
+                          padding: EdgeInsets.only(
+                            bottom: pageEndPadding(context),
+                          ),
+                          children: [
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 760,
+                                ),
+                                child: parts[at],
+                              ),
+                            ),
+                            // Room for the save bar over the last field.
+                            if (dirty)
+                              const SizedBox(height: Space.xxl + Space.xl),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PositionedDirectional(
+                start: 0,
+                end: 0,
+                bottom: pageEndPadding(context) - Space.l,
+                child: _SaveBar(
+                  visible: dirty,
+                  busy: _busy,
+                  onSave: _save,
+                  onDiscard: () => setState(() {
+                    _tried = false;
+                    _load(
+                      ref.read(settingsProvider),
+                      Localizations.localeOf(context).languageCode == 'ar',
+                    );
+                  }),
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Unsaved changes: slides up from the bottom with « Annuler » and
+/// « Enregistrer », and goes away once saved or undone.
+class _SaveBar extends StatelessWidget {
+  const _SaveBar({
+    required this.visible,
+    required this.busy,
+    required this.onSave,
+    required this.onDiscard,
+  });
+  final bool visible;
+  final bool busy;
+  final VoidCallback onSave;
+  final VoidCallback onDiscard;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    return IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : const Offset(0, 1.4),
+        duration: Duration(milliseconds: visible ? 280 : 180),
+        curve: visible ? Curves.easeOutBack : Curves.easeInCubic,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: Duration(milliseconds: visible ? 200 : 140),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Container(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  Space.card,
+                  Space.sm,
+                  Space.sm,
+                  Space.sm,
+                ),
+                decoration: BoxDecoration(
+                  color: Palette.surfaceHigh,
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                  border: Border.all(color: Palette.gold.withValues(alpha: .5)),
+                  boxShadow: Elevation.lifted,
+                ),
+                child: Row(
+                  children: [
+                    if (!phone) ...[
+                      const Icon(
+                        PhosphorIconsLight.info,
+                        size: 20,
+                        color: Palette.gold,
+                      ),
+                      const SizedBox(width: Space.s),
+                    ],
+                    Expanded(
+                      child: Text(
+                        l.settingsUnsavedShort,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Palette.text,
+                        ),
+                      ),
+                    ),
+                    if (!phone) ...[
+                      PillButton(
+                        label: l.cancel,
+                        kind: PillKind.ghost,
+                        height: 44,
+                        onPressed: busy ? null : onDiscard,
+                      ),
+                      const SizedBox(width: Space.s),
+                    ] else
+                      IconButton(
+                        tooltip: l.cancel,
+                        onPressed: busy ? null : onDiscard,
+                        icon: const Icon(
+                          PhosphorIconsLight.arrowCounterClockwise,
+                          color: Palette.muted,
+                        ),
+                      ),
+                    PillButton(
+                      label: l.save,
+                      height: 44,
+                      icon: phone
+                          ? null
+                          : const Icon(
+                              PhosphorIconsLight.checkCircle,
+                              size: 20,
+                            ),
+                      onPressed: busy ? null : onSave,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

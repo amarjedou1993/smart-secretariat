@@ -1892,5 +1892,7 @@
     }
   },
   "previousDay": "Jour précédent",
-  "nextDay": "Jour suivant"
+  "nextDay": "Jour suivant",
+  "settingsUnsavedShort": "Modifications non enregistrées",
+  "navAccountsShort": "Comptes"
 }

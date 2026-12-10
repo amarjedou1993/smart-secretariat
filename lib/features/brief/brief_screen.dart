@@ -310,8 +310,8 @@ class _FactTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  '${f.value}',
+                CountUp(
+                  f.value,
                   style: TextStyle(
                     fontFamily: Fonts.serif,
                     fontSize: 38,

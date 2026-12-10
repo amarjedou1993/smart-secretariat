@@ -965,5 +965,7 @@
   "agendaPreviousMonth": "الشهر السابق",
   "agendaNextMonth": "الشهر التالي",
   "previousDay": "اليوم السابق",
-  "nextDay": "اليوم التالي"
+  "nextDay": "اليوم التالي",
+  "settingsUnsavedShort": "تعديلات غير محفوظة",
+  "navAccountsShort": "الحسابات"
 }

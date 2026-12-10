@@ -553,8 +553,8 @@ class _StatTile extends StatelessWidget {
               children: [
                 IconBadge(icon, color: accent, size: 40),
                 const Spacer(),
-                Text(
-                  '$value',
+                CountUp(
+                  value,
                   style: TextStyle(
                     fontFamily: Fonts.serif,
                     fontSize: 38,

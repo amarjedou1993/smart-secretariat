@@ -86,6 +86,8 @@ ThemeData buildTheme(Locale locale) {
     textTheme: textTheme,
     dividerColor: Palette.line,
     splashFactory: InkSparkle.splashFactory,
+    // Keyboard focus on the web dashboard: a visible gold wash.
+    focusColor: Palette.gold.withValues(alpha: .18),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Palette.surface,

@@ -23,7 +23,7 @@ abstract final class Palette {
   static const goldLight = Color(0xFFE6C877);
 
   /// Overdue, refusal and urgent states only.
-  static const alert = Color(0xFFE8806E);
+  static const alert = Color(0xFFF49A86); // 5:1 on cards
 
   /// Hairlines between rows and around unselected controls.
   static const line = Color(0x1AF2EDE1); // cream at 10 %
@@ -41,7 +41,7 @@ abstract final class Palette {
   static const avatar = Color(0xFF123D2E);
 
   /// Input placeholder.
-  static const placeholder = Color(0xFF7F948A);
+  static const placeholder = Color(0xFF9AAEA3); // 4.5:1 on cards
 
   /// Raised surfaces (cards, fields, bars): tonal layers instead of borders.
   /// Clearly lighter than the page (which stays deep at every hour, see
