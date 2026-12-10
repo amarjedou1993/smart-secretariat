@@ -221,6 +221,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleWall,
         l.moduleWallBody,
       ),
+      (
+        AppModule.calls,
+        PhosphorIconsLight.phone,
+        l.navCalls,
+        l.moduleCallsBody,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

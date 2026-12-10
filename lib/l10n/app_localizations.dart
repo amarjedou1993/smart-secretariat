@@ -5650,6 +5650,186 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cet écran reviendra à la page de connexion.'**
   String get wallSignOutBody;
+
+  /// No description provided for @navCalls.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appels'**
+  String get navCalls;
+
+  /// No description provided for @moduleCallsBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appels vocaux entre les tablettes du cabinet, sur le réseau local, sans téléphone.'**
+  String get moduleCallsBody;
+
+  /// No description provided for @callAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get callAction;
+
+  /// No description provided for @callIncoming.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel entrant'**
+  String get callIncoming;
+
+  /// No description provided for @callDialing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel en cours…'**
+  String get callDialing;
+
+  /// No description provided for @callConnecting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion…'**
+  String get callConnecting;
+
+  /// No description provided for @callAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get callAnswer;
+
+  /// No description provided for @callDecline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get callDecline;
+
+  /// No description provided for @callHangUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccrocher'**
+  String get callHangUp;
+
+  /// No description provided for @callMute.
+  ///
+  /// In fr, this message translates to:
+  /// **'Muet'**
+  String get callMute;
+
+  /// No description provided for @callSpeaker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Haut-parleur'**
+  String get callSpeaker;
+
+  /// No description provided for @callMinimize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduire'**
+  String get callMinimize;
+
+  /// No description provided for @callOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à l\'appel'**
+  String get callOpen;
+
+  /// No description provided for @callEnded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel terminé'**
+  String get callEnded;
+
+  /// No description provided for @callDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel refusé'**
+  String get callDeclined;
+
+  /// No description provided for @callNoAnswer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réponse'**
+  String get callNoAnswer;
+
+  /// No description provided for @callBusy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Occupé : déjà en ligne'**
+  String get callBusy;
+
+  /// No description provided for @callCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel annulé'**
+  String get callCancelled;
+
+  /// No description provided for @callMissedFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel manqué de {name}'**
+  String callMissedFrom(String name);
+
+  /// No description provided for @callDeskMinister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétariat du Ministre'**
+  String get callDeskMinister;
+
+  /// No description provided for @callDeskSg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétariat du SG'**
+  String get callDeskSg;
+
+  /// No description provided for @callsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le cabinet en un geste, sans téléphone.'**
+  String get callsSubtitle;
+
+  /// No description provided for @callsQuick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appel rapide'**
+  String get callsQuick;
+
+  /// No description provided for @callsRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récents'**
+  String get callsRecent;
+
+  /// No description provided for @callsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun appel ces 7 derniers jours.'**
+  String get callsEmpty;
+
+  /// No description provided for @callBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappeler'**
+  String get callBack;
+
+  /// No description provided for @callOutgoing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortant'**
+  String get callOutgoing;
+
+  /// No description provided for @callIncomingShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrant'**
+  String get callIncomingShort;
+
+  /// No description provided for @callMissedShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manqué'**
+  String get callMissedShort;
+
+  /// No description provided for @callsHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour appeler quelqu\'un d\'autre, ouvrez sa fiche dans l\'annuaire.'**
+  String get callsHint;
 }
 
 class _AppLocalizationsDelegate

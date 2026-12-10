@@ -253,3 +253,34 @@ abstract interface class OrganRepository {
   Stream<List<Organ>> watchAll();
   Future<Organ> save(Organ organ);
 }
+
+/// Voice calls: the call records and the network candidates each side
+/// finds (the signalling). The ministry's own server replaces Firebase here
+/// with a WebSocket, nothing else changes.
+abstract interface class CallRepository {
+  /// Calls created since [from], newest first.
+  Stream<List<VoiceCall>> watchSince(DateTime from);
+
+  /// One call as it changes (null once gone).
+  Stream<VoiceCall?> watch(String id);
+
+  Future<VoiceCall> start(VoiceCall call);
+
+  /// The callee answers with its own session description.
+  Future<void> answer(String id, Map<String, Object?> sdp, DateTime at);
+
+  /// Ends the call ([at] is when) or marks it busy, missed, declined.
+  Future<void> setStatus(String id, CallStatus status, {DateTime? at});
+
+  Future<void> addCandidate(
+    String id, {
+    required bool fromCaller,
+    required Map<String, Object?> candidate,
+  });
+
+  /// Candidates sent by one side, as they arrive (all of them each time).
+  Stream<List<Map<String, Object?>>> watchCandidates(
+    String id, {
+    required bool fromCaller,
+  });
+}

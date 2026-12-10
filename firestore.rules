@@ -68,6 +68,19 @@ service cloud.firestore {
         && request.resource.data.hostId == get(/databases/$(database)/documents/audiences/$(request.resource.data.audienceId)).data.get('hostId', 'minister');
       allow delete: if isSuperAdmin();
     }
+    // Voice calls: the caller creates the record; both sides update its
+    // state and post their network candidates.
+    match /calls/{id} {
+      allow read: if hasProfile();
+      allow create: if hasProfile() && request.resource.data.fromUid == request.auth.uid;
+      allow update: if hasProfile()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'answer', 'answeredAt', 'endedAt']);
+      allow delete: if isSuperAdmin();
+      match /candidates/{c} {
+        allow read, create: if hasProfile();
+      }
+    }
     match /visits/{id} {
       allow read: if hasProfile();
       allow create: if hasRole(['secretariat', 'sgSecretariat', 'reception', 'superAdmin']);

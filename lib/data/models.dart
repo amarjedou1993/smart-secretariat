@@ -1856,7 +1856,10 @@ enum AppModule {
   protocol,
 
   /// The lobby's wall screen: programme of the day, calls by number.
-  wall;
+  wall,
+
+  /// Voice calls between office tablets, over the local network.
+  calls;
 
   /// The module a page belongs to, or null for a core page.
   static AppModule? ofPath(String path) => switch (path) {
@@ -1869,6 +1872,7 @@ enum AppModule {
     '/performance' => performance,
     '/admin/protocol' || '/protocol' => protocol,
     '/wall' => wall,
+    '/calls' => calls,
     _ => null,
   };
 }
@@ -2096,4 +2100,126 @@ class DelegationMember {
 
   factory DelegationMember.fromMap(Map<String, Object?> m) =>
       DelegationMember(name: m['name'] as String, title: m['title'] as String?);
+}
+
+/// Where a voice call stands.
+enum CallStatus {
+  /// The callee's device rings.
+  ringing,
+
+  /// Answered: the audio is (or is being) connected.
+  accepted,
+
+  /// The callee refused it.
+  declined,
+
+  /// Nobody answered in time.
+  missed,
+
+  /// The callee was already in a call.
+  busy,
+
+  /// The caller hung up before an answer.
+  cancelled,
+
+  /// Hung up after a conversation.
+  ended;
+
+  bool get isOpen => this == ringing || this == accepted;
+}
+
+/// One voice call between two lines. A line is a person's id, or
+/// « desk-minister » / « desk-sg » for an office's secretariat. The audio
+/// itself goes straight between the two devices (WebRTC); this record only
+/// carries the call's state and the two descriptions of the connection.
+@immutable
+class VoiceCall {
+  const VoiceCall({
+    required this.id,
+    required this.fromUid,
+    required this.fromLine,
+    required this.fromName,
+    required this.toLine,
+    required this.toName,
+    required this.createdAt,
+    this.status = CallStatus.ringing,
+    this.answeredAt,
+    this.endedAt,
+    this.offer,
+    this.answer,
+  });
+
+  final String id;
+  final String fromUid;
+  final String fromLine;
+  final String fromName;
+  final String toLine;
+  final String toName;
+  final DateTime createdAt;
+  final CallStatus status;
+  final DateTime? answeredAt;
+  final DateTime? endedAt;
+
+  /// Session descriptions ({type, sdp}) of the caller and of the callee.
+  final Map<String, Object?>? offer;
+  final Map<String, Object?>? answer;
+
+  /// How long the two talked, once answered.
+  Duration? get talked => answeredAt == null || endedAt == null
+      ? null
+      : endedAt!.difference(answeredAt!);
+
+  Map<String, Object?> toMap() => {
+    'fromUid': fromUid,
+    'fromLine': fromLine,
+    'fromName': fromName,
+    'toLine': toLine,
+    'toName': toName,
+    'createdAt': createdAt,
+    'status': status.name,
+    'answeredAt': answeredAt,
+    'endedAt': endedAt,
+    'offer': offer,
+    'answer': answer,
+  };
+
+  factory VoiceCall.fromMap(String id, Map<String, Object?> m) => VoiceCall(
+    id: id,
+    fromUid: (m['fromUid'] as String?) ?? '',
+    fromLine: (m['fromLine'] as String?) ?? '',
+    fromName: (m['fromName'] as String?) ?? '',
+    toLine: (m['toLine'] as String?) ?? '',
+    toName: (m['toName'] as String?) ?? '',
+    createdAt: _date(m['createdAt'])!,
+    status: CallStatus.values.firstWhere(
+      (s) => s.name == m['status'],
+      orElse: () => CallStatus.ended,
+    ),
+    answeredAt: _date(m['answeredAt']),
+    endedAt: _date(m['endedAt']),
+    offer: (m['offer'] as Map?)?.cast<String, Object?>(),
+    answer: (m['answer'] as Map?)?.cast<String, Object?>(),
+  );
+
+  VoiceCall copyWith({
+    String? id,
+    CallStatus? status,
+    DateTime? answeredAt,
+    DateTime? endedAt,
+    Map<String, Object?>? offer,
+    Map<String, Object?>? answer,
+  }) => VoiceCall(
+    id: id ?? this.id,
+    fromUid: fromUid,
+    fromLine: fromLine,
+    fromName: fromName,
+    toLine: toLine,
+    toName: toName,
+    createdAt: createdAt,
+    status: status ?? this.status,
+    answeredAt: answeredAt ?? this.answeredAt,
+    endedAt: endedAt ?? this.endedAt,
+    offer: offer ?? this.offer,
+    answer: answer ?? this.answer,
+  );
 }

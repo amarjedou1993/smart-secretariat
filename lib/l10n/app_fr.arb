@@ -1838,5 +1838,42 @@
   "roleWallScreen": "Écran d'accueil",
   "wallSignOut": "Se déconnecter de l'écran d'accueil",
   "wallSignOutTitle": "Se déconnecter ?",
-  "wallSignOutBody": "Cet écran reviendra à la page de connexion."
+  "wallSignOutBody": "Cet écran reviendra à la page de connexion.",
+  "navCalls": "Appels",
+  "moduleCallsBody": "Appels vocaux entre les tablettes du cabinet, sur le réseau local, sans téléphone.",
+  "callAction": "Appeler",
+  "callIncoming": "Appel entrant",
+  "callDialing": "Appel en cours…",
+  "callConnecting": "Connexion…",
+  "callAnswer": "Répondre",
+  "callDecline": "Refuser",
+  "callHangUp": "Raccrocher",
+  "callMute": "Muet",
+  "callSpeaker": "Haut-parleur",
+  "callMinimize": "Réduire",
+  "callOpen": "Revenir à l'appel",
+  "callEnded": "Appel terminé",
+  "callDeclined": "Appel refusé",
+  "callNoAnswer": "Pas de réponse",
+  "callBusy": "Occupé : déjà en ligne",
+  "callCancelled": "Appel annulé",
+  "callMissedFrom": "Appel manqué de {name}",
+  "callDeskMinister": "Secrétariat du Ministre",
+  "callDeskSg": "Secrétariat du SG",
+  "callsSubtitle": "Le cabinet en un geste, sans téléphone.",
+  "callsQuick": "Appel rapide",
+  "callsRecent": "Récents",
+  "callsEmpty": "Aucun appel ces 7 derniers jours.",
+  "callBack": "Rappeler",
+  "callOutgoing": "Sortant",
+  "callIncomingShort": "Entrant",
+  "callMissedShort": "Manqué",
+  "callsHint": "Pour appeler quelqu'un d'autre, ouvrez sa fiche dans l'annuaire.",
+  "@callMissedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

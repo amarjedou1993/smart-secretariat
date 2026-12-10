@@ -10,6 +10,7 @@ import '../frame_meter.dart';
 
 import '../theme/phosphor.dart';
 
+import '../../app/calls.dart' show canPlaceCalls;
 import '../../app/admin.dart';
 import '../../app/nav_counts.dart';
 import '../../app/providers.dart';
@@ -138,6 +139,14 @@ List<NavDest> _navAll(AppLocalizations l, Role? role) => [
       PhosphorIconsLight.handWaving,
       PhosphorIconsFill.handWaving,
       l.navAudiences,
+      group: NavGroup.cabinet,
+    ),
+  if (role != null && canPlaceCalls(role))
+    NavDest(
+      '/calls',
+      PhosphorIconsLight.phone,
+      PhosphorIconsFill.phone,
+      l.navCalls,
       group: NavGroup.cabinet,
     ),
   if (role?.handlesAudiences ?? false)

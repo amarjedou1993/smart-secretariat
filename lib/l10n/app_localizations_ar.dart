@@ -3269,4 +3269,97 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wallSignOutBody => 'ستعود هذه الشاشة إلى صفحة تسجيل الدخول.';
+
+  @override
+  String get navCalls => 'المكالمات';
+
+  @override
+  String get moduleCallsBody =>
+      'مكالمات صوتية بين أجهزة الديوان عبر الشبكة المحلية، دون هاتف.';
+
+  @override
+  String get callAction => 'اتصال';
+
+  @override
+  String get callIncoming => 'مكالمة واردة';
+
+  @override
+  String get callDialing => 'جارٍ الاتصال…';
+
+  @override
+  String get callConnecting => 'جارٍ الربط…';
+
+  @override
+  String get callAnswer => 'رد';
+
+  @override
+  String get callDecline => 'رفض';
+
+  @override
+  String get callHangUp => 'إنهاء';
+
+  @override
+  String get callMute => 'كتم';
+
+  @override
+  String get callSpeaker => 'مكبر الصوت';
+
+  @override
+  String get callMinimize => 'تصغير';
+
+  @override
+  String get callOpen => 'العودة إلى المكالمة';
+
+  @override
+  String get callEnded => 'انتهت المكالمة';
+
+  @override
+  String get callDeclined => 'رُفضت المكالمة';
+
+  @override
+  String get callNoAnswer => 'لا رد';
+
+  @override
+  String get callBusy => 'مشغول: في مكالمة أخرى';
+
+  @override
+  String get callCancelled => 'أُلغيت المكالمة';
+
+  @override
+  String callMissedFrom(String name) {
+    return 'مكالمة فائتة من $name';
+  }
+
+  @override
+  String get callDeskMinister => 'سكرتارية الوزير';
+
+  @override
+  String get callDeskSg => 'سكرتارية الأمين العام';
+
+  @override
+  String get callsSubtitle => 'الديوان بلمسة واحدة، دون هاتف.';
+
+  @override
+  String get callsQuick => 'اتصال سريع';
+
+  @override
+  String get callsRecent => 'الأخيرة';
+
+  @override
+  String get callsEmpty => 'لا مكالمات خلال الأيام السبعة الماضية.';
+
+  @override
+  String get callBack => 'معاودة الاتصال';
+
+  @override
+  String get callOutgoing => 'صادرة';
+
+  @override
+  String get callIncomingShort => 'واردة';
+
+  @override
+  String get callMissedShort => 'فائتة';
+
+  @override
+  String get callsHint => 'للاتصال بشخص آخر، افتح بطاقته في الدليل.';
 }

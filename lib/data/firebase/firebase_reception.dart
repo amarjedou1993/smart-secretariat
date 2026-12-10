@@ -186,3 +186,78 @@ class FirebaseSummonRepository implements SummonRepository {
     'etaMinutes': ?etaMinutes,
   });
 }
+
+class FirebaseCallRepository implements CallRepository {
+  FirebaseCallRepository({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, Object?>> get _col => _db.collection('calls');
+
+  @override
+  Stream<List<VoiceCall>> watchSince(DateTime from) => _col
+      .where('createdAt', isGreaterThanOrEqualTo: from)
+      .snapshots()
+      .map(
+        (s) =>
+            s.docs.map((d) => VoiceCall.fromMap(d.id, d.data())).toList()
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+      );
+
+  @override
+  Stream<VoiceCall?> watch(String id) => _col
+      .doc(id)
+      .snapshots()
+      .map((d) => d.exists ? VoiceCall.fromMap(d.id, d.data()!) : null);
+
+  @override
+  Future<VoiceCall> start(VoiceCall call) async {
+    final ref = _col.doc();
+    await ref.set(call.toMap());
+    return call.copyWith(id: ref.id);
+  }
+
+  @override
+  Future<void> answer(String id, Map<String, Object?> sdp, DateTime at) =>
+      _db.runTransaction((t) async {
+        final d = await t.get(_col.doc(id));
+        if (d.data()?['status'] != CallStatus.ringing.name) return;
+        t.update(_col.doc(id), {
+          'status': CallStatus.accepted.name,
+          'answer': sdp,
+          'answeredAt': at,
+        });
+      });
+
+  @override
+  Future<void> setStatus(String id, CallStatus status, {DateTime? at}) =>
+      _db.runTransaction((t) async {
+        final d = await t.get(_col.doc(id));
+        final now = d.data()?['status'];
+        if (now != CallStatus.ringing.name && now != CallStatus.accepted.name) {
+          return;
+        }
+        t.update(_col.doc(id), {'status': status.name, 'endedAt': ?at});
+      });
+
+  @override
+  Future<void> addCandidate(
+    String id, {
+    required bool fromCaller,
+    required Map<String, Object?> candidate,
+  }) => _col.doc(id).collection('candidates').add({
+    ...candidate,
+    'side': fromCaller ? 'caller' : 'callee',
+  });
+
+  @override
+  Stream<List<Map<String, Object?>>> watchCandidates(
+    String id, {
+    required bool fromCaller,
+  }) => _col
+      .doc(id)
+      .collection('candidates')
+      .where('side', isEqualTo: fromCaller ? 'caller' : 'callee')
+      .snapshots()
+      .map((s) => [for (final d in s.docs) d.data()]);
+}

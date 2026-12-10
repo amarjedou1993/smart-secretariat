@@ -3250,4 +3250,98 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get wallSignOutBody => 'Cet écran reviendra à la page de connexion.';
+
+  @override
+  String get navCalls => 'Appels';
+
+  @override
+  String get moduleCallsBody =>
+      'Appels vocaux entre les tablettes du cabinet, sur le réseau local, sans téléphone.';
+
+  @override
+  String get callAction => 'Appeler';
+
+  @override
+  String get callIncoming => 'Appel entrant';
+
+  @override
+  String get callDialing => 'Appel en cours…';
+
+  @override
+  String get callConnecting => 'Connexion…';
+
+  @override
+  String get callAnswer => 'Répondre';
+
+  @override
+  String get callDecline => 'Refuser';
+
+  @override
+  String get callHangUp => 'Raccrocher';
+
+  @override
+  String get callMute => 'Muet';
+
+  @override
+  String get callSpeaker => 'Haut-parleur';
+
+  @override
+  String get callMinimize => 'Réduire';
+
+  @override
+  String get callOpen => 'Revenir à l\'appel';
+
+  @override
+  String get callEnded => 'Appel terminé';
+
+  @override
+  String get callDeclined => 'Appel refusé';
+
+  @override
+  String get callNoAnswer => 'Pas de réponse';
+
+  @override
+  String get callBusy => 'Occupé : déjà en ligne';
+
+  @override
+  String get callCancelled => 'Appel annulé';
+
+  @override
+  String callMissedFrom(String name) {
+    return 'Appel manqué de $name';
+  }
+
+  @override
+  String get callDeskMinister => 'Secrétariat du Ministre';
+
+  @override
+  String get callDeskSg => 'Secrétariat du SG';
+
+  @override
+  String get callsSubtitle => 'Le cabinet en un geste, sans téléphone.';
+
+  @override
+  String get callsQuick => 'Appel rapide';
+
+  @override
+  String get callsRecent => 'Récents';
+
+  @override
+  String get callsEmpty => 'Aucun appel ces 7 derniers jours.';
+
+  @override
+  String get callBack => 'Rappeler';
+
+  @override
+  String get callOutgoing => 'Sortant';
+
+  @override
+  String get callIncomingShort => 'Entrant';
+
+  @override
+  String get callMissedShort => 'Manqué';
+
+  @override
+  String get callsHint =>
+      'Pour appeler quelqu\'un d\'autre, ouvrez sa fiche dans l\'annuaire.';
 }

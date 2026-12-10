@@ -60,14 +60,17 @@ class SummonButton extends ConsumerWidget {
   const SummonButton({super.key, required this.person});
   final Person person;
 
+  /// Whether the signed-in account may summon [person].
+  static bool shows(WidgetRef ref, Person person) {
+    final user = ref.watch(currentUserProvider).value;
+    return (user?.role.canSummon ?? false) &&
+        person.canBeSummoned &&
+        user?.personId != person.id;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider).value;
-    if (!(user?.role.canSummon ?? false) ||
-        !person.canBeSummoned ||
-        user?.personId == person.id) {
-      return const SizedBox.shrink();
-    }
+    if (!shows(ref, person)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     return PillButton(
       label: l.summon,

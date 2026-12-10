@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../calls/call_ui.dart' show CallButton;
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
@@ -704,10 +705,7 @@ Future<void> showPersonDetails(
                     label: l.extensionLabel,
                     value: person.extension!,
                   ),
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.l),
-                  child: SummonButton(person: person),
-                ),
+                _PersonActions(person: person),
               ],
             ),
           ),
@@ -918,6 +916,30 @@ class _Fact extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// « Convoquer » and « Appeler » side by side (both short words), or the
+/// one the reader may use, full width.
+class _PersonActions extends ConsumerWidget {
+  const _PersonActions({required this.person});
+  final Person person;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final summon = SummonButton.shows(ref, person);
+    final call = CallButton.shows(ref, person);
+    if (!summon && !call) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.l),
+      child: Row(
+        children: [
+          if (summon) Expanded(child: SummonButton(person: person)),
+          if (summon && call) const SizedBox(width: Space.s),
+          if (call) Expanded(child: CallButton(person: person)),
         ],
       ),
     );

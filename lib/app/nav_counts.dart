@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
+import 'calls.dart';
 import 'folders.dart';
 import 'meetings.dart';
 import 'reception.dart';
@@ -14,6 +15,7 @@ typedef NavCount = ({int count, bool urgent});
 /// What waits behind each page, for the sidebar and the phone tabs.
 final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
   final now = ref.watch(minuteProvider);
+  final missed = ref.watch(missedCallsProvider);
   final folders = ref.watch(waitingFoldersProvider);
   final audiences = ref.watch(pendingAudiencesProvider);
   final instructions = ref.watch(instructionsProvider).value ?? const [];
@@ -59,6 +61,7 @@ final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
       urgent: false,
     ),
     '/meetings': (count: meetingsLeft, urgent: false),
+    '/calls': (count: missed.length, urgent: missed.isNotEmpty),
     '/admin/directory': (count: photos.length, urgent: false),
     if (myOpen > 0) '/': (count: myOpen, urgent: false),
   };

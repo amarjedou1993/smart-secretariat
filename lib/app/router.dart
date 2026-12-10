@@ -1,3 +1,5 @@
+import '../features/calls/calls_screen.dart';
+import 'calls.dart' show canPlaceCalls;
 import '../features/notifications/notification_center.dart'
     show NotificationsScreen;
 
@@ -126,6 +128,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
+      if (path == '/calls' && !(role != null && canPlaceCalls(role))) {
+        return '/';
+      }
       if ((path == '/audiences' ||
               path == '/brief' ||
               path == '/folders' ||
@@ -192,6 +197,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/visitors',
             pageBuilder: (_, state) => _page(state, const VisitorsScreen()),
+          ),
+          GoRoute(
+            path: '/calls',
+            pageBuilder: (_, state) => _page(state, const CallsScreen()),
           ),
           GoRoute(
             path: '/summons',

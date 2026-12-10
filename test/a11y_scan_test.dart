@@ -21,6 +21,7 @@ void main() {
     '/performance',
     '/protocol',
     '/admin/protocol',
+    '/calls',
     '/directory',
     '/notifications',
   ];

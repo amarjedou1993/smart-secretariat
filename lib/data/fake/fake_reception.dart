@@ -254,3 +254,65 @@ class FakeSummonRepository implements SummonRepository {
     }
   }
 }
+
+class FakeCallRepository implements CallRepository {
+  final _store = _Store<VoiceCall>(const [], (c) => c.id);
+  final _candidates = <String, List<Map<String, Object?>>>{};
+  final _candidateChanges = StreamController<void>.broadcast();
+
+  @override
+  Stream<List<VoiceCall>> watchSince(DateTime from) => _store.watch(
+    () =>
+        _store.map.values.where((c) => !c.createdAt.isBefore(from)).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+  );
+
+  @override
+  Stream<VoiceCall?> watch(String id) => _store.watch(() => _store.map[id]);
+
+  @override
+  Future<VoiceCall> start(VoiceCall call) async {
+    final c = call.copyWith(id: _store.newId('call'));
+    _store.put(c);
+    return c;
+  }
+
+  @override
+  Future<void> answer(String id, Map<String, Object?> sdp, DateTime at) async {
+    final c = _store.map[id];
+    if (c == null || c.status != CallStatus.ringing) return;
+    _store.put(
+      c.copyWith(status: CallStatus.accepted, answer: sdp, answeredAt: at),
+    );
+  }
+
+  @override
+  Future<void> setStatus(String id, CallStatus status, {DateTime? at}) async {
+    final c = _store.map[id];
+    if (c == null || !c.status.isOpen) return;
+    _store.put(c.copyWith(status: status, endedAt: at));
+  }
+
+  String _key(String id, bool fromCaller) => '$id/${fromCaller ? 'a' : 'b'}';
+
+  @override
+  Future<void> addCandidate(
+    String id, {
+    required bool fromCaller,
+    required Map<String, Object?> candidate,
+  }) async {
+    (_candidates[_key(id, fromCaller)] ??= []).add(candidate);
+    _candidateChanges.add(null);
+  }
+
+  @override
+  Stream<List<Map<String, Object?>>> watchCandidates(
+    String id, {
+    required bool fromCaller,
+  }) async* {
+    List<Map<String, Object?>> read() =>
+        List.of(_candidates[_key(id, fromCaller)] ?? const []);
+    yield read();
+    yield* _candidateChanges.stream.map((_) => read());
+  }
+}

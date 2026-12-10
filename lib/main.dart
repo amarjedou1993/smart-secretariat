@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/calls.dart' show lineOf;
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'app/reception.dart';
@@ -79,6 +80,29 @@ Future<void> main() async {
       if (waiting.isNotEmpty) {
         container.read(receptionProvider).admit(waiting.first);
       }
+    });
+  }
+  // `--dart-define=DEMO_RING=true`: the minister calls the signed-in
+  // account a few seconds after start (the incoming call screen).
+  const ring = bool.fromEnvironment('DEMO_RING');
+  if (backend == Backend.fake && ring) {
+    Future<void>.delayed(const Duration(seconds: 5), () {
+      final me = container.read(authRepositoryProvider).currentUser;
+      if (me == null) return;
+      container
+          .read(callRepositoryProvider)
+          .start(
+            VoiceCall(
+              id: '',
+              fromUid: 'u-min',
+              fromLine: 'minister',
+              fromName: 'Monsieur le Ministre',
+              toLine: lineOf(me),
+              toName: me.displayName,
+              createdAt: DateTime.now(),
+              offer: const {'type': 'offer', 'sdp': 'demo'},
+            ),
+          );
     });
   }
   if (backend == Backend.fake && arrival.isNotEmpty) {

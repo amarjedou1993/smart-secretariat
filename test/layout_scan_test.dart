@@ -39,6 +39,7 @@ void main() {
     '/agenda',
     '/visitors',
     '/summons',
+    '/calls',
     '/audiences',
     '/instructions',
     '/meetings',
