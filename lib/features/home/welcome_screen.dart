@@ -676,21 +676,32 @@ class _UpcomingCard extends StatelessWidget {
                       fontFeatures: const [FontFeature.liningFigures()],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // The live pill keeps its whole word; the length gives way.
+                  const SizedBox(width: Space.sm),
+                  // While it runs, the live pill takes the length's place:
+                  // it never shares the row, so it never gets cut.
                   if (ongoing)
-                    Pill(label: l.now, color: Palette.alert, filled: true)
-                  else
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Pill(
+                          label: l.now,
+                          color: Palette.alert,
+                          filled: true,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Expanded(
+                      child: Text(
+                        '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall,
+                      ),
+                    ),
+                    const SizedBox(width: Space.s),
                     IconBadge(categoryIcon(category), color: color, size: 34),
+                  ],
                 ],
               ),
               const Spacer(),
