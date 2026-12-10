@@ -3442,4 +3442,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String noticeDelegated(String head, String title) {
     return 'يحيل إليكم $head: $title';
   }
+
+  @override
+  String appointmentSaveFailed(String code) {
+    return 'لم يُحفظ الموعد: رفضه الخادم ($code). تحقّقوا من الاتصال؛ وإن تكرّر ذلك فقد يلزم لصق قواعد Firebase من جديد.';
+  }
 }

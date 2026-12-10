@@ -5980,6 +5980,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le {head} vous confie : {title}'**
   String noticeDelegated(String head, String title);
+
+  /// No description provided for @appointmentSaveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rendez-vous n\'a pas été enregistré : le serveur l\'a refusé ({code}). Vérifiez la connexion ; si cela continue, les règles Firebase sont peut-être à recoller.'**
+  String appointmentSaveFailed(String code);
 }
 
 class _AppLocalizationsDelegate

@@ -123,17 +123,34 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       onWall: _onWall,
     );
     final Appointment saved;
-    if (widget.fromVisit != null) {
-      saved = await service.saveAppointment(a);
-      await service.leave(widget.fromVisit!);
-    } else if (base != null && base.start != _start) {
-      // Moving an existing appointment goes through "reschedule", so the
-      // previous time is kept and the secretariat told when needed.
-      final kept = await service.saveAppointment(a.copyWith(start: base.start));
-      await service.reschedule(kept, _start);
-      saved = kept.copyWith(start: _start);
-    } else {
-      saved = await service.saveAppointment(a);
+    try {
+      if (widget.fromVisit != null) {
+        saved = await service.saveAppointment(a);
+        await service.leave(widget.fromVisit!);
+      } else if (base != null && base.start != _start) {
+        // Moving an existing appointment goes through "reschedule", so the
+        // previous time is kept and the secretariat told when needed.
+        final kept = await service.saveAppointment(
+          a.copyWith(start: base.start),
+        );
+        await service.reschedule(kept, _start);
+        saved = kept.copyWith(start: _start);
+      } else {
+        saved = await service.saveAppointment(a);
+      }
+    } on Object catch (e) {
+      // Refused by the server (rules, connection): say so, keep the form,
+      // never let the appointment look saved and vanish on refresh.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      final code = RegExp(r'\[([\w/-]+)\]').firstMatch('$e')?.group(1) ?? '$e';
+      toast(
+        context,
+        AppLocalizations.of(context).appointmentSaveFailed(
+          code.length > 60 ? code.substring(0, 60) : code,
+        ),
+      );
+      return;
     }
     if (mounted) Navigator.of(context).pop(saved);
   }

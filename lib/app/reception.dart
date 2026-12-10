@@ -334,6 +334,7 @@ class ReceptionService {
                   start: a.start,
                   minutes: a.minutes,
                   createdBy: _user?.uid,
+                  onWall: a.onWall,
                 )
               : a,
         );

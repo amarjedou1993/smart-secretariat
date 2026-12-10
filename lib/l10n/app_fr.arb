@@ -1917,5 +1917,13 @@
         "type": "String"
       }
     }
+  },
+  "appointmentSaveFailed": "Le rendez-vous n'a pas été enregistré : le serveur l'a refusé ({code}). Vérifiez la connexion ; si cela continue, les règles Firebase sont peut-être à recoller.",
+  "@appointmentSaveFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
   }
 }

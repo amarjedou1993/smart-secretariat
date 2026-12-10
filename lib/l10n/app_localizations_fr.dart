@@ -3425,4 +3425,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String noticeDelegated(String head, String title) {
     return 'Le $head vous confie : $title';
   }
+
+  @override
+  String appointmentSaveFailed(String code) {
+    return 'Le rendez-vous n\'a pas été enregistré : le serveur l\'a refusé ($code). Vérifiez la connexion ; si cela continue, les règles Firebase sont peut-être à recoller.';
+  }
 }
