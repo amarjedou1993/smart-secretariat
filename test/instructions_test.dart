@@ -56,7 +56,11 @@ void main() {
     tester,
   ) async {
     final (container, _) = await _pump(tester, _minister);
-    // The sidebar opens the page.
+    // The sidebar opens the page (scrolled into view: it grew with Appels).
+    await tester.ensureVisible(
+      findText('Instructions', skipOffstage: false).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(findText('Instructions').first);
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsOneWidget);
@@ -67,6 +71,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsNothing);
     expect(find.byIcon(PhosphorIconsBold.arrowLeft), findsNothing);
+    await tester.ensureVisible(
+      findText('Instructions', skipOffstage: false).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(findText('Instructions').first);
     await tester.pumpAndSettle();
 
