@@ -593,34 +593,62 @@ Future<String?> askNote(
   required String hint,
   required IconData icon,
   required String action,
-}) {
-  final c = TextEditingController();
-  return showAppDialog<String>(
-    context: context,
-    barrierColor: const Color(0xCC03130E),
-    builder: (context) => FormDialog(
-      title: title,
-      icon: icon,
-      actions: [
-        PillButton(
-          label: AppLocalizations.of(context).cancel,
-          kind: PillKind.ghost,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        PillButton(
-          label: action,
-          onPressed: () => Navigator.of(context).pop(c.text),
-        ),
-      ],
-      child: TextField(
-        controller: c,
-        autofocus: true,
-        minLines: 2,
-        maxLines: 4,
-        decoration: InputDecoration(labelText: hint),
+}) => showAppDialog<String>(
+  context: context,
+  barrierColor: const Color(0xCC03130E),
+  builder: (context) =>
+      _NoteDialog(title: title, hint: hint, icon: icon, action: action),
+);
+
+/// Owns its text controller, so the field outlives the closing animation.
+class _NoteDialog extends StatefulWidget {
+  const _NoteDialog({
+    required this.title,
+    required this.hint,
+    required this.icon,
+    required this.action,
+  });
+  final String title;
+  final String hint;
+  final IconData icon;
+  final String action;
+
+  @override
+  State<_NoteDialog> createState() => _NoteDialogState();
+}
+
+class _NoteDialogState extends State<_NoteDialog> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FormDialog(
+    title: widget.title,
+    icon: widget.icon,
+    actions: [
+      PillButton(
+        label: AppLocalizations.of(context).cancel,
+        kind: PillKind.ghost,
+        onPressed: () => Navigator.of(context).pop(),
       ),
+      PillButton(
+        label: widget.action,
+        onPressed: () => Navigator.of(context).pop(_c.text),
+      ),
+    ],
+    child: TextField(
+      controller: _c,
+      autofocus: true,
+      minLines: 2,
+      maxLines: 4,
+      decoration: InputDecoration(labelText: widget.hint),
     ),
-  ).whenComplete(c.dispose);
+  );
 }
 
 Future<void> showNewInstruction(BuildContext context, {Person? to}) =>

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_secretariat/core/widgets/app_shell.dart'
+    show PrincipalNavPref;
 import 'package:material_ui/material_ui.dart';
 
 /// Like find.text, but ignores the invisible direction isolates the app puts
@@ -11,3 +13,10 @@ Finder findText(String text, {bool skipOffstage = true}) =>
       if (data == null) return false;
       return data.replaceAll(RegExp('[\\u2068\\u2069]'), '') == text;
     }, skipOffstage: skipOffstage);
+
+/// The minister or SG with « Tout afficher » on: every page in the menu,
+/// as before the simple mode. Call before pumping the app.
+void showAllPages() {
+  PrincipalNavPref.full = true;
+  addTearDown(() => PrincipalNavPref.full = false);
+}

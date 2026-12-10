@@ -43,7 +43,15 @@ final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
   final myOpen = myInstructions
       .where((i) => i.status == InstructionStatus.sent)
       .length;
+  // The minister's single inbox: what the three lists above wait on him for.
+  final decide = folders.length + audiences.length + toValidate;
   return {
+    '/decide': (
+      count: decide,
+      urgent:
+          folders.any((f) => f.priority == FolderPriority.veryUrgent) ||
+          audiences.any((r) => r.urgent),
+    ),
     '/folders': (
       count: folders.length,
       urgent: folders.any(

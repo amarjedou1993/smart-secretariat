@@ -63,6 +63,7 @@ void main() {
   testWidgets('a module switched off disappears, then comes back quietly', (
     tester,
   ) async {
+    showAllPages();
     final (c, announcer) = await _pump(
       tester,
       (a) => a.signInWithPin(DemoData.ministerProfile, '1234'),

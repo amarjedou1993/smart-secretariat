@@ -52,7 +52,8 @@ void main() {
       const Size(1440, 900),
     );
     expect(find.byType(PrincipalHome), findsOneWidget);
-    expect(findText('À décider'), findsOneWidget);
+    // The home heading, and the « À décider » entry of the simple mode.
+    expect(findText('À décider'), findsWidgets);
     expect(findText("Aujourd'hui"), findsWidgets);
     final before = c.read(waitingFoldersProvider).length;
     expect(before, greaterThan(0));

@@ -139,6 +139,7 @@ void main() {
   testWidgets('the minister accepts a request: it goes into the agenda', (
     tester,
   ) async {
+    showAllPages();
     final (container, _) = await _pump(
       tester,
       (a) => a.signInWithPin(DemoData.ministerProfile, '1234'),

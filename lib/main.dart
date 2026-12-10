@@ -6,7 +6,7 @@ import 'app/calls.dart' show lineOf;
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'app/reception.dart';
-import 'core/widgets/app_shell.dart' show SidebarPref;
+import 'core/widgets/app_shell.dart' show PrincipalNavPref, SidebarPref;
 import 'features/agenda/agenda_screen.dart' show AgendaPref;
 import 'data/models.dart';
 import 'data/fake/fake_repositories.dart';
@@ -19,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await WallStart.load();
   await SidebarPref.load();
+  await PrincipalNavPref.load();
   await AgendaPref.load();
   var backend = Backend.fake;
   final options = DefaultFirebaseOptions.currentPlatform;

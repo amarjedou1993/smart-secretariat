@@ -3407,4 +3407,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'إعادة المحاولة';
+
+  @override
+  String get navNow => 'الآن';
+
+  @override
+  String get navDecide => 'للبتّ';
+
+  @override
+  String get navShowAll => 'عرض كل الصفحات';
+
+  @override
+  String get navSimpleMode => 'الوضع المبسّط';
+
+  @override
+  String get navShowAllHint => 'كل الصفحات';
+
+  @override
+  String get navSimpleHint => 'العودة إلى الأساسيات';
+
+  @override
+  String get decideSubtitle => 'كل ما ينتظر قراركم، الأعجل أولا.';
+
+  @override
+  String get delegateToDesk => 'إحالة إلى السكرتارية';
+
+  @override
+  String get delegateNoteHint => 'كلمة للسكرتارية (اختياري)';
+
+  @override
+  String get delegateDone => 'أُحيل إلى السكرتارية';
+
+  @override
+  String noticeDelegated(String head, String title) {
+    return 'يحيل إليكم $head: $title';
+  }
 }

@@ -3389,4 +3389,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get retry => 'Réessayer';
+
+  @override
+  String get navNow => 'Maintenant';
+
+  @override
+  String get navDecide => 'À décider';
+
+  @override
+  String get navShowAll => 'Tout afficher';
+
+  @override
+  String get navSimpleMode => 'Mode simple';
+
+  @override
+  String get navShowAllHint => 'Toutes les pages';
+
+  @override
+  String get navSimpleHint => 'Revenir à l\'essentiel';
+
+  @override
+  String get decideSubtitle =>
+      'Tout ce qui attend votre décision, le plus urgent d\'abord.';
+
+  @override
+  String get delegateToDesk => 'Confier au secrétariat';
+
+  @override
+  String get delegateNoteHint => 'Un mot pour le secrétariat (facultatif)';
+
+  @override
+  String get delegateDone => 'Confié au secrétariat';
+
+  @override
+  String noticeDelegated(String head, String title) {
+    return 'Le $head vous confie : $title';
+  }
 }

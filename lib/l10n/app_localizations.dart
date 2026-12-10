@@ -5914,6 +5914,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réessayer'**
   String get retry;
+
+  /// No description provided for @navNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get navNow;
+
+  /// No description provided for @navDecide.
+  ///
+  /// In fr, this message translates to:
+  /// **'À décider'**
+  String get navDecide;
+
+  /// No description provided for @navShowAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout afficher'**
+  String get navShowAll;
+
+  /// No description provided for @navSimpleMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode simple'**
+  String get navSimpleMode;
+
+  /// No description provided for @navShowAllHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les pages'**
+  String get navShowAllHint;
+
+  /// No description provided for @navSimpleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à l\'essentiel'**
+  String get navSimpleHint;
+
+  /// No description provided for @decideSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce qui attend votre décision, le plus urgent d\'abord.'**
+  String get decideSubtitle;
+
+  /// No description provided for @delegateToDesk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confier au secrétariat'**
+  String get delegateToDesk;
+
+  /// No description provided for @delegateNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mot pour le secrétariat (facultatif)'**
+  String get delegateNoteHint;
+
+  /// No description provided for @delegateDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confié au secrétariat'**
+  String get delegateDone;
+
+  /// No description provided for @noticeDelegated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le {head} vous confie : {title}'**
+  String noticeDelegated(String head, String title);
 }
 
 class _AppLocalizationsDelegate

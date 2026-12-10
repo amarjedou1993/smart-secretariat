@@ -57,6 +57,7 @@ void main() {
   testWidgets('the minister summons from the directory and follows it', (
     tester,
   ) async {
+    showAllPages();
     final (container, announcer) = await _pump(
       tester,
       (a) => a.signInWithPin(DemoData.ministerProfile, '1234'),

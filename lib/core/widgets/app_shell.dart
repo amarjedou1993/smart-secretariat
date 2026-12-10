@@ -75,9 +75,77 @@ List<NavDest> navFor(
   AppLocalizations l,
   Role? role, {
   Set<AppModule> off = const {},
+  bool simple = false,
 }) => [
-  for (final d in _navAll(l, role))
+  for (final d
+      in (simple && (role?.isPrincipal ?? false))
+          ? _navSimple(l, role!, off)
+          : _navAll(l, role))
     if (!off.contains(AppModule.ofPath(d.path))) d,
+];
+
+/// True when this account sees the minister's simple mode: a principal
+/// who has not asked for « Tout afficher ».
+bool simpleNavOf(WidgetRef ref, Role? role) =>
+    (role?.isPrincipal ?? false) && !ref.watch(principalFullNavProvider);
+
+/// The minister's and SG's simple mode: what is happening now, what waits
+/// for their decision, whom to call; the rest is the secretariat's work.
+List<NavDest> _navSimple(AppLocalizations l, Role role, Set<AppModule> off) => [
+  NavDest(
+    '/',
+    PhosphorIconsLight.squaresFour,
+    PhosphorIconsFill.squaresFour,
+    l.navNow,
+  ),
+  NavDest(
+    '/decide',
+    PhosphorIconsLight.tray,
+    PhosphorIconsFill.tray,
+    l.navDecide,
+  ),
+  if (canPlaceCalls(role) && !off.contains(AppModule.calls))
+    NavDest(
+      '/calls',
+      PhosphorIconsLight.phone,
+      PhosphorIconsFill.phone,
+      l.navCalls,
+    )
+  else if (role.canSummon)
+    NavDest(
+      '/summons',
+      PhosphorIconsLight.megaphoneSimple,
+      PhosphorIconsFill.megaphoneSimple,
+      l.navSummons,
+    ),
+  if (role == Role.secretaryGeneral)
+    NavDest(
+      '/me',
+      PhosphorIconsLight.userCircle,
+      PhosphorIconsFill.userCircle,
+      l.navMySpace,
+    ),
+  NavDest(
+    '/agenda',
+    PhosphorIconsLight.calendarBlank,
+    PhosphorIconsFill.calendarBlank,
+    l.navAgenda,
+    group: NavGroup.cabinet,
+  ),
+  NavDest(
+    '/brief',
+    PhosphorIconsLight.sunHorizon,
+    PhosphorIconsFill.sunHorizon,
+    l.navBrief,
+    group: NavGroup.cabinet,
+  ),
+  NavDest(
+    '/directory',
+    PhosphorIconsLight.usersThree,
+    PhosphorIconsFill.usersThree,
+    l.navDirectory,
+    group: NavGroup.resources,
+  ),
 ];
 
 List<NavDest> _navAll(AppLocalizations l, Role? role) => [
@@ -286,7 +354,13 @@ const _phoneTabs = <Role, List<String>>{
   Role.superAdmin: ['/', '/folders', '/directory', '/admin/accounts'],
 };
 
-List<NavDest> phoneTabsFor(List<NavDest> dests, Role? role) {
+List<NavDest> phoneTabsFor(
+  List<NavDest> dests,
+  Role? role, {
+  bool simple = false,
+}) {
+  // Simple mode: Maintenant · À décider · Appeler, then the menu.
+  if (simple && (role?.isPrincipal ?? false)) return dests.take(3).toList();
   final wanted = _phoneTabs[role];
   if (wanted == null) return dests.take(dests.length <= 4 ? 4 : 3).toList();
   return [for (final p in wanted) ...dests.where((d) => d.path == p)];
@@ -319,7 +393,12 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
-    final dests = navFor(l, user?.role, off: ref.watch(modulesOffProvider));
+    final dests = navFor(
+      l,
+      user?.role,
+      off: ref.watch(modulesOffProvider),
+      simple: simpleNavOf(ref, user?.role),
+    );
     final selected = dests
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
@@ -438,6 +517,120 @@ class SidebarCollapsed extends Notifier<bool> {
   }
 }
 
+/// Minister / SG: « Tout afficher » (every page) instead of the simple
+/// mode, kept on the device. Off by default.
+abstract final class PrincipalNavPref {
+  static const _key = 'principal_full_nav';
+  static bool full = false;
+
+  static Future<void> load() async {
+    try {
+      full = (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+    } on Object {
+      full = false; // No storage (tests).
+    }
+  }
+}
+
+final principalFullNavProvider = NotifierProvider<PrincipalFullNav, bool>(
+  PrincipalFullNav.new,
+);
+
+class PrincipalFullNav extends Notifier<bool> {
+  @override
+  bool build() => PrincipalNavPref.full;
+
+  void toggle() {
+    state = !state;
+    PrincipalNavPref.full = state;
+    SharedPreferences.getInstance()
+        .then((p) => p.setBool(PrincipalNavPref._key, state))
+        .catchError((_) => true);
+  }
+}
+
+/// « Tout afficher » / « Mode simple » for the minister and SG: one quiet
+/// row under the navigation.
+class ModeSwitchLink extends ConsumerWidget {
+  const ModeSwitchLink({super.key, this.compact = false, this.menu = false});
+
+  /// Icon only (folded sidebar).
+  final bool compact;
+
+  /// In the phone menu: a little air above it.
+  final bool menu;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentUserProvider).value?.role;
+    if (!(role?.isPrincipal ?? false)) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final full = ref.watch(principalFullNavProvider);
+    final label = full ? l.navSimpleMode : l.navShowAll;
+    final hint = full ? l.navSimpleHint : l.navShowAllHint;
+    final icon = full
+        ? PhosphorIconsLight.squaresFour
+        : PhosphorIconsLight.dotsNine;
+    final text = Theme.of(context).textTheme;
+    void go() {
+      HapticFeedback.selectionClick();
+      ref.read(principalFullNavProvider.notifier).toggle();
+    }
+
+    if (menu) {
+      return Padding(
+        padding: const EdgeInsets.only(top: Space.s),
+        child: ModeSwitchLink(compact: compact),
+      );
+    }
+    if (compact) {
+      return Tooltip(
+        message: label,
+        child: IconButton(
+          onPressed: go,
+          icon: Icon(icon, size: 20, color: Palette.muted),
+        ),
+      );
+    }
+    return Pressable(
+      onTap: go,
+      radius: 14,
+      semanticLabel: label,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.sm,
+          vertical: Space.s,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: Palette.gold),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelLarge?.copyWith(color: Palette.gold),
+                  ),
+                  Text(
+                    hint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: Palette.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The frame that stays put while signed-in pages change (a [ShellRoute]
 /// builder). On wide windows it owns the background and the sidebar, so the
 /// sidebar keeps its scroll and never fades with the page; on narrower ones
@@ -460,7 +653,12 @@ class NavFrame extends ConsumerWidget {
     if (!wide) return _FrameScope(wide: false, child: child);
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
-    final dests = navFor(l, user?.role, off: ref.watch(modulesOffProvider));
+    final dests = navFor(
+      l,
+      user?.role,
+      off: ref.watch(modulesOffProvider),
+      simple: simpleNavOf(ref, user?.role),
+    );
     final selected = dests
         .indexWhere((d) => d.path == location)
         .clamp(0, dests.length - 1);
@@ -842,6 +1040,8 @@ class _Sidebar extends ConsumerWidget {
             Expanded(
               child: _NavList(dests: dests, selected: selected),
             ),
+            const ModeSwitchLink(),
+            const SizedBox(height: Space.s),
             const _LanguageToggle(),
             const SizedBox(height: Space.m),
             const _UserCard(),
@@ -920,6 +1120,7 @@ class _Rail extends ConsumerWidget {
             Expanded(
               child: _NavList(dests: dests, selected: selected, rail: true),
             ),
+            const ModeSwitchLink(compact: true),
             const SizedBox(height: Space.s),
             if (user != null) ...[
               Tooltip(
@@ -1148,7 +1349,11 @@ class _BottomNav extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
-    final shown = phoneTabsFor(dests, user?.role);
+    final shown = phoneTabsFor(
+      dests,
+      user?.role,
+      simple: simpleNavOf(ref, user?.role),
+    );
     final here = dests.isEmpty ? '' : dests[selected].path;
     final overflowSelected = !shown.any((d) => d.path == here);
     final counts = ref.watch(navCountsProvider);
@@ -1312,11 +1517,20 @@ class _BottomNav extends ConsumerWidget {
     // the sheet relabels its links at once.
     builder: (context) => Consumer(
       builder: (context, ref, _) {
-        final overflow = navFor(
+        final role = ref.watch(currentUserProvider).value?.role;
+        final simple = simpleNavOf(ref, role);
+        final all = navFor(
           AppLocalizations.of(context),
-          ref.watch(currentUserProvider).value?.role,
+          role,
           off: ref.watch(modulesOffProvider),
-        ).where((d) => !shownPaths.contains(d.path)).toList();
+          simple: simple,
+        );
+        // The tabs follow the mode too: recompute them here so the menu
+        // stays right right after « Tout afficher ».
+        final tabs = {
+          for (final d in phoneTabsFor(all, role, simple: simple)) d.path,
+        };
+        final overflow = all.where((d) => !tabs.contains(d.path)).toList();
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(
@@ -1367,6 +1581,7 @@ class _BottomNav extends ConsumerWidget {
                     },
                   ),
                 ],
+                const ModeSwitchLink(menu: true),
                 const SizedBox(height: Space.m),
                 const Frieze(height: 8, opacity: .3),
                 const SizedBox(height: Space.m),

@@ -38,6 +38,7 @@ import '../features/organs/organs_ui.dart';
 import '../features/auth/login_screen.dart';
 import '../features/directory/directory_screen.dart';
 import '../features/home/welcome_screen.dart';
+import '../features/home/principal_home.dart' show DecideScreen;
 import '../features/performance/performance_screen.dart';
 import '../features/wall/wall_screen.dart';
 import '../features/staff/my_space_screen.dart';
@@ -181,6 +182,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/me',
             pageBuilder: (_, state) => _page(state, const MySpaceScreen()),
+          ),
+          GoRoute(
+            path: '/decide',
+            pageBuilder: (_, state) => _page(state, const DecideScreen()),
           ),
           GoRoute(
             path: '/brief',

@@ -179,6 +179,8 @@ class FakeNoticeRepository implements NoticeRepository {
       appointmentId: notice.appointmentId,
       from: notice.from,
       to: notice.to,
+      note: notice.note,
+      link: notice.link,
     ),
   );
 
@@ -198,6 +200,8 @@ class FakeNoticeRepository implements NoticeRepository {
         from: n.from,
         to: n.to,
         read: true,
+        note: n.note,
+        link: n.link,
       ),
     );
   }

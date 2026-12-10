@@ -116,6 +116,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
 
   Role? get _role => ref.read(currentUserProvider).value?.role;
 
+  /// The minister or the SG: their phone rings only for what can't wait
+  /// (VIP arrival, « très urgent », urgent meeting request, meeting about to
+  /// start, a convocation's answer). The rest waits in « À décider ».
+  bool get _quiet => _role?.isPrincipal ?? false;
+
   void _onVisits(List<Visit>? visits) {
     if (visits == null) return;
     if (!_visitsPrimed) {
@@ -151,7 +156,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         // Unavailable: only VIP and diplomat arrivals reach the minister;
         // the others still wait in the queue, in silence.
         if (!ref.read(ministerAvailableProvider)) continue;
-        if (c?.alert == AlertStyle.priority) {
+        // The minister's phone stays quiet: the banner is enough.
+        if (c?.alert == AlertStyle.priority && !_quiet) {
           ref.read(announcerProvider).chime(Tone.call);
         }
         _show(
@@ -279,6 +285,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       // An urgent meeting request rings the minister like a priority
       // visitor: spoken aloud, red, and it stays longer.
       final special = r.isMeeting && r.urgent && (_role?.isPrincipal ?? false);
+      // Ordinary requests wait in « À décider » without ringing him.
+      if (_quiet && !special) continue;
       final title = r.isMeeting
           ? (r.urgent ? l.urgentMeetingRequest : l.newMeetingRequestAlert)
           : l.newAudienceAlert;
@@ -330,6 +338,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           i.status != InstructionStatus.blocked) {
         continue;
       }
+      // Finished work waits in « À décider »; blocked work is the desk's.
+      if (_quiet) continue;
       final body = l.instructionUpdateBody(
         i.toName,
         instructionStatusName(l, i.status),
@@ -535,7 +545,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
     final l = AppLocalizations.of(context);
     final role = _role;
-    if (!(role?.isPrincipal ?? false) && !(role?.isDesk ?? false)) return;
+    // Answers are the desk's business; the minister sees them on the card.
+    if (!(role?.isDesk ?? false)) return;
     for (final m in all) {
       final before = _meetings[m.id];
       _meetings[m.id] = m;
@@ -642,6 +653,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         if (!minister || !f.isWaiting) continue;
         if (f.hostId != ref.read(hostIdProvider)) continue;
         final very = f.priority == FolderPriority.veryUrgent;
+        // Only « très urgent » rings; the rest waits in « À décider ».
+        if (!very) continue;
         final title = very
             ? l.alertFolderVeryUrgent
             : f.visaed
@@ -770,7 +783,6 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     final l = AppLocalizations.of(context);
     final title = l.alertFoldersUrgent(urgent.length);
     final body = urgent.take(3).map((f) => f.subject).join('\n');
-    ref.read(announcerProvider).chime(Tone.call);
     ref.read(devicePresenceProvider).notify(title, body);
     _show(
       _Banner(
@@ -1004,6 +1016,7 @@ String noticeText(BuildContext context, Notice n) {
       n.to == null ? '' : dayAndTime(context, n.to!),
     ),
     NoticeKind.cancelled => l.noticeCancelled(head, n.visitorName, from),
+    NoticeKind.delegated => l.noticeDelegated(head, n.visitorName),
   };
 }
 

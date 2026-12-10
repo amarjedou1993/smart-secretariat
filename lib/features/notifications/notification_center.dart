@@ -443,15 +443,21 @@ class _NotifRow extends ConsumerWidget {
       ),
       NotifKind.notice => (
         IconBadge(
-          i.notice!.kind == NoticeKind.cancelled
-              ? PhosphorIconsLight.calendarX
-              : PhosphorIconsLight.clockClockwise,
-          color: const Color(0xFFE3A774),
+          switch (i.notice!.kind) {
+            NoticeKind.cancelled => PhosphorIconsLight.calendarX,
+            NoticeKind.delegated => PhosphorIconsLight.arrowBendUpRight,
+            NoticeKind.rescheduled => PhosphorIconsLight.clockClockwise,
+          },
+          color: i.notice!.kind == NoticeKind.delegated
+              ? Palette.gold
+              : const Color(0xFFE3A774),
           size: 48,
         ),
         noticeText(context, i.notice!),
-        null,
-        const Color(0xFFE3A774),
+        i.notice!.note,
+        i.notice!.kind == NoticeKind.delegated
+            ? Palette.gold
+            : const Color(0xFFE3A774),
       ),
     };
 
@@ -591,6 +597,16 @@ Future<void> _openNotice(
   VoidCallback? onDone,
 ) async {
   final service = ref.read(receptionProvider);
+  // Handed over by the minister: mark it read and open the page that
+  // handles it.
+  if (n.kind == NoticeKind.delegated) {
+    await service.markNoticeRead(n);
+    if (!context.mounted) return;
+    final router = GoRouter.of(context);
+    onDone?.call();
+    router.go(n.link ?? '/');
+    return;
+  }
   final canEdit =
       ref.read(currentUserProvider).value?.role.canManageAgenda ?? false;
   final id = n.appointmentId;

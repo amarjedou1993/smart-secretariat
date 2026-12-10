@@ -969,5 +969,16 @@
   "settingsUnsavedShort": "تعديلات غير محفوظة",
   "navAccountsShort": "الحسابات",
   "loadError": "تعذّر تحميل هذه البيانات\nتحقّق من الاتصال بالخادم ثم أعد المحاولة.",
-  "retry": "إعادة المحاولة"
+  "retry": "إعادة المحاولة",
+  "navNow": "الآن",
+  "navDecide": "للبتّ",
+  "navShowAll": "عرض كل الصفحات",
+  "navSimpleMode": "الوضع المبسّط",
+  "navShowAllHint": "كل الصفحات",
+  "navSimpleHint": "العودة إلى الأساسيات",
+  "decideSubtitle": "كل ما ينتظر قراركم، الأعجل أولا.",
+  "delegateToDesk": "إحالة إلى السكرتارية",
+  "delegateNoteHint": "كلمة للسكرتارية (اختياري)",
+  "delegateDone": "أُحيل إلى السكرتارية",
+  "noticeDelegated": "يحيل إليكم {head}: {title}"
 }

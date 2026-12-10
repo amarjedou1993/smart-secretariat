@@ -385,6 +385,29 @@ class ReceptionService {
         );
   }
 
+  /// « Confier au secrétariat »: the principal hands [title] to their desk,
+  /// which finds it in its bell with [note] and opens [link].
+  Future<void> delegate({
+    required String title,
+    required String link,
+    String? note,
+  }) async {
+    final office = _ref.read(officeProvider);
+    await _ref
+        .read(noticeRepositoryProvider)
+        .add(
+          Notice(
+            id: '',
+            kind: NoticeKind.delegated,
+            audience: office.desk,
+            createdAt: _now(),
+            visitorName: title,
+            note: _blank(note),
+            link: link,
+          ),
+        );
+  }
+
   Future<void> markNoticeRead(Notice n) =>
       _ref.read(noticeRepositoryProvider).markRead(n.id);
 }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/admin.dart' show modulesOffProvider;
 import '../../app/folders.dart';
 import '../../app/protocol.dart';
 import '../../app/meetings.dart';
@@ -15,6 +16,8 @@ import '../../app/staff.dart';
 import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/animated_items.dart';
+import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -27,7 +30,7 @@ import '../meetings/meetings_screen.dart' show showMeetingSheet;
 import '../notifications/notification_center.dart' show NoticeBell;
 import '../reception/availability.dart';
 import '../reception/reception_ui.dart';
-import '../staff/instructions_screen.dart' show showInstructionSheet;
+import '../staff/instructions_screen.dart' show askNote, showInstructionSheet;
 import '../staff/staff_ui.dart' show showAudienceSheet;
 
 /// Home of the head of an office (the minister, the SG). Airbnb's "Today":
@@ -438,8 +441,12 @@ class _Item {
     required this.action,
     required this.onAction,
     required this.onOpen,
+    required this.link,
   });
   final String id;
+
+  /// The secretariat's page for it, when handed over.
+  final String link;
 
   /// Lower comes first.
   final int rank;
@@ -453,24 +460,17 @@ class _Item {
   final VoidCallback onOpen;
 }
 
-class _DecideSection extends ConsumerStatefulWidget {
-  const _DecideSection();
-
-  @override
-  ConsumerState<_DecideSection> createState() => _DecideSectionState();
-}
-
-class _DecideSectionState extends ConsumerState<_DecideSection> {
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final now = ref.watch(minuteProvider);
-    final sg = ref.watch(officeProvider) == Office.sg;
-    final ar = isArabic(context);
-    final items = <_Item>[
+/// Everything that waits for the head of the office, most pressing first:
+/// folders to sign (or visa), audience and meeting requests, finished
+/// instructions to validate. Shared by the home and the « À décider » page.
+List<_Item> decideItems(BuildContext context, WidgetRef ref) {
+  final l = AppLocalizations.of(context);
+  final now = ref.watch(minuteProvider);
+  final sg = ref.watch(officeProvider) == Office.sg;
+  final ar = isArabic(context);
+  final off = ref.watch(modulesOffProvider);
+  return <_Item>[
+    if (!off.contains(AppModule.folders))
       for (final f in ref.watch(waitingFoldersProvider))
         _Item(
           id: 'f-${f.id}',
@@ -493,7 +493,9 @@ class _DecideSectionState extends ConsumerState<_DecideSection> {
           onAction: () =>
               sg ? visaFolder(context, ref, f) : signFolder(context, ref, f),
           onOpen: () => showFolderSheet(context, f),
+          link: '/folders',
         ),
+    if (!off.contains(AppModule.audiences))
       for (final r in ref.watch(pendingAudiencesProvider))
         _Item(
           id: 'a-${r.id}',
@@ -508,7 +510,9 @@ class _DecideSectionState extends ConsumerState<_DecideSection> {
           action: l.homeReply,
           onAction: () => showAudienceSheet(context, r, decider: true),
           onOpen: () => showAudienceSheet(context, r, decider: true),
+          link: '/audiences',
         ),
+    if (!off.contains(AppModule.instructions))
       for (final i in ref.watch(instructionsProvider).value ?? const [])
         if (i.status == InstructionStatus.done)
           _Item(
@@ -525,47 +529,158 @@ class _DecideSectionState extends ConsumerState<_DecideSection> {
               ref.read(staffServiceProvider).validate(i);
             },
             onOpen: () => showInstructionSheet(context, i, decider: true),
+            link: '/instructions',
           ),
-    ]..sort((a, b) => a.rank.compareTo(b.rank));
-    const shown = 5;
-    final visible = _all ? items : items.take(shown).toList();
+  ]..sort((a, b) => a.rank.compareTo(b.rank));
+}
 
+/// Items handed to the secretariat during this session (« Confié »).
+final delegatedItemsProvider = NotifierProvider<DelegatedItems, Set<String>>(
+  DelegatedItems.new,
+);
+
+class DelegatedItems extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void add(String id) => state = {...state, id};
+}
+
+/// « Confier au secrétariat »: an optional word, then the desk is told.
+Future<void> _delegate(BuildContext context, WidgetRef ref, _Item it) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final note = await askNote(
+    context,
+    title: l.delegateToDesk,
+    hint: l.delegateNoteHint,
+    icon: PhosphorIconsLight.arrowBendUpRight,
+    action: l.send,
+  );
+  if (note == null) return;
+  HapticFeedback.mediumImpact();
+  await ref
+      .read(receptionProvider)
+      .delegate(title: it.title, link: it.link, note: note);
+  ref.read(delegatedItemsProvider.notifier).add(it.id);
+  showActionToast(
+    messenger,
+    icon: PhosphorIconsLight.arrowBendUpRight,
+    color: Palette.gold,
+    title: l.delegateDone,
+    body: it.title,
+  );
+}
+
+class _DecideSection extends ConsumerWidget {
+  const _DecideSection();
+
+  /// The home shows the first few; the rest are one tap away.
+  static const _shown = 5;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final items = decideItems(context, ref);
+    final more = items.length - _shown;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Heading(title: l.homeDecide, count: items.length),
         const SizedBox(height: Space.m),
         if (items.isEmpty)
-          GlassCard(
-            padding: const EdgeInsets.all(Space.card),
-            child: Row(
-              children: [
-                const IconBadge(
-                  PhosphorIconsLight.sealCheck,
-                  color: Color(0xFF93BFA8),
-                ),
-                const SizedBox(width: Space.m),
-                Expanded(child: Text(l.homeDecideNone, style: text.bodyLarge)),
-              ],
-            ),
-          )
+          const _DecideNone()
         else
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: Palette.surface,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: Palette.stroke),
-              boxShadow: Elevation.card,
+          _DecideList(
+            items: items.take(_shown).toList(),
+            footer: more > 0
+                ? InkWell(
+                    onTap: () => context.go('/decide'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.m),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            l.homeDecideMore(more),
+                            style: text.labelLarge?.copyWith(
+                              color: Palette.gold,
+                            ),
+                          ),
+                          const SizedBox(width: Space.xs),
+                          Icon(
+                            isArabic(context)
+                                ? PhosphorIconsLight.arrowLeft
+                                : PhosphorIconsLight.arrowRight,
+                            size: 16,
+                            color: Palette.gold,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : null,
+          ),
+      ],
+    );
+  }
+}
+
+class _DecideNone extends StatelessWidget {
+  const _DecideNone();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return GlassCard(
+      padding: const EdgeInsets.all(Space.card),
+      child: Row(
+        children: [
+          const IconBadge(
+            PhosphorIconsLight.sealCheck,
+            color: Color(0xFF93BFA8),
+          ),
+          const SizedBox(width: Space.m),
+          Expanded(
+            child: Text(
+              l.homeDecideNone,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Radii.card),
-              child: AnimatedSize(
-                duration: const Duration(milliseconds: 260),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                child: Column(
-                  children: [
-                    for (var i = 0; i < visible.length; i++) ...[
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One card holding the rows; a decided row folds away.
+class _DecideList extends StatelessWidget {
+  const _DecideList({required this.items, this.footer});
+  final List<_Item> items;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.stroke),
+        boxShadow: Elevation.card,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.card),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedItems(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Column(
+                    key: ValueKey(items[i].id),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       if (i > 0)
                         const Divider(
                           height: 1,
@@ -573,71 +688,92 @@ class _DecideSectionState extends ConsumerState<_DecideSection> {
                           indent: 72,
                           color: Palette.stroke,
                         ),
-                      _DecideRow(
-                        key: ValueKey(visible[i].id),
-                        item: visible[i],
-                      ),
+                      _DecideRow(item: items[i]),
                     ],
-                    if (items.length > shown)
-                      InkWell(
-                        onTap: () => setState(() => _all = !_all),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: Space.m,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _all
-                                    ? l.showLess
-                                    : l.homeDecideMore(items.length - shown),
-                                style: text.labelLarge?.copyWith(
-                                  color: Palette.gold,
-                                ),
-                              ),
-                              const SizedBox(width: Space.xs),
-                              Icon(
-                                _all
-                                    ? PhosphorIconsLight.caretUp
-                                    : PhosphorIconsLight.caretDown,
-                                size: 16,
-                                color: Palette.gold,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
-          ),
-      ],
+            if (footer != null) ...[
+              const Divider(height: 1, thickness: 1, color: Palette.stroke),
+              footer!,
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _DecideRow extends StatelessWidget {
-  const _DecideRow({super.key, required this.item});
+/// « À décider »: the whole inbox of the minister or the SG, one tap per
+/// decision, and « Confier au secrétariat » for what they won't handle.
+class DecideScreen extends ConsumerWidget {
+  const DecideScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final items = decideItems(context, ref);
+    return AppShell(
+      location: '/decide',
+      title: l.navDecide,
+      subtitle: l.decideSubtitle,
+      child: ListView(
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 860),
+              child: items.isEmpty
+                  ? EmptyState(
+                      icon: PhosphorIconsLight.sealCheck,
+                      message: l.homeDecideNone,
+                      art: EmptyArt.night,
+                    )
+                  : Reveal(child: _DecideList(items: items)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DecideRow extends ConsumerWidget {
+  const _DecideRow({required this.item});
   final _Item item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final it = item;
     final phone = MediaQuery.sizeOf(context).width < 600;
+    final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
     final action = PillButton(
       label: it.action,
       kind: PillKind.outline,
       height: phone ? 36 : 40,
       onPressed: it.onAction,
     );
+    // The second way out: hand it to the secretariat.
+    final more = IconButton(
+      tooltip: l.delegateToDesk,
+      onPressed: handedOver ? null : () => _delegate(context, ref, it),
+      icon: Icon(
+        isArabic(context)
+            ? PhosphorIconsLight.arrowBendUpLeft
+            : PhosphorIconsLight.arrowBendUpRight,
+        size: 20,
+        color: handedOver ? Palette.ghost : Palette.muted,
+      ),
+    );
     final meta = Text(
-      it.meta,
+      handedOver ? l.delegateDone : it.meta,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: text.bodySmall?.copyWith(color: Palette.muted),
+      style: text.bodySmall?.copyWith(
+        color: handedOver ? Palette.gold : Palette.muted,
+      ),
     );
     return InkWell(
       onTap: it.onOpen,
@@ -645,7 +781,7 @@ class _DecideRow extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(
           Space.m,
           Space.sm,
-          Space.m,
+          Space.s,
           Space.sm,
         ),
         child: Row(
@@ -680,14 +816,20 @@ class _DecideRow extends StatelessWidget {
                       alignment: MainAxisAlignment.spaceBetween,
                       spacing: Space.s,
                       overflowSpacing: Space.s,
-                      children: [meta, action],
+                      children: [
+                        meta,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [Flexible(child: action), more],
+                        ),
+                      ],
                     )
                   else
                     meta,
                 ],
               ),
             ),
-            if (!phone) ...[const SizedBox(width: Space.sm), action],
+            if (!phone) ...[const SizedBox(width: Space.sm), action, more],
           ],
         ),
       ),

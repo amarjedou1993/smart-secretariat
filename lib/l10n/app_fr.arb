@@ -1896,5 +1896,26 @@
   "settingsUnsavedShort": "Modifications non enregistrées",
   "navAccountsShort": "Comptes",
   "loadError": "Impossible de charger ces données\nVérifiez la connexion au serveur, puis réessayez.",
-  "retry": "Réessayer"
+  "retry": "Réessayer",
+  "navNow": "Maintenant",
+  "navDecide": "À décider",
+  "navShowAll": "Tout afficher",
+  "navSimpleMode": "Mode simple",
+  "navShowAllHint": "Toutes les pages",
+  "navSimpleHint": "Revenir à l'essentiel",
+  "decideSubtitle": "Tout ce qui attend votre décision, le plus urgent d'abord.",
+  "delegateToDesk": "Confier au secrétariat",
+  "delegateNoteHint": "Un mot pour le secrétariat (facultatif)",
+  "delegateDone": "Confié au secrétariat",
+  "noticeDelegated": "Le {head} vous confie : {title}",
+  "@noticeDelegated": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

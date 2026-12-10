@@ -591,7 +591,15 @@ class Visit {
   );
 }
 
-enum NoticeKind { rescheduled, cancelled }
+enum NoticeKind {
+  rescheduled,
+  cancelled,
+
+  /// The minister or SG hands an item to their desk (« Confier au
+  /// secrétariat »): [Notice.visitorName] holds its title, [Notice.link]
+  /// the page that handles it, [Notice.note] their words.
+  delegated,
+}
 
 /// A message for a group of people shown in the bell panel, for example
 /// "the minister moved the appointment with the ambassador".
@@ -608,10 +616,16 @@ class Notice {
     this.from,
     this.to,
     this.read = false,
+    this.note,
+    this.link,
   });
 
   final String id;
   final NoticeKind kind;
+
+  /// Delegated items: a short note, and the page to open (e.g. /folders).
+  final String? note;
+  final String? link;
 
   /// Role that sees it.
   final Role audience;
@@ -633,6 +647,8 @@ class Notice {
     'from': from,
     'to': to,
     'read': read,
+    if (note != null) 'note': note,
+    if (link != null) 'link': link,
   };
 
   factory Notice.fromMap(String id, Map<String, Object?> m) => Notice(
@@ -646,6 +662,8 @@ class Notice {
     from: _date(m['from']),
     to: _date(m['to']),
     read: (m['read'] as bool?) ?? false,
+    note: m['note'] as String?,
+    link: m['link'] as String?,
   );
 }
 

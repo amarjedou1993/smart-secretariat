@@ -55,6 +55,7 @@ void main() {
   testWidgets('the minister follows instructions and sends a new one', (
     tester,
   ) async {
+    showAllPages();
     final (container, _) = await _pump(tester, _minister);
     // The sidebar opens the page (scrolled into view: it grew with Appels).
     await tester.ensureVisible(
