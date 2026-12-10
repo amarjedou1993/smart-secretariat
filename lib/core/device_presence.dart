@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -48,6 +49,44 @@ class DevicePresence {
     } on Object {
       // Not fatal: in-app alerts still work.
     }
+    await _stayConnected();
+  }
+
+  /// Without push (the ministry LAN has no internet), the app only hears a
+  /// call or an alert while its process runs. A foreground service (a quiet
+  /// "connected" line in the notification shade) keeps Android from
+  /// freezing it once the screen is off or another app is in front. Swiping
+  /// the app away from recent apps still stops it.
+  Future<void> _stayConnected() async {
+    try {
+      FlutterForegroundTask.init(
+        androidNotificationOptions: AndroidNotificationOptions(
+          channelId: 'presence',
+          channelName: 'Connexion du cabinet',
+          channelDescription:
+              'Garde la connexion pour recevoir appels et alertes',
+          onlyAlertOnce: true,
+        ),
+        iosNotificationOptions: const IOSNotificationOptions(),
+        foregroundTaskOptions: ForegroundTaskOptions(
+          eventAction: ForegroundTaskEventAction.nothing(),
+          allowWakeLock: true,
+          allowWifiLock: true,
+        ),
+      );
+      if (!await FlutterForegroundTask.isIgnoringBatteryOptimizations) {
+        await FlutterForegroundTask.requestIgnoreBatteryOptimization();
+      }
+      if (await FlutterForegroundTask.isRunningService) return;
+      await FlutterForegroundTask.startService(
+        serviceId: 700,
+        serviceTypes: const [ForegroundServiceTypes.remoteMessaging],
+        notificationTitle: 'Smart Secretariat',
+        notificationText: 'Connecté : appels et alertes actifs',
+      );
+    } on Object {
+      // Not fatal: alerts still ring while the app is open.
+    }
   }
 
   /// Shown only when the app is not in front; in front, the full-screen
@@ -56,6 +95,7 @@ class DevicePresence {
     final state = WidgetsBinding.instance.lifecycleState;
     if (!_ready || state == AppLifecycleState.resumed) return;
     try {
+      FlutterForegroundTask.wakeUpScreen();
       await _notifications.show(
         id: _nextId++,
         title: title,
