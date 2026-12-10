@@ -1397,7 +1397,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pageRange(int from, int to, int total) {
-    return '$from–$to من $total';
+    return '$from إلى $to من $total';
   }
 
   @override
@@ -2992,7 +2992,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String errPrayerClash(String end, String start) {
-    return 'هذا الوقت يتداخل مع صلاة الجمعة ($start – $end). اختر وقتا آخر.';
+    return 'هذا الوقت يتداخل مع صلاة الجمعة (من $start إلى $end). اختر وقتا آخر.';
   }
 
   @override

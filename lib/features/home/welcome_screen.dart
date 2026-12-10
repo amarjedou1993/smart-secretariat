@@ -277,21 +277,33 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                 )
               else
-                Row(
+                // One row when each tile keeps its label whole; on a portrait
+                // tablet, two balanced rows (3 + 2) instead of broken words.
+                Column(
                   children: [
-                    for (var i = 0; i < stats.length; i++) ...[
-                      if (i > 0) const SizedBox(width: Space.m),
-                      Expanded(
-                        child: Reveal(
-                          index: 1 + i,
-                          child: _StatTile(
-                            icon: stats[i].$1,
-                            value: stats[i].$2,
-                            label: stats[i].$3,
-                            accent: _accents[i % _accents.length],
-                            onTap: () => context.go(stats[i].$4),
-                          ),
-                        ),
+                    for (final row in _statRows(
+                      stats.length,
+                      page.maxWidth >= 900 ? stats.length : 3,
+                    )) ...[
+                      if (row.first > 0) const SizedBox(height: Space.m),
+                      Row(
+                        children: [
+                          for (final i in row) ...[
+                            if (i != row.first) const SizedBox(width: Space.m),
+                            Expanded(
+                              child: Reveal(
+                                index: 1 + i,
+                                child: _StatTile(
+                                  icon: stats[i].$1,
+                                  value: stats[i].$2,
+                                  label: stats[i].$3,
+                                  accent: _accents[i % _accents.length],
+                                  onTap: () => context.go(stats[i].$4),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ],
@@ -674,14 +686,9 @@ class _UpcomingCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
+                  // The live pill keeps its whole word; the length gives way.
                   if (ongoing)
-                    Flexible(
-                      child: Pill(
-                        label: l.now,
-                        color: Palette.alert,
-                        filled: true,
-                      ),
-                    )
+                    Pill(label: l.now, color: Palette.alert, filled: true)
                   else
                     IconBadge(categoryIcon(category), color: color, size: 34),
                 ],
@@ -1285,3 +1292,9 @@ class _StatsBoard extends StatelessWidget {
     );
   }
 }
+
+/// Indexes 0..[n) cut into rows of at most [per].
+List<List<int>> _statRows(int n, int per) => [
+  for (var start = 0; start < n; start += per)
+    [for (var i = start; i < n && i < start + per; i++) i],
+];

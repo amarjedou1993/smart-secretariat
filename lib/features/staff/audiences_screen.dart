@@ -6,6 +6,7 @@ import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
+import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
@@ -74,25 +75,30 @@ class AudiencesScreen extends ConsumerWidget {
                         message: l.noPendingAudiences,
                         art: EmptyArt.night,
                       ),
-                    for (var i = 0; i < pending.length; i++) ...[
-                      Reveal(
-                        index: i,
-                        child: SplitSelectable(
-                          id: pending[i].id,
-                          child: AudienceCard(
-                            request: pending[i],
-                            decider: true,
+                    AnimatedItems(
+                      gap: Space.m,
+                      children: [
+                        for (var i = 0; i < pending.length; i++)
+                          Reveal(
+                            key: ValueKey(pending[i].id),
+                            index: i,
+                            child: SplitSelectable(
+                              id: pending[i].id,
+                              child: AudienceCard(
+                                request: pending[i],
+                                decider: true,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: Space.m),
-                    ],
+                      ],
+                    ),
                     if (answered.isNotEmpty) ...[
                       const SizedBox(height: Space.l),
                       SectionHeading(label: l.answered, count: answered.length),
                       const SizedBox(height: Space.m),
                       ShowMore<AudienceRequest>(
                         items: answered,
+                        keyOf: (r) => r.id,
                         builder: (context, r, _) => Padding(
                           padding: const EdgeInsets.only(bottom: Space.m),
                           child: SplitSelectable(

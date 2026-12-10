@@ -106,6 +106,7 @@ class InstructionsScreen extends ConsumerWidget {
     }) => items.isEmpty && !showEmpty
         ? const SizedBox.shrink()
         : Padding(
+            key: ValueKey('section-$label'),
             padding: const EdgeInsets.only(bottom: Space.l),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,6 +123,7 @@ class InstructionsScreen extends ConsumerWidget {
                   ),
                 ShowMore<Instruction>(
                   items: items,
+                  keyOf: (i) => i.id,
                   builder: (context, item, k) => Padding(
                     padding: const EdgeInsets.only(bottom: Space.m),
                     child: Reveal(

@@ -162,7 +162,7 @@ void main() {
     expect(find.byType(ProtocolDayStrip), findsOneWidget);
     expect(findText('2 Rajab 1448'), findsOneWidget);
     expect(
-      find.textContaining('Prière du vendredi · 13:30 – 15:00'),
+      find.textContaining('Prière du vendredi · \u206613:30 – 15:00'),
       findsWidgets,
     );
 

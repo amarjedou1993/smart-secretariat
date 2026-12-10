@@ -2955,7 +2955,7 @@ class _PrayerBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Semantics(
-      label: '${l.fridayPrayer}, ${hm(context, start)} – ${hm(context, end)}',
+      label: '${l.fridayPrayer}, ${hmRange(context, start, end)}',
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -2982,7 +2982,7 @@ class _PrayerBlock extends StatelessWidget {
                 const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(
-                    '${l.fridayPrayer} · ${hm(context, start)} – ${hm(context, end)}',
+                    '${l.fridayPrayer} · ${hmRange(context, start, end)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

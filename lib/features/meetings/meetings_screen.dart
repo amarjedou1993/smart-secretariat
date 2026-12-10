@@ -282,7 +282,7 @@ class MeetingCard extends ConsumerWidget {
                       ),
                       const SizedBox(height: Space.xs),
                       Text(
-                        '${hm(context, m.start)} – ${hm(context, m.end)}',
+                        hmRange(context, m.start, m.end),
                         style: text.bodySmall,
                       ),
                       if (m.location != null)
@@ -699,7 +699,9 @@ class _MeetingDetails extends ConsumerWidget {
           const SizedBox(height: Space.sm),
           _Line(
             icon: PhosphorIconsLight.clock,
-            text: '${when(context, m.start)} – ${hm(context, m.end)}',
+            text:
+                '${shortDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
+                '${hmRange(context, m.start, m.end)}',
           ),
           if (m.location != null)
             _Line(icon: PhosphorIconsLight.mapPin, text: isolate(m.location!)),

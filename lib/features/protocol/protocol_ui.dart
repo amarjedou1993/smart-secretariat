@@ -102,7 +102,7 @@ class ProtocolDayStrip extends ConsumerWidget {
         if (prayer != null)
           Pill(
             label:
-                '${l.fridayPrayer} · ${hm(context, prayer.start)} – ${hm(context, prayer.end)}',
+                '${l.fridayPrayer} · ${hmRange(context, prayer.start, prayer.end)}',
             icon: PhosphorIconsLight.mosque,
             color: Palette.muted,
           ),

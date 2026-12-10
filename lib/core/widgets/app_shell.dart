@@ -4,19 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../frame_meter.dart';
-
-import '../theme/phosphor.dart';
-
-import '../../app/calls.dart' show canPlaceCalls;
 import '../../app/admin.dart';
-import '../../app/nav_counts.dart';
-import '../../app/providers.dart';
+import '../../app/calls.dart' show canPlaceCalls;
 import '../../app/folders.dart' show foldersProvider, myFoldersProvider;
 import '../../app/meetings.dart' show meetingsProvider, myMeetingsProvider;
+import '../../app/nav_counts.dart';
+import '../../app/providers.dart';
 import '../../app/reception.dart'
     show minuteProvider, todayVisitsProvider, todayAgendaProvider;
 import '../../app/staff.dart'
@@ -28,17 +24,20 @@ import '../../app/staff.dart'
         staffPeopleProvider;
 import '../../app/summons.dart' show todaySummonsProvider;
 import '../../data/models.dart';
-import '../../l10n/app_localizations.dart';
-import '../theme/daylight.dart';
-import '../theme/tokens.dart';
 import '../../features/notifications/notification_center.dart' show NoticeBell;
 import '../../features/search/command_palette.dart'
     show SearchLauncher, showCommandPalette;
+import '../../l10n/app_localizations.dart';
+import '../frame_meter.dart';
+import '../nav_history.dart';
+import '../theme/daylight.dart';
+import '../theme/phosphor.dart';
+import '../theme/tokens.dart';
+import 'animated_items.dart';
+import 'modal.dart';
 import 'office_switch.dart';
 import 'ornaments.dart';
 import 'ui.dart';
-import 'modal.dart';
-import '../nav_history.dart';
 
 /// The sections of the sidebar, in order.
 enum NavGroup { today, cabinet, follow, resources, admin }
@@ -1850,10 +1849,15 @@ class ShowMore<T> extends StatefulWidget {
     required this.items,
     required this.builder,
     this.pageSize = 10,
+    this.keyOf,
   });
   final List<T> items;
   final Widget Function(BuildContext context, T item, int index) builder;
   final int pageSize;
+
+  /// A stable id per item: when given, items that leave fold away and new
+  /// ones unfold (AnimatedItems) instead of jumping.
+  final Object Function(T item)? keyOf;
 
   @override
   State<ShowMore<T>> createState() => _ShowMoreState<T>();
@@ -1871,7 +1875,18 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
+        if (widget.keyOf case final keyOf?)
+          AnimatedItems(
+            children: [
+              for (var i = 0; i < n; i++)
+                KeyedSubtree(
+                  key: ValueKey(keyOf(items[i])),
+                  child: widget.builder(context, items[i], i),
+                ),
+            ],
+          )
+        else
+          for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
         if (rest > 0)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.s),

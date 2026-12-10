@@ -10,6 +10,7 @@ import '../../app/reception.dart' show hostIdProvider, minuteProvider;
 import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
@@ -203,22 +204,33 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               art: EmptyArt.tea,
             )
           else
-            for (final p in FolderPriority.values.reversed)
-              if (waiting.any((f) => f.priority == p)) ...[
-                _GroupLabel(
-                  priority: p,
-                  count: waiting.where((f) => f.priority == p).length,
-                ),
-                const SizedBox(height: Space.sm),
-                _FolderGrid(
-                  folders: [
-                    for (final f in waiting)
-                      if (f.priority == p) f,
-                  ],
-                  now: now,
-                ),
-                const SizedBox(height: Space.l),
+            // Groups fold away too, when their last folder is signed.
+            AnimatedItems(
+              children: [
+                for (final p in FolderPriority.values.reversed)
+                  if (waiting.any((f) => f.priority == p))
+                    Column(
+                      key: ValueKey('group-${p.name}'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _GroupLabel(
+                          priority: p,
+                          count: waiting.where((f) => f.priority == p).length,
+                        ),
+                        const SizedBox(height: Space.sm),
+                        _FolderGrid(
+                          key: ValueKey('wait-${p.name}'),
+                          folders: [
+                            for (final f in waiting)
+                              if (f.priority == p) f,
+                          ],
+                          now: now,
+                        ),
+                        const SizedBox(height: Space.l),
+                      ],
+                    ),
               ],
+            ),
         ],
         _Tab.toHandBack => [
           if (toHandBack.isEmpty)
@@ -228,7 +240,11 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               art: EmptyArt.night,
             )
           else
-            _FolderGrid(folders: toHandBack, now: now),
+            _FolderGrid(
+              key: const ValueKey('back'),
+              folders: toHandBack,
+              now: now,
+            ),
         ],
         _Tab.done => [
           if (done.isEmpty)
@@ -395,7 +411,7 @@ class _GroupLabel extends StatelessWidget {
 }
 
 class _FolderGrid extends ConsumerWidget {
-  const _FolderGrid({required this.folders, required this.now});
+  const _FolderGrid({super.key, required this.folders, required this.now});
   final List<SignFolder> folders;
   final DateTime now;
 
@@ -430,24 +446,27 @@ class _FolderGrid extends ConsumerWidget {
       builder: (context, box) {
         final cols = box.maxWidth >= 980 ? 2 : 1;
         final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
+        Widget item(int i) => Reveal(
+          key: ValueKey(folders[i].id),
+          index: i,
+          child: SplitSelectable(
+            id: folders[i].id,
+            child: swipe(folders[i], FolderCard(folder: folders[i], now: now)),
+          ),
+        );
+        // One column: a signed or handed-back folder folds away.
+        if (cols == 1) {
+          return AnimatedItems(
+            gap: Space.m,
+            children: [for (var i = 0; i < folders.length; i++) item(i)],
+          );
+        }
         return Wrap(
           spacing: Space.m,
           runSpacing: Space.m,
           children: [
             for (var i = 0; i < folders.length; i++)
-              SizedBox(
-                width: w,
-                child: Reveal(
-                  index: i,
-                  child: SplitSelectable(
-                    id: folders[i].id,
-                    child: swipe(
-                      folders[i],
-                      FolderCard(folder: folders[i], now: now),
-                    ),
-                  ),
-                ),
-              ),
+              SizedBox(width: w, child: item(i)),
           ],
         );
       },
