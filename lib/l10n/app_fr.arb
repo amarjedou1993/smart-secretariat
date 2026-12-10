@@ -1878,5 +1878,19 @@
   },
   "sidebarCollapse": "Replier le menu",
   "sidebarExpand": "Déplier le menu",
-  "officeSgShort": "SG"
+  "officeSgShort": "SG",
+  "agendaViewDay": "Jour",
+  "agendaViewWeek": "Semaine",
+  "agendaFree": "Libre · {duration}",
+  "agendaPreviousMonth": "Mois précédent",
+  "agendaNextMonth": "Mois suivant",
+  "@agendaFree": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "previousDay": "Jour précédent",
+  "nextDay": "Jour suivant"
 }

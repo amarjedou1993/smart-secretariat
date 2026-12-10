@@ -7,6 +7,7 @@ import 'app/app.dart';
 import 'app/providers.dart';
 import 'app/reception.dart';
 import 'core/widgets/app_shell.dart' show SidebarPref;
+import 'features/agenda/agenda_screen.dart' show AgendaPref;
 import 'data/models.dart';
 import 'data/fake/fake_repositories.dart';
 import 'firebase_options.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await WallStart.load();
   await SidebarPref.load();
+  await AgendaPref.load();
   var backend = Backend.fake;
   final options = DefaultFirebaseOptions.currentPlatform;
   if (_backendDefine != 'fake' && options != null) {

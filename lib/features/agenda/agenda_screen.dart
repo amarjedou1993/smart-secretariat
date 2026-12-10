@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/phosphor.dart';
 
@@ -34,16 +35,61 @@ class AgendaScreen extends ConsumerStatefulWidget {
   ConsumerState<AgendaScreen> createState() => _AgendaScreenState();
 }
 
+/// Day or week view of the wide agenda, kept on the device.
+abstract final class AgendaPref {
+  static const _key = 'agenda_week_view';
+  static bool week = false;
+  static bool _loaded = false;
+
+  static Future<void> load() async {
+    if (_loaded) return;
+    _loaded = true;
+    try {
+      week = (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+    } on Object {
+      week = false; // No storage (tests).
+    }
+  }
+
+  static void set(bool on) {
+    week = on;
+    SharedPreferences.getInstance()
+        .then((p) => p.setBool(_key, on))
+        .catchError((_) => true);
+  }
+}
+
 class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   DateTime? _day;
   String? _selectedId;
   bool _showCancelled = false;
+  bool _week = AgendaPref.week;
+
+  /// +1 when the day moved forward, -1 back: the phone list slides that way.
+  int _direction = 0;
+
+  void _setWeek(bool on) {
+    HapticFeedback.selectionClick();
+    AgendaPref.set(on);
+    setState(() {
+      _week = on;
+      _selectedId = null;
+    });
+  }
+
+  void _step(int days) => setState(() {
+    _direction = days.sign;
+    _day = (_day ?? _today).add(Duration(days: days));
+    _selectedId = null;
+  });
 
   DateTime get _today =>
       ref.read(todayProvider).value ?? _dateOf(DateTime.now());
   static DateTime _dateOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
   void _select(DateTime day) => setState(() {
+    final from = _day ?? _today;
+    _direction = day.compareTo(from).sign;
     _day = day;
     _selectedId = null;
   });
@@ -100,43 +146,84 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       actions: [
         SizedBox(
           width: double.infinity,
-          child: Row(
-            children: [
-              Expanded(
-                child: _WeekNavigator(
-                  weekStart: weekStart,
-                  isCurrentWeek: weekStart == mondayOf(today),
-                  onPrevious: () =>
-                      _select(day.subtract(const Duration(days: 7))),
-                  onNext: () => _select(day.add(const Duration(days: 7))),
-                  onToday: () => _select(today),
-                ),
-              ),
-              if (canEdit) ...[
-                const SizedBox(width: Space.m),
-                LayoutBuilder(
-                  builder: (context, _) =>
-                      MediaQuery.sizeOf(context).width < 700
-                      ? RoundIconButton(
-                          icon: PhosphorIconsLight.plus,
-                          tooltip: l.newAppointment,
-                          onPressed: create,
-                        )
-                      : PillButton(
-                          label: l.newAppointment,
-                          icon: const Icon(PhosphorIconsLight.plus, size: 20),
-                          height: 44,
-                          onPressed: create,
-                        ),
-                ),
-              ],
-            ],
+          // Same width as the page below: on the wide day view the arrows
+          // turn days (the mini calendar jumps further), elsewhere weeks.
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final byDay =
+                  box.maxWidth >= 920 && !(_week && box.maxWidth >= _weekMin);
+              final step = byDay ? 1 : 7;
+              return Row(
+                children: [
+                  Expanded(
+                    child: _WeekNavigator(
+                      weekStart: weekStart,
+                      day: byDay ? day : null,
+                      isCurrentWeek: byDay
+                          ? day == today
+                          : weekStart == mondayOf(today),
+                      onPrevious: () => _step(-step),
+                      onNext: () => _step(step),
+                      onToday: () => _select(today),
+                    ),
+                  ),
+                  if (box.maxWidth >= _weekMin) ...[
+                    const SizedBox(width: Space.m),
+                    _ViewSwitch(week: _week, onChanged: _setWeek),
+                  ],
+                  if (canEdit) ...[
+                    const SizedBox(width: Space.m),
+                    LayoutBuilder(
+                      builder: (context, _) => box.maxWidth < 900
+                          ? RoundIconButton(
+                              icon: PhosphorIconsLight.plus,
+                              tooltip: l.newAppointment,
+                              onPressed: create,
+                            )
+                          : PillButton(
+                              label: l.newAppointment,
+                              icon: const Icon(
+                                PhosphorIconsLight.plus,
+                                size: 20,
+                              ),
+                              height: 44,
+                              onPressed: create,
+                            ),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ],
       child: LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 920;
+          if (_week && box.maxWidth >= _weekMin) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+              child: _WeekGrid(
+                key: ValueKey(weekStart),
+                weekStart: weekStart,
+                today: today,
+                items: [
+                  for (final a in week)
+                    if (a.status != AppointmentStatus.cancelled) a,
+                ],
+                onOpenDay: (d) {
+                  _select(d);
+                  _setWeek(false);
+                },
+                onOpen: (a) => showAppointmentDetails(
+                  context,
+                  a,
+                  canEdit: canEdit,
+                  onMoved: (d) => _select(_dateOf(d)),
+                ),
+              ),
+            );
+          }
           final strip = _WeekStrip(
             weekStart: weekStart,
             selected: day,
@@ -151,16 +238,59 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 strip,
                 const SizedBox(height: Space.m),
                 _ProtocolLine(day: day),
+                // Phones turned sideways keep the room for the list.
+                if (MediaQuery.sizeOf(context).height >= 560) ...[
+                  _DayHeading(day: day, items: dayItems),
+                  const SizedBox(height: Space.sm),
+                ],
                 Expanded(
-                  child: _DayList(
-                    prayer: ref.watch(prayerOfDayProvider(day)),
-                    items: dayItems,
-                    onOpen: (a) => _openDetails(context, a, canEdit),
-                    cancelledCount: cancelledCount,
-                    loading: loading,
-                    showCancelled: _showCancelled,
-                    onToggleCancelled: () =>
-                        setState(() => _showCancelled = !_showCancelled),
+                  // A sideways swipe turns the day, in the reading
+                  // direction.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onHorizontalDragEnd: (e) {
+                      final v = e.primaryVelocity ?? 0;
+                      if (v.abs() < 300) return;
+                      final rtl =
+                          Directionality.of(context) == TextDirection.rtl;
+                      _step((v < 0) != rtl ? 1 : -1);
+                    },
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 260),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previous, ?current],
+                      ),
+                      transitionBuilder: (child, a) {
+                        final incoming = child.key == ValueKey(day);
+                        final dx = .08 * _direction * (incoming ? 1 : -1);
+                        return FadeTransition(
+                          opacity: a,
+                          child: SlideTransition(
+                            textDirection: Directionality.of(context),
+                            position: Tween(
+                              begin: Offset(dx, 0),
+                              end: Offset.zero,
+                            ).animate(a),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: _DayList(
+                        key: ValueKey(day),
+                        prayer: ref.watch(prayerOfDayProvider(day)),
+                        items: dayItems,
+                        isToday: day == today,
+                        onOpen: (a) => _openDetails(context, a, canEdit),
+                        cancelledCount: cancelledCount,
+                        loading: loading,
+                        showCancelled: _showCancelled,
+                        onToggleCancelled: () =>
+                            setState(() => _showCancelled = !_showCancelled),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -169,8 +299,6 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              strip,
-              const SizedBox(height: Space.l),
               _ProtocolLine(day: day),
               Expanded(
                 child: Row(
@@ -209,11 +337,30 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                                 padding: EdgeInsets.only(
                                   bottom: pageEndPadding(context),
                                 ),
-                                child: _DaySummary(
-                                  day: day,
-                                  items: dayItems,
-                                  onSelect: (a) =>
-                                      setState(() => _selectedId = a.id),
+                                child: Column(
+                                  children: [
+                                    _Panel(
+                                      padding: Space.card,
+                                      child: _MiniMonth(
+                                        selected: day,
+                                        today: today,
+                                        busy: {
+                                          for (final a in week)
+                                            if (a.status !=
+                                                AppointmentStatus.cancelled)
+                                              _dateOf(a.start),
+                                        },
+                                        onSelect: _select,
+                                      ),
+                                    ),
+                                    const SizedBox(height: Space.m),
+                                    _DaySummary(
+                                      day: day,
+                                      items: dayItems,
+                                      onSelect: (a) =>
+                                          setState(() => _selectedId = a.id),
+                                    ),
+                                  ],
                                 ),
                               )
                             : SingleChildScrollView(
@@ -306,6 +453,7 @@ Widget _detailsSheet(
 class _WeekNavigator extends StatelessWidget {
   const _WeekNavigator({
     required this.weekStart,
+    this.day,
     required this.isCurrentWeek,
     required this.onPrevious,
     required this.onNext,
@@ -313,6 +461,9 @@ class _WeekNavigator extends StatelessWidget {
   });
 
   final DateTime weekStart;
+
+  /// Set when the arrows turn days: the label is that day.
+  final DateTime? day;
   final bool isCurrentWeek;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -325,7 +476,11 @@ class _WeekNavigator extends StatelessWidget {
     final end = weekStart.add(const Duration(days: 6));
     final compact = MediaQuery.sizeOf(context).width < 700;
     final String label;
-    if (compact) {
+    final d = day;
+    if (d != null) {
+      final full = DateFormat.yMMMMEEEEd(locale).format(d);
+      label = full[0].toUpperCase() + full.substring(1);
+    } else if (compact) {
       label =
           '${DateFormat.MMMd(locale).format(weekStart)} – '
           '${DateFormat.MMMd(locale).format(end)}';
@@ -344,7 +499,7 @@ class _WeekNavigator extends StatelessWidget {
           icon: rtl
               ? PhosphorIconsLight.caretRight
               : PhosphorIconsLight.caretLeft,
-          tooltip: l.previousWeek,
+          tooltip: day != null ? l.previousDay : l.previousWeek,
           onPressed: onPrevious,
         ),
         const SizedBox(width: Space.s),
@@ -352,7 +507,7 @@ class _WeekNavigator extends StatelessWidget {
           icon: rtl
               ? PhosphorIconsLight.caretLeft
               : PhosphorIconsLight.caretRight,
-          tooltip: l.nextWeek,
+          tooltip: day != null ? l.nextDay : l.nextWeek,
           onPressed: onNext,
         ),
         const SizedBox(width: Space.m),
@@ -438,7 +593,7 @@ class _WeekStrip extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
-                  height: compact ? 78 : 96,
+                  height: compact ? 78 : 84,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(compact ? 16 : 20),
                     color: isSel ? Palette.selected : Palette.surface,
@@ -535,6 +690,9 @@ class _CountDots extends StatelessWidget {
     );
   }
 }
+
+/// Narrowest page that offers the week view.
+const _weekMin = 720.0;
 
 const _firstHour = 7;
 const _lastHour = 21;
@@ -890,8 +1048,14 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
                 colors: [
-                  color.withValues(alpha: active ? .26 : .17),
-                  color.withValues(alpha: active ? .10 : .05),
+                  Color.alphaBlend(
+                    color.withValues(alpha: active ? .34 : .24),
+                    Palette.surface,
+                  ),
+                  Color.alphaBlend(
+                    color.withValues(alpha: active ? .16 : .10),
+                    Palette.surface,
+                  ),
                 ],
               ),
               border: Border.all(
@@ -1186,9 +1350,14 @@ class _NextCard extends StatelessWidget {
 
 /// Glass panel of the side column.
 class _Panel extends StatelessWidget {
-  const _Panel({required this.child, this.opaque = false});
+  const _Panel({
+    required this.child,
+    this.opaque = false,
+    this.padding = Space.l,
+  });
   final Widget child;
   final bool opaque;
+  final double padding;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -1215,7 +1384,7 @@ class _Panel extends StatelessWidget {
           height: 140,
           child: StarLattice(cell: 30, color: Color(0x10D4B25A)),
         ),
-        Padding(padding: const EdgeInsets.all(Space.l), child: child),
+        Padding(padding: EdgeInsets.all(padding), child: child),
       ],
     ),
   );
@@ -1482,18 +1651,22 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// Phone layout: the day as a list of cards.
+/// Phone layout: the day as a list of cards, with the free time between
+/// appointments and, today, where "now" falls.
 class _DayList extends ConsumerWidget {
   const _DayList({
+    super.key,
     this.prayer,
     required this.items,
     required this.onOpen,
+    this.isToday = false,
     this.cancelledCount = 0,
     this.showCancelled = false,
     this.onToggleCancelled,
     this.loading = false,
   });
   final bool loading;
+  final bool isToday;
 
   /// The Friday prayer, shown in its place among the appointments.
   final ({DateTime start, DateTime end})? prayer;
@@ -1503,11 +1676,14 @@ class _DayList extends ConsumerWidget {
   final bool showCancelled;
   final VoidCallback? onToggleCancelled;
 
+  /// Shortest free time worth a line between two appointments.
+  static const _minGap = Duration(minutes: 45);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final categories = ref.watch(visitorCategoryMapProvider);
-    final text = Theme.of(context).textTheme;
+    final now = ref.watch(minuteProvider);
     if (loading) return const SkeletonList(count: 5, height: 88);
     if (items.isEmpty) {
       return Align(
@@ -1519,28 +1695,12 @@ class _DayList extends ConsumerWidget {
         ),
       );
     }
-    // Appointments by time, with the prayer (null) at its hour.
-    final p = prayer;
-    final at = p == null
-        ? -1
-        : items.where((a) => a.start.isBefore(p.start)).length;
-    final entries = <Appointment?>[
-      for (var k = 0; k <= items.length; k++) ...[
-        if (k == at) null,
-        if (k < items.length) items[k],
-      ],
-    ];
+    final entries = _entries(now);
     return ListView.separated(
       padding: EdgeInsets.only(bottom: pageEndPadding(context)),
       itemCount: entries.length + (cancelledCount > 0 ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: Space.s),
       itemBuilder: (context, i) {
-        if (i < entries.length && entries[i] == null) {
-          return SizedBox(
-            height: 64,
-            child: _PrayerBlock(start: prayer!.start, end: prayer!.end),
-          );
-        }
         if (i == entries.length) {
           return Padding(
             padding: const EdgeInsets.only(top: Space.s),
@@ -1562,48 +1722,189 @@ class _DayList extends ConsumerWidget {
             ),
           );
         }
-        final a = entries[i]!;
-        final c = categories[a.categoryId];
-        final color = categoryColor(c);
-        final faded = a.status != AppointmentStatus.scheduled;
-        return Reveal(
-          index: i,
-          child: Opacity(
-            opacity: faded ? .55 : 1,
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
+        return switch (entries[i]) {
+          _PrayerEntry() => SizedBox(
+            height: 64,
+            child: _PrayerBlock(start: prayer!.start, end: prayer!.end),
+          ),
+          _GapEntry(:final gap) => _GapLine(gap: gap),
+          _NowEntry() => _NowMarker(now: now),
+          _ApptEntry(:final a) => Reveal(
+            index: i,
+            child: _DayCard(
+              appointment: a,
+              category: categories[a.categoryId],
+              now: now,
+              onTap: () => onOpen(a),
+            ),
+          ),
+        };
+      },
+    );
+  }
+
+  List<_Entry> _entries(DateTime now) {
+    final p = prayer;
+    final out = <_Entry>[];
+    var nowPlaced = !isToday;
+    var prayerPlaced = p == null;
+    DateTime? lastEnd;
+    for (final a in items) {
+      final live = a.status != AppointmentStatus.cancelled;
+      if (!prayerPlaced && !a.start.isBefore(p!.start)) {
+        out.add(const _PrayerEntry());
+        prayerPlaced = true;
+        lastEnd = p.end;
+      }
+      if (!nowPlaced && live && a.start.isAfter(now)) {
+        // Inside a running appointment, its own card says so.
+        final running = items.any(
+          (b) =>
+              b.status != AppointmentStatus.cancelled &&
+              !b.start.isAfter(now) &&
+              b.end.isAfter(now),
+        );
+        if (!running) out.add(const _NowEntry());
+        nowPlaced = true;
+      }
+      if (live) {
+        if (lastEnd != null && a.start.difference(lastEnd) >= _minGap) {
+          // Today, the free time left counts from now.
+          final from = isToday && now.isAfter(lastEnd) ? now : lastEnd;
+          if (a.start.difference(from) >= const Duration(minutes: 15)) {
+            out.add(_GapEntry(a.start.difference(from)));
+          }
+        }
+        if (lastEnd == null || a.end.isAfter(lastEnd)) lastEnd = a.end;
+      }
+      out.add(_ApptEntry(a));
+    }
+    if (!prayerPlaced) out.add(const _PrayerEntry());
+    if (!nowPlaced &&
+        items.any((a) => a.status != AppointmentStatus.cancelled) &&
+        items.every((a) => !a.end.isAfter(now))) {
+      out.add(const _NowEntry());
+    }
+    return out;
+  }
+}
+
+sealed class _Entry {
+  const _Entry();
+}
+
+class _ApptEntry extends _Entry {
+  const _ApptEntry(this.a);
+  final Appointment a;
+}
+
+class _PrayerEntry extends _Entry {
+  const _PrayerEntry();
+}
+
+class _GapEntry extends _Entry {
+  const _GapEntry(this.gap);
+  final Duration gap;
+}
+
+class _NowEntry extends _Entry {
+  const _NowEntry();
+}
+
+/// One appointment of the phone day: a colour bar for its category, the
+/// time, the visitor, and its state (over, in progress).
+class _DayCard extends StatelessWidget {
+  const _DayCard({
+    required this.appointment,
+    required this.category,
+    required this.now,
+    required this.onTap,
+  });
+  final Appointment appointment;
+  final VisitorCategory? category;
+  final DateTime now;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final a = appointment;
+    final color = categoryColor(category);
+    final cancelled = a.status == AppointmentStatus.cancelled;
+    final over =
+        a.status == AppointmentStatus.done ||
+        (a.status == AppointmentStatus.scheduled && !a.end.isAfter(now));
+    final live =
+        a.status == AppointmentStatus.scheduled &&
+        !a.start.isAfter(now) &&
+        a.end.isAfter(now);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Opacity(
+      opacity: cancelled ? .5 : (over ? .62 : 1),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: cardHero(
+            tag: appointmentHeroTag(a),
+            radius: 18,
+            child: Container(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                onTap: () => onOpen(a),
-                child: cardHero(
-                  tag: appointmentHeroTag(a),
-                  radius: 18,
-                  child: Container(
-                    padding: const EdgeInsets.all(Space.m),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: color.withValues(alpha: .4)),
-                      // Solid, so the card lifts off the page pattern.
-                      color: Color.alphaBlend(
-                        color.withValues(alpha: .07),
-                        Palette.surface,
-                      ),
-                      boxShadow: Elevation.card,
+                border: Border.all(
+                  color: live ? Palette.gold : color.withValues(alpha: .35),
+                  width: live ? 1.4 : 1,
+                ),
+                // Solid, so the card lifts off the page pattern.
+                color: Color.alphaBlend(
+                  color.withValues(alpha: live ? .12 : .06),
+                  Palette.surface,
+                ),
+                boxShadow: live
+                    ? [
+                        ...Elevation.card,
+                        const BoxShadow(
+                          color: Color(0x33D4B25A),
+                          blurRadius: 24,
+                          spreadRadius: -6,
+                        ),
+                      ]
+                    : Elevation.card,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                children: [
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 4,
+                    child: ColoredBox(color: color),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      Space.card,
+                      Space.m,
+                      Space.sm,
+                      Space.m,
                     ),
                     child: Row(
                       children: [
                         SizedBox(
-                          width: 58,
+                          width: 64,
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 hm(context, a.start),
                                 style: text.titleLarge?.copyWith(
-                                  color: color,
-                                  // Times stay in the serif's lining figures in
-                                  // both languages.
+                                  color: over ? Palette.muted : Palette.text,
+                                  // Times stay in the serif's lining
+                                  // figures in both languages.
                                   fontFamily: Fonts.serif,
-                                  fontWeight: FontWeight.w400,
+                                  fontWeight: FontWeight.w500,
                                   fontFeatures: serifFeatures,
                                 ),
                               ),
@@ -1614,12 +1915,7 @@ class _DayList extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        Container(
-                          width: 1,
-                          height: 44,
-                          margin: const EdgeInsets.symmetric(horizontal: 12),
-                          color: color.withValues(alpha: .4),
-                        ),
+                        const SizedBox(width: Space.sm),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1630,35 +1926,1003 @@ class _DayList extends ConsumerWidget {
                                 style: text.titleLarge?.copyWith(
                                   fontSize: 18,
                                   height: 1.2,
-                                  decoration:
-                                      a.status == AppointmentStatus.cancelled
+                                  decoration: cancelled
                                       ? TextDecoration.lineThrough
                                       : null,
+                                  decorationColor: Palette.muted,
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: CategoryPill(category: c),
+                              if (a.organisation != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: NameText(
+                                    a.organisation!,
+                                    style: text.bodySmall,
+                                  ),
+                                ),
+                              const SizedBox(height: Space.s),
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: CategoryPill(category: category),
+                                  ),
+                                  if (live) ...[
+                                    const SizedBox(width: Space.s),
+                                    _LiveTag(label: l.statusNow),
+                                  ],
+                                ],
                               ),
                             ],
                           ),
                         ),
                         Icon(
-                          Localizations.localeOf(context).languageCode == 'ar'
-                              ? PhosphorIconsLight.caretLeft
-                              : PhosphorIconsLight.caretRight,
-                          color: Palette.muted,
+                          over && !cancelled
+                              ? PhosphorIconsFill.checkCircle
+                              : (rtl
+                                    ? PhosphorIconsLight.caretLeft
+                                    : PhosphorIconsLight.caretRight),
+                          size: over ? 20 : 24,
+                          color: over ? Palette.gold : Palette.muted,
                         ),
                       ],
                     ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveTag extends StatelessWidget {
+  const _LiveTag({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
+    decoration: BoxDecoration(
+      color: Palette.gold.withValues(alpha: .16),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Palette.gold.withValues(alpha: .5)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Palette.gold,
+          ),
+        ),
+        const SizedBox(width: Space.xs),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: Palette.gold,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Free time between two appointments: a quiet dashed line.
+class _GapLine extends StatelessWidget {
+  const _GapLine({required this.gap});
+  final Duration gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: Space.card),
+      child: Row(
+        children: [
+          const Icon(PhosphorIconsLight.coffee, size: 16, color: Palette.muted),
+          const SizedBox(width: Space.s),
+          Text(
+            l.agendaFree(duration(l, gap)),
+            style: const TextStyle(fontSize: 13, color: Palette.muted),
+          ),
+          const SizedBox(width: Space.sm),
+          const Expanded(child: _Dashes()),
+        ],
+      ),
+    );
+  }
+}
+
+class _Dashes extends StatelessWidget {
+  const _Dashes();
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(height: 1, child: CustomPaint(painter: _DashPainter()));
+}
+
+class _DashPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Palette.muted.withValues(alpha: .35)
+      ..strokeWidth = 1;
+    for (var x = 0.0; x < size.width; x += 8) {
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(math.min(x + 4, size.width), 0),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => false;
+}
+
+/// Where the current time falls in today's list.
+class _NowMarker extends StatelessWidget {
+  const _NowMarker({required this.now});
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Palette.gold,
+            boxShadow: [BoxShadow(color: Color(0x99D4B25A), blurRadius: 10)],
+          ),
+        ),
+        const SizedBox(width: Space.s),
+        Text(
+          '${l.now} · ${hm(context, now)}',
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: Palette.gold,
+          ),
+        ),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Container(
+            height: 1.5,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: const [Palette.gold, Color(0x22D4B25A)],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The phone day's date and how many appointments it holds.
+class _DayHeading extends StatelessWidget {
+  const _DayHeading({required this.day, required this.items});
+  final DateTime day;
+  final List<Appointment> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).languageCode;
+    final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(day));
+    final count = items
+        .where((a) => a.status != AppointmentStatus.cancelled)
+        .length;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Text(
+            date[0].toUpperCase() + date.substring(1),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.titleLarge,
+          ),
+        ),
+        const SizedBox(width: Space.s),
+        Text(
+          l.appointmentsCount(count),
+          style: text.bodySmall?.copyWith(color: Palette.gold),
+        ),
+      ],
+    );
+  }
+}
+
+/// Jour | Semaine, on wide windows.
+class _ViewSwitch extends StatelessWidget {
+  const _ViewSwitch({required this.week, required this.onChanged});
+  final bool week;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    Widget option(bool isWeek, IconData icon, String label) {
+      final on = week == isWeek;
+      return Semantics(
+        button: true,
+        selected: on,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: on ? null : () => onChanged(isWeek),
+          child: MouseRegion(
+            cursor: on ? MouseCursor.defer : SystemMouseCursors.click,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              decoration: BoxDecoration(
+                color: on ? Palette.gold : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: on ? Palette.night : Palette.muted,
+                  ),
+                  const SizedBox(width: Space.s),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: on ? Palette.night : Palette.text,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      height: 46,
+      padding: const EdgeInsets.all(Space.xs),
+      decoration: BoxDecoration(
+        color: Palette.surface,
+        borderRadius: BorderRadius.circular(23),
+        border: Border.all(color: Palette.stroke),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          option(false, PhosphorIconsLight.rows, l.agendaViewDay),
+          option(true, PhosphorIconsLight.columns, l.agendaViewWeek),
+        ],
+      ),
+    );
+  }
+}
+
+/// A month at a glance in the side column: jump to any day.
+class _MiniMonth extends StatefulWidget {
+  const _MiniMonth({
+    required this.selected,
+    required this.today,
+    required this.busy,
+    required this.onSelect,
+  });
+  final DateTime selected;
+  final DateTime today;
+
+  /// Days known to hold appointments (the shown week).
+  final Set<DateTime> busy;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  State<_MiniMonth> createState() => _MiniMonthState();
+}
+
+class _MiniMonthState extends State<_MiniMonth> {
+  late DateTime _month = DateTime(widget.selected.year, widget.selected.month);
+
+  @override
+  void didUpdateWidget(_MiniMonth old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) {
+      _month = DateTime(widget.selected.year, widget.selected.month);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final first = mondayOf(_month);
+    final weekOf = mondayOf(widget.selected);
+    final title = latinDigits(DateFormat.yMMMM(locale).format(_month));
+    final weekdays = [
+      for (var i = 0; i < 7; i++)
+        DateFormat('ccccc', locale).format(first.add(Duration(days: i))),
+    ];
+    Widget arrow(bool back) => IconButton(
+      visualDensity: VisualDensity.compact,
+      tooltip: back ? l.agendaPreviousMonth : l.agendaNextMonth,
+      onPressed: () => setState(
+        () => _month = DateTime(_month.year, _month.month + (back ? -1 : 1)),
+      ),
+      icon: Icon(
+        back != rtl
+            ? PhosphorIconsLight.caretLeft
+            : PhosphorIconsLight.caretRight,
+        size: 18,
+        color: Palette.muted,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.xs),
+                child: Text(
+                  title[0].toUpperCase() + title.substring(1),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            arrow(true),
+            arrow(false),
+          ],
+        ),
+        const SizedBox(height: Space.s),
+        Row(
+          children: [
+            for (final w in weekdays)
+              Expanded(
+                child: Text(
+                  w.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.placeholder,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: Space.xs),
+        for (var w = 0; w < 6; w++)
+          if (first
+              .add(Duration(days: w * 7))
+              .isBefore(DateTime(_month.year, _month.month + 1)))
+            _weekRow(first.add(Duration(days: w * 7)), weekOf),
+      ],
+    );
+  }
+
+  Widget _weekRow(DateTime start, DateTime selectedWeek) {
+    final inWeek = start == selectedWeek;
+    final locale = Localizations.localeOf(context).languageCode;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 2),
+      decoration: BoxDecoration(
+        color: inWeek ? Palette.gold.withValues(alpha: .07) : null,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < 7; i++)
+            Expanded(child: _cell(start.add(Duration(days: i)), locale)),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(DateTime d, String locale) {
+    final outside = d.month != _month.month;
+    final sel = d == widget.selected;
+    final today = d == widget.today;
+    final busy = widget.busy.contains(d);
+    return Semantics(
+      button: true,
+      selected: sel,
+      label: DateFormat.MMMMEEEEd(locale).format(d),
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => widget.onSelect(d),
+        child: SizedBox(
+          height: 40,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: sel ? Palette.gold : null,
+                  border: today && !sel
+                      ? Border.all(color: Palette.gold, width: 1.2)
+                      : null,
+                ),
+                child: Text(
+                  '${d.day}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: sel || today
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: sel
+                        ? Palette.night
+                        : (outside
+                              ? Palette.placeholder
+                              : (today ? Palette.gold : Palette.text)),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              Container(
+                width: 4,
+                height: 4,
+                margin: const EdgeInsets.only(top: 2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: busy && !sel
+                      ? Palette.gold.withValues(alpha: .7)
+                      : Colors.transparent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _weekHour = 64.0;
+
+/// The whole week as a time grid: one column a day, appointments in
+/// their category colour, the current time on today's column.
+class _WeekGrid extends ConsumerStatefulWidget {
+  const _WeekGrid({
+    super.key,
+    required this.weekStart,
+    required this.today,
+    required this.items,
+    required this.onOpenDay,
+    required this.onOpen,
+  });
+  final DateTime weekStart;
+  final DateTime today;
+  final List<Appointment> items;
+  final ValueChanged<DateTime> onOpenDay;
+  final ValueChanged<Appointment> onOpen;
+
+  @override
+  ConsumerState<_WeekGrid> createState() => _WeekGridState();
+}
+
+class _WeekGridState extends ConsumerState<_WeekGrid> {
+  late final ScrollController _scroll;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = ref.read(clockProvider)();
+    final thisWeek = mondayOf(widget.today) == widget.weekStart;
+    var hour = widget.items.isEmpty
+        ? 8
+        : widget.items.map((a) => a.start.hour).reduce(math.min);
+    if (thisWeek && now.hour > hour && now.hour < _lastHour) {
+      hour = math.min(hour, now.hour - 1);
+    }
+    final offset = (hour - 1 - _firstHour).clamp(0, 24) * _weekHour;
+    _scroll = ScrollController(initialScrollOffset: offset.toDouble());
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  double _y(DateTime t) =>
+      ((t.hour - _firstHour) * 60 + t.minute) * _weekHour / 60;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final categories = ref.watch(visitorCategoryMapProvider);
+    final now = ref.watch(minuteProvider);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final days = [
+      for (var i = 0; i < 7; i++) widget.weekStart.add(Duration(days: i)),
+    ];
+    final todayIndex = days.indexOf(widget.today);
+    List<Appointment> of(DateTime d) => [
+      for (final a in widget.items)
+        if (a.start.year == d.year &&
+            a.start.month == d.month &&
+            a.start.day == d.day)
+          a,
+    ];
+    final total = (_lastHour - _firstHour) * _weekHour;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.line),
+        color: Palette.surface,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          // Day heads: tap one to open that day.
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: Space.sm),
+            child: Row(
+              children: [
+                const SizedBox(width: _gutter),
+                for (final d in days)
+                  Expanded(
+                    child: _WeekHead(
+                      day: d,
+                      today: d == widget.today,
+                      count: of(d).length,
+                      label: DateFormat.E(locale).format(d),
+                      semantics:
+                          '${DateFormat.MMMMEEEEd(locale).format(d)}, '
+                          '${l.appointmentsCount(of(d).length)}',
+                      onTap: () => widget.onOpenDay(d),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, thickness: 1, color: Palette.line),
+          Expanded(
+            child: RawScrollbar(
+              controller: _scroll,
+              thickness: 4,
+              thumbColor: Palette.gold.withValues(alpha: .35),
+              radius: const Radius.circular(2),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                padding: const EdgeInsets.only(top: Space.sm, bottom: Space.l),
+                child: SizedBox(
+                  height: total + 1,
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final col = (box.maxWidth - _gutter - Space.sm) / 7;
+                      double startOf(int i) => _gutter + col * i;
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          if (todayIndex >= 0)
+                            PositionedDirectional(
+                              start: startOf(todayIndex),
+                              width: col,
+                              top: -Space.sm,
+                              bottom: 0,
+                              child: ColoredBox(
+                                color: Palette.gold.withValues(alpha: .045),
+                              ),
+                            ),
+                          Positioned.fill(
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                painter: _WeekGridPainter(rtl: rtl, col: col),
+                              ),
+                            ),
+                          ),
+                          for (var h = _firstHour; h <= _lastHour; h++)
+                            PositionedDirectional(
+                              start: 0,
+                              width: _gutter - 12,
+                              top: (h - _firstHour) * _weekHour - 9,
+                              child: Text(
+                                '${h.toString().padLeft(2, '0')}:00',
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Palette.muted,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ),
+                          for (var i = 0; i < 7; i++) ...[
+                            if (ref.watch(prayerOfDayProvider(days[i]))
+                                case final p?)
+                              PositionedDirectional(
+                                start: startOf(i) + 3,
+                                width: col - 6,
+                                top: _y(p.start),
+                                height: _y(p.end) - _y(p.start),
+                                child: Semantics(
+                                  label: l.fridayPrayer,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: Palette.gold.withValues(
+                                          alpha: .25,
+                                        ),
+                                      ),
+                                    ),
+                                    clipBehavior: Clip.antiAlias,
+                                    child: CustomPaint(
+                                      painter: const _HatchPainter(),
+                                      child: const Center(
+                                        child: Icon(
+                                          PhosphorIconsLight.mosque,
+                                          size: 16,
+                                          color: Palette.gold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ..._blocks(
+                              of(days[i]),
+                              startOf(i),
+                              col,
+                              categories,
+                              now,
+                            ),
+                          ],
+                          if (todayIndex >= 0 &&
+                              now.hour >= _firstHour &&
+                              now.hour < _lastHour)
+                            PositionedDirectional(
+                              top: _y(now) - 5,
+                              start: startOf(todayIndex) - 5,
+                              width: col + 5,
+                              child: IgnorePointer(
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Palette.gold,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Color(0x99D4B25A),
+                                            blurRadius: 10,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        height: 1.5,
+                                        color: Palette.gold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
             ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _blocks(
+    List<Appointment> items,
+    double start,
+    double col,
+    Map<String, VisitorCategory> categories,
+    DateTime now,
+  ) {
+    final lanes = _DayTimelineState._lanes(items);
+    final inner = col - 6;
+    return [
+      for (final a in items)
+        if (a.start.hour >= _firstHour && a.start.hour < _lastHour)
+          PositionedDirectional(
+            key: ValueKey('w-${a.id}'),
+            top: _y(a.start) + 1,
+            height: math.max(a.minutes * _weekHour / 60 - 2, 26),
+            start: start + 3 + inner * lanes[a.id]!.$1 / lanes[a.id]!.$2,
+            width: inner / lanes[a.id]!.$2 - (lanes[a.id]!.$2 > 1 ? 2 : 0),
+            child: _WeekBlock(
+              appointment: a,
+              category: categories[a.categoryId],
+              past: !a.end.isAfter(now),
+              onTap: () => widget.onOpen(a),
+            ),
+          ),
+    ];
+  }
+}
+
+class _WeekHead extends StatelessWidget {
+  const _WeekHead({
+    required this.day,
+    required this.today,
+    required this.count,
+    required this.label,
+    required this.semantics,
+    required this.onTap,
+  });
+  final DateTime day;
+  final bool today;
+  final int count;
+  final String label;
+  final String semantics;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: semantics,
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        child: Column(
+          children: [
+            Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w600,
+                color: today ? Palette.gold : Palette.muted,
+              ),
+            ),
+            const SizedBox(height: Space.xs),
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: today ? Palette.gold : null,
+              ),
+              child: Text(
+                '${day.day}',
+                style: TextStyle(
+                  fontFamily: Fonts.serif,
+                  fontSize: 21,
+                  height: 1,
+                  color: today ? Palette.night : Palette.text,
+                  fontFeatures: const [FontFeature.liningFigures()],
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.xs),
+            _CountDots(count: count, highlight: today),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _WeekGridPainter extends CustomPainter {
+  const _WeekGridPainter({required this.rtl, required this.col});
+  final bool rtl;
+  final double col;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final hour = Paint()
+      ..color = const Color(0x22D4B25A)
+      ..strokeWidth = 1;
+    final day = Paint()
+      ..color = const Color(0x14F2EDE1)
+      ..strokeWidth = 1;
+    double x(double fromStart) => rtl ? size.width - fromStart : fromStart;
+    for (var h = 0; h <= _lastHour - _firstHour; h++) {
+      final y = h * _weekHour + .5;
+      canvas.drawLine(
+        Offset(x(_gutter - 4), y),
+        Offset(x(_gutter + col * 7), y),
+        hour,
+      );
+    }
+    for (var i = 0; i <= 7; i++) {
+      final dx = x(_gutter + col * i) + .5;
+      canvas.drawLine(Offset(dx, -Space.sm), Offset(dx, size.height), day);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WeekGridPainter old) => old.rtl != rtl || old.col != col;
+}
+
+class _WeekBlock extends StatefulWidget {
+  const _WeekBlock({
+    required this.appointment,
+    required this.category,
+    required this.past,
+    required this.onTap,
+  });
+  final Appointment appointment;
+  final VisitorCategory? category;
+  final bool past;
+  final VoidCallback onTap;
+
+  @override
+  State<_WeekBlock> createState() => _WeekBlockState();
+}
+
+class _WeekBlockState extends State<_WeekBlock> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.appointment;
+    final color = categoryColor(widget.category);
+    final range = hmRange(context, a.start, a.end);
+    return Semantics(
+      button: true,
+      label: '$range, ${a.visitorName}',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: '$range · ${a.visitorName}',
+        waitDuration: const Duration(milliseconds: 400),
+        child: Opacity(
+          opacity: widget.past ? .6 : 1,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hover = true),
+            onExit: (_) => setState(() => _hover = false),
+            child: GestureDetector(
+              onTap: widget.onTap,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Color.alphaBlend(
+                    color.withValues(alpha: _hover ? .32 : .22),
+                    Palette.surface,
+                  ),
+                  border: Border.all(
+                    color: color.withValues(alpha: _hover ? .8 : .45),
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(width: 3, color: color),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.s,
+                          vertical: Space.xs,
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            final lines = ((box.maxHeight - 15) / 17)
+                                .floor()
+                                .clamp(1, 3);
+                            // Short blocks: time and name on one line.
+                            if (box.maxHeight < 30) {
+                              return Align(
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: '${hm(context, a.start)}  ',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: color,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                        TextSpan(text: a.visitorName),
+                                      ],
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    // The name's own direction, so a Latin
+                                    // name is cut at its end in Arabic too.
+                                    textDirection:
+                                        RegExp(r'[\u0600-\u06FF]')
+                                            .hasMatch(a.visitorName)
+                                        ? TextDirection.rtl
+                                        : TextDirection.ltr,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Palette.text,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hm(context, a.start),
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    height: 1.2,
+                                    fontWeight: FontWeight.w700,
+                                    color: color,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                                if (box.maxHeight >= 30)
+                                  Flexible(
+                                    child: NameText(
+                                      a.visitorName,
+                                      maxLines: lines,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        height: 1.25,
+                                        fontWeight: FontWeight.w600,
+                                        color: Palette.text,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

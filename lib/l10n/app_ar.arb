@@ -958,5 +958,12 @@
   "callsHint": "للاتصال بشخص آخر، افتح بطاقته في الدليل.",
   "sidebarCollapse": "طيّ القائمة",
   "sidebarExpand": "توسيع القائمة",
-  "officeSgShort": "الأمين العام"
+  "officeSgShort": "الأمين العام",
+  "agendaViewDay": "يوم",
+  "agendaViewWeek": "أسبوع",
+  "agendaFree": "وقت فراغ · {duration}",
+  "agendaPreviousMonth": "الشهر السابق",
+  "agendaNextMonth": "الشهر التالي",
+  "previousDay": "اليوم السابق",
+  "nextDay": "اليوم التالي"
 }

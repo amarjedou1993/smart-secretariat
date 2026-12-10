@@ -5848,6 +5848,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'SG'**
   String get officeSgShort;
+
+  /// No description provided for @agendaViewDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour'**
+  String get agendaViewDay;
+
+  /// No description provided for @agendaViewWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semaine'**
+  String get agendaViewWeek;
+
+  /// No description provided for @agendaFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libre · {duration}'**
+  String agendaFree(String duration);
+
+  /// No description provided for @agendaPreviousMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois précédent'**
+  String get agendaPreviousMonth;
+
+  /// No description provided for @agendaNextMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois suivant'**
+  String get agendaNextMonth;
+
+  /// No description provided for @previousDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour précédent'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jour suivant'**
+  String get nextDay;
 }
 
 class _AppLocalizationsDelegate

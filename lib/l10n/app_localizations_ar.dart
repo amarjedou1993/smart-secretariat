@@ -3371,4 +3371,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get officeSgShort => 'الأمين العام';
+
+  @override
+  String get agendaViewDay => 'يوم';
+
+  @override
+  String get agendaViewWeek => 'أسبوع';
+
+  @override
+  String agendaFree(String duration) {
+    return 'وقت فراغ · $duration';
+  }
+
+  @override
+  String get agendaPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get agendaNextMonth => 'الشهر التالي';
+
+  @override
+  String get previousDay => 'اليوم السابق';
+
+  @override
+  String get nextDay => 'اليوم التالي';
 }

@@ -125,13 +125,31 @@ void main() {
         findsOneWidget,
       );
       expect(findText('Rendez-vous annulé'), findsOneWidget);
-      expect(
-        findText('Voir les annulés (1)', skipOffstage: false),
-        findsOneWidget,
+      // The day list now holds free-time lines too: scroll to its end.
+      await tester.scrollUntilVisible(
+        findText('Voir les annulés (1)'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
+      expect(findText('Voir les annulés (1)'), findsOneWidget);
 
       await tester.tap(findText('Rétablir'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        ambassador,
+        -200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(ambassador, findsOneWidget);
     },
   );

@@ -3353,4 +3353,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get officeSgShort => 'SG';
+
+  @override
+  String get agendaViewDay => 'Jour';
+
+  @override
+  String get agendaViewWeek => 'Semaine';
+
+  @override
+  String agendaFree(String duration) {
+    return 'Libre · $duration';
+  }
+
+  @override
+  String get agendaPreviousMonth => 'Mois précédent';
+
+  @override
+  String get agendaNextMonth => 'Mois suivant';
+
+  @override
+  String get previousDay => 'Jour précédent';
+
+  @override
+  String get nextDay => 'Jour suivant';
 }
