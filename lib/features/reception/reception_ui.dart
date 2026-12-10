@@ -311,12 +311,14 @@ class SectionHeading extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Palette.selected,
+                    color: lookQuiet ? Palette.surfaceHigh : Palette.selected,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
                     '$count',
-                    style: text.labelMedium?.copyWith(color: Palette.gold),
+                    style: text.labelMedium?.copyWith(
+                      color: lookQuiet ? Palette.muted : Palette.gold,
+                    ),
                   ),
                 ),
               ],

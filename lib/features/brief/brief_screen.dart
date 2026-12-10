@@ -355,7 +355,7 @@ class _Panel extends StatelessWidget {
     required this.title,
     required this.children,
     this.route,
-    this.accent = Palette.gold,
+    this.accent = Palette.badge,
   });
 
   final IconData icon;
@@ -386,7 +386,7 @@ class _Panel extends StatelessWidget {
               if (route != null)
                 TextButton(
                   onPressed: () => context.go(route!),
-                  style: TextButton.styleFrom(foregroundColor: Palette.gold),
+                  style: TextButton.styleFrom(foregroundColor: Palette.link),
                   child: Text(l.seeAll),
                 ),
             ],
@@ -936,8 +936,14 @@ class _ReportReady extends StatelessWidget {
         padding: const EdgeInsets.all(Space.m),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: Palette.gold.withValues(alpha: .45)),
-          color: Palette.gold.withValues(alpha: .08),
+          border: Border.all(
+            color: lookQuiet
+                ? Palette.stroke
+                : Palette.gold.withValues(alpha: .45),
+          ),
+          color: lookQuiet
+              ? Palette.surfaceLow
+              : Palette.gold.withValues(alpha: .08),
         ),
         child: Row(
           children: [
@@ -954,7 +960,7 @@ class _ReportReady extends StatelessWidget {
                     children: [
                       Text(
                         l.reportOpen,
-                        style: text.labelLarge?.copyWith(color: Palette.gold),
+                        style: text.labelLarge?.copyWith(color: Palette.link),
                       ),
                       const SizedBox(width: Space.xs),
                       Icon(
@@ -962,7 +968,7 @@ class _ReportReady extends StatelessWidget {
                             ? PhosphorIconsLight.arrowLeft
                             : PhosphorIconsLight.arrowRight,
                         size: 16,
-                        color: Palette.gold,
+                        color: Palette.link,
                       ),
                     ],
                   ),

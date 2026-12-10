@@ -339,7 +339,7 @@ class NotificationList extends ConsumerWidget {
               },
               icon: const Icon(PhosphorIconsLight.checks, size: 18),
               label: Text(l.markAllRead),
-              style: TextButton.styleFrom(foregroundColor: Palette.gold),
+              style: TextButton.styleFrom(foregroundColor: Palette.link),
             ),
         ],
       ),

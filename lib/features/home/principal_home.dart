@@ -139,12 +139,17 @@ class _Top extends ConsumerWidget {
                 Text(
                   date,
                   style: text.labelMedium?.copyWith(
-                    color: Palette.gold,
+                    color: lookQuiet ? Palette.muted : Palette.gold,
                     letterSpacing: .6,
                   ),
                 ),
                 Text(greeting, style: title?.copyWith(color: Palette.muted)),
-                Text(address, style: title?.copyWith(color: Palette.goldLight)),
+                Text(
+                  address,
+                  style: title?.copyWith(
+                    color: lookQuiet ? Palette.text : Palette.goldLight,
+                  ),
+                ),
                 const SizedBox(height: Space.sm),
                 const MinisterAvailability(),
               ],
@@ -171,7 +176,7 @@ class _Top extends ConsumerWidget {
               child: Text(
                 date,
                 style: text.labelMedium?.copyWith(
-                  color: Palette.gold,
+                  color: lookQuiet ? Palette.muted : Palette.gold,
                   letterSpacing: .6,
                 ),
               ),
@@ -185,7 +190,12 @@ class _Top extends ConsumerWidget {
         ),
         SizedBox(height: phone ? Space.xs : 0),
         Text(greeting, style: title?.copyWith(color: Palette.muted)),
-        Text(address, style: title?.copyWith(color: Palette.goldLight)),
+        Text(
+          address,
+          style: title?.copyWith(
+            color: lookQuiet ? Palette.text : Palette.goldLight,
+          ),
+        ),
         const SizedBox(height: Space.sm),
         const MinisterAvailability(),
       ],
@@ -1081,7 +1091,7 @@ class _Heading extends StatelessWidget {
                   ),
                   child: Text(
                     '$count',
-                    style: text.labelMedium?.copyWith(color: Palette.goldLight),
+                    style: text.labelMedium?.copyWith(color: Palette.counter),
                   ),
                 ),
               ],

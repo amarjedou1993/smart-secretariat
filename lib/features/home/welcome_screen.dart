@@ -499,7 +499,7 @@ class _SectionTitle extends StatelessWidget {
         if (action != null)
           TextButton(
             onPressed: onAction,
-            style: TextButton.styleFrom(foregroundColor: Palette.gold),
+            style: TextButton.styleFrom(foregroundColor: Palette.link),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

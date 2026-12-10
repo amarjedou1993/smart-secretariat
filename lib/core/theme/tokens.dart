@@ -1,5 +1,11 @@
 import 'package:flutter/widgets.dart';
 
+/// Identity preview (review builds only): gold kept for the one main
+/// action and the active state; quieter outlines, links, counters and icon
+/// discs; lighter cards (fainter edge, softer shadow, flatter fill).
+/// `--dart-define=LOOK_QUIET=true`.
+const lookQuiet = bool.fromEnvironment('LOOK_QUIET');
+
 /// Design tokens of the "Nuit et lumière" direction (final mockups, Dec 2026).
 ///
 /// Dark only, by decision of the product owner: there is no light mode.
@@ -54,7 +60,16 @@ abstract final class Palette {
   static const surfaceTop = Color(0xFF1C4C3B);
 
   /// Hairline on raised surfaces: cream at 12 %, so card edges hold.
-  static const stroke = Color(0x1FF2EDE1);
+  static const stroke = lookQuiet ? Color(0x12F2EDE1) : Color(0x1FF2EDE1);
+
+  /// Default tint of icon discs: gold, or soft cream in the quiet look.
+  static const badge = lookQuiet ? Color(0xFFC9D3CD) : gold;
+
+  /// Text links (« Tout voir », « Voir le rapport »).
+  static const link = lookQuiet ? text : gold;
+
+  /// Counters beside headings.
+  static const counter = lookQuiet ? muted : goldLight;
 
   /// Soft drop shadow under raised surfaces.
   static const shadow = Color(0x66000000);
@@ -62,10 +77,26 @@ abstract final class Palette {
 
 /// Shadows of the design: soft, long and low, like Airbnb cards at night.
 abstract final class Elevation {
-  static const card = [
-    BoxShadow(color: Color(0x66000000), blurRadius: 28, offset: Offset(0, 14)),
-    BoxShadow(color: Color(0x40000000), blurRadius: 4, offset: Offset(0, 2)),
-  ];
+  static const card = lookQuiet
+      ? [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 22,
+            offset: Offset(0, 10),
+          ),
+        ]
+      : [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 28,
+            offset: Offset(0, 14),
+          ),
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ];
   static const lifted = [
     BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 22)),
     BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
@@ -78,7 +109,9 @@ abstract final class Elevation {
   static const fill = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Palette.surfaceTop, Color(0xFF154334)],
+    colors: lookQuiet
+        ? [Color(0xFF184736), Color(0xFF164535)]
+        : [Palette.surfaceTop, Color(0xFF154334)],
   );
 }
 

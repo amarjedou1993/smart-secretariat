@@ -128,6 +128,15 @@ ThemeData buildTheme(Locale locale) {
     textTheme: textTheme,
     dividerColor: Palette.line,
     splashFactory: InkSparkle.splashFactory,
+    // Quiet look: text links in cream, gold stays for main actions.
+    textButtonTheme: lookQuiet
+        ? TextButtonThemeData(
+            style: ButtonStyle(
+              foregroundColor: const WidgetStatePropertyAll(Palette.text),
+              textStyle: WidgetStatePropertyAll(textTheme.labelLarge),
+            ),
+          )
+        : null,
     // Keyboard focus on the web dashboard: a visible gold wash.
     focusColor: Palette.gold.withValues(alpha: .18),
     inputDecorationTheme: InputDecorationTheme(
@@ -272,7 +281,15 @@ ThemeData buildTheme(Locale locale) {
             : 4,
       ),
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.dragged)
+        (s) => lookQuiet
+            ? Palette.text.withValues(
+                alpha: s.contains(WidgetState.dragged)
+                    ? .6
+                    : s.contains(WidgetState.hovered)
+                    ? .4
+                    : .2,
+              )
+            : s.contains(WidgetState.dragged)
             ? Palette.gold
             : s.contains(WidgetState.hovered)
             ? Palette.gold.withValues(alpha: .75)

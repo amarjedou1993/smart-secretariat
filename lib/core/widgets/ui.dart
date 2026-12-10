@@ -133,7 +133,10 @@ class PillButton extends StatelessWidget {
     final (bg, fg, border) = switch (kind) {
       PillKind.gold => (Palette.gold, Palette.night, null),
       PillKind.ghost => (Colors.transparent, Palette.text, Palette.ghost),
-      PillKind.outline => (Colors.transparent, Palette.gold, Palette.gold),
+      PillKind.outline =>
+        lookQuiet
+            ? (Colors.transparent, Palette.text, Palette.ghost)
+            : (Colors.transparent, Palette.gold, Palette.gold),
     };
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
@@ -204,12 +207,12 @@ class GlassCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(
           color: highlight
-              ? Palette.gold.withValues(alpha: .7)
+              ? Palette.gold.withValues(alpha: lookQuiet ? .35 : .7)
               : Palette.stroke,
           width: highlight ? 1.2 : 1,
         ),
         gradient: Elevation.fill,
-        boxShadow: highlight
+        boxShadow: highlight && !lookQuiet
             ? [
                 ...Elevation.card,
                 BoxShadow(
@@ -310,7 +313,7 @@ class IconBadge extends StatelessWidget {
   const IconBadge(
     this.icon, {
     super.key,
-    this.color = Palette.gold,
+    this.color = Palette.badge,
     this.size = 44,
   });
 
