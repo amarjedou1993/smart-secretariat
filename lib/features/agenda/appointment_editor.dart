@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,10 +125,12 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       onWall: _onWall,
     );
     final Appointment saved;
-    try {
+    final Future<Appointment> work;
+    work = () async {
       if (widget.fromVisit != null) {
-        saved = await service.saveAppointment(a);
+        final done = await service.saveAppointment(a);
         await service.leave(widget.fromVisit!);
+        return done;
       } else if (base != null && base.start != _start) {
         // Moving an existing appointment goes through "reschedule", so the
         // previous time is kept and the secretariat told when needed.
@@ -134,16 +138,23 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
           a.copyWith(start: base.start),
         );
         await service.reschedule(kept, _start);
-        saved = kept.copyWith(start: _start);
+        return kept.copyWith(start: _start);
       } else {
-        saved = await service.saveAppointment(a);
+        return service.saveAppointment(a);
       }
+    }();
+    try {
+      // A write the server never confirms (no connection to it) must not
+      // look saved either: it would vanish on refresh.
+      saved = await work.timeout(const Duration(seconds: 15));
     } on Object catch (e) {
       // Refused by the server (rules, connection): say so, keep the form,
       // never let the appointment look saved and vanish on refresh.
       if (!mounted) return;
       setState(() => _saving = false);
-      final code = RegExp(r'\[([\w/-]+)\]').firstMatch('$e')?.group(1) ?? '$e';
+      final code = e is TimeoutException
+          ? 'timeout'
+          : RegExp(r'\[([\w/-]+)\]').firstMatch('$e')?.group(1) ?? '$e';
       toast(
         context,
         AppLocalizations.of(context).appointmentSaveFailed(
