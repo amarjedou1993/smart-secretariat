@@ -568,7 +568,8 @@ class _CallCard extends ConsumerWidget {
       children: [
         const Icon(PhosphorIconsLight.armchair, color: Palette.gold, size: 46),
         const SizedBox(height: Space.m),
-        _Fr(_fr.wallPatience, size: 24, serif: true, maxLines: 3),
+        // Whole sentence, never « vous serez appelé par votre num… ».
+        _Fr(_fr.wallPatience, size: 21, serif: true, maxLines: 4),
         const SizedBox(height: Space.s),
         _Ar(
           _ar.wallPatience,

@@ -317,9 +317,9 @@ class ReceptionService {
   Future<void> leave(Visit visit) =>
       _ref.read(visitRepositoryProvider).setStatus(visit.id, VisitStatus.left);
 
-  Future<Appointment> saveAppointment(Appointment a) {
+  Future<Appointment> saveAppointment(Appointment a) async {
     _log(AuditAction.appointmentSaved, a.visitorName.trim());
-    return _ref
+    final saved = await _ref
         .read(agendaRepositoryProvider)
         .save(
           a.id.isEmpty
@@ -338,6 +338,8 @@ class ReceptionService {
                 )
               : a,
         );
+    if (a.id.isEmpty) await _tellPrincipal(saved, NoticeKind.added);
+    return saved;
   }
 
   /// Moves an appointment. When the minister moves a diplomat or VIP
@@ -346,6 +348,7 @@ class ReceptionService {
     await _ref.read(agendaRepositoryProvider).reschedule(a, newStart);
     _log(AuditAction.appointmentMoved, a.visitorName);
     await _tellSecretariat(a, NoticeKind.rescheduled, to: newStart);
+    await _tellPrincipal(a, NoticeKind.rescheduled, to: newStart);
   }
 
   Future<void> cancel(Appointment a) async {
@@ -354,6 +357,7 @@ class ReceptionService {
         .setStatus(a.id, AppointmentStatus.cancelled);
     _log(AuditAction.appointmentCancelled, a.visitorName);
     await _tellSecretariat(a, NoticeKind.cancelled);
+    await _tellPrincipal(a, NoticeKind.cancelled);
   }
 
   /// Undo of [cancel], from the confirmation toast.
@@ -384,6 +388,36 @@ class ReceptionService {
             to: to,
           ),
         );
+  }
+
+  /// The minister or SG learns that someone else changed their agenda
+  /// (Amar, 2026-12-10): quietly in the bell; a banner for VIP and
+  /// diplomats (see LiveAlerts), never a sound.
+  Future<void> _tellPrincipal(
+    Appointment a,
+    NoticeKind kind, {
+    DateTime? to,
+  }) async {
+    if (_user?.role.isPrincipal ?? true) return;
+    try {
+      await _ref
+          .read(noticeRepositoryProvider)
+          .add(
+            Notice(
+              id: '',
+              kind: kind,
+              audience: Office.fromHost(a.hostId).principal,
+              createdAt: _now(),
+              visitorName: a.visitorName,
+              categoryId: a.categoryId,
+              appointmentId: a.id,
+              from: a.start,
+              to: to,
+            ),
+          );
+    } on Object {
+      // The appointment is saved; a missing notice must not undo that.
+    }
   }
 
   /// « Confier au secrétariat »: the principal hands [title] to their desk,

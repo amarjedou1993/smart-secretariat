@@ -353,4 +353,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(authRepositoryProvider).currentUser, isNull);
   });
+
+  testWidgets('the minister hears of appointments others put in his agenda', (
+    tester,
+  ) async {
+    final container = await _pumpApp(tester, signIn: _asAdmin);
+    final service = container.read(receptionProvider);
+    final a = await service.saveAppointment(
+      Appointment(
+        id: '',
+        hostId: Office.minister.hostId,
+        visitorName: 'S.E. l\'Ambassadeur du Chili',
+        categoryId: 'vip',
+        start: _clock.add(const Duration(hours: 3)),
+        minutes: 30,
+      ),
+    );
+    await service.cancel(a);
+    final notices = await container
+        .read(noticeRepositoryProvider)
+        .watch(Role.minister)
+        .first;
+    expect(notices.map((n) => n.kind).toSet(), {
+      NoticeKind.added,
+      NoticeKind.cancelled,
+    });
+    expect(notices.every((n) => n.appointmentId == a.id), isTrue);
+  });
 }

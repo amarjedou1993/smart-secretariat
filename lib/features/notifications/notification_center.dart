@@ -447,6 +447,7 @@ class _NotifRow extends ConsumerWidget {
             NoticeKind.cancelled => PhosphorIconsLight.calendarX,
             NoticeKind.delegated => PhosphorIconsLight.arrowBendUpRight,
             NoticeKind.rescheduled => PhosphorIconsLight.clockClockwise,
+            NoticeKind.added => PhosphorIconsLight.calendarPlus,
           },
           color: i.notice!.kind == NoticeKind.delegated
               ? Palette.gold

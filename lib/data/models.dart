@@ -599,6 +599,11 @@ enum NoticeKind {
   /// secrétariat »): [Notice.visitorName] holds its title, [Notice.link]
   /// the page that handles it, [Notice.note] their words.
   delegated,
+
+  /// Someone else (the desk, the super-admin) put an appointment in the
+  /// minister's or SG's agenda. Moves and cancellations by others reuse
+  /// [rescheduled] and [cancelled], addressed to the principal.
+  added,
 }
 
 /// A message for a group of people shown in the bell panel, for example

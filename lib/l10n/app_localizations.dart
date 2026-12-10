@@ -5986,6 +5986,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le rendez-vous n\'a pas été enregistré : le serveur l\'a refusé ({code}). Vérifiez la connexion ; si cela continue, les règles Firebase sont peut-être à recoller.'**
   String appointmentSaveFailed(String code);
+
+  /// No description provided for @noticeAgendaAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau rendez-vous dans votre agenda : {name}, {when}.'**
+  String noticeAgendaAdded(String name, String when);
+
+  /// No description provided for @noticeAgendaMoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous avec {name} déplacé du {from} au {to}.'**
+  String noticeAgendaMoved(String name, String from, String to);
+
+  /// No description provided for @noticeAgendaCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous avec {name} du {from} annulé.'**
+  String noticeAgendaCancelled(String name, String from);
 }
 
 class _AppLocalizationsDelegate

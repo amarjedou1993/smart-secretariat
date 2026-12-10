@@ -1925,5 +1925,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "noticeAgendaAdded": "Nouveau rendez-vous dans votre agenda : {name}, {when}.",
+  "@noticeAgendaAdded": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
+  "noticeAgendaMoved": "Rendez-vous avec {name} déplacé du {from} au {to}.",
+  "@noticeAgendaMoved": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "noticeAgendaCancelled": "Rendez-vous avec {name} du {from} annulé.",
+  "@noticeAgendaCancelled": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}}}
 }

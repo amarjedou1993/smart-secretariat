@@ -981,5 +981,8 @@
   "delegateNoteHint": "كلمة للسكرتارية (اختياري)",
   "delegateDone": "أُحيل إلى السكرتارية",
   "noticeDelegated": "يحيل إليكم {head}: {title}",
-  "appointmentSaveFailed": "لم يُحفظ الموعد: رفضه الخادم ({code}). تحقّقوا من الاتصال؛ وإن تكرّر ذلك فقد يلزم لصق قواعد Firebase من جديد."
+  "appointmentSaveFailed": "لم يُحفظ الموعد: رفضه الخادم ({code}). تحقّقوا من الاتصال؛ وإن تكرّر ذلك فقد يلزم لصق قواعد Firebase من جديد.",
+  "noticeAgendaAdded": "موعد جديد في أجندتكم: {name}، {when}.",
+  "noticeAgendaMoved": "نُقل الموعد مع {name} من {from} إلى {to}.",
+  "noticeAgendaCancelled": "أُلغي الموعد مع {name} المقرر في {from}."
 }

@@ -3447,4 +3447,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String appointmentSaveFailed(String code) {
     return 'لم يُحفظ الموعد: رفضه الخادم ($code). تحقّقوا من الاتصال؛ وإن تكرّر ذلك فقد يلزم لصق قواعد Firebase من جديد.';
   }
+
+  @override
+  String noticeAgendaAdded(String name, String when) {
+    return 'موعد جديد في أجندتكم: $name، $when.';
+  }
+
+  @override
+  String noticeAgendaMoved(String name, String from, String to) {
+    return 'نُقل الموعد مع $name من $from إلى $to.';
+  }
+
+  @override
+  String noticeAgendaCancelled(String name, String from) {
+    return 'أُلغي الموعد مع $name المقرر في $from.';
+  }
 }

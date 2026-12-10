@@ -3430,4 +3430,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String appointmentSaveFailed(String code) {
     return 'Le rendez-vous n\'a pas été enregistré : le serveur l\'a refusé ($code). Vérifiez la connexion ; si cela continue, les règles Firebase sont peut-être à recoller.';
   }
+
+  @override
+  String noticeAgendaAdded(String name, String when) {
+    return 'Nouveau rendez-vous dans votre agenda : $name, $when.';
+  }
+
+  @override
+  String noticeAgendaMoved(String name, String from, String to) {
+    return 'Rendez-vous avec $name déplacé du $from au $to.';
+  }
+
+  @override
+  String noticeAgendaCancelled(String name, String from) {
+    return 'Rendez-vous avec $name du $from annulé.';
+  }
 }

@@ -195,6 +195,27 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (!_seenNotices.add(n.id) || n.read) continue;
       final ctx = context;
       final l = AppLocalizations.of(ctx);
+      if (n.audience.isPrincipal && n.kind != NoticeKind.delegated) {
+        // Their agenda changed: the bell holds it; only VIP and diplomat
+        // appointments show a banner, silent.
+        final c = ref.read(visitorCategoryMapProvider)[n.categoryId];
+        if (c?.alert != AlertStyle.special) continue;
+        _show(
+          _Banner(
+            id: n.id,
+            title: l.navAgenda,
+            body: noticeText(ctx, n),
+            color: Palette.gold,
+            icon: switch (n.kind) {
+              NoticeKind.cancelled => PhosphorIconsLight.calendarX,
+              NoticeKind.rescheduled => PhosphorIconsLight.clockClockwise,
+              _ => PhosphorIconsLight.calendarPlus,
+            },
+          ),
+          seconds: 10,
+        );
+        continue;
+      }
       _show(
         _Banner(
           id: n.id,
@@ -1025,6 +1046,17 @@ String noticeText(BuildContext context, Notice n) {
   final from = n.from == null ? '' : dayAndTime(context, n.from!);
   final head = headOf(l, n.audience.office ?? Office.minister);
   return switch (n.kind) {
+    // Addressed to the minister or SG: someone else changed their agenda.
+    NoticeKind.added => l.noticeAgendaAdded(n.visitorName, from),
+    NoticeKind.rescheduled when n.audience.isPrincipal => l.noticeAgendaMoved(
+      n.visitorName,
+      from,
+      n.to == null ? '' : dayAndTime(context, n.to!),
+    ),
+    NoticeKind.cancelled when n.audience.isPrincipal => l.noticeAgendaCancelled(
+      n.visitorName,
+      from,
+    ),
     NoticeKind.rescheduled => l.noticeRescheduled(
       head,
       n.visitorName,
