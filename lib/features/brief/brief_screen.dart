@@ -151,7 +151,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               l.briefDecideCount(b.toDecide),
               if (b.folders.isNotEmpty) l.briefSignCount(b.folders.length),
               l.briefLateCount(b.late.length),
-            ].join(' · '),
+            ].map(isolate).join(' · '),
       style: text.bodyLarge?.copyWith(color: b.calm ? _calm : Palette.text),
     );
     final off = ref.watch(modulesOffProvider);
@@ -330,11 +330,16 @@ class _FactTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Space.s),
-            Text(
-              f.label,
-              style: text.bodyMedium?.copyWith(color: Palette.muted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            // Shrinks a little rather than « Rendez-v… ».
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                f.label,
+                style: text.bodyMedium?.copyWith(color: Palette.muted),
+                maxLines: 1,
+                softWrap: false,
+              ),
             ),
           ],
         ),
@@ -466,11 +471,11 @@ class _ProgrammeRow extends StatelessWidget {
         ? [
             categoryName(context, category),
             if (appt.subject != null) appt.subject!,
-          ].where((s) => s.isNotEmpty).join(' · ')
+          ].where((s) => s.isNotEmpty).map(isolate).join(' · ')
         : [
             l.briefMeetingTag,
             if (meeting!.location != null) meeting.location!,
-          ].join(' · ');
+          ].map(isolate).join(' · ');
     return Opacity(
       opacity: past ? .5 : 1,
       child: Pressable(
@@ -611,7 +616,7 @@ class _DecideCard extends StatelessWidget {
           detail: [
             r.fromName,
             if (r.isMeeting) l.meetingRequestBadge,
-          ].join(' · '),
+          ].map(isolate).join(' · '),
           tag: r.urgent ? l.audienceUrgent : null,
           onTap: () => context.go('/audiences'),
         ),
@@ -821,11 +826,11 @@ class _LineRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  NameText(title, style: text.titleSmall),
+                  NameText(title, style: text.titleSmall, maxLines: 2),
                   Text(
                     detail,
                     style: text.bodySmall,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -938,18 +943,31 @@ class _ReportReady extends StatelessWidget {
           children: [
             const IconBadge(PhosphorIconsLight.newspaper, size: 40),
             const SizedBox(width: Space.sm),
-            Expanded(child: Text(l.reportReady, style: text.titleMedium)),
-            Text(
-              l.reportOpen,
-              style: text.labelLarge?.copyWith(color: Palette.gold),
-            ),
-            const SizedBox(width: Space.xs),
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsLight.arrowLeft
-                  : PhosphorIconsLight.arrowRight,
-              size: 16,
-              color: Palette.gold,
+            // Title over its link: one line each, never a 3-line squeeze.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.reportReady, style: text.titleMedium),
+                  const SizedBox(height: Space.xs),
+                  Row(
+                    children: [
+                      Text(
+                        l.reportOpen,
+                        style: text.labelLarge?.copyWith(color: Palette.gold),
+                      ),
+                      const SizedBox(width: Space.xs),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? PhosphorIconsLight.arrowLeft
+                            : PhosphorIconsLight.arrowRight,
+                        size: 16,
+                        color: Palette.gold,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

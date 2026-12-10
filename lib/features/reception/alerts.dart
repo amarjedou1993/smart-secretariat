@@ -1154,7 +1154,10 @@ class SpecialArrival extends ConsumerWidget {
       kicker: l.arrivalTitle(categoryName(context, category)),
       title: v.visitorName,
       subtitle: v.organisation,
-      body: [l.arrivedAt(hm(context, v.arrivedAt)), ?v.purpose].join(' · '),
+      body: [
+        l.arrivedAt(hm(context, v.arrivedAt)),
+        ?v.purpose,
+      ].map(isolate).join(' · '),
       image: photoProvider(v.photo),
       footer: v.delegation.isEmpty
           ? null

@@ -481,7 +481,7 @@ class DelegationList extends StatelessWidget {
               [
                 isolate(m.name),
                 if (m.title != null) isolate(m.title!),
-              ].join(' · '),
+              ].map(isolate).join(' · '),
               textAlign: center ? TextAlign.center : TextAlign.start,
               style: text.bodyMedium,
             ),

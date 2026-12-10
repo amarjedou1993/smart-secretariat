@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Every modal in the app opens over a frosted, dimmed backdrop so the eye
@@ -7,6 +8,31 @@ import 'package:material_ui/material_ui.dart';
 abstract final class Modal {
   static const scrim = Color(0x9E03130E);
   static const blur = 18.0;
+}
+
+/// Whether modals may blur the page behind them: only on desktop-class
+/// screens (web or desktop, 1000 px and wider), where the GPU has room.
+bool frostedBackdrop(BuildContext context) {
+  final mobile =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+  return !mobile && MediaQuery.sizeOf(context).width >= 1000;
+}
+
+class _Vignette extends StatelessWidget {
+  const _Vignette();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: RadialGradient(
+        radius: 1.1,
+        colors: [Color(0x00000000), Color(0x55010A07)],
+      ),
+    ),
+    child: SizedBox.expand(),
+  );
 }
 
 /// Under this width a window becomes a bottom sheet.
@@ -360,6 +386,12 @@ class _Blur extends AnimatedWidget {
       (listenable as Animation<double>).value.clamp(0.0, 1.0),
     );
     if (t == 0) return const SizedBox.expand();
+    // Phones and tablets: a live blur of the whole page costs a full-screen
+    // offscreen pass on every frame of the sheet's rise (the frame meter
+    // showed 40-60 ms frames). The deep scrim alone isolates the modal.
+    if (!frostedBackdrop(context)) {
+      return Opacity(opacity: t, child: const _Vignette());
+    }
     final s = Modal.blur * t;
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: s, sigmaY: s, tileMode: TileMode.clamp),

@@ -17,7 +17,13 @@ ThemeData buildTheme(Locale locale) {
   // not a serif next to Kufi (one voice per screen).
   final display = isArabic ? Fonts.sans : Fonts.serif;
   // The sans needs a little more weight than the serif at display sizes.
-  final displayWeight = isArabic ? FontWeight.w500 : FontWeight.w400;
+  final displayWeight = isArabic
+      ? FontWeight.w500
+      : lookSansTitles
+      ? FontWeight.w500
+      : FontWeight.w400;
+  // A sans title is set a touch tighter, as display sans faces are.
+  final displaySpacing = lookSansTitles && !isArabic ? -.3 : null;
   final fallback = isArabic ? const [Fonts.arabic] : null;
 
   // Lining, tabular figures everywhere: old-style digits
@@ -42,12 +48,48 @@ ThemeData buildTheme(Locale locale) {
   );
 
   final textTheme = TextTheme(
-    displayLarge: t(display, 72, displayWeight, height: 1),
-    displayMedium: t(display, 46, displayWeight, height: 1.05),
-    displaySmall: t(display, 38, displayWeight, height: 1.1),
-    headlineMedium: t(display, 30, displayWeight, height: 1.15),
-    headlineSmall: t(display, 24, displayWeight, height: 1.2),
-    titleLarge: t(display, 21, displayWeight, height: 1.2),
+    displayLarge: t(
+      display,
+      72,
+      displayWeight,
+      height: 1,
+      spacing: displaySpacing,
+    ),
+    displayMedium: t(
+      display,
+      46,
+      displayWeight,
+      height: 1.05,
+      spacing: displaySpacing,
+    ),
+    displaySmall: t(
+      display,
+      38,
+      displayWeight,
+      height: 1.1,
+      spacing: displaySpacing,
+    ),
+    headlineMedium: t(
+      display,
+      30,
+      displayWeight,
+      height: 1.15,
+      spacing: displaySpacing,
+    ),
+    headlineSmall: t(
+      display,
+      24,
+      displayWeight,
+      height: 1.2,
+      spacing: displaySpacing,
+    ),
+    titleLarge: t(
+      display,
+      21,
+      displayWeight,
+      height: 1.2,
+      spacing: displaySpacing,
+    ),
     titleMedium: t(body, 16, FontWeight.w500),
     bodyLarge: t(body, 16, FontWeight.w400, height: 1.5),
     bodyMedium: t(body, 14, FontWeight.w400, height: 1.5),

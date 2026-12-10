@@ -30,6 +30,10 @@ const _rule = PdfColor.fromInt(0xFFDCD6C6);
 const _band = PdfColor.fromInt(0xFFF6F2E8);
 const _alert = PdfColor.fromInt(0xFFB3412E);
 
+final _arabicRun = RegExp(
+  r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
+);
+
 class _Fonts {
   _Fonts(this.serif, this.sans, this.arabic);
   final pw.Font serif;
@@ -81,11 +85,6 @@ Future<Uint8List> buildWeeklyPdf(
     fontFallback: [fonts.arabic],
   );
 
-  pw.Widget frText(String t, {double size = 9, PdfColor color = _ink}) =>
-      pw.Text(
-        t,
-        style: pw.TextStyle(fontSize: size, color: color),
-      );
   pw.Widget arText(String t, {double size = 9, PdfColor color = _ink}) =>
       pw.Text(
         t,
@@ -93,6 +92,14 @@ Future<Uint8List> buildWeeklyPdf(
         textAlign: pw.TextAlign.right,
         style: pw.TextStyle(font: fonts.arabic, fontSize: size, color: color),
       );
+  // French column; Arabic user text in it still gets a shaped RTL run.
+  pw.Widget frText(String t, {double size = 9, PdfColor color = _ink}) =>
+      _arabicRun.hasMatch(t)
+      ? arText(t, size: size, color: color)
+      : pw.Text(
+          t,
+          style: pw.TextStyle(fontSize: size, color: color),
+        );
 
   // A section title: French at the start, Arabic at the end, gold rule.
   pw.Widget section(String f, String a) => pw.Container(
@@ -191,13 +198,21 @@ Future<Uint8List> buildWeeklyPdf(
               for (var i = 0; i < r.length; i++)
                 pw.Padding(
                   padding: const pw.EdgeInsets.all(5),
-                  child: pw.Text(
-                    r[i],
-                    style: pw.TextStyle(
-                      fontSize: 9,
-                      color: alertCols.contains(i) ? _alert : _ink,
-                    ),
-                  ),
+                  // User text (a meeting's title, a name) may be Arabic: it
+                  // needs the Arabic font and a right-to-left run to be
+                  // shaped, or its letters come out cut apart and reversed.
+                  child: _arabicRun.hasMatch(r[i])
+                      ? arText(
+                          r[i],
+                          color: alertCols.contains(i) ? _alert : _ink,
+                        )
+                      : pw.Text(
+                          r[i],
+                          style: pw.TextStyle(
+                            fontSize: 9,
+                            color: alertCols.contains(i) ? _alert : _ink,
+                          ),
+                        ),
                 ),
             ],
           ),

@@ -376,7 +376,7 @@ class _DeskSummary extends StatelessWidget {
                 if (details.isNotEmpty) ...[
                   const SizedBox(height: Space.xs),
                   Text(
-                    details.join(' · '),
+                    details.map(isolate).join(' · '),
                     style: text.bodyMedium?.copyWith(
                       color: veryUrgent > 0 || late > 0
                           ? Palette.alert

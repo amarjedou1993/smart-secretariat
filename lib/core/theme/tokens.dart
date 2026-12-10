@@ -88,9 +88,16 @@ abstract final class Elevation {
 /// test/scale_test.dart fails on any other fontSize.
 const typeScale = <double>[11, 13, 14, 15, 16, 18, 21, 24, 30, 38, 46, 72];
 
+/// Identity previews (review builds only, nothing changes without them):
+/// `--dart-define=LOOK_SANS_TITLES=true` sets French titles in the interface
+/// sans, as Arabic screens already are; `--dart-define=LOOK_PLAIN=true`
+/// takes the diamond lattice off the page background.
+const lookSansTitles = bool.fromEnvironment('LOOK_SANS_TITLES');
+const lookPlain = bool.fromEnvironment('LOOK_PLAIN');
+
 abstract final class Fonts {
   /// Display serif for titles, times and names.
-  static const serif = 'EBGaramond';
+  static const serif = lookSansTitles ? 'PlusJakartaSans' : 'EBGaramond';
 
   /// Interface text.
   static const sans = 'PlusJakartaSans';

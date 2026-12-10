@@ -199,6 +199,9 @@ class AudienceCard extends ConsumerWidget {
     ];
 
     final compact = !full && compactCards(context);
+    // On a phone the status leaves the name's line, in the list and in the
+    // sheet alike, so « Aïchetou Mint Cheikh » is never cut by a pill.
+    final pillBelow = decider && (compact || isPhoneWidth(context));
     final Widget? primary =
         compact &&
             actions.isNotEmpty &&
@@ -294,7 +297,7 @@ class AudienceCard extends ConsumerWidget {
               ],
               // Phones: the status moves down to the details line, so the
               // person's name keeps the whole width.
-              if (!(compact && decider)) ...[
+              if (!pillBelow) ...[
                 const SizedBox(width: Space.s),
                 Flexible(child: statusPill),
               ],
@@ -332,7 +335,7 @@ class AudienceCard extends ConsumerWidget {
               runSpacing: Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (compact && decider) statusPill,
+                if (pillBelow) statusPill,
                 if (r.urgent)
                   Row(
                     mainAxisSize: MainAxisSize.min,

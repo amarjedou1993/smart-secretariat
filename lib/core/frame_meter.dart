@@ -7,8 +7,14 @@ import 'theme/tokens.dart';
 
 /// Smoothness meter for real devices, hidden by default: tap "Version …"
 /// five times to show or hide it. It counts the frames drawn over the last
-/// two seconds, the share of frames that missed the 60 Hz budget, and the
-/// slowest one, so a number can be reported from the tablet itself.
+/// two seconds, the share of frames whose own work missed the 60 Hz budget,
+/// and the slowest UI (build/layout) and GPU (raster) times at the 90th
+/// percentile, so a number can be reported from the tablet itself.
+///
+/// A frame counts as slow when its build or its raster took longer than
+/// the budget. The total span (vsync to raster end) is not used: build and
+/// raster of consecutive frames overlap on two threads, so that span runs
+/// past 16 ms on frames that were shown on time.
 final frameMeterOn = ValueNotifier<bool>(false);
 
 class FrameMeter extends StatefulWidget {
@@ -22,7 +28,7 @@ class FrameMeter extends StatefulWidget {
 class _FrameMeterState extends State<FrameMeter> {
   static const _window = Duration(seconds: 2);
   static const _budgetUs = 16667;
-  final _frames = <(int at, int us)>[];
+  final _frames = <(int at, int ui, int gpu)>[];
   bool _listening = false;
 
   @override
@@ -46,7 +52,11 @@ class _FrameMeterState extends State<FrameMeter> {
   void _onTimings(List<FrameTiming> timings) {
     final now = DateTime.now().microsecondsSinceEpoch;
     for (final t in timings) {
-      _frames.add((now, t.totalSpan.inMicroseconds));
+      _frames.add((
+        now,
+        t.buildDuration.inMicroseconds,
+        t.rasterDuration.inMicroseconds,
+      ));
     }
     _frames.removeWhere((f) => now - f.$1 > _window.inMicroseconds);
     if (mounted) setState(() {});
@@ -63,10 +73,20 @@ class _FrameMeterState extends State<FrameMeter> {
   Widget build(BuildContext context) {
     if (!frameMeterOn.value) return widget.child;
     final n = _frames.length;
-    final slow = _frames.where((f) => f.$2 > _budgetUs).length;
-    final worst = _frames.fold(0, (m, f) => f.$2 > m ? f.$2 : m);
+    final slow = _frames
+        .where((f) => f.$2 > _budgetUs || f.$3 > _budgetUs)
+        .length;
+    int p90(Iterable<int> v) {
+      if (v.isEmpty) return 0;
+      final l = v.toList()..sort();
+      return l[((l.length - 1) * .9).round()];
+    }
+
+    final ui = p90(_frames.map((f) => f.$2));
+    final gpu = p90(_frames.map((f) => f.$3));
     final fps = (n / _window.inSeconds).round();
     final pct = n == 0 ? 0 : (100 * slow / n).round();
+    String ms(int us) => (us / 1000).toStringAsFixed(1);
     final ok = pct <= 5;
     return Stack(
       textDirection: TextDirection.ltr,
@@ -83,7 +103,7 @@ class _FrameMeterState extends State<FrameMeter> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '$fps img/s · $pct % lentes · max ${(worst / 1000).toStringAsFixed(0)} ms',
+                '$fps img/s · $pct % lentes · UI ${ms(ui)} · GPU ${ms(gpu)} ms',
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: Fonts.sans,

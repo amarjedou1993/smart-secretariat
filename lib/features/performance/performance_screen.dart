@@ -742,7 +742,7 @@ class _DirectorateRow extends StatelessWidget {
             l.perfLine(line.folders, line.given, line.lateNow),
             if (line.averageDelay != null)
               l.perfLateBy(perfDuration(l, line.averageDelay!)),
-          ].join(' · '),
+          ].map(isolate).join(' · '),
           style: text.bodySmall?.copyWith(color: Palette.muted),
         ),
       ],

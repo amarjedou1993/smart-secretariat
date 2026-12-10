@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'tile_pattern.dart';
 import 'tokens.dart';
 
 /// One moment of the day: the background colour and the soft light that
@@ -151,9 +152,10 @@ class _DaylightBackgroundState extends State<DaylightBackground> {
               );
             },
           ),
-          const RepaintBoundary(
-            child: CustomPaint(painter: DiamondPatternPainter()),
-          ),
+          if (!lookPlain)
+            const RepaintBoundary(
+              child: CustomPaint(painter: DiamondPatternPainter()),
+            ),
           // Screens repaint on their own layer, never the background.
           RepaintBoundary(child: widget.child),
         ],
@@ -173,24 +175,33 @@ class DiamondPatternPainter extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final half = cell / 4;
-    final path = Path();
-    for (double y = 0; y < size.height + cell; y += cell / 2) {
-      final offset = ((y / (cell / 2)).round().isOdd) ? cell / 2 : 0.0;
-      for (double x = -cell; x < size.width + cell; x += cell) {
-        final cx = x + offset;
+  void paint(Canvas canvas, Size size) => TilePattern.paint(
+    canvas,
+    Offset.zero & size,
+    key: ('diamond', cell, color),
+    cell: cell,
+    draw: (c, cell) {
+      // Diamonds centred on the tile corners and its middle: rows every
+      // half cell, every other row shifted by half a cell.
+      final half = cell / 4;
+      final path = Path();
+      for (final o in [
+        Offset.zero,
+        Offset(cell, 0),
+        Offset(0, cell),
+        Offset(cell, cell),
+        Offset(cell / 2, cell / 2),
+      ]) {
         path
-          ..moveTo(cx, y - half)
-          ..lineTo(cx + half, y)
-          ..lineTo(cx, y + half)
-          ..lineTo(cx - half, y)
+          ..moveTo(o.dx, o.dy - half)
+          ..lineTo(o.dx + half, o.dy)
+          ..lineTo(o.dx, o.dy + half)
+          ..lineTo(o.dx - half, o.dy)
           ..close();
       }
-    }
-    canvas.drawPath(path, paint);
-  }
+      c.drawPath(path, Paint()..color = color);
+    },
+  );
 
   @override
   bool shouldRepaint(DiamondPatternPainter oldDelegate) =>

@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -828,20 +826,39 @@ class _PageState extends State<_Page> {
             child: NotificationListener<ScrollNotification>(
               onNotification: _onScroll,
               child: compact
-                  ? ShaderMask(
-                      // Folded: the list melts under the bar instead of
-                      // being cut by a hard edge.
-                      blendMode: BlendMode.dstIn,
-                      shaderCallback: (r) => LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          folded ? Colors.transparent : Colors.black,
-                          Colors.black,
-                        ],
-                        stops: [0, Space.l / r.height],
-                      ).createShader(r),
-                      child: _PullToRefresh(child: widget.child),
+                  ? Stack(
+                      children: [
+                        _PullToRefresh(child: widget.child),
+                        // Folded: the list melts under the bar instead of
+                        // being cut by a hard edge. A painted veil, not a
+                        // mask: a mask renders the whole page offscreen on
+                        // every scroll frame.
+                        PositionedDirectional(
+                          top: 0,
+                          start: 0,
+                          end: 0,
+                          height: Space.l,
+                          child: IgnorePointer(
+                            child: AnimatedOpacity(
+                              duration: motion,
+                              opacity: folded ? 1 : 0,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      daylightAt(DateTime.now()).base,
+                                      daylightAt(DateTime.now()).base
+                                          .withValues(alpha: 0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     )
                   : widget.child,
             ),
@@ -1448,52 +1465,48 @@ class _BottomNav extends ConsumerWidget {
       ),
     );
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Color(0xE6062219),
-            border: Border(top: BorderSide(color: Palette.stroke)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: _barHeight,
-              child: Row(
-                children: [
-                  for (var i = 0; i < shown.length; i++)
-                    item(
-                      icon: shown[i].icon,
-                      selectedIcon: shown[i].selectedIcon,
-                      label: shown[i].short ?? shown[i].label,
-                      on: shown[i].path == here,
-                      count: counts[shown[i].path],
-                      onTap: () => context.go(shown[i].path),
-                    ),
+    // Solid, not frosted: a blur under the bar re-filters the page on every
+    // scroll frame, and at 90 % opacity it barely showed anyway.
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Color(0xFA062219),
+          border: Border(top: BorderSide(color: Palette.stroke)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: _barHeight,
+            child: Row(
+              children: [
+                for (var i = 0; i < shown.length; i++)
                   item(
-                    icon: PhosphorIconsLight.list,
-                    selectedIcon: PhosphorIconsFill.list,
-                    leading: Container(
-                      padding: const EdgeInsets.all(1.5),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: overflowSelected ? Palette.gold : Palette.line,
-                        ),
-                      ),
-                      child: GoldAvatar(
-                        initials: user?.initials ?? '',
-                        size: 24,
+                    icon: shown[i].icon,
+                    selectedIcon: shown[i].selectedIcon,
+                    label: shown[i].short ?? shown[i].label,
+                    on: shown[i].path == here,
+                    count: counts[shown[i].path],
+                    onTap: () => context.go(shown[i].path),
+                  ),
+                item(
+                  icon: PhosphorIconsLight.list,
+                  selectedIcon: PhosphorIconsFill.list,
+                  leading: Container(
+                    padding: const EdgeInsets.all(1.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: overflowSelected ? Palette.gold : Palette.line,
                       ),
                     ),
-                    label: l.menu,
-                    on: overflowSelected,
-                    dot: menuWaits,
-                    onTap: () => _openAccountSheet(context, shownPaths, here),
+                    child: GoldAvatar(initials: user?.initials ?? '', size: 24),
                   ),
-                ],
-              ),
+                  label: l.menu,
+                  on: overflowSelected,
+                  dot: menuWaits,
+                  onTap: () => _openAccountSheet(context, shownPaths, here),
+                ),
+              ],
             ),
           ),
         ),
@@ -2634,22 +2647,26 @@ class _MenuTile extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
                 color: accent,
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(9),
               ),
-              child: Icon(dest.selectedIcon, size: 20, color: Palette.night),
+              child: Icon(dest.selectedIcon, size: 16, color: Palette.night),
             ),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
+                  // Two lines rather than « Calendrier pro… ».
                   child: Text(
                     dest.label,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleSmall?.copyWith(
+                      fontSize: 15,
+                      height: 1.15,
                       fontWeight: FontWeight.w600,
                       color: selected ? accent : Palette.text,
                     ),

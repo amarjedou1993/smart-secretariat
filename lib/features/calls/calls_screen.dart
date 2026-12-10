@@ -162,34 +162,37 @@ class _QuickLine extends ConsumerWidget {
               const SizedBox(height: Space.sm),
               Container(
                 height: 40,
+                width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: Space.m),
                 decoration: BoxDecoration(
                   color: Palette.gold.withValues(alpha: .14),
                   borderRadius: BorderRadius.circular(Radii.chip),
                   border: Border.all(color: Palette.gold.withValues(alpha: .4)),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      PhosphorIconsFill.phone,
-                      size: 16,
-                      color: Palette.gold,
-                    ),
-                    const SizedBox(width: Space.s),
-                    Flexible(
-                      child: Text(
+                // Full width, and the word shrinks rather than « Appel… ».
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        PhosphorIconsFill.phone,
+                        size: 16,
+                        color: Palette.gold,
+                      ),
+                      const SizedBox(width: Space.s),
+                      Text(
                         l.callAction,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        softWrap: false,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Palette.gold,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -253,7 +256,7 @@ class _CallRow extends ConsumerWidget {
                           kind,
                           '${dayHeading(context, l, c.createdAt, ref.read(clockProvider)())} ${hm(context, c.createdAt)}',
                           if (talked != null) clockOf(talked),
-                        ].join(' · '),
+                        ].map(isolate).join(' · '),
                         maxLines: 2,
                         style: text.bodySmall,
                       ),

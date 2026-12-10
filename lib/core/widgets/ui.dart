@@ -159,26 +159,24 @@ class PillButton extends StatelessWidget {
       textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
       elevation: const WidgetStatePropertyAll(0),
     );
-    // A button label never wraps: a long one shrinks a little instead
-    // (« Enregistrer un visiteur » in a phone's half-width action bar).
+    // A button label never wraps nor ends in « … »: a long one shrinks a
+    // little instead (« Enregistrer un visiteur » in a phone's half-width
+    // action bar), with or without its icon.
     final child = icon == null
         ? FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(label, maxLines: 1, softWrap: false),
           )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              icon!,
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon!,
+                const SizedBox(width: 8),
+                Text(label, maxLines: 1, softWrap: false),
+              ],
+            ),
           );
     return TextButton(onPressed: onPressed, style: style, child: child);
   }
@@ -640,6 +638,15 @@ class PersonPortrait extends StatelessWidget {
 /// direction, so punctuation stays where it was typed ("FR et AR." and not
 /// ".FR et AR"), and Arabic inside the French interface too.
 String isolate(String s) => s.isEmpty ? s : '\u2068$s\u2069';
+
+/// Facts joined by « · », each in its own direction: an Arabic category
+/// beside a French department name, or a Latin name beside « 24 د », keeps
+/// its order in both interfaces.
+String facts(Iterable<String?> parts) => parts
+    .whereType<String>()
+    .where((s) => s.isNotEmpty)
+    .map(isolate)
+    .join(' · ');
 
 final _arabic = RegExp(
   r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',

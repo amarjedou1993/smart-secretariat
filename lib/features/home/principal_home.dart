@@ -234,7 +234,7 @@ class _NowCard extends ConsumerWidget {
     final _NowData data = switch (()) {
       _ when inside.isNotEmpty => (
         l.homeInAudience,
-        inside.map((v) => v.visitorName).join(' · '),
+        inside.map((v) => v.visitorName).map(isolate).join(' · '),
         inside.first.organisation ??
             categoryName(context, cats[inside.first.categoryId]),
         duration(l, now.difference(inside.first.admittedAt ?? now)),
@@ -257,10 +257,10 @@ class _NowCard extends ConsumerWidget {
       _ when waiting.isNotEmpty => (
         l.homeNextVisitor,
         waiting.first.visitorName,
-        [
+        facts([
           categoryName(context, cats[waiting.first.categoryId]),
-          ?waiting.first.organisation,
-        ].where((s) => s.isNotEmpty).join(' · '),
+          waiting.first.organisation,
+        ]),
         duration(l, now.difference(waiting.first.arrivedAt)),
         categoryColor(cats[waiting.first.categoryId]),
         categoryIcon(cats[waiting.first.categoryId]),
@@ -364,7 +364,7 @@ class _NowCard extends ConsumerWidget {
                 const SizedBox(height: Space.xs),
                 Text(
                   subtitle,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodyMedium?.copyWith(color: Palette.muted),
                 ),
@@ -487,8 +487,10 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
           },
           kind: l.homeKindFolder,
           title: f.subject,
-          meta:
-              '${f.fromName(ar)} · ${waitedFor(l, now.difference(f.receivedAt))}',
+          meta: facts([
+            f.fromName(ar),
+            waitedFor(l, now.difference(f.receivedAt)),
+          ]),
           action: sg ? l.folderVisa : l.folderSign,
           onAction: () =>
               sg ? visaFolder(context, ref, f) : signFolder(context, ref, f),
@@ -506,7 +508,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
           color: r.urgent ? Palette.alert : const Color(0xFF8FB8D0),
           kind: r.isMeeting ? l.homeKindMeetingRequest : l.homeKindAudience,
           title: r.subject,
-          meta: '${r.fromName} · ${waitedFor(l, now.difference(r.createdAt))}',
+          meta: facts([r.fromName, waitedFor(l, now.difference(r.createdAt))]),
           action: l.homeReply,
           onAction: () => showAudienceSheet(context, r, decider: true),
           onOpen: () => showAudienceSheet(context, r, decider: true),
@@ -820,7 +822,10 @@ class _DecideRow extends ConsumerWidget {
                         meta,
                         Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: [Flexible(child: action), more],
+                          children: [
+                            Flexible(child: action),
+                            more,
+                          ],
                         ),
                       ],
                     )
@@ -1012,11 +1017,7 @@ class _TimelineRow extends StatelessWidget {
                           const SizedBox(width: Space.xs),
                           Flexible(
                             child: Text(
-                              [
-                                hmRange(context, start, end),
-                                if (subtitle != null && subtitle!.isNotEmpty)
-                                  subtitle!,
-                              ].join(' · '),
+                              facts([hmRange(context, start, end), subtitle]),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall?.copyWith(

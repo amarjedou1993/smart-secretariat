@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/tile_pattern.dart';
 import '../theme/tokens.dart';
 
 /// Decorative elements drawn from Mauritanian architecture: the carved
@@ -159,31 +160,38 @@ class _StarLatticePainter extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    // Stars on the edges are cut, never drawn outside the box.
-    canvas.clipRect(Offset.zero & size);
-    final p = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final r = cell * .32;
-    for (double y = 0; y < size.height + cell; y += cell) {
-      for (double x = 0; x < size.width + cell; x += cell) {
-        final c = Offset(x, y);
+  void paint(Canvas canvas, Size size) => TilePattern.paint(
+    canvas,
+    Offset.zero & size,
+    key: ('stars', cell, color),
+    cell: cell,
+    draw: (c, cell) {
+      final p = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
+      final r = cell * .32;
+      // One star per tile corner; the tile clips each to its quarter.
+      for (final centre in [
+        Offset.zero,
+        Offset(cell, 0),
+        Offset(0, cell),
+        Offset(cell, cell),
+      ]) {
         // Two overlapping squares = eight-pointed star.
         for (final rot in [0.0, math.pi / 4]) {
           final path = Path();
           for (var i = 0; i < 4; i++) {
             final a = rot + i * math.pi / 2;
-            final pt = c + Offset(math.cos(a) * r, math.sin(a) * r);
+            final pt = centre + Offset(math.cos(a) * r, math.sin(a) * r);
             i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
           }
           path.close();
-          canvas.drawPath(path, p);
+          c.drawPath(path, p);
         }
       }
-    }
-  }
+    },
+  );
 
   @override
   bool shouldRepaint(_StarLatticePainter old) =>
