@@ -62,13 +62,21 @@ void main() {
     'directeur@demo.mr',
     'sg@demo.mr',
   ]) {
-    for (final size in sizes) {
-      testWidgets('$who ${size.width.toInt()}x${size.height.toInt()}', (
+    // The phone sizes again with large system text (130 %), as people who
+    // enlarge it in Android settings will see the app.
+    for (final (size, scale) in [
+      for (final size in sizes) (size, 1.0),
+      (const Size(412, 915), 1.3),
+    ]) {
+      testWidgets('$who ${size.width.toInt()}x${size.height.toInt()}'
+          '${scale == 1 ? '' : ' text ${(scale * 100).round()} %'}', (
         tester,
       ) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final auth = FakeAuthRepository();
         if (who == 'minister') {
           auth.profile = DemoData.ministerProfile;

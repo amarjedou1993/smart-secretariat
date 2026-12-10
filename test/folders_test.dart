@@ -134,7 +134,7 @@ void main() {
       findText('Convention de restauration des manuscrits de Chinguetti'),
       findsWidgets, // in the list and in the detail pane
     );
-    await tester.tap(findText('Signé').first);
+    await tester.tap(findText('Marquer signé').first);
     await tester.pumpAndSettle();
     expect((await _folder(c, 'fol-d1')).status, FolderStatus.signed);
     await tester.tap(findText('Rétablir'));

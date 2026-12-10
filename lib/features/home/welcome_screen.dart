@@ -331,7 +331,8 @@ class WelcomeScreen extends ConsumerWidget {
                   )
                 else
                   SizedBox(
-                    height: 176,
+                    // The text rows grow with the system text size.
+                    height: 96 + MediaQuery.textScalerOf(context).scale(80),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       clipBehavior: Clip.none,

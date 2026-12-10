@@ -254,7 +254,11 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 return SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: cols,
-                    mainAxisExtent: cell * 1.08 + (w < 600 ? 78 : 92),
+                    // The text rows grow with the system text size.
+                    mainAxisExtent:
+                        cell * 1.08 +
+                        MediaQuery.textScalerOf(context)
+                            .scale(w < 600 ? 78 : 92),
                     mainAxisSpacing: Space.l,
                     crossAxisSpacing: gap,
                   ),
@@ -286,7 +290,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 return SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: cols,
-                    mainAxisExtent: 128,
+                    mainAxisExtent:
+                        48 + MediaQuery.textScalerOf(context).scale(80),
                     mainAxisSpacing: Space.m,
                     crossAxisSpacing: Space.m,
                   ),

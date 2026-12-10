@@ -2268,7 +2268,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get folderOverdue => 'En retard';
 
   @override
-  String get folderSign => 'Signé';
+  String get folderSign => 'Marquer signé';
 
   @override
   String get folderReturn => 'Retourner';

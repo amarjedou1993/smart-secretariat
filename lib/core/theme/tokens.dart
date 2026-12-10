@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// Identity preview (review builds only): gold kept for the one main
-/// action and the active state; quieter outlines, links, counters and icon
-/// discs; lighter cards (fainter edge, softer shadow, flatter fill).
-/// `--dart-define=LOOK_QUIET=true`.
-const lookQuiet = bool.fromEnvironment('LOOK_QUIET');
+/// Quiet gold, chosen by Amar on 2026-12-10: gold kept for the one main
+/// action, the active state, alerts and the crest; outlines, links,
+/// counters and icon discs in cream; lighter cards (fainter edge, softer
+/// shadow, flatter fill). `--dart-define=LOOK_QUIET=false` shows the former
+/// look in review builds.
+const lookQuiet = bool.fromEnvironment('LOOK_QUIET', defaultValue: true);
 
 /// Design tokens of the "Nuit et lumière" direction (final mockups, Dec 2026).
 ///

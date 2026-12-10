@@ -87,6 +87,9 @@ void main() {
     expect(findText('Annuaire'), findsOneWidget);
     // The running build is named at the bottom of the menu.
     expect(findText('Version dev', skipOffstage: false), findsOneWidget);
+    // The language switch sits at the end of the menu: scroll to it.
+    await tester.ensureVisible(findText('العربية'));
+    await tester.pumpAndSettle();
     await tester.tap(findText('العربية'));
     await tester.pumpAndSettle();
     expect(findText('Annuaire'), findsNothing);

@@ -57,7 +57,7 @@ void main() {
     expect(findText("Aujourd'hui"), findsWidgets);
     final before = c.read(waitingFoldersProvider).length;
     expect(before, greaterThan(0));
-    await tester.tap(findText('Signé').first);
+    await tester.tap(findText('Marquer signé').first);
     await tester.pumpAndSettle();
     expect(c.read(waitingFoldersProvider).length, before - 1);
   });

@@ -1408,9 +1408,11 @@ class _BottomNav extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // A small spring: the bar and icon overshoot a touch and
+              // settle, like a native tab bar.
               AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
+                duration: const Duration(milliseconds: 360),
+                curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
                 width: on ? 22 : 0,
                 height: 3,
                 margin: const EdgeInsets.only(bottom: 7),
@@ -1420,7 +1422,8 @@ class _BottomNav extends ConsumerWidget {
                 ),
               ),
               AnimatedScale(
-                duration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 360),
+                curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
                 scale: on ? 1.08 : 1,
                 child: Stack(
                   clipBehavior: Clip.none,
@@ -2625,7 +2628,8 @@ class _MenuTile extends ConsumerWidget {
         router.go(dest.path);
       },
       child: Container(
-        height: 96,
+        // At least 96 px; grows with large system text instead of clipping.
+        constraints: const BoxConstraints(minHeight: 96),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -2644,7 +2648,7 @@ class _MenuTile extends ConsumerWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 28,
@@ -2655,6 +2659,7 @@ class _MenuTile extends ConsumerWidget {
               ),
               child: Icon(dest.selectedIcon, size: 16, color: Palette.night),
             ),
+            const SizedBox(height: Space.sm),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [

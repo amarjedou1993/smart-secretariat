@@ -4004,7 +4004,7 @@ abstract class AppLocalizations {
   /// No description provided for @folderSign.
   ///
   /// In fr, this message translates to:
-  /// **'Signé'**
+  /// **'Marquer signé'**
   String get folderSign;
 
   /// No description provided for @folderReturn.

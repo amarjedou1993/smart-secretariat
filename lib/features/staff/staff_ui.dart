@@ -464,9 +464,19 @@ class AudienceCard extends ConsumerWidget {
       ),
     );
     if (!compact) return card;
-    return Pressable(
-      onTap: () => showAudienceSheet(context, r, decider: decider),
-      child: card,
+    // The card grows into its sheet.
+    return cardHero(
+      tag: 'audience-${r.id}',
+      radius: Radii.card,
+      child: Pressable(
+        onTap: () => showAudienceSheet(
+          context,
+          r,
+          decider: decider,
+          heroTag: 'audience-${r.id}',
+        ),
+        child: card,
+      ),
     );
   }
 }
@@ -476,6 +486,7 @@ Future<void> showAudienceSheet(
   BuildContext context,
   AudienceRequest initial, {
   required bool decider,
+  Object? heroTag,
 }) async {
   // Wide windows: in the detail pane beside the list.
   if (openDetail(
@@ -485,13 +496,12 @@ Future<void> showAudienceSheet(
   )) {
     return;
   }
-  await showAppDialog<void>(
+  await showDetailSheet<void>(
     context: context,
-    builder: (_) => SheetFrame(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-        child: _LiveAudience(initial: initial, decider: decider),
-      ),
+    heroTag: heroTag,
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+      child: _LiveAudience(initial: initial, decider: decider),
     ),
   );
 }

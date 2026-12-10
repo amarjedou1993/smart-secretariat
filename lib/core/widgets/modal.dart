@@ -242,6 +242,28 @@ Future<T?> showCardSheet<T>({
   );
 }
 
+/// A detail in a sheet: grown from its list card when [heroTag] names a
+/// [cardHero] on screen (phones), else a plain sheet or centred window.
+Future<T?> showDetailSheet<T>({
+  required BuildContext context,
+  required Widget child,
+  Object? heroTag,
+  double maxWidth = 560,
+}) {
+  if (heroTag == null) {
+    return showAppDialog<T>(
+      context: context,
+      builder: (_) => SheetFrame(maxWidth: maxWidth, child: child),
+    );
+  }
+  return showCardSheet<T>(
+    context: context,
+    tag: heroTag,
+    builder: (_, tag) =>
+        SheetFrame(heroTag: tag, maxWidth: maxWidth, child: child),
+  );
+}
+
 /// Content of a hero sheet: appears once the surface has landed.
 class _LateFade extends StatelessWidget {
   const _LateFade({required this.child});
