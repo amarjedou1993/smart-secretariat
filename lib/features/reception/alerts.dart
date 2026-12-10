@@ -72,6 +72,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   bool _visitsPrimed = false;
   bool _noticesPrimed = false;
   Visit? _special;
+
+  /// Rings the VIP alert again until it is answered (5 more times).
+  Timer? _specialRing;
   Summon? _summon;
   final _seenSummons = <String>{};
   final _summonStatus = <String, SummonStatus>{};
@@ -111,6 +114,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     for (final t in _timers.values) {
       t.cancel();
     }
+    _specialRing?.cancel();
     super.dispose();
   }
 
@@ -137,6 +141,18 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (c?.alert == AlertStyle.special) {
         HapticFeedback.heavyImpact();
         setState(() => _special = v);
+        // One chime is easy to miss in a meeting room: it comes back every
+        // 8 s until the alert is answered, five more times at most.
+        _specialRing?.cancel();
+        var rings = 0;
+        _specialRing = Timer.periodic(const Duration(seconds: 8), (t) {
+          if (!mounted || _special?.id != v.id || ++rings > 5) {
+            t.cancel();
+            return;
+          }
+          HapticFeedback.heavyImpact();
+          ref.read(announcerProvider).chime(Tone.urgent);
+        });
         ref
             .read(devicePresenceProvider)
             .notify(

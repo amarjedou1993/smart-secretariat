@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -74,7 +75,26 @@ class DeviceAnnouncer implements Announcer {
     }
   }
 
+  bool _contextSet = false;
+
   Future<void> _play(String asset) async {
+    if (!_contextSet) {
+      _contextSet = true;
+      // Alerts sound on the alarm stream: they are heard even when the
+      // media volume is down (the usual state of an office phone), and
+      // music or a video lowers while they play.
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        await _player.setAudioContext(
+          AudioContext(
+            android: const AudioContextAndroid(
+              contentType: AndroidContentType.sonification,
+              usageType: AndroidUsageType.alarm,
+              audioFocus: AndroidAudioFocus.gainTransientMayDuck,
+            ),
+          ),
+        );
+      }
+    }
     await _player.stop();
     await _player.play(AssetSource(asset), volume: 1);
   }
