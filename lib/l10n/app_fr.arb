@@ -379,7 +379,7 @@
       }
     }
   },
-  "queuePosition": "N° {n}",
+  "queuePosition": "Rang {n} dans la file",
   "@queuePosition": {
     "placeholders": {
       "n": {

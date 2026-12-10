@@ -121,6 +121,7 @@ class MeetingsScreen extends ConsumerWidget {
         ),
       ],
       child: SplitPane(
+        detailTop: Space.xl,
         initial: first == null
             ? null
             : SplitDetail(first.id, (_) => meetingPane(first)),

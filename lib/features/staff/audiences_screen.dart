@@ -43,6 +43,7 @@ class AudiencesScreen extends ConsumerWidget {
       title: l.audiencesTitle,
       subtitle: l.audiencesSubtitle,
       child: SplitPane(
+        detailTop: Space.xl,
         initial: pending.isNotEmpty
             ? SplitDetail(
                 pending.first.id,

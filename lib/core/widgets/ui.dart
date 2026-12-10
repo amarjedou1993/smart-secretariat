@@ -159,8 +159,13 @@ class PillButton extends StatelessWidget {
       textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
       elevation: const WidgetStatePropertyAll(0),
     );
+    // A button label never wraps: a long one shrinks a little instead
+    // (« Enregistrer un visiteur » in a phone's half-width action bar).
     final child = icon == null
-        ? Text(label)
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, softWrap: false),
+          )
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [

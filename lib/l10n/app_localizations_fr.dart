@@ -763,7 +763,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String queuePosition(int n) {
-    return 'N° $n';
+    return 'Rang $n dans la file';
   }
 
   @override

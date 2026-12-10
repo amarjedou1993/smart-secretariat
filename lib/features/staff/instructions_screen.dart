@@ -151,6 +151,7 @@ class InstructionsScreen extends ConsumerWidget {
         ),
       ],
       child: SplitPane(
+        detailTop: Space.xl,
         initial: first == null
             ? null
             : SplitDetail(
@@ -294,6 +295,12 @@ class InstructionCard extends ConsumerWidget {
     ];
 
     final compact = !full && compactCards(context);
+    final statusPill = Pill(
+      label: late ? l.late : instructionStatusName(l, i.status),
+      icon: late ? PhosphorIconsLight.warning : instructionIcon(i.status),
+      color: color,
+      filled: true,
+    );
     final Widget? primary = !compact
         ? null
         : decider && i.status == InstructionStatus.done
@@ -362,15 +369,9 @@ class InstructionCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: Space.s),
-                Pill(
-                  label: late ? l.late : instructionStatusName(l, i.status),
-                  icon: late
-                      ? PhosphorIconsLight.warning
-                      : instructionIcon(i.status),
-                  color: color,
-                  filled: true,
-                ),
+                // Phones: the status joins the facts line below, so the
+                // name keeps the width.
+                if (!compact) ...[const SizedBox(width: Space.s), statusPill],
               ],
             ),
             const SizedBox(height: 16),
@@ -391,41 +392,55 @@ class InstructionCard extends ConsumerWidget {
             ],
             const SizedBox(height: Space.m),
             // One quiet line of facts instead of a row of pills.
-            if (i.dueAt != null || i.priority != InstructionPriority.normal)
+            if (compact ||
+                i.dueAt != null ||
+                i.priority != InstructionPriority.normal)
               DefaultTextStyle.merge(
                 style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 6,
-                  runSpacing: 4,
+                  spacing: Space.sm,
+                  runSpacing: Space.s,
                   children: [
-                    if (i.priority != InstructionPriority.normal) ...[
-                      Icon(
-                        PhosphorIconsFill.flagBanner,
-                        size: 14,
-                        color: priorityColor(i.priority),
+                    if (compact) statusPill,
+                    if (i.priority != InstructionPriority.normal)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            PhosphorIconsFill.flagBanner,
+                            size: 14,
+                            color: priorityColor(i.priority),
+                          ),
+                          const SizedBox(width: Space.xs),
+                          Text(
+                            priorityName(l, i.priority),
+                            style: TextStyle(color: priorityColor(i.priority)),
+                          ),
+                        ],
                       ),
-                      Text(
-                        priorityName(l, i.priority),
-                        style: TextStyle(color: priorityColor(i.priority)),
+                    if (i.dueAt != null)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            PhosphorIconsLight.calendarBlank,
+                            size: 14,
+                            color: late ? Palette.alert : Palette.muted,
+                          ),
+                          const SizedBox(width: Space.xs),
+                          Flexible(
+                            child: Text(
+                              l.dueOn(when(context, i.dueAt!)),
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: late ? Palette.alert : Palette.muted,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                    if (i.priority != InstructionPriority.normal &&
-                        i.dueAt != null)
-                      const Text('·', style: TextStyle(color: Palette.muted)),
-                    if (i.dueAt != null) ...[
-                      Icon(
-                        PhosphorIconsLight.calendarBlank,
-                        size: 14,
-                        color: late ? Palette.alert : Palette.muted,
-                      ),
-                      Text(
-                        l.dueOn(when(context, i.dueAt!)),
-                        style: TextStyle(
-                          color: late ? Palette.alert : Palette.muted,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

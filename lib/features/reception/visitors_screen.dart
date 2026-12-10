@@ -60,7 +60,12 @@ class VisitorsScreen extends ConsumerWidget {
                 SizedBox(
                   width: box.maxWidth >= 1250 ? 400 : 320,
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                    // Starts level with the first visitor card, under the
+                    // queue's heading row.
+                    padding: EdgeInsets.only(
+                      top: Space.xl,
+                      bottom: pageEndPadding(context),
+                    ),
                     child: Column(
                       children: [
                         _WithMinister(),
@@ -1421,25 +1426,28 @@ class _Expected extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(width: Space.s),
+                            // The countdown sits under the name, so a
+                            // long name is never cut for it.
                             Expanded(
-                              child: NameText(
-                                next[i].visitorName,
-                                style: text.bodyMedium,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  NameText(
+                                    next[i].visitorName,
+                                    style: text.bodyMedium,
+                                  ),
+                                  if (i == 0)
+                                    Text(
+                                      until(next[i].start),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.bodySmall?.copyWith(
+                                        color: Palette.gold,
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                            if (i == 0) ...[
-                              const SizedBox(width: Space.s),
-                              Flexible(
-                                child: Text(
-                                  until(next[i].start),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall?.copyWith(
-                                    color: Palette.gold,
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),

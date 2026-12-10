@@ -208,6 +208,13 @@ class AudienceCard extends ConsumerWidget {
         ? actions.first
         : null;
 
+    final statusPill = Pill(
+      label: audienceStatusName(l, r.status),
+      icon: audienceIcon(r.status),
+      color: color,
+      filled: true,
+    );
+
     final card = Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
@@ -285,15 +292,12 @@ class AudienceCard extends ConsumerWidget {
                 ),
                 const Spacer(),
               ],
-              const SizedBox(width: Space.s),
-              Flexible(
-                child: Pill(
-                  label: audienceStatusName(l, r.status),
-                  icon: audienceIcon(r.status),
-                  color: color,
-                  filled: true,
-                ),
-              ),
+              // Phones: the status moves down to the details line, so the
+              // person's name keeps the whole width.
+              if (!(compact && decider)) ...[
+                const SizedBox(width: Space.s),
+                Flexible(child: statusPill),
+              ],
             ],
           ),
           const SizedBox(height: 16),
@@ -323,30 +327,42 @@ class AudienceCard extends ConsumerWidget {
           // Urgency and length as one quiet line; dates stay as chips.
           DefaultTextStyle.merge(
             style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-            child: Row(
+            child: Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.s,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (r.urgent) ...[
-                  const Icon(
-                    PhosphorIconsFill.lightning,
-                    size: 14,
-                    color: Palette.alert,
+                if (compact && decider) statusPill,
+                if (r.urgent)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        PhosphorIconsFill.lightning,
+                        size: 14,
+                        color: Palette.alert,
+                      ),
+                      const SizedBox(width: Space.xs),
+                      Text(
+                        l.audienceUrgent,
+                        style: const TextStyle(color: Palette.alert),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    l.audienceUrgent,
-                    style: const TextStyle(color: Palette.alert),
-                  ),
-                  const Text('  ·  ', style: TextStyle(color: Palette.muted)),
-                ],
-                const Icon(
-                  PhosphorIconsLight.timer,
-                  size: 14,
-                  color: Palette.muted,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  duration(l, Duration(minutes: r.minutes)),
-                  style: const TextStyle(color: Palette.muted),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      PhosphorIconsLight.timer,
+                      size: 14,
+                      color: Palette.muted,
+                    ),
+                    const SizedBox(width: Space.xs),
+                    Text(
+                      duration(l, Duration(minutes: r.minutes)),
+                      style: const TextStyle(color: Palette.muted),
+                    ),
+                  ],
                 ),
               ],
             ),

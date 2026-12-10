@@ -220,7 +220,7 @@
   "noticeCancelled": "ألغى {head} الموعد مع {name} المقرر في {from}.",
   "inDuration": "بعد {duration}",
   "unreadNotices": "{count, plural, =0{لا إشعارات جديدة} =1{إشعار جديد واحد} =2{إشعاران جديدان} few{{count} إشعارات جديدة} many{{count} إشعارًا جديدًا} other{{count} إشعار جديد}}",
-  "queuePosition": "رقم {n}",
+  "queuePosition": "الترتيب {n} في الانتظار",
   "bypassDndShort": "حتى في وضع «عدم الإزعاج»",
   "notifyRescheduleShort": "إبلاغ الأمانة بالتأجيل",
   "summon": "استدعاء",

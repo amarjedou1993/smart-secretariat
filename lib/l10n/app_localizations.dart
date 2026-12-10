@@ -1418,7 +1418,7 @@ abstract class AppLocalizations {
   /// No description provided for @queuePosition.
   ///
   /// In fr, this message translates to:
-  /// **'N° {n}'**
+  /// **'Rang {n} dans la file'**
   String queuePosition(int n);
 
   /// No description provided for @bypassDndShort.

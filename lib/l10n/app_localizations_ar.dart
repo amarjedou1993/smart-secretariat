@@ -756,7 +756,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String queuePosition(int n) {
-    return 'رقم $n';
+    return 'الترتيب $n في الانتظار';
   }
 
   @override

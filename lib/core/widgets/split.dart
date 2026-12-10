@@ -25,7 +25,12 @@ class SplitPane extends StatefulWidget {
     this.initial,
     this.placeholder,
     this.minWidth = 900,
+    this.detailTop = 0,
   });
+
+  /// Space above the detail pane, so it starts level with the first card
+  /// when the list opens with a section heading.
+  final double detailTop;
 
   /// The scrolling list (usually a ListView).
   final Widget list;
@@ -69,8 +74,9 @@ class _SplitPaneState extends State<SplitPane> {
                 children: [
                   Expanded(child: widget.list),
                   const SizedBox(width: Space.l),
-                  SizedBox(
+                  Container(
                     width: paneWidth,
+                    padding: EdgeInsets.only(top: widget.detailTop),
                     child: _Pane(
                       detail: shown,
                       placeholder: widget.placeholder,
