@@ -72,6 +72,11 @@ abstract final class Palette {
   /// Counters beside headings.
   static const counter = lookQuiet ? muted : goldLight;
 
+  /// Boxed look, Apple's three layers: page, box, box inside the box.
+  static const boxOuter = Color(0xFF0E3428);
+  static const boxInner = Color(0xFF1B4B3B);
+  static const boxInnerHigh = Color(0xFF1F5241);
+
   /// Soft drop shadow under raised surfaces.
   static const shadow = Color(0x66000000);
 }
@@ -133,6 +138,12 @@ const lookSansTitles = bool.fromEnvironment(
 );
 const lookPlain = bool.fromEnvironment('LOOK_PLAIN', defaultValue: true);
 
+/// Preview asked by Amar on 2026-12-11 (« like Apple's apps, box inside
+/// box »): every section is a box, and what sits inside it is a smaller,
+/// lighter box with concentric corners (Apple's grouped background
+/// layers). Off until Amar picks it: `--dart-define=LOOK_BOXED=true`.
+const lookBoxed = bool.fromEnvironment('LOOK_BOXED', defaultValue: false);
+
 abstract final class Fonts {
   /// Display serif for titles, times and names.
   static const serif = lookSansTitles ? 'PlusJakartaSans' : 'EBGaramond';
@@ -162,6 +173,11 @@ abstract final class Radii {
   static const card = 24.0;
   static const chip = 999.0;
   static const field = 16.0;
+
+  /// Boxed look: the outer box, and the boxes inside it (outer radius
+  /// minus the box padding, so the corners stay concentric).
+  static const box = 28.0;
+  static const inner = 16.0;
 }
 
 /// Minimum interactive size (accessibility).

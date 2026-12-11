@@ -108,37 +108,38 @@ class InstructionsScreen extends ConsumerWidget {
         : Padding(
             key: ValueKey('section-$label'),
             padding: const EdgeInsets.only(bottom: Space.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SectionHeading(label: label, count: items.length),
-                const SizedBox(height: Space.m),
-                if (items.isEmpty && loading)
-                  const SkeletonList(count: 3, height: 168)
-                else if (items.isEmpty)
-                  EmptyState(
-                    icon: PhosphorIconsLight.checkCircle,
-                    message: l.noOpenInstructions,
-                    art: EmptyArt.night,
-                  ),
-                ShowMore<Instruction>(
-                  items: items,
-                  keyOf: (i) => i.id,
-                  builder: (context, item, k) => Padding(
-                    padding: const EdgeInsets.only(bottom: Space.m),
-                    child: Reveal(
-                      index: k,
-                      child: SplitSelectable(
-                        id: item.id,
-                        child: InstructionCard(
-                          instruction: item,
-                          decider: true,
+            child: BoxSection(
+              heading: SectionHeading(label: label, count: items.length),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (items.isEmpty && loading)
+                    const SkeletonList(count: 3, height: 168)
+                  else if (items.isEmpty)
+                    EmptyState(
+                      icon: PhosphorIconsLight.checkCircle,
+                      message: l.noOpenInstructions,
+                      art: EmptyArt.night,
+                    ),
+                  ShowMore<Instruction>(
+                    items: items,
+                    keyOf: (i) => i.id,
+                    builder: (context, item, k) => Padding(
+                      padding: const EdgeInsets.only(bottom: Space.m),
+                      child: Reveal(
+                        index: k,
+                        child: SplitSelectable(
+                          id: item.id,
+                          child: InstructionCard(
+                            instruction: item,
+                            decider: true,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
     return AppShell(
@@ -327,22 +328,28 @@ class InstructionCard extends ConsumerWidget {
           .read(staffServiceProvider)
           .report(i, InstructionStatus.acknowledged),
       child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(
-            color: i.isOpen || i.status == InstructionStatus.done
-                ? color.withValues(alpha: .5)
-                : Palette.stroke,
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(
+              color: i.isOpen || i.status == InstructionStatus.done
+                  ? color.withValues(alpha: .5)
+                  : Palette.stroke,
+            ),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [
+                Color.alphaBlend(
+                  color.withValues(alpha: .1),
+                  Palette.surfaceTop,
+                ),
+                Palette.surfaceLow,
+              ],
+            ),
+            boxShadow: Elevation.card,
           ),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              Color.alphaBlend(color.withValues(alpha: .1), Palette.surfaceTop),
-              Palette.surfaceLow,
-            ],
-          ),
-          boxShadow: Elevation.card,
         ),
         padding: const EdgeInsets.all(Space.l - 4),
         child: Column(

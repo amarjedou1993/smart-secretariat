@@ -300,7 +300,12 @@ class SectionHeading extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: text.titleLarge,
+                  style: isInnerBox(context)
+                      ? text.titleLarge?.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        )
+                      : text.titleLarge,
                 ),
               ),
               if (count != null) ...[

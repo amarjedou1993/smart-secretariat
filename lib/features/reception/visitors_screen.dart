@@ -126,122 +126,130 @@ class _Queue extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         for (final w in leading) SliverToBoxAdapter(child: w),
-        if (header)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Space.m),
-              child: SectionHeading(
-                label: l.waitingNow,
-                count: waiting.length,
-                trailing:
-                    canReorder &&
-                        waiting.length > 1 &&
-                        MediaQuery.sizeOf(context).width >= 600
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            PhosphorIconsLight.arrowsDownUp,
-                            size: 16,
-                            color: Palette.muted,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              l.dragToReorder,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      )
-                    : null,
-              ),
-            ),
-          ),
-        if (failedEmpty(visitsAsync))
-          SliverToBoxAdapter(
-            child: _Frame(
-              child: LoadError(
-                onRetry: () => ref.invalidate(todayVisitsProvider),
-              ),
-            ),
-          )
-        else if (loading)
-          const SliverToBoxAdapter(child: SkeletonList(count: 3, height: 120))
-        else if (waiting.isEmpty)
-          SliverToBoxAdapter(
-            child: _Frame(
-              child: EmptyState(
-                icon: PhosphorIconsLight.couch,
-                message: l.emptyQueue,
-                art: EmptyArt.tea,
-              ),
-            ),
-          )
-        else
-          SliverReorderableList(
-            itemCount: waiting.length,
-            onReorderItem: (from, to) {
-              HapticFeedback.selectionClick();
-              ref.read(receptionProvider).move(waiting, from, to);
-            },
-            proxyDecorator: (child, index, animation) => AnimatedBuilder(
-              animation: animation,
-              builder: (context, child) => Transform.scale(
-                scale: 1 + .02 * Curves.easeOut.transform(animation.value),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0x55000000),
-                        blurRadius: 30 * animation.value,
-                        offset: Offset(0, 12 * animation.value),
-                      ),
-                    ],
-                  ),
-                  child: child,
-                ),
-              ),
-              child: Material(type: MaterialType.transparency, child: child),
-            ),
-            itemBuilder: (context, i) {
-              final v = waiting[i];
-              final card = Padding(
+        // Boxed look: the queue sits in one box, its cards inside it.
+        _queueBox(context, [
+          if (header)
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: const EdgeInsets.only(bottom: Space.m),
-                child: Reveal(
-                  index: i,
-                  child: VisitCard(
-                    visit: v,
-                    position: i + 1,
-                    dragHandle: canReorder && !touch && waiting.length > 1
-                        ? ReorderableDragStartListener(
-                            index: i,
-                            child: const MouseRegion(
-                              cursor: SystemMouseCursors.grab,
-                              child: Padding(
-                                padding: EdgeInsets.all(8),
-                                child: Icon(
-                                  PhosphorIconsLight.dotsSixVertical,
-                                  color: Palette.muted,
-                                ),
+                child: SectionHeading(
+                  label: l.waitingNow,
+                  count: waiting.length,
+                  trailing:
+                      canReorder &&
+                          waiting.length > 1 &&
+                          MediaQuery.sizeOf(context).width >= 600
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              PhosphorIconsLight.arrowsDownUp,
+                              size: 16,
+                              color: Palette.muted,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                l.dragToReorder,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
                               ),
                             ),
-                          )
-                        : null,
+                          ],
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          if (failedEmpty(visitsAsync))
+            SliverToBoxAdapter(
+              child: _Frame(
+                child: LoadError(
+                  onRetry: () => ref.invalidate(todayVisitsProvider),
+                ),
+              ),
+            )
+          else if (loading)
+            const SliverToBoxAdapter(child: SkeletonList(count: 3, height: 120))
+          else if (waiting.isEmpty)
+            SliverToBoxAdapter(
+              child: _Frame(
+                child: EmptyState(
+                  icon: PhosphorIconsLight.couch,
+                  message: l.emptyQueue,
+                  art: EmptyArt.tea,
+                ),
+              ),
+            )
+          else
+            SliverReorderableList(
+              itemCount: waiting.length,
+              onReorderItem: (from, to) {
+                HapticFeedback.selectionClick();
+                ref.read(receptionProvider).move(waiting, from, to);
+              },
+              proxyDecorator: (child, index, animation) => AnimatedBuilder(
+                animation: animation,
+                builder: (context, child) => Transform.scale(
+                  scale: 1 + .02 * Curves.easeOut.transform(animation.value),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0x55000000),
+                          blurRadius: 30 * animation.value,
+                          offset: Offset(0, 12 * animation.value),
+                        ),
+                      ],
+                    ),
+                    child: child,
                   ),
                 ),
-              );
-              return KeyedSubtree(
-                key: ValueKey(v.id),
-                child: canReorder && touch
-                    ? ReorderableDelayedDragStartListener(index: i, child: card)
-                    : card,
-              );
-            },
-          ),
+                child: Material(type: MaterialType.transparency, child: child),
+              ),
+              itemBuilder: (context, i) {
+                final v = waiting[i];
+                final card = Padding(
+                  padding: const EdgeInsets.only(bottom: Space.m),
+                  child: Reveal(
+                    index: i,
+                    child: VisitCard(
+                      visit: v,
+                      position: i + 1,
+                      dragHandle: canReorder && !touch && waiting.length > 1
+                          ? ReorderableDragStartListener(
+                              index: i,
+                              child: const MouseRegion(
+                                cursor: SystemMouseCursors.grab,
+                                child: Padding(
+                                  padding: EdgeInsets.all(8),
+                                  child: Icon(
+                                    PhosphorIconsLight.dotsSixVertical,
+                                    color: Palette.muted,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                );
+                return KeyedSubtree(
+                  key: ValueKey(v.id),
+                  child: canReorder && touch
+                      ? ReorderableDelayedDragStartListener(
+                          index: i,
+                          child: card,
+                        )
+                      : card,
+                );
+              },
+            ),
+        ]),
+        if (lookBoxed)
+          const SliverToBoxAdapter(child: SizedBox(height: Space.l)),
         for (final w in trailing) SliverToBoxAdapter(child: w),
         const SliverToBoxAdapter(child: SizedBox(height: Space.l)),
         // Room for the floating phone bar.
@@ -424,33 +432,36 @@ class VisitCard extends ConsumerWidget {
             container: true,
             label: '${l.queuePosition(position)}, ${v.visitorName}',
             child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.card),
-                border: Border.all(
-                  color: first
-                      ? Palette.gold.withValues(alpha: .75)
-                      : Palette.stroke,
-                  width: first ? 1.3 : 1,
-                ),
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.topStart,
-                  end: AlignmentDirectional.bottomEnd,
-                  colors: [
-                    Color.alphaBlend(
-                      color.withValues(alpha: first ? .16 : .07),
-                      Palette.surfaceTop,
-                    ),
-                    Palette.surfaceLow,
+              decoration: boxed(
+                context,
+                BoxDecoration(
+                  borderRadius: BorderRadius.circular(Radii.card),
+                  border: Border.all(
+                    color: first
+                        ? Palette.gold.withValues(alpha: .75)
+                        : Palette.stroke,
+                    width: first ? 1.3 : 1,
+                  ),
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: [
+                      Color.alphaBlend(
+                        color.withValues(alpha: first ? .16 : .07),
+                        Palette.surfaceTop,
+                      ),
+                      Palette.surfaceLow,
+                    ],
+                  ),
+                  boxShadow: [
+                    ...Elevation.card,
+                    if (first)
+                      BoxShadow(
+                        color: Palette.gold.withValues(alpha: .16),
+                        blurRadius: 30,
+                      ),
                   ],
                 ),
-                boxShadow: [
-                  ...Elevation.card,
-                  if (first)
-                    BoxShadow(
-                      color: Palette.gold.withValues(alpha: .16),
-                      blurRadius: 30,
-                    ),
-                ],
               ),
               clipBehavior: Clip.antiAlias,
               child: LayoutBuilder(
@@ -960,6 +971,21 @@ class _Position extends StatelessWidget {
   }
 }
 
+Widget _queueBox(BuildContext context, List<Widget> slivers) {
+  if (!lookBoxed) return SliverMainAxisGroup(slivers: slivers);
+  final pad = MediaQuery.sizeOf(context).width < 600 ? Space.s : Space.m;
+  return DecoratedSliver(
+    decoration: cardDecoration(context),
+    sliver: SliverPadding(
+      padding: EdgeInsets.fromLTRB(pad, pad + Space.xs, pad, 0),
+      sliver: BoxLevel(
+        level: BoxLevel.of(context) + 1,
+        child: SliverMainAxisGroup(slivers: slivers),
+      ),
+    ),
+  );
+}
+
 class _Frame extends StatelessWidget {
   const _Frame({required this.child});
   final Widget child;
@@ -967,11 +993,14 @@ class _Frame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     width: double.infinity,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(Radii.card),
-      border: Border.all(color: Palette.stroke),
-      gradient: Elevation.fill,
-      boxShadow: Elevation.card,
+    decoration: boxed(
+      context,
+      BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.stroke),
+        gradient: Elevation.fill,
+        boxShadow: Elevation.card,
+      ),
     ),
     child: child,
   );
@@ -1008,17 +1037,20 @@ class _WithMinister extends ConsumerWidget {
       alignment: Alignment.topCenter,
       child: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(
-            color: busy
-                ? Palette.gold.withValues(alpha: .7)
-                : available
-                ? Palette.stroke
-                : unavailableColor.withValues(alpha: .45),
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(
+              color: busy
+                  ? Palette.gold.withValues(alpha: .7)
+                  : available
+                  ? Palette.stroke
+                  : unavailableColor.withValues(alpha: .45),
+            ),
+            gradient: Elevation.fill,
+            boxShadow: Elevation.card,
           ),
-          gradient: Elevation.fill,
-          boxShadow: Elevation.card,
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -1271,90 +1303,91 @@ class _Received extends ConsumerWidget {
           );
     final received = visits.where((v) => v.status == VisitStatus.done).length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(label: l.receivedToday, count: received),
-        const SizedBox(height: Space.m),
-        if (visits.isEmpty)
-          _Frame(
-            child: Padding(
-              padding: const EdgeInsets.all(Space.m),
-              child: Row(
-                children: [
-                  const Icon(
-                    PhosphorIconsLight.coffee,
-                    size: 20,
-                    color: Palette.muted,
-                  ),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      l.receivedNone,
-                      style: text.bodyMedium?.copyWith(color: Palette.muted),
+    return BoxSection(
+      heading: SectionHeading(label: l.receivedToday, count: received),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (visits.isEmpty)
+            _Frame(
+              child: Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: Row(
+                  children: [
+                    const Icon(
+                      PhosphorIconsLight.coffee,
+                      size: 20,
+                      color: Palette.muted,
                     ),
-                  ),
-                ],
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Text(
+                        l.receivedNone,
+                        style: text.bodyMedium?.copyWith(color: Palette.muted),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            _Frame(
+              child: ShowMore<Visit>(
+                items: visits,
+                builder: (context, _, i) => Column(
+                  children: [
+                    if (i > 0) const Divider(height: 1, color: Palette.line),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.m,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: categoryColor(
+                                categories[visits[i].categoryId],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: Space.m),
+                          Expanded(
+                            child: Text(
+                              visits[i].visitorName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodyMedium?.copyWith(
+                                color: visits[i].status == VisitStatus.left
+                                    ? Palette.muted
+                                    : Palette.text,
+                              ),
+                            ),
+                          ),
+                          if (visits[i].status == VisitStatus.left)
+                            Text(l.visitorLeft, style: text.bodySmall)
+                          else
+                            Text(
+                              hm(
+                                context,
+                                visits[i].admittedAt ?? visits[i].arrivedAt,
+                              ),
+                              style: text.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          )
-        else
-          _Frame(
-            child: ShowMore<Visit>(
-              items: visits,
-              builder: (context, _, i) => Column(
-                children: [
-                  if (i > 0) const Divider(height: 1, color: Palette.line),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: categoryColor(
-                              categories[visits[i].categoryId],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: Space.m),
-                        Expanded(
-                          child: Text(
-                            visits[i].visitorName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodyMedium?.copyWith(
-                              color: visits[i].status == VisitStatus.left
-                                  ? Palette.muted
-                                  : Palette.text,
-                            ),
-                          ),
-                        ),
-                        if (visits[i].status == VisitStatus.left)
-                          Text(l.visitorLeft, style: text.bodySmall)
-                        else
-                          Text(
-                            hm(
-                              context,
-                              visits[i].admittedAt ?? visits[i].arrivedAt,
-                            ),
-                            style: text.bodySmall,
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        const SizedBox(height: Space.l),
-        const _Expected(),
-      ],
+          const SizedBox(height: Space.l),
+          const _Expected(),
+        ],
+      ),
     );
   }
 }
@@ -1391,79 +1424,81 @@ class _Expected extends ConsumerWidget {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeading(label: l.expectedToday, count: next.length),
-        const SizedBox(height: Space.m),
-        _Frame(
-          child: next.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(Space.m),
-                  child: Text(
-                    l.expectedNone,
-                    style: text.bodyMedium?.copyWith(color: Palette.muted),
-                  ),
-                )
-              : Column(
-                  children: [
-                    for (var i = 0; i < next.length && i < 6; i++) ...[
-                      if (i > 0) const Divider(height: 1, color: Palette.line),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Space.m,
-                          vertical: Space.sm,
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              hm(context, next[i].start),
-                              style: text.titleSmall?.copyWith(
-                                color: i == 0 ? Palette.gold : Palette.text,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+    return BoxSection(
+      heading: SectionHeading(label: l.expectedToday, count: next.length),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Frame(
+            child: next.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.all(Space.m),
+                    child: Text(
+                      l.expectedNone,
+                      style: text.bodyMedium?.copyWith(color: Palette.muted),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (var i = 0; i < next.length && i < 6; i++) ...[
+                        if (i > 0)
+                          const Divider(height: 1, color: Palette.line),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Space.m,
+                            vertical: Space.sm,
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                hm(context, next[i].start),
+                                style: text.titleSmall?.copyWith(
+                                  color: i == 0 ? Palette.gold : Palette.text,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: Space.sm),
-                            Icon(
-                              categoryIcon(categories[next[i].categoryId]),
-                              size: 16,
-                              color: categoryColor(
-                                categories[next[i].categoryId],
+                              const SizedBox(width: Space.sm),
+                              Icon(
+                                categoryIcon(categories[next[i].categoryId]),
+                                size: 16,
+                                color: categoryColor(
+                                  categories[next[i].categoryId],
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: Space.s),
-                            // The countdown sits under the name, so a
-                            // long name is never cut for it.
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  NameText(
-                                    next[i].visitorName,
-                                    style: text.bodyMedium,
-                                  ),
-                                  if (i == 0)
-                                    Text(
-                                      until(next[i].start),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodySmall?.copyWith(
-                                        color: Palette.gold,
-                                      ),
+                              const SizedBox(width: Space.s),
+                              // The countdown sits under the name, so a
+                              // long name is never cut for it.
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    NameText(
+                                      next[i].visitorName,
+                                      style: text.bodyMedium,
                                     ),
-                                ],
+                                    if (i == 0)
+                                      Text(
+                                        until(next[i].start),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.bodySmall?.copyWith(
+                                          color: Palette.gold,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-        ),
-      ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

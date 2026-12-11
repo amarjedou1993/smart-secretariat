@@ -327,8 +327,9 @@ class _NowCard extends ConsumerWidget {
           height: 56,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: accent.withValues(alpha: .14),
+            shape: lookBoxed ? BoxShape.rectangle : BoxShape.circle,
+            borderRadius: lookBoxed ? BorderRadius.circular(Radii.inner) : null,
+            color: accent.withValues(alpha: lookBoxed ? .2 : .14),
             border: Border.all(color: accent.withValues(alpha: .5)),
           ),
           child: Icon(icon, color: accent, size: 24),
@@ -390,14 +391,13 @@ class _NowCard extends ConsumerWidget {
       curve: Curves.easeOutCubic,
       padding: const EdgeInsets.all(Space.card),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
+        borderRadius: BorderRadius.circular(cardRadius(context)),
         gradient: LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [
-            Color.lerp(Palette.surfaceHigh, accent, .1)!,
-            Palette.surface,
-          ],
+          colors: lookBoxed
+              ? [Color.lerp(Palette.boxOuter, accent, .12)!, Palette.boxOuter]
+              : [Color.lerp(Palette.surfaceHigh, accent, .1)!, Palette.surface],
         ),
         border: Border.all(color: accent.withValues(alpha: .35)),
         boxShadow: Elevation.card,
@@ -431,7 +431,7 @@ class _NowCard extends ConsumerWidget {
       container: true,
       child: onTap == null
           ? card
-          : Pressable(onTap: onTap, radius: Radii.card, child: card),
+          : Pressable(onTap: onTap, radius: cardRadius(context), child: card),
     );
   }
 }
@@ -596,45 +596,40 @@ class _DecideSection extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final items = decideItems(context, ref);
     final more = items.length - _shown;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Heading(title: l.homeDecide, count: items.length),
-        const SizedBox(height: Space.m),
-        if (items.isEmpty)
-          const _DecideNone()
-        else
-          _DecideList(
-            items: items.take(_shown).toList(),
-            footer: more > 0
-                ? InkWell(
-                    onTap: () => context.go('/decide'),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.m),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            l.homeDecideMore(more),
-                            style: text.labelLarge?.copyWith(
+    return BoxSection(
+      heading: _Heading(title: l.homeDecide, count: items.length),
+      child: items.isEmpty
+          ? const _DecideNone()
+          : _DecideList(
+              items: items.take(_shown).toList(),
+              footer: more > 0
+                  ? InkWell(
+                      onTap: () => context.go('/decide'),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: Space.m),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              l.homeDecideMore(more),
+                              style: text.labelLarge?.copyWith(
+                                color: Palette.gold,
+                              ),
+                            ),
+                            const SizedBox(width: Space.xs),
+                            Icon(
+                              isArabic(context)
+                                  ? PhosphorIconsLight.arrowLeft
+                                  : PhosphorIconsLight.arrowRight,
+                              size: 16,
                               color: Palette.gold,
                             ),
-                          ),
-                          const SizedBox(width: Space.xs),
-                          Icon(
-                            isArabic(context)
-                                ? PhosphorIconsLight.arrowLeft
-                                : PhosphorIconsLight.arrowRight,
-                            size: 16,
-                            color: Palette.gold,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  )
-                : null,
-          ),
-      ],
+                    )
+                  : null,
+            ),
     );
   }
 }
@@ -675,14 +670,16 @@ class _DecideList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Palette.surface,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: Palette.stroke),
-        boxShadow: Elevation.card,
-      ),
+      decoration: lookBoxed
+          ? cardDecoration(context)
+          : BoxDecoration(
+              color: Palette.surface,
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(color: Palette.stroke),
+              boxShadow: Elevation.card,
+            ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Radii.card),
+        borderRadius: BorderRadius.circular(cardRadius(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -894,16 +891,9 @@ class _TodaySection extends ConsumerWidget {
               ),
         ]..sort((a, b) => a.$1.compareTo(b.$1));
 
-    return Column(
+    final timeline = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Heading(
-          title: l.homeToday,
-          count: entries.where((e) => e.$2.isAfter(now)).length,
-          action: l.seeAll,
-          onAction: () => context.go('/agenda'),
-        ),
-        const SizedBox(height: Space.m),
         if (entries.isEmpty)
           Text(
             l.homeTodayEmpty,
@@ -923,6 +913,31 @@ class _TodaySection extends ConsumerWidget {
               last: i == entries.length - 1,
             ),
       ],
+    );
+    return BoxSection(
+      heading: _Heading(
+        title: l.homeToday,
+        count: entries.where((e) => e.$2.isAfter(now)).length,
+        action: l.seeAll,
+        onAction: () => context.go('/agenda'),
+      ),
+      // Boxed look: the timeline sits in its own box inside the section.
+      child: lookBoxed
+          ? Builder(
+              builder: (context) => DecoratedBox(
+                decoration: cardDecoration(context),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.sm,
+                    Space.s,
+                    Space.sm,
+                    0,
+                  ),
+                  child: timeline,
+                ),
+              ),
+            )
+          : timeline,
     );
   }
 }
@@ -968,13 +983,18 @@ class _TimelineRow extends StatelessWidget {
                 width: 64,
                 child: Padding(
                   padding: const EdgeInsets.only(top: Space.sm),
-                  child: Text(
-                    hm(context, start),
-                    style: text.titleLarge?.copyWith(
-                      fontFamily: Fonts.serif,
-                      fontWeight: FontWeight.w400,
-                      fontFeatures: serifFeatures,
-                      color: live ? Palette.goldLight : Palette.text,
+                  // One line in every language ("09:00" wrapped in Arabic).
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.topStart,
+                    child: Text(
+                      hm(context, start),
+                      style: text.titleLarge?.copyWith(
+                        fontFamily: Fonts.serif,
+                        fontWeight: FontWeight.w400,
+                        fontFeatures: serifFeatures,
+                        color: live ? Palette.goldLight : Palette.text,
+                      ),
                     ),
                   ),
                 ),
@@ -1074,7 +1094,12 @@ class _Heading extends StatelessWidget {
               Flexible(
                 child: Text(
                   title,
-                  style: text.headlineSmall,
+                  style: isInnerBox(context)
+                      ? text.titleLarge?.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        )
+                      : text.headlineSmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

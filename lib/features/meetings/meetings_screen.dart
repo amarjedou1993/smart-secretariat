@@ -86,26 +86,22 @@ class MeetingsScreen extends ConsumerWidget {
     final first = [...live, ...upcoming, ...past].firstOrNull;
     Widget section(String label, List<Meeting> items, {Color? dot}) => Padding(
       padding: const EdgeInsets.only(bottom: Space.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeading(label: label, count: items.length),
-          const SizedBox(height: Space.m),
-          ShowMore<Meeting>(
-            items: items,
-            pageSize: 6,
-            builder: (context, m, i) => Padding(
-              padding: const EdgeInsets.only(bottom: Space.m),
-              child: Reveal(
-                index: i,
-                child: SplitSelectable(
-                  id: m.id,
-                  child: MeetingCard(meeting: m),
-                ),
+      child: BoxSection(
+        heading: SectionHeading(label: label, count: items.length),
+        child: ShowMore<Meeting>(
+          items: items,
+          pageSize: 6,
+          builder: (context, m, i) => Padding(
+            padding: const EdgeInsets.only(bottom: Space.m),
+            child: Reveal(
+              index: i,
+              child: SplitSelectable(
+                id: m.id,
+                child: MeetingCard(meeting: m),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
 
@@ -210,23 +206,26 @@ class MeetingCard extends ConsumerWidget {
         : null;
 
     final card = Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(
-          color: live ? _live.withValues(alpha: .6) : Palette.stroke,
+      decoration: boxed(
+        context,
+        BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(
+            color: live ? _live.withValues(alpha: .6) : Palette.stroke,
+          ),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [
+              Color.alphaBlend(
+                accent.withValues(alpha: live ? .14 : .07),
+                Palette.surfaceTop,
+              ),
+              Palette.surfaceLow,
+            ],
+          ),
+          boxShadow: Elevation.card,
         ),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            Color.alphaBlend(
-              accent.withValues(alpha: live ? .14 : .07),
-              Palette.surfaceTop,
-            ),
-            Palette.surfaceLow,
-          ],
-        ),
-        boxShadow: Elevation.card,
       ),
       padding: const EdgeInsets.all(Space.card),
       child: Opacity(

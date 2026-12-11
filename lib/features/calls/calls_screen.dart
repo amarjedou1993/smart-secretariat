@@ -66,51 +66,65 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (canCall) ...[
-            SectionHeading(label: l.callsQuick),
-            const SizedBox(height: Space.m),
-            // A grid that fills the width: two across on a phone, up to
-            // four on a wide page.
-            LayoutBuilder(
-              builder: (context, box) {
-                final cols = (box.maxWidth / 220).floor().clamp(2, 4);
-                final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-                return Wrap(
-                  spacing: Space.m,
-                  runSpacing: Space.m,
-                  children: [
-                    for (final (i, (line, name, _)) in quick.indexed)
-                      SizedBox(
-                        width: w,
-                        child: Reveal(
-                          index: i,
-                          child: _QuickLine(
-                            line: line,
-                            name: lineName(l, line, name),
+            BoxSection(
+              heading: SectionHeading(label: l.callsQuick),
+              footer: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  top: Space.s,
+                  start: Space.xs,
+                ),
+                child: Text(
+                  l.callsHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              // A grid that fills the width: two across on a phone, up to
+              // four on a wide page.
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final cols = (box.maxWidth / 220).floor().clamp(2, 4);
+                  final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
+                  return Wrap(
+                    spacing: Space.m,
+                    runSpacing: Space.m,
+                    children: [
+                      for (final (i, (line, name, _)) in quick.indexed)
+                        SizedBox(
+                          width: w,
+                          child: Reveal(
+                            index: i,
+                            child: _QuickLine(
+                              line: line,
+                              name: lineName(l, line, name),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: Space.s),
-            Text(l.callsHint, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: Space.xl2),
-          ],
-          SectionHeading(label: l.callsRecent, count: calls.length),
-          const SizedBox(height: Space.m),
-          if (calls.isEmpty)
-            EmptyState(
-              icon: PhosphorIconsLight.phone,
-              message: l.callsEmpty,
-              art: EmptyArt.night,
-            )
-          else
-            for (final c in calls)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.s),
-                child: _CallRow(call: c, mine: mine),
+                    ],
+                  );
+                },
               ),
+            ),
+            SizedBox(height: lookBoxed ? Space.l : Space.xl2),
+          ],
+          BoxSection(
+            heading: SectionHeading(label: l.callsRecent, count: calls.length),
+            child: calls.isEmpty
+                ? EmptyState(
+                    icon: PhosphorIconsLight.phone,
+                    message: l.callsEmpty,
+                    art: EmptyArt.night,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, c) in calls.indexed)
+                        Padding(
+                          padding: EdgeInsets.only(top: i == 0 ? 0 : Space.s),
+                          child: _CallRow(call: c, mine: mine),
+                        ),
+                    ],
+                  ),
+          ),
         ],
       ),
     );
@@ -127,18 +141,14 @@ class _QuickLine extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     return SizedBox(
       child: Pressable(
+        radius: cardRadius(context),
         semanticLabel: '${l.callAction} · $name',
         onTap: () => ref
             .read(callControllerProvider.notifier)
             .call(line: line, name: name),
         child: Container(
           padding: const EdgeInsets.all(Space.card),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            gradient: Elevation.fill,
-            border: Border.all(color: Palette.stroke),
-            boxShadow: Elevation.card,
-          ),
+          decoration: cardDecoration(context),
           child: Column(
             children: [
               LineAvatar(line: line, name: name, size: 64),
@@ -226,11 +236,13 @@ class _CallRow extends ConsumerWidget {
     final busy = ref.watch(callControllerProvider.select((s) => s != null));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Palette.line),
-        color: Palette.surface,
-      ),
+      decoration: lookBoxed
+          ? cardDecoration(context, shadow: false)
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Palette.line),
+              color: Palette.surface,
+            ),
       child: Row(
         children: [
           LineAvatar(line: line, name: name, size: 40),

@@ -56,33 +56,44 @@ class SummonsScreen extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
-          SectionHeading(label: l.openSummons, count: open.length),
-          const SizedBox(height: Space.m),
-          if (open.isEmpty)
-            EmptyState(
-              icon: PhosphorIconsLight.megaphoneSimple,
-              message: '${l.noSummons}\n${l.summonFromDirectory}',
-              art: EmptyArt.night,
-            )
-          else
-            for (var i = 0; i < open.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.m),
-                child: Reveal(
-                  key: ValueKey(open[i].id),
-                  index: i,
-                  child: SummonCard(summon: open[i]),
-                ),
-              ),
+          BoxSection(
+            heading: SectionHeading(label: l.openSummons, count: open.length),
+            child: open.isEmpty
+                ? EmptyState(
+                    icon: PhosphorIconsLight.megaphoneSimple,
+                    message: '${l.noSummons}\n${l.summonFromDirectory}',
+                    art: EmptyArt.night,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < open.length; i++)
+                        Padding(
+                          padding: EdgeInsets.only(top: i == 0 ? 0 : Space.m),
+                          child: Reveal(
+                            key: ValueKey(open[i].id),
+                            index: i,
+                            child: SummonCard(summon: open[i]),
+                          ),
+                        ),
+                    ],
+                  ),
+          ),
           if (past.isNotEmpty) ...[
             const SizedBox(height: Space.l),
-            SectionHeading(label: l.pastSummons, count: past.length),
-            const SizedBox(height: Space.m),
-            for (final s in past)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.s),
-                child: SummonCard(summon: s, compact: true),
+            BoxSection(
+              heading: SectionHeading(label: l.pastSummons, count: past.length),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, s) in past.indexed)
+                    Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : Space.s),
+                      child: SummonCard(summon: s, compact: true),
+                    ),
+                ],
               ),
+            ),
           ],
         ],
       ),

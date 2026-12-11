@@ -5,6 +5,8 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme/daylight.dart';
 import '../theme/tokens.dart';
+import 'boxes.dart';
+export 'boxes.dart';
 import 'ornaments.dart';
 
 /// Round portrait with a gold ring. Shows [initials] on a deep green
@@ -202,6 +204,19 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // No backdrop blur: on tablets each blur costs a full extra pass.
+    if (lookBoxed) {
+      return DecoratedBox(
+        decoration: cardDecoration(
+          context,
+          borderColor: highlight ? Palette.gold.withValues(alpha: .35) : null,
+          borderWidth: highlight ? 1.2 : 1,
+        ),
+        child: BoxLevel.inside(
+          context,
+          Padding(padding: padding, child: child),
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),

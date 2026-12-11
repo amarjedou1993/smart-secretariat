@@ -219,23 +219,26 @@ class AudienceCard extends ConsumerWidget {
     );
 
     final card = Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(
-          color: r.isOpen ? color.withValues(alpha: .55) : Palette.stroke,
+      decoration: boxed(
+        context,
+        BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          border: Border.all(
+            color: r.isOpen ? color.withValues(alpha: .55) : Palette.stroke,
+          ),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: [
+              Color.alphaBlend(
+                color.withValues(alpha: r.isOpen ? .13 : .04),
+                Palette.surfaceTop,
+              ),
+              Palette.surfaceLow,
+            ],
+          ),
+          boxShadow: Elevation.card,
         ),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            Color.alphaBlend(
-              color.withValues(alpha: r.isOpen ? .13 : .04),
-              Palette.surfaceTop,
-            ),
-            Palette.surfaceLow,
-          ],
-        ),
-        boxShadow: Elevation.card,
       ),
       padding: const EdgeInsets.all(Space.l - 4),
       child: Column(

@@ -962,15 +962,23 @@ class _Sidebar extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final collapsed = ref.watch(sidebarCollapsedProvider);
-    return AnimatedContainer(
+    final bar = AnimatedContainer(
       duration: const Duration(milliseconds: 240),
       curve: Curves.easeOutCubic,
-      width: collapsed ? _Rail.width : 280,
-      clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(
-        color: const Color(0x59000000),
-        border: BorderDirectional(end: const BorderSide(color: Palette.stroke)),
-      ),
+      // Boxed: the margin comes out of the same 280 px, so pages keep
+      // their width.
+      width: collapsed ? _Rail.width : (lookBoxed ? 280 - Space.sm : 280),
+      clipBehavior: Clip.antiAlias,
+      // Boxed look: the sidebar floats as a box of its own, like the
+      // sidebars of Apple's apps.
+      decoration: lookBoxed
+          ? cardDecoration(context)
+          : BoxDecoration(
+              color: const Color(0x59000000),
+              border: BorderDirectional(
+                end: const BorderSide(color: Palette.stroke),
+              ),
+            ),
       child: Stack(
         children: [
           const Positioned.fill(
@@ -988,6 +996,16 @@ class _Sidebar extends ConsumerWidget {
           ),
         ],
       ),
+    );
+    if (!lookBoxed) return bar;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Space.sm,
+        Space.sm,
+        0,
+        Space.sm,
+      ),
+      child: bar,
     );
   }
 
@@ -1293,11 +1311,14 @@ class _UserCard extends ConsumerWidget {
     if (user == null) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Palette.stroke),
-        gradient: Elevation.fill,
-        boxShadow: Elevation.card,
+      decoration: boxed(
+        context,
+        BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Palette.stroke),
+          gradient: Elevation.fill,
+          boxShadow: Elevation.card,
+        ),
       ),
       child: Row(
         children: [
@@ -1575,27 +1596,36 @@ class _BottomNav extends ConsumerWidget {
                 if (overflow.isNotEmpty) ...[
                   const SizedBox(height: Space.m),
                   // Shortcut tiles, two per row, like an app's home grid.
-                  LayoutBuilder(
-                    builder: (context, box) {
-                      const gap = 12.0;
-                      final w = (box.maxWidth - gap) / 2;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (var i = 0; i < overflow.length; i++)
-                            SizedBox(
-                              width: w,
-                              child: _MenuTile(
-                                dest: overflow[i],
-                                selected: overflow[i].path == here,
-                                accent: _menuAccents[i % _menuAccents.length],
-                              ),
+                  // Boxed look: one box per group of pages.
+                  if (lookBoxed) ...[
+                    for (final g in NavGroup.values)
+                      if (overflow.any((d) => d.group == g))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Space.sm),
+                          child: BoxSection(
+                            heading: Text(
+                              navGroupName(
+                                AppLocalizations.of(context),
+                                g,
+                              ).toUpperCase(),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: Palette.muted,
+                                    letterSpacing: 1.1,
+                                  ),
                             ),
-                        ],
-                      );
-                    },
-                  ),
+                            child: _menuGrid(
+                              [
+                                for (final d in overflow)
+                                  if (d.group == g) d,
+                              ],
+                              overflow,
+                              here,
+                            ),
+                          ),
+                        ),
+                  ] else
+                    _menuGrid(overflow, overflow, here),
                 ],
                 const ModeSwitchLink(menu: true),
                 const SizedBox(height: Space.m),
@@ -1887,11 +1917,14 @@ class _TableFrameState extends State<TableFrame> {
         return Align(
           alignment: Alignment.topCenter,
           child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: Palette.stroke),
-              gradient: Elevation.fill,
-              boxShadow: Elevation.card,
+            decoration: boxed(
+              context,
+              BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.card),
+                border: Border.all(color: Palette.stroke),
+                gradient: Elevation.fill,
+                boxShadow: Elevation.card,
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -2604,6 +2637,29 @@ const _menuAccents = [
 ];
 
 /// One page in the phone menu: a tinted tile with its icon and name.
+Widget _menuGrid(List<NavDest> dests, List<NavDest> all, String here) =>
+    LayoutBuilder(
+      builder: (context, box) {
+        final gap = lookBoxed ? Space.s : 12.0;
+        final w = (box.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final d in dests)
+              SizedBox(
+                width: w,
+                child: _MenuTile(
+                  dest: d,
+                  selected: d.path == here,
+                  accent: _menuAccents[all.indexOf(d) % _menuAccents.length],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+
 class _MenuTile extends ConsumerWidget {
   const _MenuTile({
     required this.dest,
@@ -2620,7 +2676,7 @@ class _MenuTile extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final count = ref.watch(navCountsProvider.select((m) => m[dest.path]));
     return Pressable(
-      radius: 20,
+      radius: cardRadius(context, 20),
       semanticLabel: dest.label,
       onTap: () {
         final router = GoRouter.of(context);
@@ -2631,20 +2687,26 @@ class _MenuTile extends ConsumerWidget {
         // At least 96 px; grows with large system text instead of clipping.
         constraints: const BoxConstraints(minHeight: 96),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? accent.withValues(alpha: .6) : Palette.stroke,
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: selected ? accent.withValues(alpha: .6) : Palette.stroke,
+            ),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.topStart,
+              end: AlignmentDirectional.bottomEnd,
+              colors: [
+                Color.alphaBlend(
+                  accent.withValues(alpha: .16),
+                  Palette.surface,
+                ),
+                Palette.surface,
+              ],
+            ),
+            boxShadow: Elevation.card,
           ),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              Color.alphaBlend(accent.withValues(alpha: .16), Palette.surface),
-              Palette.surface,
-            ],
-          ),
-          boxShadow: Elevation.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -536,23 +536,30 @@ class FolderCard extends ConsumerWidget {
         onTap: () => showFolderSheet(context, f, heroTag: 'folder-${f.id}'),
         semanticLabel: f.subject,
         child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color:
-                  late || f.priority == FolderPriority.veryUrgent && f.isWaiting
-                  ? Palette.alert.withValues(alpha: .5)
-                  : Palette.stroke,
+          decoration: boxed(
+            context,
+            BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(
+                color:
+                    late ||
+                        f.priority == FolderPriority.veryUrgent && f.isWaiting
+                    ? Palette.alert.withValues(alpha: .5)
+                    : Palette.stroke,
+              ),
+              gradient: LinearGradient(
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  Color.alphaBlend(
+                    color.withValues(alpha: .07),
+                    Palette.surface,
+                  ),
+                  Palette.surfaceLow,
+                ],
+              ),
+              boxShadow: Elevation.card,
             ),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                Color.alphaBlend(color.withValues(alpha: .07), Palette.surface),
-                Palette.surfaceLow,
-              ],
-            ),
-            boxShadow: Elevation.card,
           ),
           clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(

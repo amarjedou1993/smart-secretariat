@@ -310,155 +310,161 @@ class WelcomeScreen extends ConsumerWidget {
                 ),
               if (upcoming != null) ...[
                 const SizedBox(height: Space.xl),
-                _SectionTitle(
-                  title: l.upNext,
-                  action: l.seeAll,
-                  onAction: () => context.go('/agenda'),
-                ),
-                const SizedBox(height: Space.m),
-                if (upcoming.isEmpty)
-                  GlassCard(
-                    padding: const EdgeInsets.all(Space.l),
-                    child: Row(
-                      children: [
-                        const IconBadge(PhosphorIconsLight.coffee),
-                        const SizedBox(width: Space.m),
-                        Expanded(
-                          child: Text(l.noMoreToday, style: text.bodyLarge),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  SizedBox(
-                    // The text rows grow with the system text size.
-                    height: 96 + MediaQuery.textScalerOf(context).scale(80),
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      clipBehavior: Clip.none,
-                      itemCount: upcoming.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(width: Space.m),
-                      itemBuilder: (context, i) => SizedBox(
-                        width: phone ? page.maxWidth * .8 : 300,
-                        child: _UpcomingCard(
-                          appointment: upcoming[i],
-                          category: catMap[upcoming[i].categoryId],
-                          now: now,
-                          first: i == 0,
-                          // That appointment, not the whole agenda.
-                          onTap: () => showAppointmentDetails(
-                            context,
-                            upcoming[i],
-                            canEdit: role?.canManageAgenda ?? false,
-                            fromCard: true,
+                BoxSection(
+                  heading: _SectionTitle(
+                    title: l.upNext,
+                    action: l.seeAll,
+                    onAction: () => context.go('/agenda'),
+                  ),
+                  child: upcoming.isEmpty
+                      ? GlassCard(
+                          padding: const EdgeInsets.all(Space.l),
+                          child: Row(
+                            children: [
+                              const IconBadge(PhosphorIconsLight.coffee),
+                              const SizedBox(width: Space.m),
+                              Expanded(
+                                child: Text(
+                                  l.noMoreToday,
+                                  style: text.bodyLarge,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : SizedBox(
+                          // The text rows grow with the system text size.
+                          height:
+                              96 + MediaQuery.textScalerOf(context).scale(80),
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            clipBehavior: lookBoxed ? Clip.hardEdge : Clip.none,
+                            itemCount: upcoming.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: Space.m),
+                            itemBuilder: (context, i) => SizedBox(
+                              width: phone ? page.maxWidth * .8 : 300,
+                              child: _UpcomingCard(
+                                appointment: upcoming[i],
+                                category: catMap[upcoming[i].categoryId],
+                                now: now,
+                                first: i == 0,
+                                // That appointment, not the whole agenda.
+                                onTap: () => showAppointmentDetails(
+                                  context,
+                                  upcoming[i],
+                                  canEdit: role?.canManageAgenda ?? false,
+                                  fromCard: true,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
+                ),
               ],
               if (!phone) ...[
                 const SizedBox(height: Space.xl),
-                _SectionTitle(title: l.quickAccess),
-                const SizedBox(height: Space.m),
-                LayoutBuilder(
-                  builder: (context, box) {
-                    final cols = box.maxWidth >= 1100
-                        ? 4
-                        : (box.maxWidth >= 700 ? 3 : 2);
-                    const gap = 14.0;
-                    final w = (box.maxWidth - gap * (cols - 1)) / cols;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
-                      children: [
-                        for (var i = 0; i < quick.length; i++)
-                          SizedBox(
-                            width: w,
-                            child: Reveal(
-                              index: 5 + i,
-                              child: _QuickCard(
-                                icon: quick[i].$1,
-                                title: quick[i].$2,
-                                body: quick[i].$3,
-                                accent: _accents[i % _accents.length],
-                                compact: phone,
-                                onTap: () => context.go(quick[i].$4),
+                BoxSection(
+                  heading: _SectionTitle(title: l.quickAccess),
+                  child: LayoutBuilder(
+                    builder: (context, box) {
+                      final cols = box.maxWidth >= 1100
+                          ? 4
+                          : (box.maxWidth >= 700 ? 3 : 2);
+                      const gap = 14.0;
+                      final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (var i = 0; i < quick.length; i++)
+                            SizedBox(
+                              width: w,
+                              child: Reveal(
+                                index: 5 + i,
+                                child: _QuickCard(
+                                  icon: quick[i].$1,
+                                  title: quick[i].$2,
+                                  body: quick[i].$3,
+                                  accent: _accents[i % _accents.length],
+                                  compact: phone,
+                                  onTap: () => context.go(quick[i].$4),
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ],
               const SizedBox(height: Space.xl),
-              _SectionTitle(
-                title: l.recentlyAdded,
-                action: l.seeAll,
-                onAction: () => context.go('/directory'),
-              ),
-              const SizedBox(height: Space.m),
-              SizedBox(
-                height: phone ? 236 : 262,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  itemCount: people.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: Space.m),
-                  itemBuilder: (context, i) {
-                    final p = people[i];
-                    final ar =
-                        Localizations.localeOf(context).languageCode == 'ar';
-                    return SizedBox(
-                      width: phone ? 150 : 170,
-                      child: Pressable(
-                        radius: 22,
-                        semanticLabel: p.fullName,
-                        // Straight to this person's card, not the list.
-                        onTap: () => showPersonDetails(
-                          context,
-                          p,
-                          directorates[p.directorateId],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(22),
-                                  boxShadow: Elevation.card,
-                                ),
-                                child: personHero(
-                                  p,
-                                  child: PersonPortrait(
-                                    name: p.fullName,
-                                    initials: p.initials,
-                                    photo: photoProvider(p.photoUrl),
+              BoxSection(
+                heading: _SectionTitle(
+                  title: l.recentlyAdded,
+                  action: l.seeAll,
+                  onAction: () => context.go('/directory'),
+                ),
+                child: SizedBox(
+                  height: phone ? 236 : 262,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: lookBoxed ? Clip.hardEdge : Clip.none,
+                    itemCount: people.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: Space.m),
+                    itemBuilder: (context, i) {
+                      final p = people[i];
+                      final ar =
+                          Localizations.localeOf(context).languageCode == 'ar';
+                      return SizedBox(
+                        width: phone ? 150 : 170,
+                        child: Pressable(
+                          radius: 22,
+                          semanticLabel: p.fullName,
+                          // Straight to this person's card, not the list.
+                          onTap: () => showPersonDetails(
+                            context,
+                            p,
+                            directorates[p.directorateId],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(22),
+                                    boxShadow: Elevation.card,
+                                  ),
+                                  child: personHero(
+                                    p,
+                                    child: PersonPortrait(
+                                      name: p.fullName,
+                                      initials: p.initials,
+                                      photo: photoProvider(p.photoUrl),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            NameText(
-                              p.fullName,
-                              style: text.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
+                              const SizedBox(height: 12),
+                              NameText(
+                                p.fullName,
+                                style: text.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                            Text(
-                              ar ? p.titleAr : p.titleFr,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall,
-                            ),
-                          ],
+                              Text(
+                                ar ? p.titleAr : p.titleFr,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodySmall,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -494,7 +500,15 @@ class _SectionTitle extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text(title, style: text.headlineSmall),
+            child: Text(
+              title,
+              style: isInnerBox(context)
+                  ? text.titleLarge?.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    )
+                  : text.headlineSmall,
+            ),
           ),
         ),
         if (action != null)
@@ -546,18 +560,24 @@ class _StatTile extends StatelessWidget {
       semanticLabel: '$value $label',
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: Palette.stroke),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.alphaBlend(accent.withValues(alpha: .16), Palette.surface),
-              Palette.surface,
-            ],
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: Palette.stroke),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(
+                  accent.withValues(alpha: .16),
+                  Palette.surface,
+                ),
+                Palette.surface,
+              ],
+            ),
+            boxShadow: Elevation.card,
           ),
-          boxShadow: Elevation.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,23 +663,26 @@ class _UpcomingCard extends StatelessWidget {
         semanticLabel: a.visitorName,
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color: first ? color.withValues(alpha: .6) : Palette.stroke,
+          decoration: boxed(
+            context,
+            BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(
+                color: first ? color.withValues(alpha: .6) : Palette.stroke,
+              ),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    color.withValues(alpha: first ? .22 : .10),
+                    Palette.surface,
+                  ),
+                  Palette.surfaceLow,
+                ],
+              ),
+              boxShadow: Elevation.card,
             ),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(
-                  color.withValues(alpha: first ? .22 : .10),
-                  Palette.surface,
-                ),
-                Palette.surfaceLow,
-              ],
-            ),
-            boxShadow: Elevation.card,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -755,11 +778,14 @@ class _QuickCard extends StatelessWidget {
       child: Container(
         height: compact ? 150 : 178,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: Palette.stroke),
-          gradient: Elevation.fill,
-          boxShadow: Elevation.card,
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: Palette.stroke),
+            gradient: Elevation.fill,
+            boxShadow: Elevation.card,
+          ),
         ),
         child: Stack(
           children: [
@@ -1244,11 +1270,14 @@ class _StatsBoard extends StatelessWidget {
     final shown = items.take(4).toList();
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        color: Palette.surface,
-        border: Border.all(color: Palette.stroke),
-        boxShadow: Elevation.card,
+      decoration: boxed(
+        context,
+        BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          color: Palette.surface,
+          border: Border.all(color: Palette.stroke),
+          boxShadow: Elevation.card,
+        ),
       ),
       child: IntrinsicHeight(
         child: Row(

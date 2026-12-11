@@ -1865,27 +1865,30 @@ class _DayCard extends StatelessWidget {
             tag: appointmentHeroTag(a),
             radius: 18,
             child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: live ? Palette.gold : color.withValues(alpha: .35),
-                  width: live ? 1.4 : 1,
+              decoration: boxed(
+                context,
+                BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: live ? Palette.gold : color.withValues(alpha: .35),
+                    width: live ? 1.4 : 1,
+                  ),
+                  // Solid, so the card lifts off the page pattern.
+                  color: Color.alphaBlend(
+                    color.withValues(alpha: live ? .12 : .06),
+                    Palette.surface,
+                  ),
+                  boxShadow: live
+                      ? [
+                          ...Elevation.card,
+                          const BoxShadow(
+                            color: Color(0x33D4B25A),
+                            blurRadius: 24,
+                            spreadRadius: -6,
+                          ),
+                        ]
+                      : Elevation.card,
                 ),
-                // Solid, so the card lifts off the page pattern.
-                color: Color.alphaBlend(
-                  color.withValues(alpha: live ? .12 : .06),
-                  Palette.surface,
-                ),
-                boxShadow: live
-                    ? [
-                        ...Elevation.card,
-                        const BoxShadow(
-                          color: Color(0x33D4B25A),
-                          blurRadius: 24,
-                          spreadRadius: -6,
-                        ),
-                      ]
-                    : Elevation.card,
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
