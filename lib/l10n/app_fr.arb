@@ -2028,5 +2028,18 @@
     }
   },
   "agendaFilter": "Filtrer par catégorie",
-  "agendaFilterAll": "Tout afficher"
+  "agendaFilterAll": "Tout afficher",
+  "appointmentSoon": "Rendez-vous dans {minutes} min",
+  "@appointmentSoon": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "daySheetTitle": "Programme du jour",
+  "daySheetPrint": "Imprimer la journée",
+  "daySheetFile": "programme",
+  "daySheetColTime": "Heure",
+  "daySheetColSeen": "Reçu"
 }

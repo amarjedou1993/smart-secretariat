@@ -664,6 +664,46 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
+  /// The same lead before each appointment of the office's agenda: the
+  /// secretariat gets a soft bell to prepare the welcome; the Minister or
+  /// SG a silent banner (their quiet rule), a bell only for VIP/diplomats.
+  void _remindAppointments(DateTime now) {
+    final role = _role;
+    if (!(role?.canManageAgenda ?? false)) return;
+    final l = AppLocalizations.of(context);
+    final lead = ref.read(settingsProvider).reminderMinutes;
+    final categories = ref.read(visitorCategoryMapProvider);
+    for (final a in ref.read(todayAgendaProvider).value ?? const []) {
+      final key = 'appt-${a.id}-${a.start.millisecondsSinceEpoch}';
+      if (a.status != AppointmentStatus.scheduled || _reminded.contains(key)) {
+        continue;
+      }
+      final left = a.start.difference(now);
+      if (left.isNegative || left > Duration(minutes: lead)) continue;
+      _reminded.add(key);
+      final category = categories[a.categoryId];
+      final special = category?.alert == AlertStyle.special;
+      final body =
+          '${a.visitorName}\n${hm(context, a.start)}'
+          '${category == null ? '' : '  ·  ${categoryName(context, category)}'}';
+      HapticFeedback.mediumImpact();
+      if (!(role?.isPrincipal ?? false) || special) {
+        ref.read(announcerProvider).chime(Tone.soft);
+      }
+      ref.read(devicePresenceProvider).notify(l.appointmentSoon(lead), body);
+      _show(
+        _Banner(
+          id: 'apptsoon-$key',
+          title: l.appointmentSoon(lead),
+          body: body,
+          color: categoryColor(category),
+          icon: PhosphorIconsBold.clock,
+        ),
+        seconds: 30,
+      );
+    }
+  }
+
   bool _isAr() => Localizations.localeOf(context).languageCode == 'ar';
 
   /// Minister: a folder arrives (très urgent is spoken and stays 40 s).
@@ -932,8 +972,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     );
     ref.listen(myMeetingsProvider, (_, next) => _onMyMeetings(_settled(next)));
     ref.listen(meetingsProvider, (_, next) => _onMeetings(_settled(next)));
+    // Kept alive so the minute tick can read today's appointments.
+    ref.listen(todayAgendaProvider, (_, _) {});
     ref.listen(minuteProvider, (_, now) {
       _remindMeetings(now);
+      _remindAppointments(now);
       _remindFolders(now);
     });
     ref.listen(foldersProvider, (_, next) => _onFolders(_settled(next)));

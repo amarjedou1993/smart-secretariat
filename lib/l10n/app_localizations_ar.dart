@@ -3560,4 +3560,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get agendaFilterAll => 'عرض الكل';
+
+  @override
+  String appointmentSoon(int minutes) {
+    return 'موعد بعد $minutes دقيقة';
+  }
+
+  @override
+  String get daySheetTitle => 'برنامج اليوم';
+
+  @override
+  String get daySheetPrint => 'طباعة اليوم';
+
+  @override
+  String get daySheetFile => 'programme';
+
+  @override
+  String get daySheetColTime => 'الساعة';
+
+  @override
+  String get daySheetColSeen => 'استُقبل';
 }

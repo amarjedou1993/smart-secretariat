@@ -32,7 +32,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _ar = TextEditingController();
   final _room = TextEditingController();
   List<String> _rooms = const [];
-  int _reminder = 15;
+  int _reminder = 10;
   bool _voice = true;
   Set<AppModule> _off = const {};
   int _prayerStart = 13 * 60 + 30;

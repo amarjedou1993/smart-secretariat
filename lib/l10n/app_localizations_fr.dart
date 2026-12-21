@@ -3545,4 +3545,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get agendaFilterAll => 'Tout afficher';
+
+  @override
+  String appointmentSoon(int minutes) {
+    return 'Rendez-vous dans $minutes min';
+  }
+
+  @override
+  String get daySheetTitle => 'Programme du jour';
+
+  @override
+  String get daySheetPrint => 'Imprimer la journée';
+
+  @override
+  String get daySheetFile => 'programme';
+
+  @override
+  String get daySheetColTime => 'Heure';
+
+  @override
+  String get daySheetColSeen => 'Reçu';
 }

@@ -21,14 +21,15 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
-// Printed on white paper: the app's deep green and gold as ink.
-const _green = PdfColor.fromInt(0xFF0A2C22);
-const _gold = PdfColor.fromInt(0xFFB08A2E);
-const _ink = PdfColor.fromInt(0xFF1B2B25);
-const _muted = PdfColor.fromInt(0xFF5E6E66);
-const _rule = PdfColor.fromInt(0xFFDCD6C6);
-const _band = PdfColor.fromInt(0xFFF6F2E8);
-const _alert = PdfColor.fromInt(0xFFB3412E);
+// Printed on white paper in the Ivoire look: ink, one amber accent.
+const _green = PdfColor.fromInt(0xFF1C1917);
+const _gold = PdfColor.fromInt(0xFFA16207);
+const _ink = PdfColor.fromInt(0xFF1C1917);
+const _muted = PdfColor.fromInt(0xFF57534E);
+const _rule = PdfColor.fromInt(0xFFE7E5E4);
+const _band = PdfColor.fromInt(0xFFF5F5F4);
+const _alert = PdfColor.fromInt(0xFFB91C1C);
+const _onInkSoft = PdfColor.fromInt(0xFFD6D3D1);
 
 final _arabicRun = RegExp(
   r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
@@ -44,7 +45,7 @@ class _Fonts {
     Future<pw.Font> f(String name) async =>
         pw.Font.ttf(await rootBundle.load('assets/fonts/$name'));
     return _Fonts(
-      await f('EBGaramond-500.ttf'),
+      await f('PlusJakartaSans-600.ttf'),
       await f('PlusJakartaSans-400.ttf'),
       await f('NotoKufiArabic-400.ttf'),
     );
@@ -284,7 +285,7 @@ Future<Uint8List> buildWeeklyPdf(
           padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 16),
           decoration: const pw.BoxDecoration(
             color: _green,
-            borderRadius: pw.BorderRadius.all(pw.Radius.circular(6)),
+            borderRadius: pw.BorderRadius.all(pw.Radius.circular(10)),
           ),
           child: pw.Column(
             children: [
@@ -316,11 +317,7 @@ Future<Uint8List> buildWeeklyPdf(
                             color: PdfColors.white,
                           ),
                         ),
-                        frText(
-                          weekFr,
-                          size: 9,
-                          color: const PdfColor.fromInt(0xFFD9D2BF),
-                        ),
+                        frText(weekFr, size: 9, color: _onInkSoft),
                       ],
                     ),
                   ),
@@ -328,11 +325,7 @@ Future<Uint8List> buildWeeklyPdf(
                     crossAxisAlignment: pw.CrossAxisAlignment.end,
                     children: [
                       arText(ar.reportTitle, size: 16, color: PdfColors.white),
-                      arText(
-                        weekAr,
-                        size: 8,
-                        color: const PdfColor.fromInt(0xFFD9D2BF),
-                      ),
+                      arText(weekAr, size: 8, color: _onInkSoft),
                     ],
                   ),
                 ],
@@ -486,25 +479,308 @@ Future<Uint8List> buildWeeklyPdf(
   return doc.save();
 }
 
-/// Opens the weekly report: a preview of the PDF with print and share
-/// (download on the web).
-Future<void> showWeeklyReport(BuildContext context) => showAppDialog<void>(
-  context: context,
-  builder: (_) => SheetFrame(maxWidth: 860, child: _ReportViewer()),
-);
+/// One day of an office's agenda on A4, for the desk, the protocol or the
+/// guard at the gate: time, length, visitor, category, subject, place.
+/// French and Arabic side by side, like the weekly report.
+Future<Uint8List> buildDaySheetPdf({
+  required DateTime day,
+  required List<Appointment> items,
+  required String officeFr,
+  required String officeAr,
+  required String ministryFr,
+  required String ministryAr,
+  required Map<String, VisitorCategory> categories,
+  required DateTime printedAt,
+}) async {
+  await initializeDateFormatting('fr');
+  await initializeDateFormatting('ar');
+  final fonts = await _Fonts.load();
+  final fr = lookupAppLocalizations(const Locale('fr'));
+  final ar = lookupAppLocalizations(const Locale('ar'));
+  String longDay(DateTime d, String loc) =>
+      latinDigits(DateFormat.yMMMMEEEEd(loc).format(d));
+  String hm(DateTime d) => DateFormat('HH:mm').format(d);
+  final dayFr = longDay(day, 'fr');
+  final dayAr = longDay(day, 'ar');
+  final printed =
+      '${DateFormat('dd/MM/yyyy').format(printedAt)} ${hm(printedAt)}';
+  final rows = [
+    for (final a in items)
+      if (a.status != AppointmentStatus.cancelled) a,
+  ]..sort((a, b) => a.start.compareTo(b.start));
 
-class _ReportViewer extends ConsumerStatefulWidget {
-  const _ReportViewer();
+  pw.Widget arText(String t, {double size = 9, PdfColor color = _ink}) =>
+      pw.Text(
+        t,
+        textDirection: pw.TextDirection.rtl,
+        textAlign: pw.TextAlign.right,
+        style: pw.TextStyle(font: fonts.arabic, fontSize: size, color: color),
+      );
+  pw.Widget frText(
+    String t, {
+    double size = 9,
+    PdfColor color = _ink,
+    pw.Font? font,
+  }) => _arabicRun.hasMatch(t)
+      ? arText(t, size: size, color: color)
+      : pw.Text(
+          t,
+          style: pw.TextStyle(font: font, fontSize: size, color: color),
+        );
+  pw.Widget head(String f, String a) => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      frText(f, size: 7.5, color: _muted),
+      arText(a, size: 7.5, color: _muted),
+    ],
+  );
 
-  @override
-  ConsumerState<_ReportViewer> createState() => _ReportViewerState();
+  final doc = pw.Document(
+    theme: pw.ThemeData.withFont(
+      base: fonts.sans,
+      bold: fonts.serif,
+      fontFallback: [fonts.arabic],
+    ),
+    title: '${fr.daySheetTitle} · $dayFr',
+    author: ministryFr,
+  );
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.fromLTRB(36, 30, 36, 30),
+      footer: (context) => pw.Container(
+        padding: const pw.EdgeInsets.only(top: 6),
+        decoration: const pw.BoxDecoration(
+          border: pw.Border(top: pw.BorderSide(color: _rule, width: .5)),
+        ),
+        child: pw.Row(
+          children: [
+            pw.Expanded(
+              child: frText(
+                'Smart Secretariat · ${fr.reportFooter(printed)}',
+                size: 7,
+                color: _muted,
+              ),
+            ),
+            frText(
+              '${context.pageNumber} / ${context.pagesCount}',
+              size: 7,
+              color: _muted,
+            ),
+            pw.SizedBox(width: 12),
+            arText(ar.reportFooter(printed), size: 7, color: _muted),
+          ],
+        ),
+      ),
+      build: (context) => [
+        // Masthead: the ministry, the office and the day, on an ink band.
+        pw.Container(
+          padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 16),
+          decoration: const pw.BoxDecoration(
+            color: _green,
+            borderRadius: pw.BorderRadius.all(pw.Radius.circular(10)),
+          ),
+          child: pw.Column(
+            children: [
+              pw.Row(
+                children: [
+                  pw.Expanded(
+                    child: frText(
+                      ministryFr.toUpperCase(),
+                      size: 8,
+                      color: const PdfColor.fromInt(0xFFFBBF24),
+                    ),
+                  ),
+                  arText(
+                    ministryAr,
+                    size: 9,
+                    color: const PdfColor.fromInt(0xFFFBBF24),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 10),
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Expanded(
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          '${fr.daySheetTitle} · $officeFr',
+                          style: pw.TextStyle(
+                            font: fonts.serif,
+                            fontSize: 20,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                        pw.SizedBox(height: 2),
+                        frText(dayFr, size: 10, color: _onInkSoft),
+                      ],
+                    ),
+                  ),
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.end,
+                    children: [
+                      arText(
+                        '${ar.daySheetTitle} · $officeAr',
+                        size: 15,
+                        color: PdfColors.white,
+                      ),
+                      arText(dayAr, size: 9, color: _onInkSoft),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        pw.SizedBox(height: 14),
+        pw.Row(
+          children: [
+            pw.Expanded(
+              child: frText(
+                fr.appointmentsCount(rows.length),
+                size: 10,
+                color: _gold,
+              ),
+            ),
+            arText(ar.appointmentsCount(rows.length), size: 10, color: _gold),
+          ],
+        ),
+        pw.SizedBox(height: 8),
+        if (rows.isEmpty)
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(vertical: 24),
+            child: pw.Row(
+              children: [
+                pw.Expanded(child: frText(fr.reportNone, color: _muted)),
+                arText(ar.reportNone, color: _muted),
+              ],
+            ),
+          )
+        else
+          pw.Table(
+            columnWidths: const {
+              0: pw.FixedColumnWidth(58),
+              1: pw.FlexColumnWidth(5),
+              2: pw.FlexColumnWidth(2.2),
+              3: pw.FlexColumnWidth(4),
+              4: pw.FixedColumnWidth(54),
+            },
+            border: const pw.TableBorder(
+              horizontalInside: pw.BorderSide(color: _rule, width: .5),
+              bottom: pw.BorderSide(color: _rule, width: .5),
+            ),
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: _band),
+                children: [
+                  for (final (f, a) in [
+                    (fr.daySheetColTime, ar.daySheetColTime),
+                    (fr.reportColVisitor, ar.reportColVisitor),
+                    (fr.reportColCategory, ar.reportColCategory),
+                    (fr.reportColSubject, ar.reportColSubject),
+                    (fr.daySheetColSeen, ar.daySheetColSeen),
+                  ])
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.all(6),
+                      child: head(f, a),
+                    ),
+                ],
+              ),
+              for (final a in rows)
+                pw.TableRow(
+                  verticalAlignment: pw.TableCellVerticalAlignment.top,
+                  children: [
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            hm(a.start),
+                            style: pw.TextStyle(
+                              font: fonts.serif,
+                              fontSize: 12,
+                              color: _ink,
+                            ),
+                          ),
+                          frText('${a.minutes} min', size: 7.5, color: _muted),
+                        ],
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          frText(a.visitorName, size: 10, font: fonts.serif),
+                          if (a.organisation != null)
+                            frText(a.organisation!, size: 8, color: _muted),
+                          if (a.location != null)
+                            frText(a.location!, size: 8, color: _muted),
+                        ],
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          frText(
+                            categories[a.categoryId]?.nameFr ?? '',
+                            size: 8.5,
+                          ),
+                          arText(
+                            categories[a.categoryId]?.nameAr ?? '',
+                            size: 8,
+                            color: _muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
+                      child: frText(a.subject ?? '', size: 9),
+                    ),
+                    // An empty box the desk ticks by hand as each visitor
+                    // is received.
+                    pw.Padding(
+                      padding: const pw.EdgeInsets.fromLTRB(6, 8, 6, 8),
+                      child: pw.Align(
+                        alignment: pw.Alignment.topLeft,
+                        child: pw.Container(
+                          width: 12,
+                          height: 12,
+                          decoration: pw.BoxDecoration(
+                            border: pw.Border.all(color: _muted, width: .8),
+                            borderRadius: const pw.BorderRadius.all(
+                              pw.Radius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+      ],
+    ),
+  );
+  return doc.save();
 }
 
-class _ReportViewerState extends ConsumerState<_ReportViewer> {
-  /// Made once: the preview asks again on every resize.
-  late final Future<Uint8List> _pdf = _make();
-
-  Future<Uint8List> _make() async {
+/// Opens the weekly report: a preview of the PDF with print and share
+/// (download on the web).
+Future<void> showWeeklyReport(BuildContext context) => showPdfViewer(
+  context,
+  title: (l) => l.reportTitle,
+  shortTitle: (l) => l.reportButton,
+  fileName: (l, now) =>
+      '${l.reportFile}-${DateFormat('yyyy-MM-dd').format(now)}.pdf',
+  make: (ref) async {
     final settings = ref.read(settingsProvider);
     final categories = ref.read(visitorCategoryMapProvider);
     final stats = await gatherWeeklyStats(ref.read);
@@ -514,7 +790,50 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
       ministryAr: settings.ministry(true),
       categories: categories,
     );
-  }
+  },
+);
+
+/// A PDF in a sheet: its preview, with print and share (download on the
+/// web) in the header.
+Future<void> showPdfViewer(
+  BuildContext context, {
+  required String Function(AppLocalizations) title,
+  required String Function(AppLocalizations) shortTitle,
+  required String Function(AppLocalizations, DateTime) fileName,
+  required Future<Uint8List> Function(WidgetRef) make,
+}) => showAppDialog<void>(
+  context: context,
+  builder: (_) => SheetFrame(
+    maxWidth: 860,
+    child: _ReportViewer(
+      title: title,
+      shortTitle: shortTitle,
+      fileName: fileName,
+      make: make,
+    ),
+  ),
+);
+
+class _ReportViewer extends ConsumerStatefulWidget {
+  const _ReportViewer({
+    required this.title,
+    required this.shortTitle,
+    required this.fileName,
+    required this.make,
+  });
+
+  final String Function(AppLocalizations) title;
+  final String Function(AppLocalizations) shortTitle;
+  final String Function(AppLocalizations, DateTime) fileName;
+  final Future<Uint8List> Function(WidgetRef) make;
+
+  @override
+  ConsumerState<_ReportViewer> createState() => _ReportViewerState();
+}
+
+class _ReportViewerState extends ConsumerState<_ReportViewer> {
+  /// Made once: the preview asks again on every resize.
+  late final Future<Uint8List> _pdf = widget.make(ref);
 
   Future<void> _print(String name) async {
     final bytes = await _pdf;
@@ -530,8 +849,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final now = ref.read(clockProvider)();
-    final fileName =
-        '${l.reportFile}-${DateFormat('yyyy-MM-dd').format(now)}.pdf';
+    final fileName = widget.fileName(l, now);
     final height = MediaQuery.sizeOf(context).height * .86;
     final phone = isPhoneWidth(context);
     return SizedBox(
@@ -548,7 +866,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                 ],
                 Expanded(
                   child: Text(
-                    phone ? l.reportButton : l.reportTitle,
+                    phone ? widget.shortTitle(l) : widget.title(l),
                     style: text.titleLarge,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

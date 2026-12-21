@@ -1925,7 +1925,7 @@ class AppSettings {
     this.ministryFr = 'Ministère de la Culture',
     this.ministryAr = 'وزارة الثقافة',
     this.rooms = const [],
-    this.reminderMinutes = 15,
+    this.reminderMinutes = 10,
     this.voice = true,
     this.modulesOff = const {},
     this.prayerStart = 13 * 60 + 30,

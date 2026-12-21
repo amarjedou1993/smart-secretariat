@@ -23,6 +23,8 @@ import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import 'appointment_editor.dart';
 import 'month_view.dart';
+import '../brief/weekly_pdf.dart' show showPdfViewer, buildDaySheetPdf;
+import '../../app/admin.dart' show settingsProvider;
 import '../../core/widgets/modal.dart';
 import '../../app/protocol.dart';
 import '../protocol/protocol_ui.dart';
@@ -146,12 +148,42 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     ];
     final selected = dayItems.where((a) => a.id == _selectedId).firstOrNull;
 
-    final filter = _CategoryFilter(
+    // The day on paper: what the filter shows, cancelled ones left out.
+    void printDay(DateTime d, List<Appointment> items) {
+      final office = ref.read(officeProvider);
+      showPdfViewer(
+        context,
+        title: (l) => l.daySheetTitle,
+        shortTitle: (l) => l.daySheetTitle,
+        fileName: (l, _) =>
+            '${l.daySheetFile}-${DateFormat('yyyy-MM-dd').format(d)}.pdf',
+        make: (ref) {
+          final settings = ref.read(settingsProvider);
+          final fr = lookupAppLocalizations(const Locale('fr'));
+          final ar = lookupAppLocalizations(const Locale('ar'));
+          return buildDaySheetPdf(
+            day: d,
+            items: items,
+            officeFr: headOf(fr, office),
+            officeAr: headOf(ar, office),
+            ministryFr: settings.ministry(false),
+            ministryAr: settings.ministry(true),
+            categories: ref.read(visitorCategoryMapProvider),
+            printedAt: ref.read(clockProvider)(),
+          );
+        },
+      );
+    }
+
+    void setHidden(Set<String> h) => setState(() {
+      _hidden = h;
+      _selectedId = null;
+    });
+    final filter = _CategoryFilter(hidden: _hidden, onChanged: setHidden);
+    final filterWithPrint = _CategoryFilter(
       hidden: _hidden,
-      onChanged: (h) => setState(() {
-        _hidden = h;
-        _selectedId = null;
-      }),
+      onChanged: setHidden,
+      onPrint: () => printDay(day, dayItems),
     );
 
     Future<void> create() async {
@@ -211,8 +243,17 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   ),
                   const SizedBox(width: Space.s),
                   // Phones keep the filter beside the day's title instead.
+                  // Narrower windows find « Imprimer » in the filter's menu.
+                  if (box.maxWidth >= 900) ...[
+                    RoundIconButton(
+                      icon: PhosphorIconsBold.printer,
+                      tooltip: l.daySheetPrint,
+                      onPressed: () => printDay(day, dayItems),
+                    ),
+                    const SizedBox(width: Space.s),
+                  ],
                   if (box.maxWidth >= 600) ...[
-                    filter,
+                    box.maxWidth >= 900 ? filter : filterWithPrint,
                     const SizedBox(width: Space.s),
                   ],
                   // Phones: one round button flips day ⇄ month, so the
@@ -229,7 +270,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     _ViewSwitch(
                       view: _view,
                       withWeek: box.maxWidth >= _weekMin,
-                      iconsOnly: box.maxWidth < 900,
+                      iconsOnly: box.maxWidth < 1000,
                       onChanged: _setView,
                     ),
                   if (canEdit) ...[
@@ -317,7 +358,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 _ProtocolLine(day: day),
                 // Phones turned sideways keep the room for the list.
                 if (MediaQuery.sizeOf(context).height >= 560) ...[
-                  _DayHeading(day: day, items: dayItems, trailing: filter),
+                  _DayHeading(
+                    day: day,
+                    items: dayItems,
+                    trailing: filterWithPrint,
+                  ),
                   const SizedBox(height: Space.sm),
                 ],
                 Expanded(
@@ -605,50 +650,60 @@ class _WeekNavigator extends StatelessWidget {
     }
     // Arrows follow the reading direction: "previous" points back.
     final rtl = Localizations.localeOf(context).languageCode == 'ar';
-    return Row(
-      children: [
-        RoundIconButton(
-          icon: rtl
-              ? PhosphorIconsBold.caretRight
-              : PhosphorIconsBold.caretLeft,
-          tooltip: monthLabel != null
-              ? l.previousMonth
-              : (day != null ? l.previousDay : l.previousWeek),
-          onPressed: onPrevious,
-        ),
-        const SizedBox(width: Space.s),
-        RoundIconButton(
-          icon: rtl
-              ? PhosphorIconsBold.caretLeft
-              : PhosphorIconsBold.caretRight,
-          tooltip: monthLabel != null
-              ? l.nextMonth
-              : (day != null ? l.nextDay : l.nextWeek),
-          onPressed: onNext,
-        ),
-        const SizedBox(width: Space.m),
-        Flexible(
-          // The whole week always shows; it shrinks a little on phones.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              latinDigits(label),
-              maxLines: 1,
-              style: Theme.of(context).textTheme.titleLarge,
+    return LayoutBuilder(
+      builder: (context, box) => Row(
+        children: [
+          RoundIconButton(
+            icon: rtl
+                ? PhosphorIconsBold.caretRight
+                : PhosphorIconsBold.caretLeft,
+            tooltip: monthLabel != null
+                ? l.previousMonth
+                : (day != null ? l.previousDay : l.previousWeek),
+            onPressed: onPrevious,
+          ),
+          const SizedBox(width: Space.s),
+          RoundIconButton(
+            icon: rtl
+                ? PhosphorIconsBold.caretLeft
+                : PhosphorIconsBold.caretRight,
+            tooltip: monthLabel != null
+                ? l.nextMonth
+                : (day != null ? l.nextDay : l.nextWeek),
+            onPressed: onNext,
+          ),
+          const SizedBox(width: Space.m),
+          Flexible(
+            // The whole week always shows; it shrinks a little on phones.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                latinDigits(label),
+                maxLines: 1,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
             ),
           ),
-        ),
-        if (!isCurrentWeek) ...[
-          const SizedBox(width: Space.m),
-          PillButton(
-            label: l.today,
-            kind: PillKind.ghost,
-            height: 40,
-            onPressed: onToday,
-          ),
+          if (!isCurrentWeek) ...[
+            const SizedBox(width: Space.s),
+            // Tight headers keep « Aujourd'hui » as a round button.
+            if (box.maxWidth < 400)
+              RoundIconButton(
+                icon: PhosphorIconsBold.calendarCheck,
+                tooltip: l.today,
+                onPressed: onToday,
+              )
+            else
+              PillButton(
+                label: l.today,
+                kind: PillKind.ghost,
+                height: 40,
+                onPressed: onToday,
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -3246,10 +3301,17 @@ class _HatchPainter extends CustomPainter {
 /// The badge counts the hidden categories, so a filtered day never looks
 /// emptier than it is without saying so.
 class _CategoryFilter extends ConsumerWidget {
-  const _CategoryFilter({required this.hidden, required this.onChanged});
+  const _CategoryFilter({
+    required this.hidden,
+    required this.onChanged,
+    this.onPrint,
+  });
 
   final Set<String> hidden;
   final ValueChanged<Set<String>> onChanged;
+
+  /// Where the header has no room for its own print button.
+  final VoidCallback? onPrint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -3323,6 +3385,22 @@ class _CategoryFilter extends ConsumerWidget {
             ),
             child: Text(
               l.agendaFilterAll,
+              style: TextStyle(fontSize: 15, color: Palette.text),
+            ),
+          ),
+        ],
+        if (onPrint != null) ...[
+          Divider(height: Space.s, color: Palette.border),
+          MenuItemButton(
+            style: rowStyle(),
+            onPressed: onPrint,
+            leadingIcon: Icon(
+              PhosphorIconsBold.printer,
+              size: 18,
+              color: Palette.text,
+            ),
+            child: Text(
+              l.daySheetPrint,
               style: TextStyle(fontSize: 15, color: Palette.text),
             ),
           ),

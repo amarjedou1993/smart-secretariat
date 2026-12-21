@@ -6178,6 +6178,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout afficher'**
   String get agendaFilterAll;
+
+  /// No description provided for @appointmentSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous dans {minutes} min'**
+  String appointmentSoon(int minutes);
+
+  /// No description provided for @daySheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme du jour'**
+  String get daySheetTitle;
+
+  /// No description provided for @daySheetPrint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer la journée'**
+  String get daySheetPrint;
+
+  /// No description provided for @daySheetFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'programme'**
+  String get daySheetFile;
+
+  /// No description provided for @daySheetColTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure'**
+  String get daySheetColTime;
+
+  /// No description provided for @daySheetColSeen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get daySheetColSeen;
 }
 
 class _AppLocalizationsDelegate
