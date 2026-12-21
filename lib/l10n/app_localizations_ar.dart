@@ -3517,4 +3517,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loginSampleSign => '3 ملفات للتوقيع';
+
+  @override
+  String get callLive => 'مكالمة جارية';
 }

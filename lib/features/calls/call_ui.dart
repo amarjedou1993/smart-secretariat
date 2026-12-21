@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,138 +157,219 @@ class _CallPanel extends ConsumerWidget {
       CallPhase.ended => callEndText(l, s.endedAs, outgoing: s.outgoing),
     };
 
-    return Material(
-      type: MaterialType.transparency,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Palette.page.withValues(alpha: 0.94), Palette.scrim],
+    final live = s.phase == CallPhase.live;
+
+    // Ivoire call screen (mockup « Appel entrant » / « En communication »):
+    // a plain page, the portrait in soft rings, the actions grouped in one
+    // white box at the bottom, within thumb reach. No blur: it re-filters
+    // the page on every frame on phones.
+    final top = Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 6),
+      decoration: BoxDecoration(
+        color: live ? Palette.okSoft : Palette.card,
+        borderRadius: BorderRadius.circular(Radii.chip),
+        border: live ? null : Border.all(color: Palette.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (live)
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: Palette.ok,
+                shape: BoxShape.circle,
+              ),
+            )
+          else
+            Icon(PhosphorIconsFill.phoneIncoming, size: 16, color: Palette.ok),
+          const SizedBox(width: Space.s),
+          Text(
+            live
+                ? l.callLive
+                : '${s.outgoing ? l.callDialing : l.callIncoming} · Smart Secretariat',
+            style: TextStyle(
+              fontFamily: Fonts.sans,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: live ? Palette.ok : Palette.text,
             ),
           ),
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: LayoutBuilder(
-                    builder: (context, box) => SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: box.maxHeight),
-                        child: Padding(
-                          padding: const EdgeInsets.all(Space.l),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _Pulse(
-                                on: ringing,
-                                child: LineAvatar(
-                                  line: s.otherLine,
-                                  name: name,
-                                  size: 152,
-                                ),
-                              ),
-                              const SizedBox(height: Space.l),
-                              NameText(
-                                name,
-                                maxLines: 2,
-                                style: TextStyle(
-                                  fontFamily: Fonts.serif,
-                                  fontSize: 30,
-                                  color: Palette.text,
-                                  height: 1.2,
-                                ),
-                              ),
-                              const SizedBox(height: Space.s),
-                              if (status != null)
-                                Text(
-                                  status,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: s.phase == CallPhase.ended
-                                        ? Palette.gold
-                                        : Palette.muted,
-                                  ),
-                                )
-                              else
-                                _Elapsed(since: s.liveSince!, size: 21),
-                              const SizedBox(height: Space.xxl),
-                              if (s.phase == CallPhase.incoming)
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _RoundAction(
-                                      icon: PhosphorIconsFill.phoneX,
-                                      label: l.callDecline,
-                                      color: Palette.alert,
-                                      onTap: c.decline,
-                                    ),
-                                    const SizedBox(width: Space.xxl),
-                                    _RoundAction(
-                                      icon: PhosphorIconsFill.phone,
-                                      label: l.callAnswer,
-                                      color: _answer,
-                                      onTap: c.answer,
-                                    ),
-                                  ],
-                                )
-                              else if (s.phase != CallPhase.ended)
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: Space.l,
-                                  runSpacing: Space.l,
-                                  children: [
-                                    _RoundAction(
-                                      icon: s.muted
-                                          ? PhosphorIconsFill.microphoneSlash
-                                          : PhosphorIconsBold.microphone,
-                                      label: l.callMute,
-                                      selected: s.muted,
-                                      onTap: c.toggleMute,
-                                    ),
-                                    _RoundAction(
-                                      icon: s.speaker
-                                          ? PhosphorIconsFill.speakerHigh
-                                          : PhosphorIconsBold.speakerLow,
-                                      label: l.callSpeaker,
-                                      selected: s.speaker,
-                                      onTap: c.toggleSpeaker,
-                                    ),
-                                    _RoundAction(
-                                      icon: PhosphorIconsFill.phoneX,
-                                      label: l.callHangUp,
-                                      color: Palette.alert,
-                                      onTap: c.hangUp,
-                                    ),
-                                  ],
-                                )
-                              else
-                                const SizedBox(height: 96),
-                            ],
-                          ),
+        ],
+      ),
+    );
+
+    final Widget? actions = switch (s.phase) {
+      CallPhase.incoming => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _RoundAction(
+            icon: PhosphorIconsFill.phoneX,
+            label: l.callDecline,
+            color: Palette.urgent,
+            onTap: c.decline,
+          ),
+          _RoundAction(
+            icon: PhosphorIconsFill.phone,
+            label: l.callAnswer,
+            color: _answer,
+            onTap: c.answer,
+          ),
+        ],
+      ),
+      CallPhase.ended => null,
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _RoundAction(
+                icon: s.muted
+                    ? PhosphorIconsFill.microphoneSlash
+                    : PhosphorIconsBold.microphoneSlash,
+                label: l.callMute,
+                selected: s.muted,
+                size: 60,
+                onTap: c.toggleMute,
+              ),
+              _RoundAction(
+                icon: s.speaker
+                    ? PhosphorIconsFill.speakerHigh
+                    : PhosphorIconsBold.speakerHigh,
+                label: l.callSpeaker,
+                selected: s.speaker,
+                size: 60,
+                onTap: c.toggleSpeaker,
+              ),
+              _RoundAction(
+                icon: PhosphorIconsBold.arrowsIn,
+                label: l.callMinimize,
+                size: 60,
+                onTap: () => c.minimize(true),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.card),
+          Semantics(
+            button: true,
+            label: l.callHangUp,
+            excludeSemantics: true,
+            child: Material(
+              color: Palette.urgent,
+              borderRadius: BorderRadius.circular(Radii.button + 2),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: c.hangUp,
+                child: SizedBox(
+                  height: 56,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(PhosphorIconsFill.phoneX, color: _onRed, size: 20),
+                      const SizedBox(width: Space.s),
+                      Text(
+                        l.callHangUp,
+                        style: TextStyle(
+                          fontFamily: Fonts.sans,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: _onRed,
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-                if (s.phase == CallPhase.live ||
-                    s.phase == CallPhase.connecting ||
-                    s.phase == CallPhase.dialing)
-                  PositionedDirectional(
-                    top: Space.m,
-                    end: Space.m,
-                    child: _RoundAction(
-                      icon: PhosphorIconsBold.arrowsIn,
-                      label: l.callMinimize,
-                      size: 48,
-                      showLabel: false,
-                      onTap: () => c.minimize(true),
+              ),
+            ),
+          ),
+        ],
+      ),
+    };
+
+    return Material(
+      color: Palette.page,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.l,
+                  Space.l,
+                  Space.l,
+                  Space.l,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      children: [
+                        top,
+                        const SizedBox(height: Space.xl),
+                        _Pulse(
+                          on: ringing,
+                          child: LineAvatar(
+                            line: s.otherLine,
+                            name: name,
+                            size: 140,
+                          ),
+                        ),
+                        const SizedBox(height: Space.l),
+                        NameText(
+                          name,
+                          maxLines: 2,
+                          center: true,
+                          style: TextStyle(
+                            fontFamily: Fonts.sans,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -.5,
+                            color: Palette.text,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: Space.s),
+                        if (status != null)
+                          Text(
+                            status,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: Fonts.sans,
+                              fontSize: 16,
+                              color: Palette.muted,
+                            ),
+                          )
+                        else
+                          _Elapsed(
+                            since: s.liveSince!,
+                            size: 21,
+                            color: Palette.accent,
+                          ),
+                      ],
                     ),
-                  ),
-              ],
+                    const SizedBox(height: Space.xl),
+                    if (actions != null)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: Container(
+                          padding: const EdgeInsets.all(Space.card),
+                          decoration: BoxDecoration(
+                            color: Palette.card,
+                            borderRadius: BorderRadius.circular(Radii.box),
+                            border: Border.all(color: Palette.border),
+                            boxShadow: Elevation.lifted,
+                          ),
+                          child: actions,
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 96),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -297,6 +377,10 @@ class _CallPanel extends ConsumerWidget {
     );
   }
 }
+
+/// Text on the red and green call keys: white by day, ink at night (the
+/// night red and green are light).
+Color get _onRed => Palette.onInk;
 
 /// The call, reduced to a pill at the top while the person works.
 class _CallPill extends ConsumerWidget {
@@ -374,8 +458,7 @@ class _RoundAction extends StatelessWidget {
     required this.onTap,
     this.color,
     this.selected = false,
-    this.size = 72,
-    this.showLabel = true,
+    this.size = 68,
   });
   final IconData icon;
   final String label;
@@ -383,14 +466,13 @@ class _RoundAction extends StatelessWidget {
   final Color? color;
   final bool selected;
   final double size;
-  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
-    final bg = color ?? (selected ? Palette.text : Palette.surfaceHigh);
+    final bg = color ?? (selected ? Palette.ink : Palette.inner);
     final fg = color != null
-        ? Colors.white
-        : (selected ? Palette.night : Palette.text);
+        ? Palette.onInk
+        : (selected ? Palette.onInk : Palette.text);
     return Semantics(
       button: true,
       label: label,
@@ -411,9 +493,17 @@ class _RoundAction extends StatelessWidget {
               ),
             ),
           ),
-          if (showLabel) ...[
+          ...[
             const SizedBox(height: Space.s),
-            Text(label, style: TextStyle(fontSize: 13, color: Palette.muted)),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: Fonts.sans,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Palette.text,
+              ),
+            ),
           ],
         ],
       ),
@@ -463,7 +553,7 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
     child: AnimatedBuilder(
       animation: _c,
       builder: (context, child) => CustomPaint(
-        painter: widget.on ? _Rings(_c.value) : null,
+        painter: widget.on ? _Rings(_c.value) : const _StillRings(),
         child: child,
       ),
       child: Center(child: widget.child),
@@ -486,13 +576,36 @@ class _Rings extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = Palette.gold.withValues(alpha: .5 * (1 - v)),
+          ..color = Palette.accent.withValues(alpha: .35 * (1 - v)),
       );
     }
   }
 
   @override
   bool shouldRepaint(_Rings old) => old.t != t;
+}
+
+/// Two faint, still rings around the portrait once the call is live.
+class _StillRings extends CustomPainter {
+  const _StillRings();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    for (final (r, a) in [(88.0, .30), (108.0, .16)]) {
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Palette.accent.withValues(alpha: a),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StillRings old) => false;
 }
 
 /// mm:ss since the call was answered, ticking every second.

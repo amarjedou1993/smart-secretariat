@@ -1002,5 +1002,6 @@
   "hidePassword": "إخفاء كلمة المرور",
   "loginSampleKicker": "التالي للدخول · 12 د",
   "loginSampleTime": "09:00 · اجتماع الديوان",
-  "loginSampleSign": "3 ملفات للتوقيع"
+  "loginSampleSign": "3 ملفات للتوقيع",
+  "callLive": "مكالمة جارية"
 }

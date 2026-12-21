@@ -1083,7 +1083,7 @@ class _Sidebar extends ConsumerWidget {
               children: [
                 Expanded(flex: 4, child: _LookToggle(compact: true)),
                 SizedBox(width: Space.s),
-                Expanded(flex: 3, child: _LanguageToggle()),
+                Expanded(flex: 2, child: _LanguageToggle(compact: true)),
               ],
             ),
             SizedBox(height: Space.m),
@@ -1618,7 +1618,10 @@ Future<bool> _onBack(BuildContext context) async {
 /// Segmented control of Ivoire & encre: a soft inner track, the chosen
 /// segment lifted as a small white box (Apple's segmented control).
 class _LanguageToggle extends ConsumerWidget {
-  const _LanguageToggle();
+  const _LanguageToggle({this.compact = false});
+
+  /// « FR | ع » in the narrow sidebar, full names elsewhere.
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1627,8 +1630,18 @@ class _LanguageToggle extends ConsumerWidget {
       value: ref.watch(localeProvider).languageCode,
       onChanged: (code) => ref.read(localeProvider.notifier).set(Locale(code)),
       segments: [
-        Segment('fr', l.languageFrench, fontFamily: Fonts.sans),
-        Segment('ar', l.languageArabic, fontFamily: Fonts.arabic),
+        Segment(
+          'fr',
+          l.languageFrench,
+          fontFamily: Fonts.sans,
+          short: compact ? 'FR' : null,
+        ),
+        Segment(
+          'ar',
+          l.languageArabic,
+          fontFamily: Fonts.arabic,
+          short: compact ? 'ع' : null,
+        ),
       ],
     );
   }

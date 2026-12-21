@@ -1979,5 +1979,6 @@
   "hidePassword": "Masquer le mot de passe",
   "loginSampleKicker": "Prochain à entrer · 12 min",
   "loginSampleTime": "09:00 · Conseil de cabinet",
-  "loginSampleSign": "3 parapheurs à signer"
+  "loginSampleSign": "3 parapheurs à signer",
+  "callLive": "En communication"
 }

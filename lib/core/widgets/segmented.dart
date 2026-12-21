@@ -5,10 +5,20 @@ import '../theme/tokens.dart';
 
 /// One choice of a [Segmented] control.
 class Segment<T> {
-  const Segment(this.value, this.label, {this.icon, this.fontFamily});
+  const Segment(
+    this.value,
+    this.label, {
+    this.icon,
+    this.fontFamily,
+    this.short,
+  });
 
   final T value;
   final String label;
+
+  /// Shown instead of [label] where room is short (« FR »); the full
+  /// label stays for screen readers and the tooltip.
+  final String? short;
   final IconData? icon;
   final String? fontFamily;
 }
@@ -60,7 +70,7 @@ class Segmented<T> extends StatelessWidget {
       selected: on,
       label: s.label,
       child: Tooltip(
-        message: iconsOnly ? s.label : '',
+        message: iconsOnly || s.short != null ? s.label : '',
         child: InkWell(
           borderRadius: BorderRadius.circular(Radii.button),
           onTap: () {

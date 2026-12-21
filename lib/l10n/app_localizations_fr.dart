@@ -3502,4 +3502,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loginSampleSign => '3 parapheurs à signer';
+
+  @override
+  String get callLive => 'En communication';
 }

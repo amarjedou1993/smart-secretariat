@@ -166,12 +166,19 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       errorBorder: _field(Palette.alert),
       focusedErrorBorder: _field(Palette.alert, 1.6),
     ),
+    // A chosen chip is ink with light words (they were ink on ink).
     chipTheme: ChipThemeData(
       backgroundColor: Palette.surface,
-      selectedColor: Palette.gold,
+      selectedColor: Palette.ink,
+      checkmarkColor: Palette.onInk,
       side: BorderSide(color: Palette.stroke),
       shape: const StadiumBorder(),
-      labelStyle: textTheme.labelMedium,
+      labelStyle: textTheme.labelMedium?.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (s) =>
+              s.contains(WidgetState.selected) ? Palette.onInk : Palette.text,
+        ),
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     ),
     switchTheme: SwitchThemeData(

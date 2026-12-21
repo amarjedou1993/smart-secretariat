@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/greeting.dart';
 import '../../core/office_text.dart';
 
@@ -339,29 +341,40 @@ class WelcomeScreen extends ConsumerWidget {
                             ],
                           ),
                         )
-                      : SizedBox(
-                          // The text rows grow with the system text size.
-                          height:
-                              96 + MediaQuery.textScalerOf(context).scale(80),
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            clipBehavior: lookBoxed ? Clip.hardEdge : Clip.none,
-                            itemCount: upcoming.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: Space.m),
-                            itemBuilder: (context, i) => SizedBox(
-                              width: phone ? page.maxWidth * .8 : 300,
-                              child: _UpcomingCard(
-                                appointment: upcoming[i],
-                                category: catMap[upcoming[i].categoryId],
-                                now: now,
-                                first: i == 0,
-                                // That appointment, not the whole agenda.
-                                onTap: () => showAppointmentDetails(
-                                  context,
-                                  upcoming[i],
-                                  canEdit: role?.canManageAgenda ?? false,
-                                  fromCard: true,
+                      : LayoutBuilder(
+                          builder: (context, list) => SizedBox(
+                            // The text rows grow with the system text size.
+                            height:
+                                96 + MediaQuery.textScalerOf(context).scale(80),
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              clipBehavior: lookBoxed
+                                  ? Clip.hardEdge
+                                  : Clip.none,
+                              itemCount: upcoming.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: Space.m),
+                              itemBuilder: (context, i) => SizedBox(
+                                // Wide: three cards share the row, as in the
+                                // mockup; more scroll sideways.
+                                width: phone
+                                    ? page.maxWidth * .8
+                                    : math.max(
+                                        260,
+                                        (list.maxWidth - 2 * Space.m) / 3,
+                                      ),
+                                child: _UpcomingCard(
+                                  appointment: upcoming[i],
+                                  category: catMap[upcoming[i].categoryId],
+                                  now: now,
+                                  first: i == 0,
+                                  // That appointment, not the whole agenda.
+                                  onTap: () => showAppointmentDetails(
+                                    context,
+                                    upcoming[i],
+                                    canEdit: role?.canManageAgenda ?? false,
+                                    fromCard: true,
+                                  ),
                                 ),
                               ),
                             ),
@@ -604,16 +617,24 @@ class _StatTile extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                // Room for two lines in every tile, so a long label never
+                // makes one tile taller than its neighbours.
                 Expanded(
-                  child: Text(
-                    label,
-                    style: text.bodyMedium?.copyWith(
-                      color: Palette.muted,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
+                  child: SizedBox(
+                    height: MediaQuery.textScalerOf(context).scale(36),
+                    child: Align(
+                      alignment: AlignmentDirectional.bottomStart,
+                      child: Text(
+                        label,
+                        style: text.bodyMedium?.copyWith(
+                          color: Palette.text,
+                          fontWeight: FontWeight.w500,
+                          height: 1.25,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Icon(
@@ -621,7 +642,7 @@ class _StatTile extends StatelessWidget {
                       ? PhosphorIconsBold.arrowLeft
                       : PhosphorIconsBold.arrowRight,
                   size: 16,
-                  color: accent.withValues(alpha: .8),
+                  color: Palette.muted,
                 ),
               ],
             ),
@@ -666,22 +687,13 @@ class _UpcomingCard extends StatelessWidget {
           decoration: boxed(
             context,
             BoxDecoration(
+              // Mockup: the next one white with a thin amber frame, the
+              // later ones soft grey.
               borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(
-                color: first ? color.withValues(alpha: .6) : Palette.stroke,
-              ),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.alphaBlend(
-                    color.withValues(alpha: first ? .22 : .10),
-                    Palette.surface,
-                  ),
-                  Palette.surfaceLow,
-                ],
-              ),
-              boxShadow: Elevation.card,
+              border: first
+                  ? Border.all(color: Palette.accent, width: 1.5)
+                  : null,
+              color: first ? Palette.card : Palette.inner,
             ),
           ),
           child: Column(
@@ -693,10 +705,12 @@ class _UpcomingCard extends StatelessWidget {
                     hm(context, a.start),
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
-                      fontFamily: Fonts.serif,
+                      fontFamily: Fonts.sans,
                       fontSize: 30,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -.6,
                       height: 1,
-                      color: first ? color : Palette.text,
+                      color: first ? Palette.accent : Palette.text,
                       fontFeatures: const [FontFeature.liningFigures()],
                     ),
                   ),
@@ -723,8 +737,6 @@ class _UpcomingCard extends StatelessWidget {
                         style: text.bodySmall,
                       ),
                     ),
-                    const SizedBox(width: Space.s),
-                    IconBadge(categoryIcon(category), color: color, size: 34),
                   ],
                 ],
               ),
@@ -775,71 +787,35 @@ class _QuickCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       semanticLabel: title,
+      // Ivoire: a calm row tile, the colour only in its small square.
       child: Container(
-        height: compact ? 150 : 178,
-        clipBehavior: Clip.antiAlias,
+        height: compact ? 88 : 96,
+        padding: EdgeInsets.symmetric(horizontal: compact ? 14 : Space.m),
         decoration: boxed(
           context,
           BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.stroke),
-            gradient: Elevation.fill,
+            border: Border.all(color: Palette.border),
+            color: Palette.card,
             boxShadow: Elevation.card,
           ),
         ),
-        child: Stack(
+        child: Row(
           children: [
-            // Large faint icon bleeding off the corner, Uber Eats style.
-            PositionedDirectional(
-              end: -18,
-              bottom: -22,
-              child: Icon(
-                icon,
-                size: compact ? 110 : 130,
-                color: accent.withValues(alpha: .09),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(compact ? 16 : Space.l),
+            IconBadge(icon, color: accent, size: compact ? 40 : 44),
+            const SizedBox(width: Space.sm),
+            Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: compact ? 44 : 52,
-                    height: compact ? 44 : 52,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color.lerp(accent, Colors.white, .25)!,
-                          accent,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withValues(alpha: .35),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      icon,
-                      color: Palette.night,
-                      size: compact ? 24 : 28,
-                    ),
-                  ),
-                  const Spacer(),
                   Text(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: (compact ? text.titleMedium : text.titleLarge)
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: text.titleMedium,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: Space.xs),
                   Text(
                     body,
                     style: text.bodySmall,
@@ -848,6 +824,14 @@ class _QuickCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(width: Space.s),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? PhosphorIconsBold.caretLeft
+                  : PhosphorIconsBold.caretRight,
+              size: 16,
+              color: Palette.muted,
             ),
           ],
         ),

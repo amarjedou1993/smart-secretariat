@@ -172,7 +172,23 @@ final localeProvider = NotifierProvider<LocaleController, Locale>(
 
 /// The clock used by time-dependent widgets (daylight, sun arc). Tests and
 /// demo rehearsals override it to freeze the time.
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+/// Review builds only: `--dart-define=DEMO_CLOCK=10:42` runs the app as if
+/// it were that time today (screenshots of a morning while it is evening).
+const _demoClock = String.fromEnvironment('DEMO_CLOCK');
+
+final clockProvider = Provider<DateTime Function()>((ref) {
+  final hm = _demoClock.split(':');
+  if (hm.length != 2) return DateTime.now;
+  final start = DateTime.now();
+  final base = DateTime(
+    start.year,
+    start.month,
+    start.day,
+    int.tryParse(hm[0]) ?? 10,
+    int.tryParse(hm[1]) ?? 0,
+  );
+  return () => base.add(DateTime.now().difference(start));
+});
 
 /// Current time, ticking every second (header clocks, greetings).
 final nowProvider = StreamProvider<DateTime>((ref) async* {

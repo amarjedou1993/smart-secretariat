@@ -6112,6 +6112,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'3 parapheurs à signer'**
   String get loginSampleSign;
+
+  /// No description provided for @callLive.
+  ///
+  /// In fr, this message translates to:
+  /// **'En communication'**
+  String get callLive;
 }
 
 class _AppLocalizationsDelegate
