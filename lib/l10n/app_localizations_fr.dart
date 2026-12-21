@@ -3473,4 +3473,33 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lookNightHint =>
       'Toujours en mode nuit, plus doux pour les yeux le soir.';
+
+  @override
+  String get loginTitle => 'Connexion';
+
+  @override
+  String get loginShowcaseTitle => 'Le cabinet, en un coup d\'œil.';
+
+  @override
+  String get loginShowcaseBody =>
+      'Agenda, visiteurs, parapheurs et appels : tout ce qui compte pour le Ministre, au bon moment.';
+
+  @override
+  String get loginSecure =>
+      'Connexion chiffrée · réservée au personnel du cabinet';
+
+  @override
+  String get showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get hidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get loginSampleKicker => 'Prochain à entrer · 12 min';
+
+  @override
+  String get loginSampleTime => '09:00 · Conseil de cabinet';
+
+  @override
+  String get loginSampleSign => '3 parapheurs à signer';
 }

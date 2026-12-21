@@ -993,5 +993,14 @@
   "lookAutoHint": "فاتح نهارًا، ليلي من 19:00 إلى 7:00.",
   "lookDeviceHint": "يتبع الوضع الداكن في الجهاز.",
   "lookLightHint": "فاتح دائمًا.",
-  "lookNightHint": "ليلي دائمًا، أريح للعين مساءً."
+  "lookNightHint": "ليلي دائمًا، أريح للعين مساءً.",
+  "loginTitle": "تسجيل الدخول",
+  "loginShowcaseTitle": "الديوان في لمحة واحدة.",
+  "loginShowcaseBody": "الأجندة والزوار والمراسلات والمكالمات: كل ما يهم الوزير، في الوقت المناسب.",
+  "loginSecure": "اتصال مشفر · مخصص لموظفي الديوان",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "loginSampleKicker": "التالي للدخول · 12 د",
+  "loginSampleTime": "09:00 · اجتماع الديوان",
+  "loginSampleSign": "3 ملفات للتوقيع"
 }

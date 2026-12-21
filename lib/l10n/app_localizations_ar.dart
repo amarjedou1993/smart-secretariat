@@ -3489,4 +3489,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lookNightHint => 'ليلي دائمًا، أريح للعين مساءً.';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginShowcaseTitle => 'الديوان في لمحة واحدة.';
+
+  @override
+  String get loginShowcaseBody =>
+      'الأجندة والزوار والمراسلات والمكالمات: كل ما يهم الوزير، في الوقت المناسب.';
+
+  @override
+  String get loginSecure => 'اتصال مشفر · مخصص لموظفي الديوان';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get loginSampleKicker => 'التالي للدخول · 12 د';
+
+  @override
+  String get loginSampleTime => '09:00 · اجتماع الديوان';
+
+  @override
+  String get loginSampleSign => '3 ملفات للتوقيع';
 }

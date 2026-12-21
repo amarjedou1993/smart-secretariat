@@ -1970,5 +1970,14 @@
   "lookAutoHint": "Ivoire le jour, nuit de 19 h à 7 h.",
   "lookDeviceHint": "Suit le mode sombre de l’appareil.",
   "lookLightHint": "Toujours en ivoire.",
-  "lookNightHint": "Toujours en mode nuit, plus doux pour les yeux le soir."
+  "lookNightHint": "Toujours en mode nuit, plus doux pour les yeux le soir.",
+  "loginTitle": "Connexion",
+  "loginShowcaseTitle": "Le cabinet, en un coup d'œil.",
+  "loginShowcaseBody": "Agenda, visiteurs, parapheurs et appels : tout ce qui compte pour le Ministre, au bon moment.",
+  "loginSecure": "Connexion chiffrée · réservée au personnel du cabinet",
+  "showPassword": "Afficher le mot de passe",
+  "hidePassword": "Masquer le mot de passe",
+  "loginSampleKicker": "Prochain à entrer · 12 min",
+  "loginSampleTime": "09:00 · Conseil de cabinet",
+  "loginSampleSign": "3 parapheurs à signer"
 }

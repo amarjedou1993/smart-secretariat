@@ -8,9 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
-import '../../core/theme/daylight.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/validation.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -18,8 +16,12 @@ import '../../data/repositories.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Login. On a tablet or phone assigned to a person: their portrait and a
-/// 4-digit PIN pad (mockup "Connexion"). On the web dashboard, or on a device
-/// not yet assigned: e-mail and password.
+/// 4-digit PIN pad. On the web dashboard, or on a device not yet assigned:
+/// e-mail and password.
+///
+/// Wide screens (Ivoire, Dec 21): a showcase panel on one side (what the
+/// app does, drawn from its own cards) and a calm form on the other.
+/// Phones: brand, title and form on the page, no card around it.
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
@@ -27,7 +29,6 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final surface = ref.watch(surfaceProvider);
     final profile = ref.watch(deviceProfileProvider);
-    final clock = ref.watch(clockProvider);
 
     final Widget form = switch ((surface, profile)) {
       (Surface.device, AsyncData(value: final DeviceProfile p)) => PinPad(
@@ -39,156 +40,483 @@ class LoginScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: DaylightBackground(
-        clock: clock,
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final wide = box.maxWidth >= 900;
-              final brand = _Brand(compact: !wide);
-              if (!wide) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.l,
-                    vertical: Space.xl,
+      backgroundColor: Palette.page,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= 960 && box.maxHeight >= 560;
+            if (!wide) {
+              // Brand on top, form in the middle, security line at the
+              // bottom; scrolls when the keyboard or large text needs it.
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.l,
+                  Space.m,
+                  Space.l,
+                  Space.l,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, box.maxHeight - Space.m - Space.l),
                   ),
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      brand,
-                      const SizedBox(height: Space.xl),
-                      form,
+                      const _TopBar(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: Space.xl),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: form,
+                          ),
+                        ),
+                      ),
+                      const _SecureLine(center: true),
                     ],
                   ),
-                );
-              }
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.xxl,
-                  vertical: Space.xl,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: Space.xl,
-                        ),
-                        child: brand,
-                      ),
-                    ),
-                    const SizedBox(width: 80),
-                    Expanded(
-                      child: Center(child: SingleChildScrollView(child: form)),
-                    ),
-                  ],
                 ),
               );
-            },
-          ),
+            }
+            return Padding(
+              padding: const EdgeInsets.all(Space.m),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Expanded(flex: 11, child: _Showcase()),
+                  Expanded(
+                    flex: 9,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+                      child: Column(
+                        children: [
+                          const Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: SizedBox(
+                              width: 220,
+                              child: LanguageSwitch(),
+                            ),
+                          ),
+                          Expanded(
+                            child: Center(
+                              child: SingleChildScrollView(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 400,
+                                  ),
+                                  child: form,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const _SecureLine(center: true),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _Brand extends ConsumerWidget {
-  const _Brand({required this.compact});
-
-  final bool compact;
+/// The app's name beside its mark.
+class _BrandRow extends StatelessWidget {
+  const _BrandRow();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
-    return Column(
-      crossAxisAlignment: compact
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Palette.gold.withValues(alpha: .22),
-                blurRadius: compact ? 40 : 70,
-                spreadRadius: compact ? 2 : 6,
+            color: Palette.ink,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            'S',
+            style: TextStyle(
+              fontFamily: Fonts.sans,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Palette.onInk,
+            ),
+          ),
+        ),
+        const SizedBox(width: Space.sm),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Smart Secretariat',
+              style: TextStyle(
+                fontFamily: Fonts.sans,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Palette.text,
               ),
-            ],
-          ),
-          child: BrandMark(size: compact ? 96 : 150),
+            ),
+            Text(
+              l.cabinetOfMinister,
+              style: TextStyle(
+                fontFamily: Fonts.sans,
+                fontSize: 13,
+                color: Palette.muted,
+              ),
+            ),
+          ],
         ),
-        SizedBox(height: compact ? Space.m : Space.l),
-        Text(
-          isArabic ? l.appName : 'Smart\nSecretariat',
-          textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: compact ? text.displayMedium : text.displayLarge,
-        ),
-        SizedBox(height: Space.s),
-        Text(
-          isArabic ? 'Smart Secretariat' : 'الأمانة الذكية',
-          textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
-          style: TextStyle(
-            fontFamily: isArabic ? Fonts.serif : Fonts.arabic,
-            fontWeight: FontWeight.w300,
-            fontSize: 24,
-            color: Palette.gold,
-          ),
-        ),
-        SizedBox(height: Space.m),
-        OrnamentDivider(width: 160),
-        const SizedBox(height: Space.m),
-        Text(
-          l.cabinetOfMinister,
-          style: text.bodyMedium?.copyWith(color: Palette.muted),
-        ),
-        const SizedBox(height: Space.l),
-        const LanguageSwitch(),
       ],
     );
   }
 }
 
-/// Français | العربية switch, as in the mockup.
+/// Phones: the brand on one side, the language on the other.
+class _TopBar extends StatelessWidget {
+  const _TopBar();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Expanded(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FittedBox(fit: BoxFit.scaleDown, child: _BrandRow()),
+        ),
+      ),
+      const SizedBox(width: Space.s),
+      const SizedBox(width: 150, child: LanguageSwitch()),
+    ],
+  );
+}
+
+/// « Connexion chiffrée » with a lock: security stated plainly.
+class _SecureLine extends StatelessWidget {
+  const _SecureLine({this.center = false});
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    // One centred run: the lock stays beside the words when they wrap.
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: Space.s),
+              child: Icon(
+                PhosphorIconsBold.lockSimple,
+                size: 15,
+                color: Palette.muted,
+              ),
+            ),
+          ),
+          TextSpan(text: l.loginSecure),
+        ],
+      ),
+      textAlign: center ? TextAlign.center : TextAlign.start,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: Palette.muted),
+    );
+  }
+}
+
+/// Wide screens: a soft panel that shows what the app is, with three of
+/// its own cards floating over it (decorative, hidden from screen readers).
+class _Showcase extends StatelessWidget {
+  const _Showcase();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.all(Space.xl),
+      decoration: BoxDecoration(
+        color: Palette.inner,
+        borderRadius: BorderRadius.circular(Radii.box + 4),
+        border: Border.all(color: Palette.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _BrandRow(),
+          Expanded(
+            child: Center(
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: 440,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _SampleNow(),
+                          const SizedBox(height: Space.sm),
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 48,
+                            ),
+                            child: _SampleRow(
+                              icon: PhosphorIconsBold.calendarCheck,
+                              color: Palette.info,
+                              label: l.loginSampleTime,
+                            ),
+                          ),
+                          const SizedBox(height: Space.sm),
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 72),
+                            child: _SampleRow(
+                              icon: PhosphorIconsBold.signature,
+                              color: Palette.accent,
+                              label: l.loginSampleSign,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Text(
+            l.loginShowcaseTitle,
+            style: text.displaySmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: Space.sm),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Text(
+              l.loginShowcaseBody,
+              style: text.bodyLarge?.copyWith(color: Palette.muted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SampleNow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(Space.card),
+      decoration: BoxDecoration(
+        color: Palette.card,
+        borderRadius: BorderRadius.circular(Radii.box),
+        border: Border.all(color: Palette.border),
+        boxShadow: Elevation.lifted,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Palette.accentSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  PhosphorIconsBold.crown,
+                  color: Palette.accent,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.loginSampleKicker.toUpperCase(),
+                      style: text.labelSmall?.copyWith(color: Palette.accent),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text("S.E. l'Ambassadeur du Japon", style: text.titleLarge),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.m),
+          Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Palette.ink,
+              borderRadius: BorderRadius.circular(Radii.button),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(PhosphorIconsBold.signIn, size: 18, color: Palette.onInk),
+                const SizedBox(width: Space.s),
+                Text(
+                  l.admit,
+                  style: text.labelLarge?.copyWith(color: Palette.onInk),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SampleRow extends StatelessWidget {
+  const _SampleRow({
+    required this.icon,
+    required this.color,
+    required this.label,
+  });
+  final IconData icon;
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(Space.sm),
+    decoration: BoxDecoration(
+      color: Palette.card,
+      borderRadius: BorderRadius.circular(Radii.inner + 2),
+      border: Border.all(color: Palette.border),
+      boxShadow: Elevation.card,
+    ),
+    child: Row(
+      children: [
+        IconBadge(icon, color: color, size: 40),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The title and line above each login form.
+class _FormHeading extends StatelessWidget {
+  const _FormHeading({required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+        const SizedBox(height: Space.s),
+        Text(subtitle, style: text.bodyLarge?.copyWith(color: Palette.muted)),
+      ],
+    );
+  }
+}
+
+/// A label above its field (never a placeholder alone).
+class _Labelled extends StatelessWidget {
+  const _Labelled({required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: Space.s),
+      child,
+    ],
+  );
+}
+
+/// A soft red box that says what went wrong, read out to screen readers.
+class _ErrorBox extends StatelessWidget {
+  const _ErrorBox(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.sm,
+        vertical: Space.sm,
+      ),
+      decoration: BoxDecoration(
+        color: Palette.urgentSoft,
+        borderRadius: BorderRadius.circular(Radii.field),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            PhosphorIconsBold.warningCircle,
+            size: 18,
+            color: Palette.urgent,
+          ),
+          const SizedBox(width: Space.s),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Palette.urgent),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Français | العربية.
 class LanguageSwitch extends ConsumerWidget {
   const LanguageSwitch({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final current = ref.watch(localeProvider).languageCode;
     final l = AppLocalizations.of(context);
-    Widget option(String code, String label, String family) {
-      final on = current == code;
-      return Semantics(
-        selected: on,
-        button: true,
-        child: OutlinedButton(
-          onPressed: () => ref.read(localeProvider.notifier).set(Locale(code)),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(kMinTouch, 44),
-            shape: const StadiumBorder(),
-            side: BorderSide(color: on ? Palette.gold : Palette.cardBorder),
-            backgroundColor: on ? Palette.selected : Colors.transparent,
-            foregroundColor: on ? Palette.text : Palette.muted,
-            textStyle: TextStyle(
-              fontFamily: family,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          child: Text(label),
-        ),
-      );
-    }
-
-    return Wrap(
-      spacing: Space.s,
-      children: [
-        option('fr', l.languageFrench, Fonts.sans),
-        option('ar', l.languageArabic, Fonts.arabic),
+    return Segmented<String>(
+      value: ref.watch(localeProvider).languageCode,
+      onChanged: (code) => ref.read(localeProvider.notifier).set(Locale(code)),
+      segments: [
+        Segment('fr', l.languageFrench, fontFamily: Fonts.sans),
+        Segment('ar', l.languageArabic, fontFamily: Fonts.arabic),
       ],
     );
   }
@@ -295,16 +623,21 @@ class _PinPadState extends ConsumerState<PinPad>
         children: [
           GoldAvatar(
             initials: widget.profile.initials,
-            size: 96,
+            size: 88,
             semanticLabel: widget.profile.displayName,
           ),
-          const SizedBox(height: Space.s + 2),
-          Text(widget.profile.displayName, style: text.headlineMedium),
+          const SizedBox(height: Space.m),
+          Text(
+            widget.profile.displayName,
+            textAlign: TextAlign.center,
+            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: Space.xs),
           Text(
             _error?.call(l) ?? l.enterPin,
-            style: text.bodySmall?.copyWith(
-              color: _error != null ? Palette.alert : Palette.muted,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(
+              color: _error != null ? Palette.urgent : Palette.muted,
             ),
           ),
           const SizedBox(height: Space.l),
@@ -326,15 +659,18 @@ class _PinPadState extends ConsumerState<PinPad>
                   for (var i = 0; i < length; i++)
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
-                      width: 12,
-                      height: 12,
-                      margin: const EdgeInsets.symmetric(horizontal: 9),
+                      width: 14,
+                      height: 14,
+                      margin: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: i < _pin.length
-                            ? Palette.gold
+                            ? Palette.ink
                             : Colors.transparent,
-                        border: Border.all(color: Palette.gold),
+                        border: Border.all(
+                          color: i < _pin.length ? Palette.ink : Palette.ghost,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                 ],
@@ -413,11 +749,10 @@ class _Key extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Container(
+            // Like the iPhone's passcode keys: soft grey discs, no frame.
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: isDigit ? Elevation.fill : null,
-              border: isDigit ? Border.all(color: Palette.stroke) : null,
-              boxShadow: isDigit ? Elevation.card : null,
+              color: isDigit ? Palette.inner : null,
             ),
             alignment: Alignment.center,
             child: isDigit
@@ -426,7 +761,7 @@ class _Key extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: Fonts.sans,
                       fontSize: 30,
-                      fontWeight: FontWeight.w400,
+                      fontWeight: FontWeight.w500,
                       color: Palette.text,
                       fontFeatures: [FontFeature.liningFigures()],
                     ),
@@ -453,6 +788,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
   // Kept as a lookup, not a sentence, so it follows a language switch.
   String Function(AppLocalizations)? _error;
   bool _busy = false;
+  bool _hidden = true;
 
   @override
   void dispose() {
@@ -498,54 +834,71 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: GlassCard(
-        child: AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SectionLabel(l.signInTitle, color: Palette.gold),
-              const SizedBox(height: Space.s),
-              Text(l.signInSubtitle, style: text.bodySmall),
-              const SizedBox(height: Space.l),
-              TextField(
-                controller: _email,
-                decoration: InputDecoration(labelText: l.emailLabel),
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.username],
-                textInputAction: TextInputAction.next,
-                textDirection: TextDirection.ltr,
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _FormHeading(title: l.loginTitle, subtitle: l.signInSubtitle),
+          const SizedBox(height: Space.xl2),
+          _Labelled(
+            label: l.emailLabel,
+            child: TextField(
+              controller: _email,
+              decoration: const InputDecoration(
+                hintText: 'vous@culture.gov.mr',
               ),
-              const SizedBox(height: Space.m),
-              TextField(
-                controller: _password,
-                decoration: InputDecoration(labelText: l.passwordLabel),
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                onSubmitted: (_) => _submit(),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: Space.m),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    _error!(l),
-                    style: text.bodySmall?.copyWith(color: Palette.alert),
-                  ),
-                ),
-              ],
-              const SizedBox(height: Space.l),
-              PillButton(
-                label: l.signInButton,
-                onPressed: _busy ? null : _submit,
-                expand: true,
-              ),
-            ],
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.username],
+              textInputAction: TextInputAction.next,
+              textDirection: TextDirection.ltr,
+              autocorrect: false,
+            ),
           ),
-        ),
+          const SizedBox(height: Space.card),
+          _Labelled(
+            label: l.passwordLabel,
+            child: TextField(
+              controller: _password,
+              obscureText: _hidden,
+              autofillHints: const [AutofillHints.password],
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                hintText: '••••••••',
+                suffixIcon: IconButton(
+                  tooltip: _hidden ? l.showPassword : l.hidePassword,
+                  icon: Icon(
+                    _hidden
+                        ? PhosphorIconsBold.eye
+                        : PhosphorIconsBold.eyeSlash,
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                ),
+              ),
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: Space.m),
+            _ErrorBox(_error!(l)),
+          ],
+          const SizedBox(height: Space.l),
+          PillButton(
+            label: l.signInButton,
+            onPressed: _busy ? null : _submit,
+            expand: true,
+            height: 52,
+            icon: _busy
+                ? SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Palette.onInk,
+                    ),
+                  )
+                : const Icon(PhosphorIconsBold.arrowRight, size: 18),
+          ),
+        ],
       ),
     );
   }
@@ -600,47 +953,41 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: GlassCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SectionLabel(l.enrolTitle, color: Palette.gold),
-            const SizedBox(height: Space.s),
-            Text(l.enrolSubtitle, style: text.bodySmall),
-            const SizedBox(height: Space.l),
-            TextField(
-              controller: _code,
-              textCapitalization: TextCapitalization.characters,
-              autocorrect: false,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 30,
-                letterSpacing: 8,
-                color: Palette.text,
-              ),
-              decoration: InputDecoration(labelText: l.enrolCodeLabel),
-              onSubmitted: (_) => _submit(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _FormHeading(title: l.enrolTitle, subtitle: l.enrolSubtitle),
+        const SizedBox(height: Space.xl2),
+        _Labelled(
+          label: l.enrolCodeLabel,
+          child: TextField(
+            controller: _code,
+            textCapitalization: TextCapitalization.characters,
+            autocorrect: false,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: Fonts.sans,
+              fontSize: 30,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 8,
+              color: Palette.text,
             ),
-            if (_error != null) ...[
-              const SizedBox(height: Space.s),
-              Text(
-                _error!(l),
-                style: text.bodySmall?.copyWith(color: Palette.alert),
-              ),
-            ],
-            const SizedBox(height: Space.l),
-            PillButton(
-              label: l.enrolButton,
-              expand: true,
-              onPressed: _busy ? null : _submit,
-            ),
-          ],
+            onSubmitted: (_) => _submit(),
+          ),
         ),
-      ),
+        if (_error != null) ...[
+          const SizedBox(height: Space.m),
+          _ErrorBox(_error!(l)),
+        ],
+        const SizedBox(height: Space.l),
+        PillButton(
+          label: l.enrolButton,
+          expand: true,
+          height: 52,
+          onPressed: _busy ? null : _submit,
+        ),
+      ],
     );
   }
 }

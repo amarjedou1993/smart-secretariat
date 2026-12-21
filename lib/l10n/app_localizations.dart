@@ -6058,6 +6058,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Toujours en mode nuit, plus doux pour les yeux le soir.'**
   String get lookNightHint;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion'**
+  String get loginTitle;
+
+  /// No description provided for @loginShowcaseTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le cabinet, en un coup d\'œil.'**
+  String get loginShowcaseTitle;
+
+  /// No description provided for @loginShowcaseBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agenda, visiteurs, parapheurs et appels : tout ce qui compte pour le Ministre, au bon moment.'**
+  String get loginShowcaseBody;
+
+  /// No description provided for @loginSecure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion chiffrée · réservée au personnel du cabinet'**
+  String get loginSecure;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get hidePassword;
+
+  /// No description provided for @loginSampleKicker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prochain à entrer · 12 min'**
+  String get loginSampleKicker;
+
+  /// No description provided for @loginSampleTime.
+  ///
+  /// In fr, this message translates to:
+  /// **'09:00 · Conseil de cabinet'**
+  String get loginSampleTime;
+
+  /// No description provided for @loginSampleSign.
+  ///
+  /// In fr, this message translates to:
+  /// **'3 parapheurs à signer'**
+  String get loginSampleSign;
 }
 
 class _AppLocalizationsDelegate
