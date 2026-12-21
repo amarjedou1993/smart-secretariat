@@ -300,90 +300,91 @@ class _ProfileCard extends ConsumerWidget {
       }
     }
 
-    // Words over a photo are white whatever the look; over the soft
-    // initials tone they take the ink colour.
-    final hasPhoto = (pending?.photo ?? me?.photoUrl) != null;
-    final onPhoto = hasPhoto ? Colors.white : Palette.text;
+    // Mockup « Mon espace »: a compact header (portrait, greeting, name,
+    // function in amber) instead of a 300 px photo, then the availability
+    // in a soft inner box, all in one white box.
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Palette.border),
-        boxShadow: Elevation.lifted,
-        color: Palette.surfaceLow,
-      ),
+      decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 300,
-            child: PersonPortrait(
-              name: name,
-              initials: me?.initials ?? '?',
-              photo: photoProvider(pending?.photo ?? me?.photoUrl),
-              radius: 0,
-              initialsAlignment: const Alignment(0, -.4),
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    top: Space.m,
-                    end: Space.m,
-                    child: _GlassButton(
-                      icon: PhosphorIconsBold.camera,
-                      label: l.changePhoto,
-                      onTap: me == null ? null : changePhoto,
-                    ),
-                  ),
-                  if (pending != null)
-                    PositionedDirectional(
-                      top: Space.m,
-                      start: Space.m,
-                      child: Pill(
-                        label: l.photoPendingShort,
-                        icon: PhosphorIconsBold.hourglassMedium,
-                        color: Palette.goldLight,
-                        filled: true,
-                      ),
-                    ),
-                  PositionedDirectional(
-                    start: Space.l,
-                    end: Space.l,
-                    bottom: Space.l,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.m,
+              Space.m,
+              Space.m,
+              Space.sm,
+            ),
+            child: Row(
+              children: [
+                Semantics(
+                  button: true,
+                  label: l.changePhoto,
+                  child: InkWell(
+                    onTap: me == null ? null : changePhoto,
+                    customBorder: const CircleBorder(),
+                    child: Stack(
+                      clipBehavior: Clip.none,
                       children: [
-                        Text(
-                          greeting,
-                          style: text.labelSmall?.copyWith(
-                            color: onPhoto.withValues(alpha: .85),
-                          ),
+                        GoldAvatar(
+                          initials: me?.initials ?? '?',
+                          size: 72,
+                          photo: photoProvider(pending?.photo ?? me?.photoUrl),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          name,
-                          style: text.headlineMedium?.copyWith(
-                            color: onPhoto,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black.withValues(alpha: 0.6),
-                                blurRadius: 12,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (me != null)
-                          Text(
-                            ar ? me!.titleAr : me!.titleFr,
-                            style: text.bodyLarge?.copyWith(
-                              color: onPhoto.withValues(alpha: .85),
-                              fontWeight: FontWeight.w600,
+                        PositionedDirectional(
+                          end: -2,
+                          bottom: -2,
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Palette.card,
+                              border: Border.all(color: Palette.border),
+                            ),
+                            child: Icon(
+                              PhosphorIconsBold.camera,
+                              size: 14,
+                              color: Palette.text,
                             ),
                           ),
+                        ),
                       ],
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        greeting,
+                        style: text.bodySmall?.copyWith(color: Palette.muted),
+                      ),
+                      NameText(
+                        name,
+                        maxLines: 2,
+                        style: text.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                      ),
+                      if (me != null)
+                        Text(
+                          ar ? me!.titleAr : me!.titleFr,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodyMedium?.copyWith(
+                            color: Palette.accent,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           if (pending != null)
@@ -392,13 +393,13 @@ class _ProfileCard extends ConsumerWidget {
                 horizontal: Space.l,
                 vertical: 10,
               ),
-              color: Palette.gold.withValues(alpha: .12),
+              color: Palette.soft(Palette.accent),
               child: Row(
                 children: [
                   Icon(
                     PhosphorIconsBold.hourglassMedium,
                     size: 18,
-                    color: Palette.gold,
+                    color: Palette.accent,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -411,18 +412,26 @@ class _ProfileCard extends ConsumerWidget {
                     onPressed: () => service.withdrawPhoto(pending.personId),
                     child: Text(
                       l.withdraw,
-                      style: TextStyle(color: Palette.gold),
+                      style: TextStyle(color: Palette.accent),
                     ),
                   ),
                 ],
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.all(Space.l),
+          Container(
+            margin: const EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, Space.sm),
+            padding: const EdgeInsets.all(Space.sm),
+            decoration: BoxDecoration(
+              color: Palette.inner,
+              borderRadius: BorderRadius.circular(Radii.inner),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l.myStatus, style: text.labelSmall),
+                Text(
+                  l.myStatus,
+                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: Space.s),
                 Row(
                   children: [
@@ -473,23 +482,13 @@ class _PresenceOption extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        height: 76,
+        height: 72,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: selected ? c.withValues(alpha: .2) : Palette.surface,
-          border: Border.all(
-            color: selected ? c : Palette.stroke,
-            width: selected ? 1.5 : 1,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: c.withValues(alpha: .25),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : null,
+          borderRadius: BorderRadius.circular(14),
+          // The chosen one lifts as a white box framed in its colour.
+          color: selected ? Palette.card : null,
+          border: selected ? Border.all(color: c, width: 1.5) : null,
+          boxShadow: selected ? Elevation.card : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -506,7 +505,7 @@ class _PresenceOption extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: selected ? Palette.text : Palette.muted,
               ),
             ),
@@ -515,52 +514,6 @@ class _PresenceOption extends StatelessWidget {
       ),
     );
   }
-}
-
-class _GlassButton extends StatelessWidget {
-  const _GlassButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    radius: 99,
-    onTap: onTap,
-    semanticLabel: label,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(
-        color: Palette.text.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(99),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.33),
-            blurRadius: 12,
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 17, color: Palette.night),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Palette.night,
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _RequestCta extends StatelessWidget {

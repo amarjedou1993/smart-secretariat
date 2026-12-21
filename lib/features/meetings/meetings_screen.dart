@@ -234,8 +234,7 @@ class MeetingCard extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: Space.s),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(Radii.field),
-                    color: accent.withValues(alpha: .12),
-                    border: Border.all(color: accent.withValues(alpha: .4)),
+                    color: Palette.inner,
                   ),
                   child: Column(
                     children: [
@@ -497,7 +496,14 @@ class AnswerBar extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.yourAnswer.toUpperCase(), style: text.labelSmall),
+        Text(
+          l.yourAnswer.toUpperCase(),
+          style: text.labelSmall?.copyWith(
+            color: Palette.accent,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.1,
+          ),
+        ),
         const SizedBox(height: Space.s),
         Row(
           children: [
@@ -550,36 +556,42 @@ class _AnswerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pressable(
-    radius: 99,
+    radius: Radii.button,
     onTap: onTap,
     semanticLabel: label,
+    // Mockup: the chosen answer in ink, the others plain white; the
+    // colour only marks the chosen answer's icon.
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      height: 44,
+      height: 48,
       padding: const EdgeInsets.symmetric(horizontal: Space.s),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(99),
-        color: on ? color : color.withValues(alpha: .08),
-        border: Border.all(color: color.withValues(alpha: on ? 1 : .4)),
+        borderRadius: BorderRadius.circular(Radii.button),
+        color: on ? Palette.ink : Palette.card,
+        border: Border.all(color: on ? Palette.ink : Palette.border),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 16, color: on ? Palette.night : color),
-          const SizedBox(width: Space.xs),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: on ? Palette.night : color,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (on) ...[
+                Icon(icon, size: 16, color: Palette.onInk),
+                const SizedBox(width: Space.xs),
+              ],
+              Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: on ? Palette.onInk : Palette.text,
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );
