@@ -114,30 +114,12 @@ class _PerfBodyState extends State<_PerfBody> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<int>(
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(
-                selectedBackgroundColor: Palette.gold,
-                selectedForegroundColor: Palette.night,
-                foregroundColor: Palette.text,
-                side: BorderSide(color: Palette.cardBorder),
-                minimumSize: const Size(0, 48),
-              ),
+            Segmented<int>(
               segments: [
-                for (final (i, (label, _)) in tabs.indexed)
-                  ButtonSegment(
-                    value: i,
-                    label: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(label, maxLines: 1, softWrap: false),
-                    ),
-                  ),
+                for (final (i, (label, _)) in tabs.indexed) Segment(i, label),
               ],
-              selected: {_tab},
-              onSelectionChanged: (v) {
-                HapticFeedback.selectionClick();
-                setState(() => _tab = v.first);
-              },
+              value: _tab,
+              onChanged: (v) => setState(() => _tab = v),
             ),
             const SizedBox(height: Space.m),
             Expanded(

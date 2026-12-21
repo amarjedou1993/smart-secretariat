@@ -67,29 +67,16 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
       title: l.navManageDirectory,
       subtitle: l.manageSubtitle,
       actions: [
-        SegmentedButton<int>(
-          showSelectedIcon: false,
-          style: SegmentedButton.styleFrom(
-            selectedBackgroundColor: Palette.gold,
-            selectedForegroundColor: Palette.night,
-            foregroundColor: Palette.text,
-            side: BorderSide(color: Palette.cardBorder),
-            minimumSize: Size(0, 48),
+        SizedBox(
+          width: 300,
+          child: Segmented<int>(
+            segments: [
+              Segment(0, l.peopleTab, icon: PhosphorIconsBold.usersThree),
+              Segment(1, l.categoriesTab, icon: PhosphorIconsBold.squaresFour),
+            ],
+            value: _tab,
+            onChanged: (v) => setState(() => _tab = v),
           ),
-          segments: [
-            ButtonSegment(
-              value: 0,
-              label: Text(l.peopleTab),
-              icon: Icon(PhosphorIconsBold.usersThree),
-            ),
-            ButtonSegment(
-              value: 1,
-              label: Text(l.categoriesTab),
-              icon: Icon(PhosphorIconsBold.squaresFour),
-            ),
-          ],
-          selected: {_tab},
-          onSelectionChanged: (v) => setState(() => _tab = v.first),
         ),
         if (_tab == 0)
           SearchField(

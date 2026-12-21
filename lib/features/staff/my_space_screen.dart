@@ -239,34 +239,13 @@ class _SpaceTabsState extends State<_SpaceTabs> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<int>(
-          showSelectedIcon: false,
-          style: SegmentedButton.styleFrom(
-            selectedBackgroundColor: Palette.gold,
-            selectedForegroundColor: Palette.night,
-            foregroundColor: Palette.text,
-            side: BorderSide(color: Palette.cardBorder),
-            minimumSize: const Size(0, 48),
-          ),
+        Segmented<int>(
           segments: [
             for (final (i, (label, count, _)) in widget.tabs.indexed)
-              ButtonSegment(
-                value: i,
-                label: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    count == null ? label : '$label · $count',
-                    maxLines: 1,
-                    softWrap: false,
-                  ),
-                ),
-              ),
+              Segment(i, count == null ? label : '$label · $count'),
           ],
-          selected: {tab},
-          onSelectionChanged: (v) {
-            HapticFeedback.selectionClick();
-            setState(() => _tab = v.first);
-          },
+          value: tab,
+          onChanged: (v) => setState(() => _tab = v),
         ),
         const SizedBox(height: Space.m),
         Expanded(
@@ -321,11 +300,15 @@ class _ProfileCard extends ConsumerWidget {
       }
     }
 
+    // Words over a photo are white whatever the look; over the soft
+    // initials tone they take the ink colour.
+    final hasPhoto = (pending?.photo ?? me?.photoUrl) != null;
+    final onPhoto = hasPhoto ? Colors.white : Palette.text;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Palette.gold.withValues(alpha: .28)),
+        border: Border.all(color: Palette.border),
         boxShadow: Elevation.lifted,
         color: Palette.surfaceLow,
       ),
@@ -372,13 +355,14 @@ class _ProfileCard extends ConsumerWidget {
                         Text(
                           greeting,
                           style: text.labelSmall?.copyWith(
-                            color: Palette.goldLight,
+                            color: onPhoto.withValues(alpha: .85),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           name,
                           style: text.headlineMedium?.copyWith(
+                            color: onPhoto,
                             shadows: [
                               Shadow(
                                 color: Colors.black.withValues(alpha: 0.6),
@@ -391,7 +375,7 @@ class _ProfileCard extends ConsumerWidget {
                           Text(
                             ar ? me!.titleAr : me!.titleFr,
                             style: text.bodyLarge?.copyWith(
-                              color: Palette.goldLight,
+                              color: onPhoto.withValues(alpha: .85),
                               fontWeight: FontWeight.w600,
                             ),
                           ),

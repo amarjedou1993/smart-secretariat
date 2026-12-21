@@ -1660,110 +1660,18 @@ Future<bool> _onBack(BuildContext context) async {
 
 /// Segmented control of Ivoire & encre: a soft inner track, the chosen
 /// segment lifted as a small white box (Apple's segmented control).
-class _Segmented<T> extends StatelessWidget {
-  const _Segmented({
-    required this.value,
-    required this.items,
-    required this.onChanged,
-    this.compact = false,
-  });
-
-  final T value;
-  final List<(T, String, IconData?, String?)> items;
-  final ValueChanged<T> onChanged;
-
-  /// Icons only (narrow sidebar); the label stays as a tooltip.
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Palette.inner,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: Palette.border),
-      ),
-      child: Row(
-        children: [
-          for (final (v, label, icon, family) in items)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: v == value,
-                label: label,
-                child: Tooltip(
-                  message: compact ? label : '',
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => onChanged(v),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: v == value ? Palette.card : Colors.transparent,
-                        boxShadow: v == value ? Elevation.card : null,
-                      ),
-                      child: ExcludeSemantics(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (icon != null)
-                                Icon(
-                                  icon,
-                                  size: 16,
-                                  color: v == value
-                                      ? Palette.text
-                                      : Palette.muted,
-                                ),
-                              if (icon != null && !compact)
-                                const SizedBox(width: Space.xs),
-                              if (!compact || icon == null)
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontFamily: family,
-                                    fontSize: 13,
-                                    fontWeight: v == value
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: v == value
-                                        ? Palette.text
-                                        : Palette.muted,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _LanguageToggle extends ConsumerWidget {
   const _LanguageToggle();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return _Segmented<String>(
+    return Segmented<String>(
       value: ref.watch(localeProvider).languageCode,
       onChanged: (code) => ref.read(localeProvider.notifier).set(Locale(code)),
-      items: [
-        ('fr', l.languageFrench, null, Fonts.sans),
-        ('ar', l.languageArabic, null, Fonts.arabic),
+      segments: [
+        Segment('fr', l.languageFrench, fontFamily: Fonts.sans),
+        Segment('ar', l.languageArabic, fontFamily: Fonts.arabic),
       ],
     );
   }
@@ -1780,15 +1688,19 @@ class _LookToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final mode = ref.watch(lookModeProvider);
-    final toggle = _Segmented<LookMode>(
+    final toggle = Segmented<LookMode>(
       value: mode,
-      compact: compact,
+      iconsOnly: compact,
       onChanged: (m) => ref.read(lookModeProvider.notifier).set(m),
-      items: [
-        (LookMode.auto, l.lookAuto, PhosphorIconsBold.circleHalf, null),
-        (LookMode.light, l.lookLight, PhosphorIconsBold.sun, null),
-        (LookMode.night, l.lookNight, PhosphorIconsBold.moon, null),
-        (LookMode.device, l.lookDevice, PhosphorIconsBold.deviceMobile, null),
+      segments: [
+        Segment(LookMode.auto, l.lookAuto, icon: PhosphorIconsBold.circleHalf),
+        Segment(LookMode.light, l.lookLight, icon: PhosphorIconsBold.sun),
+        Segment(LookMode.night, l.lookNight, icon: PhosphorIconsBold.moon),
+        Segment(
+          LookMode.device,
+          l.lookDevice,
+          icon: PhosphorIconsBold.deviceMobile,
+        ),
       ],
     );
     if (compact) return toggle;

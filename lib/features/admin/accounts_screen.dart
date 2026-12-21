@@ -405,30 +405,22 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<AccountKind>(
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(
-                selectedBackgroundColor: Palette.gold,
-                selectedForegroundColor: Palette.night,
-                foregroundColor: Palette.text,
-                side: BorderSide(color: Palette.cardBorder),
-                minimumSize: const Size(0, 48),
-              ),
+            Segmented<AccountKind>(
               segments: [
-                ButtonSegment(
-                  value: AccountKind.device,
-                  label: Text(l.accountKindDevice),
-                  icon: const Icon(PhosphorIconsBold.deviceTablet),
+                Segment(
+                  AccountKind.device,
+                  l.accountKindDevice,
+                  icon: PhosphorIconsBold.deviceTablet,
                 ),
-                ButtonSegment(
-                  value: AccountKind.dashboard,
-                  label: Text(l.accountKindDashboard),
-                  icon: const Icon(PhosphorIconsBold.desktop),
+                Segment(
+                  AccountKind.dashboard,
+                  l.accountKindDashboard,
+                  icon: PhosphorIconsBold.desktop,
                 ),
               ],
-              selected: {_kind},
-              onSelectionChanged: (s) => setState(() {
-                _kind = s.first;
+              value: _kind,
+              onChanged: (k) => setState(() {
+                _kind = k;
                 _role = _kind == AccountKind.device
                     ? Role.minister
                     : Role.secretariat;

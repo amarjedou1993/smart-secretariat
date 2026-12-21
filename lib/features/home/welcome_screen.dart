@@ -563,19 +563,11 @@ class _StatTile extends StatelessWidget {
         decoration: boxed(
           context,
           BoxDecoration(
+            // Plain white tile (an inner grey box when it sits in a
+            // box): colour lives in the small icon only.
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.stroke),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color.alphaBlend(
-                  accent.withValues(alpha: .16),
-                  Palette.surface,
-                ),
-                Palette.surface,
-              ],
-            ),
+            border: Border.all(color: Palette.border),
+            color: Palette.card,
             boxShadow: Elevation.card,
           ),
         ),
@@ -592,9 +584,10 @@ class _StatTile extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: Fonts.serif,
                     fontSize: 38,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.8,
                     height: 1,
-                    color: Color.lerp(accent, Palette.text, .35),
+                    color: Palette.text,
                     fontFeatures: const [FontFeature.liningFigures()],
                   ),
                 ),

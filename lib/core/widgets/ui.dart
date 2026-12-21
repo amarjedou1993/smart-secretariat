@@ -7,7 +7,7 @@ import '../theme/daylight.dart';
 import '../theme/tokens.dart';
 import 'boxes.dart';
 export 'boxes.dart';
-import 'ornaments.dart';
+export 'segmented.dart';
 
 /// Round portrait in a white rim. Shows [initials] on an ink disc until a
 /// photo is available. (The name stays from the former gold ring.)
@@ -184,8 +184,10 @@ class GlassCard extends StatelessWidget {
       return DecoratedBox(
         decoration: cardDecoration(
           context,
-          borderColor: highlight ? Palette.accent : null,
-          borderWidth: highlight ? 1.5 : 1,
+          // Ivoire: the hero box stands out by its place and size, not
+          // by a coloured frame (as in the mockups).
+          borderColor: null,
+          borderWidth: 1,
         ),
         child: BoxLevel.inside(
           context,

@@ -146,31 +146,17 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         if (f.isWanted) f,
     ];
 
-    final segments = SegmentedButton<_Tab>(
-      showSelectedIcon: false,
-      style: SegmentedButton.styleFrom(
-        selectedBackgroundColor: Palette.gold,
-        selectedForegroundColor: Palette.night,
-        foregroundColor: Palette.text,
-        side: BorderSide(color: Palette.cardBorder),
-        minimumSize: const Size(0, 48),
-      ),
+    final segments = Segmented<_Tab>(
       segments: [
-        ButtonSegment(
-          value: _Tab.toSign,
-          label: _OneLine('${l.foldersToSign} · ${waiting.length}'),
+        Segment(_Tab.toSign, '${l.foldersToSign} · ${waiting.length}'),
+        Segment(
+          _Tab.toHandBack,
+          '${l.foldersToHandBack} · ${toHandBack.length}',
         ),
-        ButtonSegment(
-          value: _Tab.toHandBack,
-          label: _OneLine('${l.foldersToHandBack} · ${toHandBack.length}'),
-        ),
-        ButtonSegment(value: _Tab.done, label: _OneLine(l.foldersDone)),
+        Segment(_Tab.done, l.foldersDone),
       ],
-      selected: {_tab},
-      onSelectionChanged: (v) {
-        HapticFeedback.selectionClick();
-        setState(() => _tab = v.first);
-      },
+      value: _tab,
+      onChanged: (v) => setState(() => _tab = v),
     );
 
     final List<Widget> body;
@@ -1906,17 +1892,4 @@ class _MyFolderRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A segment label that shrinks a little rather than wrap on a phone.
-class _OneLine extends StatelessWidget {
-  _OneLine(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(text, maxLines: 1, softWrap: false),
-  );
 }
