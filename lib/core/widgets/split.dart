@@ -196,7 +196,7 @@ class _NothingPicked extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: Space.xl),
     child: Icon(
-      PhosphorIconsLight.cursorClick,
+      PhosphorIconsBold.cursorClick,
       size: 40,
       color: Palette.muted.withValues(alpha: .4),
     ),

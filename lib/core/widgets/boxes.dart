@@ -45,7 +45,8 @@ BoxDecoration cardDecoration(
       borderRadius: BorderRadius.circular(inner ? Radii.inner : Radii.box),
       border: Border.all(
         color:
-            borderColor ?? (inner ? const Color(0x0DF2EDE1) : Palette.stroke),
+            borderColor ??
+            (inner ? Palette.text.withValues(alpha: 0.05) : Palette.stroke),
         width: borderWidth,
       ),
       boxShadow: inner || !shadow ? null : Elevation.card,

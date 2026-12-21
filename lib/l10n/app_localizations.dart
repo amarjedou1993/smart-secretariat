@@ -6004,6 +6004,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rendez-vous avec {name} du {from} annulé.'**
   String noticeAgendaCancelled(String name, String from);
+
+  /// No description provided for @lookTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Apparence'**
+  String get lookTitle;
+
+  /// No description provided for @lookAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auto'**
+  String get lookAuto;
+
+  /// No description provided for @lookLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ivoire'**
+  String get lookLight;
+
+  /// No description provided for @lookNight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nuit'**
+  String get lookNight;
+
+  /// No description provided for @lookDevice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareil'**
+  String get lookDevice;
+
+  /// No description provided for @lookAutoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ivoire le jour, nuit de 19 h à 7 h.'**
+  String get lookAutoHint;
+
+  /// No description provided for @lookDeviceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suit le mode sombre de l’appareil.'**
+  String get lookDeviceHint;
+
+  /// No description provided for @lookLightHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours en ivoire.'**
+  String get lookLightHint;
+
+  /// No description provided for @lookNightHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toujours en mode nuit, plus doux pour les yeux le soir.'**
+  String get lookNightHint;
 }
 
 class _AppLocalizationsDelegate

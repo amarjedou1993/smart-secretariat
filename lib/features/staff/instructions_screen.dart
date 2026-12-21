@@ -26,22 +26,22 @@ import '../../core/widgets/split.dart';
 
 Color instructionColor(InstructionStatus s) => switch (s) {
   InstructionStatus.sent => Palette.gold,
-  InstructionStatus.acknowledged => const Color(0xFF8FB8D0),
-  InstructionStatus.inProgress => const Color(0xFF8FB8D0),
+  InstructionStatus.acknowledged => Palette.info,
+  InstructionStatus.inProgress => Palette.info,
   InstructionStatus.blocked => Palette.alert,
-  InstructionStatus.done => const Color(0xFFE3A774),
-  InstructionStatus.validated => const Color(0xFF7FD1A5),
+  InstructionStatus.done => Palette.accent,
+  InstructionStatus.validated => Palette.ok,
   InstructionStatus.cancelled => Palette.muted,
 };
 
 IconData instructionIcon(InstructionStatus s) => switch (s) {
-  InstructionStatus.sent => PhosphorIconsLight.paperPlaneTilt,
-  InstructionStatus.acknowledged => PhosphorIconsLight.check,
-  InstructionStatus.inProgress => PhosphorIconsLight.hourglassMedium,
-  InstructionStatus.blocked => PhosphorIconsLight.warning,
-  InstructionStatus.done => PhosphorIconsLight.checkCircle,
-  InstructionStatus.validated => PhosphorIconsLight.sealCheck,
-  InstructionStatus.cancelled => PhosphorIconsLight.prohibit,
+  InstructionStatus.sent => PhosphorIconsBold.paperPlaneTilt,
+  InstructionStatus.acknowledged => PhosphorIconsBold.check,
+  InstructionStatus.inProgress => PhosphorIconsBold.hourglassMedium,
+  InstructionStatus.blocked => PhosphorIconsBold.warning,
+  InstructionStatus.done => PhosphorIconsBold.checkCircle,
+  InstructionStatus.validated => PhosphorIconsBold.sealCheck,
+  InstructionStatus.cancelled => PhosphorIconsBold.prohibit,
 };
 
 String instructionStatusName(AppLocalizations l, InstructionStatus s) =>
@@ -63,7 +63,7 @@ String priorityName(AppLocalizations l, InstructionPriority p) => switch (p) {
 
 Color priorityColor(InstructionPriority p) => switch (p) {
   InstructionPriority.normal => Palette.text,
-  InstructionPriority.high => const Color(0xFFE3A774),
+  InstructionPriority.high => Palette.accent,
   InstructionPriority.urgent => Palette.alert,
 };
 
@@ -117,7 +117,7 @@ class InstructionsScreen extends ConsumerWidget {
                     const SkeletonList(count: 3, height: 168)
                   else if (items.isEmpty)
                     EmptyState(
-                      icon: PhosphorIconsLight.checkCircle,
+                      icon: PhosphorIconsBold.checkCircle,
                       message: l.noOpenInstructions,
                       art: EmptyArt.night,
                     ),
@@ -149,7 +149,7 @@ class InstructionsScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.newInstruction,
-          icon: const Icon(PhosphorIconsLight.plus, size: 20),
+          icon: const Icon(PhosphorIconsBold.plus, size: 20),
           onPressed: () => showNewInstruction(context),
         ),
       ],
@@ -252,13 +252,13 @@ class InstructionCard extends ConsumerWidget {
           label: l.sendBack,
           kind: PillKind.outline,
           height: 44,
-          icon: const Icon(PhosphorIconsLight.arrowBendUpLeft, size: 18),
+          icon: const Icon(PhosphorIconsBold.arrowBendUpLeft, size: 18),
           onPressed: () async {
             final note = await askNote(
               context,
               title: l.sendBackTitle,
               hint: l.reason,
-              icon: PhosphorIconsLight.arrowBendUpLeft,
+              icon: PhosphorIconsBold.arrowBendUpLeft,
               action: l.sendBack,
             );
             if (note != null) await service.sendBack(i, note);
@@ -306,7 +306,7 @@ class InstructionCard extends ConsumerWidget {
     final compact = !full && compactCards(context);
     final statusPill = Pill(
       label: late ? l.late : instructionStatusName(l, i.status),
-      icon: late ? PhosphorIconsLight.warning : instructionIcon(i.status),
+      icon: late ? PhosphorIconsBold.warning : instructionIcon(i.status),
       color: color,
       filled: true,
     );
@@ -370,7 +370,7 @@ class InstructionCard extends ConsumerWidget {
                   )
                 else
                   IconBadge(
-                    PhosphorIconsLight.clipboardText,
+                    PhosphorIconsBold.clipboardText,
                     color: color,
                     size: 40,
                   ),
@@ -439,7 +439,7 @@ class InstructionCard extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            PhosphorIconsLight.calendarBlank,
+                            PhosphorIconsBold.calendarBlank,
                             size: 14,
                             color: late ? Palette.alert : Palette.muted,
                           ),
@@ -464,7 +464,7 @@ class InstructionCard extends ConsumerWidget {
                 i.status == InstructionStatus.inProgress) ...[
               const SizedBox(height: Space.m),
               _Note(
-                icon: PhosphorIconsLight.arrowBendUpLeft,
+                icon: PhosphorIconsBold.arrowBendUpLeft,
                 text: l.sentBackLabel(i.reviewNote!),
                 color: Palette.alert,
               ),
@@ -472,7 +472,7 @@ class InstructionCard extends ConsumerWidget {
             if (!compact && i.progressNote != null) ...[
               const SizedBox(height: Space.m),
               _Note(
-                icon: PhosphorIconsLight.chatCircleText,
+                icon: PhosphorIconsBold.chatCircleText,
                 text: i.progressNote!,
                 color: color,
               ),
@@ -490,8 +490,8 @@ class InstructionCard extends ConsumerWidget {
                   const SizedBox(width: Space.s),
                   Icon(
                     Directionality.of(context) == TextDirection.rtl
-                        ? PhosphorIconsLight.caretLeft
-                        : PhosphorIconsLight.caretRight,
+                        ? PhosphorIconsBold.caretLeft
+                        : PhosphorIconsBold.caretRight,
                     size: 18,
                     color: Palette.muted,
                   ),
@@ -583,7 +583,7 @@ class _Note extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0x26000000),
+      color: Colors.black.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(14),
       border: BorderDirectional(start: BorderSide(color: color, width: 3)),
     ),
@@ -612,7 +612,7 @@ Future<String?> askNote(
   required String action,
 }) => showAppDialog<String>(
   context: context,
-  barrierColor: const Color(0xCC03130E),
+  barrierColor: Palette.scrim,
   builder: (context) =>
       _NoteDialog(title: title, hint: hint, icon: icon, action: action),
 );
@@ -671,7 +671,7 @@ class _NoteDialogState extends State<_NoteDialog> {
 Future<void> showNewInstruction(BuildContext context, {Person? to}) =>
     showAppDialog<void>(
       context: context,
-      barrierColor: const Color(0xCC03130E),
+      barrierColor: Palette.scrim,
       builder: (_) => _NewInstruction(initial: to),
     );
 
@@ -709,7 +709,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
     final ready = _title.text.trim().isNotEmpty && _to.isNotEmpty && !_busy;
     return FormDialog(
       title: l.newInstruction,
-      icon: PhosphorIconsLight.clipboardText,
+      icon: PhosphorIconsBold.clipboardText,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -719,7 +719,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         ),
         PillButton(
           label: l.send,
-          icon: const Icon(PhosphorIconsLight.paperPlaneTilt, size: 18),
+          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
           onPressed: ready
               ? () async {
                   setState(() => _busy = true);
@@ -741,7 +741,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                   toast(
                     context,
                     l.instructionSent,
-                    icon: PhosphorIconsLight.paperPlaneTilt,
+                    icon: PhosphorIconsBold.paperPlaneTilt,
                   );
                 }
               : null,
@@ -817,8 +817,8 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: InputChip(
-              avatar: const Icon(
-                PhosphorIconsLight.calendarBlank,
+              avatar: Icon(
+                PhosphorIconsBold.calendarBlank,
                 size: 16,
                 color: Palette.gold,
               ),

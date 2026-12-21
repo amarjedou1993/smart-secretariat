@@ -169,8 +169,8 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
           groupId: _group,
           child: RoundIconButton(
             icon: count > 0
-                ? PhosphorIconsLight.bellRinging
-                : PhosphorIconsLight.bell,
+                ? PhosphorIconsBold.bellRinging
+                : PhosphorIconsBold.bell,
             tooltip: l.notifCount(count),
             badge: count,
             onPressed: _toggle,
@@ -211,7 +211,7 @@ class _DropPanel extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFF0D3125),
+            color: Palette.card,
             borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: Palette.cardBorder),
             boxShadow: Elevation.lifted,
@@ -306,7 +306,7 @@ class NotificationList extends ConsumerWidget {
               key: ValueKey('notif-${i.notice?.id ?? i.time}'),
               enabled: !dense && i.notice != null,
               label: l.markRead,
-              icon: PhosphorIconsLight.checks,
+              icon: PhosphorIconsBold.checks,
               onSwipe: () =>
                   ref.read(receptionProvider).markNoticeRead(i.notice!),
               child: _NotifRow(
@@ -337,7 +337,7 @@ class NotificationList extends ConsumerWidget {
                   await service.markNoticeRead(i.notice!);
                 }
               },
-              icon: const Icon(PhosphorIconsLight.checks, size: 18),
+              icon: const Icon(PhosphorIconsBold.checks, size: 18),
               label: Text(l.markAllRead),
               style: TextButton.styleFrom(foregroundColor: Palette.link),
             ),
@@ -358,7 +358,7 @@ class NotificationList extends ConsumerWidget {
               ),
             const SizedBox(height: Space.m),
             EmptyState(
-              icon: PhosphorIconsLight.bell,
+              icon: PhosphorIconsBold.bell,
               message: l.notifAllClear,
               art: EmptyArt.night,
             ),
@@ -439,26 +439,24 @@ class _NotifRow extends ConsumerWidget {
         _face(people[i.instruction!.toPersonId], i.instruction!.toName),
         l.notifInstructionDone(i.instruction!.toName),
         i.instruction!.title,
-        const Color(0xFFE3A774),
+        Palette.accent,
       ),
       NotifKind.notice => (
         IconBadge(
           switch (i.notice!.kind) {
-            NoticeKind.cancelled => PhosphorIconsLight.calendarX,
-            NoticeKind.delegated => PhosphorIconsLight.arrowBendUpRight,
-            NoticeKind.rescheduled => PhosphorIconsLight.clockClockwise,
-            NoticeKind.added => PhosphorIconsLight.calendarPlus,
+            NoticeKind.cancelled => PhosphorIconsBold.calendarX,
+            NoticeKind.delegated => PhosphorIconsBold.arrowBendUpRight,
+            NoticeKind.rescheduled => PhosphorIconsBold.clockClockwise,
+            NoticeKind.added => PhosphorIconsBold.calendarPlus,
           },
           color: i.notice!.kind == NoticeKind.delegated
               ? Palette.gold
-              : const Color(0xFFE3A774),
+              : Palette.accent,
           size: 48,
         ),
         noticeText(context, i.notice!),
         i.notice!.note,
-        i.notice!.kind == NoticeKind.delegated
-            ? Palette.gold
-            : const Color(0xFFE3A774),
+        i.notice!.kind == NoticeKind.delegated ? Palette.gold : Palette.accent,
       ),
     };
 

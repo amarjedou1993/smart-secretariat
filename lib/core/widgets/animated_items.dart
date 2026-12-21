@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A column whose keyed children fold away when they leave (accepted,
 /// signed, handed back) and unfold when they arrive, instead of jumping.

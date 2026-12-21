@@ -75,7 +75,7 @@ class AudiencesScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 168)
                     else if (pending.isEmpty)
                       EmptyState(
-                        icon: PhosphorIconsLight.checkCircle,
+                        icon: PhosphorIconsBold.checkCircle,
                         message: l.noPendingAudiences,
                         art: EmptyArt.night,
                       ),
@@ -97,14 +97,14 @@ class AudiencesScreen extends ConsumerWidget {
                       ],
                     ),
                     if (answered.isNotEmpty) ...[
-                      const SizedBox(height: Space.l),
+                      SizedBox(height: Space.l),
                       SectionHeading(label: l.answered, count: answered.length),
-                      const SizedBox(height: Space.m),
+                      SizedBox(height: Space.m),
                       ShowMore<AudienceRequest>(
                         items: answered,
                         keyOf: (r) => r.id,
                         builder: (context, r, _) => Padding(
-                          padding: const EdgeInsets.only(bottom: Space.m),
+                          padding: EdgeInsets.only(bottom: Space.m),
                           child: SplitSelectable(
                             id: r.id,
                             child: AudienceCard(request: r, decider: true),
@@ -131,20 +131,20 @@ class PhotoApprovals extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final requests = ref.watch(photoRequestsProvider).value ?? const [];
-    if (requests.isEmpty) return const SizedBox.shrink();
+    final requests = ref.watch(photoRequestsProvider).value ?? [];
+    if (requests.isEmpty) return SizedBox.shrink();
     final service = ref.read(staffServiceProvider);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.l),
+      padding: EdgeInsets.only(bottom: Space.l),
       child: GlassCard(
         highlight: true,
-        padding: const EdgeInsets.all(Space.l),
+        padding: EdgeInsets.all(Space.l),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const IconBadge(PhosphorIconsLight.camera, size: 40),
+                IconBadge(PhosphorIconsBold.camera, size: 40),
                 const SizedBox(width: Space.m),
                 Expanded(
                   child: Text(l.photosToApprove, style: text.titleLarge),

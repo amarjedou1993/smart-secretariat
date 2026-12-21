@@ -5,7 +5,6 @@ import '../features/notifications/notification_center.dart'
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -149,23 +148,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (path == '/me' && role != Role.secretaryGeneral) return '/';
       if (state.matchedLocation.startsWith('/admin') &&
-          !(role?.canManageDirectory ?? false))
+          !(role?.canManageDirectory ?? false)) {
         return '/';
+      }
       return null;
     },
     routes: [
       GoRoute(
         path: '/login',
-        pageBuilder: (_, state) => _page(state, const LoginScreen()),
+        pageBuilder: (_, state) => _page(state, LoginScreen()),
       ),
       // The lobby's TV: full screen, outside the frame with the sidebar.
       GoRoute(
         path: '/wall',
-        pageBuilder: (_, state) => _page(state, const WallScreen()),
+        pageBuilder: (_, state) => _page(state, WallScreen()),
       ),
       GoRoute(
         path: '/splash',
-        pageBuilder: (_, state) => _page(state, const _Splash()),
+        pageBuilder: (_, state) => _page(state, _Splash()),
       ),
       ShellRoute(
         builder: (context, state, child) => CommandPaletteHost(
@@ -177,19 +177,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: '/',
-            pageBuilder: (_, state) => _page(state, const WelcomeScreen()),
+            pageBuilder: (_, state) => _page(state, WelcomeScreen()),
           ),
           GoRoute(
             path: '/me',
-            pageBuilder: (_, state) => _page(state, const MySpaceScreen()),
+            pageBuilder: (_, state) => _page(state, MySpaceScreen()),
           ),
           GoRoute(
             path: '/decide',
-            pageBuilder: (_, state) => _page(state, const DecideScreen()),
+            pageBuilder: (_, state) => _page(state, DecideScreen()),
           ),
           GoRoute(
             path: '/brief',
-            pageBuilder: (_, state) => _page(state, const BriefScreen()),
+            pageBuilder: (_, state) => _page(state, BriefScreen()),
           ),
           GoRoute(
             path: '/folders',
@@ -290,7 +290,7 @@ class _Splash extends StatelessWidget {
   const _Splash();
 
   @override
-  Widget build(BuildContext context) => const ColoredBox(
+  Widget build(BuildContext context) => ColoredBox(
     color: Palette.night,
     child: Center(child: BrandMark(size: 72)),
   );

@@ -11,25 +11,25 @@ import '../theme/tokens.dart';
 
 /// Horizontal frieze: nested lozenges linked by small triangles.
 class Frieze extends StatelessWidget {
-  const Frieze({
-    super.key,
-    this.height = 14,
-    this.color = Palette.gold,
-    this.opacity = .55,
-  });
+  const Frieze({super.key, this.height = 14, this._color, this.opacity = .55});
 
   final double height;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? Palette.gold;
   final double opacity;
 
+  /// Ivoire & encre (21 December 2026) has no ornament: the frieze keeps
+  /// its space but draws nothing, unless [lookOrnaments] is on.
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       height: height,
       width: double.infinity,
-      child: CustomPaint(
-        painter: _FriezePainter(color.withValues(alpha: opacity)),
-      ),
+      child: lookOrnaments
+          ? CustomPaint(
+              painter: _FriezePainter(color.withValues(alpha: opacity)),
+            )
+          : null,
     ),
   );
 }
@@ -80,21 +80,26 @@ class _FriezePainter extends CustomPainter {
 
 /// Short centred ornament: hairline, lozenge, hairline.
 class OrnamentDivider extends StatelessWidget {
-  const OrnamentDivider({
-    super.key,
-    this.width = 120,
-    this.color = Palette.gold,
-  });
+  const OrnamentDivider({super.key, this.width = 120, this._color});
 
   final double width;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? Palette.gold;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       width: width,
       height: 10,
-      child: CustomPaint(painter: _OrnamentPainter(color)),
+      child: lookOrnaments
+          ? CustomPaint(painter: _OrnamentPainter(color))
+          : Center(
+              child: SizedBox(
+                width: width / 3,
+                height: 1,
+                child: ColoredBox(color: Palette.border),
+              ),
+            ),
     ),
   );
 }
@@ -135,23 +140,26 @@ class _OrnamentPainter extends CustomPainter {
 
 /// Eight-pointed star lattice (khatam), very faint, for card headers.
 class StarLattice extends StatelessWidget {
-  const StarLattice({
-    super.key,
-    this.cell = 36,
-    this.color = const Color(0x14D4B25A),
-  });
+  const StarLattice({super.key, this.cell = 36, this.color});
 
   final double cell;
-  final Color color;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: RepaintBoundary(
-      child: SizedBox.expand(
-        child: CustomPaint(painter: _StarLatticePainter(cell, color)),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => !lookOrnaments
+      ? const SizedBox.shrink()
+      : ExcludeSemantics(
+          child: RepaintBoundary(
+            child: SizedBox.expand(
+              child: CustomPaint(
+                painter: _StarLatticePainter(
+                  cell,
+                  color ?? Palette.accent.withValues(alpha: .08),
+                ),
+              ),
+            ),
+          ),
+        );
 }
 
 class _StarLatticePainter extends CustomPainter {

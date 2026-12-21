@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/painting.dart';
+import 'package:smart_secretariat/app/theme_mode.dart';
 import 'package:smart_secretariat/core/theme/daylight.dart';
 import 'package:smart_secretariat/core/theme/tokens.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
@@ -7,20 +9,48 @@ import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/data/repositories.dart';
 
 void main() {
-  group('daylight', () {
-    test('matches the key moments exactly', () {
-      expect(
-        daylightAt(DateTime(2026, 12, 5, 10, 45)).base,
-        kDaylightKeys[3].base,
-      );
-      expect(daylightAt(DateTime(2026, 12, 5, 19, 30)).base, Palette.midnight);
+  group('Ivoire & encre', () {
+    test('the page is plain: the scheme page colour at every hour', () {
+      for (final h in [0, 7, 13, 19, 23]) {
+        expect(daylightAt(DateTime(2026, 12, 21, h)).base, Palette.page);
+      }
     });
 
-    test('changes gradually between key moments', () {
-      final a = daylightAt(DateTime(2026, 12, 5, 11, 0));
-      final b = daylightAt(DateTime(2026, 12, 5, 11, 1));
-      expect((a.glow.a - b.glow.a).abs(), lessThan(0.01));
+    test('automatic night runs from 19:00 to 06:59', () {
+      expect(isNightHour(DateTime(2026, 12, 21, 18, 59)), isFalse);
+      expect(isNightHour(DateTime(2026, 12, 21, 19)), isTrue);
+      expect(isNightHour(DateTime(2026, 12, 21, 3)), isTrue);
+      expect(isNightHour(DateTime(2026, 12, 21, 7)), isFalse);
     });
+
+    // WCAG AA: 4.5:1 for text, 3:1 for large text and icons.
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+      return (hi + .05) / (lo + .05);
+    }
+
+    for (final s in [Scheme.ivoire, Scheme.nuit]) {
+      test('${s.name}: text, muted and status colours are readable', () {
+        for (final bg in [s.page, s.card, s.inner]) {
+          expect(contrast(s.text, bg), greaterThan(12));
+          expect(contrast(s.muted, bg), greaterThanOrEqualTo(4.5));
+          expect(contrast(s.placeholder, bg), greaterThanOrEqualTo(3.5));
+          for (final c in [s.accent, s.urgent, s.ok, s.info]) {
+            expect(contrast(c, bg), greaterThanOrEqualTo(4.5), reason: '$c');
+          }
+        }
+        expect(contrast(s.onInk, s.ink), greaterThan(12));
+        for (final (c, soft) in [
+          (s.accent, s.accentSoft),
+          (s.urgent, s.urgentSoft),
+          (s.ok, s.okSoft),
+          (s.info, s.infoSoft),
+        ]) {
+          expect(contrast(c, soft), greaterThanOrEqualTo(4.5), reason: '$c');
+        }
+      });
+    }
 
     test('sun progress runs from 06:00 to 20:00 and is clamped', () {
       expect(sunProgress(DateTime(2026, 1, 1, 6)), 0);

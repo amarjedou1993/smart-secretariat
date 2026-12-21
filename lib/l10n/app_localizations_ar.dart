@@ -3462,4 +3462,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String noticeAgendaCancelled(String name, String from) {
     return 'أُلغي الموعد مع $name المقرر في $from.';
   }
+
+  @override
+  String get lookTitle => 'المظهر';
+
+  @override
+  String get lookAuto => 'تلقائي';
+
+  @override
+  String get lookLight => 'فاتح';
+
+  @override
+  String get lookNight => 'ليلي';
+
+  @override
+  String get lookDevice => 'الجهاز';
+
+  @override
+  String get lookAutoHint => 'فاتح نهارًا، ليلي من 19:00 إلى 7:00.';
+
+  @override
+  String get lookDeviceHint => 'يتبع الوضع الداكن في الجهاز.';
+
+  @override
+  String get lookLightHint => 'فاتح دائمًا.';
+
+  @override
+  String get lookNightHint => 'ليلي دائمًا، أريح للعين مساءً.';
 }

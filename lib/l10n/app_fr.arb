@@ -1927,9 +1927,48 @@
     }
   },
   "noticeAgendaAdded": "Nouveau rendez-vous dans votre agenda : {name}, {when}.",
-  "@noticeAgendaAdded": {"placeholders": {"name": {"type": "String"}, "when": {"type": "String"}}},
+  "@noticeAgendaAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "noticeAgendaMoved": "Rendez-vous avec {name} déplacé du {from} au {to}.",
-  "@noticeAgendaMoved": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "@noticeAgendaMoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "noticeAgendaCancelled": "Rendez-vous avec {name} du {from} annulé.",
-  "@noticeAgendaCancelled": {"placeholders": {"name": {"type": "String"}, "from": {"type": "String"}}}
+  "@noticeAgendaCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "lookTitle": "Apparence",
+  "lookAuto": "Auto",
+  "lookLight": "Ivoire",
+  "lookNight": "Nuit",
+  "lookDevice": "Appareil",
+  "lookAutoHint": "Ivoire le jour, nuit de 19 h à 7 h.",
+  "lookDeviceHint": "Suit le mode sombre de l’appareil.",
+  "lookLightHint": "Toujours en ivoire.",
+  "lookNightHint": "Toujours en mode nuit, plus doux pour les yeux le soir."
 }

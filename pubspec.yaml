@@ -55,15 +55,30 @@ flutter:
           weight: 500
         - asset: assets/fonts/EBGaramond-600.ttf
           weight: 600
+    # Static weights cut from the variable fonts (fontTools instancer):
+    # Flutter picks a file per weight, so titles really are semibold.
     - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/PlusJakartaSans.ttf
+        - asset: assets/fonts/PlusJakartaSans-300.ttf
+          weight: 300
+        - asset: assets/fonts/PlusJakartaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
     - family: NotoKufiArabic
       fonts:
-        - asset: assets/fonts/NotoKufiArabic.ttf
-    - family: PhosphorLight
-      fonts:
-        - asset: assets/fonts/phosphor/Phosphor-Light.ttf
+        - asset: assets/fonts/NotoKufiArabic-400.ttf
+          weight: 400
+        - asset: assets/fonts/NotoKufiArabic-500.ttf
+          weight: 500
+        - asset: assets/fonts/NotoKufiArabic-600.ttf
+          weight: 600
+        - asset: assets/fonts/NotoKufiArabic-700.ttf
+          weight: 700
     - family: PhosphorFill
       fonts:
         - asset: assets/fonts/phosphor/Phosphor-Fill.ttf

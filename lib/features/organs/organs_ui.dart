@@ -34,10 +34,10 @@ class OrganMonogram extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * .28),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1B4A39), Color(0xFF0B2C22)],
+          colors: [Palette.card, Palette.card],
         ),
         border: Border.all(color: Palette.gold.withValues(alpha: .55)),
       ),
@@ -110,8 +110,8 @@ class OrganCard extends StatelessWidget {
             ),
             Icon(
               Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsLight.caretLeft
-                  : PhosphorIconsLight.caretRight,
+                  ? PhosphorIconsBold.caretLeft
+                  : PhosphorIconsBold.caretRight,
               size: 18,
               color: Palette.muted,
             ),
@@ -226,7 +226,7 @@ class GuestRow extends StatelessWidget {
         if (onRemove != null)
           IconButton(
             onPressed: onRemove,
-            icon: const Icon(PhosphorIconsLight.x, size: 16),
+            icon: const Icon(PhosphorIconsBold.x, size: 16),
           ),
       ],
     );
@@ -280,7 +280,7 @@ class OrganChip extends StatelessWidget {
           ),
           if (selected) ...[
             const SizedBox(width: Space.xs),
-            const Icon(PhosphorIconsBold.check, size: 14, color: Palette.night),
+            Icon(PhosphorIconsBold.check, size: 14, color: Palette.night),
           ],
         ],
       ),
@@ -319,7 +319,7 @@ class OrgansAdminScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.addOrgan,
-          icon: const Icon(PhosphorIconsLight.plus, size: 20),
+          icon: const Icon(PhosphorIconsBold.plus, size: 20),
           onPressed: () => showOrganEditor(context),
         ),
       ],
@@ -330,7 +330,7 @@ class OrgansAdminScreen extends ConsumerWidget {
             const SkeletonList(count: 4, height: 104)
           else if (organs.isEmpty)
             EmptyState(
-              icon: PhosphorIconsLight.buildings,
+              icon: PhosphorIconsBold.buildings,
               message: l.noOrgans,
               art: EmptyArt.night,
             )
@@ -440,7 +440,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     HapticFeedback.mediumImpact();
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop();
-    toast(context, l.organSaved, icon: PhosphorIconsLight.checkCircle);
+    toast(context, l.organSaved, icon: PhosphorIconsBold.checkCircle);
   }
 
   @override
@@ -449,7 +449,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     final text = Theme.of(context).textTheme;
     return FormDialog(
       title: widget.existing == null ? l.addOrgan : l.editOrgan,
-      icon: PhosphorIconsLight.buildings,
+      icon: PhosphorIconsBold.buildings,
       maxWidth: 600,
       actions: [
         PillButton(
@@ -459,7 +459,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
         ),
         PillButton(
           label: l.save,
-          icon: const Icon(PhosphorIconsLight.checkCircle, size: 18),
+          icon: const Icon(PhosphorIconsBold.checkCircle, size: 18),
           onPressed: _busy ? null : _save,
         ),
       ],
@@ -494,7 +494,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             controller: _head,
             decoration: InputDecoration(
               labelText: l.organHead,
-              prefixIcon: const Icon(PhosphorIconsLight.user, size: 20),
+              prefixIcon: const Icon(PhosphorIconsBold.user, size: 20),
             ),
           ),
           const SizedBox(height: Space.m),
@@ -509,7 +509,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
               labelText: l.organPhone,
-              prefixIcon: const Icon(PhosphorIconsLight.phone, size: 20),
+              prefixIcon: const Icon(PhosphorIconsBold.phone, size: 20),
             ),
           ),
           const SizedBox(height: Space.l),
@@ -541,7 +541,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                   ),
                   IconButton(
                     onPressed: () => setState(() => _contacts.removeAt(i)),
-                    icon: const Icon(PhosphorIconsLight.x, size: 16),
+                    icon: const Icon(PhosphorIconsBold.x, size: 16),
                   ),
                 ],
               ),
@@ -549,8 +549,8 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionChip(
-              avatar: const Icon(
-                PhosphorIconsLight.plus,
+              avatar: Icon(
+                PhosphorIconsBold.plus,
                 size: 16,
                 color: Palette.gold,
               ),

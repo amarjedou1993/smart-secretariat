@@ -25,9 +25,9 @@ import '../folders/folders_screen.dart'
 import '../reception/reception_ui.dart';
 import 'weekly_pdf.dart';
 
-const _vipGold = Palette.goldLight;
-const _late = Palette.alert;
-const _calm = Color(0xFF7FD1A5);
+Color get _vipGold => Palette.goldLight;
+Color get _late => Palette.alert;
+Color get _calm => Palette.ok;
 
 /// The morning brief: the day in one screen for the minister. It opens by
 /// itself at 8:00 on the minister's tablet.
@@ -66,7 +66,7 @@ class BriefScreen extends ConsumerWidget {
         PillButton(
           label: l.reportButton,
           kind: PillKind.outline,
-          icon: const Icon(PhosphorIconsLight.newspaper, size: 20),
+          icon: Icon(PhosphorIconsBold.newspaper, size: 20),
           onPressed: () => showWeeklyReport(context),
         ),
       ],
@@ -76,8 +76,8 @@ class BriefScreen extends ConsumerWidget {
           Reveal(child: _Masthead(brief: b)),
           // Thursday afternoon: the week's report is ready for the cabinet.
           if (b.now.weekday == DateTime.thursday && b.now.hour >= 12) ...[
-            const SizedBox(height: Space.m),
-            Reveal(index: 1, child: const _ReportReady()),
+            SizedBox(height: Space.m),
+            Reveal(index: 1, child: _ReportReady()),
           ],
           const SizedBox(height: Space.l),
           if (wide)
@@ -157,42 +157,42 @@ class _MastheadState extends ConsumerState<_Masthead> {
     final off = ref.watch(modulesOffProvider);
     final facts = [
       _Fact(
-        PhosphorIconsLight.calendarBlank,
+        PhosphorIconsBold.calendarBlank,
         b.appointments.length,
         l.briefFactAppointments,
         Palette.gold,
         '/agenda',
       ),
       _Fact(
-        PhosphorIconsLight.crown,
+        PhosphorIconsBold.crown,
         b.vip.length,
         l.briefFactVip,
         _vipGold,
         '/agenda',
       ),
       _Fact(
-        PhosphorIconsLight.usersFour,
+        PhosphorIconsBold.usersFour,
         b.meetings.length,
         l.briefFactMeetings,
-        const Color(0xFF8FC1E3),
+        Palette.info,
         '/meetings',
       ),
       _Fact(
-        PhosphorIconsLight.scales,
+        PhosphorIconsBold.scales,
         b.toDecide,
         l.briefFactDecide,
-        const Color(0xFFE3B98F),
+        Palette.accent,
         '/audiences',
       ),
       _Fact(
-        PhosphorIconsLight.signature,
+        PhosphorIconsBold.signature,
         b.folders.length,
         l.briefFactSign,
-        b.veryUrgentFolders > 0 ? _late : const Color(0xFFE3B98F),
+        b.veryUrgentFolders > 0 ? _late : Palette.accent,
         '/folders',
       ),
       _Fact(
-        PhosphorIconsLight.hourglassMedium,
+        PhosphorIconsBold.hourglassMedium,
         b.late.length,
         l.briefFactLate,
         b.late.isEmpty ? _calm : _late,
@@ -218,20 +218,20 @@ class _MastheadState extends ConsumerState<_Masthead> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionLabel('${l.navBrief} · $ministry', color: Palette.gold),
-              const SizedBox(height: Space.s),
+              SizedBox(height: Space.s),
               Text(
                 briefGreeting(l, b.now),
                 style: phone
                     ? text.headlineMedium
                     : text.displaySmall?.copyWith(fontSize: 38),
               ),
-              const SizedBox(height: Space.xs),
+              SizedBox(height: Space.xs),
               Text(
                 date,
                 style: text.titleMedium?.copyWith(color: Palette.muted),
               ),
-              const SizedBox(height: Space.m),
-              const OrnamentDivider(),
+              SizedBox(height: Space.m),
+              OrnamentDivider(),
               const SizedBox(height: Space.m),
               summary,
               const SizedBox(height: Space.l),
@@ -296,7 +296,7 @@ class _FactTile extends StatelessWidget {
       onTap: () => context.go(f.route),
       semanticLabel: '${f.value} ${f.label}',
       child: Container(
-        padding: const EdgeInsets.all(Space.m),
+        padding: EdgeInsets.all(Space.m),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.field),
           border: Border.all(
@@ -322,14 +322,14 @@ class _FactTile extends StatelessWidget {
                     color: quiet
                         ? Palette.ghost
                         : Color.lerp(f.color, Palette.text, .3),
-                    fontFeatures: const [FontFeature.liningFigures()],
+                    fontFeatures: [FontFeature.liningFigures()],
                   ),
                 ),
-                const Spacer(),
+                Spacer(),
                 Icon(f.icon, size: 20, color: quiet ? Palette.muted : f.color),
               ],
             ),
-            const SizedBox(height: Space.s),
+            SizedBox(height: Space.s),
             // Shrinks a little rather than « Rendez-v… ».
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -355,14 +355,15 @@ class _Panel extends StatelessWidget {
     required this.title,
     required this.children,
     this.route,
-    this.accent = Palette.badge,
+    this._accent,
   });
 
   final IconData icon;
   final String title;
   final List<Widget> children;
   final String? route;
-  final Color accent;
+  final Color? _accent;
+  Color get accent => _accent ?? Palette.badge;
 
   @override
   Widget build(BuildContext context) {
@@ -412,7 +413,7 @@ class _ProgrammeCard extends ConsumerWidget {
     // The first item not over yet carries the "now" marker.
     final next = items.indexWhere((o) => _end(o).isAfter(now));
     return _Panel(
-      icon: PhosphorIconsLight.calendarCheck,
+      icon: PhosphorIconsBold.calendarCheck,
       title: l.briefProgramme,
       route: '/agenda',
       children: [
@@ -464,7 +465,7 @@ class _ProgrammeRow extends StatelessWidget {
     final start = appt?.start ?? meeting!.start;
     final vip = category?.alert == AlertStyle.special;
     final color = meeting != null
-        ? const Color(0xFF8FC1E3)
+        ? Palette.info
         : (vip ? _vipGold : Palette.gold);
     final title = appt?.visitorName ?? meeting!.title;
     final detail = appt != null
@@ -554,7 +555,7 @@ class _ProgrammeRow extends StatelessWidget {
                       Row(
                         children: [
                           if (vip) ...[
-                            const Icon(
+                            Icon(
                               PhosphorIconsFill.crown,
                               size: 16,
                               color: _vipGold,
@@ -563,7 +564,7 @@ class _ProgrammeRow extends StatelessWidget {
                           ],
                           if (meeting != null) ...[
                             Icon(
-                              PhosphorIconsLight.usersFour,
+                              PhosphorIconsBold.usersFour,
                               size: 16,
                               color: color,
                             ),
@@ -609,9 +610,9 @@ class _DecideCard extends StatelessWidget {
       for (final r in b.requests.take(4))
         _LineRow(
           icon: r.isMeeting
-              ? PhosphorIconsLight.usersFour
-              : PhosphorIconsLight.handWaving,
-          color: r.urgent ? _late : const Color(0xFFE3B98F),
+              ? PhosphorIconsBold.usersFour
+              : PhosphorIconsBold.handWaving,
+          color: r.urgent ? _late : Palette.accent,
           title: r.subject,
           detail: [
             r.fromName,
@@ -622,7 +623,7 @@ class _DecideCard extends StatelessWidget {
         ),
       for (final i in b.toValidate.take(3))
         _LineRow(
-          icon: PhosphorIconsLight.sealCheck,
+          icon: PhosphorIconsBold.sealCheck,
           color: _calm,
           title: i.title,
           detail: '${l.briefToValidate} · ${i.toName}',
@@ -630,7 +631,7 @@ class _DecideCard extends StatelessWidget {
         ),
       for (final d in b.decisions.take(3))
         _LineRow(
-          icon: PhosphorIconsLight.gavel,
+          icon: PhosphorIconsBold.gavel,
           color: Palette.gold,
           title: d.decision.text,
           detail: '${l.briefDecisionToAssign} · ${d.meeting.title}',
@@ -638,9 +639,9 @@ class _DecideCard extends StatelessWidget {
         ),
     ];
     return _Panel(
-      icon: PhosphorIconsLight.scales,
+      icon: PhosphorIconsBold.scales,
       title: l.briefToDecide,
-      accent: const Color(0xFFE3B98F),
+      accent: Palette.accent,
       route: b.requests.isEmpty ? null : '/audiences',
       children: rows.isEmpty ? [_Quiet(l.briefDecideCount(0))] : rows,
     );
@@ -674,9 +675,9 @@ class _SignCard extends StatelessWidget {
         ),
     ];
     return _Panel(
-      icon: PhosphorIconsLight.signature,
+      icon: PhosphorIconsBold.signature,
       title: l.briefFolders,
-      accent: b.veryUrgentFolders > 0 ? _late : const Color(0xFFE3B98F),
+      accent: b.veryUrgentFolders > 0 ? _late : Palette.accent,
       route: '/folders',
       children: rows.isEmpty ? [_Quiet(l.briefNothingToSign)] : rows,
     );
@@ -695,7 +696,7 @@ class _FollowCard extends StatelessWidget {
     final rows = <Widget>[
       for (final i in b.late.take(4))
         _LineRow(
-          icon: PhosphorIconsLight.hourglassMedium,
+          icon: PhosphorIconsBold.hourglassMedium,
           color: _late,
           title: i.title,
           detail:
@@ -704,7 +705,7 @@ class _FollowCard extends StatelessWidget {
         ),
       for (final i in b.dueToday.take(3))
         _LineRow(
-          icon: PhosphorIconsLight.clock,
+          icon: PhosphorIconsBold.clock,
           color: Palette.gold,
           title: i.title,
           detail: '${i.toName} · ${l.briefDueAt(hm(context, i.dueAt!))}',
@@ -712,7 +713,7 @@ class _FollowCard extends StatelessWidget {
         ),
     ];
     return _Panel(
-      icon: PhosphorIconsLight.clipboardText,
+      icon: PhosphorIconsBold.clipboardText,
       title: l.briefFollowUp,
       accent: b.late.isEmpty ? _calm : _late,
       route: '/instructions',
@@ -734,7 +735,7 @@ class _ProtocolCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final ar = isArabic(context);
     return _Panel(
-      icon: PhosphorIconsLight.flagBanner,
+      icon: PhosphorIconsBold.flagBanner,
       title: l.briefProtocol,
       children: [
         Text(l.briefProtocolHint, style: text.bodySmall),
@@ -843,8 +844,8 @@ class _LineRow extends StatelessWidget {
             const SizedBox(width: Space.xs),
             Icon(
               Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsLight.caretLeft
-                  : PhosphorIconsLight.caretRight,
+                  ? PhosphorIconsBold.caretLeft
+                  : PhosphorIconsBold.caretRight,
               size: 16,
               color: Palette.muted,
             ),
@@ -864,7 +865,7 @@ class _Quiet extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: Space.s),
     child: Row(
       children: [
-        const Icon(PhosphorIconsLight.checkCircle, size: 20, color: _calm),
+        Icon(PhosphorIconsBold.checkCircle, size: 20, color: _calm),
         const SizedBox(width: Space.sm),
         Expanded(
           child: Text(
@@ -933,7 +934,7 @@ class _ReportReady extends StatelessWidget {
     return Pressable(
       onTap: () => showWeeklyReport(context),
       child: Container(
-        padding: const EdgeInsets.all(Space.m),
+        padding: EdgeInsets.all(Space.m),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(
@@ -947,7 +948,7 @@ class _ReportReady extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const IconBadge(PhosphorIconsLight.newspaper, size: 40),
+            IconBadge(PhosphorIconsBold.newspaper, size: 40),
             const SizedBox(width: Space.sm),
             // Title over its link: one line each, never a 3-line squeeze.
             Expanded(
@@ -965,8 +966,8 @@ class _ReportReady extends StatelessWidget {
                       const SizedBox(width: Space.xs),
                       Icon(
                         Directionality.of(context) == TextDirection.rtl
-                            ? PhosphorIconsLight.arrowLeft
-                            : PhosphorIconsLight.arrowRight,
+                            ? PhosphorIconsBold.arrowLeft
+                            : PhosphorIconsBold.arrowRight,
                         size: 16,
                         color: Palette.link,
                       ),

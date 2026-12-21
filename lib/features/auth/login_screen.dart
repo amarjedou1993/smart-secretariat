@@ -127,7 +127,7 @@ class _Brand extends ConsumerWidget {
           textAlign: compact ? TextAlign.center : TextAlign.start,
           style: compact ? text.displayMedium : text.displayLarge,
         ),
-        const SizedBox(height: Space.s),
+        SizedBox(height: Space.s),
         Text(
           isArabic ? 'Smart Secretariat' : 'الأمانة الذكية',
           textDirection: isArabic ? TextDirection.ltr : TextDirection.rtl,
@@ -138,8 +138,8 @@ class _Brand extends ConsumerWidget {
             color: Palette.gold,
           ),
         ),
-        const SizedBox(height: Space.m),
-        const OrnamentDivider(width: 160),
+        SizedBox(height: Space.m),
+        OrnamentDivider(width: 160),
         const SizedBox(height: Space.m),
         Text(
           l.cabinetOfMinister,
@@ -359,7 +359,7 @@ class _PinPadState extends ConsumerState<PinPad>
                   const SizedBox.shrink(),
                   _Key(label: '0', onTap: () => _type('0')),
                   _Key(
-                    icon: PhosphorIconsLight.backspace,
+                    icon: PhosphorIconsBold.backspace,
                     semantic: l.deletePinDigit,
                     onTap: _erase,
                   ),
@@ -423,7 +423,7 @@ class _Key extends StatelessWidget {
             child: isDigit
                 ? Text(
                     label!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: Fonts.sans,
                       fontSize: 30,
                       fontWeight: FontWeight.w400,
@@ -585,12 +585,13 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
       await ref.read(authRepositoryProvider).enrolDevice(_code.text);
       ref.invalidate(deviceProfileProvider);
     } on AuthFailure catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error = e.code == 'network'
               ? (l) => l.networkError
               : (l) => l.wrongCode,
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -616,7 +617,7 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
               textCapitalization: TextCapitalization.characters,
               autocorrect: false,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 30,
                 letterSpacing: 8,
                 color: Palette.text,

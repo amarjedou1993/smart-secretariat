@@ -9,8 +9,8 @@ import 'boxes.dart';
 export 'boxes.dart';
 import 'ornaments.dart';
 
-/// Round portrait with a gold ring. Shows [initials] on a deep green
-/// gradient until a photo is available.
+/// Round portrait in a white rim. Shows [initials] on an ink disc until a
+/// photo is available. (The name stays from the former gold ring.)
 class GoldAvatar extends StatelessWidget {
   const GoldAvatar({
     super.key,
@@ -27,8 +27,9 @@ class GoldAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ring = (size / 30).clamp(1.5, 4.0);
-    final gap = (size / 22).clamp(2.0, 6.0);
+    // Ivoire & encre: the photo sits in a thin white rim with a hairline
+    // edge (like the mockups); no photo = initials on an ink disc.
+    final rim = size >= 56 ? 3.0 : 2.0;
     // Without a label the portrait is decoration: it adds nothing for a
     // screen reader and must not become its own (tiny) tap target.
     return Semantics(
@@ -38,71 +39,43 @@ class GoldAvatar extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        padding: EdgeInsets.all(ring),
+        padding: EdgeInsets.all(rim),
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const SweepGradient(
-            colors: [
-              Color(0xFFF3DC95),
-              Palette.gold,
-              Color(0xFF8C6E2A),
-              Palette.gold,
-              Color(0xFFF3DC95),
-            ],
-            stops: [0, .3, .55, .8, 1],
-          ),
+          color: Palette.card,
           boxShadow: [
+            BoxShadow(color: Palette.border, spreadRadius: 1),
             if (size >= 72)
               BoxShadow(
-                color: Palette.gold.withValues(alpha: .18),
-                blurRadius: size / 4,
+                color: Palette.shadow,
+                blurRadius: size / 5,
+                offset: Offset(0, size / 20),
               ),
           ],
         ),
-        child: Container(
-          padding: EdgeInsets.all(gap),
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Palette.midnight,
-          ),
-          child: ClipOval(
-            child: photo != null
-                ? Image(
-                    image: photo!,
-                    fit: BoxFit.cover,
-                    // Faces sit in the upper part of a portrait.
-                    alignment: const Alignment(0, -.4),
-                    gaplessPlayback: true,
-                  )
-                : DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: RadialGradient(
-                        center: Alignment(-.35, -.45),
-                        radius: 1.1,
-                        colors: [Color(0xFF1F5A44), Color(0xFF0C2E22)],
-                      ),
-                    ),
-                    child: Center(
-                      child: ShaderMask(
-                        shaderCallback: (r) => const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0xFFF3DC95), Palette.gold],
-                        ).createShader(r),
-                        child: Text(
-                          initials,
-                          style: TextStyle(
-                            fontFamily: Fonts.serif,
-                            fontSize: size * .3,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: size * .01,
-                            color: Colors.white,
-                          ),
-                        ),
+        child: ClipOval(
+          child: photo != null
+              ? Image(
+                  image: photo!,
+                  fit: BoxFit.cover,
+                  // Faces sit in the upper part of a portrait.
+                  alignment: const Alignment(0, -.4),
+                  gaplessPlayback: true,
+                )
+              : ColoredBox(
+                  color: Palette.ink,
+                  child: Center(
+                    child: Text(
+                      initials,
+                      style: TextStyle(
+                        fontFamily: Fonts.sans,
+                        fontSize: size * .32,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.onInk,
                       ),
                     ),
                   ),
-          ),
+                ),
         ),
       ),
     );
@@ -135,10 +108,9 @@ class PillButton extends StatelessWidget {
     final (bg, fg, border) = switch (kind) {
       PillKind.gold => (Palette.gold, Palette.night, null),
       PillKind.ghost => (Colors.transparent, Palette.text, Palette.ghost),
-      PillKind.outline =>
-        lookQuiet
-            ? (Colors.transparent, Palette.text, Palette.ghost)
-            : (Colors.transparent, Palette.gold, Palette.gold),
+      // Ivoire & encre: a secondary action is drawn in ink, like the
+      // mockups' « Marquer signé ».
+      PillKind.outline => (Colors.transparent, Palette.text, Palette.text),
     };
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
@@ -156,8 +128,12 @@ class PillButton extends StatelessWidget {
       ),
       foregroundColor: WidgetStatePropertyAll(fg),
       overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: .08)),
+      // Rounded rectangles (Apple / Airbnb), not pills.
       shape: WidgetStatePropertyAll(
-        StadiumBorder(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            height >= 48 ? Radii.button : Radii.button - 2,
+          ),
           side: border == null ? BorderSide.none : BorderSide(color: border),
         ),
       ),
@@ -208,8 +184,8 @@ class GlassCard extends StatelessWidget {
       return DecoratedBox(
         decoration: cardDecoration(
           context,
-          borderColor: highlight ? Palette.gold.withValues(alpha: .35) : null,
-          borderWidth: highlight ? 1.2 : 1,
+          borderColor: highlight ? Palette.accent : null,
+          borderWidth: highlight ? 1.5 : 1,
         ),
         child: BoxLevel.inside(
           context,
@@ -297,13 +273,13 @@ class _PressableState extends State<Pressable> {
           onTap: widget.onTap,
           child: AnimatedScale(
             scale: _down && !still ? .965 : 1,
-            duration: const Duration(milliseconds: 140),
+            duration: Duration(milliseconds: 140),
             curve: Curves.easeOut,
             child: AnimatedSlide(
               offset: _hover && enabled && !still
-                  ? const Offset(0, -.012)
+                  ? Offset(0, -.012)
                   : Offset.zero,
-              duration: const Duration(milliseconds: 200),
+              duration: Duration(milliseconds: 200),
               curve: Curves.easeOut,
               child: _focus
                   ? DecoratedBox(
@@ -325,15 +301,11 @@ class _PressableState extends State<Pressable> {
 
 /// Round icon on a soft tinted disc, used at the head of cards and rows.
 class IconBadge extends StatelessWidget {
-  const IconBadge(
-    this.icon, {
-    super.key,
-    this.color = Palette.badge,
-    this.size = 44,
-  });
+  const IconBadge(this.icon, {super.key, this._color, this.size = 44});
 
   final IconData icon;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? Palette.badge;
   final double size;
 
   @override
@@ -343,7 +315,7 @@ class IconBadge extends StatelessWidget {
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       gradient: RadialGradient(
-        center: const Alignment(-.3, -.4),
+        center: Alignment(-.3, -.4),
         colors: [color.withValues(alpha: .30), color.withValues(alpha: .10)],
       ),
       border: Border.all(color: color.withValues(alpha: .25)),
@@ -375,10 +347,11 @@ class SectionLabel extends StatelessWidget {
 /// rings, inspired by (not copied from) the national seal. The full crest is
 /// drawn from 40 px up; smaller sizes keep only the crescent and star.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 30, this.color = Palette.gold});
+  const BrandMark({super.key, this.size = 30, this._color});
 
   final double size;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? Palette.gold;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -550,7 +523,7 @@ class _SunArcPainter extends CustomPainter {
 }
 
 /// Large rounded portrait, like a listing photo. Until a real photo exists it
-/// shows the initials on a deep tone picked from the name, so every card of
+/// shows the initials on a soft tone picked from the name, so every card of
 /// the directory looks different but belongs to the same family.
 class PersonPortrait extends StatelessWidget {
   const PersonPortrait({
@@ -574,13 +547,14 @@ class PersonPortrait extends StatelessWidget {
   /// Drawn over the bottom of the portrait (a pill, a badge).
   final Widget? child;
 
-  static const _tones = [
-    (Color(0xFF1E5A45), Color(0xFF0B2A20)),
-    (Color(0xFF25524F), Color(0xFF0A2524)),
-    (Color(0xFF4A4A26), Color(0xFF1C1E0E)),
-    (Color(0xFF5A3B24), Color(0xFF22150C)),
-    (Color(0xFF2B4A5A), Color(0xFF0C1E26)),
-    (Color(0xFF3F5A2B), Color(0xFF15240C)),
+  /// Soft tones picked from the name (fill, initials), from the scheme.
+  static List<(Color, Color)> get _tones => [
+    (Palette.okSoft, Palette.ok),
+    (Palette.infoSoft, Palette.info),
+    (Palette.accentSoft, Palette.accent),
+    (Palette.soft(Palette.violet, .14), Palette.violet),
+    (Palette.inner, Palette.text),
+    (Palette.urgentSoft, Palette.urgent),
   ];
 
   @override
@@ -601,46 +575,33 @@ class PersonPortrait extends StatelessWidget {
               gaplessPlayback: true,
             )
           else ...[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(-.4, -.6),
-                  radius: 1.3,
-                  colors: [tone.$1, tone.$2],
-                ),
-              ),
-            ),
-            const StarLattice(cell: 30, color: Color(0x1AD4B25A)),
+            ColoredBox(color: tone.$1),
             LayoutBuilder(
               builder: (context, box) => Align(
                 alignment: initialsAlignment,
-                child: ShaderMask(
-                  shaderCallback: (r) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFFF6E3A6), Palette.gold],
-                  ).createShader(r),
-                  child: Text(
-                    initials,
-                    style: TextStyle(
-                      fontFamily: Fonts.serif,
-                      fontSize: box.biggest.shortestSide * .32,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                      height: 1,
-                    ),
+                child: Text(
+                  initials,
+                  style: TextStyle(
+                    fontFamily: Fonts.sans,
+                    fontSize: box.biggest.shortestSide * .3,
+                    fontWeight: FontWeight.w700,
+                    color: tone.$2,
+                    height: 1,
                   ),
                 ),
               ),
             ),
           ],
           // Bottom shade so overlaid text stays readable on any photo.
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.center,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00000000), Color(0x8C000000)],
+                colors: [
+                  Colors.black.withValues(alpha: 0),
+                  Colors.black.withValues(alpha: photo != null ? .55 : .06),
+                ],
               ),
             ),
           ),
@@ -744,9 +705,7 @@ class SwipeAction extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(start: 24),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
-          gradient: const LinearGradient(
-            colors: [Palette.gold, Color(0xFFEFD488)],
-          ),
+          gradient: LinearGradient(colors: [Palette.gold, Palette.gold]),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -758,7 +717,7 @@ class SwipeAction extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Palette.night,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
@@ -776,7 +735,7 @@ class SwipeAction extends StatelessWidget {
 /// Placeholder shapes with a soft light sweeping across, shown while the
 /// first data arrives, instead of an empty page that then jumps.
 class Shimmer extends StatefulWidget {
-  const Shimmer({super.key, required this.child});
+  Shimmer({super.key, required this.child});
   final Widget child;
 
   @override
@@ -786,7 +745,7 @@ class Shimmer extends StatefulWidget {
 class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: Duration(milliseconds: 1400),
   )..repeat();
 
   @override
@@ -806,10 +765,10 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
         return LinearGradient(
           begin: Alignment(x - .6, -.3),
           end: Alignment(x + .6, .3),
-          colors: const [
-            Color(0x00FFFFFF),
-            Color(0x14F2EDE1),
-            Color(0x00FFFFFF),
+          colors: [
+            Colors.white.withValues(alpha: 0.0),
+            Palette.text.withValues(alpha: 0.08),
+            Colors.white.withValues(alpha: 0.0),
           ],
         ).createShader(r);
       },
@@ -948,10 +907,10 @@ class _FadingRowState extends State<FadingRow> {
         blendMode: BlendMode.dstIn,
         shaderCallback: (rect) => LinearGradient(
           colors: [
-            left ? const Color(0x00000000) : const Color(0xFF000000),
-            const Color(0xFF000000),
-            const Color(0xFF000000),
-            right ? const Color(0x00000000) : const Color(0xFF000000),
+            left ? Colors.black.withValues(alpha: 0.0) : Colors.black,
+            Colors.black,
+            Colors.black,
+            right ? Colors.black.withValues(alpha: 0.0) : Colors.black,
           ],
           stops: const [0, .06, .94, 1],
         ).createShader(rect),

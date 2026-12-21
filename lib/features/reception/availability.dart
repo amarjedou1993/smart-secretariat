@@ -8,8 +8,8 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 
-const availableColor = Color(0xFF7FD1A5);
-const unavailableColor = Palette.alert;
+Color get availableColor => Palette.ok;
+Color get unavailableColor => Palette.alert;
 
 /// "Disponible / Indisponible": the minister flips it with one tap, no
 /// reason asked. Everyone who handles visitors sees it, read-only.
@@ -133,10 +133,7 @@ class _MiniSwitch extends StatelessWidget {
       child: Container(
         width: 16,
         height: 16,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Palette.text,
-        ),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.text),
       ),
     ),
   );

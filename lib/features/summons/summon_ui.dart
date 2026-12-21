@@ -18,8 +18,8 @@ import '../reception/reception_ui.dart';
 import '../../core/widgets/modal.dart';
 
 Color urgencyColor(SummonUrgency u) => switch (u) {
-  SummonUrgency.normal => const Color(0xFF93BFA8),
-  SummonUrgency.urgent => const Color(0xFFE3A774),
+  SummonUrgency.normal => Palette.muted,
+  SummonUrgency.urgent => Palette.accent,
   SummonUrgency.immediate => Palette.alert,
 };
 
@@ -41,18 +41,18 @@ String summonStatusName(AppLocalizations l, Summon s) => switch (s.status) {
 Color summonStatusColor(SummonStatus s) => switch (s) {
   SummonStatus.sent => Palette.muted,
   SummonStatus.coming || SummonStatus.arrived => Palette.gold,
-  SummonStatus.delayed => const Color(0xFFE3A774),
+  SummonStatus.delayed => Palette.accent,
   SummonStatus.unavailable => Palette.alert,
   SummonStatus.cancelled => Palette.muted,
 };
 
 IconData summonStatusIcon(SummonStatus s) => switch (s) {
-  SummonStatus.sent => PhosphorIconsLight.clockCountdown,
-  SummonStatus.coming => PhosphorIconsLight.personSimpleWalk,
-  SummonStatus.delayed => PhosphorIconsLight.hourglassMedium,
-  SummonStatus.unavailable => PhosphorIconsLight.prohibit,
-  SummonStatus.arrived => PhosphorIconsLight.userCheck,
-  SummonStatus.cancelled => PhosphorIconsLight.arrowCounterClockwise,
+  SummonStatus.sent => PhosphorIconsBold.clockCountdown,
+  SummonStatus.coming => PhosphorIconsBold.personSimpleWalk,
+  SummonStatus.delayed => PhosphorIconsBold.hourglassMedium,
+  SummonStatus.unavailable => PhosphorIconsBold.prohibit,
+  SummonStatus.arrived => PhosphorIconsBold.userCheck,
+  SummonStatus.cancelled => PhosphorIconsBold.arrowCounterClockwise,
 };
 
 /// "Convoquer" button for the person card, shown to those who may summon.
@@ -74,7 +74,7 @@ class SummonButton extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     return PillButton(
       label: l.summon,
-      icon: const Icon(PhosphorIconsLight.megaphoneSimple, size: 20),
+      icon: const Icon(PhosphorIconsBold.megaphoneSimple, size: 20),
       expand: true,
       onPressed: () async {
         final sent = await showSummonDialog(context, person);
@@ -120,7 +120,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
     if (!mounted) return;
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop(true);
-    toast(context, l.summonSent, icon: PhosphorIconsLight.megaphoneSimple);
+    toast(context, l.summonSent, icon: PhosphorIconsBold.megaphoneSimple);
   }
 
   @override
@@ -131,7 +131,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
     final ar = isArabic(context);
     return FormDialog(
       title: l.summon,
-      icon: PhosphorIconsLight.megaphoneSimple,
+      icon: PhosphorIconsBold.megaphoneSimple,
       maxWidth: 520,
       actions: [
         PillButton(
@@ -143,7 +143,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
         PillButton(
           label: l.sendSummon,
           height: 46,
-          icon: const Icon(PhosphorIconsLight.paperPlaneTilt, size: 18),
+          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
           onPressed: _sending ? null : _send,
         ),
       ],
@@ -277,9 +277,9 @@ class _UrgencyTile extends StatelessWidget {
             children: [
               Icon(
                 switch (urgency) {
-                  SummonUrgency.normal => PhosphorIconsLight.bell,
-                  SummonUrgency.urgent => PhosphorIconsLight.bellRinging,
-                  SummonUrgency.immediate => PhosphorIconsLight.warningCircle,
+                  SummonUrgency.normal => PhosphorIconsBold.bell,
+                  SummonUrgency.urgent => PhosphorIconsBold.bellRinging,
+                  SummonUrgency.immediate => PhosphorIconsBold.warningCircle,
                 },
                 color: c,
                 size: 22,

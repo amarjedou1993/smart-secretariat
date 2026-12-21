@@ -176,14 +176,14 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     LayoutBuilder(
                       builder: (context, _) => box.maxWidth < 900
                           ? RoundIconButton(
-                              icon: PhosphorIconsLight.plus,
+                              icon: PhosphorIconsBold.plus,
                               tooltip: l.newAppointment,
                               onPressed: create,
                             )
                           : PillButton(
                               label: l.newAppointment,
                               icon: const Icon(
-                                PhosphorIconsLight.plus,
+                                PhosphorIconsBold.plus,
                                 size: 20,
                               ),
                               height: 44,
@@ -501,16 +501,16 @@ class _WeekNavigator extends StatelessWidget {
       children: [
         RoundIconButton(
           icon: rtl
-              ? PhosphorIconsLight.caretRight
-              : PhosphorIconsLight.caretLeft,
+              ? PhosphorIconsBold.caretRight
+              : PhosphorIconsBold.caretLeft,
           tooltip: day != null ? l.previousDay : l.previousWeek,
           onPressed: onPrevious,
         ),
         const SizedBox(width: Space.s),
         RoundIconButton(
           icon: rtl
-              ? PhosphorIconsLight.caretLeft
-              : PhosphorIconsLight.caretRight,
+              ? PhosphorIconsBold.caretLeft
+              : PhosphorIconsBold.caretRight,
           tooltip: day != null ? l.nextDay : l.nextWeek,
           onPressed: onNext,
         ),
@@ -606,9 +606,9 @@ class _WeekStrip extends StatelessWidget {
                       width: isSel ? 1.4 : 1,
                     ),
                     boxShadow: isSel
-                        ? const [
+                        ? [
                             BoxShadow(
-                              color: Color(0x33D4B25A),
+                              color: Palette.accent.withValues(alpha: 0.2),
                               blurRadius: 24,
                               spreadRadius: -6,
                             ),
@@ -806,7 +806,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                             child: Text(
                               '${h.toString().padLeft(2, '0')}:00',
                               textAlign: TextAlign.end,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 color: Palette.muted,
                                 fontFeatures: [
@@ -870,12 +870,12 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                     vertical: Space.m,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xE60B2D23),
+                    color: Palette.card.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(Radii.card),
                     border: Border.all(color: Palette.line),
                   ),
                   child: EmptyState(
-                    icon: PhosphorIconsLight.calendarCheck,
+                    icon: PhosphorIconsBold.calendarCheck,
                     message: l.noAppointments,
                     art: EmptyArt.dawn,
                   ),
@@ -930,10 +930,10 @@ class _HourGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final hour = Paint()
-      ..color = const Color(0x26D4B25A)
+      ..color = Palette.accent.withValues(alpha: 0.15)
       ..strokeWidth = 1;
     final half = Paint()
-      ..color = const Color(0x0FD4B25A)
+      ..color = Palette.accent.withValues(alpha: 0.06)
       ..strokeWidth = 1;
     for (var h = 0; h <= _lastHour - _firstHour; h++) {
       final y = h * _hourHeight + .5;
@@ -980,20 +980,26 @@ class _NowLine extends ConsumerWidget {
             Container(
               width: 10,
               height: 10,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Palette.gold,
                 boxShadow: [
-                  BoxShadow(color: Color(0x99D4B25A), blurRadius: 10),
+                  BoxShadow(
+                    color: Palette.accent.withValues(alpha: 0.6),
+                    blurRadius: 10,
+                  ),
                 ],
               ),
             ),
             Expanded(
               child: Container(
                 height: 1.5,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Palette.gold, Color(0x22D4B25A)],
+                    colors: [
+                      Palette.gold,
+                      Palette.accent.withValues(alpha: 0.13),
+                    ],
                   ),
                 ),
               ),
@@ -1123,7 +1129,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                       if (a.rescheduledFrom != null) ...[
                                         const SizedBox(width: 8),
                                         Icon(
-                                          PhosphorIconsLight.clockClockwise,
+                                          PhosphorIconsBold.clockClockwise,
                                           size: 14,
                                           color: color,
                                         ),
@@ -1156,9 +1162,9 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                     ),
                     if (roomy && tall)
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 12),
+                        padding: EdgeInsetsDirectional.only(end: 12),
                         child: done
-                            ? const Icon(
+                            ? Icon(
                                 PhosphorIconsFill.checkCircle,
                                 color: Palette.gold,
                                 size: 20,
@@ -1210,10 +1216,10 @@ class _DaySummary extends ConsumerWidget {
             date[0].toUpperCase() + date.substring(1),
             style: text.labelSmall?.copyWith(color: Palette.gold),
           ),
-          const SizedBox(height: Space.s),
+          SizedBox(height: Space.s),
           Text(l.appointmentsCount(active.length), style: text.headlineMedium),
-          const SizedBox(height: Space.m),
-          const OrnamentDivider(width: 120),
+          SizedBox(height: Space.m),
+          OrnamentDivider(width: 120),
           if (next != null) ...[
             const SizedBox(height: Space.l),
             Text(
@@ -1369,10 +1375,10 @@ class _Panel extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(Radii.card),
       border: Border.all(color: Palette.cardBorder),
-      color: opaque ? const Color(0xFF0B2D23) : null,
+      color: opaque ? Palette.card : null,
       gradient: opaque
           ? null
-          : const LinearGradient(
+          : LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [Palette.surface, Palette.surface],
@@ -1381,12 +1387,15 @@ class _Panel extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: Stack(
       children: [
-        const Positioned(
+        Positioned(
           top: 0,
           left: 0,
           right: 0,
           height: 140,
-          child: StarLattice(cell: 30, color: Color(0x10D4B25A)),
+          child: StarLattice(
+            cell: 30,
+            color: Palette.accent.withValues(alpha: 0.06),
+          ),
         ),
         Padding(padding: EdgeInsets.all(padding), child: child),
       ],
@@ -1428,13 +1437,13 @@ class AppointmentDetails extends ConsumerWidget {
       if (t == null || !context.mounted) return;
       final clash = prayerClashText(ref, context, t, a.minutes);
       if (clash != null) {
-        toast(context, clash, icon: PhosphorIconsLight.mosque);
+        toast(context, clash, icon: PhosphorIconsBold.mosque);
         return;
       }
       await service.reschedule(a, t);
       onMoved(t);
       if (context.mounted) {
-        toast(context, l.saved, icon: PhosphorIconsLight.clockClockwise);
+        toast(context, l.saved, icon: PhosphorIconsBold.clockClockwise);
       }
     }
 
@@ -1443,7 +1452,7 @@ class AppointmentDetails extends ConsumerWidget {
         context: context,
         builder: (context) => FormDialog(
           title: l.cancelAppointment,
-          icon: PhosphorIconsLight.calendarX,
+          icon: PhosphorIconsBold.calendarX,
           maxWidth: 460,
           actions: [
             PillButton(
@@ -1489,7 +1498,7 @@ class AppointmentDetails extends ConsumerWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: EdgeInsets.only(top: 8),
                   child: Wrap(
                     spacing: Space.s,
                     runSpacing: 6,
@@ -1508,46 +1517,46 @@ class AppointmentDetails extends ConsumerWidget {
               IconButton(
                 tooltip: l.close,
                 onPressed: onClose,
-                icon: const Icon(PhosphorIconsLight.x, color: Palette.muted),
+                icon: Icon(PhosphorIconsBold.x, color: Palette.muted),
               ),
             ],
           ),
-          const SizedBox(height: Space.m),
+          SizedBox(height: Space.m),
           Text(
             hmRange(context, a.start, a.end),
             style: text.displaySmall?.copyWith(color: color, fontSize: 38),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             date[0].toUpperCase() + date.substring(1),
             style: text.bodyMedium?.copyWith(color: Palette.muted),
           ),
-          const SizedBox(height: Space.l),
+          SizedBox(height: Space.l),
           Text(isolate(a.visitorName), style: text.headlineSmall),
           if (a.organisation != null) ...[
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text(
               isolate(a.organisation!),
               style: text.bodyMedium?.copyWith(color: Palette.gold),
             ),
           ],
-          const SizedBox(height: Space.m),
-          const Frieze(height: 8, opacity: .28),
+          SizedBox(height: Space.m),
+          Frieze(height: 8, opacity: .28),
           const SizedBox(height: Space.m),
           if (a.subject != null)
             _Fact(
-              icon: PhosphorIconsLight.textAlignLeft,
+              icon: PhosphorIconsBold.textAlignLeft,
               label: l.subjectLabel,
               value: a.subject!,
             ),
           if (a.location != null)
             _Fact(
-              icon: PhosphorIconsLight.mapPin,
+              icon: PhosphorIconsBold.mapPin,
               label: l.locationLabel,
               value: a.location!,
             ),
           _Fact(
-            icon: PhosphorIconsLight.timer,
+            icon: PhosphorIconsBold.timer,
             label: l.durationLabel,
             value: duration(l, Duration(minutes: a.minutes)),
           ),
@@ -1557,15 +1566,17 @@ class AppointmentDetails extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: const Color(0x14E3A774),
-                border: Border.all(color: const Color(0x55E3A774)),
+                color: Palette.accent.withValues(alpha: 0.08),
+                border: Border.all(
+                  color: Palette.accent.withValues(alpha: 0.33),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    PhosphorIconsLight.clockClockwise,
+                  Icon(
+                    PhosphorIconsBold.clockClockwise,
                     size: 18,
-                    color: Color(0xFFE3A774),
+                    color: Palette.accent,
                   ),
                   const SizedBox(width: Space.s),
                   Expanded(
@@ -1587,7 +1598,7 @@ class AppointmentDetails extends ConsumerWidget {
               children: [
                 PillButton(
                   label: l.reschedule,
-                  icon: const Icon(PhosphorIconsLight.clockClockwise, size: 18),
+                  icon: const Icon(PhosphorIconsBold.clockClockwise, size: 18),
                   height: 44,
                   onPressed: reschedule,
                 ),
@@ -1611,7 +1622,7 @@ class AppointmentDetails extends ConsumerWidget {
                     foregroundColor: Palette.alert,
                     minimumSize: const Size(0, 44),
                   ),
-                  icon: const Icon(PhosphorIconsLight.calendarX, size: 18),
+                  icon: const Icon(PhosphorIconsBold.calendarX, size: 18),
                   label: Text(l.cancelAppointment),
                 ),
               ],
@@ -1703,7 +1714,7 @@ class _DayList extends ConsumerWidget {
       return Align(
         alignment: Alignment.topCenter,
         child: EmptyState(
-          icon: PhosphorIconsLight.calendarCheck,
+          icon: PhosphorIconsBold.calendarCheck,
           message: l.noAppointments,
           art: EmptyArt.dawn,
         ),
@@ -1727,8 +1738,8 @@ class _DayList extends ConsumerWidget {
                 height: 40,
                 icon: Icon(
                   showCancelled
-                      ? PhosphorIconsLight.eyeSlash
-                      : PhosphorIconsLight.calendarX,
+                      ? PhosphorIconsBold.eyeSlash
+                      : PhosphorIconsBold.calendarX,
                   size: 18,
                 ),
                 onPressed: onToggleCancelled,
@@ -1881,8 +1892,8 @@ class _DayCard extends StatelessWidget {
                   boxShadow: live
                       ? [
                           ...Elevation.card,
-                          const BoxShadow(
-                            color: Color(0x33D4B25A),
+                          BoxShadow(
+                            color: Palette.accent.withValues(alpha: 0.2),
                             blurRadius: 24,
                             spreadRadius: -6,
                           ),
@@ -1976,8 +1987,8 @@ class _DayCard extends StatelessWidget {
                           over && !cancelled
                               ? PhosphorIconsFill.checkCircle
                               : (rtl
-                                    ? PhosphorIconsLight.caretLeft
-                                    : PhosphorIconsLight.caretRight),
+                                    ? PhosphorIconsBold.caretLeft
+                                    : PhosphorIconsBold.caretRight),
                           size: over ? 20 : 24,
                           color: over ? Palette.gold : Palette.muted,
                         ),
@@ -2012,7 +2023,7 @@ class _LiveTag extends StatelessWidget {
         Container(
           width: 6,
           height: 6,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Palette.gold,
           ),
@@ -2020,7 +2031,7 @@ class _LiveTag extends StatelessWidget {
         const SizedBox(width: Space.xs),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             color: Palette.gold,
@@ -2043,11 +2054,11 @@ class _GapLine extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: Space.card),
       child: Row(
         children: [
-          const Icon(PhosphorIconsLight.coffee, size: 16, color: Palette.muted),
+          Icon(PhosphorIconsBold.coffee, size: 16, color: Palette.muted),
           const SizedBox(width: Space.s),
           Text(
             l.agendaFree(duration(l, gap)),
-            style: const TextStyle(fontSize: 13, color: Palette.muted),
+            style: TextStyle(fontSize: 13, color: Palette.muted),
           ),
           const SizedBox(width: Space.sm),
           const Expanded(child: _Dashes()),
@@ -2097,16 +2108,21 @@ class _NowMarker extends StatelessWidget {
         Container(
           width: 10,
           height: 10,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Palette.gold,
-            boxShadow: [BoxShadow(color: Color(0x99D4B25A), blurRadius: 10)],
+            boxShadow: [
+              BoxShadow(
+                color: Palette.accent.withValues(alpha: 0.6),
+                blurRadius: 10,
+              ),
+            ],
           ),
         ),
         const SizedBox(width: Space.s),
         Text(
           '${l.now} · ${hm(context, now)}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: Palette.gold,
@@ -2120,7 +2136,7 @@ class _NowMarker extends StatelessWidget {
               gradient: LinearGradient(
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
-                colors: const [Palette.gold, Color(0x22D4B25A)],
+                colors: [Palette.gold, Palette.accent.withValues(alpha: 0.13)],
               ),
             ),
           ),
@@ -2233,8 +2249,8 @@ class _ViewSwitch extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          option(false, PhosphorIconsLight.rows, l.agendaViewDay),
-          option(true, PhosphorIconsLight.columns, l.agendaViewWeek),
+          option(false, PhosphorIconsBold.rows, l.agendaViewDay),
+          option(true, PhosphorIconsBold.columns, l.agendaViewWeek),
         ],
       ),
     );
@@ -2291,8 +2307,8 @@ class _MiniMonthState extends State<_MiniMonth> {
       ),
       icon: Icon(
         back != rtl
-            ? PhosphorIconsLight.caretLeft
-            : PhosphorIconsLight.caretRight,
+            ? PhosphorIconsBold.caretLeft
+            : PhosphorIconsBold.caretRight,
         size: 18,
         color: Palette.muted,
       ),
@@ -2323,7 +2339,7 @@ class _MiniMonthState extends State<_MiniMonth> {
                 child: Text(
                   w.toUpperCase(),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     color: Palette.placeholder,
@@ -2526,7 +2542,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: 1, color: Palette.line),
+          Divider(height: 1, thickness: 1, color: Palette.line),
           Expanded(
             child: RawScrollbar(
               controller: _scroll,
@@ -2570,7 +2586,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                               child: Text(
                                 '${h.toString().padLeft(2, '0')}:00',
                                 textAlign: TextAlign.end,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   color: Palette.muted,
                                   fontFeatures: [FontFeature.tabularFigures()],
@@ -2599,9 +2615,9 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                                     clipBehavior: Clip.antiAlias,
                                     child: CustomPaint(
                                       painter: const _HatchPainter(),
-                                      child: const Center(
+                                      child: Center(
                                         child: Icon(
-                                          PhosphorIconsLight.mosque,
+                                          PhosphorIconsBold.mosque,
                                           size: 16,
                                           color: Palette.gold,
                                         ),
@@ -2631,12 +2647,14 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                                     Container(
                                       width: 10,
                                       height: 10,
-                                      decoration: const BoxDecoration(
+                                      decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: Palette.gold,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Color(0x99D4B25A),
+                                            color: Palette.accent.withValues(
+                                              alpha: 0.6,
+                                            ),
                                             blurRadius: 10,
                                           ),
                                         ],
@@ -2768,10 +2786,10 @@ class _WeekGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final hour = Paint()
-      ..color = const Color(0x22D4B25A)
+      ..color = Palette.accent.withValues(alpha: 0.13)
       ..strokeWidth = 1;
     final day = Paint()
-      ..color = const Color(0x14F2EDE1)
+      ..color = Palette.text.withValues(alpha: 0.08)
       ..strokeWidth = 1;
     double x(double fromStart) => rtl ? size.width - fromStart : fromStart;
     for (var h = 0; h <= _lastHour - _firstHour; h++) {
@@ -2889,7 +2907,7 @@ class _WeekBlockState extends State<_WeekBlock> {
                                             .hasMatch(a.visitorName)
                                         ? TextDirection.rtl
                                         : TextDirection.ltr,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                       color: Palette.text,
@@ -2919,7 +2937,7 @@ class _WeekBlockState extends State<_WeekBlock> {
                                     child: NameText(
                                       a.visitorName,
                                       maxLines: lines,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
                                         height: 1.25,
                                         fontWeight: FontWeight.w600,
@@ -2991,18 +3009,14 @@ class _PrayerBlock extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  PhosphorIconsLight.mosque,
-                  size: 18,
-                  color: Palette.gold,
-                ),
+                Icon(PhosphorIconsBold.mosque, size: 18, color: Palette.gold),
                 const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(
                     '${l.fridayPrayer} · ${hmRange(context, start, end)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: Palette.gold,
                       fontWeight: FontWeight.w600,

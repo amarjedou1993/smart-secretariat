@@ -100,7 +100,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     toast(
       context,
       wall ? l.visitorRegisteredTicket(ticket) : l.visitorRegistered,
-      icon: PhosphorIconsLight.userCheck,
+      icon: PhosphorIconsBold.userCheck,
     );
   }
 
@@ -128,7 +128,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
 
     return FormDialog(
       title: l.registerVisitor,
-      icon: PhosphorIconsLight.userPlus,
+      icon: PhosphorIconsBold.userPlus,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -279,8 +279,8 @@ class _MoreToggle extends StatelessWidget {
             AnimatedRotation(
               turns: open ? .5 : 0,
               duration: const Duration(milliseconds: 200),
-              child: const Icon(
-                PhosphorIconsLight.caretDown,
+              child: Icon(
+                PhosphorIconsBold.caretDown,
                 size: 18,
                 color: Palette.gold,
               ),
@@ -341,7 +341,7 @@ class _AppointmentTile extends ConsumerWidget {
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(PhosphorIconsLight.user, color: Palette.muted),
+                    Icon(PhosphorIconsBold.user, color: Palette.muted),
                     const SizedBox(height: 8),
                     Text(
                       l.withoutAppointment,

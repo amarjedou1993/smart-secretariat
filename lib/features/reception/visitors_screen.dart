@@ -44,7 +44,7 @@ class VisitorsScreen extends ConsumerWidget {
         if (canRegister)
           PillButton(
             label: l.registerVisitor,
-            icon: const Icon(PhosphorIconsLight.userPlus, size: 20),
+            icon: const Icon(PhosphorIconsBold.userPlus, size: 20),
             height: 44,
             onPressed: () => showRegisterVisitor(context),
           ),
@@ -142,8 +142,8 @@ class _Queue extends ConsumerWidget {
                       ? Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              PhosphorIconsLight.arrowsDownUp,
+                            Icon(
+                              PhosphorIconsBold.arrowsDownUp,
                               size: 16,
                               color: Palette.muted,
                             ),
@@ -176,7 +176,7 @@ class _Queue extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _Frame(
                 child: EmptyState(
-                  icon: PhosphorIconsLight.couch,
+                  icon: PhosphorIconsBold.couch,
                   message: l.emptyQueue,
                   art: EmptyArt.tea,
                 ),
@@ -198,7 +198,7 @@ class _Queue extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0x55000000),
+                          color: Colors.black.withValues(alpha: 0.33),
                           blurRadius: 30 * animation.value,
                           offset: Offset(0, 12 * animation.value),
                         ),
@@ -221,12 +221,12 @@ class _Queue extends ConsumerWidget {
                       dragHandle: canReorder && !touch && waiting.length > 1
                           ? ReorderableDragStartListener(
                               index: i,
-                              child: const MouseRegion(
+                              child: MouseRegion(
                                 cursor: SystemMouseCursors.grab,
                                 child: Padding(
                                   padding: EdgeInsets.all(8),
                                   child: Icon(
-                                    PhosphorIconsLight.dotsSixVertical,
+                                    PhosphorIconsBold.dotsSixVertical,
                                     color: Palette.muted,
                                   ),
                                 ),
@@ -293,7 +293,7 @@ class VisitCard extends ConsumerWidget {
 
     final menu = PopupMenuButton<String>(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-      icon: const Icon(PhosphorIconsLight.dotsThree, color: Palette.muted),
+      icon: Icon(PhosphorIconsBold.dotsThree, color: Palette.muted),
       onSelected: (value) {
         switch (value) {
           case 'appointment':
@@ -311,8 +311,8 @@ class VisitCard extends ConsumerWidget {
           PopupMenuItem(
             value: 'appointment',
             child: ListTile(
-              leading: const Icon(
-                PhosphorIconsLight.calendarDots,
+              leading: Icon(
+                PhosphorIconsBold.calendarDots,
                 color: Palette.gold,
               ),
               title: Text(l.giveAppointment),
@@ -322,10 +322,7 @@ class VisitCard extends ConsumerWidget {
         PopupMenuItem(
           value: 'left',
           child: ListTile(
-            leading: const Icon(
-              PhosphorIconsLight.signOut,
-              color: Palette.muted,
-            ),
+            leading: Icon(PhosphorIconsBold.signOut, color: Palette.muted),
             title: Text(l.visitorLeft),
             contentPadding: EdgeInsets.zero,
           ),
@@ -337,7 +334,7 @@ class VisitCard extends ConsumerWidget {
       label: l.admit,
       kind: first ? PillKind.gold : PillKind.outline,
       height: 42,
-      icon: const Icon(PhosphorIconsLight.signIn, size: 18),
+      icon: const Icon(PhosphorIconsBold.signIn, size: 18),
       onPressed: () {
         HapticFeedback.mediumImpact();
         service.admit(v);
@@ -352,7 +349,7 @@ class VisitCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              PhosphorIconsLight.clock,
+              PhosphorIconsBold.clock,
               size: 16,
               color: long ? Palette.alert : Palette.muted,
             ),
@@ -407,18 +404,16 @@ class VisitCard extends ConsumerWidget {
           padding: const EdgeInsetsDirectional.only(start: 24),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
-            gradient: const LinearGradient(
-              colors: [Palette.gold, Color(0xFFEFD488)],
-            ),
+            gradient: LinearGradient(colors: [Palette.gold, Palette.gold]),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(PhosphorIconsBold.signIn, color: Palette.night),
+              Icon(PhosphorIconsBold.signIn, color: Palette.night),
               const SizedBox(width: 12),
               Text(
                 l.admit,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Palette.night,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
@@ -512,7 +507,7 @@ class VisitCard extends ConsumerWidget {
                                     label: l.appointmentAt(
                                       hm(context, appointment.start),
                                     ),
-                                    icon: PhosphorIconsLight.calendarCheck,
+                                    icon: PhosphorIconsBold.calendarCheck,
                                     color: Palette.text,
                                   )
                                 else
@@ -525,7 +520,7 @@ class VisitCard extends ConsumerWidget {
                                     label: l.delegationCount(
                                       v.delegation.length,
                                     ),
-                                    icon: PhosphorIconsLight.usersThree,
+                                    icon: PhosphorIconsBold.usersThree,
                                   ),
                               ],
                             ),
@@ -740,7 +735,7 @@ class _VisitDetails extends ConsumerWidget {
           child: Container(
             padding: const EdgeInsets.all(Space.sm),
             decoration: BoxDecoration(
-              color: const Color(0x14F2EDE1),
+              color: Palette.text.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(Radii.field),
             ),
             child: Column(
@@ -803,7 +798,7 @@ class _VisitDetails extends ConsumerWidget {
               if (appointment != null)
                 Pill(
                   label: l.appointmentAt(hm(context, appointment.start)),
-                  icon: PhosphorIconsLight.calendarCheck,
+                  icon: PhosphorIconsBold.calendarCheck,
                   color: Palette.text,
                 )
               else
@@ -814,14 +809,14 @@ class _VisitDetails extends ConsumerWidget {
           Row(
             children: [
               fact(
-                PhosphorIconsLight.clock,
+                PhosphorIconsBold.clock,
                 _arrival(context, ref, l, v),
                 duration(l, waited),
                 tint: long ? Palette.alert : null,
               ),
               const SizedBox(width: Space.s),
               fact(
-                PhosphorIconsLight.usersThree,
+                PhosphorIconsBold.usersThree,
                 l.queuePosition(position),
                 '$position',
                 tint: color,
@@ -854,7 +849,7 @@ class _VisitDetails extends ConsumerWidget {
               label: l.giveAppointment,
               kind: PillKind.outline,
               height: 48,
-              icon: const Icon(PhosphorIconsLight.calendarDots, size: 18),
+              icon: const Icon(PhosphorIconsBold.calendarDots, size: 18),
               onPressed: () {
                 Navigator.of(context).pop();
                 showAppointmentEditor(
@@ -900,10 +895,10 @@ class _Position extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: highlight
-            ? const LinearGradient(
+            ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFF0D88E), Palette.gold],
+                colors: [Palette.gold, Palette.gold],
               )
             : null,
         color: highlight ? null : Palette.surfaceHigh,
@@ -911,7 +906,12 @@ class _Position extends StatelessWidget {
           color: highlight ? Colors.transparent : Palette.stroke,
         ),
         boxShadow: highlight
-            ? const [BoxShadow(color: Color(0x55D4B25A), blurRadius: 18)]
+            ? [
+                BoxShadow(
+                  color: Palette.accent.withValues(alpha: 0.33),
+                  blurRadius: 18,
+                ),
+              ]
             : null,
       ),
       child: Text(
@@ -1055,8 +1055,11 @@ class _WithMinister extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: StarLattice(cell: 30, color: Color(0x12D4B25A)),
+            Positioned.fill(
+              child: StarLattice(
+                cell: 30,
+                color: Palette.accent.withValues(alpha: 0.07),
+              ),
             ),
             Positioned.fill(
               child: DecoratedBox(
@@ -1069,7 +1072,7 @@ class _WithMinister extends ConsumerWidget {
                     radius: 1.3,
                     colors: [
                       glow.withValues(alpha: .14),
-                      const Color(0x000B2D23),
+                      Palette.card.withValues(alpha: 0.0),
                     ],
                   ),
                 ),
@@ -1121,7 +1124,7 @@ class _WithMinister extends ConsumerWidget {
                   else
                     for (var i = 0; i < inside.length; i++) ...[
                       if (i > 0)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.symmetric(vertical: Space.m),
                           child: Divider(height: 1, color: Palette.stroke),
                         ),
@@ -1158,7 +1161,7 @@ class _Inside extends ConsumerWidget {
       label: l.finishVisit,
       kind: PillKind.ghost,
       height: compact ? 38 : 44,
-      icon: const Icon(PhosphorIconsLight.check, size: 18),
+      icon: const Icon(PhosphorIconsBold.check, size: 18),
       onPressed: () => ref.read(receptionProvider).finish(visit),
     );
     return Column(
@@ -1186,11 +1189,7 @@ class _Inside extends ConsumerWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  PhosphorIconsLight.clock,
-                  size: 16,
-                  color: Palette.muted,
-                ),
+                Icon(PhosphorIconsBold.clock, size: 16, color: Palette.muted),
                 const SizedBox(width: 4),
                 Text(since, style: text.bodyMedium),
               ],
@@ -1314,8 +1313,8 @@ class _Received extends ConsumerWidget {
                 padding: const EdgeInsets.all(Space.m),
                 child: Row(
                   children: [
-                    const Icon(
-                      PhosphorIconsLight.coffee,
+                    Icon(
+                      PhosphorIconsBold.coffee,
                       size: 20,
                       color: Palette.muted,
                     ),
@@ -1336,7 +1335,7 @@ class _Received extends ConsumerWidget {
                 items: visits,
                 builder: (context, _, i) => Column(
                   children: [
-                    if (i > 0) const Divider(height: 1, color: Palette.line),
+                    if (i > 0) Divider(height: 1, color: Palette.line),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Space.m,
@@ -1441,8 +1440,7 @@ class _Expected extends ConsumerWidget {
                 : Column(
                     children: [
                       for (var i = 0; i < next.length && i < 6; i++) ...[
-                        if (i > 0)
-                          const Divider(height: 1, color: Palette.line),
+                        if (i > 0) Divider(height: 1, color: Palette.line),
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: Space.m,

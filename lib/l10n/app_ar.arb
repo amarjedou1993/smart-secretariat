@@ -984,5 +984,14 @@
   "appointmentSaveFailed": "لم يُحفظ الموعد: رفضه الخادم ({code}). تحقّقوا من الاتصال؛ وإن تكرّر ذلك فقد يلزم لصق قواعد Firebase من جديد.",
   "noticeAgendaAdded": "موعد جديد في أجندتكم: {name}، {when}.",
   "noticeAgendaMoved": "نُقل الموعد مع {name} من {from} إلى {to}.",
-  "noticeAgendaCancelled": "أُلغي الموعد مع {name} المقرر في {from}."
+  "noticeAgendaCancelled": "أُلغي الموعد مع {name} المقرر في {from}.",
+  "lookTitle": "المظهر",
+  "lookAuto": "تلقائي",
+  "lookLight": "فاتح",
+  "lookNight": "ليلي",
+  "lookDevice": "الجهاز",
+  "lookAutoHint": "فاتح نهارًا، ليلي من 19:00 إلى 7:00.",
+  "lookDeviceHint": "يتبع الوضع الداكن في الجهاز.",
+  "lookLightHint": "فاتح دائمًا.",
+  "lookNightHint": "ليلي دائمًا، أريح للعين مساءً."
 }

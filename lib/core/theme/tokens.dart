@@ -1,5 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import 'scheme.dart';
+
+export 'scheme.dart';
+
 /// Quiet gold, chosen by Amar on 2026-12-10: gold kept for the one main
 /// action, the active state, alerts and the crest; outlines, links,
 /// counters and icon discs in cream; lighter cards (fainter edge, softer
@@ -7,117 +11,144 @@ import 'package:flutter/widgets.dart';
 /// look in review builds.
 const lookQuiet = bool.fromEnvironment('LOOK_QUIET', defaultValue: true);
 
-/// Design tokens of the "Nuit et lumière" direction (final mockups, Dec 2026).
+/// Colour tokens. Every getter reads the current [Scheme] (ivory by day,
+/// ink by night), so nothing here is `const`: screens rebuild when the
+/// scheme changes (lib/app/theme_mode.dart).
 ///
-/// Dark only, by decision of the product owner: there is no light mode.
+/// The older names (gold, night, surface…) are kept and mapped onto the
+/// « Ivoire & encre » roles, so every screen follows the new look:
+/// « gold » is now the main ink (buttons, active state), [accent] the one
+/// warm amber kept for VIP, « now » and kickers.
 abstract final class Palette {
-  /// Base background, deep green-black.
-  static const night = Color(0xFF0A2C22);
+  static Scheme get _s => Scheme.current;
 
-  /// Darker base used at night by the daylight engine.
-  static const midnight = Color(0xFF03130E);
+  // ---- Ivoire & encre roles ----
+  static Color get page => _s.page;
+  static Color get pageDeep => _s.pageDeep;
+  static Color get card => _s.card;
+  static Color get inner => _s.inner;
+  static Color get innerHigh => _s.innerHigh;
+  static Color get border => _s.border;
+  static Color get ink => _s.ink;
+  static Color get onInk => _s.onInk;
+  static Color get accent => _s.accent;
+  static Color get accentSoft => _s.accentSoft;
+  static Color get urgent => _s.urgent;
+  static Color get urgentSoft => _s.urgentSoft;
+  static Color get ok => _s.ok;
+  static Color get okSoft => _s.okSoft;
+  static Color get info => _s.info;
+  static Color get infoSoft => _s.infoSoft;
+  static Color get violet => _s.violet;
+  static Color get scrim => _s.scrim;
 
-  /// Soft cream used for text. Never pure white, to limit glare.
-  static const text = Color(0xFFF2EDE1);
+  /// A soft wash of [c] on the current box (badges, chips, icon tiles).
+  static Color soft(Color c, [double alpha = .12]) =>
+      c.withValues(alpha: alpha);
 
-  /// Secondary text.
-  static const muted = Color(0xFFA9B8AF);
+  // ---- Older names, mapped ----
+  /// Page background.
+  static Color get night => _s.page;
 
-  /// Gold accent, also the primary button colour.
-  static const gold = Color(0xFFD4B25A);
+  /// Deeper page (lobby TV, tooltips).
+  static Color get midnight => _s.pageDeep;
 
-  /// Hover / pressed gold.
-  static const goldLight = Color(0xFFE6C877);
+  static Color get text => _s.text;
+  static Color get muted => _s.muted;
+
+  /// Main action and active state: ink by day, ivory by night.
+  static Color get gold => _s.ink;
+  static Color get goldLight => _s.inkHover;
 
   /// Overdue, refusal and urgent states only.
-  static const alert = Color(0xFFF49A86); // 5:1 on cards
+  static Color get alert => _s.urgent;
 
-  /// Hairlines between rows and around unselected controls.
-  static const line = Color(0x1AF2EDE1); // cream at 10 %
-
-  /// Card borders.
-  static const cardBorder = Color(0x2EF2EDE1); // cream at 18 %
-
-  /// Border of secondary ("ghost") buttons.
-  static const ghost = Color(0x59F2EDE1); // cream at 35 %
-
-  /// Background of a selected row or chip.
-  static const selected = Color(0x1FD4B25A); // gold at 12 %
-
-  /// Inside of avatar rings.
-  static const avatar = Color(0xFF123D2E);
-
-  /// Input placeholder.
-  static const placeholder = Color(0xFF9AAEA3); // 4.5:1 on cards
-
-  /// Raised surfaces (cards, fields, bars): tonal layers instead of borders.
-  /// Clearly lighter than the page (which stays deep at every hour, see
-  /// kDaylightKeys) so cards read as objects lifted off the night.
-  static const surface = Color(0xFF164535);
-  static const surfaceHigh = Color(0xFF1D5040);
-  static const surfaceLow = Color(0xFF113A2D);
-
-  /// The lit top of a raised card (start of its gradient).
-  static const surfaceTop = Color(0xFF1C4C3B);
-
-  /// Hairline on raised surfaces: cream at 12 %, so card edges hold.
-  static const stroke = lookQuiet ? Color(0x12F2EDE1) : Color(0x1FF2EDE1);
-
-  /// Default tint of icon discs: gold, or soft cream in the quiet look.
-  static const badge = lookQuiet ? Color(0xFFC9D3CD) : gold;
-
-  /// Text links (« Tout voir », « Voir le rapport »).
-  static const link = lookQuiet ? text : gold;
-
-  /// Counters beside headings.
-  static const counter = lookQuiet ? muted : goldLight;
-
-  /// Boxed look, Apple's three layers: page, box, box inside the box.
-  static const boxOuter = Color(0xFF0E3428);
-  static const boxInner = Color(0xFF1B4B3B);
-  static const boxInnerHigh = Color(0xFF1F5241);
-
-  /// Soft drop shadow under raised surfaces.
-  static const shadow = Color(0x66000000);
+  static Color get line => _s.line;
+  static Color get cardBorder => _s.border;
+  static Color get ghost =>
+      _s.isDark ? const Color(0xFF4A4642) : const Color(0xFFD6D3D1);
+  static Color get selected => _s.ink.withValues(alpha: _s.isDark ? .14 : .07);
+  static Color get avatar => _s.inner;
+  static Color get placeholder => _s.placeholder;
+  static Color get surface => _s.card;
+  static Color get surfaceHigh => _s.innerHigh;
+  static Color get surfaceLow => _s.card;
+  static Color get surfaceTop => _s.card;
+  static Color get stroke => _s.border;
+  static Color get badge => _s.muted;
+  static Color get link => _s.text;
+  static Color get counter => _s.muted;
+  static Color get boxOuter => _s.card;
+  static Color get boxInner => _s.inner;
+  static Color get boxInnerHigh => _s.innerHigh;
+  static Color get shadow => _s.shadow;
 }
 
-/// Shadows of the design: soft, long and low, like Airbnb cards at night.
+/// Shadows: soft and low by day (Apple / Airbnb boxes), deeper by night.
 abstract final class Elevation {
-  static const card = lookQuiet
-      ? [
+  static bool get _dark => Scheme.current.isDark;
+
+  static List<BoxShadow> get card => _dark
+      ? const [
           BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 22,
-            offset: Offset(0, 10),
+            color: Color(0x59000000),
+            blurRadius: 20,
+            offset: Offset(0, 8),
           ),
         ]
-      : [
+      : const [
           BoxShadow(
-            color: Color(0x66000000),
-            blurRadius: 28,
-            offset: Offset(0, 14),
+            color: Color(0x0F1C1917),
+            blurRadius: 20,
+            offset: Offset(0, 6),
           ),
           BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 4,
+            color: Color(0x0A1C1917),
+            blurRadius: 2,
+            offset: Offset(0, 1),
+          ),
+        ];
+  static List<BoxShadow> get lifted => _dark
+      ? const [
+          BoxShadow(
+            color: Color(0x80000000),
+            blurRadius: 40,
+            offset: Offset(0, 20),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x1F1C1917),
+            blurRadius: 40,
+            offset: Offset(0, 18),
+          ),
+          BoxShadow(
+            color: Color(0x0F1C1917),
+            blurRadius: 6,
             offset: Offset(0, 2),
           ),
         ];
-  static const lifted = [
-    BoxShadow(color: Color(0x66000000), blurRadius: 40, offset: Offset(0, 22)),
-    BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 3)),
-  ];
-  static const bar = [
-    BoxShadow(color: Color(0x80000000), blurRadius: 30, offset: Offset(0, 10)),
-  ];
+  static List<BoxShadow> get bar => _dark
+      ? const [
+          BoxShadow(
+            color: Color(0x80000000),
+            blurRadius: 30,
+            offset: Offset(0, 10),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x141C1917),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+          ),
+        ];
 
-  /// Raised fill: a touch lighter at the top, like light from above.
-  static const fill = LinearGradient(
+  /// Box fill: flat in Ivoire & encre (kept as a gradient for callers).
+  static LinearGradient get fill => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: lookQuiet
-        ? [Color(0xFF184736), Color(0xFF164535)]
-        : [Palette.surfaceTop, Color(0xFF154334)],
+    colors: [Palette.card, Palette.card],
   );
 }
 
@@ -141,8 +172,13 @@ const lookPlain = bool.fromEnvironment('LOOK_PLAIN', defaultValue: true);
 /// Preview asked by Amar on 2026-12-11 (« like Apple's apps, box inside
 /// box »): every section is a box, and what sits inside it is a smaller,
 /// lighter box with concentric corners (Apple's grouped background
-/// layers). Off until Amar picks it: `--dart-define=LOOK_BOXED=true`.
-const lookBoxed = bool.fromEnvironment('LOOK_BOXED', defaultValue: false);
+/// layers). The default since « Ivoire & encre » (21 December 2026);
+/// `--dart-define=LOOK_BOXED=false` shows the flat cards.
+/// The Mauritanian ornaments of the former « Nuit » look (frieze, star
+/// lattice). Off in Ivoire & encre; `--dart-define=LOOK_ORNAMENTS=true`.
+const lookOrnaments = bool.fromEnvironment('LOOK_ORNAMENTS');
+
+const lookBoxed = bool.fromEnvironment('LOOK_BOXED', defaultValue: true);
 
 abstract final class Fonts {
   /// Display serif for titles, times and names.
@@ -172,11 +208,14 @@ abstract final class Space {
 abstract final class Radii {
   static const card = 24.0;
   static const chip = 999.0;
-  static const field = 16.0;
+  static const field = 12.0;
+
+  /// Buttons: rounded rectangles, as in the Ivoire & encre mockups.
+  static const button = 12.0;
 
   /// Boxed look: the outer box, and the boxes inside it (outer radius
   /// minus the box padding, so the corners stay concentric).
-  static const box = 28.0;
+  static const box = 24.0;
   static const inner = 16.0;
 }
 

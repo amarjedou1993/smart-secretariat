@@ -87,8 +87,8 @@ class OfficeSwitch extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          option(Office.minister, PhosphorIconsLight.crown, l.officeMinister),
-          option(Office.sg, PhosphorIconsLight.briefcase, l.officeSgShort),
+          option(Office.minister, PhosphorIconsBold.crown, l.officeMinister),
+          option(Office.sg, PhosphorIconsBold.briefcase, l.officeSgShort),
         ],
       ),
     );

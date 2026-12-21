@@ -19,28 +19,28 @@ import '../reception/reception_ui.dart';
 /// search by person or object. Entries cannot be changed.
 
 IconData areaIcon(AuditArea a) => switch (a) {
-  AuditArea.agenda => PhosphorIconsLight.calendarBlank,
-  AuditArea.reception => PhosphorIconsLight.armchair,
-  AuditArea.summons => PhosphorIconsLight.megaphoneSimple,
-  AuditArea.audiences => PhosphorIconsLight.handWaving,
-  AuditArea.instructions => PhosphorIconsLight.clipboardText,
-  AuditArea.meetings => PhosphorIconsLight.usersFour,
-  AuditArea.folders => PhosphorIconsLight.signature,
-  AuditArea.directory => PhosphorIconsLight.addressBook,
-  AuditArea.accounts => PhosphorIconsLight.shieldCheck,
-  AuditArea.settings => PhosphorIconsLight.gearSix,
+  AuditArea.agenda => PhosphorIconsBold.calendarBlank,
+  AuditArea.reception => PhosphorIconsBold.armchair,
+  AuditArea.summons => PhosphorIconsBold.megaphoneSimple,
+  AuditArea.audiences => PhosphorIconsBold.handWaving,
+  AuditArea.instructions => PhosphorIconsBold.clipboardText,
+  AuditArea.meetings => PhosphorIconsBold.usersFour,
+  AuditArea.folders => PhosphorIconsBold.signature,
+  AuditArea.directory => PhosphorIconsBold.addressBook,
+  AuditArea.accounts => PhosphorIconsBold.shieldCheck,
+  AuditArea.settings => PhosphorIconsBold.gearSix,
 };
 
 Color areaColor(AuditArea a) => switch (a) {
   AuditArea.agenda => Palette.gold,
-  AuditArea.reception => const Color(0xFF7FD1A5),
+  AuditArea.reception => Palette.ok,
   AuditArea.summons => Palette.alert,
-  AuditArea.audiences => const Color(0xFFE6B980),
-  AuditArea.instructions => const Color(0xFF8FB8D0),
-  AuditArea.meetings => const Color(0xFFB9A6E0),
-  AuditArea.folders => const Color(0xFFE3B98F),
-  AuditArea.directory => const Color(0xFFD9CBA3),
-  AuditArea.accounts => const Color(0xFFE6C877),
+  AuditArea.audiences => Palette.accent,
+  AuditArea.instructions => Palette.info,
+  AuditArea.meetings => Palette.violet,
+  AuditArea.folders => Palette.accent,
+  AuditArea.directory => Palette.accent,
+  AuditArea.accounts => Palette.accent,
   AuditArea.settings => Palette.muted,
 };
 
@@ -191,7 +191,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                       children: [
                         _AreaChip(
                           label: l.auditAll,
-                          icon: PhosphorIconsLight.squaresFour,
+                          icon: PhosphorIconsBold.squaresFour,
                           color: Palette.gold,
                           selected: _area == null,
                           onTap: () => setState(() {
@@ -226,7 +226,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     const SkeletonList(count: 6, height: 64)
                   else if (shown.isEmpty)
                     EmptyState(
-                      icon: PhosphorIconsLight.clockCounterClockwise,
+                      icon: PhosphorIconsBold.clockCounterClockwise,
                       message: l.auditEmpty,
                       art: EmptyArt.night,
                     )
@@ -246,7 +246,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                           children: [
                             for (var i = 0; i < day.value.length; i++) ...[
                               if (i > 0)
-                                const Divider(height: 1, color: Palette.stroke),
+                                Divider(height: 1, color: Palette.stroke),
                               _AuditRow(entry: day.value[i]),
                             ],
                           ],
@@ -263,7 +263,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                           kind: PillKind.outline,
                           height: 44,
                           icon: const Icon(
-                            PhosphorIconsLight.caretDown,
+                            PhosphorIconsBold.caretDown,
                             size: 18,
                           ),
                           onPressed: () => setState(() => _limit += 40),
@@ -271,16 +271,16 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                       ),
                   ],
                   Padding(
-                    padding: const EdgeInsets.only(top: Space.l),
+                    padding: EdgeInsets.only(top: Space.l),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          PhosphorIconsLight.lockSimple,
+                        Icon(
+                          PhosphorIconsBold.lockSimple,
                           size: 14,
                           color: Palette.muted,
                         ),
-                        const SizedBox(width: Space.s),
+                        SizedBox(width: Space.s),
                         Flexible(
                           child: Text(
                             l.auditSubtitle,
@@ -308,7 +308,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
   ) {
     final today = DateUtils.dateOnly(now);
     if (day == today) return l.auditToday;
-    if (day == today.subtract(const Duration(days: 1))) {
+    if (day == today.subtract(Duration(days: 1))) {
       return l.auditYesterday;
     }
     final ar = Localizations.localeOf(context).languageCode == 'ar';
@@ -327,10 +327,10 @@ class _TodayStrip extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
+      padding: EdgeInsets.all(Space.card),
       child: Row(
         children: [
-          const IconBadge(PhosphorIconsLight.clockCounterClockwise, size: 48),
+          IconBadge(PhosphorIconsBold.clockCounterClockwise, size: 48),
           const SizedBox(width: Space.m),
           Expanded(
             child: Column(

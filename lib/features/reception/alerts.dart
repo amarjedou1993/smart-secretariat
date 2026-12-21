@@ -207,9 +207,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             body: noticeText(ctx, n),
             color: Palette.gold,
             icon: switch (n.kind) {
-              NoticeKind.cancelled => PhosphorIconsLight.calendarX,
-              NoticeKind.rescheduled => PhosphorIconsLight.clockClockwise,
-              _ => PhosphorIconsLight.calendarPlus,
+              NoticeKind.cancelled => PhosphorIconsBold.calendarX,
+              NoticeKind.rescheduled => PhosphorIconsBold.clockClockwise,
+              _ => PhosphorIconsBold.calendarPlus,
             },
           ),
           seconds: 10,
@@ -221,10 +221,10 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           id: n.id,
           title: l.notices,
           body: '${noticeText(ctx, n)} ${l.noticeInformVisitor}',
-          color: const Color(0xFFE3A774),
+          color: Palette.accent,
           icon: n.kind == NoticeKind.cancelled
-              ? PhosphorIconsLight.calendarX
-              : PhosphorIconsLight.clockClockwise,
+              ? PhosphorIconsBold.calendarX
+              : PhosphorIconsBold.clockClockwise,
         ),
         seconds: 14,
       );
@@ -348,8 +348,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           body: body,
           color: r.urgent ? Palette.alert : Palette.gold,
           icon: r.isMeeting
-              ? PhosphorIconsLight.usersFour
-              : PhosphorIconsLight.handWaving,
+              ? PhosphorIconsBold.usersFour
+              : PhosphorIconsBold.handWaving,
         ),
         seconds: special ? 40 : 14,
       );
@@ -424,7 +424,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
               title: l.dueSoonAlert,
               body: soon.map((i) => i.title).join('\n'),
               color: Palette.alert,
-              icon: PhosphorIconsLight.hourglassMedium,
+              icon: PhosphorIconsBold.hourglassMedium,
             ),
             seconds: 12,
           );
@@ -457,7 +457,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           color: i.priority == InstructionPriority.urgent
               ? Palette.alert
               : Palette.gold,
-          icon: PhosphorIconsLight.clipboardText,
+          icon: PhosphorIconsBold.clipboardText,
         ),
         seconds: 20,
       );
@@ -507,13 +507,13 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           color: r.status == AudienceStatus.declined
               ? Palette.alert
               : (r.status == AudienceStatus.accepted
-                    ? const Color(0xFF7FD1A5)
-                    : const Color(0xFF8FB8D0)),
+                    ? Palette.ok
+                    : Palette.info),
           icon: r.status == AudienceStatus.accepted
-              ? PhosphorIconsLight.calendarCheck
+              ? PhosphorIconsBold.calendarCheck
               : (r.status == AudienceStatus.declined
-                    ? PhosphorIconsLight.prohibit
-                    : PhosphorIconsLight.clockClockwise),
+                    ? PhosphorIconsBold.prohibit
+                    : PhosphorIconsBold.clockClockwise),
         ),
         seconds: 20,
       );
@@ -561,8 +561,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           body: body,
           color: m.cancelled ? Palette.alert : Palette.gold,
           icon: m.cancelled
-              ? PhosphorIconsLight.calendarX
-              : PhosphorIconsLight.usersFour,
+              ? PhosphorIconsBold.calendarX
+              : PhosphorIconsBold.usersFour,
         ),
         seconds: 20,
       );
@@ -606,7 +606,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: l.meetingAnswerAlert,
             body: body,
             color: responseColor(i.response),
-            icon: PhosphorIconsLight.usersFour,
+            icon: PhosphorIconsBold.usersFour,
           ),
           seconds: 12,
         );
@@ -657,7 +657,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           title: l.meetingSoon(lead),
           body: body,
           color: Palette.gold,
-          icon: PhosphorIconsLight.alarm,
+          icon: PhosphorIconsBold.alarm,
         ),
         seconds: 60,
       );
@@ -735,7 +735,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: l.alertFolderWanted(headOfHost(l, f.hostId)),
             body: body,
             color: Palette.gold,
-            icon: PhosphorIconsLight.handGrabbing,
+            icon: PhosphorIconsBold.handGrabbing,
           ),
           seconds: 40,
         );
@@ -752,10 +752,10 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             id: 'foldone-${f.id}-${f.status.name}',
             title: title,
             body: f.remark == null ? body : '$body\n« ${f.remark} »',
-            color: signed ? const Color(0xFF7FD1A5) : Palette.gold,
+            color: signed ? Palette.ok : Palette.gold,
             icon: signed
-                ? PhosphorIconsLight.signature
-                : PhosphorIconsLight.arrowUUpLeft,
+                ? PhosphorIconsBold.signature
+                : PhosphorIconsBold.arrowUUpLeft,
           ),
           seconds: 14,
         );
@@ -794,10 +794,10 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           id: 'myfol-${f.id}-${f.status.name}',
           title: title,
           body: body,
-          color: signed ? const Color(0xFF7FD1A5) : Palette.gold,
+          color: signed ? Palette.ok : Palette.gold,
           icon: signed
-              ? PhosphorIconsLight.signature
-              : PhosphorIconsLight.arrowUUpLeft,
+              ? PhosphorIconsBold.signature
+              : PhosphorIconsBold.arrowUUpLeft,
         ),
         seconds: 14,
       );
@@ -827,7 +827,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         title: title,
         body: body,
         color: folderPriorityColor(FolderPriority.urgent),
-        icon: PhosphorIconsLight.signature,
+        icon: PhosphorIconsBold.signature,
       ),
       seconds: 60,
     );
@@ -1113,12 +1113,12 @@ class _BannerCardState extends State<_BannerCard>
           ).animate(curve),
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFA0B2D23),
+              color: Palette.card.withValues(alpha: 0.98),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: b.color.withValues(alpha: .7)),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x80000000),
+                  color: Colors.black.withValues(alpha: 0.5),
                   blurRadius: 30,
                   offset: Offset(0, 12),
                 ),
@@ -1154,7 +1154,7 @@ class _BannerCardState extends State<_BannerCard>
                         PillButton(
                           label: l.admit,
                           height: 38,
-                          icon: const Icon(PhosphorIconsLight.signIn, size: 16),
+                          icon: const Icon(PhosphorIconsBold.signIn, size: 16),
                           onPressed: widget.onAdmit,
                         ),
                       ],
@@ -1163,8 +1163,8 @@ class _BannerCardState extends State<_BannerCard>
                 ),
                 IconButton(
                   onPressed: widget.onClose,
-                  icon: const Icon(
-                    PhosphorIconsLight.x,
+                  icon: Icon(
+                    PhosphorIconsBold.x,
                     size: 18,
                     color: Palette.muted,
                   ),
@@ -1214,7 +1214,7 @@ class SpecialArrival extends ConsumerWidget {
         PillButton(
           label: l.admit,
           height: 56,
-          icon: const Icon(PhosphorIconsLight.signIn),
+          icon: const Icon(PhosphorIconsBold.signIn),
           onPressed: onAdmit,
         ),
         PillButton(
@@ -1305,11 +1305,14 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
-            color: const Color(0xD9020C08),
+            color: Palette.scrim,
             child: Stack(
               children: [
-                const Positioned.fill(
-                  child: StarLattice(cell: 48, color: Color(0x10D4B25A)),
+                Positioned.fill(
+                  child: StarLattice(
+                    cell: 48,
+                    color: Palette.accent.withValues(alpha: 0.06),
+                  ),
                 ),
                 Center(
                   child: ScaleTransition(
@@ -1338,7 +1341,7 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
                                       gradient: RadialGradient(
                                         colors: [
                                           color.withValues(alpha: .28),
-                                          const Color(0xFF0B2D23),
+                                          Palette.card,
                                         ],
                                       ),
                                       border: Border.all(
@@ -1362,7 +1365,7 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: Space.xl),
+                              SizedBox(height: Space.xl),
                               Text(
                                 widget.kicker.toUpperCase(),
                                 textAlign: TextAlign.center,
@@ -1371,14 +1374,14 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
                                   fontSize: 13,
                                 ),
                               ),
-                              const SizedBox(height: Space.m),
+                              SizedBox(height: Space.m),
                               Text(
                                 widget.title,
                                 textAlign: TextAlign.center,
                                 style: widget.titleStyle ?? text.displayMedium,
                               ),
                               if (widget.subtitle != null) ...[
-                                const SizedBox(height: Space.s),
+                                SizedBox(height: Space.s),
                                 Text(
                                   widget.subtitle!,
                                   textAlign: TextAlign.center,
@@ -1387,8 +1390,8 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: Space.l),
-                              const OrnamentDivider(width: 160),
+                              SizedBox(height: Space.l),
+                              OrnamentDivider(width: 160),
                               if (widget.body != null) ...[
                                 const SizedBox(height: Space.l),
                                 Text(

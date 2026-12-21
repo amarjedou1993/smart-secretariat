@@ -59,8 +59,9 @@ class FakePhotoRequestRepository implements PhotoRequestRepository {
   Future<void> approve(PhotoRequest request) async {
     final people = await _directory.watchPeople(includeInactive: true).first;
     final p = people.where((p) => p.id == request.personId).firstOrNull;
-    if (p != null)
+    if (p != null) {
       await _directory.savePerson(p.copyWith(photoUrl: request.photo));
+    }
     _map.remove(request.personId);
     _bus.ping();
   }

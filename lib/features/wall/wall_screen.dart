@@ -108,7 +108,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
     toast(
       context,
       on ? l.wallOpenAtStartOn : l.wallOpenAtStartOff,
-      icon: PhosphorIconsLight.pushPin,
+      icon: PhosphorIconsBold.pushPin,
     );
   }
 
@@ -123,7 +123,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
       context: context,
       builder: (dialogContext) => FormDialog(
         title: l.wallSignOutTitle,
-        icon: PhosphorIconsLight.signOut,
+        icon: PhosphorIconsBold.signOut,
         maxWidth: 460,
         actions: [
           PillButton(
@@ -218,8 +218,8 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                           IconButton(
                             tooltip: AppLocalizations.of(context).wallSignOut,
                             onPressed: _signOut,
-                            icon: const Icon(
-                              PhosphorIconsLight.signOut,
+                            icon: Icon(
+                              PhosphorIconsBold.signOut,
                               color: Palette.muted,
                             ),
                           )
@@ -229,11 +229,11 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                                 .wallOpenAtStart,
                             isSelected: WallStart.enabled,
                             onPressed: _togglePin,
-                            icon: const Icon(
-                              PhosphorIconsLight.pushPin,
+                            icon: Icon(
+                              PhosphorIconsBold.pushPin,
                               color: Palette.muted,
                             ),
-                            selectedIcon: const Icon(
+                            selectedIcon: Icon(
                               PhosphorIconsFill.pushPin,
                               color: Palette.gold,
                             ),
@@ -241,8 +241,8 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                           IconButton(
                             tooltip: AppLocalizations.of(context).wallExit,
                             onPressed: _leave,
-                            icon: const Icon(
-                              PhosphorIconsLight.x,
+                            icon: Icon(
+                              PhosphorIconsBold.x,
                               color: Palette.muted,
                             ),
                           ),
@@ -331,7 +331,7 @@ class _Fr extends StatelessWidget {
       height: 1.25,
       fontWeight: weight,
       color: color ?? Palette.text,
-      fontFeatures: const [FontFeature.liningFigures()],
+      fontFeatures: [FontFeature.liningFigures()],
     ),
   );
 }
@@ -360,7 +360,7 @@ class _Board extends ConsumerWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(Space.xl),
+      padding: EdgeInsets.all(Space.xl),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -372,7 +372,7 @@ class _Board extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    const BrandMark(size: 56),
+                    BrandMark(size: 56),
                     const SizedBox(width: Space.m),
                     Expanded(
                       child: Column(
@@ -449,10 +449,7 @@ class _Board extends ConsumerWidget {
                   ),
                 ],
                 const Spacer(),
-                const SizedBox(
-                  width: 180,
-                  child: Frieze(height: 9, opacity: .55),
-                ),
+                SizedBox(width: 180, child: Frieze(height: 9, opacity: .55)),
                 const SizedBox(height: Space.m),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -566,7 +563,7 @@ class _CallCard extends ConsumerWidget {
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        const Icon(PhosphorIconsLight.armchair, color: Palette.gold, size: 46),
+        Icon(PhosphorIconsBold.armchair, color: Palette.gold, size: 46),
         const SizedBox(height: Space.m),
         // Whole sentence, never « vous serez appelé par votre num… ».
         _Fr(_fr.wallPatience, size: 21, serif: true, maxLines: 4),
@@ -646,7 +643,7 @@ class _CallCard extends ConsumerWidget {
                         _Heading(
                           _fr.wallCalling,
                           _ar.wallCalling,
-                          icon: PhosphorIconsLight.bellRinging,
+                          icon: PhosphorIconsBold.bellRinging,
                         ),
                         const SizedBox(height: Space.l),
                         _Fr(
@@ -718,7 +715,7 @@ class _CallCard extends ConsumerWidget {
                               TextSpan(text: '${c.ticket}'),
                             ],
                           ),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: Fonts.serif,
                             fontSize: 72,
                             height: 1,
@@ -749,7 +746,7 @@ class _Programme extends StatelessWidget {
         _Heading(
           _fr.wallProgramme,
           _ar.wallProgramme,
-          icon: PhosphorIconsLight.calendarStar,
+          icon: PhosphorIconsBold.calendarStar,
         ),
         const SizedBox(height: Space.m),
         if (items.isEmpty)
@@ -769,8 +766,7 @@ class _Programme extends StatelessWidget {
             child: _Fit(
               children: [
                 for (final (i, a) in items.take(4).indexed) ...[
-                  if (i > 0)
-                    const Divider(height: Space.l, color: Palette.line),
+                  if (i > 0) Divider(height: Space.l, color: Palette.line),
                   Row(
                     children: [
                       SizedBox(
@@ -825,7 +821,7 @@ class _Next extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Heading(_fr.wallNext, _ar.wallNext, icon: PhosphorIconsLight.ticket),
+          _Heading(_fr.wallNext, _ar.wallNext, icon: PhosphorIconsBold.ticket),
           const SizedBox(height: Space.m),
           Expanded(
             child: _Fit(
@@ -992,10 +988,14 @@ class _ArchFrame extends CustomPainter {
     final gold = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFF6E3A6), Palette.gold, Color(0x66D4B25A)],
+        colors: [
+          Palette.gold,
+          Palette.gold,
+          Palette.accent.withValues(alpha: 0.4),
+        ],
       ).createShader(rect);
     canvas.drawPath(_archPath(size), gold);
     const inset = 7.0;
@@ -1036,8 +1036,8 @@ class _ArchPortrait extends StatelessWidget {
               blurRadius: 40,
               spreadRadius: 2,
             ),
-            const BoxShadow(
-              color: Color(0x66000000),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.4),
               blurRadius: 24,
               offset: Offset(0, 12),
             ),
@@ -1067,16 +1067,16 @@ class _ArchPortrait extends StatelessWidget {
                     ),
                   // A warm light from above and a deep base, so any photo
                   // sits in the night-green of the board.
-                  const DecoratedBox(
+                  DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         stops: [0, .55, 1],
                         colors: [
-                          Color(0x14F6E3A6),
-                          Color(0x00000000),
-                          Color(0x99072219),
+                          Palette.accent.withValues(alpha: 0.08),
+                          Colors.black.withValues(alpha: 0.0),
+                          Palette.page.withValues(alpha: 0.6),
                         ],
                       ),
                     ),

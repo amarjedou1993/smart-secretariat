@@ -3445,4 +3445,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String noticeAgendaCancelled(String name, String from) {
     return 'Rendez-vous avec $name du $from annulé.';
   }
+
+  @override
+  String get lookTitle => 'Apparence';
+
+  @override
+  String get lookAuto => 'Auto';
+
+  @override
+  String get lookLight => 'Ivoire';
+
+  @override
+  String get lookNight => 'Nuit';
+
+  @override
+  String get lookDevice => 'Appareil';
+
+  @override
+  String get lookAutoHint => 'Ivoire le jour, nuit de 19 h à 7 h.';
+
+  @override
+  String get lookDeviceHint => 'Suit le mode sombre de l’appareil.';
+
+  @override
+  String get lookLightHint => 'Toujours en ivoire.';
+
+  @override
+  String get lookNightHint =>
+      'Toujours en mode nuit, plus doux pour les yeux le soir.';
 }

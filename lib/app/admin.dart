@@ -32,8 +32,9 @@ final devicesProvider = StreamProvider<List<DeviceStatus>>((ref) {
 });
 
 final _settingsStreamProvider = StreamProvider<AppSettings>((ref) {
-  if (ref.watch(_roleProvider) == null)
+  if (ref.watch(_roleProvider) == null) {
     return Stream.value(const AppSettings());
+  }
   return ref.watch(settingsRepositoryProvider).watch();
 });
 

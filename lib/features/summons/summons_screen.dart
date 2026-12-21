@@ -48,7 +48,7 @@ class SummonsScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.summon,
-          icon: const Icon(PhosphorIconsLight.megaphoneSimple, size: 20),
+          icon: const Icon(PhosphorIconsBold.megaphoneSimple, size: 20),
           height: 44,
           onPressed: () => context.go('/directory'),
         ),
@@ -60,7 +60,7 @@ class SummonsScreen extends ConsumerWidget {
             heading: SectionHeading(label: l.openSummons, count: open.length),
             child: open.isEmpty
                 ? EmptyState(
-                    icon: PhosphorIconsLight.megaphoneSimple,
+                    icon: PhosphorIconsBold.megaphoneSimple,
                     message: '${l.noSummons}\n${l.summonFromDirectory}',
                     art: EmptyArt.night,
                   )
@@ -162,7 +162,7 @@ class SummonCard extends ConsumerWidget {
           end: AlignmentDirectional.bottomEnd,
           colors: [urgency.withValues(alpha: .10), Palette.surface],
         ),
-        color: const Color(0xF20B2D23),
+        color: Palette.card.withValues(alpha: 0.95),
       ),
       padding: const EdgeInsets.all(Space.m),
       child: LayoutBuilder(
@@ -227,7 +227,7 @@ class SummonCard extends ConsumerWidget {
               PillButton(
                 label: l.markArrived,
                 height: 42,
-                icon: const Icon(PhosphorIconsLight.userCheck, size: 18),
+                icon: const Icon(PhosphorIconsBold.userCheck, size: 18),
                 onPressed: () => service.arrived(s),
               ),
               PillButton(
@@ -279,7 +279,7 @@ class SummonAlert extends ConsumerWidget {
 
     return AlertStage(
       color: color,
-      icon: PhosphorIconsLight.megaphoneSimple,
+      icon: PhosphorIconsBold.megaphoneSimple,
       kicker:
           '${l.summonAlertTitle(headOfHost(l, summon.hostId))} · '
           '${urgencyName(l, summon.urgency)}',
@@ -296,7 +296,7 @@ class SummonAlert extends ConsumerWidget {
         PillButton(
           label: l.replyComing,
           height: 56,
-          icon: const Icon(PhosphorIconsLight.personSimpleWalk),
+          icon: const Icon(PhosphorIconsBold.personSimpleWalk),
           onPressed: () => reply(SummonStatus.coming),
         ),
         PillButton(

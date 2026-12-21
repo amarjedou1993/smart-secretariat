@@ -177,7 +177,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 
     return FormDialog(
       title: title,
-      icon: PhosphorIconsLight.calendarDots,
+      icon: PhosphorIconsBold.calendarDots,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -267,7 +267,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               controller: _location,
               decoration: InputDecoration(
                 labelText: l.locationLabel,
-                prefixIcon: const Icon(PhosphorIconsLight.mapPin, size: 20),
+                prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
               ),
             ),
             if (ref.watch(moduleOnProvider(AppModule.wall))) ...[
@@ -278,8 +278,8 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   contentPadding: EdgeInsets.zero,
                   value: _onWall,
                   onChanged: (v) => setState(() => _onWall = v),
-                  secondary: const Icon(
-                    PhosphorIconsLight.television,
+                  secondary: Icon(
+                    PhosphorIconsBold.television,
                     color: Palette.gold,
                   ),
                   title: Text(l.wallShow, style: text.titleSmall),
@@ -308,11 +308,8 @@ class _DateTimeField extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: '${l.dateLabel} · ${l.timeLabel}',
-          prefixIcon: const Icon(PhosphorIconsLight.calendarBlank, size: 20),
-          suffixIcon: const Icon(
-            PhosphorIconsLight.caretDown,
-            color: Palette.muted,
-          ),
+          prefixIcon: const Icon(PhosphorIconsBold.calendarBlank, size: 20),
+          suffixIcon: Icon(PhosphorIconsBold.caretDown, color: Palette.muted),
         ),
         child: Text(dayAndTime(context, value)),
       ),
@@ -378,7 +375,7 @@ class CategoryChoice extends StatelessWidget {
             padding: const EdgeInsets.only(top: Space.s),
             child: Text(
               l.chooseCategory,
-              style: const TextStyle(color: Palette.alert, fontSize: 13),
+              style: TextStyle(color: Palette.alert, fontSize: 13),
             ),
           ),
       ],

@@ -17,14 +17,14 @@ import '../../l10n/app_localizations.dart';
 /// guests (diplomats, VIP), warm sand for priority, sage for the others.
 Color categoryColor(VisitorCategory? c) => switch (c?.alert) {
   AlertStyle.special => Palette.gold,
-  AlertStyle.priority => const Color(0xFFE3A774),
-  _ => const Color(0xFF93BFA8),
+  AlertStyle.priority => Palette.accent,
+  _ => Palette.muted,
 };
 
 IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
-  AlertStyle.special => PhosphorIconsLight.crown,
-  AlertStyle.priority => PhosphorIconsLight.flag,
-  _ => PhosphorIconsLight.user,
+  AlertStyle.special => PhosphorIconsBold.crown,
+  AlertStyle.priority => PhosphorIconsBold.flag,
+  _ => PhosphorIconsBold.user,
 };
 
 bool isArabic(BuildContext context) =>
@@ -150,7 +150,7 @@ class RoundIconButton extends StatelessWidget {
             ),
             child: Text(
               '$badge',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: Palette.night,
@@ -244,7 +244,7 @@ class EmptyState extends StatelessWidget {
               label: action!,
               kind: PillKind.outline,
               height: 44,
-              icon: const Icon(PhosphorIconsLight.arrowClockwise, size: 18),
+              icon: const Icon(PhosphorIconsBold.arrowClockwise, size: 18),
               onPressed: onAction,
             ),
           ],
@@ -264,7 +264,7 @@ class LoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return EmptyState(
-      icon: PhosphorIconsLight.cloudSlash,
+      icon: PhosphorIconsBold.cloudSlash,
       message: l.loadError,
       action: l.retry,
       onAction: onRetry,
@@ -372,7 +372,7 @@ void toast(BuildContext context, String message, {IconData? icon}) {
         width: (MediaQuery.sizeOf(context).width - 32).clamp(200, 440),
         content: Row(
           children: [
-            Icon(icon ?? PhosphorIconsLight.checkCircle, color: Palette.gold),
+            Icon(icon ?? PhosphorIconsBold.checkCircle, color: Palette.gold),
             const SizedBox(width: Space.m),
             Expanded(child: Text(message)),
           ],
@@ -417,7 +417,7 @@ void showActionToast(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            color: const Color(0xFF123A2D),
+            color: Palette.card,
             border: Border.all(color: color.withValues(alpha: .45)),
             boxShadow: Elevation.lifted,
           ),
@@ -440,7 +440,7 @@ void showActionToast(
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: Palette.text,
@@ -451,10 +451,7 @@ void showActionToast(
                         body,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Palette.muted,
-                        ),
+                        style: TextStyle(fontSize: 13, color: Palette.muted),
                       ),
                   ],
                 ),

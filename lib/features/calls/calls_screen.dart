@@ -110,7 +110,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
             heading: SectionHeading(label: l.callsRecent, count: calls.length),
             child: calls.isEmpty
                 ? EmptyState(
-                    icon: PhosphorIconsLight.phone,
+                    icon: PhosphorIconsBold.phone,
                     message: l.callsEmpty,
                     art: EmptyArt.night,
                   )
@@ -160,7 +160,7 @@ class _QuickLine extends ConsumerWidget {
                     name,
                     maxLines: 2,
                     center: true,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 1.3,
                       fontWeight: FontWeight.w600,
@@ -185,7 +185,7 @@ class _QuickLine extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         PhosphorIconsFill.phone,
                         size: 16,
                         color: Palette.gold,
@@ -195,7 +195,7 @@ class _QuickLine extends ConsumerWidget {
                         l.callAction,
                         maxLines: 1,
                         softWrap: false,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Palette.gold,
@@ -228,10 +228,10 @@ class _CallRow extends ConsumerWidget {
     final name = lineName(l, line, incoming ? c.fromName : c.toName);
     final missed = incoming && c.status == CallStatus.missed;
     final (icon, color, kind) = missed
-        ? (PhosphorIconsLight.phoneX, Palette.alert, l.callMissedShort)
+        ? (PhosphorIconsBold.phoneX, Palette.alert, l.callMissedShort)
         : incoming
-        ? (PhosphorIconsLight.phoneIncoming, Palette.muted, l.callIncomingShort)
-        : (PhosphorIconsLight.phoneOutgoing, Palette.muted, l.callOutgoing);
+        ? (PhosphorIconsBold.phoneIncoming, Palette.muted, l.callIncomingShort)
+        : (PhosphorIconsBold.phoneOutgoing, Palette.muted, l.callOutgoing);
     final talked = c.talked;
     final busy = ref.watch(callControllerProvider.select((s) => s != null));
     return Container(
@@ -286,7 +286,7 @@ class _CallRow extends ConsumerWidget {
                 : () => ref
                       .read(callControllerProvider.notifier)
                       .call(line: line, name: name),
-            icon: const Icon(PhosphorIconsLight.phone, color: Palette.gold),
+            icon: Icon(PhosphorIconsBold.phone, color: Palette.gold),
           ),
         ],
       ),

@@ -24,7 +24,8 @@ class EmptyIllustration extends StatelessWidget {
   );
 }
 
-const _sand = Color(0xFFE9D3A0);
+/// Warm sand of the scenes: the scheme's amber.
+Color get _sand => Palette.accent;
 
 class _ScenePainter extends CustomPainter {
   _ScenePainter(this.art);
@@ -86,12 +87,12 @@ class _ScenePainter extends CustomPainter {
       bounds,
       Paint()
         ..blendMode = BlendMode.dstIn
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           colors: [
-            Color(0x00000000),
-            Color(0xFF000000),
-            Color(0xFF000000),
-            Color(0x00000000),
+            Colors.black.withValues(alpha: 0.0),
+            Colors.black,
+            Colors.black,
+            Colors.black.withValues(alpha: 0.0),
           ],
           stops: [0, .18, .82, 1],
         ).createShader(bounds),
@@ -258,10 +259,10 @@ class _ScenePainter extends CustomPainter {
     canvas.scale(s);
 
     final fill = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF3B5A46), Color(0xFF1A3A2C)],
+        colors: [Palette.innerHigh, Palette.inner],
       ).createShader(const Rect.fromLTWH(-40, -70, 80, 70));
     final stroke = Paint()
       ..style = PaintingStyle.stroke
@@ -272,7 +273,7 @@ class _ScenePainter extends CustomPainter {
 
     // Tray.
     final tray = Rect.fromCenter(center: Offset.zero, width: 150, height: 16);
-    canvas.drawOval(tray, Paint()..color = const Color(0xFF0E3226));
+    canvas.drawOval(tray, Paint()..color = Palette.innerHigh);
     canvas.drawOval(tray, stroke);
 
     // Teapot body, spout, lid and handle.
@@ -318,7 +319,7 @@ class _ScenePainter extends CustomPainter {
           ..lineTo(x + 4.5, -4)
           ..lineTo(x + 5.3, -14)
           ..close(),
-        Paint()..color = const Color(0xCCC98A3A),
+        Paint()..color = Palette.accent.withValues(alpha: .8),
       );
       canvas.drawRect(
         Rect.fromLTRB(x - 5.6, -18, x + 5.6, -14),

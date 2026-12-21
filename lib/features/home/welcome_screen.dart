@@ -44,7 +44,7 @@ final _categoriesProvider = StreamProvider<List<StaffCategory>>(
 );
 final _accountsProvider = StreamProvider<List<Account>>((ref) {
   final role = ref.watch(currentUserProvider).value?.role;
-  if (role != Role.superAdmin) return Stream.value(const <Account>[]);
+  if (role != Role.superAdmin) return Stream.value(<Account>[]);
   return ref.watch(accountRepositoryProvider).watchAll();
 });
 
@@ -57,8 +57,8 @@ class WelcomeScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
-    if (user?.role.onlyMySpace ?? false) return const MySpaceScreen();
-    if (user?.role.isPrincipal ?? false) return const PrincipalHome();
+    if (user?.role.onlyMySpace ?? false) return MySpaceScreen();
+    if (user?.role.isPrincipal ?? false) return PrincipalHome();
     // Minute precision is enough here: no rebuild of the page every second.
     final now = ref.watch(minuteProvider);
     final role = user?.role;
@@ -285,11 +285,11 @@ class WelcomeScreen extends ConsumerWidget {
                       stats.length,
                       page.maxWidth >= 900 ? stats.length : 3,
                     )) ...[
-                      if (row.first > 0) const SizedBox(height: Space.m),
+                      if (row.first > 0) SizedBox(height: Space.m),
                       Row(
                         children: [
                           for (final i in row) ...[
-                            if (i != row.first) const SizedBox(width: Space.m),
+                            if (i != row.first) SizedBox(width: Space.m),
                             Expanded(
                               child: Reveal(
                                 index: 1 + i,
@@ -309,7 +309,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ],
                 ),
               if (upcoming != null) ...[
-                const SizedBox(height: Space.xl),
+                SizedBox(height: Space.xl),
                 BoxSection(
                   heading: _SectionTitle(
                     title: l.upNext,
@@ -318,10 +318,10 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                   child: upcoming.isEmpty
                       ? GlassCard(
-                          padding: const EdgeInsets.all(Space.l),
+                          padding: EdgeInsets.all(Space.l),
                           child: Row(
                             children: [
-                              const IconBadge(PhosphorIconsLight.coffee),
+                              IconBadge(PhosphorIconsBold.coffee),
                               const SizedBox(width: Space.m),
                               Expanded(
                                 child: Text(
@@ -446,7 +446,7 @@ class WelcomeScreen extends ConsumerWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              SizedBox(height: 12),
                               NameText(
                                 p.fullName,
                                 style: text.titleMedium?.copyWith(
@@ -476,13 +476,13 @@ class WelcomeScreen extends ConsumerWidget {
 }
 
 /// Accent tones that give each tile its own colour, all in the palette.
-const _accents = [
+List<Color> get _accents => [
   Palette.gold,
-  Color(0xFF93BFA8), // sage
-  Color(0xFFE3A774), // sand
-  Color(0xFF8FB8D0), // desert sky
-  Color(0xFFD99A9A), // dune rose
-  Color(0xFFB9C98A), // acacia
+  Palette.muted, // sage
+  Palette.accent, // sand
+  Palette.info, // desert sky
+  Palette.urgent, // dune rose
+  Palette.ok, // acacia
 ];
 
 class _SectionTitle extends StatelessWidget {
@@ -618,8 +618,8 @@ class _StatTile extends StatelessWidget {
                 ),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsLight.arrowLeft
-                      : PhosphorIconsLight.arrowRight,
+                      ? PhosphorIconsBold.arrowLeft
+                      : PhosphorIconsBold.arrowRight,
                   size: 16,
                   color: accent.withValues(alpha: .8),
                 ),
@@ -901,8 +901,11 @@ class _HeroBanner extends ConsumerWidget {
           ),
           child: Stack(
             children: [
-              const Positioned.fill(
-                child: StarLattice(cell: 40, color: Color(0x0ED4B25A)),
+              Positioned.fill(
+                child: StarLattice(
+                  cell: 40,
+                  color: Palette.accent.withValues(alpha: 0.05),
+                ),
               ),
               // The crest, large and faint, as a watermark.
               PositionedDirectional(
@@ -933,14 +936,14 @@ class _HeroBanner extends ConsumerWidget {
                               color: Palette.gold,
                             ),
                           ),
-                          const SizedBox(height: Space.s),
+                          SizedBox(height: Space.s),
                           Text(
                             greeting,
                             style: wide
                                 ? text.displayMedium
                                 : text.headlineMedium,
                           ),
-                          const SizedBox(height: Space.xs),
+                          SizedBox(height: Space.xs),
                           Text(
                             otherGreeting,
                             textDirection: ar
@@ -953,7 +956,7 @@ class _HeroBanner extends ConsumerWidget {
                             ),
                           ),
                           SizedBox(height: wide ? Space.m : Space.s),
-                          const OrnamentDivider(width: 140),
+                          OrnamentDivider(width: 140),
                           const SizedBox(height: Space.m),
                           const MinisterAvailability(large: true),
                           if (wide) ...[
@@ -1139,13 +1142,11 @@ class _SearchPill extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [Color(0xFFEFD488), Palette.gold],
-              ),
+              gradient: LinearGradient(colors: [Palette.gold, Palette.gold]),
             ),
-            child: const Icon(
+            child: Icon(
               PhosphorIconsBold.magnifyingGlass,
               size: 20,
               color: Palette.night,
@@ -1184,7 +1185,7 @@ class _Shortcuts extends StatelessWidget {
       Widget tile(int i) {
         final (icon, label, path) = items[i];
         final accent = _accents[i % _accents.length];
-        const style = TextStyle(
+        final style = TextStyle(
           fontSize: 13,
           height: 1.2,
           fontWeight: FontWeight.w600,
@@ -1284,11 +1285,7 @@ class _StatsBoard extends StatelessWidget {
           children: [
             for (var i = 0; i < shown.length; i++) ...[
               if (i > 0)
-                const VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: Palette.line,
-                ),
+                VerticalDivider(width: 1, thickness: 1, color: Palette.line),
               Expanded(
                 child: Pressable(
                   radius: 16,
@@ -1314,7 +1311,7 @@ class _StatsBoard extends StatelessWidget {
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             height: 1.25,
                             fontWeight: FontWeight.w500,

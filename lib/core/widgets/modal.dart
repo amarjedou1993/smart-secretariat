@@ -3,10 +3,12 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/tokens.dart';
+
 /// Every modal in the app opens over a frosted, dimmed backdrop so the eye
 /// goes straight to it: the page behind blurs and darkens as it rises.
 abstract final class Modal {
-  static const scrim = Color(0x9E03130E);
+  static Color get scrim => Palette.scrim;
   static const blur = 18.0;
 }
 
@@ -24,11 +26,14 @@ class _Vignette extends StatelessWidget {
   const _Vignette();
 
   @override
-  Widget build(BuildContext context) => const DecoratedBox(
+  Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       gradient: RadialGradient(
         radius: 1.1,
-        colors: [Color(0x00000000), Color(0x55010A07)],
+        colors: [
+          Colors.black.withValues(alpha: 0.0),
+          Palette.scrim.withValues(alpha: .25),
+        ],
       ),
     ),
     child: SizedBox.expand(),
@@ -75,12 +80,14 @@ class SheetFrame extends StatelessWidget {
               ? Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0B2C22),
+                    color: Palette.card,
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: const Color(0x14F2EDE1)),
-                    boxShadow: const [
+                    border: Border.all(
+                      color: Palette.text.withValues(alpha: 0.08),
+                    ),
+                    boxShadow: [
                       BoxShadow(
-                        color: Color(0x66000000),
+                        color: Colors.black.withValues(alpha: 0.4),
                         blurRadius: 40,
                         offset: Offset(0, 18),
                       ),
@@ -106,7 +113,7 @@ class SheetFrame extends StatelessWidget {
           child: _maybeHero(
             heroTag,
             Material(
-              color: const Color(0xFF0B2C22),
+              color: Palette.card,
               shape: const RoundedRectangleBorder(borderRadius: radius),
               clipBehavior: Clip.antiAlias,
               elevation: 0,
@@ -138,7 +145,7 @@ class SheetFrame extends StatelessWidget {
                           width: 40,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: const Color(0x59F2EDE1),
+                            color: Palette.text.withValues(alpha: 0.35),
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -155,7 +162,7 @@ class SheetFrame extends StatelessWidget {
   }
 }
 
-const _sheetColor = Color(0xFF0B2C22);
+Color get _sheetColor => Palette.card;
 const _sheetTop = BorderRadius.vertical(top: Radius.circular(28));
 
 Widget _maybeHero(Object? tag, Widget child) => tag == null
@@ -179,16 +186,16 @@ HeroFlightShuttleBuilder _surfaceShuttle(double? cardRadius) =>
           final t = Curves.easeInOutCubic.transform(animation.value);
           return DecoratedBox(
             decoration: BoxDecoration(
-              color: Color.lerp(const Color(0xFF123D2E), _sheetColor, t),
+              color: Color.lerp(Palette.innerHigh, _sheetColor, t),
               borderRadius: BorderRadius.lerp(
                 BorderRadius.circular(r),
                 _sheetTop,
                 t,
               ),
-              border: Border.all(color: const Color(0x24F2EDE1)),
-              boxShadow: const [
+              border: Border.all(color: Palette.text.withValues(alpha: 0.14)),
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x66000000),
+                  color: Colors.black.withValues(alpha: 0.4),
                   blurRadius: 40,
                   offset: Offset(0, 18),
                 ),
@@ -417,12 +424,15 @@ class _Blur extends AnimatedWidget {
     final s = Modal.blur * t;
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: s, sigmaY: s, tileMode: TileMode.clamp),
-      child: const DecoratedBox(
+      child: DecoratedBox(
         // A soft vignette so the modal's centre reads brightest.
         decoration: BoxDecoration(
           gradient: RadialGradient(
             radius: 1.1,
-            colors: [Color(0x00000000), Color(0x55010A07)],
+            colors: [
+              Colors.black.withValues(alpha: 0.0),
+              Palette.scrim.withValues(alpha: .25),
+            ],
           ),
         ),
         child: SizedBox.expand(),
@@ -466,10 +476,10 @@ class _HeroSheetRoute<T> extends PageRoute<T> {
   bool get maintainState => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 480);
+  Duration get transitionDuration => Duration(milliseconds: 480);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 360);
+  Duration get reverseTransitionDuration => Duration(milliseconds: 360);
 
   @override
   Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());

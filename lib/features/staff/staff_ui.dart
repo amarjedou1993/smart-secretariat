@@ -26,8 +26,8 @@ import '../../core/widgets/split.dart';
 /// Shared pieces of "Mon espace" and of the audience requests.
 
 Color presenceColor(Presence? p) => switch (p) {
-  Presence.office => const Color(0xFF7FD1A5),
-  Presence.meeting => const Color(0xFFE3A774),
+  Presence.office => Palette.ok,
+  Presence.meeting => Palette.accent,
   Presence.away => Palette.alert,
   null => Palette.muted,
 };
@@ -36,7 +36,7 @@ IconData presenceIcon(Presence? p) => switch (p) {
   Presence.office => PhosphorIconsFill.briefcase,
   Presence.meeting => PhosphorIconsFill.usersThree,
   Presence.away => PhosphorIconsFill.moon,
-  null => PhosphorIconsLight.question,
+  null => PhosphorIconsBold.question,
 };
 
 String presenceName(AppLocalizations l, Presence? p) => switch (p) {
@@ -86,18 +86,18 @@ class PresencePill extends StatelessWidget {
 
 Color audienceColor(AudienceStatus s) => switch (s) {
   AudienceStatus.pending => Palette.gold,
-  AudienceStatus.accepted => const Color(0xFF7FD1A5),
-  AudienceStatus.proposed => const Color(0xFF8FB8D0),
+  AudienceStatus.accepted => Palette.ok,
+  AudienceStatus.proposed => Palette.info,
   AudienceStatus.declined => Palette.alert,
   AudienceStatus.cancelled => Palette.muted,
 };
 
 IconData audienceIcon(AudienceStatus s) => switch (s) {
-  AudienceStatus.pending => PhosphorIconsLight.hourglassMedium,
-  AudienceStatus.accepted => PhosphorIconsLight.calendarCheck,
-  AudienceStatus.proposed => PhosphorIconsLight.clockClockwise,
-  AudienceStatus.declined => PhosphorIconsLight.prohibit,
-  AudienceStatus.cancelled => PhosphorIconsLight.arrowCounterClockwise,
+  AudienceStatus.pending => PhosphorIconsBold.hourglassMedium,
+  AudienceStatus.accepted => PhosphorIconsBold.calendarCheck,
+  AudienceStatus.proposed => PhosphorIconsBold.clockClockwise,
+  AudienceStatus.declined => PhosphorIconsBold.prohibit,
+  AudienceStatus.cancelled => PhosphorIconsBold.arrowCounterClockwise,
 };
 
 String audienceStatusName(AppLocalizations l, AudienceStatus s) => switch (s) {
@@ -147,9 +147,7 @@ class AudienceCard extends ConsumerWidget {
           label: r.isMeeting ? l.convokeAction : l.accept,
           height: 44,
           icon: Icon(
-            r.isMeeting
-                ? PhosphorIconsLight.usersFour
-                : PhosphorIconsBold.check,
+            r.isMeeting ? PhosphorIconsBold.usersFour : PhosphorIconsBold.check,
             size: 18,
           ),
           onPressed: () =>
@@ -160,7 +158,7 @@ class AudienceCard extends ConsumerWidget {
             label: l.proposeTime,
             kind: PillKind.outline,
             height: 44,
-            icon: const Icon(PhosphorIconsLight.clockClockwise, size: 18),
+            icon: const Icon(PhosphorIconsBold.clockClockwise, size: 18),
             onPressed: () =>
                 showAudienceDecision(context, r, AudienceStatus.proposed),
           ),
@@ -291,8 +289,8 @@ class AudienceCard extends ConsumerWidget {
               ] else ...[
                 IconBadge(
                   r.isMeeting
-                      ? PhosphorIconsLight.usersFour
-                      : PhosphorIconsLight.handWaving,
+                      ? PhosphorIconsBold.usersFour
+                      : PhosphorIconsBold.handWaving,
                   color: color,
                   size: 40,
                 ),
@@ -310,8 +308,8 @@ class AudienceCard extends ConsumerWidget {
           if (r.isMeeting) ...[
             Row(
               children: [
-                const Icon(
-                  PhosphorIconsLight.usersFour,
+                Icon(
+                  PhosphorIconsBold.usersFour,
                   size: 14,
                   color: Palette.gold,
                 ),
@@ -343,7 +341,7 @@ class AudienceCard extends ConsumerWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         PhosphorIconsFill.lightning,
                         size: 14,
                         color: Palette.alert,
@@ -351,22 +349,22 @@ class AudienceCard extends ConsumerWidget {
                       const SizedBox(width: Space.xs),
                       Text(
                         l.audienceUrgent,
-                        style: const TextStyle(color: Palette.alert),
+                        style: TextStyle(color: Palette.alert),
                       ),
                     ],
                   ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      PhosphorIconsLight.timer,
+                    Icon(
+                      PhosphorIconsBold.timer,
                       size: 14,
                       color: Palette.muted,
                     ),
                     const SizedBox(width: Space.xs),
                     Text(
                       duration(l, Duration(minutes: r.minutes)),
-                      style: const TextStyle(color: Palette.muted),
+                      style: TextStyle(color: Palette.muted),
                     ),
                   ],
                 ),
@@ -413,7 +411,7 @@ class AudienceCard extends ConsumerWidget {
                   r.scheduledStart != null)
                 Pill(
                   label: l.proposedFor(when(context, r.scheduledStart!)),
-                  icon: PhosphorIconsLight.clockClockwise,
+                  icon: PhosphorIconsBold.clockClockwise,
                   color: color,
                   filled: true,
                 )
@@ -421,7 +419,7 @@ class AudienceCard extends ConsumerWidget {
                 for (final t in compact ? r.preferred.take(1) : r.preferred)
                   Pill(
                     label: when(context, t),
-                    icon: PhosphorIconsLight.calendarBlank,
+                    icon: PhosphorIconsBold.calendarBlank,
                     color: Palette.gold,
                   ),
             ],
@@ -452,8 +450,8 @@ class AudienceCard extends ConsumerWidget {
                 const SizedBox(width: Space.s),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsLight.caretLeft
-                      : PhosphorIconsLight.caretRight,
+                      ? PhosphorIconsBold.caretLeft
+                      : PhosphorIconsBold.caretRight,
                   size: 18,
                   color: Palette.muted,
                 ),
@@ -550,9 +548,9 @@ class _Quote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0x26000000),
+        color: Colors.black.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(16),
-        border: const BorderDirectional(
+        border: BorderDirectional(
           start: BorderSide(color: Palette.gold, width: 3),
         ),
       ),
@@ -586,7 +584,7 @@ DateTime suggestedStart(DateTime now) {
 Future<void> showAudienceRequestForm(BuildContext context, Person me) =>
     showAppDialog<void>(
       context: context,
-      barrierColor: const Color(0xCC03130E),
+      barrierColor: Palette.scrim,
       builder: (_) => _RequestForm(me: me),
     );
 
@@ -632,7 +630,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
     final ready = _subject.text.trim().isNotEmpty && !_busy;
     return FormDialog(
       title: l.requestAudience,
-      icon: PhosphorIconsLight.handWaving,
+      icon: PhosphorIconsBold.handWaving,
       actions: [
         PillButton(
           label: l.cancel,
@@ -641,7 +639,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         ),
         PillButton(
           label: l.sendRequest,
-          icon: const Icon(PhosphorIconsLight.paperPlaneTilt, size: 18),
+          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
           onPressed: ready
               ? () async {
                   setState(() => _busy = true);
@@ -661,7 +659,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   toast(
                     context,
                     l.requestSent(headOf(l, _to)),
-                    icon: PhosphorIconsLight.paperPlaneTilt,
+                    icon: PhosphorIconsBold.paperPlaneTilt,
                   );
                 }
               : null,
@@ -692,7 +690,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               Expanded(
                 child: _Choice(
                   label: l.audienceNormal,
-                  icon: PhosphorIconsLight.coffee,
+                  icon: PhosphorIconsBold.coffee,
                   color: Palette.gold,
                   selected: !_urgent,
                   onTap: () => setState(() => _urgent = false),
@@ -702,7 +700,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               Expanded(
                 child: _Choice(
                   label: l.audienceUrgent,
-                  icon: PhosphorIconsLight.lightning,
+                  icon: PhosphorIconsBold.lightning,
                   color: Palette.alert,
                   selected: _urgent,
                   onTap: () => setState(() => _urgent = true),
@@ -741,16 +739,13 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               for (final t in _times)
                 InputChip(
                   label: Text(when(context, t)),
-                  avatar: const Icon(
-                    PhosphorIconsLight.calendarBlank,
-                    size: 16,
-                  ),
+                  avatar: const Icon(PhosphorIconsBold.calendarBlank, size: 16),
                   onDeleted: () => setState(() => _times.remove(t)),
                 ),
               if (_times.length < 2)
                 ActionChip(
-                  avatar: const Icon(
-                    PhosphorIconsLight.plus,
+                  avatar: Icon(
+                    PhosphorIconsBold.plus,
                     size: 16,
                     color: Palette.gold,
                   ),
@@ -799,7 +794,7 @@ class WithWhom extends ConsumerWidget {
               Expanded(
                 child: _Choice(
                   label: l.officeMinister,
-                  icon: PhosphorIconsLight.crown,
+                  icon: PhosphorIconsBold.crown,
                   color: Palette.gold,
                   selected: value == Office.minister,
                   onTap: () => onChanged(Office.minister),
@@ -809,7 +804,7 @@ class WithWhom extends ConsumerWidget {
               Expanded(
                 child: _Choice(
                   label: l.officeSg,
-                  icon: PhosphorIconsLight.briefcase,
+                  icon: PhosphorIconsBold.briefcase,
                   color: Palette.gold,
                   selected: value == Office.sg,
                   onTap: () => onChanged(Office.sg),
@@ -885,7 +880,7 @@ Future<void> showAudienceDecision(
   AudienceStatus decision,
 ) => showAppDialog<void>(
   context: context,
-  barrierColor: const Color(0xCC03130E),
+  barrierColor: Palette.scrim,
   builder: (_) => _DecisionDialog(request: r, decision: decision),
 );
 
@@ -940,20 +935,20 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
     final (title, icon, label) = switch (d) {
       AudienceStatus.accepted when r.isMeeting => (
         l.acceptMeetingTitle,
-        PhosphorIconsLight.usersFour,
+        PhosphorIconsBold.usersFour,
         l.convokeAction,
       ),
       AudienceStatus.accepted => (
         l.acceptAudienceTitle,
-        PhosphorIconsLight.calendarCheck,
+        PhosphorIconsBold.calendarCheck,
         l.accept,
       ),
       AudienceStatus.proposed => (
         l.proposeAudienceTitle,
-        PhosphorIconsLight.clockClockwise,
+        PhosphorIconsBold.clockClockwise,
         l.proposeTime,
       ),
-      _ => (l.declineAudienceTitle, PhosphorIconsLight.prohibit, l.decline),
+      _ => (l.declineAudienceTitle, PhosphorIconsBold.prohibit, l.decline),
     };
     return FormDialog(
       title: title,
@@ -1025,8 +1020,8 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
                       onSelected: (_) => setState(() => _time = t),
                     ),
                 ActionChip(
-                  avatar: const Icon(
-                    PhosphorIconsLight.calendarBlank,
+                  avatar: Icon(
+                    PhosphorIconsBold.calendarBlank,
                     size: 16,
                     color: Palette.gold,
                   ),
@@ -1060,7 +1055,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
 Future<void> showAskAnotherTime(BuildContext context, AudienceRequest r) =>
     showAppDialog<void>(
       context: context,
-      barrierColor: const Color(0xCC03130E),
+      barrierColor: Palette.scrim,
       builder: (_) => _AnotherTime(request: r),
     );
 
@@ -1087,7 +1082,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: l.askAnotherTime,
-      icon: PhosphorIconsLight.clockClockwise,
+      icon: PhosphorIconsBold.clockClockwise,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1112,8 +1107,8 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionChip(
-              avatar: const Icon(
-                PhosphorIconsLight.calendarBlank,
+              avatar: Icon(
+                PhosphorIconsBold.calendarBlank,
                 size: 16,
                 color: Palette.gold,
               ),
@@ -1125,8 +1120,11 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
                   initial: _time ?? suggestedStart(now),
                   first: now,
                 );
-                if (t == null || !mounted || refusePrayerTime(ref, context, t))
+                if (t == null ||
+                    !mounted ||
+                    refusePrayerTime(ref, context, t)) {
                   return;
+                }
                 setState(() => _time = t);
               },
             ),
@@ -1151,7 +1149,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
 Future<void> showMeetingRequestForm(BuildContext context, Person me) =>
     showAppDialog<void>(
       context: context,
-      barrierColor: const Color(0xCC03130E),
+      barrierColor: Palette.scrim,
       builder: (_) => _MeetingRequestForm(me: me),
     );
 
@@ -1218,7 +1216,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
     toast(
       context,
       l.requestSent(headOf(l, _to)),
-      icon: PhosphorIconsLight.paperPlaneTilt,
+      icon: PhosphorIconsBold.paperPlaneTilt,
     );
   }
 
@@ -1238,7 +1236,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
     final missing = _tried && _subject.text.trim().isEmpty;
     return FormDialog(
       title: l.requestMeeting,
-      icon: PhosphorIconsLight.usersFour,
+      icon: PhosphorIconsBold.usersFour,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -1248,7 +1246,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
         ),
         PillButton(
           label: l.sendRequest,
-          icon: const Icon(PhosphorIconsLight.paperPlaneTilt, size: 18),
+          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
           onPressed: _busy ? null : _send,
         ),
       ],
@@ -1303,7 +1301,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
                 hintText: l.searchHint,
                 isDense: true,
                 prefixIcon: const Icon(
-                  PhosphorIconsLight.magnifyingGlass,
+                  PhosphorIconsBold.magnifyingGlass,
                   size: 20,
                 ),
               ),
@@ -1337,7 +1335,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
               Expanded(
                 child: _Choice(
                   label: l.audienceNormal,
-                  icon: PhosphorIconsLight.coffee,
+                  icon: PhosphorIconsBold.coffee,
                   color: Palette.gold,
                   selected: !_urgent,
                   onTap: () => setState(() => _urgent = false),
@@ -1347,7 +1345,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
               Expanded(
                 child: _Choice(
                   label: l.audienceUrgent,
-                  icon: PhosphorIconsLight.lightning,
+                  icon: PhosphorIconsBold.lightning,
                   color: Palette.alert,
                   selected: _urgent,
                   onTap: () => setState(() => _urgent = true),
@@ -1386,16 +1384,13 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
               for (final t in _times)
                 InputChip(
                   label: Text(when(context, t)),
-                  avatar: const Icon(
-                    PhosphorIconsLight.calendarBlank,
-                    size: 16,
-                  ),
+                  avatar: const Icon(PhosphorIconsBold.calendarBlank, size: 16),
                   onDeleted: () => setState(() => _times.remove(t)),
                 ),
               if (_times.length < 2)
                 ActionChip(
-                  avatar: const Icon(
-                    PhosphorIconsLight.plus,
+                  avatar: Icon(
+                    PhosphorIconsBold.plus,
                     size: 16,
                     color: Palette.gold,
                   ),

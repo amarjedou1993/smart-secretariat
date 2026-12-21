@@ -1,5 +1,3 @@
-import 'dart:ui' show FrameTiming;
-
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,7 +97,7 @@ class _FrameMeterState extends State<FrameMeter> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xE6000000),
+                color: Colors.black.withValues(alpha: 0.9),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -110,7 +108,7 @@ class _FrameMeterState extends State<FrameMeter> {
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   decoration: TextDecoration.none,
-                  color: ok ? const Color(0xFF7FD1A5) : Palette.alert,
+                  color: ok ? Palette.ok : Palette.alert,
                 ),
               ),
             ),

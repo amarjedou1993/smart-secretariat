@@ -14,7 +14,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 
-const _online = Color(0xFF7FD1A5);
+Color get _online => Palette.ok;
 
 /// Super-admin: the office tablets, live. Each one reports every minute
 /// while the app is open; a post that goes quiet stands out.
@@ -44,7 +44,7 @@ class DevicesScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.addTablet,
-          icon: const Icon(PhosphorIconsLight.plus, size: 20),
+          icon: const Icon(PhosphorIconsBold.plus, size: 20),
           onPressed: () => context.go('/admin/accounts'),
         ),
       ],
@@ -57,7 +57,7 @@ class DevicesScreen extends ConsumerWidget {
             const SkeletonList(count: 3, height: 120)
           else if (devices.isEmpty)
             EmptyState(
-              icon: PhosphorIconsLight.deviceTablet,
+              icon: PhosphorIconsBold.deviceTablet,
               message: '${l.devicesEmpty}\n${l.devicesHint}',
               art: EmptyArt.night,
             )
@@ -91,11 +91,7 @@ class DevicesScreen extends ConsumerWidget {
             const SizedBox(height: Space.l),
             Row(
               children: [
-                const Icon(
-                  PhosphorIconsLight.info,
-                  size: 16,
-                  color: Palette.muted,
-                ),
+                Icon(PhosphorIconsBold.info, size: 16, color: Palette.muted),
                 const SizedBox(width: Space.s),
                 Expanded(child: Text(l.devicesHint, style: text.bodySmall)),
               ],
@@ -122,7 +118,7 @@ class _Summary extends StatelessWidget {
       padding: const EdgeInsets.all(Space.card),
       child: Row(
         children: [
-          IconBadge(PhosphorIconsLight.deviceTablet, color: color, size: 48),
+          IconBadge(PhosphorIconsBold.deviceTablet, color: color, size: 48),
           const SizedBox(width: Space.m),
           Expanded(
             child: Text(l.devicesOnline(online, total), style: text.titleLarge),
@@ -202,21 +198,21 @@ class _DeviceCard extends StatelessWidget {
           const SizedBox(height: Space.m),
           Pill(
             label: on ? l.deviceOnline : l.deviceOffline(since),
-            icon: on ? PhosphorIconsFill.circle : PhosphorIconsLight.wifiSlash,
+            icon: on ? PhosphorIconsFill.circle : PhosphorIconsBold.wifiSlash,
             color: color,
           ),
           const SizedBox(height: Space.m),
-          const Divider(height: 1, color: Palette.stroke),
+          Divider(height: 1, color: Palette.stroke),
           const SizedBox(height: Space.sm),
           if (d.platform != null)
-            _Fact(icon: PhosphorIconsLight.androidLogo, text: d.platform!),
+            _Fact(icon: PhosphorIconsBold.androidLogo, text: d.platform!),
           _Fact(
-            icon: PhosphorIconsLight.gitCommit,
+            icon: PhosphorIconsBold.gitCommit,
             text: l.deviceVersion(d.version ?? '?'),
           ),
           if (d.locale != null)
             _Fact(
-              icon: PhosphorIconsLight.translate,
+              icon: PhosphorIconsBold.translate,
               text: d.locale == 'ar' ? 'العربية' : 'Français',
             ),
         ],
@@ -250,7 +246,7 @@ class _TabletGlyph extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           IconBadge(
-            PhosphorIconsLight.deviceTablet,
+            PhosphorIconsBold.deviceTablet,
             color: on ? Palette.gold : Palette.muted,
             size: 52,
           ),
@@ -288,11 +284,11 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Space.xs),
+    padding: EdgeInsets.only(top: Space.xs),
     child: Row(
       children: [
         Icon(icon, size: 16, color: Palette.muted),
-        const SizedBox(width: Space.s),
+        SizedBox(width: Space.s),
         Expanded(
           child: Text(
             text,

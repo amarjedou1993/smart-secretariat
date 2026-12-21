@@ -45,8 +45,8 @@ class _Fonts {
         pw.Font.ttf(await rootBundle.load('assets/fonts/$name'));
     return _Fonts(
       await f('EBGaramond-500.ttf'),
-      await f('PlusJakartaSans.ttf'),
-      await f('NotoKufiArabic.ttf'),
+      await f('PlusJakartaSans-400.ttf'),
+      await f('NotoKufiArabic-400.ttf'),
     );
   }
 }
@@ -490,7 +490,7 @@ Future<Uint8List> buildWeeklyPdf(
 /// (download on the web).
 Future<void> showWeeklyReport(BuildContext context) => showAppDialog<void>(
   context: context,
-  builder: (_) => const SheetFrame(maxWidth: 860, child: _ReportViewer()),
+  builder: (_) => SheetFrame(maxWidth: 860, child: _ReportViewer()),
 );
 
 class _ReportViewer extends ConsumerStatefulWidget {
@@ -539,16 +539,11 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.l,
-              Space.l,
-              Space.s,
-              Space.s,
-            ),
+            padding: EdgeInsets.fromLTRB(Space.l, Space.l, Space.s, Space.s),
             child: Row(
               children: [
                 if (!phone) ...[
-                  const IconBadge(PhosphorIconsLight.newspaper, size: 40),
+                  IconBadge(PhosphorIconsBold.newspaper, size: 40),
                   const SizedBox(width: Space.sm),
                 ],
                 Expanded(
@@ -565,7 +560,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                     kind: PillKind.ghost,
                     height: 44,
                     icon: const Icon(
-                      PhosphorIconsLight.downloadSimple,
+                      PhosphorIconsBold.downloadSimple,
                       size: 20,
                     ),
                     onPressed: () => _share(fileName),
@@ -580,20 +575,20 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                       foregroundColor: Palette.night,
                     ),
                     onPressed: () => _print(fileName),
-                    icon: const Icon(PhosphorIconsLight.printer, size: 20),
+                    icon: const Icon(PhosphorIconsBold.printer, size: 20),
                   )
                 else
                   PillButton(
                     label: l.reportPrint,
                     height: 44,
-                    icon: const Icon(PhosphorIconsLight.printer, size: 20),
+                    icon: const Icon(PhosphorIconsBold.printer, size: 20),
                     onPressed: () => _print(fileName),
                   ),
                 const SizedBox(width: Space.s),
                 IconButton(
                   tooltip: MaterialLocalizations.of(context).closeButtonLabel,
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(PhosphorIconsLight.x, size: 20),
+                  icon: const Icon(PhosphorIconsBold.x, size: 20),
                 ),
               ],
             ),
@@ -611,7 +606,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
               scrollViewDecoration: const BoxDecoration(
                 color: Colors.transparent,
               ),
-              pdfPreviewPageDecoration: const BoxDecoration(
+              pdfPreviewPageDecoration: BoxDecoration(
                 color: Colors.white,
                 boxShadow: Elevation.card,
               ),
@@ -619,7 +614,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const CircularProgressIndicator(color: Palette.gold),
+                    CircularProgressIndicator(color: Palette.gold),
                     const SizedBox(height: Space.m),
                     Text(l.reportPreparing, style: text.bodyMedium),
                   ],

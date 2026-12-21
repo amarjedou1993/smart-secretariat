@@ -71,7 +71,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         ),
         PillButton(
           label: l.addAccount,
-          icon: const Icon(PhosphorIconsLight.plus, size: 20),
+          icon: const Icon(PhosphorIconsBold.plus, size: 20),
           onPressed: () => _showCreate(context, ref),
         ),
       ],
@@ -95,7 +95,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     context: context,
                     builder: (dialogContext) => FormDialog(
                       title: a.displayName,
-                      icon: PhosphorIconsLight.identificationBadge,
+                      icon: PhosphorIconsBold.identificationBadge,
                       maxWidth: 460,
                       actions: [
                         PillButton(
@@ -110,7 +110,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                       child: AppSelect<Role>(
                         label: l.roleLabel,
                         initialValue: a.role,
-                        icon: PhosphorIconsLight.identificationBadge,
+                        icon: PhosphorIconsBold.identificationBadge,
                         options: [
                           for (final r in Role.values)
                             SelectOption(value: r, label: roleLabel(l, r)),
@@ -161,16 +161,17 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 return a.kind == AccountKind.device
                     ? Pill(
                         label: l.accountKindDevice,
-                        icon: PhosphorIconsLight.deviceTablet,
+                        icon: PhosphorIconsBold.deviceTablet,
                       )
                     : Pill(
                         label: l.accountKindDashboard,
-                        icon: PhosphorIconsLight.desktop,
-                        color: const Color(0xFF9EC5E8),
+                        icon: PhosphorIconsBold.desktop,
+                        color: Palette.info,
                       );
               case 2:
-                if (a.enrolmentCode == null)
+                if (a.enrolmentCode == null) {
                   return Text('—', style: text.bodySmall);
+                }
                 return Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -182,7 +183,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   ),
                   child: SelectableText(
                     a.enrolmentCode!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       letterSpacing: 3,
                       fontWeight: FontWeight.w600,
                       color: Palette.gold,
@@ -208,7 +209,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 return IconButton(
                   tooltip: l.revoke,
                   icon: Icon(
-                    PhosphorIconsLight.userMinus,
+                    PhosphorIconsBold.userMinus,
                     color: isMe ? Palette.ghost : Palette.alert,
                   ),
                   onPressed: isMe
@@ -231,10 +232,10 @@ Future<void> _confirmRevoke(
   final l = AppLocalizations.of(context);
   final ok = await showAppDialog<bool>(
     context: context,
-    barrierColor: const Color(0xCC03130E),
+    barrierColor: Palette.scrim,
     builder: (context) => FormDialog(
       title: l.revoke,
-      icon: PhosphorIconsLight.userMinus,
+      icon: PhosphorIconsBold.userMinus,
       maxWidth: 460,
       actions: [
         PillButton(
@@ -262,7 +263,7 @@ Future<void> _confirmRevoke(
 Future<void> _showCreate(BuildContext context, WidgetRef ref) =>
     showAppDialog<void>(
       context: context,
-      barrierColor: const Color(0xCC03130E),
+      barrierColor: Palette.scrim,
       builder: (_) => const _CreateAccountDialog(),
     );
 
@@ -376,7 +377,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
             SelectableText(
               a.enrolmentCode!,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 38,
                 letterSpacing: 10,
                 color: Palette.gold,
@@ -410,19 +411,19 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 selectedBackgroundColor: Palette.gold,
                 selectedForegroundColor: Palette.night,
                 foregroundColor: Palette.text,
-                side: const BorderSide(color: Palette.cardBorder),
+                side: BorderSide(color: Palette.cardBorder),
                 minimumSize: const Size(0, 48),
               ),
               segments: [
                 ButtonSegment(
                   value: AccountKind.device,
                   label: Text(l.accountKindDevice),
-                  icon: const Icon(PhosphorIconsLight.deviceTablet),
+                  icon: const Icon(PhosphorIconsBold.deviceTablet),
                 ),
                 ButtonSegment(
                   value: AccountKind.dashboard,
                   label: Text(l.accountKindDashboard),
-                  icon: const Icon(PhosphorIconsLight.desktop),
+                  icon: const Icon(PhosphorIconsBold.desktop),
                 ),
               ],
               selected: {_kind},
@@ -438,7 +439,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               AppSelect<String?>(
                 label: l.personLabel,
                 initialValue: _personId,
-                icon: PhosphorIconsLight.userCircle,
+                icon: PhosphorIconsBold.userCircle,
                 searchHint: l.searchHint,
                 options: [
                   if (_kind == AccountKind.dashboard)
@@ -477,7 +478,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               key: ValueKey(_role),
               label: l.roleLabel,
               initialValue: _role,
-              icon: PhosphorIconsLight.identificationBadge,
+              icon: PhosphorIconsBold.identificationBadge,
               options: [
                 for (final r in Role.values)
                   SelectOption(value: r, label: roleLabel(l, r)),
@@ -567,8 +568,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     return FormDialog(
       title: _created == null ? l.addAccount : l.accountsTitle,
       icon: _created == null
-          ? PhosphorIconsLight.userPlus
-          : PhosphorIconsLight.sealCheck,
+          ? PhosphorIconsBold.userPlus
+          : PhosphorIconsBold.sealCheck,
       maxWidth: 560,
       child: body,
     );

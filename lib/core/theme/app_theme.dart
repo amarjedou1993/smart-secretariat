@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tokens.dart';
 
-/// Builds the single (dark) theme of the app for a given locale.
+/// Builds the theme of the app for a locale and a [Scheme] (ivory or ink).
 ///
 /// French uses Plus Jakarta Sans for text and EB Garamond for display styles. Arabic
 /// keeps the same Latin fonts and falls back to Noto Kufi Arabic for Arabic
@@ -10,20 +10,23 @@ import 'tokens.dart';
 /// Font features for the display serif: lining figures for times.
 const serifFeatures = [FontFeature.liningFigures()];
 
-ThemeData buildTheme(Locale locale) {
+ThemeData buildTheme(Locale locale, [Scheme? look]) {
+  final sc = look ?? Scheme.current;
   final isArabic = locale.languageCode == 'ar';
   const body = Fonts.sans;
   // Arabic screens: Latin names and titles in the same sans as the rest,
   // not a serif next to Kufi (one voice per screen).
   final display = isArabic ? Fonts.sans : Fonts.serif;
   // The sans needs a little more weight than the serif at display sizes.
+  // Ivoire & encre: titles in a firm w600 (mockups), Arabic a touch
+  // lighter since Kufi letters are heavier.
   final displayWeight = isArabic
-      ? FontWeight.w500
+      ? FontWeight.w600
       : lookSansTitles
-      ? FontWeight.w500
+      ? FontWeight.w600
       : FontWeight.w400;
   // A sans title is set a touch tighter, as display sans faces are.
-  final displaySpacing = lookSansTitles && !isArabic ? -.3 : null;
+  final displaySpacing = lookSansTitles && !isArabic ? -.4 : null;
   final fallback = isArabic ? const [Fonts.arabic] : null;
 
   // Lining, tabular figures everywhere: old-style digits
@@ -35,7 +38,7 @@ ThemeData buildTheme(Locale locale) {
     FontWeight weight, {
     double? height,
     double? spacing,
-    Color color = Palette.text,
+    Color? color,
   }) => TextStyle(
     fontFamily: family,
     fontFamilyFallback: fallback,
@@ -43,7 +46,7 @@ ThemeData buildTheme(Locale locale) {
     fontWeight: weight,
     height: height,
     letterSpacing: spacing,
-    color: color,
+    color: color ?? Palette.text,
     fontFeatures: family == Fonts.serif ? serifFeatures : figures,
   );
 
@@ -90,7 +93,7 @@ ThemeData buildTheme(Locale locale) {
       height: 1.2,
       spacing: displaySpacing,
     ),
-    titleMedium: t(body, 16, FontWeight.w500),
+    titleMedium: t(body, 16, FontWeight.w600),
     bodyLarge: t(body, 16, FontWeight.w400, height: 1.5),
     bodyMedium: t(body, 14, FontWeight.w400, height: 1.5),
     bodySmall: t(body, 13, FontWeight.w400, height: 1.4, color: Palette.muted),
@@ -105,22 +108,28 @@ ThemeData buildTheme(Locale locale) {
     ),
   );
 
-  final scheme = const ColorScheme.dark(
-    primary: Palette.gold,
-    onPrimary: Palette.night,
-    secondary: Palette.goldLight,
-    onSecondary: Palette.night,
-    surface: Palette.night,
-    onSurface: Palette.text,
-    error: Palette.alert,
-    onError: Palette.night,
-    outline: Palette.cardBorder,
-    outlineVariant: Palette.line,
+  final scheme = ColorScheme(
+    brightness: sc.brightness,
+    primary: sc.ink,
+    onPrimary: sc.onInk,
+    secondary: sc.accent,
+    onSecondary: sc.onInk,
+    surface: sc.page,
+    onSurface: sc.text,
+    surfaceContainerLowest: sc.card,
+    surfaceContainerLow: sc.card,
+    surfaceContainer: sc.card,
+    surfaceContainerHigh: sc.inner,
+    surfaceContainerHighest: sc.innerHigh,
+    error: sc.urgent,
+    onError: sc.onInk,
+    outline: sc.border,
+    outlineVariant: sc.line,
   );
 
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: sc.brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: Palette.night,
     fontFamily: body,
@@ -132,7 +141,7 @@ ThemeData buildTheme(Locale locale) {
     textButtonTheme: lookQuiet
         ? TextButtonThemeData(
             style: ButtonStyle(
-              foregroundColor: const WidgetStatePropertyAll(Palette.text),
+              foregroundColor: WidgetStatePropertyAll(Palette.text),
               textStyle: WidgetStatePropertyAll(textTheme.labelLarge),
             ),
           )
@@ -164,7 +173,7 @@ ThemeData buildTheme(Locale locale) {
     chipTheme: ChipThemeData(
       backgroundColor: Palette.surface,
       selectedColor: Palette.gold,
-      side: const BorderSide(color: Palette.stroke),
+      side: BorderSide(color: Palette.stroke),
       shape: const StadiumBorder(),
       labelStyle: textTheme.labelMedium,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -180,7 +189,7 @@ ThemeData buildTheme(Locale locale) {
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
-    sliderTheme: const SliderThemeData(
+    sliderTheme: SliderThemeData(
       activeTrackColor: Palette.gold,
       inactiveTrackColor: Palette.surfaceHigh,
       thumbColor: Palette.goldLight,
@@ -191,18 +200,18 @@ ThemeData buildTheme(Locale locale) {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        side: const BorderSide(color: Palette.stroke),
+        side: BorderSide(color: Palette.stroke),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: Palette.surfaceLow,
       surfaceTintColor: Colors.transparent,
       showDragHandle: false,
     ),
-    iconTheme: const IconThemeData(color: Palette.text, size: 22),
+    iconTheme: IconThemeData(color: Palette.text, size: 22),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
-        foregroundColor: const WidgetStatePropertyAll(Palette.text),
+        foregroundColor: WidgetStatePropertyAll(Palette.text),
         overlayColor: WidgetStatePropertyAll(
           Palette.text.withValues(alpha: .08),
         ),
@@ -215,7 +224,7 @@ ThemeData buildTheme(Locale locale) {
       elevation: 12,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Palette.stroke),
+        side: BorderSide(color: Palette.stroke),
       ),
     ),
     tooltipTheme: TooltipThemeData(
@@ -230,40 +239,40 @@ ThemeData buildTheme(Locale locale) {
       builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()},
     ),
     datePickerTheme: DatePickerThemeData(
-      backgroundColor: const Color(0xFF0B2D23),
+      backgroundColor: sc.card,
       surfaceTintColor: Colors.transparent,
-      headerBackgroundColor: const Color(0xFF0E3429),
+      headerBackgroundColor: sc.inner,
       headerForegroundColor: Palette.text,
       dividerColor: Palette.line,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
-        side: const BorderSide(color: Palette.cardBorder),
+        side: BorderSide(color: Palette.cardBorder),
       ),
-      todayBorder: const BorderSide(color: Palette.gold),
+      todayBorder: BorderSide(color: Palette.gold),
     ),
     timePickerTheme: TimePickerThemeData(
-      backgroundColor: const Color(0xFF0B2D23),
-      dialBackgroundColor: const Color(0x14FFFFFF),
-      hourMinuteColor: const Color(0x14FFFFFF),
+      backgroundColor: sc.card,
+      dialBackgroundColor: sc.inner,
+      hourMinuteColor: sc.inner,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.card),
-        side: const BorderSide(color: Palette.cardBorder),
+        side: BorderSide(color: Palette.cardBorder),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: Palette.surfaceHigh,
       surfaceTintColor: Colors.transparent,
       elevation: 16,
-      shadowColor: Colors.black,
+      shadowColor: sc.shadow,
       textStyle: textTheme.bodyMedium,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Palette.stroke),
+        side: BorderSide(color: Palette.stroke),
       ),
     ),
-    menuTheme: const MenuThemeData(
+    menuTheme: MenuThemeData(
       style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(Color(0xFF0E3429)),
+        backgroundColor: WidgetStatePropertyAll(sc.card),
         surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
@@ -303,7 +312,7 @@ ThemeData buildTheme(Locale locale) {
       minThumbLength: 36,
       interactive: true,
     ),
-    textSelectionTheme: const TextSelectionThemeData(
+    textSelectionTheme: TextSelectionThemeData(
       cursorColor: Palette.gold,
       selectionColor: Palette.selected,
     ),

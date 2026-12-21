@@ -127,7 +127,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
         suffixIcon: AnimatedRotation(
           turns: open ? .5 : 0,
           duration: const Duration(milliseconds: 200),
-          child: const Icon(PhosphorIconsLight.caretDown, size: 18),
+          child: const Icon(PhosphorIconsBold.caretDown, size: 18),
         ),
         contentPadding: widget.dense
             ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
@@ -230,7 +230,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                   constraints: BoxConstraints(maxHeight: maxHeight),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0D3125),
+                    color: Palette.card,
                     borderRadius: BorderRadius.circular(Radii.field + 2),
                     border: Border.all(color: Palette.cardBorder),
                     boxShadow: Elevation.lifted,
@@ -336,7 +336,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                 hintText: widget.searchHint,
                 isDense: true,
                 prefixIcon: const Icon(
-                  PhosphorIconsLight.magnifyingGlass,
+                  PhosphorIconsBold.magnifyingGlass,
                   size: 18,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
@@ -404,7 +404,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                       AnimatedOpacity(
                         opacity: on ? 1 : 0,
                         duration: const Duration(milliseconds: 160),
-                        child: const Icon(
+                        child: Icon(
                           PhosphorIconsBold.check,
                           size: 18,
                           color: Palette.gold,

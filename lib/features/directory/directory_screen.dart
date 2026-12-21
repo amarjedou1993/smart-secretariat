@@ -196,8 +196,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      PhosphorIconsLight.userFocus,
+                    Icon(
+                      PhosphorIconsBold.userFocus,
                       size: 48,
                       color: Palette.cardBorder,
                     ),
@@ -234,7 +234,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                       ),
                       child: Text(
                         '${members.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Palette.gold,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -346,9 +346,7 @@ class _Chip extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 18, end: 8),
               decoration: BoxDecoration(
                 gradient: selected
-                    ? const LinearGradient(
-                        colors: [Color(0xFFE9CD7C), Palette.gold],
-                      )
+                    ? LinearGradient(colors: [Palette.gold, Palette.gold])
                     : null,
                 color: selected ? null : Palette.surface,
                 borderRadius: BorderRadius.circular(99),
@@ -386,7 +384,7 @@ class _Chip extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(99),
                       color: selected
-                          ? const Color(0x33000000)
+                          ? Colors.black.withValues(alpha: 0.2)
                           : Palette.selected,
                     ),
                     child: Text(
@@ -522,18 +520,20 @@ class _ExtensionTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
     decoration: BoxDecoration(
-      color: const Color(0xE6F2EDE1),
+      color: Palette.text.withValues(alpha: 0.9),
       borderRadius: BorderRadius.circular(99),
-      boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 8)],
+      boxShadow: [
+        BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8),
+      ],
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(PhosphorIconsFill.phone, size: 13, color: Palette.night),
+        Icon(PhosphorIconsFill.phone, size: 13, color: Palette.night),
         const SizedBox(width: 4),
         Text(
           extension,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
             color: Palette.night,
@@ -611,7 +611,7 @@ Future<void> showPersonDetails(
                     // The photo melts into the sheet, so the name sits on calm
                     // dark ground under the face, never over it.
                     if (photo != null)
-                      const Positioned.fill(
+                      Positioned.fill(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
@@ -619,9 +619,9 @@ Future<void> showPersonDetails(
                               end: Alignment.bottomCenter,
                               stops: [0, .5, .78, 1],
                               colors: [
-                                Color(0x00000000),
-                                Color(0x00000000),
-                                Color(0xD90B2C22),
+                                Colors.black.withValues(alpha: 0.0),
+                                Colors.black.withValues(alpha: 0.0),
+                                Palette.card.withValues(alpha: 0.85),
                                 Palette.surfaceLow,
                               ],
                             ),
@@ -632,8 +632,8 @@ Future<void> showPersonDetails(
                       top: Space.s,
                       end: Space.s,
                       child: Container(
-                        decoration: const BoxDecoration(
-                          color: Color(0x66000000),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.4),
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
@@ -653,9 +653,9 @@ Future<void> showPersonDetails(
                           Text(
                             isolate(person.fullName),
                             style: text.headlineMedium?.copyWith(
-                              shadows: const [
+                              shadows: [
                                 Shadow(
-                                  color: Color(0x99000000),
+                                  color: Colors.black.withValues(alpha: 0.6),
                                   blurRadius: 12,
                                 ),
                               ],
@@ -704,19 +704,19 @@ Future<void> showPersonDetails(
               children: [
                 if (directorate != null)
                   _Fact(
-                    icon: PhosphorIconsLight.bank,
+                    icon: PhosphorIconsBold.bank,
                     label: l.directorateLabel,
                     value: ar ? directorate.nameAr : directorate.nameFr,
                   ),
                 if (person.office != null)
                   _Fact(
-                    icon: PhosphorIconsLight.door,
+                    icon: PhosphorIconsBold.door,
                     label: l.officeLabel,
                     value: person.office!,
                   ),
                 if (person.extension != null)
                   _Fact(
-                    icon: PhosphorIconsLight.phone,
+                    icon: PhosphorIconsBold.phone,
                     label: l.extensionLabel,
                     value: person.extension!,
                   ),
@@ -861,7 +861,7 @@ class _PersonSheet extends StatelessWidget {
               Positioned.fill(
                 child: FadeTransition(
                   opacity: ground,
-                  child: const DecoratedBox(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: Palette.surfaceLow,
                       borderRadius: radius,
@@ -888,7 +888,7 @@ class _PersonSheet extends StatelessWidget {
                       width: 40,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0x8CFFFFFF),
+                        color: Colors.white.withValues(alpha: 0.55),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -914,7 +914,7 @@ class _Fact extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.stroke)),
       ),
       child: Row(

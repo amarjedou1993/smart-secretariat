@@ -60,8 +60,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<AppUser> signInWithPin(DeviceProfile profile, String pin) async {
     final now = _clock();
-    if (_lockedUntil != null && now.isBefore(_lockedUntil!))
+    if (_lockedUntil != null && now.isBefore(_lockedUntil!)) {
       throw const AuthFailure('locked');
+    }
     final account = DemoData.pinAccounts[profile.personId];
     if (account == null || account.pin != pin) {
       _failures++;
@@ -79,8 +80,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<DeviceProfile> enrolDevice(String code) async {
-    if (code.trim().toUpperCase() != DemoData.enrolmentCode)
+    if (code.trim().toUpperCase() != DemoData.enrolmentCode) {
       throw const AuthFailure('wrong-code');
+    }
     return profile = DemoData.ministerProfile;
   }
 
@@ -90,8 +92,9 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
     final account = DemoData.emailAccounts[email.trim().toLowerCase()];
-    if (account == null || account.password != password)
+    if (account == null || account.password != password) {
       throw const AuthFailure('wrong-credentials');
+    }
     _set(account.user);
     return account.user;
   }
@@ -231,8 +234,9 @@ class FakeAccountRepository implements AccountRepository {
     required String password,
     String? personId,
   }) async {
-    if (_items.values.any((a) => a.email == email.trim().toLowerCase()))
+    if (_items.values.any((a) => a.email == email.trim().toLowerCase())) {
       throw const AuthFailure('email-in-use');
+    }
     if (password.length < 8) throw const AuthFailure('weak-password');
     final initials = Person(
       id: '',

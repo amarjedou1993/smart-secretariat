@@ -58,6 +58,8 @@ void main() {
     expect(c.read(principalFullNavProvider), isTrue);
     expect(findText('Audiences'), findsWidgets);
     expect(findText('Mode simple'), findsOneWidget);
+    await tester.ensureVisible(findText('Mode simple'));
+    await tester.pumpAndSettle();
     await tester.tap(findText('Mode simple'));
     await tester.pumpAndSettle();
     expect(c.read(principalFullNavProvider), isFalse);

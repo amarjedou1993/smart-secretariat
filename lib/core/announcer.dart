@@ -135,8 +135,9 @@ class DeviceAnnouncer implements Announcer {
       }
       await _playToEnd('sounds/${Tone.urgent.name}.wav');
       for (var i = 0; i < times && run == _generation; i++) {
-        if (i > 0)
+        if (i > 0) {
           await Future<void>.delayed(const Duration(milliseconds: 600));
+        }
         if (run != _generation) break;
         await _playToEnd(clip);
       }

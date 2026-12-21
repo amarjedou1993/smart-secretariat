@@ -17,7 +17,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
-const _answer = Color(0xFF3FA372);
+Color get _answer => Palette.ok;
 
 /// The person behind a line (null for a secretariat's desk line).
 final linePersonProvider = Provider.family<Person?, String>((ref, line) {
@@ -77,7 +77,7 @@ class LineAvatar extends ConsumerWidget {
           border: Border.all(color: Palette.gold.withValues(alpha: .6)),
         ),
         child: Icon(
-          PhosphorIconsLight.headset,
+          PhosphorIconsBold.headset,
           color: Palette.gold,
           size: size * .45,
         ),
@@ -163,11 +163,11 @@ class _CallPanel extends ConsumerWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xF00A2C22), Color(0xFA03130E)],
+              colors: [Palette.page.withValues(alpha: 0.94), Palette.scrim],
             ),
           ),
           child: SafeArea(
@@ -195,7 +195,7 @@ class _CallPanel extends ConsumerWidget {
                               NameText(
                                 name,
                                 maxLines: 2,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: Fonts.serif,
                                   fontSize: 30,
                                   color: Palette.text,
@@ -245,7 +245,7 @@ class _CallPanel extends ConsumerWidget {
                                     _RoundAction(
                                       icon: s.muted
                                           ? PhosphorIconsFill.microphoneSlash
-                                          : PhosphorIconsLight.microphone,
+                                          : PhosphorIconsBold.microphone,
                                       label: l.callMute,
                                       selected: s.muted,
                                       onTap: c.toggleMute,
@@ -253,7 +253,7 @@ class _CallPanel extends ConsumerWidget {
                                     _RoundAction(
                                       icon: s.speaker
                                           ? PhosphorIconsFill.speakerHigh
-                                          : PhosphorIconsLight.speakerLow,
+                                          : PhosphorIconsBold.speakerLow,
                                       label: l.callSpeaker,
                                       selected: s.speaker,
                                       onTap: c.toggleSpeaker,
@@ -282,7 +282,7 @@ class _CallPanel extends ConsumerWidget {
                     top: Space.m,
                     end: Space.m,
                     child: _RoundAction(
-                      icon: PhosphorIconsLight.arrowsIn,
+                      icon: PhosphorIconsBold.arrowsIn,
                       label: l.callMinimize,
                       size: 48,
                       showLabel: false,
@@ -337,7 +337,7 @@ class _CallPill extends ConsumerWidget {
                   Flexible(
                     child: NameText(
                       name,
-                      style: const TextStyle(fontSize: 15, color: Palette.text),
+                      style: TextStyle(fontSize: 15, color: Palette.text),
                     ),
                   ),
                   const SizedBox(width: Space.s),
@@ -346,15 +346,12 @@ class _CallPill extends ConsumerWidget {
                   else
                     Text(
                       l.callConnecting,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Palette.muted,
-                      ),
+                      style: TextStyle(fontSize: 13, color: Palette.muted),
                     ),
                   const SizedBox(width: Space.xs),
                   IconButton(
                     onPressed: c.hangUp,
-                    icon: const Icon(
+                    icon: Icon(
                       PhosphorIconsFill.phoneX,
                       color: Palette.alert,
                       size: 20,
@@ -416,10 +413,7 @@ class _RoundAction extends StatelessWidget {
           ),
           if (showLabel) ...[
             const SizedBox(height: Space.s),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 13, color: Palette.muted),
-            ),
+            Text(label, style: TextStyle(fontSize: 13, color: Palette.muted)),
           ],
         ],
       ),
@@ -556,12 +550,12 @@ class CallButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!shows(ref, person)) return const SizedBox.shrink();
+    if (!shows(ref, person)) return SizedBox.shrink();
     final l = AppLocalizations.of(context);
     return PillButton(
       label: l.callAction,
       kind: PillKind.outline,
-      icon: const Icon(PhosphorIconsLight.phone, size: 20),
+      icon: Icon(PhosphorIconsBold.phone, size: 20),
       expand: true,
       onPressed: () {
         Navigator.of(context).maybePop();

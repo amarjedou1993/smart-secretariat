@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import 'tile_pattern.dart';
@@ -30,63 +27,16 @@ class DaylightKey {
   final double glowRadius;
 }
 
-/// Key moments, from the mockups (dawn, late morning, midday, evening, night).
-/// The engine interpolates between them, so the light changes slowly and
-/// never jumps.
-const List<DaylightKey> kDaylightKeys = [
-  DaylightKey(0, Color(0xFF03130E), Color(0x4D485CAA), Alignment(-1, -1), 1.4),
-  DaylightKey(6, Color(0xFF06201A), Color(0x33EC965A), Alignment(1, -1.1), 1.3),
-  DaylightKey(7.5, Color(0xFF08251D), Color(0x52EC965A), Alignment(1, -1), 1.4),
-  DaylightKey(
-    10.75,
-    Color(0xFF072219),
-    Color(0x3DF0BE6E),
-    Alignment(0.7, -1.3),
-    1.6,
-  ),
-  DaylightKey(
-    13,
-    Color(0xFF09281F),
-    Color(0x33F6E2AA),
-    Alignment(0, -1.5),
-    1.8,
-  ),
-  DaylightKey(
-    17.5,
-    Color(0xFF08241C),
-    Color(0x38ECAA5A),
-    Alignment(-0.8, -1),
-    1.5,
-  ),
-  DaylightKey(
-    19.5,
-    Palette.midnight,
-    Color(0x4D485CAA),
-    Alignment(-1, -1),
-    1.4,
-  ),
-  DaylightKey(24, Color(0xFF03130E), Color(0x4D485CAA), Alignment(-1, -1), 1.4),
-];
-
-/// Returns the light for [time], interpolated between the two closest keys.
-DaylightKey daylightAt(DateTime time) {
-  final h = time.hour + time.minute / 60 + time.second / 3600;
-  for (var i = 0; i < kDaylightKeys.length - 1; i++) {
-    final a = kDaylightKeys[i];
-    final b = kDaylightKeys[i + 1];
-    if (h >= a.hour && h <= b.hour) {
-      final t = (h - a.hour) / (b.hour - a.hour);
-      return DaylightKey(
-        h,
-        Color.lerp(a.base, b.base, t)!,
-        Color.lerp(a.glow, b.glow, t)!,
-        Alignment.lerp(a.glowCenter, b.glowCenter, t)!,
-        a.glowRadius + (b.glowRadius - a.glowRadius) * t,
-      );
-    }
-  }
-  return kDaylightKeys.first;
-}
+/// The light of [time]. Since « Ivoire & encre » (21 December 2026) the page
+/// is plain: ivory by day, ink by night (the scheme decides), with no tint
+/// or glow. The API stays for the hero cards that still read it.
+DaylightKey daylightAt(DateTime time) => DaylightKey(
+  time.hour + time.minute / 60,
+  Palette.page,
+  Palette.page.withValues(alpha: 0),
+  Alignment.topCenter,
+  1,
+);
 
 /// Position of the sun on its arc, 0 at 06:00 and 1 at 20:00, clamped.
 double sunProgress(DateTime time) {
@@ -107,68 +57,19 @@ class DaylightBackground extends StatefulWidget {
 }
 
 class _DaylightBackgroundState extends State<DaylightBackground> {
-  Timer? _timer;
-
-  DateTime get _now => (widget.clock ?? DateTime.now)();
-
   @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final light = daylightAt(_now);
-    return AnimatedContainer(
-      duration: const Duration(seconds: 30),
-      color: light.base,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          LayoutBuilder(
-            builder: (context, box) {
-              final side = math.min(box.maxWidth, box.maxHeight);
-              final ratio =
-                  side /
-                  math
-                      .max(box.maxWidth, box.maxHeight)
-                      .clamp(1, double.infinity);
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: light.glowCenter,
-                    radius: light.glowRadius * ratio,
-                    colors: [light.glow, light.glow.withValues(alpha: 0)],
-                    stops: const [0, 1],
-                  ),
-                ),
-              );
-            },
-          ),
-          if (!lookPlain)
-            const RepaintBoundary(
-              child: CustomPaint(painter: DiamondPatternPainter()),
-            ),
-          // Screens repaint on their own layer, never the background.
-          RepaintBoundary(child: widget.child),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ColoredBox(
+    color: Palette.page,
+    // Screens repaint on their own layer, never the background.
+    child: RepaintBoundary(child: widget.child),
+  );
 }
 
 /// The faint gold diamond lattice of the design (5 % gold, 28 px cells).
 class DiamondPatternPainter extends CustomPainter {
   const DiamondPatternPainter({
     this.cell = 28,
-    this.color = const Color(0x0DD4B25A),
+    this.color = const Color(0x0D000000),
   });
 
   final double cell;

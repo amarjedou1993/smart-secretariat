@@ -12,7 +12,7 @@ import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 
-const _better = Color(0xFF7FD1A5);
+Color get _better => Palette.ok;
 
 /// The office's work in figures: six measures with their trend, the
 /// waiting room day by day, and each directorate. The same figures measure
@@ -64,7 +64,7 @@ class _PerfBodyState extends State<_PerfBody> {
     final r = widget.report;
     final note = Row(
       children: [
-        const Icon(PhosphorIconsLight.info, size: 16, color: Palette.muted),
+        Icon(PhosphorIconsBold.info, size: 16, color: Palette.muted),
         const SizedBox(width: Space.s),
         Expanded(
           child: Text(
@@ -120,7 +120,7 @@ class _PerfBodyState extends State<_PerfBody> {
                 selectedBackgroundColor: Palette.gold,
                 selectedForegroundColor: Palette.night,
                 foregroundColor: Palette.text,
-                side: const BorderSide(color: Palette.cardBorder),
+                side: BorderSide(color: Palette.cardBorder),
                 minimumSize: const Size(0, 48),
               ),
               segments: [
@@ -233,7 +233,7 @@ class _Figures extends StatelessWidget {
     num? mins(Duration? d) => d?.inMinutes;
     final figures = [
       _Figure(
-        icon: PhosphorIconsLight.clipboardText,
+        icon: PhosphorIconsBold.clipboardText,
         label: l.perfOnTime,
         value: c.onTimeRate == null ? null : '${c.onTimeRate} %',
         sub: l.perfOnTimeSub(c.instructionsDone, c.lateNow),
@@ -242,7 +242,7 @@ class _Figures extends StatelessWidget {
         isRate: true,
       ),
       _Figure(
-        icon: PhosphorIconsLight.armchair,
+        icon: PhosphorIconsBold.armchair,
         label: l.perfWait,
         value: c.averageWait == null ? null : perfDuration(l, c.averageWait!),
         sub: l.perfWaitSub(c.longWaits, c.visitors),
@@ -251,7 +251,7 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsLight.megaphoneSimple,
+        icon: PhosphorIconsBold.megaphoneSimple,
         label: l.perfSummons,
         value: c.averageSummonAnswer == null
             ? null
@@ -262,7 +262,7 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsLight.handWaving,
+        icon: PhosphorIconsBold.handWaving,
         label: l.perfRequests,
         value: c.requestsRate == null ? null : '${c.requestsRate} %',
         sub: c.averageRequestAnswer == null
@@ -277,7 +277,7 @@ class _Figures extends StatelessWidget {
         isRate: true,
       ),
       _Figure(
-        icon: PhosphorIconsLight.signature,
+        icon: PhosphorIconsBold.signature,
         label: l.perfSign,
         value: c.averageSignTime == null
             ? null
@@ -288,7 +288,7 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsLight.checkSquare,
+        icon: PhosphorIconsBold.checkSquare,
         label: l.perfDecisions,
         value: c.decisionsRate == null ? null : '${c.decisionsRate} %',
         sub: l.perfDecisionsSub(c.decisionsDone, c.decisions),
@@ -421,10 +421,10 @@ class _Trend extends StatelessWidget {
         ? _better
         : Palette.alert;
     final icon = same
-        ? PhosphorIconsLight.equals
+        ? PhosphorIconsBold.equals
         : diff > 0
-        ? PhosphorIconsLight.trendUp
-        : PhosphorIconsLight.trendDown;
+        ? PhosphorIconsBold.trendUp
+        : PhosphorIconsBold.trendDown;
     final words = same
         ? l.perfSame
         : better
@@ -436,7 +436,7 @@ class _Trend extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 18, color: color),
-        const SizedBox(width: Space.s),
+        SizedBox(width: Space.s),
         Flexible(
           child: Text(
             '$words$detail',
@@ -486,13 +486,13 @@ class _WaitChartState extends State<_WaitChart> {
                 : perfDuration(l, picked.averageWait!),
           );
     return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
+      padding: EdgeInsets.all(Space.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const IconBadge(PhosphorIconsLight.chartBar, size: 40),
+              IconBadge(PhosphorIconsBold.chartBar, size: 40),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
@@ -600,7 +600,7 @@ class _WaitChartState extends State<_WaitChart> {
               },
             ),
           ),
-          const SizedBox(height: Space.s),
+          SizedBox(height: Space.s),
           if (days.isNotEmpty)
             Row(
               children: [
@@ -651,13 +651,13 @@ class _Directorates extends StatelessWidget {
     final ar = isArabic(context);
     final lines = stats.directorates;
     return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
+      padding: EdgeInsets.all(Space.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const IconBadge(PhosphorIconsLight.buildings, size: 40),
+              IconBadge(PhosphorIconsBold.buildings, size: 40),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(l.perfByDirectorate, style: text.titleLarge),
@@ -671,7 +671,7 @@ class _Directorates extends StatelessWidget {
               style: text.bodyMedium?.copyWith(color: Palette.muted),
             ),
           for (var i = 0; i < lines.length; i++) ...[
-            if (i > 0) const Divider(height: Space.l, color: Palette.line),
+            if (i > 0) Divider(height: Space.l, color: Palette.line),
             _DirectorateRow(line: lines[i], ar: ar),
           ],
         ],
@@ -704,11 +704,7 @@ class _DirectorateRow extends StatelessWidget {
             ),
             const SizedBox(width: Space.s),
             if (weak) ...[
-              const Icon(
-                PhosphorIconsLight.warning,
-                size: 16,
-                color: Palette.alert,
-              ),
+              Icon(PhosphorIconsBold.warning, size: 16, color: Palette.alert),
               const SizedBox(width: Space.xs),
             ],
             Text(
@@ -725,9 +721,7 @@ class _DirectorateRow extends StatelessWidget {
             height: 6,
             child: Stack(
               children: [
-                const Positioned.fill(
-                  child: ColoredBox(color: Palette.surfaceHigh),
-                ),
+                Positioned.fill(child: ColoredBox(color: Palette.surfaceHigh)),
                 FractionallySizedBox(
                   widthFactor: (rate ?? 0) / 100,
                   child: Container(color: weak ? Palette.alert : Palette.gold),
@@ -736,7 +730,7 @@ class _DirectorateRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: Space.s),
+        SizedBox(height: Space.s),
         Text(
           [
             l.perfLine(line.folders, line.given, line.lateNow),

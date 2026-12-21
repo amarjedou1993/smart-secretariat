@@ -26,9 +26,9 @@ import '../reception/reception_ui.dart';
 /// nothing when the module is switched off.
 
 IconData protocolIcon(ProtocolKind k) => switch (k) {
-  ProtocolKind.holiday => PhosphorIconsLight.starAndCrescent,
-  ProtocolKind.nationalDay => PhosphorIconsLight.flagBanner,
-  ProtocolKind.observance => PhosphorIconsLight.sparkle,
+  ProtocolKind.holiday => PhosphorIconsBold.starAndCrescent,
+  ProtocolKind.nationalDay => PhosphorIconsBold.flagBanner,
+  ProtocolKind.observance => PhosphorIconsBold.sparkle,
 };
 
 Color protocolColor(ProtocolKind k) => switch (k) {
@@ -79,11 +79,7 @@ class ProtocolDayStrip extends ConsumerWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              PhosphorIconsLight.moonStars,
-              size: 16,
-              color: Palette.gold,
-            ),
+            Icon(PhosphorIconsBold.moonStars, size: 16, color: Palette.gold),
             const SizedBox(width: Space.s),
             Flexible(
               child: Text(
@@ -103,7 +99,7 @@ class ProtocolDayStrip extends ConsumerWidget {
           Pill(
             label:
                 '${l.fridayPrayer} · ${hmRange(context, prayer.start, prayer.end)}',
-            icon: PhosphorIconsLight.mosque,
+            icon: PhosphorIconsBold.mosque,
             color: Palette.muted,
           ),
       ],
@@ -151,9 +147,9 @@ class ProtocolTimeNote extends ConsumerWidget {
         .firstOrNull;
     if (clash == null && holiday == null) return const SizedBox.shrink();
     final (icon, color, message) = clash != null
-        ? (PhosphorIconsLight.mosque, Palette.alert, clash)
+        ? (PhosphorIconsBold.mosque, Palette.alert, clash)
         : (
-            PhosphorIconsLight.starAndCrescent,
+            PhosphorIconsBold.starAndCrescent,
             Palette.gold,
             l.holidayWarning(holiday!.day.name(isArabic(context))),
           );
@@ -310,8 +306,8 @@ class _VipFieldsState extends State<VipFields> {
                           : DecorationImage(image: image, fit: BoxFit.cover),
                     ),
                     child: image == null
-                        ? const Icon(
-                            PhosphorIconsLight.cameraPlus,
+                        ? Icon(
+                            PhosphorIconsBold.cameraPlus,
                             color: Palette.gold,
                             size: 28,
                           )
@@ -344,7 +340,7 @@ class _VipFieldsState extends State<VipFields> {
                             onPressed: () => widget.onPhoto(null),
                             child: Text(
                               l.removePhoto,
-                              style: const TextStyle(color: Palette.muted),
+                              style: TextStyle(color: Palette.muted),
                             ),
                           ),
                       ],
@@ -352,10 +348,7 @@ class _VipFieldsState extends State<VipFields> {
                     if (_photoError)
                       Text(
                         l.photoError,
-                        style: const TextStyle(
-                          color: Palette.alert,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Palette.alert, fontSize: 13),
                       ),
                   ],
                 ),
@@ -408,8 +401,8 @@ class _VipFieldsState extends State<VipFields> {
                       setState(() {});
                       _emit();
                     },
-                    icon: const Icon(
-                      PhosphorIconsLight.x,
+                    icon: Icon(
+                      PhosphorIconsBold.x,
                       size: 18,
                       color: Palette.muted,
                     ),
@@ -420,8 +413,8 @@ class _VipFieldsState extends State<VipFields> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionChip(
-              avatar: const Icon(
-                PhosphorIconsLight.userPlus,
+              avatar: Icon(
+                PhosphorIconsBold.userPlus,
                 size: 16,
                 color: Palette.gold,
               ),
@@ -459,11 +452,7 @@ class DelegationList extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              PhosphorIconsLight.usersThree,
-              size: 18,
-              color: Palette.gold,
-            ),
+            Icon(PhosphorIconsBold.usersThree, size: 18, color: Palette.gold),
             const SizedBox(width: Space.s),
             Flexible(
               child: Text(
@@ -522,7 +511,7 @@ class _ProtocolCalendarScreenState
     await ref
         .read(settingsServiceProvider)
         .save(s.copyWith(protocolDays: days));
-    if (mounted) toast(context, message, icon: PhosphorIconsLight.checkCircle);
+    if (mounted) toast(context, message, icon: PhosphorIconsBold.checkCircle);
   }
 
   Future<void> _restore() async {
@@ -533,7 +522,7 @@ class _ProtocolCalendarScreenState
     toast(
       context,
       AppLocalizations.of(context).protocolRestored,
-      icon: PhosphorIconsLight.arrowCounterClockwise,
+      icon: PhosphorIconsBold.arrowCounterClockwise,
     );
   }
 
@@ -634,7 +623,7 @@ class _ProtocolCalendarScreenState
         if (!widget.readOnly)
           PillButton(
             label: l.protocolAdd,
-            icon: const Icon(PhosphorIconsLight.plus, size: 20),
+            icon: const Icon(PhosphorIconsBold.plus, size: 20),
             onPressed: () => _edit(all),
           ),
       ],
@@ -653,7 +642,7 @@ class _ProtocolCalendarScreenState
                     decoration: InputDecoration(
                       hintText: l.protocolSearch,
                       prefixIcon: const Icon(
-                        PhosphorIconsLight.magnifyingGlass,
+                        PhosphorIconsBold.magnifyingGlass,
                         size: 20,
                       ),
                     ),
@@ -690,7 +679,7 @@ class _ProtocolCalendarScreenState
                     Padding(
                       padding: const EdgeInsets.only(top: Space.xl),
                       child: EmptyState(
-                        icon: PhosphorIconsLight.calendarStar,
+                        icon: PhosphorIconsBold.calendarStar,
                         message: l.protocolEmpty,
                         art: EmptyArt.night,
                       ),
@@ -704,7 +693,7 @@ class _ProtocolCalendarScreenState
                         label: l.protocolRestore,
                         kind: PillKind.ghost,
                         icon: const Icon(
-                          PhosphorIconsLight.arrowCounterClockwise,
+                          PhosphorIconsBold.arrowCounterClockwise,
                           size: 18,
                         ),
                         onPressed: _restore,
@@ -869,7 +858,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
     final maxDay = _hijri ? 30 : DateUtils.getDaysInMonth(2028, _month);
     return FormDialog(
       title: widget.existing == null ? l.protocolAdd : l.protocolEdit,
-      icon: PhosphorIconsLight.calendarStar,
+      icon: PhosphorIconsBold.calendarStar,
       maxWidth: 560,
       actions: [
         if (widget.existing != null)
@@ -887,7 +876,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
           ),
         PillButton(
           label: l.save,
-          icon: const Icon(PhosphorIconsLight.checkCircle, size: 18),
+          icon: const Icon(PhosphorIconsBold.checkCircle, size: 18),
           onPressed: _save,
         ),
       ],
@@ -1005,6 +994,6 @@ bool refusePrayerTime(
 ]) {
   final clash = prayerClashText(ref, context, t, minutes);
   if (clash == null) return false;
-  toast(context, clash, icon: PhosphorIconsLight.mosque);
+  toast(context, clash, icon: PhosphorIconsBold.mosque);
   return true;
 }

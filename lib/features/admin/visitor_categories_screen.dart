@@ -32,7 +32,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.addVisitorCategory,
-          icon: const Icon(PhosphorIconsLight.plus, size: 20),
+          icon: const Icon(PhosphorIconsBold.plus, size: 20),
           height: 44,
           onPressed: () => _edit(context, null),
         ),
@@ -98,13 +98,13 @@ class VisitorCategoriesScreen extends ConsumerWidget {
                 if (cat.bypassDoNotDisturb)
                   Pill(
                     label: l.bypassDndShort,
-                    icon: PhosphorIconsLight.bellSimpleSlash,
+                    icon: PhosphorIconsBold.bellSimpleSlash,
                     color: Palette.muted,
                   ),
                 if (cat.notifySecretariatOnReschedule)
                   Pill(
                     label: l.notifyRescheduleShort,
-                    icon: PhosphorIconsLight.clockClockwise,
+                    icon: PhosphorIconsBold.clockClockwise,
                     color: Palette.muted,
                   ),
               ],
@@ -235,7 +235,7 @@ class _EditorState extends ConsumerState<_Editor> {
       title: widget.existing == null
           ? l.addVisitorCategory
           : l.editVisitorCategory,
-      icon: PhosphorIconsLight.identificationBadge,
+      icon: PhosphorIconsBold.identificationBadge,
       maxWidth: 600,
       actions: [
         if (widget.existing != null)
@@ -398,7 +398,7 @@ class _AlertOption extends StatelessWidget {
               Icon(
                 selected
                     ? PhosphorIconsFill.radioButton
-                    : PhosphorIconsLight.circle,
+                    : PhosphorIconsBold.circle,
                 color: selected ? color : Palette.muted,
                 size: 20,
               ),

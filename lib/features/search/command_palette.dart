@@ -95,16 +95,16 @@ class SearchLauncher extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(
-                PhosphorIconsLight.magnifyingGlass,
+              Icon(
+                PhosphorIconsBold.magnifyingGlass,
                 size: 20,
                 color: Palette.muted,
               ),
-              const SizedBox(width: Space.s),
+              SizedBox(width: Space.s),
               Expanded(
                 child: Text(
                   l.searchButton,
-                  style: const TextStyle(fontSize: 14, color: Palette.muted),
+                  style: TextStyle(fontSize: 14, color: Palette.muted),
                 ),
               ),
               _Key(mac ? '⌘ K' : 'Ctrl K'),
@@ -122,7 +122,7 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: Palette.surfaceHigh,
       borderRadius: BorderRadius.circular(8),
@@ -131,7 +131,7 @@ class _Key extends StatelessWidget {
     child: Text(
       label,
       textDirection: TextDirection.ltr,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w600,
         color: Palette.muted,
@@ -142,13 +142,13 @@ class _Key extends StatelessWidget {
 
 /// One result: what it is, and what opening it does.
 class _Hit {
-  const _Hit({
+  _Hit({
     required this.group,
     required this.title,
     required this.open,
     this.subtitle,
     this.icon,
-    this.color = Palette.gold,
+    this._color,
     this.photo,
     this.initials,
     this.terms = '',
@@ -157,7 +157,8 @@ class _Hit {
   final String title;
   final String? subtitle;
   final IconData? icon;
-  final Color color;
+  final Color? _color;
+  Color get color => _color ?? Palette.gold;
   final String? photo;
   final String? initials;
 
@@ -256,8 +257,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             title: r.subject,
             subtitle: r.fromName,
             icon: r.isMeeting
-                ? PhosphorIconsLight.usersFour
-                : PhosphorIconsLight.handWaving,
+                ? PhosphorIconsBold.usersFour
+                : PhosphorIconsBold.handWaving,
             color: r.urgent ? Palette.alert : Palette.gold,
             open: (c) => go(
               c,
@@ -272,8 +273,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupMeetings,
             title: m.title,
             subtitle: dayAndTime(context, m.start),
-            icon: PhosphorIconsLight.usersFour,
-            color: const Color(0xFF8FC1E3),
+            icon: PhosphorIconsBold.usersFour,
+            color: Palette.info,
             open: (c) => go(c, '/meetings', (h) => showMeetingSheet(h, m)),
           ),
       for (final i in instructions)
@@ -282,7 +283,7 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupInstructions,
             title: i.title,
             subtitle: i.toName,
-            icon: PhosphorIconsLight.clipboardText,
+            icon: PhosphorIconsBold.clipboardText,
             color: i.isLate(now) ? Palette.alert : Palette.gold,
             open: (c) => go(
               c,
@@ -417,7 +418,7 @@ class _PaletteState extends ConsumerState<_Palette> {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 8),
             child: Text(
               h.group.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 letterSpacing: 1.2,
                 fontWeight: FontWeight.w600,
@@ -457,7 +458,7 @@ class _PaletteState extends ConsumerState<_Palette> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.card),
-              side: const BorderSide(color: Palette.cardBorder),
+              side: BorderSide(color: Palette.cardBorder),
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -476,17 +477,17 @@ class _PaletteState extends ConsumerState<_Palette> {
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
+                      contentPadding: EdgeInsets.symmetric(
                         horizontal: Space.l,
                         vertical: Space.l,
                       ),
-                      prefixIcon: const Padding(
+                      prefixIcon: Padding(
                         padding: EdgeInsetsDirectional.only(
                           start: Space.l,
                           end: Space.sm,
                         ),
                         child: Icon(
-                          PhosphorIconsLight.magnifyingGlass,
+                          PhosphorIconsBold.magnifyingGlass,
                           size: 24,
                           color: Palette.gold,
                         ),
@@ -494,21 +495,21 @@ class _PaletteState extends ConsumerState<_Palette> {
                     ),
                   ),
                 ),
-                const Divider(height: 1, color: Palette.stroke),
+                Divider(height: 1, color: Palette.stroke),
                 Flexible(
                   child: hits.isEmpty
                       ? Padding(
-                          padding: const EdgeInsets.all(Space.xl),
+                          padding: EdgeInsets.all(Space.xl),
                           child: Text(
                             l.searchNoResult(_query.text.trim()),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Palette.muted),
+                            style: TextStyle(color: Palette.muted),
                           ),
                         )
                       : ListView(
                           controller: _scroll,
                           shrinkWrap: true,
-                          padding: const EdgeInsets.fromLTRB(
+                          padding: EdgeInsets.fromLTRB(
                             Space.s,
                             0,
                             Space.s,
@@ -518,23 +519,23 @@ class _PaletteState extends ConsumerState<_Palette> {
                         ),
                 ),
                 if (!isPhoneWidth(context)) ...[
-                  const Divider(height: 1, color: Palette.stroke),
+                  Divider(height: 1, color: Palette.stroke),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: Space.l,
                       vertical: Space.sm,
                     ),
                     child: Row(
                       children: [
-                        const _Key('↑ ↓'),
-                        const SizedBox(width: Space.s),
+                        _Key('↑ ↓'),
+                        SizedBox(width: Space.s),
                         _Hint(l.searchKeysChoose),
-                        const SizedBox(width: Space.m),
-                        const _Key('↵'),
-                        const SizedBox(width: Space.s),
+                        SizedBox(width: Space.m),
+                        _Key('↵'),
+                        SizedBox(width: Space.s),
                         _Hint(l.searchKeysOpen),
-                        const SizedBox(width: Space.m),
-                        const _Key('Esc'),
+                        SizedBox(width: Space.m),
+                        _Key('Esc'),
                         const SizedBox(width: Space.s),
                         _Hint(l.searchKeysClose),
                       ],
@@ -556,7 +557,7 @@ class _Hint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: const TextStyle(fontSize: 13, color: Palette.muted));
+      Text(text, style: TextStyle(fontSize: 13, color: Palette.muted));
 }
 
 class _Row extends StatelessWidget {
@@ -625,10 +626,7 @@ class _Row extends StatelessWidget {
                         h.subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Palette.muted,
-                        ),
+                        style: TextStyle(fontSize: 13, color: Palette.muted),
                       ),
                   ],
                 ),
@@ -636,8 +634,8 @@ class _Row extends StatelessWidget {
               if (on)
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsLight.arrowLeft
-                      : PhosphorIconsLight.arrowRight,
+                      ? PhosphorIconsBold.arrowLeft
+                      : PhosphorIconsBold.arrowRight,
                   size: 18,
                   color: Palette.gold,
                 ),

@@ -349,7 +349,7 @@ void main() {
     await tester.tap(findText('العربية'));
     await tester.pumpAndSettle();
     expect(container.read(localeProvider).languageCode, 'ar');
-    await tester.tap(find.byIcon(PhosphorIconsLight.signOut));
+    await tester.tap(find.byIcon(PhosphorIconsBold.signOut));
     await tester.pumpAndSettle();
     expect(container.read(authRepositoryProvider).currentUser, isNull);
   });

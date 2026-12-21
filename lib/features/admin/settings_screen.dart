@@ -131,7 +131,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     toast(
       context,
       AppLocalizations.of(context).settingsSaved,
-      icon: PhosphorIconsLight.checkCircle,
+      icon: PhosphorIconsBold.checkCircle,
     );
   }
 
@@ -163,70 +163,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final rows = <(AppModule, IconData, String, String)>[
       (
         AppModule.folders,
-        PhosphorIconsLight.signature,
+        PhosphorIconsBold.signature,
         l.navFolders,
         l.moduleFoldersBody,
       ),
       (
         AppModule.audiences,
-        PhosphorIconsLight.handWaving,
+        PhosphorIconsBold.handWaving,
         l.navAudiences,
         l.moduleAudiencesBody,
       ),
       (
         AppModule.instructions,
-        PhosphorIconsLight.clipboardText,
+        PhosphorIconsBold.clipboardText,
         l.navInstructions,
         l.moduleInstructionsBody,
       ),
       (
         AppModule.meetings,
-        PhosphorIconsLight.usersFour,
+        PhosphorIconsBold.usersFour,
         l.navMeetings,
         l.moduleMeetingsBody,
       ),
       (
         AppModule.brief,
-        PhosphorIconsLight.sunHorizon,
+        PhosphorIconsBold.sunHorizon,
         l.navBrief,
         l.moduleBriefBody,
       ),
       (
         AppModule.organs,
-        PhosphorIconsLight.buildings,
+        PhosphorIconsBold.buildings,
         l.organsTitle,
         l.moduleOrgansBody,
       ),
       (
         AppModule.sgOffice,
-        PhosphorIconsLight.userCircleGear,
+        PhosphorIconsBold.userCircleGear,
         l.moduleSgOffice,
         l.moduleSgOfficeBody,
       ),
       (
         AppModule.performance,
-        PhosphorIconsLight.chartBar,
+        PhosphorIconsBold.chartBar,
         l.navPerformance,
         l.modulePerformanceBody,
       ),
       (
         AppModule.protocol,
-        PhosphorIconsLight.starAndCrescent,
+        PhosphorIconsBold.starAndCrescent,
         l.moduleProtocol,
         l.moduleProtocolBody,
       ),
       (
         AppModule.wall,
-        PhosphorIconsLight.television,
+        PhosphorIconsBold.television,
         l.moduleWall,
         l.moduleWallBody,
       ),
-      (
-        AppModule.calls,
-        PhosphorIconsLight.phone,
-        l.navCalls,
-        l.moduleCallsBody,
-      ),
+      (AppModule.calls, PhosphorIconsBold.phone, l.navCalls, l.moduleCallsBody),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,11 +254,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
-              PhosphorIconsLight.lockSimple,
-              size: 16,
-              color: Palette.muted,
-            ),
+            Icon(PhosphorIconsBold.lockSimple, size: 16, color: Palette.muted),
             const SizedBox(width: Space.s),
             Expanded(
               child: Text(
@@ -322,7 +313,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: label,
-            prefixIcon: const Icon(PhosphorIconsLight.clock, size: 20),
+            prefixIcon: const Icon(PhosphorIconsBold.clock, size: 20),
           ),
           child: Text(time(m)),
         ),
@@ -333,7 +324,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Row(
           children: [
-            const Icon(PhosphorIconsLight.mosque, color: Palette.gold),
+            Icon(PhosphorIconsBold.mosque, color: Palette.gold),
             const SizedBox(width: Space.s),
             Expanded(child: Text(l.fridayPrayer, style: text.titleMedium)),
           ],
@@ -349,7 +340,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: Space.l),
         Row(
           children: [
-            const Icon(PhosphorIconsLight.moonStars, color: Palette.gold),
+            Icon(PhosphorIconsBold.moonStars, color: Palette.gold),
             const SizedBox(width: Space.s),
             Expanded(child: Text(l.hijriAdjust, style: text.titleMedium)),
           ],
@@ -387,7 +378,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: PillButton(
             label: l.protocolCalendar,
             kind: PillKind.outline,
-            icon: const Icon(PhosphorIconsLight.calendarStar, size: 18),
+            icon: const Icon(PhosphorIconsBold.calendarStar, size: 18),
             onPressed: () => context.go('/admin/protocol'),
           ),
         ),
@@ -451,7 +442,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         builder: (context) {
           final parts = <Widget>[
             section(
-              icon: PhosphorIconsLight.squaresFour,
+              icon: PhosphorIconsBold.squaresFour,
               title: l.settingsModules,
               hint: l.settingsModulesHint,
               children: [_modules(l, text)],
@@ -459,14 +450,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             if (!_off.contains(AppModule.protocol))
               section(
                 index: 1,
-                icon: PhosphorIconsLight.starAndCrescent,
+                icon: PhosphorIconsBold.starAndCrescent,
                 title: l.settingsProtocol,
                 hint: l.settingsProtocolHint,
                 children: [_protocol(l, text)],
               ),
             section(
               index: 1,
-              icon: PhosphorIconsLight.bank,
+              icon: PhosphorIconsBold.bank,
               title: l.settingsMinistry,
               hint: l.settingsMinistryHint,
               children: [
@@ -492,7 +483,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             section(
               index: 2,
-              icon: PhosphorIconsLight.usersFour,
+              icon: PhosphorIconsBold.usersFour,
               title: l.settingsMeetings,
               children: [
                 Text(l.roomsLabel, style: text.labelSmall),
@@ -504,9 +495,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     for (final r in _rooms)
                       InputChip(
-                        avatar: const Icon(PhosphorIconsLight.mapPin, size: 16),
+                        avatar: const Icon(PhosphorIconsBold.mapPin, size: 16),
                         label: Text(r),
-                        deleteIcon: const Icon(PhosphorIconsLight.x, size: 14),
+                        deleteIcon: const Icon(PhosphorIconsBold.x, size: 14),
                         onDeleted: () => setState(
                           () => _rooms = [
                             for (final x in _rooms)
@@ -523,12 +514,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     hintText: l.roomName,
-                    prefixIcon: const Icon(PhosphorIconsLight.mapPin, size: 20),
+                    prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
                     suffixIcon: IconButton(
                       tooltip: l.addRoom,
                       onPressed: _room.text.trim().isEmpty ? null : _addRoom,
-                      icon: const Icon(
-                        PhosphorIconsLight.plusCircle,
+                      icon: Icon(
+                        PhosphorIconsBold.plusCircle,
                         color: Palette.gold,
                       ),
                     ),
@@ -557,7 +548,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             section(
               index: 3,
-              icon: PhosphorIconsLight.speakerHigh,
+              icon: PhosphorIconsBold.speakerHigh,
               title: l.settingsVoice,
               children: [
                 Material(
@@ -577,12 +568,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ];
           final titles = [
-            (PhosphorIconsLight.squaresFour, l.settingsModules),
+            (PhosphorIconsBold.squaresFour, l.settingsModules),
             if (!_off.contains(AppModule.protocol))
-              (PhosphorIconsLight.starAndCrescent, l.settingsProtocol),
-            (PhosphorIconsLight.bank, l.settingsMinistry),
-            (PhosphorIconsLight.usersFour, l.settingsMeetings),
-            (PhosphorIconsLight.speakerHigh, l.settingsVoice),
+              (PhosphorIconsBold.starAndCrescent, l.settingsProtocol),
+            (PhosphorIconsBold.bank, l.settingsMinistry),
+            (PhosphorIconsBold.usersFour, l.settingsMeetings),
+            (PhosphorIconsBold.speakerHigh, l.settingsVoice),
           ];
           final at = _section.clamp(0, parts.length - 1);
           // One short section at a time, picked from a row of chips that
@@ -724,8 +715,8 @@ class _SaveBar extends StatelessWidget {
                 child: Row(
                   children: [
                     if (!phone) ...[
-                      const Icon(
-                        PhosphorIconsLight.info,
+                      Icon(
+                        PhosphorIconsBold.info,
                         size: 20,
                         color: Palette.gold,
                       ),
@@ -736,7 +727,7 @@ class _SaveBar extends StatelessWidget {
                         l.settingsUnsavedShort,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Palette.text,
@@ -755,8 +746,8 @@ class _SaveBar extends StatelessWidget {
                       IconButton(
                         tooltip: l.cancel,
                         onPressed: busy ? null : onDiscard,
-                        icon: const Icon(
-                          PhosphorIconsLight.arrowCounterClockwise,
+                        icon: Icon(
+                          PhosphorIconsBold.arrowCounterClockwise,
                           color: Palette.muted,
                         ),
                       ),
@@ -765,10 +756,7 @@ class _SaveBar extends StatelessWidget {
                       height: 44,
                       icon: phone
                           ? null
-                          : const Icon(
-                              PhosphorIconsLight.checkCircle,
-                              size: 20,
-                            ),
+                          : const Icon(PhosphorIconsBold.checkCircle, size: 20),
                       onPressed: busy ? null : onSave,
                     ),
                   ],

@@ -102,9 +102,8 @@ class FirebaseVisitRepository implements VisitRepository {
   }
 
   @override
-  Future<void> setStatus(String id, VisitStatus status, {DateTime? at}) => _col
-      .doc(id)
-      .update({'status': status.name, if (at != null) 'admittedAt': at});
+  Future<void> setStatus(String id, VisitStatus status, {DateTime? at}) =>
+      _col.doc(id).update({'status': status.name, 'admittedAt': ?at});
 
   @override
   Future<void> setRank(String id, double rank) =>

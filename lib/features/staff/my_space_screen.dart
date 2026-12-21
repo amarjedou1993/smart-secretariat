@@ -76,7 +76,7 @@ class MySpaceScreen extends ConsumerWidget {
               greeting: greeting,
             ),
           );
-          final calls = const Reveal(index: 2, child: _Calls());
+          final calls = Reveal(index: 2, child: _Calls());
           final requestCta = !hasRequests
               ? const SizedBox.shrink()
               : Reveal(
@@ -127,7 +127,7 @@ class MySpaceScreen extends ConsumerWidget {
               const SizedBox(height: Space.m),
               if (requests.isEmpty)
                 EmptyState(
-                  icon: PhosphorIconsLight.handWaving,
+                  icon: PhosphorIconsBold.handWaving,
                   message: l.noRequests,
                   art: EmptyArt.night,
                 ),
@@ -245,7 +245,7 @@ class _SpaceTabsState extends State<_SpaceTabs> {
             selectedBackgroundColor: Palette.gold,
             selectedForegroundColor: Palette.night,
             foregroundColor: Palette.text,
-            side: const BorderSide(color: Palette.cardBorder),
+            side: BorderSide(color: Palette.cardBorder),
             minimumSize: const Size(0, 48),
           ),
           segments: [
@@ -311,11 +311,13 @@ class _ProfileCard extends ConsumerWidget {
         final uri = await pickPortrait();
         if (uri == null || me == null) return;
         await service.submitPhoto(me!, uri);
-        if (context.mounted)
-          toast(context, l.photoSent, icon: PhosphorIconsLight.camera);
+        if (context.mounted) {
+          toast(context, l.photoSent, icon: PhosphorIconsBold.camera);
+        }
       } on FormatException {
-        if (context.mounted)
-          toast(context, l.photoError, icon: PhosphorIconsLight.warningCircle);
+        if (context.mounted) {
+          toast(context, l.photoError, icon: PhosphorIconsBold.warningCircle);
+        }
       }
     }
 
@@ -344,7 +346,7 @@ class _ProfileCard extends ConsumerWidget {
                     top: Space.m,
                     end: Space.m,
                     child: _GlassButton(
-                      icon: PhosphorIconsLight.camera,
+                      icon: PhosphorIconsBold.camera,
                       label: l.changePhoto,
                       onTap: me == null ? null : changePhoto,
                     ),
@@ -355,7 +357,7 @@ class _ProfileCard extends ConsumerWidget {
                       start: Space.m,
                       child: Pill(
                         label: l.photoPendingShort,
-                        icon: PhosphorIconsLight.hourglassMedium,
+                        icon: PhosphorIconsBold.hourglassMedium,
                         color: Palette.goldLight,
                         filled: true,
                       ),
@@ -377,8 +379,11 @@ class _ProfileCard extends ConsumerWidget {
                         Text(
                           name,
                           style: text.headlineMedium?.copyWith(
-                            shadows: const [
-                              Shadow(color: Color(0x99000000), blurRadius: 12),
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withValues(alpha: 0.6),
+                                blurRadius: 12,
+                              ),
                             ],
                           ),
                         ),
@@ -406,8 +411,8 @@ class _ProfileCard extends ConsumerWidget {
               color: Palette.gold.withValues(alpha: .12),
               child: Row(
                 children: [
-                  const Icon(
-                    PhosphorIconsLight.hourglassMedium,
+                  Icon(
+                    PhosphorIconsBold.hourglassMedium,
                     size: 18,
                     color: Palette.gold,
                   ),
@@ -422,7 +427,7 @@ class _ProfileCard extends ConsumerWidget {
                     onPressed: () => service.withdrawPhoto(pending.personId),
                     child: Text(
                       l.withdraw,
-                      style: const TextStyle(color: Palette.gold),
+                      style: TextStyle(color: Palette.gold),
                     ),
                   ),
                 ],
@@ -546,9 +551,14 @@ class _GlassButton extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: const Color(0xE6F2EDE1),
+        color: Palette.text.withValues(alpha: 0.9),
         borderRadius: BorderRadius.circular(99),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 12)],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.33),
+            blurRadius: 12,
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -557,7 +567,7 @@ class _GlassButton extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: Palette.night,
@@ -584,10 +594,10 @@ class _RequestCta extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
-            colors: [Color(0xFFF0D78C), Palette.gold, Color(0xFFB8933F)],
+            colors: [Palette.gold, Palette.gold, Palette.gold],
           ),
           boxShadow: [
             BoxShadow(
@@ -619,7 +629,7 @@ class _RequestCta extends StatelessWidget {
                       color: Palette.night.withValues(alpha: .9),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       PhosphorIconsFill.handWaving,
                       color: Palette.gold,
                       size: 26,
@@ -637,7 +647,7 @@ class _RequestCta extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
                           l.requestAudienceBody,
                           style: text.bodySmall?.copyWith(
@@ -647,7 +657,7 @@ class _RequestCta extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: Space.m),
+                  SizedBox(width: Space.m),
                   Icon(
                     Directionality.of(context) == TextDirection.rtl
                         ? PhosphorIconsBold.arrowLeft
@@ -677,22 +687,22 @@ class _Calls extends ConsumerWidget {
       currentUserProvider.select((u) => u.value?.personId),
     );
     final calls = [
-      for (final s in ref.watch(todaySummonsProvider).value ?? const <Summon>[])
+      for (final s in ref.watch(todaySummonsProvider).value ?? <Summon>[])
         if (s.toPersonId == personId) s,
     ];
     return GlassCard(
-      padding: const EdgeInsets.all(Space.l),
+      padding: EdgeInsets.all(Space.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const IconBadge(PhosphorIconsLight.megaphoneSimple, size: 40),
+              IconBadge(PhosphorIconsBold.megaphoneSimple, size: 40),
               const SizedBox(width: Space.m),
               Expanded(child: Text(l.myCalls, style: text.titleLarge)),
             ],
           ),
-          const SizedBox(height: Space.m),
+          SizedBox(height: Space.m),
           if (calls.isEmpty)
             Text(
               l.noCallsToday,
@@ -701,7 +711,7 @@ class _Calls extends ConsumerWidget {
           else
             for (final s in calls.take(4))
               Padding(
-                padding: const EdgeInsets.only(bottom: Space.s),
+                padding: EdgeInsets.only(bottom: Space.s),
                 child: Row(
                   children: [
                     Icon(
@@ -709,7 +719,7 @@ class _Calls extends ConsumerWidget {
                       size: 18,
                       color: summonStatusColor(s.status),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         '${hm(context, s.createdAt)} · ${officeName(l, s.fromName)}',
@@ -747,10 +757,10 @@ class _MeetingCta extends StatelessWidget {
       onTap: onTap,
       semanticLabel: l.requestMeeting,
       child: GlassCard(
-        padding: const EdgeInsets.all(Space.card),
+        padding: EdgeInsets.all(Space.card),
         child: Row(
           children: [
-            const IconBadge(PhosphorIconsLight.usersFour, size: 52),
+            IconBadge(PhosphorIconsBold.usersFour, size: 52),
             const SizedBox(width: Space.m),
             Expanded(
               child: Column(
