@@ -133,6 +133,7 @@ class InstructionsScreen extends ConsumerWidget {
                           child: InstructionCard(
                             instruction: item,
                             decider: true,
+                            grouped: true,
                           ),
                         ),
                       ),
@@ -199,9 +200,14 @@ class InstructionCard extends ConsumerWidget {
     required this.instruction,
     required this.decider,
     this.full = false,
+    this.grouped = false,
   });
   final Instruction instruction;
   final bool decider;
+
+  /// Under a section title (« À valider », « En retard »…) that already
+  /// says the status: the card leaves its status pill out.
+  final bool grouped;
 
   /// True inside the detail sheet. On phones the list shows a light card
   /// (who, what, when, one action) and a tap opens the full one.
@@ -364,15 +370,18 @@ class InstructionCard extends ConsumerWidget {
                 Expanded(
                   child: NameText(
                     decider ? i.toName : officeName(l, i.fromName),
-                    style: text.bodyMedium?.copyWith(
-                      color: Palette.gold,
+                    style: text.titleSmall?.copyWith(
+                      color: Palette.text,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 // Phones: the status joins the facts line below, so the
                 // name keeps the width.
-                if (!compact) ...[const SizedBox(width: Space.s), statusPill],
+                if (!compact && !grouped) ...[
+                  const SizedBox(width: Space.s),
+                  statusPill,
+                ],
               ],
             ),
             const SizedBox(height: 16),
@@ -393,7 +402,7 @@ class InstructionCard extends ConsumerWidget {
             ],
             const SizedBox(height: Space.m),
             // One quiet line of facts instead of a row of pills.
-            if (compact ||
+            if ((compact && !grouped) ||
                 i.dueAt != null ||
                 i.priority != InstructionPriority.normal)
               DefaultTextStyle.merge(
@@ -403,7 +412,7 @@ class InstructionCard extends ConsumerWidget {
                   spacing: Space.sm,
                   runSpacing: Space.s,
                   children: [
-                    if (compact) statusPill,
+                    if (compact && !grouped) statusPill,
                     if (i.priority != InstructionPriority.normal)
                       Row(
                         mainAxisSize: MainAxisSize.min,

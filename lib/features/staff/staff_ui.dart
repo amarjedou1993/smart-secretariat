@@ -209,6 +209,8 @@ class AudienceCard extends ConsumerWidget {
         ? actions.first
         : null;
 
+    // In « À traiter » a pending request needs no « En attente » pill.
+    final quietStatus = decider && r.status == AudienceStatus.pending;
     final statusPill = Pill(
       label: audienceStatusName(l, r.status),
       icon: audienceIcon(r.status),
@@ -267,7 +269,7 @@ class AudienceCard extends ConsumerWidget {
                       ),
                       Text(
                         ar ? r.fromTitleAr : r.fromTitleFr,
-                        style: text.bodySmall?.copyWith(color: Palette.gold),
+                        style: text.bodySmall?.copyWith(color: Palette.muted),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -286,7 +288,7 @@ class AudienceCard extends ConsumerWidget {
               ],
               // Phones: the status moves down to the details line, so the
               // person's name keeps the whole width.
-              if (!pillBelow) ...[
+              if (!pillBelow && !quietStatus) ...[
                 const SizedBox(width: Space.s),
                 Flexible(child: statusPill),
               ],
@@ -299,12 +301,16 @@ class AudienceCard extends ConsumerWidget {
                 Icon(
                   PhosphorIconsBold.usersFour,
                   size: 14,
-                  color: Palette.gold,
+                  color: Palette.accent,
                 ),
                 const SizedBox(width: Space.xs),
                 Text(
-                  l.meetingRequestBadge,
-                  style: text.labelSmall?.copyWith(color: Palette.gold),
+                  l.meetingRequestBadge.toUpperCase(),
+                  style: text.labelSmall?.copyWith(
+                    color: Palette.accent,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
                 ),
               ],
             ),
@@ -324,7 +330,7 @@ class AudienceCard extends ConsumerWidget {
               runSpacing: Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (pillBelow) statusPill,
+                if (pillBelow && !quietStatus) statusPill,
                 if (r.urgent)
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -405,10 +411,31 @@ class AudienceCard extends ConsumerWidget {
                 )
               else if (r.isOpen)
                 for (final t in compact ? r.preferred.take(1) : r.preferred)
-                  Pill(
-                    label: when(context, t),
-                    icon: PhosphorIconsBold.calendarBlank,
-                    color: Palette.gold,
+                  // Icon and date in one text, so a long date wraps under
+                  // large system text instead of overflowing.
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: Space.xs,
+                            ),
+                            child: Icon(
+                              PhosphorIconsBold.calendarBlank,
+                              size: 16,
+                              color: Palette.muted,
+                            ),
+                          ),
+                        ),
+                        TextSpan(text: when(context, t)),
+                      ],
+                    ),
+                    style: text.bodySmall?.copyWith(
+                      color: Palette.text,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
             ],
           ),

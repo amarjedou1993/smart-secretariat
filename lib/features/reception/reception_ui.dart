@@ -194,11 +194,8 @@ class EmptyState extends StatelessWidget {
         horizontal: Space.l,
         vertical: Space.xl,
       ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: Palette.stroke),
-        color: Palette.surfaceLow.withValues(alpha: .6),
-      ),
+      // Inside a box: a soft grey inner area, no second frame.
+      decoration: cardDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -210,15 +207,9 @@ class EmptyState extends StatelessWidget {
               height: 84,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Palette.gold.withValues(alpha: .22),
-                    Palette.gold.withValues(alpha: .04),
-                  ],
-                ),
-                border: Border.all(color: Palette.border),
+                color: Palette.inner,
               ),
-              child: Icon(icon, color: Palette.gold, size: 36),
+              child: Icon(icon, color: Palette.muted, size: 36),
             ),
           const SizedBox(height: Space.l),
           Text(
