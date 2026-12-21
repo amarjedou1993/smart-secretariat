@@ -34,7 +34,7 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Smart Secretariat">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -42,18 +42,27 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Smart Secretariat</title>
-  <meta name="theme-color" content="#06261B">
+  <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
   <!-- pdf.js served by the app itself (weekly report preview): works on
        the ministry's network without internet. -->
   <script>window.dartPdfJsBaseUrl = new URL('pdfjs/', document.baseURI).href;</script>
 </head>
-<body style="margin:0;background:radial-gradient(circle at 50% 40%,#0F3A2C 0%,#06261B 55%,#03130E 100%);min-height:100vh">
-  <div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;transition:opacity .4s">
-    <img src="mark.svg" alt="" style="width:120px;height:120px;animation:pulse 1.8s ease-in-out infinite">
-    <div style="font:500 13px/1 Georgia,serif;letter-spacing:.32em;color:#D4B25A;opacity:.85">SMART SECRETARIAT</div>
+<body style="margin:0;background:#FAFAF9;min-height:100vh">
+  <!-- Ivoire splash: the app's ink monogram on ivory (night: on charcoal),
+       so the first frame matches the page that follows. -->
+  <div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .4s">
+    <div class="mono">S</div>
+    <div class="name">Smart Secretariat</div>
   </div>
-  <style>@keyframes pulse{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1)}}</style>
+  <style>
+    .mono{width:72px;height:72px;border-radius:22px;background:#1C1917;color:#FFF;display:flex;align-items:center;justify-content:center;font:700 32px/1 system-ui,-apple-system,"Segoe UI",sans-serif;animation:pulse 1.8s ease-in-out infinite}
+    .name{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#57534E;letter-spacing:.01em}
+    @media (prefers-color-scheme: dark){body{background:#121110!important}.mono{background:#F5F5F4;color:#1C1917}.name{color:#A8A29E}}
+    @media (prefers-reduced-motion: reduce){.mono{animation:none}}
+    @keyframes pulse{0%,100%{opacity:.8;transform:scale(.98)}50%{opacity:1;transform:scale(1)}}
+  </style>
   <script>window.addEventListener('flutter-first-frame',function(){var s=document.getElementById('splash');if(s){s.style.opacity=0;setTimeout(function(){s.remove()},450)}});</script>
   <!--
     You can customize the "flutter_bootstrap.js" script.

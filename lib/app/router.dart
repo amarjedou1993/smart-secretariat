@@ -291,7 +291,7 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: Palette.night,
+    color: Palette.page,
     child: Center(child: AppMonogram(size: 72)),
   );
 }

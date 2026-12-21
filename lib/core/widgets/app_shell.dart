@@ -1012,10 +1012,13 @@ class _Sidebar extends ConsumerWidget {
     TextTheme text,
     bool ar,
   ) {
+    // The card's own width (boxed: the margin comes out of 280 px), so the
+    // rows keep the same inset on both sides.
+    final w = lookBoxed ? 280 - Space.sm : 280.0;
     return OverflowBox(
       alignment: AlignmentDirectional.topStart,
-      minWidth: 280,
-      maxWidth: 280,
+      minWidth: w,
+      maxWidth: w,
       child: Padding(
         padding: EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m),
         child: Column(
@@ -2525,7 +2528,7 @@ class _NavListState extends State<_NavList> {
             radius: const Radius.circular(2),
             child: ListView(
               controller: _scroll,
-              padding: EdgeInsetsDirectional.only(end: widget.rail ? 0 : 12),
+              padding: EdgeInsets.zero,
               children: [
                 for (var i = 0; i < widget.dests.length; i++) ...[
                   if (i > 0 &&

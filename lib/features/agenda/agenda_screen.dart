@@ -361,7 +361,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   _DayHeading(
                     day: day,
                     items: dayItems,
-                    trailing: filterWithPrint,
+                    // Only where the header has no filter of its own.
+                    trailing: MediaQuery.sizeOf(context).width < 600
+                        ? filterWithPrint
+                        : null,
                   ),
                   const SizedBox(height: Space.sm),
                 ],
