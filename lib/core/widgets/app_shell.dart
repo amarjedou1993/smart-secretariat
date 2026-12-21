@@ -1081,7 +1081,7 @@ class _Sidebar extends ConsumerWidget {
             // its height on a 900 px screen.
             Row(
               children: [
-                Expanded(flex: 4, child: _LookToggle(compact: true)),
+                Expanded(flex: 3, child: _LookToggle(compact: true)),
                 SizedBox(width: Space.s),
                 Expanded(flex: 2, child: _LanguageToggle(compact: true)),
               ],

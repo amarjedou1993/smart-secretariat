@@ -84,7 +84,9 @@ class Segmented<T> extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
               height: height - 6,
-              padding: const EdgeInsets.symmetric(horizontal: Space.s),
+              padding: EdgeInsets.symmetric(
+                horizontal: iconsOnly || s.short != null ? Space.xs : Space.s,
+              ),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Radii.button - 2),
