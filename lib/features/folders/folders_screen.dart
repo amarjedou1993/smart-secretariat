@@ -208,6 +208,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                         ),
                         const SizedBox(height: Space.sm),
                         _FolderGrid(
+                          grouped: true,
                           key: ValueKey('wait-${p.name}'),
                           folders: [
                             for (final f in waiting)
@@ -400,9 +401,17 @@ class _GroupLabel extends StatelessWidget {
 }
 
 class _FolderGrid extends ConsumerWidget {
-  const _FolderGrid({super.key, required this.folders, required this.now});
+  const _FolderGrid({
+    super.key,
+    required this.folders,
+    required this.now,
+    this.grouped = false,
+  });
   final List<SignFolder> folders;
   final DateTime now;
+
+  /// Under a priority kicker: the cards leave the priority pill out.
+  final bool grouped;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -440,7 +449,10 @@ class _FolderGrid extends ConsumerWidget {
           index: i,
           child: SplitSelectable(
             id: folders[i].id,
-            child: swipe(folders[i], FolderCard(folder: folders[i], now: now)),
+            child: swipe(
+              folders[i],
+              FolderCard(folder: folders[i], now: now, showPriority: !grouped),
+            ),
           ),
         );
         // One column: a signed or handed-back folder folds away.
@@ -468,9 +480,17 @@ class _FolderGrid extends ConsumerWidget {
 /// One parapheur. Wide screens show every action; phones keep the card
 /// light (one action) and open the rest in a sheet.
 class FolderCard extends ConsumerWidget {
-  const FolderCard({super.key, required this.folder, required this.now});
+  const FolderCard({
+    super.key,
+    required this.folder,
+    required this.now,
+    this.showPriority = true,
+  });
   final SignFolder folder;
   final DateTime now;
+
+  /// False in the lists grouped by priority.
+  final bool showPriority;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -564,7 +584,9 @@ class FolderCard extends ConsumerWidget {
                                     spacing: Space.s,
                                     runSpacing: Space.xs,
                                     children: [
-                                      if (f.isWaiting)
+                                      // Under a « Très urgent » kicker the
+                                      // card does not say it again.
+                                      if (f.isWaiting && showPriority)
                                         Pill(
                                           label: folderPriorityName(
                                             l,
