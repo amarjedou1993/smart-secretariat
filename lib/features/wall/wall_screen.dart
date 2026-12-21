@@ -312,6 +312,7 @@ class _Fr extends StatelessWidget {
     this.serif = false,
     this.weight,
     this.maxLines,
+    this.align,
   });
   final String text;
   final double size;
@@ -319,11 +320,13 @@ class _Fr extends StatelessWidget {
   final bool serif;
   final FontWeight? weight;
   final int? maxLines;
+  final TextAlign? align;
 
   @override
   Widget build(BuildContext context) => Text(
     text,
     maxLines: maxLines,
+    textAlign: align,
     overflow: maxLines == null ? null : TextOverflow.ellipsis,
     style: TextStyle(
       fontFamily: serif ? Fonts.serif : Fonts.sans,
@@ -504,16 +507,19 @@ class _Board extends ConsumerWidget {
 
 /// Two-language card title: « Programme du jour · برنامج اليوم ».
 class _Heading extends StatelessWidget {
-  const _Heading(this.fr, this.ar, {this.icon});
+  const _Heading(this.fr, this.ar, {this.icon, this.color});
   final String fr;
   final String ar;
   final IconData? icon;
+
+  /// Amber by default; the call's ink band passes its own.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
       if (icon != null) ...[
-        Icon(icon, size: 24, color: Palette.gold),
+        Icon(icon, size: 24, color: color ?? Palette.gold),
         const SizedBox(width: Space.sm),
       ],
       Expanded(
@@ -525,7 +531,7 @@ class _Heading extends StatelessWidget {
               child: _Fr(
                 fr.toUpperCase(),
                 size: 14,
-                color: Palette.gold,
+                color: color ?? Palette.gold,
                 weight: FontWeight.w600,
                 maxLines: 1,
               ),
@@ -533,7 +539,12 @@ class _Heading extends StatelessWidget {
             const SizedBox(width: Space.s),
             Flexible(
               flex: 2,
-              child: _Ar(ar, size: 15, color: Palette.gold, maxLines: 1),
+              child: _Ar(
+                ar,
+                size: 15,
+                color: color ?? Palette.gold,
+                maxLines: 1,
+              ),
             ),
           ],
         ),
@@ -561,10 +572,22 @@ class _CallCard extends ConsumerWidget {
           ? CrossAxisAlignment.center
           : CrossAxisAlignment.start,
       children: [
-        Icon(PhosphorIconsBold.armchair, color: Palette.gold, size: 46),
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: Palette.accentSoft,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            PhosphorIconsBold.ticket,
+            color: Palette.accent,
+            size: 32,
+          ),
+        ),
         const SizedBox(height: Space.m),
         // Whole sentence, never « vous serez appelé par votre num… ».
-        _Fr(_fr.wallPatience, size: 21, serif: true, maxLines: 4),
+        _Fr(_fr.wallPatience, size: 24, weight: FontWeight.w600, maxLines: 4),
         const SizedBox(height: Space.s),
         _Ar(
           _ar.wallPatience,
@@ -585,10 +608,9 @@ class _CallCard extends ConsumerWidget {
           child: child,
         ),
       ),
-      child: GlassCard(
+      child: _CallFrame(
         key: ValueKey(c?.visit.id),
-        highlight: c != null,
-        padding: const EdgeInsets.all(Space.xl),
+        calling: c != null,
         child: c == null
             ? (heads.isEmpty
                   ? Center(
@@ -634,42 +656,53 @@ class _CallCard extends ConsumerWidget {
                     const SizedBox(width: Space.l),
                   ],
                   Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Heading(
-                          _fr.wallCalling,
-                          _ar.wallCalling,
-                          icon: PhosphorIconsBold.bellRinging,
+                    child: LayoutBuilder(
+                      builder: (context, box) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: SizedBox(
+                          width: box.maxWidth,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _Heading(
+                                _fr.wallCalling,
+                                _ar.wallCalling,
+                                icon: PhosphorIconsBold.bellRinging,
+                                color: Palette.accentOnInk,
+                              ),
+                              const SizedBox(height: Space.l),
+                              _Fr(
+                                _officeFr(c.office),
+                                size: 34,
+                                weight: FontWeight.w600,
+                                color: Palette.onInk,
+                                maxLines: 2,
+                              ),
+                              _Ar(
+                                _officeAr(c.office),
+                                size: 30,
+                                color: Palette.onInk,
+                                maxLines: 1,
+                              ),
+                              const SizedBox(height: Space.m),
+                              _Fr(
+                                _fr.wallProceed,
+                                size: 24,
+                                color: Palette.onInk.withValues(alpha: .78),
+                                maxLines: 1,
+                              ),
+                              _Ar(
+                                _ar.wallProceed,
+                                size: 21,
+                                color: Palette.onInk.withValues(alpha: .78),
+                                maxLines: 1,
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: Space.l),
-                        _Fr(
-                          _officeFr(c.office),
-                          size: 30,
-                          serif: true,
-                          maxLines: 2,
-                        ),
-                        _Ar(
-                          _officeAr(c.office),
-                          size: 24,
-                          color: Palette.gold,
-                          maxLines: 1,
-                        ),
-                        const SizedBox(height: Space.m),
-                        _Fr(
-                          _fr.wallProceed,
-                          size: 21,
-                          color: Palette.muted,
-                          maxLines: 1,
-                        ),
-                        _Ar(
-                          _ar.wallProceed,
-                          size: 18,
-                          color: Palette.muted,
-                          maxLines: 1,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   SizedBox(width: head == null ? Space.xl : Space.l),
@@ -686,7 +719,7 @@ class _CallCard extends ConsumerWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Palette.gold.withValues(
+                            color: Palette.accentOnInk.withValues(
                               alpha: .35 * (1 - t),
                             ),
                             blurRadius: 80,
@@ -717,7 +750,8 @@ class _CallCard extends ConsumerWidget {
                             fontFamily: Fonts.serif,
                             fontSize: 72,
                             height: 1,
-                            color: Palette.gold,
+                            fontWeight: FontWeight.w600,
+                            color: Palette.accentOnInk,
                             fontFeatures: [FontFeature.liningFigures()],
                           ),
                         ),
@@ -772,8 +806,8 @@ class _Programme extends StatelessWidget {
                         child: _Fr(
                           _hm(a.start),
                           size: 24,
-                          serif: true,
-                          color: Palette.gold,
+                          weight: FontWeight.w600,
+                          color: Palette.accent,
                         ),
                       ),
                       Expanded(
@@ -782,14 +816,14 @@ class _Programme extends StatelessWidget {
                           children: [
                             _Fr(
                               a.visitorName,
-                              size: 18,
+                              size: 21,
                               weight: FontWeight.w600,
                               maxLines: 1,
                             ),
                             if ((a.subject ?? a.organisation) != null)
                               _Fr(
                                 a.subject ?? a.organisation!,
-                                size: 14,
+                                size: 16,
                                 color: Palette.muted,
                                 maxLines: 1,
                               ),
@@ -855,13 +889,13 @@ class _Next extends ConsumerWidget {
                           children: [
                             _Fr(
                               _officeFr(office),
-                              size: 14,
-                              color: Palette.muted,
+                              size: 16,
+                              weight: FontWeight.w600,
                               maxLines: 1,
                             ),
                             _Ar(
                               _officeAr(office),
-                              size: 13,
+                              size: 15,
                               color: Palette.muted,
                               maxLines: 1,
                               align: TextAlign.left,
@@ -881,27 +915,22 @@ class _Next extends ConsumerWidget {
                       children: [
                         for (final (i, n) in numbers.indexed)
                           Container(
-                            constraints: const BoxConstraints(minWidth: 64),
                             padding: const EdgeInsets.symmetric(
                               horizontal: Space.m,
                               vertical: Space.xs,
                             ),
+                            // The next one in ink: the number to watch.
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(Radii.field),
-                              color: i == 0
-                                  ? Palette.selected
-                                  : Palette.surfaceHigh,
-                              border: Border.all(
-                                color: i == 0
-                                    ? Palette.gold.withValues(alpha: .6)
-                                    : Palette.stroke,
-                              ),
+                              color: i == 0 ? Palette.ink : Palette.inner,
                             ),
+                            constraints: const BoxConstraints(minWidth: 88),
                             child: _Fr(
                               '$n',
+                              align: TextAlign.center,
                               size: 30,
-                              serif: true,
-                              color: i == 0 ? Palette.gold : Palette.text,
+                              weight: FontWeight.w600,
+                              color: i == 0 ? Palette.onInk : Palette.text,
                             ),
                           ),
                       ],
@@ -1117,4 +1146,26 @@ class _HeadCaption extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The call card's frame: a white box while the hall waits, the ink band
+/// (like the « Point du jour » hero) the moment a number is called, so the
+/// change reads from across the hall.
+class _CallFrame extends StatelessWidget {
+  const _CallFrame({super.key, required this.calling, required this.child});
+  final bool calling;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => calling
+      ? Container(
+          padding: const EdgeInsets.all(Space.xl),
+          decoration: BoxDecoration(
+            color: Palette.ink,
+            borderRadius: BorderRadius.circular(Radii.box),
+            boxShadow: Elevation.lifted,
+          ),
+          child: child,
+        )
+      : GlassCard(padding: const EdgeInsets.all(Space.xl), child: child);
 }
