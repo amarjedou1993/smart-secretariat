@@ -22,6 +22,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import 'appointment_editor.dart';
+import 'month_view.dart';
 import '../../core/widgets/modal.dart';
 import '../../app/protocol.dart';
 import '../protocol/protocol_ui.dart';
@@ -37,24 +38,29 @@ class AgendaScreen extends ConsumerStatefulWidget {
 
 /// Day or week view of the wide agenda, kept on the device.
 abstract final class AgendaPref {
-  static const _key = 'agenda_week_view';
-  static bool week = false;
+  static const _key = 'agenda_view';
+
+  /// 'day', 'week' or 'month'.
+  static String view = 'day';
   static bool _loaded = false;
 
   static Future<void> load() async {
     if (_loaded) return;
     _loaded = true;
     try {
-      week = (await SharedPreferences.getInstance()).getBool(_key) ?? false;
+      final p = await SharedPreferences.getInstance();
+      view =
+          p.getString(_key) ??
+          ((p.getBool('agenda_week_view') ?? false) ? 'week' : 'day');
     } on Object {
-      week = false; // No storage (tests).
+      view = 'day'; // No storage (tests).
     }
   }
 
-  static void set(bool on) {
-    week = on;
+  static void set(String v) {
+    view = v;
     SharedPreferences.getInstance()
-        .then((p) => p.setBool(_key, on))
+        .then((p) => p.setString(_key, v))
         .catchError((_) => true);
   }
 }
@@ -63,23 +69,29 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   DateTime? _day;
   String? _selectedId;
   bool _showCancelled = false;
-  bool _week = AgendaPref.week;
+  String _view = AgendaPref.view;
+  bool get _week => _view == 'week';
+  bool get _month => _view == 'month';
 
   /// +1 when the day moved forward, -1 back: the phone list slides that way.
   int _direction = 0;
 
-  void _setWeek(bool on) {
+  void _setView(String v) {
     HapticFeedback.selectionClick();
-    AgendaPref.set(on);
+    AgendaPref.set(v);
     setState(() {
-      _week = on;
+      _view = v;
       _selectedId = null;
     });
   }
 
   void _step(int days) => setState(() {
     _direction = days.sign;
-    _day = (_day ?? _today).add(Duration(days: days));
+    final d = _day ?? _today;
+    // The month view turns whole months.
+    _day = _month
+        ? DateTime(d.year, d.month + days.sign, 1)
+        : d.add(Duration(days: days));
     _selectedId = null;
   });
 
@@ -103,6 +115,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     final day = _day ?? today;
     final weekStart = mondayOf(day);
     final weekAsync = ref.watch(weekAgendaProvider(weekStart));
+    final gridStart = monthGridStart(day);
+    final monthItems = _month
+        ? ref.watch(monthAgendaProvider(gridStart)).value ??
+              const <Appointment>[]
+        : const <Appointment>[];
     final loading = weekAsync.isLoading && !weekAsync.hasValue;
     final week = weekAsync.value ?? const [];
     // Cancelled appointments leave the day at once; they stay one tap away.
@@ -151,15 +168,24 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           child: LayoutBuilder(
             builder: (context, box) {
               final byDay =
-                  box.maxWidth >= 920 && !(_week && box.maxWidth >= _weekMin);
+                  !_month &&
+                  box.maxWidth >= 920 &&
+                  !(_week && box.maxWidth >= _weekMin);
               final step = byDay ? 1 : 7;
+              final locale = Localizations.localeOf(context).languageCode;
+              final monthName = DateFormat.yMMMM(locale).format(day);
               return Row(
                 children: [
                   Expanded(
                     child: _WeekNavigator(
                       weekStart: weekStart,
                       day: byDay ? day : null,
-                      isCurrentWeek: byDay
+                      monthLabel: _month
+                          ? monthName[0].toUpperCase() + monthName.substring(1)
+                          : null,
+                      isCurrentWeek: _month
+                          ? day.year == today.year && day.month == today.month
+                          : byDay
                           ? day == today
                           : weekStart == mondayOf(today),
                       onPrevious: () => _step(-step),
@@ -167,10 +193,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       onToday: () => _select(today),
                     ),
                   ),
-                  if (box.maxWidth >= _weekMin) ...[
-                    const SizedBox(width: Space.m),
-                    _ViewSwitch(week: _week, onChanged: _setWeek),
-                  ],
+                  const SizedBox(width: Space.s),
+                  _ViewSwitch(
+                    view: _view,
+                    withWeek: box.maxWidth >= _weekMin,
+                    iconsOnly: box.maxWidth < 900,
+                    onChanged: _setView,
+                  ),
                   if (canEdit) ...[
                     const SizedBox(width: Space.m),
                     LayoutBuilder(
@@ -200,6 +229,22 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       child: LayoutBuilder(
         builder: (context, box) {
           final wide = box.maxWidth >= 920;
+          if (_month) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+              child: MonthGrid(
+                key: ValueKey(gridStart),
+                month: day,
+                today: today,
+                selected: day,
+                items: monthItems,
+                onOpenDay: (d) {
+                  _select(d);
+                  _setView('day');
+                },
+              ),
+            );
+          }
           if (_week && box.maxWidth >= _weekMin) {
             return Padding(
               padding: EdgeInsets.only(bottom: pageEndPadding(context)),
@@ -213,7 +258,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 ],
                 onOpenDay: (d) {
                   _select(d);
-                  _setWeek(false);
+                  _setView('day');
                 },
                 onOpen: (a) => showAppointmentDetails(
                   context,
@@ -458,6 +503,7 @@ class _WeekNavigator extends StatelessWidget {
   const _WeekNavigator({
     required this.weekStart,
     this.day,
+    this.monthLabel,
     required this.isCurrentWeek,
     required this.onPrevious,
     required this.onNext,
@@ -468,6 +514,9 @@ class _WeekNavigator extends StatelessWidget {
 
   /// Set when the arrows turn days: the label is that day.
   final DateTime? day;
+
+  /// Set in the month view: « Décembre 2026 ».
+  final String? monthLabel;
   final bool isCurrentWeek;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -481,7 +530,9 @@ class _WeekNavigator extends StatelessWidget {
     final compact = MediaQuery.sizeOf(context).width < 700;
     final String label;
     final d = day;
-    if (d != null) {
+    if (monthLabel != null) {
+      label = monthLabel!;
+    } else if (d != null) {
       final full = DateFormat.yMMMMEEEEd(locale).format(d);
       label = full[0].toUpperCase() + full.substring(1);
     } else if (compact) {
@@ -503,7 +554,9 @@ class _WeekNavigator extends StatelessWidget {
           icon: rtl
               ? PhosphorIconsBold.caretRight
               : PhosphorIconsBold.caretLeft,
-          tooltip: day != null ? l.previousDay : l.previousWeek,
+          tooltip: monthLabel != null
+              ? l.previousMonth
+              : (day != null ? l.previousDay : l.previousWeek),
           onPressed: onPrevious,
         ),
         const SizedBox(width: Space.s),
@@ -511,7 +564,9 @@ class _WeekNavigator extends StatelessWidget {
           icon: rtl
               ? PhosphorIconsBold.caretLeft
               : PhosphorIconsBold.caretRight,
-          tooltip: day != null ? l.nextDay : l.nextWeek,
+          tooltip: monthLabel != null
+              ? l.nextMonth
+              : (day != null ? l.nextDay : l.nextWeek),
           onPressed: onNext,
         ),
         const SizedBox(width: Space.m),
@@ -2133,72 +2188,39 @@ class _DayHeading extends StatelessWidget {
 
 /// Jour | Semaine, on wide windows.
 class _ViewSwitch extends StatelessWidget {
-  const _ViewSwitch({required this.week, required this.onChanged});
-  final bool week;
-  final ValueChanged<bool> onChanged;
+  const _ViewSwitch({
+    required this.view,
+    required this.withWeek,
+    required this.iconsOnly,
+    required this.onChanged,
+  });
+  final String view;
+  final bool withWeek;
+  final bool iconsOnly;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    Widget option(bool isWeek, IconData icon, String label) {
-      final on = week == isWeek;
-      return Semantics(
-        button: true,
-        selected: on,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: on ? null : () => onChanged(isWeek),
-          child: MouseRegion(
-            cursor: on ? MouseCursor.defer : SystemMouseCursors.click,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              height: 36,
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              decoration: BoxDecoration(
-                color: on ? Palette.gold : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: on ? Palette.night : Palette.muted,
-                  ),
-                  const SizedBox(width: Space.s),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: on ? Palette.night : Palette.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    // The week grid needs a wide page; there the phone keeps day + month.
+    final value = !withWeek && view == 'week' ? 'day' : view;
+    final n = withWeek ? 3 : 2;
+    // Segmented fills its width: give it one.
+    return SizedBox(
+      width: n * (iconsOnly ? 52.0 : 112.0),
+      child: Segmented<String>(
+        value: value,
+        iconsOnly: iconsOnly,
+        onChanged: onChanged,
+        segments: [
+          Segment('day', l.agendaViewDay, icon: PhosphorIconsBold.rows),
+          if (withWeek)
+            Segment('week', l.agendaViewWeek, icon: PhosphorIconsBold.columns),
+          Segment(
+            'month',
+            l.agendaViewMonth,
+            icon: PhosphorIconsBold.calendarDots,
           ),
-        ),
-      );
-    }
-
-    return Container(
-      height: 46,
-      padding: const EdgeInsets.all(Space.xs),
-      decoration: BoxDecoration(
-        color: Palette.surface,
-        borderRadius: BorderRadius.circular(23),
-        border: Border.all(color: Palette.stroke),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          option(false, PhosphorIconsBold.rows, l.agendaViewDay),
-          option(true, PhosphorIconsBold.columns, l.agendaViewWeek),
         ],
       ),
     );

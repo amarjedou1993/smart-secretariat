@@ -2004,5 +2004,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "agendaViewMonth": "Mois",
+  "previousMonth": "Mois précédent",
+  "nextMonth": "Mois suivant"
 }

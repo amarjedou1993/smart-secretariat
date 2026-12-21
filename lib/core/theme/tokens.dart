@@ -100,16 +100,24 @@ abstract final class Elevation {
             offset: Offset(0, 8),
           ),
         ]
+      // Three soft layers, as on Apple's and Airbnb's cards: a contact
+      // line, a near shade and a wide, very light halo (Amar, 21 Dec).
       : const [
           BoxShadow(
-            color: Color(0x0F1C1917),
-            blurRadius: 20,
-            offset: Offset(0, 6),
-          ),
-          BoxShadow(
-            color: Color(0x0A1C1917),
+            color: Color(0x0D1C1917),
             blurRadius: 2,
             offset: Offset(0, 1),
+          ),
+          BoxShadow(
+            color: Color(0x0F1C1917),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Color(0x0F1C1917),
+            blurRadius: 32,
+            offset: Offset(0, 14),
+            spreadRadius: -6,
           ),
         ];
   static List<BoxShadow> get lifted => _dark

@@ -3520,4 +3520,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String callLiveWith(String name) {
     return 'En communication avec $name';
   }
+
+  @override
+  String get agendaViewMonth => 'Mois';
+
+  @override
+  String get previousMonth => 'Mois précédent';
+
+  @override
+  String get nextMonth => 'Mois suivant';
 }

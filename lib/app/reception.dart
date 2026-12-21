@@ -151,6 +151,22 @@ final waitingVisitsProvider = Provider<List<Visit>>(
 );
 
 /// Appointments of the 7 days starting at [weekStart] (a Monday).
+/// The six weeks shown by the month view, from the Monday on or before
+/// [gridStart].
+final monthAgendaProvider = StreamProvider.family<List<Appointment>, DateTime>((
+  ref,
+  gridStart,
+) {
+  if (ref.watch(_uidProvider) == null) return const Stream.empty();
+  return ref
+      .watch(agendaRepositoryProvider)
+      .watchRange(
+        ref.watch(hostIdProvider),
+        gridStart,
+        gridStart.add(const Duration(days: 42)),
+      );
+});
+
 final weekAgendaProvider = StreamProvider.family<List<Appointment>, DateTime>((
   ref,
   weekStart,

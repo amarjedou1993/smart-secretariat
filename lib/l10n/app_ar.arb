@@ -1006,5 +1006,8 @@
   "callLive": "مكالمة جارية",
   "callFrom": "{name} يتصل بك",
   "callTo": "تتصل بـ {name}",
-  "callLiveWith": "في مكالمة مع {name}"
+  "callLiveWith": "في مكالمة مع {name}",
+  "agendaViewMonth": "شهر",
+  "previousMonth": "الشهر السابق",
+  "nextMonth": "الشهر التالي"
 }

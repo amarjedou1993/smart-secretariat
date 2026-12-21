@@ -6136,6 +6136,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En communication avec {name}'**
   String callLiveWith(String name);
+
+  /// No description provided for @agendaViewMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois'**
+  String get agendaViewMonth;
+
+  /// No description provided for @previousMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois précédent'**
+  String get previousMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois suivant'**
+  String get nextMonth;
 }
 
 class _AppLocalizationsDelegate

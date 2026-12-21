@@ -3535,4 +3535,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String callLiveWith(String name) {
     return 'في مكالمة مع $name';
   }
+
+  @override
+  String get agendaViewMonth => 'شهر';
+
+  @override
+  String get previousMonth => 'الشهر السابق';
+
+  @override
+  String get nextMonth => 'الشهر التالي';
 }
