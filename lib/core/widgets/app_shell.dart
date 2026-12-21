@@ -800,11 +800,9 @@ class _PageState extends State<_Page> {
                     ],
                   ),
                 ),
+                // Title, day/night and bell only, as in Apple's apps: the
+                // clock lives on the home page.
                 const HeaderTools(),
-                if (!compact) ...[
-                  const SizedBox(width: Space.l),
-                  const HeaderClock(),
-                ],
               ],
             ),
           ],
@@ -1068,7 +1066,7 @@ class _Sidebar extends ConsumerWidget {
               ),
               SizedBox(height: Space.m),
             ] else
-              SizedBox(height: Space.l),
+              SizedBox(height: Space.m),
             SearchLauncher(),
             SizedBox(height: Space.s),
             OfficeSwitch(),
@@ -1083,7 +1081,6 @@ class _Sidebar extends ConsumerWidget {
             _LanguageToggle(),
             SizedBox(height: Space.m),
             _UserCard(),
-            BuildTag(),
           ],
         ),
       ),
@@ -1243,11 +1240,13 @@ class _NavItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final count = ref.watch(navCountsProvider.select((m) => m[dest.path]));
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      // Desktop sidebar rows, mouse-sized like Apple Mail's: the whole
+      // list fits a 900 px screen.
+      padding: const EdgeInsets.only(bottom: 2),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           hoverColor: Palette.text.withValues(alpha: .04),
           onTap: () {
             final router = GoRouter.of(context);
@@ -1255,10 +1254,10 @@ class _NavItem extends ConsumerWidget {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               // Mockup sidebar: the page you're on sits in a soft grey pill.
               color: selected ? Palette.inner : null,
             ),
@@ -1266,7 +1265,7 @@ class _NavItem extends ConsumerWidget {
               children: [
                 Icon(
                   selected ? dest.selectedIcon : dest.icon,
-                  size: 22,
+                  size: 20,
                   color: selected ? Palette.gold : Palette.muted,
                 ),
                 const SizedBox(width: 12),
@@ -1281,7 +1280,7 @@ class _NavItem extends ConsumerWidget {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 14,
                         fontWeight: selected
                             ? FontWeight.w600
                             : FontWeight.w500,
