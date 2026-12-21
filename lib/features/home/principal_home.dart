@@ -27,7 +27,6 @@ import '../agenda/agenda_screen.dart' show showAppointmentDetails;
 import '../folders/folders_screen.dart'
     show showFolderSheet, signFolder, visaFolder, waitedFor;
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
-import '../notifications/notification_center.dart' show NoticeBell;
 import '../reception/availability.dart';
 import '../reception/reception_ui.dart';
 import '../staff/instructions_screen.dart' show askNote, showInstructionSheet;

@@ -984,11 +984,6 @@ class _WithMinister extends ConsumerWidget {
         );
     final available = ref.watch(ministerAvailableProvider);
     final busy = inside.isNotEmpty;
-    final glow = busy
-        ? Palette.gold
-        : available
-        ? Palette.muted
-        : unavailableColor;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 320),
@@ -1014,29 +1009,6 @@ class _WithMinister extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
-            Positioned.fill(
-              child: StarLattice(
-                cell: 30,
-                color: Palette.accent.withValues(alpha: 0.07),
-              ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const AlignmentDirectional(
-                      -.8,
-                      -1,
-                    ).resolve(Directionality.of(context)),
-                    radius: 1.3,
-                    colors: [
-                      glow.withValues(alpha: .14),
-                      Palette.card.withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.all(Space.l),
               child: Column(

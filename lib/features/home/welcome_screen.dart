@@ -32,7 +32,6 @@ import '../directory/directory_screen.dart' show showPersonDetails, personHero;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
 import '../reception/availability.dart';
-import '../notifications/notification_center.dart' show NoticeBell;
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),

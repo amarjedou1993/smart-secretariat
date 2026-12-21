@@ -1639,10 +1639,9 @@ Future<bool> _onBack(BuildContext context) async {
 /// Segmented control of Ivoire & encre: a soft inner track, the chosen
 /// segment lifted as a small white box (Apple's segmented control).
 class _LanguageToggle extends ConsumerWidget {
-  const _LanguageToggle({this.compact = false});
+  const _LanguageToggle();
 
-  /// « FR | ع » in the narrow sidebar, full names elsewhere.
-  final bool compact;
+  static const compact = false;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1777,9 +1776,9 @@ class LookButton extends ConsumerWidget {
 /// Ivory or night: automatic by the hour, like the device, or by hand
 /// (asked by Amar on 21 December 2026).
 class _LookToggle extends ConsumerWidget {
-  const _LookToggle({this.compact = false});
+  const _LookToggle();
 
-  final bool compact;
+  static const compact = false;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

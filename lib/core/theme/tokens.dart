@@ -26,6 +26,10 @@ abstract final class Palette {
   static Color get page => _s.page;
   static Color get pageDeep => _s.pageDeep;
   static Color get card => _s.card;
+
+  /// Amber readable on an ink surface (the other look's amber).
+  static Color get accentOnInk =>
+      _s.isDark ? Scheme.ivoire.accent : Scheme.nuit.accent;
   static Color get inner => _s.inner;
   static Color get innerHigh => _s.innerHigh;
   static Color get border => _s.border;

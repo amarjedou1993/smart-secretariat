@@ -152,7 +152,10 @@ class _MastheadState extends ConsumerState<_Masthead> {
               if (b.folders.isNotEmpty) l.briefSignCount(b.folders.length),
               l.briefLateCount(b.late.length),
             ].map(isolate).join(' · '),
-      style: text.bodyLarge?.copyWith(color: b.calm ? _calm : Palette.text),
+      // Read on the ink hero band.
+      style: text.bodyLarge?.copyWith(
+        color: Palette.onInk.withValues(alpha: b.calm ? 1 : .72),
+      ),
     );
     final off = ref.watch(modulesOffProvider);
     final facts = [
@@ -199,55 +202,260 @@ class _MastheadState extends ConsumerState<_Masthead> {
         '/instructions',
       ),
     ].where((f) => !off.contains(AppModule.ofPath(f.route))).toList();
-    return GlassCard(
-      highlight: true,
-      padding: EdgeInsets.all(phone ? Space.card : Space.xl2),
-      child: Stack(
+    final upcoming = b.appointments
+        .where((a) => a.start.isAfter(b.now))
+        .toList();
+    final next = upcoming.isEmpty ? null : upcoming.first;
+    final onInk = Palette.onInk;
+    final soft = onInk.withValues(alpha: .72);
+    // An ink hero band, the one bold surface of the page (Apple Wallet /
+    // Weather feel): greeting, date, the day as a ribbon, then the figures
+    // in a calm white box below.
+    final hero = Container(
+      padding: EdgeInsets.all(phone ? Space.card : Space.xl),
+      decoration: BoxDecoration(
+        color: Palette.ink,
+        borderRadius: BorderRadius.circular(Radii.box),
+        boxShadow: Elevation.lifted,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SectionLabel('${l.navBrief} · $ministry', color: Palette.accent),
-              SizedBox(height: Space.s),
-              Text(
-                briefGreeting(l, b.now),
-                style: phone
-                    ? text.headlineMedium
-                    : text.displaySmall?.copyWith(fontSize: 38),
-              ),
-              SizedBox(height: Space.xs),
-              Text(
-                date,
-                style: text.titleMedium?.copyWith(color: Palette.muted),
-              ),
-              SizedBox(height: Space.m),
-              OrnamentDivider(),
-              const SizedBox(height: Space.m),
-              summary,
-              const SizedBox(height: Space.l),
-              LayoutBuilder(
-                builder: (context, box) {
-                  final cols = box.maxWidth >= 980 ? facts.length : 3;
-                  final w = (box.maxWidth - Space.sm * (cols - 1)) / cols;
-                  return Wrap(
-                    spacing: Space.sm,
-                    runSpacing: Space.sm,
-                    children: [
-                      for (final f in facts)
-                        SizedBox(
-                          width: w,
-                          child: _FactTile(fact: f),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ],
+          Text(
+            '${l.navBrief} · $ministry'.toUpperCase(),
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+              color: Palette.accentOnInk,
+            ),
           ),
+          const SizedBox(height: Space.s),
+          Text(
+            briefGreeting(l, b.now),
+            style: (phone ? text.headlineMedium : text.displaySmall)?.copyWith(
+              color: onInk,
+              fontWeight: FontWeight.w600,
+              fontSize: phone ? 30 : 38,
+            ),
+          ),
+          const SizedBox(height: Space.xs),
+          Text(date, style: text.titleMedium?.copyWith(color: soft)),
+          const SizedBox(height: Space.l),
+          ExcludeSemantics(
+            child: _DayRibbon(
+              now: b.now,
+              appointments: b.appointments,
+              vip: b.vip,
+              meetings: b.meetings.map((m) => m.start).toList(),
+            ),
+          ),
+          if (next != null) ...[
+            const SizedBox(height: Space.m),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${l.homeNextAppointment} · ',
+                    style: TextStyle(color: soft),
+                  ),
+                  TextSpan(
+                    text: '${hm(context, next.start)}  ',
+                    style: TextStyle(
+                      color: Palette.accentOnInk,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  TextSpan(text: isolate(next.visitorName)),
+                ],
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyLarge?.copyWith(
+                color: onInk,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          const SizedBox(height: Space.s),
+          summary,
         ],
       ),
     );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        hero,
+        const SizedBox(height: Space.m),
+        Container(
+          padding: const EdgeInsets.all(Space.sm),
+          decoration: cardDecoration(context),
+          child: BoxLevel.inside(
+            context,
+            LayoutBuilder(
+              builder: (context, box) {
+                final cols = box.maxWidth >= 900 ? facts.length : 3;
+                final w = (box.maxWidth - Space.s * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: Space.s,
+                  runSpacing: Space.s,
+                  children: [
+                    for (final f in facts)
+                      SizedBox(
+                        width: w,
+                        child: _FactTile(fact: f),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
   }
+}
+
+/// The working day (08:00 to 19:00) as a ribbon: elapsed part in amber,
+/// a dot per appointment (larger amber ones for VIPs and diplomats), a
+/// ring per meeting, and the « now » mark.
+class _DayRibbon extends StatelessWidget {
+  const _DayRibbon({
+    required this.now,
+    required this.appointments,
+    required this.vip,
+    required this.meetings,
+  });
+  final DateTime now;
+  final List<Appointment> appointments;
+  final List<Appointment> vip;
+  final List<DateTime> meetings;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    width: double.infinity,
+    child: CustomPaint(
+      painter: _RibbonPainter(
+        now: now,
+        dots: [for (final a in appointments) a.start],
+        vip: {for (final a in vip) a.id},
+        vipTimes: [for (final a in vip) a.start],
+        meetings: meetings,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+        onInk: Palette.onInk,
+        accent: Palette.accentOnInk,
+      ),
+    ),
+  );
+}
+
+class _RibbonPainter extends CustomPainter {
+  _RibbonPainter({
+    required this.now,
+    required this.dots,
+    required this.vip,
+    required this.vipTimes,
+    required this.meetings,
+    required this.rtl,
+    required this.onInk,
+    required this.accent,
+  });
+  final DateTime now;
+  final List<DateTime> dots;
+  final Set<String> vip;
+  final List<DateTime> vipTimes;
+  final List<DateTime> meetings;
+  final bool rtl;
+  final Color onInk;
+  final Color accent;
+
+  static const _from = 8;
+  static const _to = 19;
+
+  double _x(DateTime t, double w) {
+    final h = t.hour + t.minute / 60;
+    final f = ((h - _from) / (_to - _from)).clamp(0.0, 1.0);
+    final x = 8 + f * (w - 16);
+    return rtl ? w - x : x;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    const y = 12.0;
+    final track = Paint()
+      ..color = onInk.withValues(alpha: .18)
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(8, y), Offset(w - 8, y), track);
+    final nowX = _x(now, w);
+    final done = Paint()
+      ..color = accent
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(rtl ? w - 8 : 8, y), Offset(nowX, y), done);
+    for (final t in meetings) {
+      canvas.drawCircle(
+        Offset(_x(t, w), y),
+        6,
+        Paint()
+          ..color = onInk
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
+    for (final t in dots) {
+      final isVip = vipTimes.contains(t);
+      canvas.drawCircle(
+        Offset(_x(t, w), y),
+        isVip ? 7 : 5,
+        Paint()..color = isVip ? accent : onInk,
+      );
+      if (isVip) {
+        canvas.drawCircle(
+          Offset(_x(t, w), y),
+          10,
+          Paint()
+            ..color = accent.withValues(alpha: .35)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
+    }
+    // Now: a small upright mark.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(nowX, y), width: 4, height: 22),
+        const Radius.circular(2),
+      ),
+      Paint()..color = onInk,
+    );
+    // Hours under the ribbon.
+    for (var h = _from; h <= _to; h += 2) {
+      final tp = TextPainter(
+        text: TextSpan(
+          text: h.toString().padLeft(2, '0'),
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: onInk.withValues(alpha: .6),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final x = _x(DateTime(now.year, now.month, now.day, h), w);
+      tp.paint(canvas, Offset(x - tp.width / 2, y + 14));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RibbonPainter old) =>
+      old.now != now ||
+      old.dots.length != dots.length ||
+      old.onInk != onInk ||
+      old.rtl != rtl;
 }
 
 class _Fact {
@@ -283,20 +491,30 @@ class _FactTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                CountUp(
-                  f.value,
-                  style: TextStyle(
-                    fontFamily: Fonts.serif,
-                    fontSize: 30,
-                    height: 1,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -.6,
-                    color: quiet ? Palette.placeholder : Palette.text,
-                    fontFeatures: [FontFeature.liningFigures()],
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: CountUp(
+                      f.value,
+                      style: TextStyle(
+                        fontFamily: Fonts.serif,
+                        fontSize: 30,
+                        height: 1,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -.6,
+                        color: quiet ? Palette.placeholder : Palette.text,
+                        fontFeatures: [FontFeature.liningFigures()],
+                      ),
+                    ),
                   ),
                 ),
-                Spacer(),
-                Icon(f.icon, size: 20, color: quiet ? Palette.muted : f.color),
+                const SizedBox(width: Space.xs),
+                IconBadge(
+                  f.icon,
+                  color: quiet ? Palette.muted : f.color,
+                  size: 32,
+                ),
               ],
             ),
             SizedBox(height: Space.s),
