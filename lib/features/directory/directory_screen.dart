@@ -467,6 +467,7 @@ class PersonCard extends ConsumerWidget {
             const SizedBox(height: Space.sm),
             NameText(
               person.fullName,
+              maxLines: 2,
               style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
                 fontWeight: phone ? FontWeight.w600 : null,
               ),
