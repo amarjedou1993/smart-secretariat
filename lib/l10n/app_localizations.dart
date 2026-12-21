@@ -6250,6 +6250,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{n} rendez-vous créés.'**
   String repeatCreated(int n);
+
+  /// No description provided for @appointmentResized.
+  ///
+  /// In fr, this message translates to:
+  /// **'Durée changée : {duration}.'**
+  String appointmentResized(String duration);
+
+  /// No description provided for @seriesCancelAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la série'**
+  String get seriesCancelAll;
+
+  /// No description provided for @seriesCancelOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Celui-ci seulement'**
+  String get seriesCancelOne;
+
+  /// No description provided for @seriesCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} rendez-vous annulés'**
+  String seriesCancelled(int n);
+
+  /// No description provided for @seriesApplyAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appliquer aux suivants de la série'**
+  String get seriesApplyAll;
+
+  /// No description provided for @seriesApplyAllHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, objet, lieu, catégorie et durée ; l\'heure de chacun ne change pas.'**
+  String get seriesApplyAllHint;
+
+  /// No description provided for @seriesBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Série'**
+  String get seriesBadge;
 }
 
 class _AppLocalizationsDelegate

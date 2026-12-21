@@ -1025,5 +1025,12 @@
   "repeatDaily": "كل يوم عمل",
   "repeatWeekly": "كل أسبوع",
   "repeatTimes": "{n} مرات",
-  "repeatCreated": "تم إنشاء {n} مواعيد."
+  "repeatCreated": "تم إنشاء {n} مواعيد.",
+  "appointmentResized": "تم تغيير المدة: {duration}.",
+  "seriesCancelAll": "السلسلة كاملة",
+  "seriesCancelOne": "هذا فقط",
+  "seriesCancelled": "تم إلغاء {n} مواعيد",
+  "seriesApplyAll": "تطبيق على المواعيد التالية من السلسلة",
+  "seriesApplyAllHint": "الاسم والموضوع والمكان والفئة والمدة؛ لا يتغير وقت كل موعد.",
+  "seriesBadge": "سلسلة"
 }

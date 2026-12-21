@@ -1,4 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/widgets/modal.dart' show TapOriginRecorder;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/frame_meter.dart';
@@ -64,8 +67,10 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
       darkTheme: buildTheme(locale, scheme),
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => FrameMeter(
-        child: RelocalizeFormErrors(
-          child: CallHost(child: LiveAlerts(child: child!)),
+        child: TapOriginRecorder(
+          child: RelocalizeFormErrors(
+            child: CallHost(child: LiveAlerts(child: child!)),
+          ),
         ),
       ),
     );

@@ -343,7 +343,7 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
   });
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 320);
+  Duration get transitionDuration => const Duration(milliseconds: 420);
 
   @override
   Duration get reverseTransitionDuration => const Duration(milliseconds: 240);
@@ -363,20 +363,47 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
-    // Phones: the window is a sheet, so it rises from the bottom edge.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return FadeTransition(opacity: curved, child: child);
+    }
+    // Phones: the window is a sheet, so it rises from the bottom edge, on
+    // a soft spring.
     if (isPhoneWidth(context)) {
       return SlideTransition(
-        position: Tween(
-          begin: const Offset(0, 1),
-          end: Offset.zero,
-        ).animate(curved),
+        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Motion.spring,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        ),
         child: child,
       );
     }
+    // Wider screens: the window grows out of the card or button that was
+    // tapped (Apple's card-to-detail), and shrinks back into it.
+    final size = MediaQuery.sizeOf(context);
+    final from = TapOrigin.recent;
+    final alignment = from == null
+        ? Alignment.center
+        : Alignment(
+            (from.dx / size.width * 2 - 1).clamp(-1.0, 1.0),
+            (from.dy / size.height * 2 - 1).clamp(-1.0, 1.0),
+          );
+    final grow = CurvedAnimation(
+      parent: animation,
+      curve: Motion.spring,
+      reverseCurve: Curves.easeInCubic,
+    );
     return FadeTransition(
-      opacity: curved,
+      opacity: CurvedAnimation(
+        parent: animation,
+        curve: const Interval(0, .6, curve: Curves.easeOut),
+        reverseCurve: Curves.easeIn,
+      ),
       child: ScaleTransition(
-        scale: Tween(begin: .96, end: 1.0).animate(curved),
+        alignment: alignment,
+        scale: Tween(begin: from == null ? .94 : .82, end: 1.0).animate(grow),
         child: child,
       ),
     );
@@ -498,4 +525,45 @@ class _HeroSheetRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => child;
+}
+
+/// Motion tokens shared by sheets, dialogs and cards.
+abstract final class Motion {
+  /// A soft spring: quick out, a hair of overshoot, settles (≈ iOS
+  /// default spring, damping 0.85).
+  static const Curve spring = Cubic(.2, .9, .25, 1.04);
+}
+
+/// Where the last tap landed, so a window can grow out of the card that
+/// opened it. Fed by [TapOriginRecorder] at the app's root.
+abstract final class TapOrigin {
+  static Offset? _at;
+  static DateTime? _when;
+
+  /// The tap, if it happened in the last half second.
+  static Offset? get recent {
+    final w = _when;
+    if (w == null || DateTime.now().difference(w).inMilliseconds > 600) {
+      return null;
+    }
+    return _at;
+  }
+
+  static void record(Offset p) {
+    _at = p;
+    _when = DateTime.now();
+  }
+}
+
+/// Records every pointer down without taking part in hit testing.
+class TapOriginRecorder extends StatelessWidget {
+  const TapOriginRecorder({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (e) => TapOrigin.record(e.position),
+    child: child,
+  );
 }

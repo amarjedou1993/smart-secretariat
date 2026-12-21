@@ -3602,4 +3602,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String repeatCreated(int n) {
     return 'تم إنشاء $n مواعيد.';
   }
+
+  @override
+  String appointmentResized(String duration) {
+    return 'تم تغيير المدة: $duration.';
+  }
+
+  @override
+  String get seriesCancelAll => 'السلسلة كاملة';
+
+  @override
+  String get seriesCancelOne => 'هذا فقط';
+
+  @override
+  String seriesCancelled(int n) {
+    return 'تم إلغاء $n مواعيد';
+  }
+
+  @override
+  String get seriesApplyAll => 'تطبيق على المواعيد التالية من السلسلة';
+
+  @override
+  String get seriesApplyAllHint =>
+      'الاسم والموضوع والمكان والفئة والمدة؛ لا يتغير وقت كل موعد.';
+
+  @override
+  String get seriesBadge => 'سلسلة';
 }

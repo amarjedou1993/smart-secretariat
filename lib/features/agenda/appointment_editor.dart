@@ -71,6 +71,9 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   /// and how many times in all.
   String _repeat = 'none';
   int _times = 4;
+
+  /// Editing one appointment of a series: also change the later ones.
+  bool _wholeSeries = false;
   late bool _onWall = widget.existing?.onWall ?? false;
   bool _saving = false;
   bool _categoryError = false;
@@ -128,6 +131,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       rescheduledFrom: base?.rescheduledFrom,
       createdBy: base?.createdBy,
       onWall: _onWall,
+      seriesId:
+          base?.seriesId ??
+          (_repeat == 'none'
+              ? null
+              : 's${DateTime.now().microsecondsSinceEpoch}'),
     );
     final Appointment saved;
     final Future<Appointment> work;
@@ -163,6 +171,9 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       // A write the server never confirms (no connection to it) must not
       // look saved either: it would vanish on refresh.
       saved = await work.timeout(const Duration(seconds: 15));
+      if (_wholeSeries && saved.seriesId != null) {
+        await service.updateSeries(saved, await service.seriesOf(saved));
+      }
     } on Object catch (e) {
       // Refused by the server (rules, connection): say so, keep the form,
       // never let the appointment look saved and vanish on refresh.
@@ -290,6 +301,23 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   ),
               ],
             ),
+            if (widget.existing?.seriesId != null) ...[
+              const SizedBox(height: Space.s),
+              Material(
+                type: MaterialType.transparency,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _wholeSeries,
+                  onChanged: (v) => setState(() => _wholeSeries = v),
+                  secondary: Icon(
+                    PhosphorIconsBold.repeat,
+                    color: Palette.text,
+                  ),
+                  title: Text(l.seriesApplyAll, style: text.titleSmall),
+                  subtitle: Text(l.seriesApplyAllHint, style: text.bodySmall),
+                ),
+              ),
+            ],
             if (widget.existing == null && widget.fromVisit == null) ...[
               const SizedBox(height: Space.m),
               Text(l.repeatLabel, style: text.labelMedium),

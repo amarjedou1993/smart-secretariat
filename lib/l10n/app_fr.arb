@@ -2061,5 +2061,26 @@
         "type": "int"
       }
     }
+  },
+  "appointmentResized": "Durée changée : {duration}.",
+  "@appointmentResized": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "seriesCancelAll": "Toute la série",
+  "seriesCancelOne": "Celui-ci seulement",
+  "seriesCancelled": "{n} rendez-vous annulés",
+  "seriesApplyAll": "Appliquer aux suivants de la série",
+  "seriesApplyAllHint": "Nom, objet, lieu, catégorie et durée ; l'heure de chacun ne change pas.",
+  "seriesBadge": "Série",
+  "@seriesCancelled": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }

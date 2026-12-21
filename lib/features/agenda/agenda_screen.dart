@@ -148,6 +148,32 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     ];
     final selected = dayItems.where((a) => a.id == _selectedId).firstOrNull;
 
+    // Dragging a block (day or week view): the editor's « Reporter » and
+    // duration chips stay the way to do it without dragging (WCAG 2.5.7).
+    Future<void> moveTo(Appointment a, DateTime t) async {
+      await ref.read(receptionProvider).reschedule(a, t);
+      if (context.mounted) {
+        toast(
+          context,
+          l.appointmentMovedTo(hm(context, t)),
+          icon: PhosphorIconsBold.clockClockwise,
+        );
+      }
+    }
+
+    Future<void> resizeTo(Appointment a, int minutes) async {
+      await ref
+          .read(receptionProvider)
+          .saveAppointment(a.copyWith(minutes: minutes));
+      if (context.mounted) {
+        toast(
+          context,
+          l.appointmentResized(duration(l, Duration(minutes: minutes))),
+          icon: PhosphorIconsBold.arrowsVertical,
+        );
+      }
+    }
+
     // The day on paper: what the filter shows, cancelled ones left out.
     void printDay(DateTime d, List<Appointment> items) {
       final office = ref.read(officeProvider);
@@ -339,6 +365,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   canEdit: canEdit,
                   onMoved: (d) => _select(_dateOf(d)),
                 ),
+                onMove: canEdit ? moveTo : null,
+                onResize: canEdit ? resizeTo : null,
               ),
             );
           }
@@ -447,20 +475,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                           items: dayItems,
                           selectedId: _selectedId,
                           onSelect: (a) => setState(() => _selectedId = a.id),
-                          onMove: canEdit
-                              ? (a, t) async {
-                                  await ref
-                                      .read(receptionProvider)
-                                      .reschedule(a, t);
-                                  if (context.mounted) {
-                                    toast(
-                                      context,
-                                      l.appointmentMovedTo(hm(context, t)),
-                                      icon: PhosphorIconsBold.clockClockwise,
-                                    );
-                                  }
-                                }
-                              : null,
+                          onMove: canEdit ? moveTo : null,
+                          onResize: canEdit ? resizeTo : null,
                           onCreateAt: canEdit
                               ? (t) async {
                                   final a = await showAppointmentEditor(
@@ -877,11 +893,15 @@ class _DayTimeline extends ConsumerStatefulWidget {
     required this.onSelect,
     this.onCreateAt,
     this.onMove,
+    this.onResize,
   });
 
   /// Drag a block up or down to move it (by quarter hours). The editor's
   /// « Reporter » stays the way to move without dragging.
   final void Function(Appointment, DateTime)? onMove;
+
+  /// Drag a block's lower edge to change its length (quarter hours).
+  final void Function(Appointment, int)? onResize;
 
   final DateTime day;
   final bool isToday;
@@ -909,6 +929,14 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
 
   /// The drag snapped to quarter hours.
   int get _dragMinutes => ((_dragDy / _hourHeight * 60) / 15).round() * 15;
+
+  /// The block whose lower edge is being dragged, and its new length.
+  String? _sizeId;
+  double _sizeDy = 0;
+  int _sizedMinutes(Appointment a) => math.max(
+    15,
+    ((a.minutes + _sizeDy / _hourHeight * 60) / 15).round() * 15,
+  );
 
   DateTime _slotAt(double dy) {
     final minutes = (dy / _hourHeight * 60).clamp(
@@ -1091,7 +1119,12 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                       ? _dragMinutes * _hourHeight / 60
                                       : 0),
                               height: math.max(
-                                a.minutes * _hourHeight / 60 - 4,
+                                (a.id == _sizeId
+                                            ? _sizedMinutes(a)
+                                            : a.minutes) *
+                                        _hourHeight /
+                                        60 -
+                                    4,
                                 40,
                               ),
                               start:
@@ -1144,6 +1177,34 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                         ),
                                       ),
                                     ),
+                                    if (widget.onResize != null &&
+                                        a.status == AppointmentStatus.scheduled)
+                                      _ResizeHandle(
+                                        onStart: () => setState(() {
+                                          _sizeId = a.id;
+                                          _sizeDy = 0;
+                                        }),
+                                        onUpdate: (dy) =>
+                                            setState(() => _sizeDy += dy),
+                                        onEnd: () {
+                                          final m = _sizedMinutes(a);
+                                          setState(() => _sizeId = null);
+                                          if (m != a.minutes) {
+                                            HapticFeedback.mediumImpact();
+                                            widget.onResize!(a, m);
+                                          }
+                                        },
+                                        label: a.id == _sizeId
+                                            ? hm(
+                                                context,
+                                                a.start.add(
+                                                  Duration(
+                                                    minutes: _sizedMinutes(a),
+                                                  ),
+                                                ),
+                                              )
+                                            : null,
+                                      ),
                                     // The new time while dragging.
                                     if (a.id == _dragId)
                                       PositionedDirectional(
@@ -1753,42 +1814,61 @@ class AppointmentDetails extends ConsumerWidget {
     }
 
     Future<void> cancel() async {
-      final ok = await showAppDialog<bool>(
+      // 'one', or 'all' (this one and the later ones of its series).
+      final choice = await showAppDialog<String>(
         context: context,
         builder: (context) => FormDialog(
           title: l.cancelAppointment,
           icon: PhosphorIconsBold.calendarX,
-          maxWidth: 460,
+          maxWidth: 520,
           actions: [
             PillButton(
               label: l.back,
               kind: PillKind.ghost,
               height: 44,
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(),
             ),
+            if (a.seriesId != null)
+              PillButton(
+                label: l.seriesCancelAll,
+                kind: PillKind.ghost,
+                height: 44,
+                onPressed: () => Navigator.of(context).pop('all'),
+              ),
             PillButton(
-              label: l.cancelAppointment,
+              label: a.seriesId != null
+                  ? l.seriesCancelOne
+                  : l.cancelAppointment,
               height: 44,
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(context).pop('one'),
             ),
           ],
           child: Text(l.cancelAppointmentConfirm(isolate(a.visitorName))),
         ),
       );
-      if (!(ok ?? false) || !context.mounted) return;
+      if (choice == null || !context.mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       // In a window (phones): close it, the list below shows the result.
       if (opaque) Navigator.of(context).pop();
       HapticFeedback.mediumImpact();
-      await service.cancel(a);
+      final cancelled = choice == 'all'
+          ? await service.cancelSeries(a, await service.seriesOf(a))
+          : [a];
+      if (choice == 'one') await service.cancel(a);
       showActionToast(
         messenger,
         icon: PhosphorIconsFill.calendarX,
         color: Palette.alert,
-        title: l.appointmentCancelledTitle,
+        title: cancelled.length > 1
+            ? l.seriesCancelled(cancelled.length)
+            : l.appointmentCancelledTitle,
         body: isolate(a.visitorName),
         action: l.undo,
-        onAction: () => service.restore(a),
+        onAction: () async {
+          for (final c in cancelled) {
+            await service.restore(c);
+          }
+        },
       );
     }
 
@@ -1809,6 +1889,12 @@ class AppointmentDetails extends ConsumerWidget {
                     runSpacing: 6,
                     children: [
                       CategoryPill(category: category),
+                      if (a.seriesId != null)
+                        Pill(
+                          label: l.seriesBadge,
+                          icon: PhosphorIconsBold.repeat,
+                          color: Palette.muted,
+                        ),
                       Pill(
                         label: statusLabel(l, a, now),
                         color: a.status == AppointmentStatus.cancelled
@@ -2706,6 +2792,8 @@ class _WeekGrid extends ConsumerStatefulWidget {
     required this.items,
     required this.onOpenDay,
     required this.onOpen,
+    this.onMove,
+    this.onResize,
   });
   final DateTime weekStart;
   final DateTime today;
@@ -2713,12 +2801,28 @@ class _WeekGrid extends ConsumerStatefulWidget {
   final ValueChanged<DateTime> onOpenDay;
   final ValueChanged<Appointment> onOpen;
 
+  /// Drag a block to another time or day; drag its lower edge to resize.
+  final void Function(Appointment, DateTime)? onMove;
+  final void Function(Appointment, int)? onResize;
+
   @override
   ConsumerState<_WeekGrid> createState() => _WeekGridState();
 }
 
 class _WeekGridState extends ConsumerState<_WeekGrid> {
   late final ScrollController _scroll;
+
+  // The block being moved (both axes) or resized, and by how much.
+  String? _dragId;
+  Offset _drag = Offset.zero;
+  String? _sizeId;
+  double _sizeDy = 0;
+
+  int _snap(double dy) => ((dy / _weekHour * 60) / 15).round() * 15;
+  int _days(double dx, double col, bool rtl) =>
+      (dx / col).round() * (rtl ? -1 : 1);
+  int _sized(Appointment a) =>
+      math.max(15, ((a.minutes + _sizeDy / _weekHour * 60) / 15).round() * 15);
 
   @override
   void initState() {
@@ -2885,6 +2989,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                               col,
                               categories,
                               now,
+                              rtl,
                             ),
                           ],
                           if (todayIndex >= 0 &&
@@ -2942,27 +3047,228 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
     double col,
     Map<String, VisitorCategory> categories,
     DateTime now,
+    bool rtl,
   ) {
     final lanes = _DayTimelineState._lanes(items);
     final inner = col - 6;
+    final l = AppLocalizations.of(context);
     return [
       for (final a in items)
         if (a.start.hour >= _firstHour && a.start.hour < _lastHour)
-          PositionedDirectional(
-            key: ValueKey('w-${a.id}'),
-            top: _y(a.start) + 1,
-            height: math.max(a.minutes * _weekHour / 60 - 2, 26),
-            start: start + 3 + inner * lanes[a.id]!.$1 / lanes[a.id]!.$2,
-            width: inner / lanes[a.id]!.$2 - (lanes[a.id]!.$2 > 1 ? 2 : 0),
-            child: _WeekBlock(
-              appointment: a,
-              category: categories[a.categoryId],
-              past: !a.end.isAfter(now),
-              onTap: () => widget.onOpen(a),
-            ),
-          ),
+          () {
+            final moving = a.id == _dragId;
+            final editable =
+                widget.onMove != null &&
+                a.status == AppointmentStatus.scheduled;
+            final minutes = moving ? _snap(_drag.dy) : 0;
+            final days = moving ? _days(_drag.dx, col, rtl) : 0;
+            final shownMinutes = a.id == _sizeId ? _sized(a) : a.minutes;
+            final lane = lanes[a.id]!;
+            return PositionedDirectional(
+              key: ValueKey('w-${a.id}'),
+              top: _y(a.start) + 1 + minutes * _weekHour / 60,
+              height: math.max(shownMinutes * _weekHour / 60 - 2, 26),
+              start:
+                  start + 3 + (moving ? days * col : inner * lane.$1 / lane.$2),
+              width: moving ? inner : inner / lane.$2 - (lane.$2 > 1 ? 2 : 0),
+              child: GestureDetector(
+                onPanStart: editable
+                    ? (_) => setState(() {
+                        _dragId = a.id;
+                        _drag = Offset.zero;
+                      })
+                    : null,
+                onPanUpdate: editable
+                    ? (e) => setState(() => _drag += e.delta)
+                    : null,
+                onPanEnd: editable
+                    ? (_) {
+                        final t = a.start.add(
+                          Duration(
+                            days: _days(_drag.dx, col, rtl),
+                            minutes: _snap(_drag.dy),
+                          ),
+                        );
+                        setState(() => _dragId = null);
+                        if (t != a.start) {
+                          HapticFeedback.mediumImpact();
+                          widget.onMove!(a, t);
+                        }
+                      }
+                    : null,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: AnimatedScale(
+                        duration: const Duration(milliseconds: 160),
+                        scale: moving ? 1.03 : 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: moving ? Elevation.lifted : null,
+                          ),
+                          child: _WeekBlock(
+                            appointment: a,
+                            category: categories[a.categoryId],
+                            past: !a.end.isAfter(now),
+                            onTap: () => widget.onOpen(a),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (widget.onResize != null &&
+                        a.status == AppointmentStatus.scheduled)
+                      _ResizeHandle(
+                        onStart: () => setState(() {
+                          _sizeId = a.id;
+                          _sizeDy = 0;
+                        }),
+                        onUpdate: (dy) => setState(() => _sizeDy += dy),
+                        onEnd: () {
+                          final m = _sized(a);
+                          setState(() => _sizeId = null);
+                          if (m != a.minutes) {
+                            HapticFeedback.mediumImpact();
+                            widget.onResize!(a, m);
+                          }
+                        },
+                        label: a.id == _sizeId
+                            ? hm(
+                                context,
+                                a.start.add(Duration(minutes: _sized(a))),
+                              )
+                            : null,
+                      ),
+                    if (moving)
+                      PositionedDirectional(
+                        end: 4,
+                        top: -16,
+                        child: _DragTag(
+                          text:
+                              '${DateFormat.E(Localizations.localeOf(context).languageCode).format(a.start.add(Duration(days: days)))} '
+                              '${hm(context, a.start.add(Duration(days: days, minutes: minutes)))}',
+                          semantics: l.appointmentMovedTo(''),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }(),
     ];
   }
+}
+
+/// The new day and time shown above a block while it is dragged.
+class _DragTag extends StatelessWidget {
+  const _DragTag({required this.text, required this.semantics});
+  final String text;
+  final String semantics;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
+      decoration: BoxDecoration(
+        color: Palette.ink,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        latinDigits(text),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: Palette.onInk,
+        ),
+      ),
+    ),
+  );
+}
+
+/// A grip on a block's lower edge: drag it to change the length by
+/// quarter hours. The editor's duration chips do the same without
+/// dragging.
+class _ResizeHandle extends StatefulWidget {
+  const _ResizeHandle({
+    required this.onStart,
+    required this.onUpdate,
+    required this.onEnd,
+    this.label,
+  });
+  final VoidCallback onStart;
+  final ValueChanged<double> onUpdate;
+  final VoidCallback onEnd;
+
+  /// The new end time while resizing.
+  final String? label;
+
+  @override
+  State<_ResizeHandle> createState() => _ResizeHandleState();
+}
+
+class _ResizeHandleState extends State<_ResizeHandle> {
+  /// The grip stays faint until the pointer is on it (or it is dragged).
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: 0,
+    right: 0,
+    bottom: -6,
+    height: 14,
+    child: ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.resizeUpDown,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onVerticalDragStart: (_) => widget.onStart(),
+          onVerticalDragUpdate: (e) => widget.onUpdate(e.delta.dy),
+          onVerticalDragEnd: (_) => widget.onEnd(),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 28,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Palette.muted.withValues(
+                    alpha: _hover || widget.label != null ? .6 : .18,
+                  ),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              if (widget.label != null)
+                Positioned(
+                  top: 14,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.s,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Palette.ink,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      widget.label!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.onInk,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _WeekHead extends StatelessWidget {

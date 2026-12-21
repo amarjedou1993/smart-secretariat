@@ -3587,4 +3587,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String repeatCreated(int n) {
     return '$n rendez-vous créés.';
   }
+
+  @override
+  String appointmentResized(String duration) {
+    return 'Durée changée : $duration.';
+  }
+
+  @override
+  String get seriesCancelAll => 'Toute la série';
+
+  @override
+  String get seriesCancelOne => 'Celui-ci seulement';
+
+  @override
+  String seriesCancelled(int n) {
+    return '$n rendez-vous annulés';
+  }
+
+  @override
+  String get seriesApplyAll => 'Appliquer aux suivants de la série';
+
+  @override
+  String get seriesApplyAllHint =>
+      'Nom, objet, lieu, catégorie et durée ; l\'heure de chacun ne change pas.';
+
+  @override
+  String get seriesBadge => 'Série';
 }

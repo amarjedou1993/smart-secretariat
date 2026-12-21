@@ -380,4 +380,50 @@ void main() {
     });
     expect(notices.every((n) => n.appointmentId == a.id), isTrue);
   });
+
+  test(
+    'a repeated series is cancelled or changed from one of its dates on',
+    () async {
+      final auth = FakeAuthRepository();
+      await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          clockProvider.overrideWithValue(_now),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(currentUserProvider, (_, _) {});
+      await container.read(currentUserProvider.future);
+      final service = container.read(receptionProvider);
+      final saved = <Appointment>[];
+      for (var i = 0; i < 4; i++) {
+        saved.add(
+          await service.saveAppointment(
+            Appointment(
+              id: '',
+              hostId: pilotHostId,
+              visitorName: 'Comité du festival',
+              categoryId: 'official',
+              start: DateTime(2026, 12, 8 + 7 * i, 15),
+              seriesId: 'series-test',
+            ),
+          ),
+        );
+      }
+      final series = await service.seriesOf(saved[1]);
+      expect(series.length, 3, reason: 'from the second date on');
+      await service.updateSeries(
+        saved[1].copyWith(subject: 'Budget', minutes: 60),
+        series,
+      );
+      final changed = await service.seriesOf(saved[0]);
+      expect(changed.where((a) => a.subject == 'Budget').length, 2);
+      expect(changed.first.subject, isNull, reason: 'earlier date untouched');
+      final cancelled = await service.cancelSeries(saved[2], changed);
+      expect(cancelled.length, 2);
+      final after = await service.seriesOf(saved[0]);
+      expect(after.where((a) => a.isActive).length, 2);
+    },
+  );
 }

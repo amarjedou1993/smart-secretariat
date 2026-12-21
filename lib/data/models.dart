@@ -395,9 +395,14 @@ class Appointment {
     this.createdBy,
     this.audienceId,
     this.onWall = false,
+    this.seriesId,
   });
 
   final String id;
+
+  /// Shared by every appointment of a repeated series, so the series can
+  /// be changed or cancelled at once.
+  final String? seriesId;
 
   /// Shown in the lobby's « Programme du jour » (wall screen). Off by
   /// default: the agenda stays private unless the secretariat says so.
@@ -436,8 +441,10 @@ class Appointment {
     AppointmentStatus? status,
     DateTime? rescheduledFrom,
     bool? onWall,
+    String? seriesId,
   }) => Appointment(
     id: id ?? this.id,
+    seriesId: seriesId ?? this.seriesId,
     hostId: hostId,
     visitorName: visitorName ?? this.visitorName,
     organisation: organisation ?? this.organisation,
@@ -467,6 +474,7 @@ class Appointment {
     'rescheduledFrom': rescheduledFrom,
     'createdBy': createdBy,
     'audienceId': ?audienceId,
+    'seriesId': ?seriesId,
   };
 
   factory Appointment.fromMap(String id, Map<String, Object?> m) => Appointment(
@@ -486,6 +494,7 @@ class Appointment {
     createdBy: m['createdBy'] as String?,
     audienceId: m['audienceId'] as String?,
     onWall: m['onWall'] == true,
+    seriesId: m['seriesId'] as String?,
   );
 }
 

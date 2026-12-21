@@ -351,6 +351,7 @@ class ReceptionService {
                   minutes: a.minutes,
                   createdBy: _user?.uid,
                   onWall: a.onWall,
+                  seriesId: a.seriesId,
                 )
               : a,
         );
@@ -374,6 +375,68 @@ class ReceptionService {
     _log(AuditAction.appointmentCancelled, a.visitorName);
     await _tellSecretariat(a, NoticeKind.cancelled);
     await _tellPrincipal(a, NoticeKind.cancelled);
+  }
+
+  /// The appointments of [a]'s series from its day on (series last at
+  /// most 12 weeks, so 100 days covers them).
+  Future<List<Appointment>> seriesOf(Appointment a) async {
+    final id = a.seriesId;
+    if (id == null) return [a];
+    final from = DateTime(a.start.year, a.start.month, a.start.day);
+    final all = await _ref
+        .read(agendaRepositoryProvider)
+        .watchRange(a.hostId, from, from.add(const Duration(days: 100)))
+        .first;
+    return [
+      for (final s in all)
+        if (s.seriesId == id) s,
+    ];
+  }
+
+  /// Cancels this appointment and every later one of its series.
+  Future<List<Appointment>> cancelSeries(
+    Appointment a,
+    List<Appointment> series,
+  ) async {
+    final later = [
+      for (final s in series)
+        if (s.isActive && !s.start.isBefore(a.start)) s,
+    ];
+    for (final s in later) {
+      await _ref
+          .read(agendaRepositoryProvider)
+          .setStatus(s.id, AppointmentStatus.cancelled);
+    }
+    _log(AuditAction.appointmentCancelled, '${a.visitorName} ×${later.length}');
+    await _tellSecretariat(a, NoticeKind.cancelled);
+    await _tellPrincipal(a, NoticeKind.cancelled);
+    return later;
+  }
+
+  /// Applies the editor's details (not the time) to the later appointments
+  /// of a series.
+  Future<void> updateSeries(
+    Appointment edited,
+    List<Appointment> series,
+  ) async {
+    for (final s in series) {
+      if (s.id == edited.id || !s.isActive || s.start.isBefore(edited.start)) {
+        continue;
+      }
+      await _ref
+          .read(agendaRepositoryProvider)
+          .save(
+            s.copyWith(
+              visitorName: edited.visitorName,
+              organisation: edited.organisation,
+              categoryId: edited.categoryId,
+              subject: edited.subject,
+              location: edited.location,
+              minutes: edited.minutes,
+              onWall: edited.onWall,
+            ),
+          );
+    }
   }
 
   /// Undo of [cancel], from the confirmation toast.
