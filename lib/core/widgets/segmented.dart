@@ -47,18 +47,48 @@ class Segmented<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The track has no padding: each segment's tap area is the full
-    // height (48 px), and its lifted box is inset inside it.
+    // height (48 px). One lifted thumb slides under the chosen segment,
+    // the way iOS segmented controls move (a fade when motion is reduced).
+    final index = segments.indexWhere((s) => s.value == value);
+    final still = MediaQuery.disableAnimationsOf(context);
     return Container(
       decoration: BoxDecoration(
         color: Palette.inner,
         borderRadius: BorderRadius.circular(Radii.button + 1),
         border: Border.all(color: Palette.border),
       ),
-      child: Row(
-        children: [
-          for (final s in segments)
-            Expanded(child: _segment(context, s, s.value == value)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth / segments.length;
+          return Stack(
+            children: [
+              if (index >= 0 && box.maxWidth.isFinite)
+                AnimatedPositionedDirectional(
+                  duration: still
+                      ? Duration.zero
+                      : const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  start: index * w + 3,
+                  top: 3,
+                  width: w - 6,
+                  height: height - 6,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.button - 2),
+                      color: Palette.card,
+                      boxShadow: Elevation.card,
+                    ),
+                  ),
+                ),
+              Row(
+                children: [
+                  for (final s in segments)
+                    Expanded(child: _segment(context, s, s.value == value)),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -80,19 +110,12 @@ class Segmented<T> extends StatelessWidget {
           },
           child: Padding(
             padding: const EdgeInsets.all(3),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
+            child: Container(
               height: height - 6,
               padding: EdgeInsets.symmetric(
                 horizontal: iconsOnly || s.short != null ? Space.xs : Space.s,
               ),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.button - 2),
-                color: on ? Palette.card : Colors.transparent,
-                boxShadow: on ? Elevation.card : null,
-              ),
               child: ExcludeSemantics(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
