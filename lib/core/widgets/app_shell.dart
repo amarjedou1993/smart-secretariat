@@ -1640,7 +1640,7 @@ class _LanguageToggle extends ConsumerWidget {
           'ar',
           l.languageArabic,
           fontFamily: Fonts.arabic,
-          short: compact ? 'ع' : null,
+          short: compact ? 'عربي' : null,
         ),
       ],
     );

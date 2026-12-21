@@ -102,7 +102,7 @@ class Segmented<T> extends StatelessWidget {
                         const SizedBox(width: Space.xs),
                       if (!iconsOnly || s.icon == null)
                         Text(
-                          s.label,
+                          s.short ?? s.label,
                           maxLines: 1,
                           softWrap: false,
                           style: TextStyle(
