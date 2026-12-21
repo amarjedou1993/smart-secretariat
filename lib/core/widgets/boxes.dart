@@ -43,12 +43,12 @@ BoxDecoration cardDecoration(
     return BoxDecoration(
       color: inner ? Palette.boxInner : Palette.boxOuter,
       borderRadius: BorderRadius.circular(inner ? Radii.inner : Radii.box),
-      border: Border.all(
-        color:
-            borderColor ??
-            (inner ? Palette.text.withValues(alpha: 0.05) : Palette.stroke),
-        width: borderWidth,
-      ),
+      border: inner && borderColor == null
+          ? null
+          : Border.all(
+              color: borderColor ?? Palette.stroke,
+              width: borderWidth,
+            ),
       boxShadow: inner || !shadow ? null : Elevation.card,
     );
   }
@@ -131,9 +131,14 @@ BoxDecoration boxed(BuildContext context, BoxDecoration d) {
   if (!lookBoxed) return d;
   final inner = isInnerBox(context);
   final plainFill = d.gradient == null || d.gradient == Elevation.fill;
+  // Inside a box, a plain grey hairline is dropped (mockups: inner rows
+  // have no frame); a coloured edge stays.
+  final edge = d.border is Border ? (d.border! as Border).top.color : null;
+  final plainEdge =
+      edge == null || edge == Palette.border || edge == Palette.stroke;
   return BoxDecoration(
     borderRadius: BorderRadius.circular(inner ? Radii.inner : Radii.box),
-    border: d.border,
+    border: inner && plainEdge ? null : d.border,
     color: inner || plainFill
         ? (inner ? Palette.boxInner : Palette.boxOuter)
         : null,

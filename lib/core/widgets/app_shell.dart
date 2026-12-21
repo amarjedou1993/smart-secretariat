@@ -1237,14 +1237,8 @@ class _NavItem extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              gradient: selected
-                  ? LinearGradient(
-                      colors: [
-                        Palette.gold.withValues(alpha: .22),
-                        Palette.gold.withValues(alpha: .06),
-                      ],
-                    )
-                  : null,
+              // Mockup sidebar: the page you're on sits in a soft grey pill.
+              color: selected ? Palette.inner : null,
             ),
             child: Row(
               children: [
@@ -1278,21 +1272,6 @@ class _NavItem extends ConsumerWidget {
                   NavBadge(count: count),
                   const SizedBox(width: 8),
                 ],
-                if (selected)
-                  Container(
-                    width: 4,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: Palette.gold,
-                      borderRadius: BorderRadius.circular(2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Palette.gold.withValues(alpha: .6),
-                          blurRadius: 8,
-                        ),
-                      ],
-                    ),
-                  ),
               ],
             ),
           ),
@@ -1432,19 +1411,7 @@ class _BottomNav extends ConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // A small spring: the bar and icon overshoot a touch and
-              // settle, like a native tab bar.
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 360),
-                curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
-                width: on ? 22 : 0,
-                height: 3,
-                margin: const EdgeInsets.only(bottom: 7),
-                decoration: BoxDecoration(
-                  color: Palette.gold,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+              // Mockup: the active tab is the filled icon in ink, no bar.
               AnimatedScale(
                 duration: const Duration(milliseconds: 360),
                 curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
@@ -1518,16 +1485,6 @@ class _BottomNav extends ConsumerWidget {
                 item(
                   icon: PhosphorIconsBold.list,
                   selectedIcon: PhosphorIconsFill.list,
-                  leading: Container(
-                    padding: const EdgeInsets.all(1.5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: overflowSelected ? Palette.gold : Palette.line,
-                      ),
-                    ),
-                    child: GoldAvatar(initials: user?.initials ?? '', size: 24),
-                  ),
                   label: l.menu,
                   on: overflowSelected,
                   dot: menuWaits,
@@ -2769,7 +2726,14 @@ class NavBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = count.urgent ? Palette.alert : Palette.gold;
+    // Tab icons: a small red counter (mockups). Sidebar: a quiet grey
+    // pill, red-tinted only when something is urgent.
+    final fill = compact
+        ? Palette.urgent
+        : (count.urgent ? Palette.urgentSoft : Palette.innerHigh);
+    final ink = compact
+        ? Palette.onInk
+        : (count.urgent ? Palette.urgent : Palette.muted);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
       // Never from scale 0: a flat transform breaks the semantics tree.
@@ -2787,11 +2751,9 @@ class NavBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: compact ? c : c.withValues(alpha: .16),
+          color: fill,
           borderRadius: BorderRadius.circular(11),
-          border: compact
-              ? Border.all(color: Palette.night, width: 2)
-              : Border.all(color: c.withValues(alpha: .35)),
+          border: compact ? Border.all(color: Palette.card, width: 2) : null,
         ),
         child: Text(
           count.count > 99 ? '99+' : '${count.count}',
@@ -2799,7 +2761,7 @@ class NavBadge extends StatelessWidget {
             fontSize: 11,
             height: 1,
             fontWeight: FontWeight.w700,
-            color: compact ? Palette.night : c,
+            color: ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),

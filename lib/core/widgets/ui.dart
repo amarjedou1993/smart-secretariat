@@ -314,13 +314,10 @@ class IconBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
+    // Ivoire: a soft squircle tile, tinted by its colour, no ring.
     decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: RadialGradient(
-        center: Alignment(-.3, -.4),
-        colors: [color.withValues(alpha: .30), color.withValues(alpha: .10)],
-      ),
-      border: Border.all(color: color.withValues(alpha: .25)),
+      borderRadius: BorderRadius.circular(size * .3),
+      color: Palette.soft(color),
     ),
     child: Icon(icon, size: size * .5, color: color),
   );

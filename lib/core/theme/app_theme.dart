@@ -26,7 +26,9 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       ? FontWeight.w600
       : FontWeight.w400;
   // A sans title is set a touch tighter, as display sans faces are.
-  final displaySpacing = lookSansTitles && !isArabic ? -.4 : null;
+  final displaySpacing = lookSansTitles && !isArabic ? -.5 : null;
+  // Mockups: big titles in a calm w500, section and card titles w600.
+  final bigWeight = isArabic ? FontWeight.w600 : FontWeight.w500;
   final fallback = isArabic ? const [Fonts.arabic] : null;
 
   // Lining, tabular figures everywhere: old-style digits
@@ -51,24 +53,18 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
   );
 
   final textTheme = TextTheme(
-    displayLarge: t(
-      display,
-      72,
-      displayWeight,
-      height: 1,
-      spacing: displaySpacing,
-    ),
+    displayLarge: t(display, 72, bigWeight, height: 1, spacing: displaySpacing),
     displayMedium: t(
       display,
       46,
-      displayWeight,
+      bigWeight,
       height: 1.05,
       spacing: displaySpacing,
     ),
     displaySmall: t(
       display,
       38,
-      displayWeight,
+      bigWeight,
       height: 1.1,
       spacing: displaySpacing,
     ),
@@ -81,17 +77,17 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     ),
     headlineSmall: t(
       display,
-      24,
+      21,
       displayWeight,
       height: 1.2,
       spacing: displaySpacing,
     ),
     titleLarge: t(
       display,
-      21,
+      18,
       displayWeight,
-      height: 1.2,
-      spacing: displaySpacing,
+      height: 1.25,
+      spacing: isArabic ? null : -.2,
     ),
     titleMedium: t(body, 16, FontWeight.w600),
     bodyLarge: t(body, 16, FontWeight.w400, height: 1.5),

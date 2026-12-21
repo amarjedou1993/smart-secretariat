@@ -117,14 +117,13 @@ class RoundIconButton extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Palette.stroke),
-              color: Palette.surfaceHigh,
-              boxShadow: Elevation.card,
+              border: Border.all(color: Palette.border),
+              color: Palette.card,
             ),
             child: Icon(
               icon,
-              size: 20,
-              color: onPressed == null ? Palette.muted : Palette.gold,
+              size: 22,
+              color: onPressed == null ? Palette.muted : Palette.text,
             ),
           ),
         ),
@@ -144,16 +143,16 @@ class RoundIconButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 5),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Palette.gold,
+              color: Palette.urgent,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Palette.night, width: 2),
+              border: Border.all(color: Palette.page, width: 2),
             ),
             child: Text(
               '$badge',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Palette.night,
+                color: Palette.onInk,
                 height: 1,
               ),
             ),

@@ -17,7 +17,6 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/theme/daylight.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -279,34 +278,42 @@ class WelcomeScreen extends ConsumerWidget {
               else
                 // One row when each tile keeps its label whole; on a portrait
                 // tablet, two balanced rows (3 + 2) instead of broken words.
-                Column(
-                  children: [
-                    for (final row in _statRows(
-                      stats.length,
-                      page.maxWidth >= 900 ? stats.length : 3,
-                    )) ...[
-                      if (row.first > 0) SizedBox(height: Space.m),
-                      Row(
-                        children: [
-                          for (final i in row) ...[
-                            if (i != row.first) SizedBox(width: Space.m),
-                            Expanded(
-                              child: Reveal(
-                                index: 1 + i,
-                                child: _StatTile(
-                                  icon: stats[i].$1,
-                                  value: stats[i].$2,
-                                  label: stats[i].$3,
-                                  accent: _accents[i % _accents.length],
-                                  onTap: () => context.go(stats[i].$4),
+                // Mockup: the figures sit together in one box.
+                Container(
+                  padding: const EdgeInsets.all(Space.sm),
+                  decoration: cardDecoration(context),
+                  child: BoxLevel.inside(
+                    context,
+                    Column(
+                      children: [
+                        for (final row in _statRows(
+                          stats.length,
+                          page.maxWidth >= 900 ? stats.length : 3,
+                        )) ...[
+                          if (row.first > 0) SizedBox(height: Space.s),
+                          Row(
+                            children: [
+                              for (final i in row) ...[
+                                if (i != row.first) SizedBox(width: Space.s),
+                                Expanded(
+                                  child: Reveal(
+                                    index: 1 + i,
+                                    child: _StatTile(
+                                      icon: stats[i].$1,
+                                      value: stats[i].$2,
+                                      label: stats[i].$3,
+                                      accent: _accents[i % _accents.length],
+                                      onTap: () => context.go(stats[i].$4),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          ],
+                              ],
+                            ],
+                          ),
                         ],
-                      ),
-                    ],
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               if (upcoming != null) ...[
                 SizedBox(height: Space.xl),
@@ -577,7 +584,7 @@ class _StatTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                IconBadge(icon, color: accent, size: 40),
+                Icon(icon, size: 22, color: Palette.muted),
                 const Spacer(),
                 CountUp(
                   value,
@@ -859,168 +866,60 @@ class _HeroBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final locale = ar ? 'ar' : 'fr';
-    final light = daylightAt(now);
     final hhmm = latinDigits(DateFormat.Hm(locale).format(now));
     final date = withHijri(
       latinDigits(DateFormat.yMMMMEEEEd(locale).format(now)),
       ref.watch(hijriTodayProvider),
       ar: ar,
     );
-    final otherGreeting = ar
-        ? (now.hour < 13 ? 'Bonjour' : 'Bonsoir')
-        : (now.hour < 13 ? 'صباح الخير' : 'مساء الخير');
 
+    // Mockup « Bonjour, Secrétariat »: no banner box. The date, a large
+    // greeting and the status on the page itself; the clock in light
+    // figures on the other side; the bell beside it.
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= 760;
-        return Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(color: Palette.gold.withValues(alpha: .28)),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                Palette.surfaceLow,
-                Color.lerp(Palette.surfaceTop, light.glow, .35)!,
-              ],
+        final words = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              date[0].toUpperCase() + date.substring(1),
+              style: text.bodyLarge?.copyWith(
+                color: Palette.muted,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            boxShadow: Elevation.lifted,
-          ),
-          child: Stack(
+            const SizedBox(height: Space.s),
+            Text(
+              greeting,
+              style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+            const MinisterAvailability(large: true),
+          ],
+        );
+        return Padding(
+          padding: const EdgeInsets.only(top: Space.s),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned.fill(
-                child: StarLattice(
-                  cell: 40,
-                  color: Palette.accent.withValues(alpha: 0.05),
-                ),
-              ),
-              // The crest, large and faint, as a watermark.
-              PositionedDirectional(
-                end: wide ? 220 : -60,
-                top: wide ? -70 : -40,
-                child: Opacity(
-                  opacity: .07,
-                  child: BrandMark(size: wide ? 380 : 260),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(wide ? Space.xl : Space.l),
-                child: Flex(
-                  direction: wide ? Axis.horizontal : Axis.vertical,
-                  crossAxisAlignment: wide
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: wide ? 3 : 0,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Consumer(
-                            builder: (context, ref, _) => SectionLabel(
-                              ref.watch(settingsProvider).ministry(ar),
-                              color: Palette.gold,
-                            ),
-                          ),
-                          SizedBox(height: Space.s),
-                          Text(
-                            greeting,
-                            style: wide
-                                ? text.displayMedium
-                                : text.headlineMedium,
-                          ),
-                          SizedBox(height: Space.xs),
-                          Text(
-                            otherGreeting,
-                            textDirection: ar
-                                ? TextDirection.ltr
-                                : TextDirection.rtl,
-                            style: TextStyle(
-                              fontFamily: ar ? Fonts.serif : Fonts.arabic,
-                              fontSize: 21,
-                              color: Palette.gold.withValues(alpha: .85),
-                            ),
-                          ),
-                          SizedBox(height: wide ? Space.m : Space.s),
-                          OrnamentDivider(width: 140),
-                          const SizedBox(height: Space.m),
-                          const MinisterAvailability(large: true),
-                          if (wide) ...[
-                            const SizedBox(height: Space.m),
-                            Text(
-                              l.homeSubtitle,
-                              style: text.bodyMedium?.copyWith(
-                                color: Palette.muted,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    if (wide)
-                      const SizedBox(width: Space.xl)
-                    else
-                      const SizedBox(height: Space.l),
-                    if (wide)
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SunArc(
-                            time: now,
-                            semanticLabel: l.sunArcLabel(hhmm),
-                            width: 260,
-                          ),
-                          const SizedBox(height: Space.s),
-                          Text(hhmm, style: _clock(56)),
-                          const SizedBox(height: Space.xs),
-                          Text(
-                            date[0].toUpperCase() + date.substring(1),
-                            style: text.bodyMedium?.copyWith(
-                              color: Palette.muted,
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(hhmm, style: _clock(44)),
-                                const SizedBox(height: 4),
-                                Text(
-                                  date[0].toUpperCase() + date.substring(1),
-                                  style: text.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                          SunArc(
-                            time: now,
-                            semanticLabel: l.sunArcLabel(hhmm),
-                            width: 120,
-                          ),
-                        ],
-                      ),
+              Expanded(child: words),
+              const SizedBox(width: Space.l),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const NoticeBell(),
+                  if (wide) ...[
+                    const SizedBox(height: Space.sm),
+                    Text(hhmm, style: _clock(46)),
                   ],
-                ),
-              ),
-              // Notifications, where every other page has them.
-              const PositionedDirectional(
-                top: Space.m,
-                end: Space.m,
-                child: NoticeBell(),
+                ],
               ),
             ],
           ),

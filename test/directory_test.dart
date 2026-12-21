@@ -126,6 +126,8 @@ void main() {
     await tester.tap(findText('Se connecter'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(findText("Gérer l'annuaire").first);
+    await tester.pumpAndSettle();
     await tester.tap(findText("Gérer l'annuaire").first);
     await tester.pumpAndSettle();
     expect(find.byType(DirectoryAdminScreen), findsOneWidget);

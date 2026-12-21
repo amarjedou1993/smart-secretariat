@@ -323,14 +323,12 @@ class _NowCard extends ConsumerWidget {
     final body = Row(
       children: [
         Container(
-          width: 56,
-          height: 56,
+          width: 52,
+          height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            shape: lookBoxed ? BoxShape.rectangle : BoxShape.circle,
-            borderRadius: lookBoxed ? BorderRadius.circular(Radii.inner) : null,
-            color: accent.withValues(alpha: lookBoxed ? .2 : .14),
-            border: Border.all(color: accent.withValues(alpha: .5)),
+            borderRadius: BorderRadius.circular(14),
+            color: Palette.soft(accent),
           ),
           child: Icon(icon, color: accent, size: 24),
         ),
@@ -392,14 +390,10 @@ class _NowCard extends ConsumerWidget {
       padding: const EdgeInsets.all(Space.card),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(cardRadius(context)),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: lookBoxed
-              ? [Color.lerp(Palette.boxOuter, accent, .12)!, Palette.boxOuter]
-              : [Color.lerp(Palette.surfaceHigh, accent, .1)!, Palette.surface],
-        ),
-        border: Border.all(color: accent.withValues(alpha: .35)),
+        // A plain white box: the colour lives in the small tile and the
+        // kicker only (mockup « Maintenant »).
+        color: Palette.card,
+        border: Border.all(color: Palette.border),
         boxShadow: Elevation.card,
       ),
       child: LayoutBuilder(

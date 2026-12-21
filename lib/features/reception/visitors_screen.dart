@@ -278,7 +278,7 @@ class VisitCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final v = visit;
     final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
-    final color = categoryColor(category);
+
     final now = ref.watch(minuteProvider);
     final role = ref.watch(currentUserProvider).value?.role;
     final appointment = v.appointmentId == null
@@ -427,36 +427,14 @@ class VisitCard extends ConsumerWidget {
             container: true,
             label: '${l.queuePosition(position)}, ${v.visitorName}',
             child: Container(
-              decoration: boxed(
-                context,
-                BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.card),
-                  border: Border.all(
-                    color: first
-                        ? Palette.gold.withValues(alpha: .75)
-                        : Palette.stroke,
-                    width: first ? 1.3 : 1,
-                  ),
-                  gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [
-                      Color.alphaBlend(
-                        color.withValues(alpha: first ? .16 : .07),
-                        Palette.surfaceTop,
-                      ),
-                      Palette.surfaceLow,
-                    ],
-                  ),
-                  boxShadow: [
-                    ...Elevation.card,
-                    if (first)
-                      BoxShadow(
-                        color: Palette.gold.withValues(alpha: .16),
-                        blurRadius: 30,
-                      ),
-                  ],
-                ),
+              // Mockup: the next visitor in a white box with a thin
+              // amber frame; the others in soft grey rows, no frame.
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.inner),
+                color: first ? Palette.card : Palette.inner,
+                border: first
+                    ? Border.all(color: Palette.accent, width: 1.5)
+                    : null,
               ),
               clipBehavior: Clip.antiAlias,
               child: LayoutBuilder(
@@ -481,19 +459,19 @@ class VisitCard extends ConsumerWidget {
                                 child: Text(
                                   l.queueFirst.toUpperCase(),
                                   style: text.labelSmall?.copyWith(
-                                    color: Palette.gold,
+                                    color: Palette.accent,
                                   ),
                                 ),
                               ),
                             Text(
                               isolate(v.visitorName),
-                              style: text.headlineSmall?.copyWith(fontSize: 21),
+                              style: text.titleLarge,
                             ),
                             if (v.organisation != null)
                               Text(
                                 isolate(v.organisation!),
                                 style: text.bodyMedium?.copyWith(
-                                  color: Palette.gold,
+                                  color: first ? Palette.accent : Palette.muted,
                                 ),
                               ),
                             const SizedBox(height: Space.s),
@@ -538,17 +516,11 @@ class VisitCard extends ConsumerWidget {
                     ],
                   );
                   return Container(
-                    // Category colour as a slim edge on the reading side.
-                    decoration: BoxDecoration(
-                      border: BorderDirectional(
-                        start: BorderSide(color: color, width: 4),
-                      ),
-                    ),
                     padding: const EdgeInsetsDirectional.fromSTEB(
-                      Space.m + 2,
-                      Space.m + 2,
+                      Space.m,
+                      Space.m,
                       Space.s,
-                      Space.m + 2,
+                      Space.m,
                     ),
                     child: narrow
                         // Phones: who, from where, how long. One action at most.
@@ -576,17 +548,14 @@ class VisitCard extends ConsumerWidget {
                                             child: Text(
                                               l.queueFirst.toUpperCase(),
                                               style: text.labelSmall?.copyWith(
-                                                color: Palette.gold,
+                                                color: Palette.accent,
                                               ),
                                             ),
                                           ),
                                         NameText(
                                           v.visitorName,
                                           maxLines: 2,
-                                          style: text.titleLarge?.copyWith(
-                                            fontSize: 21,
-                                            height: 1.2,
-                                          ),
+                                          style: text.titleLarge,
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
@@ -600,7 +569,9 @@ class VisitCard extends ConsumerWidget {
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           style: text.bodySmall?.copyWith(
-                                            color: color,
+                                            color: first
+                                                ? Palette.accent
+                                                : Palette.muted,
                                           ),
                                         ),
                                       ],
@@ -719,6 +690,7 @@ class _VisitDetails extends ConsumerWidget {
     final v = visit;
     final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
     final color = categoryColor(category);
+
     final now = ref.watch(minuteProvider);
     final role = ref.watch(currentUserProvider).value?.role;
     final service = ref.read(receptionProvider);
@@ -888,39 +860,26 @@ class _Position extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Mockup: the next one in an ink disc, the others in a thin ring.
     final number = Container(
-      width: 46,
-      height: 46,
+      width: 40,
+      height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: highlight
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Palette.gold, Palette.gold],
-              )
-            : null,
-        color: highlight ? null : Palette.surfaceHigh,
-        border: Border.all(
-          color: highlight ? Colors.transparent : Palette.stroke,
-        ),
-        boxShadow: highlight
-            ? [
-                BoxShadow(
-                  color: Palette.accent.withValues(alpha: 0.33),
-                  blurRadius: 18,
-                ),
-              ]
-            : null,
+        color: highlight ? Palette.ink : null,
+        border: highlight
+            ? null
+            : Border.all(color: Palette.border, width: 1.5),
       ),
       child: Text(
         '$position',
         style: TextStyle(
-          fontFamily: Fonts.serif,
-          fontSize: 24,
+          fontFamily: Fonts.sans,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
           height: 1,
-          color: highlight ? Palette.night : Palette.gold,
+          color: highlight ? Palette.onInk : Palette.text,
           fontFeatures: const [FontFeature.liningFigures()],
         ),
       ),
