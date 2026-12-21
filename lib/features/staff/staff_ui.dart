@@ -221,20 +221,8 @@ class AudienceCard extends ConsumerWidget {
         context,
         BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(
-            color: r.isOpen ? color.withValues(alpha: .55) : Palette.stroke,
-          ),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              Color.alphaBlend(
-                color.withValues(alpha: r.isOpen ? .13 : .04),
-                Palette.surfaceTop,
-              ),
-              Palette.surfaceLow,
-            ],
-          ),
+          border: Border.all(color: Palette.border),
+          color: Palette.card,
           boxShadow: Elevation.card,
         ),
       ),

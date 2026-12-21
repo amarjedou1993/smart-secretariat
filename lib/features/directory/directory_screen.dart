@@ -229,7 +229,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Palette.gold.withValues(alpha: .16),
+                        color: Palette.inner,
                         borderRadius: BorderRadius.circular(99),
                       ),
                       child: Text(

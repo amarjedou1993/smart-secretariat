@@ -3520,4 +3520,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get callLive => 'مكالمة جارية';
+
+  @override
+  String callFrom(String name) {
+    return '$name يتصل بك';
+  }
+
+  @override
+  String callTo(String name) {
+    return 'تتصل بـ $name';
+  }
+
+  @override
+  String callLiveWith(String name) {
+    return 'في مكالمة مع $name';
+  }
 }

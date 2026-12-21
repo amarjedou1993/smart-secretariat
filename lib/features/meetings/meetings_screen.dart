@@ -210,20 +210,12 @@ class MeetingCard extends ConsumerWidget {
         context,
         BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
+          // The meeting going on now is framed; the rest stay calm.
           border: Border.all(
-            color: live ? _live.withValues(alpha: .6) : Palette.stroke,
+            color: live ? _live : Palette.border,
+            width: live ? 1.5 : 1,
           ),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              Color.alphaBlend(
-                accent.withValues(alpha: live ? .14 : .07),
-                Palette.surfaceTop,
-              ),
-              Palette.surfaceLow,
-            ],
-          ),
+          color: Palette.card,
           boxShadow: Elevation.card,
         ),
       ),

@@ -24,6 +24,7 @@ import '../../app/staff.dart'
 import '../../app/summons.dart' show todaySummonsProvider;
 import '../../data/models.dart';
 import '../../features/notifications/notification_center.dart' show NoticeBell;
+import '../../features/reception/reception_ui.dart' show RoundIconButton;
 import '../../features/search/command_palette.dart'
     show SearchLauncher, showCommandPalette;
 import '../../l10n/app_localizations.dart';
@@ -799,7 +800,7 @@ class _PageState extends State<_Page> {
                     ],
                   ),
                 ),
-                const NoticeBell(),
+                const HeaderTools(),
                 if (!compact) ...[
                   const SizedBox(width: Space.l),
                   const HeaderClock(),
@@ -1077,15 +1078,9 @@ class _Sidebar extends ConsumerWidget {
             ),
             ModeSwitchLink(),
             SizedBox(height: Space.s),
-            // Look and language share one row, so the page list keeps
-            // its height on a 900 px screen.
-            Row(
-              children: [
-                Expanded(flex: 3, child: _LookToggle(compact: true)),
-                SizedBox(width: Space.s),
-                Expanded(flex: 2, child: _LanguageToggle(compact: true)),
-              ],
-            ),
+            // The look moved to the page header, beside the bell (Amar,
+            // 21 Dec): the language gets the whole row and its full names.
+            _LanguageToggle(),
             SizedBox(height: Space.m),
             _UserCard(),
             BuildTag(),
@@ -1107,15 +1102,42 @@ class _FoldButton extends ConsumerWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Points the way the sidebar will move.
     final towardsStart = !collapsed;
-    return IconButton(
-      tooltip: collapsed ? l.sidebarExpand : l.sidebarCollapse,
-      onPressed: () => ref.read(sidebarCollapsedProvider.notifier).toggle(),
-      icon: Icon(
-        (towardsStart != rtl)
-            ? PhosphorIconsBold.caretDoubleLeft
-            : PhosphorIconsBold.caretDoubleRight,
-        size: 20,
-        color: Palette.muted,
+    // A small soft square with the sidebar glyph, as in Apple's apps:
+    // quiet beside the brand, still a full thumb to tap.
+    return Tooltip(
+      message: collapsed ? l.sidebarExpand : l.sidebarCollapse,
+      child: Semantics(
+        button: true,
+        label: collapsed ? l.sidebarExpand : l.sidebarCollapse,
+        child: InkWell(
+          onTap: () => ref.read(sidebarCollapsedProvider.notifier).toggle(),
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.button),
+          ),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: Palette.inner,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Transform.flip(
+                  // The panel side of the glyph sits on the sidebar's side.
+                  flipX: (towardsStart == rtl),
+                  child: Icon(
+                    PhosphorIconsBold.sidebarSimple,
+                    size: 18,
+                    color: Palette.muted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1643,6 +1665,112 @@ class _LanguageToggle extends ConsumerWidget {
           short: compact ? 'عربي' : null,
         ),
       ],
+    );
+  }
+}
+
+/// The bell and, beside it, the look button (Amar, 21 Dec 2026).
+class HeaderTools extends StatelessWidget {
+  const HeaderTools({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      LookButton(),
+      SizedBox(width: Space.s),
+      NoticeBell(),
+    ],
+  );
+}
+
+/// Round header button showing the current look (sun, moon, half or
+/// device). A tap opens a small menu of the four choices.
+class LookButton extends ConsumerWidget {
+  const LookButton({super.key});
+
+  static IconData iconOf(LookMode m) => switch (m) {
+    LookMode.auto => PhosphorIconsBold.circleHalf,
+    LookMode.light => PhosphorIconsBold.sun,
+    LookMode.night => PhosphorIconsBold.moon,
+    LookMode.device => PhosphorIconsBold.deviceMobile,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final mode = ref.watch(lookModeProvider);
+    String name(LookMode m) => switch (m) {
+      LookMode.auto => l.lookAuto,
+      LookMode.light => l.lookLight,
+      LookMode.night => l.lookNight,
+      LookMode.device => l.lookDevice,
+    };
+    String hint(LookMode m) => switch (m) {
+      LookMode.auto => l.lookAutoHint,
+      LookMode.device => l.lookDeviceHint,
+      LookMode.light => l.lookLightHint,
+      LookMode.night => l.lookNightHint,
+    };
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, Space.s),
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(Palette.card),
+        side: WidgetStatePropertyAll(BorderSide(color: Palette.border)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.inner),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.xs)),
+      ),
+      menuChildren: [
+        for (final m in LookMode.values)
+          MenuItemButton(
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              ref.read(lookModeProvider.notifier).set(m);
+            },
+            leadingIcon: Icon(iconOf(m), size: 20, color: Palette.text),
+            trailingIcon: m == mode
+                ? Icon(PhosphorIconsBold.check, size: 18, color: Palette.accent)
+                : const SizedBox(width: Space.m),
+            style: ButtonStyle(
+              minimumSize: const WidgetStatePropertyAll(Size(260, 52)),
+              shape: WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name(m),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: m == mode ? FontWeight.w600 : FontWeight.w500,
+                    color: Palette.text,
+                  ),
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 220),
+                  child: Text(
+                    hint(m),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, color: Palette.muted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+      builder: (context, menu, _) => RoundIconButton(
+        icon: iconOf(mode),
+        tooltip: '${l.lookTitle} · ${name(mode)}',
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+      ),
     );
   }
 }

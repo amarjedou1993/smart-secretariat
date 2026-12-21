@@ -332,22 +332,8 @@ class InstructionCard extends ConsumerWidget {
           context,
           BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color: i.isOpen || i.status == InstructionStatus.done
-                  ? color.withValues(alpha: .5)
-                  : Palette.stroke,
-            ),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                Color.alphaBlend(
-                  color.withValues(alpha: .1),
-                  Palette.surfaceTop,
-                ),
-                Palette.surfaceLow,
-              ],
-            ),
+            border: Border.all(color: Palette.border),
+            color: Palette.card,
             boxShadow: Elevation.card,
           ),
         ),

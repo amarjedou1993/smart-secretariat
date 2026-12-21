@@ -39,7 +39,7 @@ class OrganMonogram extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [Palette.card, Palette.card],
         ),
-        border: Border.all(color: Palette.gold.withValues(alpha: .55)),
+        border: Border.all(color: Palette.border),
       ),
       child: Padding(
         padding: EdgeInsets.all(size * .1),

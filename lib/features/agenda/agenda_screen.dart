@@ -600,20 +600,11 @@ class _WeekStrip extends StatelessWidget {
                   height: compact ? 78 : 84,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(compact ? 16 : 20),
-                    color: isSel ? Palette.selected : Palette.surface,
+                    color: isSel ? Palette.ink : Palette.card,
                     border: Border.all(
-                      color: isSel ? Palette.gold : Palette.line,
-                      width: isSel ? 1.4 : 1,
+                      color: isSel ? Palette.ink : Palette.border,
                     ),
-                    boxShadow: isSel
-                        ? [
-                            BoxShadow(
-                              color: Palette.accent.withValues(alpha: 0.2),
-                              blurRadius: 24,
-                              spreadRadius: -6,
-                            ),
-                          ]
-                        : null,
+                    boxShadow: isSel ? Elevation.card : null,
                   ),
                   // Scales down instead of overflowing with large text sizes.
                   child: FittedBox(
@@ -628,7 +619,11 @@ class _WeekStrip extends StatelessWidget {
                           overflow: TextOverflow.fade,
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
-                                color: isToday ? Palette.gold : Palette.muted,
+                                color: isSel
+                                    ? Palette.onInk
+                                    : (isToday
+                                          ? Palette.accent
+                                          : Palette.muted),
                                 fontSize: compact ? 11 : null,
                               ),
                         ),
@@ -639,14 +634,14 @@ class _WeekStrip extends StatelessWidget {
                             fontFamily: Fonts.serif,
                             fontSize: compact ? 24 : 30,
                             height: 1.1,
-                            color: isSel || isToday
-                                ? Palette.text
-                                : Palette.muted,
+                            color: isSel
+                                ? Palette.onInk
+                                : (isToday ? Palette.text : Palette.muted),
                             fontFeatures: const [FontFeature.liningFigures()],
                           ),
                         ),
                         SizedBox(height: compact ? Space.xs : Space.s),
-                        _CountDots(count: count, highlight: isSel),
+                        _CountDots(count: count, onInk: isSel),
                       ],
                     ),
                   ),
@@ -665,9 +660,9 @@ class _WeekStrip extends StatelessWidget {
 }
 
 class _CountDots extends StatelessWidget {
-  const _CountDots({required this.count, required this.highlight});
+  const _CountDots({required this.count, required this.onInk});
   final int count;
-  final bool highlight;
+  final bool onInk;
 
   @override
   Widget build(BuildContext context) {
@@ -684,9 +679,7 @@ class _CountDots extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: highlight || i == 0
-                    ? Palette.gold
-                    : Palette.gold.withValues(alpha: .45),
+                color: onInk ? Palette.onInk : Palette.muted,
               ),
             ),
         ],
@@ -1054,35 +1047,14 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
             curve: Curves.easeOut,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
-                colors: [
-                  Color.alphaBlend(
-                    color.withValues(alpha: active ? .34 : .24),
-                    Palette.surface,
-                  ),
-                  Color.alphaBlend(
-                    color.withValues(alpha: active ? .16 : .10),
-                    Palette.surface,
-                  ),
-                ],
+              color: Color.alphaBlend(
+                color.withValues(alpha: active ? .16 : .10),
+                Palette.card,
               ),
-              border: Border.all(
-                color: widget.selected
-                    ? color
-                    : color.withValues(alpha: _hover ? .7 : .4),
-                width: widget.selected ? 1.5 : 1,
-              ),
-              boxShadow: widget.selected
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: .25),
-                        blurRadius: 22,
-                        spreadRadius: -4,
-                      ),
-                    ]
+              border: widget.selected
+                  ? Border.all(color: color, width: 1.5)
                   : null,
+              boxShadow: widget.selected ? Elevation.card : null,
             ),
             clipBehavior: Clip.antiAlias,
             child: LayoutBuilder(
@@ -1166,7 +1138,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                         child: done
                             ? Icon(
                                 PhosphorIconsFill.checkCircle,
-                                color: Palette.gold,
+                                color: Palette.ok,
                                 size: 20,
                               )
                             : CategoryPill(category: widget.category),
@@ -1301,7 +1273,6 @@ class _NextCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final a = appointment;
-    final color = categoryColor(category);
     final started = !now.isBefore(a.start);
     return Material(
       type: MaterialType.transparency,
@@ -1312,8 +1283,8 @@ class _NextCard extends StatelessWidget {
           padding: const EdgeInsets.all(Space.m),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: color.withValues(alpha: .5)),
-            color: color.withValues(alpha: .08),
+            border: Border.all(color: Palette.accent, width: 1.5),
+            color: Palette.card,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1323,11 +1294,11 @@ class _NextCard extends StatelessWidget {
                   Text(
                     hm(context, a.start),
                     style: text.headlineSmall?.copyWith(
-                      color: color,
+                      color: Palette.accent,
                       // Times stay in the serif's lining figures in
                       // both languages.
                       fontFamily: Fonts.serif,
-                      fontWeight: FontWeight.w400,
+                      fontWeight: FontWeight.w600,
                       fontFeatures: serifFeatures,
                     ),
                   ),
@@ -1341,7 +1312,7 @@ class _NextCard extends StatelessWidget {
                           : l.inDuration(duration(l, a.start.difference(now))),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.labelMedium?.copyWith(color: color),
+                      style: text.labelMedium?.copyWith(color: Palette.muted),
                     ),
                   ),
                 ],
@@ -1855,7 +1826,6 @@ class _DayCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final a = appointment;
-    final color = categoryColor(category);
     final cancelled = a.status == AppointmentStatus.cancelled;
     final over =
         a.status == AppointmentStatus.done ||
@@ -1876,41 +1846,20 @@ class _DayCard extends StatelessWidget {
             tag: appointmentHeroTag(a),
             radius: 18,
             child: Container(
-              decoration: boxed(
-                context,
-                BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: live ? Palette.gold : color.withValues(alpha: .35),
-                    width: live ? 1.4 : 1,
-                  ),
-                  // Solid, so the card lifts off the page pattern.
-                  color: Color.alphaBlend(
-                    color.withValues(alpha: live ? .12 : .06),
-                    Palette.surface,
-                  ),
-                  boxShadow: live
-                      ? [
-                          ...Elevation.card,
-                          BoxShadow(
-                            color: Palette.accent.withValues(alpha: 0.2),
-                            blurRadius: 24,
-                            spreadRadius: -6,
-                          ),
-                        ]
-                      : Elevation.card,
+              // Calm like the mockup: a white card, the appointment going
+              // on now framed in amber; the category says itself in the pill.
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                color: Palette.card,
+                border: Border.all(
+                  color: live ? Palette.accent : Palette.border,
+                  width: live ? 1.5 : 1,
                 ),
+                boxShadow: Elevation.card,
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
                 children: [
-                  PositionedDirectional(
-                    start: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 4,
-                    child: ColoredBox(color: color),
-                  ),
                   Padding(
                     padding: const EdgeInsetsDirectional.fromSTEB(
                       Space.card,
@@ -1990,7 +1939,7 @@ class _DayCard extends StatelessWidget {
                                     ? PhosphorIconsBold.caretLeft
                                     : PhosphorIconsBold.caretRight),
                           size: over ? 20 : 24,
-                          color: over ? Palette.gold : Palette.muted,
+                          color: over ? Palette.ok : Palette.muted,
                         ),
                       ],
                     ),
@@ -2013,9 +1962,8 @@ class _LiveTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
     decoration: BoxDecoration(
-      color: Palette.gold.withValues(alpha: .16),
+      color: Palette.soft(Palette.accent),
       borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: Palette.gold.withValues(alpha: .5)),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -2025,7 +1973,7 @@ class _LiveTag extends StatelessWidget {
           height: 6,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Palette.gold,
+            color: Palette.accent,
           ),
         ),
         const SizedBox(width: Space.xs),
@@ -2034,7 +1982,7 @@ class _LiveTag extends StatelessWidget {
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: Palette.gold,
+            color: Palette.accent,
           ),
         ),
       ],
@@ -2770,7 +2718,7 @@ class _WeekHead extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Space.xs),
-            _CountDots(count: count, highlight: today),
+            _CountDots(count: count, onInk: false),
           ],
         ),
       ),
@@ -2854,11 +2802,8 @@ class _WeekBlockState extends State<_WeekBlock> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   color: Color.alphaBlend(
-                    color.withValues(alpha: _hover ? .32 : .22),
-                    Palette.surface,
-                  ),
-                  border: Border.all(
-                    color: color.withValues(alpha: _hover ? .8 : .45),
+                    color.withValues(alpha: _hover ? .18 : .11),
+                    Palette.card,
                   ),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -2995,7 +2940,7 @@ class _PrayerBlock extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Palette.gold.withValues(alpha: .28)),
+          border: Border.all(color: Palette.border),
           color: Palette.gold.withValues(alpha: .05),
         ),
         clipBehavior: Clip.antiAlias,

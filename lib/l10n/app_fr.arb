@@ -1980,5 +1980,29 @@
   "loginSampleKicker": "Prochain à entrer · 12 min",
   "loginSampleTime": "09:00 · Conseil de cabinet",
   "loginSampleSign": "3 parapheurs à signer",
-  "callLive": "En communication"
+  "callLive": "En communication",
+  "callFrom": "{name} vous appelle",
+  "@callFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callTo": "Vous appelez {name}",
+  "@callTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "callLiveWith": "En communication avec {name}",
+  "@callLiveWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -16,7 +16,7 @@ import '../../l10n/app_localizations.dart';
 /// Colour of a visitor category, from its alert style: gold for special
 /// guests (diplomats, VIP), warm sand for priority, sage for the others.
 Color categoryColor(VisitorCategory? c) => switch (c?.alert) {
-  AlertStyle.special => Palette.gold,
+  AlertStyle.special => Palette.violet,
   AlertStyle.priority => Palette.accent,
   _ => Palette.muted,
 };
@@ -216,7 +216,7 @@ class EmptyState extends StatelessWidget {
                     Palette.gold.withValues(alpha: .04),
                   ],
                 ),
-                border: Border.all(color: Palette.gold.withValues(alpha: .25)),
+                border: Border.all(color: Palette.border),
               ),
               child: Icon(icon, color: Palette.gold, size: 36),
             ),

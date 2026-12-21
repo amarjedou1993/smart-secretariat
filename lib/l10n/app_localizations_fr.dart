@@ -3505,4 +3505,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callLive => 'En communication';
+
+  @override
+  String callFrom(String name) {
+    return '$name vous appelle';
+  }
+
+  @override
+  String callTo(String name) {
+    return 'Vous appelez $name';
+  }
+
+  @override
+  String callLiveWith(String name) {
+    return 'En communication avec $name';
+  }
 }

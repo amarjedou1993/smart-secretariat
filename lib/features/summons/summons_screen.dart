@@ -156,13 +156,9 @@ class SummonCard extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: urgency.withValues(alpha: .6)),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [urgency.withValues(alpha: .10), Palette.surface],
-        ),
-        color: Palette.card.withValues(alpha: 0.95),
+        border: Border.all(color: Palette.border),
+        color: Palette.card,
+        boxShadow: Elevation.card,
       ),
       padding: const EdgeInsets.all(Space.m),
       child: LayoutBuilder(

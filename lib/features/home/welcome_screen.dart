@@ -898,7 +898,7 @@ class _HeroBanner extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const NoticeBell(),
+                  const HeaderTools(),
                   if (wide) ...[
                     const SizedBox(height: Space.sm),
                     Text(hhmm, style: _clock(46)),
@@ -985,7 +985,7 @@ class _PhoneTop extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: Space.m),
-          const NoticeBell(),
+          const HeaderTools(),
           const SizedBox(width: 12),
           GoldAvatar(initials: initials, size: 44),
         ],

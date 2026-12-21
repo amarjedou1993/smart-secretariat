@@ -38,8 +38,9 @@ class MinisterAvailability extends ConsumerWidget {
       padding: EdgeInsetsDirectional.only(start: 6, end: canSwitch ? 6 : 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: color.withValues(alpha: .14),
-        border: Border.all(color: color.withValues(alpha: .45)),
+        // Soft tint, no frame: the dot and the switch carry the colour,
+        // the words stay in ink so they read in Ivoire and Nuit alike.
+        color: available ? Palette.okSoft : Palette.urgentSoft,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -52,7 +53,7 @@ class MinisterAvailability extends ConsumerWidget {
             child: Icon(
               available ? PhosphorIconsBold.check : PhosphorIconsBold.minus,
               size: large ? 16 : 14,
-              color: Palette.night,
+              color: Palette.onInk,
             ),
           ),
           const SizedBox(width: 8),
@@ -66,8 +67,8 @@ class MinisterAvailability extends ConsumerWidget {
                 key: ValueKey(available),
                 style: TextStyle(
                   fontSize: large ? 15 : 13,
-                  fontWeight: FontWeight.w700,
-                  color: color,
+                  fontWeight: FontWeight.w600,
+                  color: Palette.text,
                 ),
               ),
             ),
@@ -121,8 +122,8 @@ class _MiniSwitch extends StatelessWidget {
       borderRadius: BorderRadius.circular(99),
       // A full colour track when on, as on the phone's own switches, so
       // its state never reads as "off".
-      color: on ? color : Palette.surfaceHigh,
-      border: Border.all(color: on ? color : Palette.ghost),
+      color: on ? color : Palette.innerHigh,
+      border: Border.all(color: on ? color : Palette.border),
     ),
     child: AnimatedAlign(
       duration: const Duration(milliseconds: 240),
@@ -133,7 +134,12 @@ class _MiniSwitch extends StatelessWidget {
       child: Container(
         width: 16,
         height: 16,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.text),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          // A white knob on the green track, as on the phone's own switch.
+          color: on ? Palette.onInk : Palette.card,
+          boxShadow: Elevation.card,
+        ),
       ),
     ),
   );

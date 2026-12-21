@@ -1003,5 +1003,8 @@
   "loginSampleKicker": "التالي للدخول · 12 د",
   "loginSampleTime": "09:00 · اجتماع الديوان",
   "loginSampleSign": "3 ملفات للتوقيع",
-  "callLive": "مكالمة جارية"
+  "callLive": "مكالمة جارية",
+  "callFrom": "{name} يتصل بك",
+  "callTo": "تتصل بـ {name}",
+  "callLiveWith": "في مكالمة مع {name}"
 }

@@ -419,9 +419,7 @@ class _Board extends ConsumerWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Radii.field),
                       color: Palette.surface,
-                      border: Border.all(
-                        color: Palette.gold.withValues(alpha: .5),
-                      ),
+                      border: Border.all(color: Palette.border),
                     ),
                     child: Row(
                       children: [
@@ -838,9 +836,7 @@ class _Next extends ConsumerWidget {
                           padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Palette.gold.withValues(alpha: .7),
-                            ),
+                            border: Border.all(color: Palette.border),
                           ),
                           child: ClipOval(
                             child: PersonPortrait(

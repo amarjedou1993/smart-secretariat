@@ -6118,6 +6118,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En communication'**
   String get callLive;
+
+  /// No description provided for @callFrom.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} vous appelle'**
+  String callFrom(String name);
+
+  /// No description provided for @callTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous appelez {name}'**
+  String callTo(String name);
+
+  /// No description provided for @callLiveWith.
+  ///
+  /// In fr, this message translates to:
+  /// **'En communication avec {name}'**
+  String callLiveWith(String name);
 }
 
 class _AppLocalizationsDelegate

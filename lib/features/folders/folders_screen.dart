@@ -508,7 +508,7 @@ class FolderCard extends ConsumerWidget {
           folderStatusColor(f.status),
         ),
       if (f.visaed && !forwarded)
-        (PhosphorIconsBold.sealCheck, l.folderVisaed, Palette.gold),
+        (PhosphorIconsBold.sealCheck, l.folderVisaed, Palette.ok),
       if (f.isWaiting && f.dueAt != null)
         (
           PhosphorIconsBold.calendarBlank,
@@ -523,38 +523,22 @@ class FolderCard extends ConsumerWidget {
         onTap: () => showFolderSheet(context, f, heroTag: 'folder-${f.id}'),
         semanticLabel: f.subject,
         child: Container(
-          decoration: boxed(
-            context,
-            BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(
-                color:
-                    late ||
-                        f.priority == FolderPriority.veryUrgent && f.isWaiting
-                    ? Palette.alert.withValues(alpha: .5)
-                    : Palette.stroke,
-              ),
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [
-                  Color.alphaBlend(
-                    color.withValues(alpha: .07),
-                    Palette.surface,
-                  ),
-                  Palette.surfaceLow,
-                ],
-              ),
-              boxShadow: Elevation.card,
+          // A calm white card like the mockup: the priority speaks in the
+          // pill and the kicker above the group, never as a stripe or tint.
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.card),
+            color: Palette.card,
+            border: Border.all(
+              color: late ? Palette.alert : Palette.border,
+              width: late ? 1.5 : 1,
             ),
+            boxShadow: Elevation.card,
           ),
           clipBehavior: Clip.antiAlias,
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // The priority, as a coloured edge.
-                Container(width: 4, color: color),
                 Expanded(
                   child: Padding(
                     padding: EdgeInsets.all(phone ? Space.m : Space.card),
@@ -1058,8 +1042,8 @@ class _WantedBanner extends ConsumerWidget {
       padding: EdgeInsets.all(Space.m),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
-        color: Palette.gold.withValues(alpha: .1),
-        border: Border.all(color: Palette.gold.withValues(alpha: .55)),
+        color: Palette.card,
+        border: Border.all(color: Palette.accent, width: 1.5),
       ),
       child: Row(
         children: [

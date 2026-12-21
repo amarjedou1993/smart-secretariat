@@ -280,8 +280,8 @@ class _VipFieldsState extends State<VipFields> {
       padding: const EdgeInsets.all(Space.m),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.field),
-        color: Palette.gold.withValues(alpha: .06),
-        border: Border.all(color: Palette.gold.withValues(alpha: .3)),
+        color: Palette.inner,
+        border: Border.all(color: Palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -159,7 +159,7 @@ class _Top extends ConsumerWidget {
           const Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              NoticeBell(),
+              HeaderTools(),
               SizedBox(height: Space.l),
               HeaderClock(showDate: false),
             ],
@@ -181,7 +181,7 @@ class _Top extends ConsumerWidget {
                 ),
               ),
             ),
-            const NoticeBell(),
+            const HeaderTools(),
             if (phone) ...[
               const SizedBox(width: Space.sm),
               GoldAvatar(initials: initials, size: 44),

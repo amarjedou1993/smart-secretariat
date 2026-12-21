@@ -73,7 +73,7 @@ class LineAvatar extends ConsumerWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Palette.surfaceHigh,
-          border: Border.all(color: Palette.gold.withValues(alpha: .6)),
+          border: Border.all(color: Palette.border),
         ),
         child: Icon(
           PhosphorIconsBold.headset,
@@ -147,6 +147,10 @@ class _CallPanel extends ConsumerWidget {
     final s = session;
     final c = ref.read(callControllerProvider.notifier);
     final name = lineName(l, s.otherLine, s.otherName);
+    // The caller's function under the name: « Secrétaire général ».
+    final person = ref.watch(linePersonProvider(s.otherLine));
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final role = person == null ? null : (ar ? person.titleAr : person.titleFr);
     final ringing =
         s.phase == CallPhase.incoming || s.phase == CallPhase.dialing;
     final status = switch (s.phase) {
@@ -185,15 +189,20 @@ class _CallPanel extends ConsumerWidget {
           else
             Icon(PhosphorIconsFill.phoneIncoming, size: 16, color: Palette.ok),
           const SizedBox(width: Space.s),
-          Text(
-            live
-                ? l.callLive
-                : '${s.outgoing ? l.callDialing : l.callIncoming} · Smart Secretariat',
-            style: TextStyle(
-              fontFamily: Fonts.sans,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: live ? Palette.ok : Palette.text,
+          Flexible(
+            child: Text(
+              // Who is on the line, said at once at the top (Amar, 21 Dec).
+              live
+                  ? l.callLiveWith(name)
+                  : (s.outgoing ? l.callTo(name) : l.callFrom(name)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: Fonts.sans,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: live ? Palette.ok : Palette.text,
+              ),
             ),
           ),
         ],
@@ -331,6 +340,21 @@ class _CallPanel extends ConsumerWidget {
                             height: 1.2,
                           ),
                         ),
+                        if (role != null && role.isNotEmpty) ...[
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            role,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: Fonts.sans,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Palette.accent,
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: Space.s),
                         if (status != null)
                           Text(
