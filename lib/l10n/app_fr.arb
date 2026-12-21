@@ -2041,5 +2041,25 @@
   "daySheetPrint": "Imprimer la journée",
   "daySheetFile": "programme",
   "daySheetColTime": "Heure",
-  "daySheetColSeen": "Reçu"
+  "daySheetColSeen": "Reçu",
+  "repeatLabel": "Répéter",
+  "repeatNone": "Une fois",
+  "repeatDaily": "Chaque jour ouvré",
+  "repeatWeekly": "Chaque semaine",
+  "repeatTimes": "{n} fois",
+  "repeatCreated": "{n} rendez-vous créés.",
+  "@repeatTimes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@repeatCreated": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

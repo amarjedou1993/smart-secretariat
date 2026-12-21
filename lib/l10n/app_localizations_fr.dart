@@ -3565,4 +3565,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get daySheetColSeen => 'Reçu';
+
+  @override
+  String get repeatLabel => 'Répéter';
+
+  @override
+  String get repeatNone => 'Une fois';
+
+  @override
+  String get repeatDaily => 'Chaque jour ouvré';
+
+  @override
+  String get repeatWeekly => 'Chaque semaine';
+
+  @override
+  String repeatTimes(int n) {
+    return '$n fois';
+  }
+
+  @override
+  String repeatCreated(int n) {
+    return '$n rendez-vous créés.';
+  }
 }

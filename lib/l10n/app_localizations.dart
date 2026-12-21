@@ -6214,6 +6214,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Reçu'**
   String get daySheetColSeen;
+
+  /// No description provided for @repeatLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répéter'**
+  String get repeatLabel;
+
+  /// No description provided for @repeatNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fois'**
+  String get repeatNone;
+
+  /// No description provided for @repeatDaily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque jour ouvré'**
+  String get repeatDaily;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque semaine'**
+  String get repeatWeekly;
+
+  /// No description provided for @repeatTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} fois'**
+  String repeatTimes(int n);
+
+  /// No description provided for @repeatCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} rendez-vous créés.'**
+  String repeatCreated(int n);
 }
 
 class _AppLocalizationsDelegate

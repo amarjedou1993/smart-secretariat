@@ -3580,4 +3580,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get daySheetColSeen => 'استُقبل';
+
+  @override
+  String get repeatLabel => 'تكرار';
+
+  @override
+  String get repeatNone => 'مرة واحدة';
+
+  @override
+  String get repeatDaily => 'كل يوم عمل';
+
+  @override
+  String get repeatWeekly => 'كل أسبوع';
+
+  @override
+  String repeatTimes(int n) {
+    return '$n مرات';
+  }
+
+  @override
+  String repeatCreated(int n) {
+    return 'تم إنشاء $n مواعيد.';
+  }
 }

@@ -66,6 +66,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       widget.existing?.categoryId ?? widget.fromVisit?.categoryId;
   late DateTime _start = widget.start;
   late int _minutes = widget.existing?.minutes ?? 30;
+
+  /// New appointments only: 'none', 'daily' (working days) or 'weekly',
+  /// and how many times in all.
+  String _repeat = 'none';
+  int _times = 4;
   late bool _onWall = widget.existing?.onWall ?? false;
   bool _saving = false;
   bool _categoryError = false;
@@ -140,7 +145,18 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
         await service.reschedule(kept, _start);
         return kept.copyWith(start: _start);
       } else {
-        return service.saveAppointment(a);
+        final first = await service.saveAppointment(a);
+        // The copies, one by one: working days skip the weekend.
+        var at = _start;
+        for (var n = 1; _repeat != 'none' && n < _times; n++) {
+          do {
+            at = at.add(Duration(days: _repeat == 'weekly' ? 7 : 1));
+          } while (_repeat == 'daily' &&
+              (at.weekday == DateTime.saturday ||
+                  at.weekday == DateTime.sunday));
+          await service.saveAppointment(a.copyWith(start: at));
+        }
+        return first;
       }
     }();
     try {
@@ -163,8 +179,22 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       );
       return;
     }
-    if (mounted) Navigator.of(context).pop(saved);
+    if (!mounted) return;
+    if (_repeat != 'none') {
+      toast(context, AppLocalizations.of(context).repeatCreated(_times));
+    }
+    Navigator.of(context).pop(saved);
   }
+
+  Widget _chip(String label, bool on, VoidCallback onTap) => ChoiceChip(
+    label: Text(label),
+    selected: on,
+    onSelected: (_) => onTap(),
+    showCheckmark: false,
+    selectedColor: Palette.selected,
+    side: BorderSide(color: on ? Palette.gold : Palette.line),
+    labelStyle: TextStyle(color: on ? Palette.gold : Palette.text),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -260,6 +290,42 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   ),
               ],
             ),
+            if (widget.existing == null && widget.fromVisit == null) ...[
+              const SizedBox(height: Space.m),
+              Text(l.repeatLabel, style: text.labelMedium),
+              const SizedBox(height: Space.s),
+              Wrap(
+                spacing: Space.s,
+                runSpacing: Space.s,
+                children: [
+                  for (final (k, label) in [
+                    ('none', l.repeatNone),
+                    ('daily', l.repeatDaily),
+                    ('weekly', l.repeatWeekly),
+                  ])
+                    _chip(
+                      label,
+                      _repeat == k,
+                      () => setState(() => _repeat = k),
+                    ),
+                ],
+              ),
+              if (_repeat != 'none') ...[
+                const SizedBox(height: Space.s),
+                Wrap(
+                  spacing: Space.s,
+                  runSpacing: Space.s,
+                  children: [
+                    for (final n in const [2, 4, 8, 12])
+                      _chip(
+                        l.repeatTimes(n),
+                        _times == n,
+                        () => setState(() => _times = n),
+                      ),
+                  ],
+                ),
+              ],
+            ],
             const SizedBox(height: Space.l),
             TextFormField(
               controller: _subject,

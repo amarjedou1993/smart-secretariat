@@ -1019,5 +1019,11 @@
   "daySheetPrint": "طباعة اليوم",
   "daySheetFile": "programme",
   "daySheetColTime": "الساعة",
-  "daySheetColSeen": "استُقبل"
+  "daySheetColSeen": "استُقبل",
+  "repeatLabel": "تكرار",
+  "repeatNone": "مرة واحدة",
+  "repeatDaily": "كل يوم عمل",
+  "repeatWeekly": "كل أسبوع",
+  "repeatTimes": "{n} مرات",
+  "repeatCreated": "تم إنشاء {n} مواعيد."
 }
