@@ -232,6 +232,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               },
             ),
             ProtocolTimeNote(start: _start, minutes: _minutes),
+            ConflictNote(
+              start: _start,
+              minutes: _minutes,
+              exceptId: widget.existing?.id,
+            ),
             const SizedBox(height: Space.m),
             Text(l.durationLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),
@@ -379,6 +384,74 @@ class CategoryChoice extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Warns, without blocking, when the chosen time overlaps another
+/// appointment of the same agenda: « Chevauche S.E. l'Ambassadeur (09:00 –
+/// 09:45) ».
+class ConflictNote extends ConsumerWidget {
+  const ConflictNote({
+    super.key,
+    required this.start,
+    required this.minutes,
+    this.exceptId,
+  });
+
+  final DateTime start;
+  final int minutes;
+  final String? exceptId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final end = start.add(Duration(minutes: minutes));
+    final week =
+        ref.watch(weekAgendaProvider(mondayOf(start))).value ?? const [];
+    final clash = week
+        .where(
+          (a) =>
+              a.id != exceptId &&
+              a.status != AppointmentStatus.cancelled &&
+              a.start.isBefore(end) &&
+              a.end.isAfter(start),
+        )
+        .firstOrNull;
+    if (clash == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s),
+      child: Semantics(
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.all(Space.sm),
+          decoration: BoxDecoration(
+            color: Palette.soft(Palette.accent),
+            borderRadius: BorderRadius.circular(Radii.field),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(PhosphorIconsBold.warning, size: 18, color: Palette.accent),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: Text(
+                  l.agendaConflict(
+                    isolate(clash.visitorName),
+                    hmRange(context, clash.start, clash.end),
+                  ),
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: Palette.text,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

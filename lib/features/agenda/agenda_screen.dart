@@ -194,12 +194,23 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     ),
                   ),
                   const SizedBox(width: Space.s),
-                  _ViewSwitch(
-                    view: _view,
-                    withWeek: box.maxWidth >= _weekMin,
-                    iconsOnly: box.maxWidth < 900,
-                    onChanged: _setView,
-                  ),
+                  // Phones: one round button flips day ⇄ month, so the
+                  // week's dates keep their room.
+                  if (box.maxWidth < 600)
+                    RoundIconButton(
+                      icon: _month
+                          ? PhosphorIconsBold.rows
+                          : PhosphorIconsBold.calendarDots,
+                      tooltip: _month ? l.agendaViewDay : l.agendaViewMonth,
+                      onPressed: () => _setView(_month ? 'day' : 'month'),
+                    )
+                  else
+                    _ViewSwitch(
+                      view: _view,
+                      withWeek: box.maxWidth >= _weekMin,
+                      iconsOnly: box.maxWidth < 900,
+                      onChanged: _setView,
+                    ),
                   if (canEdit) ...[
                     const SizedBox(width: Space.m),
                     LayoutBuilder(
@@ -367,6 +378,17 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                           items: dayItems,
                           selectedId: _selectedId,
                           onSelect: (a) => setState(() => _selectedId = a.id),
+                          onCreateAt: canEdit
+                              ? (t) async {
+                                  final a = await showAppointmentEditor(
+                                    context,
+                                    start: t,
+                                  );
+                                  if (a != null) {
+                                    setState(() => _selectedId = a.id);
+                                  }
+                                }
+                              : null,
                         ),
                       ),
                     ),
@@ -760,12 +782,17 @@ class _DayTimeline extends ConsumerStatefulWidget {
     required this.items,
     required this.selectedId,
     required this.onSelect,
+    this.onCreateAt,
   });
 
   final DateTime day;
   final bool isToday;
   final List<Appointment> items;
   final String? selectedId;
+
+  /// Tap on a free slot: a new appointment starting there (people who
+  /// manage the agenda only).
+  final ValueChanged<DateTime>? onCreateAt;
   final ValueChanged<Appointment> onSelect;
 
   @override
@@ -774,6 +801,24 @@ class _DayTimeline extends ConsumerStatefulWidget {
 
 class _DayTimelineState extends ConsumerState<_DayTimeline> {
   late final ScrollController _scroll;
+
+  /// The quarter hour under the mouse, shown as a ghost « + 10:30 » slot.
+  DateTime? _hover;
+
+  DateTime _slotAt(double dy) {
+    final minutes = (dy / _hourHeight * 60).clamp(
+      0,
+      (_lastHour - _firstHour) * 60 - 30,
+    );
+    final q = (minutes / 15).floor() * 15;
+    final d = widget.day;
+    return DateTime(
+      d.year,
+      d.month,
+      d.day,
+      _firstHour,
+    ).add(Duration(minutes: q.toInt()));
+  }
 
   @override
   void initState() {
@@ -846,6 +891,57 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                             ),
                           ),
                         ),
+                        // Free slots: hover shows « + 10:30 », a tap opens
+                        // a new appointment there (Apple Calendar style).
+                        if (widget.onCreateAt != null)
+                          PositionedDirectional(
+                            start: _gutter,
+                            end: Space.m,
+                            top: 0,
+                            bottom: 0,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              onHover: (e) {
+                                final t = _slotAt(e.localPosition.dy);
+                                if (t != _hover) setState(() => _hover = t);
+                              },
+                              onExit: (_) => setState(() => _hover = null),
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTapUp: (e) => widget.onCreateAt!(
+                                  _slotAt(e.localPosition.dy),
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (widget.onCreateAt != null && _hover != null)
+                          PositionedDirectional(
+                            start: _gutter,
+                            end: Space.m,
+                            top: _y(_hover!) + 2,
+                            height: _hourHeight / 2 - 4,
+                            child: IgnorePointer(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.sm,
+                                ),
+                                alignment: AlignmentDirectional.centerStart,
+                                decoration: BoxDecoration(
+                                  color: Palette.inner,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Palette.border),
+                                ),
+                                child: Text(
+                                  '+ ${hm(context, _hover!)}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Palette.muted,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         for (var h = _firstHour; h <= _lastHour; h++)
                           PositionedDirectional(
                             start: 0,

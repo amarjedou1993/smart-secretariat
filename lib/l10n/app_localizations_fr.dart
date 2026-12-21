@@ -3529,4 +3529,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nextMonth => 'Mois suivant';
+
+  @override
+  String agendaConflict(String name, String time) {
+    return 'Ce créneau chevauche $name ($time).';
+  }
 }

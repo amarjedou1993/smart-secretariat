@@ -3544,4 +3544,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextMonth => 'الشهر التالي';
+
+  @override
+  String agendaConflict(String name, String time) {
+    return 'هذا الموعد يتداخل مع $name ($time).';
+  }
 }

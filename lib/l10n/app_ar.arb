@@ -1009,5 +1009,6 @@
   "callLiveWith": "في مكالمة مع {name}",
   "agendaViewMonth": "شهر",
   "previousMonth": "الشهر السابق",
-  "nextMonth": "الشهر التالي"
+  "nextMonth": "الشهر التالي",
+  "agendaConflict": "هذا الموعد يتداخل مع {name} ({time})."
 }

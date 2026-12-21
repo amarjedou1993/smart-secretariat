@@ -2007,5 +2007,16 @@
   },
   "agendaViewMonth": "Mois",
   "previousMonth": "Mois précédent",
-  "nextMonth": "Mois suivant"
+  "nextMonth": "Mois suivant",
+  "agendaConflict": "Ce créneau chevauche {name} ({time}).",
+  "@agendaConflict": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

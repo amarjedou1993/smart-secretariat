@@ -6154,6 +6154,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mois suivant'**
   String get nextMonth;
+
+  /// No description provided for @agendaConflict.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce créneau chevauche {name} ({time}).'**
+  String agendaConflict(String name, String time);
 }
 
 class _AppLocalizationsDelegate

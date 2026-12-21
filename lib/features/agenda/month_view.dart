@@ -194,9 +194,11 @@ class _DayCell extends StatelessWidget {
               builder: (context, box) {
                 // How many chips fit under the day number.
                 final room = ((box.maxHeight - 30) / 22).floor();
+                // With a « + n » line, that line takes its own room.
+                final withMore = ((box.maxHeight - 30 - 16) / 22).floor();
                 final shown = compact
                     ? 0
-                    : (items.length > room ? room - 1 : items.length).clamp(
+                    : (items.length > room ? withMore : items.length).clamp(
                         0,
                         items.length,
                       );
