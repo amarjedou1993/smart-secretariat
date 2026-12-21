@@ -1196,7 +1196,7 @@ class _BannerCardState extends State<_BannerCard>
                         const SizedBox(height: Space.s),
                         PillButton(
                           label: l.admit,
-                          height: 38,
+                          height: 48,
                           icon: const Icon(PhosphorIconsBold.signIn, size: 16),
                           onPressed: widget.onAdmit,
                         ),
@@ -1204,12 +1204,20 @@ class _BannerCardState extends State<_BannerCard>
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: widget.onClose,
-                  icon: Icon(
-                    PhosphorIconsBold.x,
-                    size: 18,
-                    color: Palette.muted,
+                // Banners float above the navigator (no overlay for a
+                // tooltip): the name goes to screen readers directly.
+                Semantics(
+                  button: true,
+                  label: MaterialLocalizations.of(context).closeButtonLabel,
+                  onTap: widget.onClose,
+                  excludeSemantics: true,
+                  child: IconButton(
+                    onPressed: widget.onClose,
+                    icon: Icon(
+                      PhosphorIconsBold.x,
+                      size: 18,
+                      color: Palette.muted,
+                    ),
                   ),
                 ),
               ],

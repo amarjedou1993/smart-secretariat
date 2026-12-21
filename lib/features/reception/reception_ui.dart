@@ -105,25 +105,35 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Tooltip(
-      message: tooltip,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Palette.border),
-              color: Palette.card,
-            ),
-            child: Icon(
-              icon,
-              size: 22,
-              color: onPressed == null ? Palette.muted : Palette.text,
+    // One node for screen readers: a button named by its tooltip, even
+    // when a menu anchor wraps it.
+    final button = Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: tooltip,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Tooltip(
+        message: tooltip,
+        excludeFromSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Palette.border),
+                color: Palette.card,
+              ),
+              child: Icon(
+                icon,
+                size: 22,
+                color: onPressed == null ? Palette.muted : Palette.text,
+              ),
             ),
           ),
         ),

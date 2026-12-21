@@ -112,7 +112,7 @@ class Scheme {
     accentSoft: Color(0xFFFEF3C7),
     urgent: Color(0xFFB91C1C),
     urgentSoft: Color(0xFFFEE2E2),
-    ok: Color(0xFF15803D),
+    ok: Color(0xFF166534),
     okSoft: Color(0xFFDCFCE7),
     info: Color(0xFF1D4ED8),
     infoSoft: Color(0xFFDBEAFE),

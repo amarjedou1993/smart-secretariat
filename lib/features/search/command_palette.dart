@@ -86,7 +86,7 @@ class SearchLauncher extends StatelessWidget {
       onTap: () => showCommandPalette(context),
       child: ExcludeSemantics(
         child: Container(
-          height: 44,
+          height: 48,
           padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
           decoration: BoxDecoration(
             color: Palette.surface.withValues(alpha: .7),

@@ -8,7 +8,7 @@ import 'package:smart_secretariat/app/theme_mode.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 
-/// Phones: every tappable thing is big enough for a thumb (Android: 48 dp)
+/// Phones and tablets: every tappable thing is big enough for a thumb (Android: 48 dp)
 /// and has a name a screen reader can say, and every text on screen meets
 /// the WCAG AA contrast ratio, in the Ivoire look and in the night look.
 void main() {
@@ -26,52 +26,69 @@ void main() {
     '/calls',
     '/directory',
     '/notifications',
+    '/brief',
+    '/decide',
+    '/summons',
+    '/me',
   ];
-  for (final look in [LookMode.light, LookMode.night])
-    for (final who in ['minister', 'secretariat@demo.mr']) {
-      for (final r in routes) {
-        testWidgets('$who $r ${look.name}', (tester) async {
-          final before = LookModeController.fallback;
-          LookModeController.fallback = look;
-          addTearDown(() => LookModeController.fallback = before);
-          final handle = tester.ensureSemantics();
-          tester.view.physicalSize = const Size(390, 844);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-          final auth = FakeAuthRepository();
-          if (who == 'minister') {
-            await auth.signInWithPin(DemoData.ministerProfile, '1234');
-          } else {
-            await auth.signInWithEmail(who, 'demo1234');
-          }
-          final c = ProviderContainer(
-            overrides: [
-              surfaceProvider.overrideWithValue(Surface.device),
-              authRepositoryProvider.overrideWithValue(auth),
-              clockProvider.overrideWithValue(
-                () => DateTime(2026, 12, 7, 10, 47),
+  for (final size in const [Size(390, 844), Size(1280, 800)])
+    for (final look in [LookMode.light, LookMode.night])
+      for (final who in [
+        'minister',
+        'secretariat@demo.mr',
+        'directeur@demo.mr',
+      ]) {
+        for (final r in routes) {
+          testWidgets('$who $r ${look.name} ${size.width.toInt()}', (
+            tester,
+          ) async {
+            final before = LookModeController.fallback;
+            LookModeController.fallback = look;
+            addTearDown(() => LookModeController.fallback = before);
+            final handle = tester.ensureSemantics();
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            final auth = FakeAuthRepository();
+            if (who == 'minister') {
+              await auth.signInWithPin(DemoData.ministerProfile, '1234');
+            } else {
+              await auth.signInWithEmail(who, 'demo1234');
+            }
+            final c = ProviderContainer(
+              overrides: [
+                surfaceProvider.overrideWithValue(Surface.device),
+                authRepositoryProvider.overrideWithValue(auth),
+                clockProvider.overrideWithValue(
+                  () => DateTime(2026, 12, 7, 10, 47),
+                ),
+              ],
+            );
+            addTearDown(c.dispose);
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: c,
+                child: const SmartSecretariatApp(),
               ),
-            ],
-          );
-          addTearDown(c.dispose);
-          await tester.pumpWidget(
-            UncontrolledProviderScope(
-              container: c,
-              child: const SmartSecretariatApp(),
-            ),
-          );
-          for (var i = 0; i < 10; i++) {
-            await tester.pump(const Duration(milliseconds: 100));
-          }
-          c.read(routerProvider).go(r);
-          for (var i = 0; i < 10; i++) {
-            await tester.pump(const Duration(milliseconds: 100));
-          }
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          handle.dispose();
-        });
+            );
+            for (var i = 0; i < 10; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            c.read(routerProvider).go(r);
+            for (var i = 0; i < 10; i++) {
+              await tester.pump(const Duration(milliseconds: 100));
+            }
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(
+              tester,
+              meetsGuideline(labeledTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+            handle.dispose();
+          });
+        }
       }
-    }
 }

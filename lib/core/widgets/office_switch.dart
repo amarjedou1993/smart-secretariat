@@ -43,7 +43,7 @@ class OfficeSwitch extends ConsumerWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
-              height: 36,
+              height: 48,
               padding: const EdgeInsets.symmetric(horizontal: Space.s),
               decoration: BoxDecoration(
                 color: on ? Palette.gold : Colors.transparent,

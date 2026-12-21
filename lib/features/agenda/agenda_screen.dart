@@ -1010,6 +1010,9 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               onExit: (_) => setState(() => _hover = null),
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
+                                // « Nouveau rendez-vous » is the named way;
+                                // this is the pointer shortcut.
+                                excludeFromSemantics: true,
                                 onTapUp: (e) => widget.onCreateAt!(
                                   _slotAt(e.localPosition.dy),
                                 ),

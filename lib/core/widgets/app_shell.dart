@@ -1254,7 +1254,8 @@ class _NavItem extends ConsumerWidget {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            height: 40,
+            // Mouse rows on the web dashboard; thumb rows on tablets.
+            height: ref.watch(surfaceProvider) == Surface.device ? 48 : 40,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
@@ -1358,7 +1359,7 @@ class _UserCard extends ConsumerWidget {
             ),
           ),
           IconButton(
-            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             tooltip: l.signOut,
             icon: Icon(
               PhosphorIconsBold.signOut,
@@ -1860,11 +1861,14 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The words lean a little toward the page's ink so they keep 4.5:1
+    // on their own tint, whatever the hue.
+    final ink = Color.lerp(color, Palette.text, .25)!;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: color.withValues(alpha: filled ? .2 : .12),
+        color: color.withValues(alpha: filled ? .16 : .12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1881,7 +1885,7 @@ class Pill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: color,
+                color: ink,
               ),
             ),
           ),
@@ -2496,25 +2500,21 @@ class _NavListState extends State<_NavList> {
 
   @override
   Widget build(BuildContext context) {
-    const fade = 28.0;
+    // Content scrolling under an edge shows a hairline there, like iOS
+    // bars, instead of fading the words (they stay fully readable).
+    Widget edge(bool on) => AnimatedOpacity(
+      duration: const Duration(milliseconds: 160),
+      opacity: on ? 1 : 0,
+      child: Container(height: 1, color: Palette.border),
+    );
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (_) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
         return false;
       },
-      child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            _top ? Colors.transparent : Colors.black,
-            Colors.black,
-            Colors.black,
-            _bottom ? Colors.transparent : Colors.black,
-          ],
-          stops: [0, fade / r.height, 1 - fade / r.height, 1],
-        ).createShader(r),
+      child: _EdgeLines(
+        top: edge(_top),
+        bottom: edge(_bottom),
         child: ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
           child: RawScrollbar(
@@ -2921,5 +2921,26 @@ class _Dot extends StatelessWidget {
       shape: BoxShape.circle,
       border: Border.all(color: Palette.night, width: 1.5),
     ),
+  );
+}
+
+/// A scroll area with a line at each edge that content runs under.
+class _EdgeLines extends StatelessWidget {
+  const _EdgeLines({
+    required this.top,
+    required this.bottom,
+    required this.child,
+  });
+  final Widget top;
+  final Widget bottom;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: ClipRect(child: child)),
+      Positioned(top: 0, left: 0, right: 0, child: top),
+      Positioned(bottom: 0, left: 0, right: 0, child: bottom),
+    ],
   );
 }
