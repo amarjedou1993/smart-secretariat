@@ -3549,4 +3549,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String agendaConflict(String name, String time) {
     return 'هذا الموعد يتداخل مع $name ($time).';
   }
+
+  @override
+  String appointmentMovedTo(String time) {
+    return 'نُقل الموعد إلى $time.';
+  }
+
+  @override
+  String get agendaFilter => 'تصفية حسب الفئة';
+
+  @override
+  String get agendaFilterAll => 'عرض الكل';
 }

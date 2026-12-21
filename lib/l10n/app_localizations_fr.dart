@@ -3534,4 +3534,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String agendaConflict(String name, String time) {
     return 'Ce créneau chevauche $name ($time).';
   }
+
+  @override
+  String appointmentMovedTo(String time) {
+    return 'Rendez-vous déplacé à $time.';
+  }
+
+  @override
+  String get agendaFilter => 'Filtrer par catégorie';
+
+  @override
+  String get agendaFilterAll => 'Tout afficher';
 }

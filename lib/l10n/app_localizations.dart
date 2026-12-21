@@ -6160,6 +6160,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce créneau chevauche {name} ({time}).'**
   String agendaConflict(String name, String time);
+
+  /// No description provided for @appointmentMovedTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous déplacé à {time}.'**
+  String appointmentMovedTo(String time);
+
+  /// No description provided for @agendaFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtrer par catégorie'**
+  String get agendaFilter;
+
+  /// No description provided for @agendaFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout afficher'**
+  String get agendaFilterAll;
 }
 
 class _AppLocalizationsDelegate

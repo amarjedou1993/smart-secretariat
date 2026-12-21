@@ -1010,5 +1010,8 @@
   "agendaViewMonth": "شهر",
   "previousMonth": "الشهر السابق",
   "nextMonth": "الشهر التالي",
-  "agendaConflict": "هذا الموعد يتداخل مع {name} ({time})."
+  "agendaConflict": "هذا الموعد يتداخل مع {name} ({time}).",
+  "appointmentMovedTo": "نُقل الموعد إلى {time}.",
+  "agendaFilter": "تصفية حسب الفئة",
+  "agendaFilterAll": "عرض الكل"
 }

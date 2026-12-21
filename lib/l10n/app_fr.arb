@@ -2018,5 +2018,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "appointmentMovedTo": "Rendez-vous déplacé à {time}.",
+  "@appointmentMovedTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaFilter": "Filtrer par catégorie",
+  "agendaFilterAll": "Tout afficher"
 }

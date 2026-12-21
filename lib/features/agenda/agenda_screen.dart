@@ -99,6 +99,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       ref.read(todayProvider).value ?? _dateOf(DateTime.now());
   static DateTime _dateOf(DateTime t) => DateTime(t.year, t.month, t.day);
 
+  /// Categories hidden by the filter (this visit only).
+  Set<String> _hidden = const {};
+
   void _select(DateTime day) => setState(() {
     final from = _day ?? _today;
     _direction = day.compareTo(from).sign;
@@ -117,11 +120,16 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     final weekAsync = ref.watch(weekAgendaProvider(weekStart));
     final gridStart = monthGridStart(day);
     final monthItems = _month
-        ? ref.watch(monthAgendaProvider(gridStart)).value ??
-              const <Appointment>[]
+        ? (ref.watch(monthAgendaProvider(gridStart)).value ??
+                  const <Appointment>[])
+              .where((a) => !_hidden.contains(a.categoryId))
+              .toList()
         : const <Appointment>[];
     final loading = weekAsync.isLoading && !weekAsync.hasValue;
-    final week = weekAsync.value ?? const [];
+    bool shown(Appointment a) => !_hidden.contains(a.categoryId);
+    final week = (weekAsync.value ?? const <Appointment>[])
+        .where(shown)
+        .toList();
     // Cancelled appointments leave the day at once; they stay one tap away.
     final cancelledCount = week
         .where(
@@ -137,6 +145,14 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           a,
     ];
     final selected = dayItems.where((a) => a.id == _selectedId).firstOrNull;
+
+    final filter = _CategoryFilter(
+      hidden: _hidden,
+      onChanged: (h) => setState(() {
+        _hidden = h;
+        _selectedId = null;
+      }),
+    );
 
     Future<void> create() async {
       final now = ref.read(clockProvider)();
@@ -194,6 +210,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     ),
                   ),
                   const SizedBox(width: Space.s),
+                  // Phones keep the filter beside the day's title instead.
+                  if (box.maxWidth >= 600) ...[
+                    filter,
+                    const SizedBox(width: Space.s),
+                  ],
                   // Phones: one round button flips day ⇄ month, so the
                   // week's dates keep their room.
                   if (box.maxWidth < 600)
@@ -296,7 +317,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 _ProtocolLine(day: day),
                 // Phones turned sideways keep the room for the list.
                 if (MediaQuery.sizeOf(context).height >= 560) ...[
-                  _DayHeading(day: day, items: dayItems),
+                  _DayHeading(day: day, items: dayItems, trailing: filter),
                   const SizedBox(height: Space.sm),
                 ],
                 Expanded(
@@ -378,6 +399,20 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                           items: dayItems,
                           selectedId: _selectedId,
                           onSelect: (a) => setState(() => _selectedId = a.id),
+                          onMove: canEdit
+                              ? (a, t) async {
+                                  await ref
+                                      .read(receptionProvider)
+                                      .reschedule(a, t);
+                                  if (context.mounted) {
+                                    toast(
+                                      context,
+                                      l.appointmentMovedTo(hm(context, t)),
+                                      icon: PhosphorIconsBold.clockClockwise,
+                                    );
+                                  }
+                                }
+                              : null,
                           onCreateAt: canEdit
                               ? (t) async {
                                   final a = await showAppointmentEditor(
@@ -783,7 +818,12 @@ class _DayTimeline extends ConsumerStatefulWidget {
     required this.selectedId,
     required this.onSelect,
     this.onCreateAt,
+    this.onMove,
   });
+
+  /// Drag a block up or down to move it (by quarter hours). The editor's
+  /// « Reporter » stays the way to move without dragging.
+  final void Function(Appointment, DateTime)? onMove;
 
   final DateTime day;
   final bool isToday;
@@ -804,6 +844,13 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
 
   /// The quarter hour under the mouse, shown as a ghost « + 10:30 » slot.
   DateTime? _hover;
+
+  /// The block being dragged and how far, in pixels.
+  String? _dragId;
+  double _dragDy = 0;
+
+  /// The drag snapped to quarter hours.
+  int get _dragMinutes => ((_dragDy / _hourHeight * 60) / 15).round() * 15;
 
   DateTime _slotAt(double dy) {
     final minutes = (dy / _hourHeight * 60).clamp(
@@ -976,7 +1023,12 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               a.start.hour < _lastHour)
                             PositionedDirectional(
                               key: ValueKey(a.id),
-                              top: _y(a.start) + 2,
+                              top:
+                                  _y(a.start) +
+                                  2 +
+                                  (a.id == _dragId
+                                      ? _dragMinutes * _hourHeight / 60
+                                      : 0),
                               height: math.max(
                                 a.minutes * _hourHeight / 60 - 4,
                                 40,
@@ -985,14 +1037,84 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                   _gutter +
                                   width * lanes[a.id]!.$1 / lanes[a.id]!.$2,
                               width: width / lanes[a.id]!.$2 - 6,
-                              child: Reveal(
-                                index: widget.items.indexOf(a),
-                                child: _AppointmentBlock(
-                                  appointment: a,
-                                  category: categories[a.categoryId],
-                                  selected: a.id == widget.selectedId,
-                                  past: a.end.isBefore(now),
-                                  onTap: () => widget.onSelect(a),
+                              child: GestureDetector(
+                                onVerticalDragStart:
+                                    widget.onMove == null ||
+                                        a.status != AppointmentStatus.scheduled
+                                    ? null
+                                    : (_) => setState(() {
+                                        _dragId = a.id;
+                                        _dragDy = 0;
+                                      }),
+                                onVerticalDragUpdate: widget.onMove == null
+                                    ? null
+                                    : (e) =>
+                                          setState(() => _dragDy += e.delta.dy),
+                                onVerticalDragEnd: widget.onMove == null
+                                    ? null
+                                    : (_) {
+                                        final m = _dragMinutes;
+                                        setState(() {
+                                          _dragId = null;
+                                          _dragDy = 0;
+                                        });
+                                        if (m != 0) {
+                                          HapticFeedback.mediumImpact();
+                                          widget.onMove!(
+                                            a,
+                                            a.start.add(Duration(minutes: m)),
+                                          );
+                                        }
+                                      },
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    Positioned.fill(
+                                      child: Reveal(
+                                        index: widget.items.indexOf(a),
+                                        child: _AppointmentBlock(
+                                          appointment: a,
+                                          category: categories[a.categoryId],
+                                          selected:
+                                              a.id == widget.selectedId ||
+                                              a.id == _dragId,
+                                          past: a.end.isBefore(now),
+                                          onTap: () => widget.onSelect(a),
+                                        ),
+                                      ),
+                                    ),
+                                    // The new time while dragging.
+                                    if (a.id == _dragId)
+                                      PositionedDirectional(
+                                        end: Space.s,
+                                        top: -14,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: Space.s,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Palette.ink,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            hm(
+                                              context,
+                                              a.start.add(
+                                                Duration(minutes: _dragMinutes),
+                                              ),
+                                            ),
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w700,
+                                              color: Palette.onInk,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -2247,9 +2369,10 @@ class _NowMarker extends StatelessWidget {
 
 /// The phone day's date and how many appointments it holds.
 class _DayHeading extends StatelessWidget {
-  const _DayHeading({required this.day, required this.items});
+  const _DayHeading({required this.day, required this.items, this.trailing});
   final DateTime day;
   final List<Appointment> items;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -2261,7 +2384,9 @@ class _DayHeading extends StatelessWidget {
         .where((a) => a.status != AppointmentStatus.cancelled)
         .length;
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
+      crossAxisAlignment: trailing == null
+          ? CrossAxisAlignment.baseline
+          : CrossAxisAlignment.center,
       textBaseline: TextBaseline.alphabetic,
       children: [
         Expanded(
@@ -2277,6 +2402,7 @@ class _DayHeading extends StatelessWidget {
           l.appointmentsCount(count),
           style: text.bodySmall?.copyWith(color: Palette.gold),
         ),
+        if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
       ],
     );
   }
@@ -3114,4 +3240,100 @@ class _HatchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HatchPainter old) => false;
+}
+
+/// Shows or hides appointments by category (VIP, diplomats, citizens…).
+/// The badge counts the hidden categories, so a filtered day never looks
+/// emptier than it is without saying so.
+class _CategoryFilter extends ConsumerWidget {
+  const _CategoryFilter({required this.hidden, required this.onChanged});
+
+  final Set<String> hidden;
+  final ValueChanged<Set<String>> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final categories =
+        ref.watch(visitorCategoriesProvider).value ?? const <VisitorCategory>[];
+    ButtonStyle rowStyle() => ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(240, 48)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, Space.s),
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(Palette.card),
+        side: WidgetStatePropertyAll(BorderSide(color: Palette.border)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Radii.inner),
+          ),
+        ),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.xs)),
+      ),
+      menuChildren: [
+        for (final c in categories)
+          MenuItemButton(
+            closeOnActivate: false,
+            style: rowStyle(),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              final next = {...hidden};
+              if (!next.remove(c.id)) next.add(c.id);
+              onChanged(next);
+            },
+            leadingIcon: Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: categoryColor(c),
+                shape: BoxShape.circle,
+              ),
+            ),
+            trailingIcon: Icon(
+              hidden.contains(c.id)
+                  ? PhosphorIconsBold.eyeSlash
+                  : PhosphorIconsBold.check,
+              size: 18,
+              color: hidden.contains(c.id) ? Palette.muted : Palette.accent,
+            ),
+            child: Text(
+              categoryName(context, c),
+              style: TextStyle(
+                fontSize: 15,
+                color: hidden.contains(c.id) ? Palette.muted : Palette.text,
+                decoration: hidden.contains(c.id)
+                    ? TextDecoration.lineThrough
+                    : null,
+              ),
+            ),
+          ),
+        if (hidden.isNotEmpty) ...[
+          Divider(height: Space.s, color: Palette.border),
+          MenuItemButton(
+            style: rowStyle(),
+            onPressed: () => onChanged(const {}),
+            leadingIcon: Icon(
+              PhosphorIconsBold.eye,
+              size: 18,
+              color: Palette.text,
+            ),
+            child: Text(
+              l.agendaFilterAll,
+              style: TextStyle(fontSize: 15, color: Palette.text),
+            ),
+          ),
+        ],
+      ],
+      builder: (context, menu, _) => RoundIconButton(
+        icon: PhosphorIconsBold.funnelSimple,
+        tooltip: l.agendaFilter,
+        badge: hidden.length,
+        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+      ),
+    );
+  }
 }
