@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/nav_history.dart';
 import '../core/theme/tokens.dart';
 import '../core/widgets/app_shell.dart' show NavFrame;
-import '../core/widgets/ui.dart' show BrandMark;
+import '../core/widgets/ui.dart' show AppMonogram;
 import '../data/models.dart';
 import '../data/repositories.dart';
 import '../features/admin/accounts_screen.dart';
@@ -292,7 +292,7 @@ class _Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: Palette.night,
-    child: Center(child: BrandMark(size: 72)),
+    child: Center(child: AppMonogram(size: 72)),
   );
 }
 

@@ -174,10 +174,10 @@ class _QuickLine extends ConsumerWidget {
                 height: 40,
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                // Green like a phone's call key, soft so it stays calm.
                 decoration: BoxDecoration(
-                  color: Palette.gold.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(Radii.chip),
-                  border: Border.all(color: Palette.gold.withValues(alpha: .4)),
+                  color: Palette.okSoft,
+                  borderRadius: BorderRadius.circular(Radii.button),
                 ),
                 // Full width, and the word shrinks rather than « Appel… ».
                 child: FittedBox(
@@ -188,7 +188,7 @@ class _QuickLine extends ConsumerWidget {
                       Icon(
                         PhosphorIconsFill.phone,
                         size: 16,
-                        color: Palette.gold,
+                        color: Palette.ok,
                       ),
                       const SizedBox(width: Space.s),
                       Text(
@@ -198,7 +198,7 @@ class _QuickLine extends ConsumerWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Palette.gold,
+                          color: Palette.ok,
                         ),
                       ),
                     ],
@@ -286,7 +286,7 @@ class _CallRow extends ConsumerWidget {
                 : () => ref
                       .read(callControllerProvider.notifier)
                       .call(line: line, name: name),
-            icon: Icon(PhosphorIconsBold.phone, color: Palette.gold),
+            icon: Icon(PhosphorIconsFill.phone, color: Palette.ok),
           ),
         ],
       ),

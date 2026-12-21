@@ -135,24 +135,7 @@ class _BrandRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Palette.ink,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            'S',
-            style: TextStyle(
-              fontFamily: Fonts.sans,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Palette.onInk,
-            ),
-          ),
-        ),
+        const AppMonogram(size: 40),
         const SizedBox(width: Space.sm),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

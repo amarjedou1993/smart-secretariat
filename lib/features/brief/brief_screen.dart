@@ -204,20 +204,10 @@ class _MastheadState extends ConsumerState<_Masthead> {
       padding: EdgeInsets.all(phone ? Space.card : Space.xl2),
       child: Stack(
         children: [
-          PositionedDirectional(
-            end: -Space.l,
-            top: -Space.l,
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: .07,
-                child: BrandMark(size: phone ? 120 : 180),
-              ),
-            ),
-          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SectionLabel('${l.navBrief} · $ministry', color: Palette.gold),
+              SectionLabel('${l.navBrief} · $ministry', color: Palette.accent),
               SizedBox(height: Space.s),
               Text(
                 briefGreeting(l, b.now),
@@ -237,21 +227,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               const SizedBox(height: Space.l),
               LayoutBuilder(
                 builder: (context, box) {
-                  // Phones: one swipeable row rather than a ragged grid.
-                  if (box.maxWidth < 420) {
-                    return FadingRow(
-                      children: [
-                        for (var i = 0; i < facts.length; i++) ...[
-                          if (i > 0) const SizedBox(width: Space.sm),
-                          SizedBox(
-                            width: 128,
-                            child: _FactTile(fact: facts[i]),
-                          ),
-                        ],
-                      ],
-                    );
-                  }
-                  final cols = box.maxWidth >= 860 ? facts.length : 3;
+                  final cols = box.maxWidth >= 980 ? facts.length : 3;
                   final w = (box.maxWidth - Space.sm * (cols - 1)) / cols;
                   return Wrap(
                     spacing: Space.sm,
@@ -297,15 +273,10 @@ class _FactTile extends StatelessWidget {
       semanticLabel: '${f.value} ${f.label}',
       child: Container(
         padding: EdgeInsets.all(Space.m),
+        // A soft grey tile, as in the mockups' figures box.
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.field),
-          border: Border.all(
-            color: quiet ? Palette.stroke : f.color.withValues(alpha: .35),
-          ),
-          color: Color.alphaBlend(
-            f.color.withValues(alpha: quiet ? .03 : .10),
-            Palette.surfaceLow,
-          ),
+          borderRadius: BorderRadius.circular(Radii.inner),
+          color: Palette.inner,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,12 +287,11 @@ class _FactTile extends StatelessWidget {
                   f.value,
                   style: TextStyle(
                     fontFamily: Fonts.serif,
-                    fontSize: 38,
+                    fontSize: 30,
                     height: 1,
-                    fontWeight: FontWeight.w500,
-                    color: quiet
-                        ? Palette.ghost
-                        : Color.lerp(f.color, Palette.text, .3),
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.6,
+                    color: quiet ? Palette.placeholder : Palette.text,
                     fontFeatures: [FontFeature.liningFigures()],
                   ),
                 ),
@@ -812,17 +782,8 @@ class _LineRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: Space.s),
         child: Row(
           children: [
-            Container(
-              width: 4,
-              height: 40,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(Radii.chip),
-              ),
-            ),
-            const SizedBox(width: Space.sm),
-            Icon(icon, size: 20, color: color),
-            const SizedBox(width: Space.sm),
+            IconBadge(icon, color: color, size: 36),
+            const SizedBox(width: Space.s),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

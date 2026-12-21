@@ -342,6 +342,35 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
+/// The app's sign in Ivoire: an « S » on an ink squircle (mockups).
+class AppMonogram extends StatelessWidget {
+  const AppMonogram({super.key, this.size = 40});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Palette.ink,
+        borderRadius: BorderRadius.circular(size * .3),
+      ),
+      child: Text(
+        'S',
+        style: TextStyle(
+          fontFamily: Fonts.sans,
+          fontSize: size * .45,
+          fontWeight: FontWeight.w700,
+          height: 1,
+          color: Palette.onInk,
+        ),
+      ),
+    ),
+  );
+}
+
 /// The app's own crest: crescent, star and two palm branches inside gold
 /// rings, inspired by (not copied from) the national seal. The full crest is
 /// drawn from 40 px up; smaller sizes keep only the crescent and star.

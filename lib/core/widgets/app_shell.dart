@@ -1026,7 +1026,7 @@ class _Sidebar extends ConsumerWidget {
               padding: EdgeInsets.symmetric(horizontal: Space.s),
               child: Row(
                 children: [
-                  BrandMark(size: 46),
+                  AppMonogram(size: 40),
                   SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -1142,7 +1142,7 @@ class _Rail extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(Space.sm, Space.l, Space.sm, Space.m),
         child: Column(
           children: [
-            BrandMark(size: 40),
+            AppMonogram(size: 40),
             SizedBox(height: Space.s),
             _FoldButton(),
             const SizedBox(height: Space.xs),
