@@ -602,7 +602,7 @@ export function Dialog({
               <XIcon size={20} weight="bold" aria-hidden />
             </button>
           </div>
-          <div className="dlg-body">{children}</div>
+          <div className="dlg-body" tabIndex={wide ? 0 : undefined}>{children}</div>
           {foot && <div className="dlg-foot">{foot}</div>}
         </>
       )}

@@ -126,7 +126,7 @@ function Table({ heads, rows }: { heads: string[]; rows: ReactNode[][] }) {
     );
   }
   return (
-    <div className="report-scroll">
+    <div className="report-scroll" tabIndex={0}>
       <table>
         <thead>
           <tr>

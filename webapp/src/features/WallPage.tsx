@@ -17,7 +17,7 @@ import { protocolIcon } from './protocol';
 const officeKey: Record<OfficeId, string> = { minister: 'wallOfficeMinister', sg: 'wallOfficeSg' };
 
 /** The hall speaks both languages at once, French first. */
-function Both({ k, args, as: Tag = 'p', className = '' }: { k: string; args?: Record<string, string>; as?: 'p' | 'h2'; className?: string }) {
+function Both({ k, args, as: Tag = 'p', className = '' }: { k: string; args?: Record<string, string>; as?: 'p' | 'h1' | 'h2'; className?: string }) {
   return (
     <Tag className={`both ${className}`}>
       <span lang="fr">{translate('fr', k, args)}</span>
@@ -116,7 +116,7 @@ export function WallPage() {
             </div>
           )}
         </div>
-        <Both k="wallWelcome" className="wall-welcome" />
+        <Both as="h1" k="wallWelcome" className="wall-welcome" />
       </div>
 
       <div className="wall-main">

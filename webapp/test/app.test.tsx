@@ -48,17 +48,26 @@ describe('forgotten password', () => {
 describe('who sees what', () => {
   it('minister', async () => {
     await enter('ministre');
-    expect(nav()).toEqual(['/', '/decide', '/agenda', '/visitors', '/audiences', '/folders', '/directory']);
+    expect(nav()).toEqual([
+      '/', '/decide', '/brief', '/agenda', '/visitors', '/audiences', '/summons', '/calls',
+      '/folders', '/performance', '/instructions', '/meetings', '/directory', '/organs', '/protocol',
+    ]);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Monsieur le Ministre');
   });
   it('reception sees neither agenda nor folders, even by address', async () => {
     await enter('accueil', '/folders');
-    expect(nav()).toEqual(['/visitors', '/directory']);
+    expect(nav()).toEqual(['/visitors', '/directory', '/wall']);
     expect(location.pathname).toBe('/visitors');
   });
-  it('a director is told his space is not here yet', async () => {
-    await enter('directeur');
-    expect(screen.getByText(/pas encore dans la nouvelle version/)).toBeTruthy();
+  it('a director has his own space, and no office page by address', async () => {
+    await enter('directeur', '/visitors');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Mon espace');
+    expect(nav()).not.toContain('/visitors');
+    expect(nav()).not.toContain('/folders');
+  });
+  it("the hall's screen shows the wall alone, whatever the address", async () => {
+    await enter('ecran', '/directory');
+    expect(location.pathname).toBe('/wall');
     expect(screen.queryByRole('navigation')).toBeNull();
   });
   it('nobody but the super-admin reaches the administration', async () => {
@@ -112,8 +121,45 @@ describe('screens', () => {
   });
 });
 
+describe('what the head of an office reads', () => {
+  it.each(['/brief', '/performance', '/calls', '/protocol', '/summons', '/instructions', '/meetings', '/organs'])(
+    '%s opens in both languages with no missing word',
+    async (path) => {
+      for (const lang of ['fr', 'ar'] as const) {
+        const lost = vi.spyOn(console, 'error');
+        await enter('ministre', path, lang);
+        expect(location.pathname).toBe(path);
+        expect(document.body.textContent).not.toMatch(/\{\w+\}|undefined|NaN|Invalid Date/);
+        expect(lost.mock.calls).toEqual([]);
+        lost.mockRestore();
+        cleanup();
+      }
+    },
+  );
+  it('prints the weekly report in both languages', async () => {
+    await enter('ministre', '/brief', 'fr');
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Rapport de la semaine' })));
+    const sheet = screen.getByRole('dialog');
+    expect(within(sheet).getByText('Audiences tenues')).toBeTruthy();
+    expect(within(sheet).getByText('مقابلات أُجريت')).toBeTruthy();
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    await act(async () => fireEvent.click(within(sheet).getByRole('button', { name: /Imprimer/ })));
+    expect(print).toHaveBeenCalledOnce();
+  });
+  it('calls from the page, and hangs up', async () => {
+    await enter('ministre', '/calls', 'fr');
+    await act(async () => fireEvent.click(document.querySelector('.call-lines button')!));
+    expect(within(screen.getByRole('dialog')).getByText('Appel en cours…')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Raccrocher' })));
+    expect(screen.queryByRole('button', { name: 'Raccrocher' })).toBeNull();
+  });
+});
+
 describe('super-admin', () => {
-  const pages = ['/', '/admin/accounts', '/admin/devices', '/admin/audit', '/admin/categories', '/admin/settings'];
+  const pages = [
+    '/', '/admin/accounts', '/admin/devices', '/admin/audit', '/admin/categories', '/admin/settings',
+    '/admin/protocol', '/manage', '/wall',
+  ];
   it.each(pages)('%s opens in both languages with no missing word', async (path) => {
     for (const lang of ['fr', 'ar'] as const) {
       const lost = vi.spyOn(console, 'error');

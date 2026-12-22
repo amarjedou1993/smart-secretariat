@@ -46,8 +46,18 @@ In demo mode the sign-in page offers one button per role.
 - `frame-ancestors`, HSTS and `nosniff` are HTTP headers: set them on the web
   server that will serve `dist/`.
 
+## Calls
+
+`src/app/calls.tsx` holds the one call a page is in: ringing, answering, busy,
+missed. The records two devices exchange go through the `Api`; the sound goes
+straight from one to the other (WebRTC, `src/lib/callMedia.ts`). A microphone
+needs HTTPS. Demo mode and the tests use a stand-in without sound, and the
+person called « answers » after four seconds.
+
 ## Not here yet
 
-Point du jour, convocations, meetings, instructions, performance, calls, the
-directors' own space, editing the directory, the protocol calendar and the
-lobby screen. Until then they stay in the Flutter app, on the same data.
+- Changing a whole repeated series at once (cancelling it works).
+- Moving an appointment by dragging it with a finger; its window does the same.
+- Never tried on the real Firebase project: sign-in, writes, and the sound of a
+  call between two devices.
+- The ministry's server (`server/`): the second implementation of `Api`.

@@ -186,7 +186,7 @@ svg { flex: none; }
 /* ---- Small parts ---- */
 .pill { display: inline-flex; align-items: center; gap: 7px; min-height: 26px; padding: 2px 12px; border-radius: 99px; background: var(--chip); font-size: 0.8125rem; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .pill.gold { background: var(--accent-soft); color: var(--accent); }
-.pill.soft { background: color-mix(in srgb, var(--tone) 12%, transparent); color: var(--tone); font-weight: 600; }
+.pill.soft { background: color-mix(in srgb, var(--tone) 12%, var(--card)); color: var(--tone); font-weight: 600; }
 .pill.grey { background: var(--inner); }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8125rem; color: var(--muted); }
 .facts > span { display: inline-flex; align-items: center; gap: 5px; }
@@ -688,7 +688,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 .tick { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--placeholder); display: grid; place-items: center; flex: none; color: var(--on-ink); }
 :checked ~ .tick { background: var(--ink); border-color: var(--ink); }
 .none { padding: 18px; text-align: center; }
-.summon { display: flex; align-items: center; gap: 16px; padding: 18px; }
+.summon { display: flex; align-items: center; gap: 16px; padding: 18px; min-width: 0; }
 .summon .portrait { width: 56px; height: 56px; align-self: flex-start; }
 .summon .acts { display: grid; gap: 6px; flex: none; }
 .summon .quote { width: fit-content; }
@@ -707,7 +707,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 .leaf.on small { color: var(--accent); }
 .item-card .top > div > .pill { margin-block-end: 7px; }
 .item-card.live { border: 1.5px solid var(--accent); padding: 15.5px; }
-.item-card.past:not(.on) .leaf { opacity: 0.75; }
+.item-card.past:not(.on) .leaf { color: var(--muted); }
 .struck { text-decoration: line-through; color: var(--muted); }
 .faces { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-block-start: 14px; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
 .stack-faces { display: flex; align-items: center; }
@@ -810,7 +810,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 @media (max-width: 1099px) { .manage-row { grid-template-columns: minmax(0, 1fr) 74px 20px; } .manage-row .cell:not(:nth-of-type(3)) { display: none; } }
 @media (max-width: 767px) {
   .summon { flex-wrap: wrap; gap: 12px; padding: 14px; }
-  .summon .who { flex-basis: 0; }
+  .summon .who { flex-basis: 0; min-width: 0; }
   .summon .who .chips, .summon .who .why { display: flex; }
   .summon .acts { flex: 1 0 100%; grid-template-columns: 1fr auto; }
   .ask { grid-template-columns: 1fr; gap: 12px; }
@@ -901,4 +901,10 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
   dialog, dialog.narrow { max-height: calc(100dvh - 16px); }
   .dlg-head { padding-block: 10px 6px; }
   .dlg-foot { padding-block: 8px 10px; }
+}
+
+/* The narrowest phones. */
+@media (max-width: 359px) {
+  .summon .acts { grid-template-columns: minmax(0, 1fr); }
+  .head h1 { font-size: 1.1875rem; }
 }
