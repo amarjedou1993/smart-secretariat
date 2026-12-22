@@ -63,6 +63,8 @@ ok "is encrypted and private"
 
 refused "a missing second disk is reported" env BACKUP_COPY_DIR="$work/unplugged" "$here/backup.sh"
 refused "an unreachable database is reported" env PGDATABASE=opstest_nowhere "$here/backup.sh"
+mkdir "$work/bin"; printf '#!/bin/sh\necho "pg_dump (PostgreSQL) 99.1"\n' > "$work/bin/pg_dump"; chmod +x "$work/bin/pg_dump"
+refused "tools of another version are refused" env PATH="$work/bin:$PATH" "$here/backup.sh"
 refused "the secret key is not accepted on the server" env BACKUP_KEY="$(tail -1 "$work/key")" "$here/backup.sh"
 refused "the wrong key opens nothing" "$here/restore.sh" --check "$file" "$work/wrong-key"
 cp "$file" "$work/bad.age"; printf 'x' | dd of="$work/bad.age" bs=1 seek=5000 conv=notrunc status=none

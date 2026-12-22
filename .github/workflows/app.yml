@@ -64,13 +64,11 @@ jobs:
         env:
           SERVER_URL: http://localhost:8080
       - name: Back up that ministry, lose it, restore it
-        run: |
-          sudo apt-get update -q && sudo apt-get install -y -q age
-          server/ops/test.sh
-        env:
-          PGHOST: localhost
-          PGUSER: smartsec
-          PGPASSWORD: smartsec
+        # In the database's own image: its tools must be of the same version.
+        run: >-
+          docker run --rm --network host -v "$PWD/server/ops:/ops:ro"
+          -e PGHOST=localhost -e PGUSER=smartsec -e PGPASSWORD=smartsec postgres:16
+          bash -c 'apt-get update -q && apt-get install -y -q age && /ops/test.sh'
       - if: failure()
         run: tail -100 /tmp/server.log
 
