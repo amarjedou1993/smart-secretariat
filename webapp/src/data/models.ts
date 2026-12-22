@@ -206,6 +206,33 @@ export interface AudienceRequest extends Stored {
   meetingId?: string | null;
 }
 
+export type SummonUrgency = 'normal' | 'urgent' | 'immediate';
+export type SummonStatus = 'sent' | 'coming' | 'delayed' | 'unavailable' | 'arrived' | 'cancelled';
+
+/** Someone of the ministry called to the office, and what they answered. */
+export interface Summon extends Stored {
+  hostId: OfficeId;
+  toPersonId: string;
+  toName: string;
+  fromName: string;
+  urgency: SummonUrgency;
+  note?: string | null;
+  createdAt: Date;
+  status: SummonStatus;
+  respondedAt?: Date | null;
+  etaMinutes?: number | null;
+}
+export const isSummonOpen = (s: Summon) =>
+  s.status === 'sent' || s.status === 'coming' || s.status === 'delayed';
+
+/** A new portrait, waiting for the secretariat. Its id is the person's. */
+export interface PhotoRequest extends Stored {
+  personId: string;
+  personName: string;
+  photo: string;
+  requestedAt: Date;
+}
+
 export type FolderPriority = 'normal' | 'urgent' | 'veryUrgent';
 export type FolderStatus = 'waiting' | 'signed' | 'returned' | 'handedBack';
 
@@ -231,12 +258,14 @@ export interface SignFolder extends Stored {
   visaBy?: string | null;
 }
 
+export type MeetingResponse = 'pending' | 'present' | 'absent' | 'represented';
+
 export interface MeetingInvitee {
   personId: string;
   name: string;
   titleFr: string;
   titleAr: string;
-  response: 'pending' | 'present' | 'absent' | 'represented';
+  response: MeetingResponse;
   delegate?: string | null;
   respondedAt?: Date | null;
 }
@@ -246,6 +275,16 @@ export interface MeetingGuest {
   title?: string | null;
   organId?: string | null;
   phone?: string | null;
+}
+
+export interface MeetingDecision {
+  id: string;
+  text: string;
+  personId?: string | null;
+  personName?: string | null;
+  dueAt?: Date | null;
+  /** The instruction it was sent as. */
+  instructionId?: string | null;
 }
 
 export interface Meeting extends Stored {
@@ -259,6 +298,9 @@ export interface Meeting extends Stored {
   createdBy: string;
   invitees: MeetingInvitee[];
   inviteeIds: string[];
+  decisions?: MeetingDecision[];
+  /** Set once the minutes are closed. */
+  closedAt?: Date | null;
   cancelled: boolean;
   organIds: string[];
   guests: MeetingGuest[];
@@ -272,6 +314,8 @@ export interface Organ extends Stored {
   headName?: string | null;
   headTitle?: string | null;
   phone?: string | null;
+  contacts?: MeetingGuest[];
+  active?: boolean;
 }
 
 export type InstructionStatus =
@@ -346,6 +390,14 @@ export const defaultSettings: AppSettings = {
 
 export const endOf = (a: Pick<Appointment, 'start' | 'minutes'>) =>
   new Date(a.start.getTime() + a.minutes * 60_000);
+
+export const isMeetingLive = (m: Meeting, now: Date) => !m.cancelled && m.start <= now && now < endOf(m);
+
+/** Still in the hands of the person who received it. */
+export const isInstructionOpen = (i: Instruction) =>
+  i.status !== 'validated' && i.status !== 'cancelled' && i.status !== 'done';
+export const isInstructionLate = (i: Instruction, now: Date) =>
+  isInstructionOpen(i) && !!i.dueAt && i.dueAt < now;
 
 export const isFolderLate = (f: SignFolder, now: Date) =>
   f.status === 'waiting' && !!f.dueAt && f.dueAt < now;

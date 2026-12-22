@@ -1,14 +1,14 @@
-import { HourglassMediumIcon } from '@phosphor-icons/react';
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router';
 import type { Auth } from '../data/api';
-import { isPrincipal } from '../data/roles';
+import { isPrincipal, onlyMySpace } from '../data/roles';
 import type { Store } from '../data/store';
 import { AccountsPage } from '../features/admin/AccountsPage';
 import { AdminHome } from '../features/admin/AdminHome';
 import { AuditPage } from '../features/admin/AuditPage';
 import { CategoriesPage } from '../features/admin/CategoriesPage';
 import { DevicesPage } from '../features/admin/DevicesPage';
+import { ManageDirectory } from '../features/admin/ManageDirectory';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { AgendaPage } from '../features/agenda/AgendaPage';
 import { AudiencesPage } from '../features/AudiencesPage';
@@ -16,16 +16,20 @@ import { DecidePage } from '../features/Decide';
 import { DeskHome } from '../features/DeskHome';
 import { DirectoryPage } from '../features/DirectoryPage';
 import { FoldersPage } from '../features/folders/FoldersPage';
+import { InstructionsPage } from '../features/InstructionsPage';
 import { type DemoAccounts, Login } from '../features/Login';
+import { MeetingsPage } from '../features/meetings/MeetingsPage';
+import { MySpace } from '../features/MySpace';
+import { OrgansPage } from '../features/OrgansPage';
 import { PrincipalHome } from '../features/PrincipalHome';
+import { SummonsPage } from '../features/SummonsPage';
 import { VisitorsPage } from '../features/VisitorsPage';
 import { I18nProvider, useI18n } from '../i18n';
-import { Button, Empty, ToastProvider } from '../ui/kit';
-import { LanguageSwitch } from '../ui/tools';
+import { Button, ToastProvider } from '../ui/kit';
 import { LookProvider } from './look';
 import { usePages } from './pages';
 import { SessionProvider, useSession, useUser } from './session';
-import { Shell, useSignOut } from './Shell';
+import { Shell } from './Shell';
 
 const elements: Record<string, () => ReactNode> = {
   '/': Home,
@@ -35,6 +39,12 @@ const elements: Record<string, () => ReactNode> = {
   '/audiences': AudiencesPage,
   '/folders': FoldersPage,
   '/directory': DirectoryPage,
+  '/me': MySpace,
+  '/summons': SummonsPage,
+  '/instructions': InstructionsPage,
+  '/meetings': MeetingsPage,
+  '/manage': ManageDirectory,
+  '/organs': OrgansPage,
   '/admin/accounts': AccountsPage,
   '/admin/devices': DevicesPage,
   '/admin/audit': AuditPage,
@@ -45,34 +55,13 @@ const elements: Record<string, () => ReactNode> = {
 function Home() {
   const { role } = useUser();
   if (role === 'superAdmin') return <AdminHome />;
+  if (onlyMySpace(role)) return <MySpace />;
   return isPrincipal(role) ? <PrincipalHome /> : <DeskHome />;
-}
-
-/** Accounts whose own space still lives in the Flutter app. */
-function NotYet() {
-  const { t } = useI18n();
-  const signOut = useSignOut();
-  return (
-    <main className="login-form">
-      <div className="box pad">
-        <Empty icon={HourglassMediumIcon}>
-          <strong>{t('webNotYet')}</strong>
-          {'\n'}
-          {t('webNotYetBody')}
-        </Empty>
-        <LanguageSwitch wide />
-        <Button kind="ghost" wide onClick={signOut} style={{ marginBlockStart: 10 }}>
-          {t('signOut')}
-        </Button>
-      </div>
-    </main>
-  );
 }
 
 function SignedIn() {
   const pages = usePages();
   const { user } = useSession();
-  if (!pages.length) return <NotYet />;
   return (
     <Routes>
       <Route element={<Shell />}>

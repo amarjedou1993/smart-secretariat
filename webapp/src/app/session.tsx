@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, 
 import type { Api, Auth } from '../data/api';
 import { clientApi } from '../data/clientApi';
 import type { AppUser, OfficeId } from '../data/models';
-import { officeOf } from '../data/roles';
+import { canReceiveVisitors, officeOf } from '../data/roles';
 import type { Store } from '../data/store';
 import { closeAll } from './live';
 
@@ -62,7 +62,7 @@ export function SessionProvider({
       user,
       error,
       office: own ?? chosen,
-      canSwitchOffice: !!user && own === null,
+      canSwitchOffice: !!user && own === null && canReceiveVisitors(user.role),
       setOffice,
     }),
     [auth, api, user, error, own, chosen],

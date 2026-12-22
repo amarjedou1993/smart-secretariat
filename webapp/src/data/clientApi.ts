@@ -19,6 +19,7 @@ import {
   type VisitorCategory,
 } from './models';
 import { adminCommands } from './clientAdmin';
+import { staffCommands } from './clientStaff';
 import { rankBetween, rankForNewVisit } from './queue';
 import { deskOf, isPrincipal, principalOf } from './roles';
 import type { Doc, Query, Store, Write } from './store';
@@ -178,6 +179,7 @@ export function clientApi(
 
   return {
     ...adminCommands({ store, clock, list, audit, createIdentity }),
+    ...staffCommands({ store, clock, user, list, audit }),
     settings: () => (next, fail) =>
       store.watchDoc(
         'meta',
@@ -251,7 +253,10 @@ export function clientApi(
             .filter((m) => (m.hostId ?? 'minister') === host)
             .sort((a, b) => a.start.getTime() - b.start.getTime()),
       ),
-    organs: () => list({ collection: 'organs' }),
+    organs: () =>
+      list<Organ>({ collection: 'organs' }, (r) =>
+        r.filter((o) => o.active !== false).sort((a, b) => a.nameFr.localeCompare(b.nameFr)),
+      ),
 
     setAvailable: (host, available) =>
       store.commit([

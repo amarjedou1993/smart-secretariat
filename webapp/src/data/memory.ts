@@ -5,6 +5,7 @@ const scalar = (v: unknown) => (v instanceof Date ? v.getTime() : v) as number;
 function run(rows: Iterable<Doc>, q: Query): Doc[] {
   let out = [...rows].filter((r) =>
     (q.where ?? []).every(([field, op, value]) => {
+      if (op === 'array-contains') return (r[field] as unknown[] | undefined)?.includes(value) ?? false;
       const a = scalar(r[field]);
       const b = scalar(value);
       return op === '==' ? a === b : op === '>=' ? a >= b : a < b;
@@ -64,6 +65,13 @@ export class MemoryStore implements Store {
 
   watchDoc(collection: string, id: string, next: (row: Doc | null) => void) {
     return this.listen(collection, () => next(this.docs(collection).get(id) ?? null));
+  }
+
+  async change(collection: string, id: string, change: (row: Doc) => Record<string, unknown> | null) {
+    const row = this.docs(collection).get(id);
+    if (!row) throw new Error('not-found');
+    const data = change(row);
+    if (data) await this.commit([{ kind: 'patch', collection, id, data }]);
   }
 
   async commit(writes: Parameters<Store['commit']>[0]) {

@@ -9,11 +9,13 @@ import type {
   AuditArea,
   Instruction,
   Meeting,
+  MeetingResponse,
   OfficeId,
   Organ,
   Person,
   Role,
   SignFolder,
+  Summon,
   Visit,
   VisitorCategory,
 } from './models';
@@ -87,8 +89,8 @@ const visitorCategories: VisitorCategory[] = [
 ];
 
 const organs: Organ[] = [
-  { id: 'org-presse', nameFr: 'Agence nationale de presse', nameAr: 'الوكالة الوطنية للصحافة', shortName: 'ANP', headName: 'Mohamed Vall Ould Sidi', headTitle: 'Directeur général' },
-  { id: 'org-biblio', nameFr: 'Bibliothèque nationale', nameAr: 'المكتبة الوطنية', shortName: 'BN', headName: 'Zeinabou Mint Mohamed', headTitle: 'Directrice' },
+  { id: 'org-presse', nameFr: 'Agence nationale de presse', nameAr: 'الوكالة الوطنية للصحافة', shortName: 'ANP', headName: 'Mohamed Vall Ould Sidi', headTitle: 'Directeur général', phone: '+222 00 00 00 01', contacts: [{ name: 'Oumou Mint Hamady', title: 'Rédactrice en chef', phone: '+222 00 00 00 02' }] },
+  { id: 'org-biblio', nameFr: 'Bibliothèque nationale', nameAr: 'المكتبة الوطنية', shortName: 'BN', headName: 'Zeinabou Mint Mohamed', headTitle: 'Directrice', phone: '+222 00 00 00 03' },
 ];
 
 function appointments(now: Date): Appointment[] {
@@ -265,8 +267,40 @@ function instructions(now: Date): Instruction[] {
   ];
 }
 
+function summons(now: Date): Summon[] {
+  const s = (id: string, ago: number, toPersonId: string, extra: Partial<Summon>): Summon => ({
+    id,
+    hostId: 'minister',
+    toPersonId,
+    toName: people.find((x) => x.id === toPersonId)!.fullName,
+    fromName: 'Monsieur le Ministre',
+    urgency: 'normal',
+    // Today's, even just after midnight.
+    createdAt: new Date(Math.max(addMinutes(now, -ago).getTime(), startOfDay(now).getTime())),
+    status: 'sent',
+    ...extra,
+  });
+  return [
+    s('sum-d1', 4, 'p-ma', { urgency: 'urgent', status: 'coming', note: 'Avec le programme du festival.' }),
+    s('sum-d2', 11, 'p-fs', { status: 'delayed', etaMinutes: 10 }),
+    s('sum-d3', 95, 'p-sb', { status: 'arrived' }),
+  ];
+}
+
 function meetings(now: Date): Meeting[] {
   const ids = ['p-as', 'p-ma', 'p-sb', 'p-ca'];
+  const invite = (list: string[], responses: MeetingResponse[]) =>
+    list.map((id, i) => {
+      const p = people.find((x) => x.id === id)!;
+      return {
+        personId: id,
+        name: p.fullName,
+        titleFr: p.titleFr,
+        titleAr: p.titleAr,
+        response: responses[i],
+        delegate: responses[i] === 'represented' ? 'Aminata Mint Oumar' : null,
+      };
+    });
   return [
     {
       id: 'meet-d1',
@@ -277,14 +311,30 @@ function meetings(now: Date): Meeting[] {
       minutes: 60,
       createdAt: addDays(now, -2),
       createdBy: 'Monsieur le Ministre',
-      invitees: ids.map((id) => {
-        const p = people.find((x) => x.id === id)!;
-        return { personId: id, name: p.fullName, titleFr: p.titleFr, titleAr: p.titleAr, response: 'present' as const };
-      }),
+      invitees: invite(ids, ['present', 'present', 'pending', 'absent']),
       inviteeIds: ids,
       cancelled: false,
-      organIds: [],
+      organIds: ['org-presse'],
+      guests: [{ name: 'Oumou Mint Hamady', title: 'Agence nationale de presse' }],
+      agenda: 'Programme des trois soirées\nTransport des troupes\nBudget et partenaires',
+    },
+    {
+      id: 'meet-d2',
+      hostId: 'minister',
+      title: 'Semaine du livre\u00a0: bilan et suites',
+      location: 'Salle de réunion du cabinet',
+      start: addMinutes(addDays(startOfDay(now), -1), 11 * 60),
+      minutes: 90,
+      createdAt: addDays(now, -5),
+      createdBy: 'Monsieur le Ministre',
+      invitees: invite(['p-ca', 'p-be', 'p-em'], ['present', 'represented', 'absent']),
+      inviteeIds: ['p-ca', 'p-be', 'p-em'],
+      cancelled: false,
+      organIds: ['org-biblio'],
       guests: [],
+      decisions: [
+        { id: 'dec-1', text: 'Préparer le calendrier des lectures dans les écoles.', personId: 'p-ca', personName: 'Cheikh Ould Abdallahi', dueAt: addMinutes(addDays(startOfDay(now), 6), 17 * 60) },
+      ],
     },
   ];
 }
@@ -366,6 +416,10 @@ export function demoSeed(now: Date): Record<string, Doc[]> {
     folders: folders(now),
     instructions: instructions(now),
     meetings: meetings(now),
+    summons: summons(now),
+    photoRequests: [
+      { id: 'p-ac', personId: 'p-ac', personName: 'Aïchetou Mint Cheikh', photo: 'asset:assets/demo/p-ac.jpg', requestedAt: addMinutes(now, -70) },
+    ],
     users: accounts(),
     devices: devices(now),
     audit: audit(now),

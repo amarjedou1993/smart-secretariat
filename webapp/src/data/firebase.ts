@@ -20,6 +20,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  runTransaction,
   Timestamp,
   where,
   writeBatch,
@@ -95,6 +96,14 @@ export const firebaseStore: Store = {
       (s) => next(s.exists() ? toDoc(s.id, s.data()) : null),
       fail,
     ),
+  change: (name, id, change) =>
+    runTransaction(db, async (tx) => {
+      const ref = doc(db, name, id);
+      const s = await tx.get(ref);
+      if (!s.exists()) throw new ApiError('not-found');
+      const data = change(toDoc(s.id, s.data()));
+      if (data) tx.update(ref, clean(data));
+    }),
   async commit(writes) {
     const batch = writeBatch(db);
     for (const w of writes) {

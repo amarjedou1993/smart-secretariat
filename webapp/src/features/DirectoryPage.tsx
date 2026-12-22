@@ -1,12 +1,13 @@
-import { MagnifyingGlassIcon, UsersIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon, MegaphoneSimpleIcon, UsersIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useDirectorates, usePeople, usePresence, useStaffCategories } from '../app/data';
 import type { Person } from '../data/models';
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
-import { Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
+import { Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
+import { SummonDialog, useMaySummon } from './summons';
 
 export function DirectoryPage() {
   const { t } = useI18n();
@@ -30,6 +31,8 @@ function People({ all }: { all: Person[] }) {
   const [only, setOnly] = useState<string | null>(null);
   const [opened, open] = useOpened();
   const current = all.find((p) => p.id === opened);
+  const may = useMaySummon();
+  const [calling, setCalling] = useState<Person | null>(null);
   const sector = (p: Person) => {
     const d = directorates.find((x) => x.id === p.directorateId);
     return d ? pick(d.nameFr, d.nameAr) : '';
@@ -103,7 +106,18 @@ function People({ all }: { all: Person[] }) {
         </div>
       )}
       {current && (
-        <Dialog narrow title={t('directoryTitle')} onClose={() => open(null)}>
+        <Dialog
+          narrow
+          title={t('directoryTitle')}
+          onClose={() => open(null)}
+          foot={
+            may(current) && (
+              <Button wide icon={MegaphoneSimpleIcon} onClick={() => setCalling(current)}>
+                {t('summon')}
+              </Button>
+            )
+          }
+        >
           <div className="profile">
             <Portrait person={current} name={current.fullName} presence={presence[current.id]} />
             <h3>{current.fullName}</h3>
@@ -130,6 +144,7 @@ function People({ all }: { all: Person[] }) {
           </div>
         </Dialog>
       )}
+      {calling && <SummonDialog person={calling} onClose={() => setCalling(null)} />}
     </>
   );
 }
