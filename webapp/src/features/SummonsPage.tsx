@@ -1,4 +1,4 @@
-import { CheckIcon, MegaphoneSimpleIcon } from '@phosphor-icons/react';
+import { CheckIcon, DeskIcon, MegaphoneSimpleIcon } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { usePeople, usePresence, useSummons } from '../app/data';
@@ -6,7 +6,7 @@ import { useSession } from '../app/session';
 import { useHead } from '../app/words';
 import { isSummonOpen, type Summon } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, Empty, Loaded, Portrait, useAct } from '../ui/kit';
+import { Button, Empty, Loaded, Portrait, Tile, useAct } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { SummonStatusPill, UrgencyPill } from './summons';
 
@@ -75,7 +75,7 @@ function Open({ summon: s, first }: { summon: Summon; first: boolean }) {
   const presence = usePresence()[s.toPersonId];
   return (
     <article className={`summon ${first ? 'focus-card' : 'inner'}`}>
-      <Portrait person={person} name={s.toName} presence={presence} />
+      {s.toDesk ? <Tile icon={DeskIcon} big /> : <Portrait person={person} name={s.toName} presence={presence} />}
       <div className="who">
         <h3 dir="auto">{s.toName}</h3>
         {person && <p className="org">{pick(person.titleFr, person.titleAr)}</p>}
@@ -109,7 +109,7 @@ function Past({ summon: s }: { summon: Summon }) {
   const person = usePeople().data?.find((p) => p.id === s.toPersonId);
   return (
     <div className="received">
-      <Portrait person={person} name={s.toName} />
+      {s.toDesk ? <Tile icon={DeskIcon} /> : <Portrait person={person} name={s.toName} />}
       <b className="clip" dir="auto">
         {s.toName}
       </b>

@@ -37,6 +37,8 @@ void main() {
     '/brief',
     '/folders',
     '/agenda',
+    '/speeches',
+    '/programme',
     '/visitors',
     '/summons',
     '/calls',
@@ -61,6 +63,8 @@ void main() {
     'admin@demo.mr',
     'directeur@demo.mr',
     'sg@demo.mr',
+    'discours@demo.mr',
+    'protocole@demo.mr',
   ]) {
     // The phone sizes again with large system text (130 %), as people who
     // enlarge it in Android settings will see the app.

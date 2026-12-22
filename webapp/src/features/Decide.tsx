@@ -25,6 +25,8 @@ import { NoteDialog } from '../ui/NoteDialog';
 import { PageHeader } from '../ui/tools';
 import { RequestDetail } from './audience';
 import { FolderDetail, priorityTone, useDecideFolder } from './folders/folder';
+import { instructionName } from '../app/words';
+import { InstructionVoice } from './voice';
 
 type Subject =
   | { folder: SignFolder }
@@ -50,7 +52,8 @@ interface Item {
 
 /** What waits for the head of the office, the most pressing first. */
 export function useDecideItems(): Item[] {
-  const { t, pick, waited } = useI18n();
+  const i18n = useI18n();
+  const { t, pick, waited } = i18n;
   const { api } = useSession();
   const now = useNow();
   const act = useAct();
@@ -100,7 +103,7 @@ export function useDecideItems(): Item[] {
         icon: ClipboardTextIcon,
         tone: 'muted',
         kind: t('homeKindInstruction'),
-        title: i.title,
+        title: instructionName(i, i18n),
         meta: i.toName,
         action: t('validate'),
         run: () => void act(() => api.validateInstruction(i), t('insValidated')),
@@ -183,13 +186,19 @@ export function DecideList({ items }: { items: Item[] }) {
 }
 
 function InstructionDetail({ instruction: i, onValidate }: { instruction: Instruction; onValidate: () => void }) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
   return (
     <div>
       <h3 dir="auto" style={{ fontSize: '1.25rem' }}>
-        {i.title}
+        {instructionName(i, i18n)}
       </h3>
       <p className="muted">{i.toName}</p>
+      {i.voice && (
+        <div className="sect">
+          <InstructionVoice instruction={i} />
+        </div>
+      )}
       {i.details && (
         <p className="sect" dir="auto">
           {i.details}

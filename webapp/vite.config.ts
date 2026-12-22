@@ -33,6 +33,8 @@ function csp(): Plugin {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
+    // A speech is a PDF read inside the page.
+    "frame-src blob:",
     "font-src 'self'",
     "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
     "object-src 'none'",

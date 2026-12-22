@@ -369,7 +369,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 .day-list { padding-inline: 14px; }
 .day-row time { font-size: 1.25rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
 .day-row.live time { color: var(--accent); }
-.day-row.past { opacity: 0.62; }
+.day-row.past :is(time, b) { color: var(--muted); font-weight: 500; }
 .day-row b { font-weight: 600; font-size: 1rem; display: block; }
 .day-row small { font-size: 0.8125rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .more {  display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; font-weight: 600; width: 100%; }

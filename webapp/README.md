@@ -64,3 +64,13 @@ person called « answers » after four seconds.
 - Never tried on the real Firebase project: sign-in, writes, and the sound of a
   call between two devices.
 - The ministry's server (`server/`): the second implementation of `Api`.
+
+## The MVP features
+
+- `src/app/entrusted.ts`: who may add events, read and send speeches (`useRights`),
+  whom the head of office calls in, and the sound chosen for each alert.
+- `src/features/alerts.tsx` rings by itself: the reminder before an event, a
+  missing speech, a VIP at the door. The heads of office hear only what cannot wait.
+- Speeches and voice notes are stored in Firestore documents (`files/`), so 900 KB
+  at most in the demo. The ministry's server takes larger files.
+- Demo accounts: `protocole@`, `discours@` and `cabinet@demo.mr`.

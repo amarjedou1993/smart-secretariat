@@ -13,6 +13,7 @@ import {
   type Icon,
   PaperPlaneTiltIcon,
   SealCheckIcon,
+  MicrophoneIcon,
   WarningIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -20,13 +21,16 @@ import { type ReactNode, useState } from 'react';
 import { useNow } from '../app/clock';
 import { usePeople } from '../app/data';
 import { useSession } from '../app/session';
-import { useOfficeName } from '../app/words';
+import { instructionName, useOfficeName } from '../app/words';
+import type { VoiceNote } from '../data/api';
 import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen } from '../data/models';
 import { useI18n } from '../i18n';
 import { dateValue, fromValues } from '../lib/time';
 import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, Tile, type Tone, useAct, useSubmit } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { PeoplePicker, useColleagues } from '../ui/PeoplePicker';
+import { clockOf } from './calls';
+import { InstructionVoice, VoiceBox } from './voice';
 
 const statuses: Record<InstructionStatus, [string, Tone, Icon]> = {
   sent: ['insSent', 'muted', ClockCountdownIcon],
@@ -81,6 +85,7 @@ function Facts({ instruction: i }: { instruction: Instruction }) {
   return (
     <p className="facts" style={{ alignItems: 'center', marginBlockStart: 10 }}>
       <InstructionPill instruction={i} />
+      {i.voice && <Fact icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Fact>}
       {i.priority !== 'normal' && (
         <Fact icon={FlagBannerIcon} tone={tone}>
           {t(word)}
@@ -106,7 +111,8 @@ export function InstructionCard({
   on?: boolean;
   onOpen: () => void;
 }) {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
   const { api } = useSession();
   const act = useAct();
   const quick: ReactNode =
@@ -126,7 +132,7 @@ export function InstructionCard({
           <Who instruction={i} mine={mine} />
           <h3 dir="auto" style={{ marginBlockStart: 12 }}>
             <button type="button" aria-current={on || undefined} onClick={onOpen}>
-              {i.title}
+              {instructionName(i, i18n)}
             </button>
           </h3>
         </div>
@@ -141,7 +147,8 @@ export function InstructionCard({
 type Asking = 'inProgress' | 'blocked' | 'done' | 'back';
 
 export function InstructionDetail({ instruction: i, mine }: { instruction: Instruction; mine?: boolean }) {
-  const { t, dayTime } = useI18n();
+  const i18n = useI18n();
+  const { t, dayTime } = i18n;
   const { api } = useSession();
   const act = useAct();
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -151,8 +158,13 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
     <div>
       <Who instruction={i} mine={mine} />
       <h3 dir="auto" className="detail-title">
-        {i.title}
+        {instructionName(i, i18n)}
       </h3>
+      {i.voice && (
+        <div style={{ marginBlockStart: 12 }}>
+          <InstructionVoice instruction={i} />
+        </div>
+      )}
       {i.details && (
         <p className="muted pre" dir="auto">
           {i.details}
@@ -238,7 +250,14 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
   );
 }
 
-export function NewInstruction({ onClose }: { onClose: () => void }) {
+export function NewInstruction({
+  spoken,
+  onClose,
+}: {
+  /** « Instruction vocale »: the microphone first, writing is optional. */
+  spoken?: boolean;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
   const { api, office } = useSession();
   const now = useNow();
@@ -248,11 +267,15 @@ export function NewInstruction({ onClose }: { onClose: () => void }) {
   const [to, setTo] = useState<string[]>([]);
   const [priority, setPriority] = useState<Instruction['priority']>('normal');
   const [due, setDue] = useState('');
+  const [voice, setVoice] = useState<VoiceNote | null>(null);
+  const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
+  // Rare: a browser that records heavier than it was asked to.
+  const heavy = !!voice && voice.data.length > api.maxFileBytes;
   const send = () => {
     setTried(true);
-    if (!title.trim() || !to.length) return;
+    if ((!title.trim() && !voice) || !to.length || recording || heavy) return;
     void submit(
       () =>
         api
@@ -260,6 +283,7 @@ export function NewInstruction({ onClose }: { onClose: () => void }) {
             to: people.filter((p) => to.includes(p.id)),
             title,
             details,
+            voice: voice ?? undefined,
             priority,
             dueAt: due ? fromValues(due, '17:00') : null,
           })
@@ -267,37 +291,59 @@ export function NewInstruction({ onClose }: { onClose: () => void }) {
       t('instructionSent'),
     );
   };
+  const nothing = !title.trim() && !voice;
+  const picker = (
+    <PeoplePicker
+      label={t('recipients')}
+      value={to}
+      onChange={setTo}
+      error={tried && !to.length ? t('webErrRecipients') : undefined}
+    />
+  );
   return (
     <Dialog
-      title={t('newInstruction')}
+      title={t(spoken ? 'voiceInstruction' : 'newInstruction')}
       onClose={onClose}
       foot={
         <>
           <Button kind="ghost" onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button icon={PaperPlaneTiltIcon} busy={busy} onClick={send}>
+          <Button icon={PaperPlaneTiltIcon} busy={busy} disabled={recording} onClick={send}>
             {t('send')}
           </Button>
         </>
       }
     >
       <div className="form">
+        {spoken && picker}
+        <div>
+          <VoiceBox note={voice} onChange={setVoice} onRecording={setRecording} autoStart={spoken} />
+          {heavy && (
+            <p className="err" role="alert">
+              {t('webVoiceTooLong')}
+            </p>
+          )}
+          {tried && spoken && nothing && (
+            <p className="err" role="alert">
+              {t('webErrVoice')}
+            </p>
+          )}
+        </div>
         <Field
-          label={t('instructionTitle')}
+          label={t(spoken || voice ? 'instructionTitleOptional' : 'instructionTitle')}
           placeholder={t('instructionTitleHint')}
           maxLength={200}
           value={title}
           onChange={setTitle}
-          error={tried && !title.trim() ? t('webErrInstruction') : undefined}
+          error={tried && !spoken && nothing ? t('webErrInstruction') : undefined}
         />
-        <Field multiline label={t('instructionDetails')} maxLength={1000} value={details} onChange={setDetails} />
-        <PeoplePicker
-          label={t('recipients')}
-          value={to}
-          onChange={setTo}
-          error={tried && !to.length ? t('webErrRecipients') : undefined}
-        />
+        {!spoken && (
+          <>
+            <Field multiline label={t('instructionDetails')} maxLength={1000} value={details} onChange={setDetails} />
+            {picker}
+          </>
+        )}
         <Chips
           label={t('priorityLabel')}
           value={priority}

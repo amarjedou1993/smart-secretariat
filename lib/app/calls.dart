@@ -7,6 +7,7 @@ import '../core/call_media.dart';
 import '../data/models.dart';
 import 'admin.dart';
 import 'providers.dart';
+import 'sounds.dart';
 
 /// Voice calls between the offices' devices (module « Appels »).
 ///
@@ -41,9 +42,11 @@ const _demoIceServers = [
 ];
 
 final callMediaFactoryProvider = Provider<CallMedia Function()>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? () => WebRtcMedia(iceServers: _demoIceServers)
-      : FakeCallMedia.new,
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => () => WebRtcMedia(iceServers: _demoIceServers),
+    Backend.server => WebRtcMedia.new,
+    Backend.fake => FakeCallMedia.new,
+  },
 );
 
 final _callsOnProvider = Provider<bool>(
@@ -224,7 +227,7 @@ class CallController extends Notifier<CallSession?> {
             .listen(_takeCandidates),
       )
       ..add(repo.watch(call.id).listen(_onRecord));
-    _ringEvery(const Duration(seconds: 3), Tone.soft);
+    _ringEvery(const Duration(seconds: 3), Tone.soft.name);
     _timeout = Timer(callRingFor, () {
       if (state?.phase == CallPhase.dialing) {
         repo.setStatus(call.id, CallStatus.missed, at: _now());
@@ -244,7 +247,11 @@ class CallController extends Notifier<CallSession?> {
     _reset();
     state = CallSession(call: call, outgoing: false, phase: CallPhase.incoming);
     _subs.add(repo.watch(call.id).listen(_onRecord));
-    _ringEvery(const Duration(milliseconds: 2500), Tone.call);
+    // The person's own ringtone; « Silencieux » still shows the call.
+    _ringEvery(
+      const Duration(milliseconds: 2500),
+      ref.read(soundServiceProvider).of(AlertType.call),
+    );
   }
 
   Future<void> answer() async {
@@ -357,10 +364,11 @@ class CallController extends Notifier<CallSession?> {
     }
   }
 
-  void _ringEvery(Duration every, Tone tone) {
+  void _ringEvery(Duration every, String sound) {
+    if (sound == silentSound) return;
     final announcer = ref.read(announcerProvider);
-    announcer.chime(tone);
-    _ring = Timer.periodic(every, (_) => announcer.chime(tone));
+    announcer.play(sound);
+    _ring = Timer.periodic(every, (_) => announcer.play(sound));
   }
 
   void _stopRinging() {

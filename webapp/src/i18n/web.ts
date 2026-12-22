@@ -1,6 +1,14 @@
 /** Words only the web app needs; everything else comes from lib/l10n. */
 export const webWords = {
   fr: {
+    webMicRefused: 'Le micro n’est pas autorisé. Autorisez-le dans le navigateur, puis réessayez.',
+    webDownload: 'Télécharger',
+    webOpenApart: 'Ouvrir à part',
+    webNoPdfHere: 'Ce navigateur n’affiche pas les PDF ici. Ouvrez le discours à part.',
+    webNeedsDetail: 'Préciser à la main',
+    webNeedsDetailHint: 'L’accueil écrit qui est le visiteur, comme pour « Autre ».',
+    webVoiceTooLong: 'Cet enregistrement est trop lourd. Recommencez, en plus court.',
+    webErrVoice: 'Enregistrez l’instruction, ou écrivez-la.',
     webSkip: 'Aller au contenu',
     webMainNav: 'Navigation principale',
     webLoading: 'Chargement…',
@@ -81,6 +89,14 @@ export const webWords = {
     webRequestMeetingBody: 'Avec des collègues ou des organismes, à une date proposée.',
   },
   ar: {
+    webMicRefused: 'الميكروفون غير مسموح به. اسمح به في المتصفح ثم أعد المحاولة.',
+    webDownload: 'تنزيل',
+    webOpenApart: 'فتح في صفحة مستقلة',
+    webNoPdfHere: 'هذا المتصفح لا يعرض ملفات PDF هنا. افتح الخطاب في صفحة مستقلة.',
+    webNeedsDetail: 'تحديد الفئة كتابةً',
+    webNeedsDetailHint: 'يكتب الاستقبال من هو الزائر، كما في «أخرى».',
+    webVoiceTooLong: 'هذا التسجيل كبير جدًا. أعد التسجيل بمدة أقصر.',
+    webErrVoice: 'سجّل التعليمة أو اكتبها.',
     webSkip: 'الانتقال إلى المحتوى',
     webMainNav: 'التنقل الرئيسي',
     webLoading: 'جارٍ التحميل…',

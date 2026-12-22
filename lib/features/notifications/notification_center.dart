@@ -8,6 +8,7 @@ import '../../app/reception.dart';
 import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
+import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
@@ -16,6 +17,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../agenda/agenda_screen.dart' show showAppointmentDetails;
+import 'sound_settings.dart';
 import '../reception/alerts.dart' show noticeText;
 import '../reception/reception_ui.dart';
 
@@ -91,9 +93,9 @@ final notificationsProvider = Provider<List<NotifItem>>((ref) {
   ]..sort((a, b) => b.time.compareTo(a.time));
 });
 
-/// Who has a bell: the people who receive requests or agenda notices.
-bool hasNotifications(Role? role) =>
-    role != null && (role.handlesAudiences || role.canReceiveVisitors);
+/// Who has a bell: everyone but the lobby's screen. The sounds of the
+/// alerts are chosen there.
+bool hasNotifications(Role? role) => role != null && role != Role.wallScreen;
 
 /// Bell in the page header. Wide: toggles the drop-down panel. Phone:
 /// opens the notifications page.
@@ -320,29 +322,35 @@ class NotificationList extends ConsumerWidget {
       ],
     ];
 
+    final read = news.isEmpty
+        ? null
+        : TextButton.icon(
+            onPressed: () async {
+              HapticFeedback.selectionClick();
+              final service = ref.read(receptionProvider);
+              for (final i in news) {
+                await service.markNoticeRead(i.notice!);
+              }
+            },
+            icon: const Icon(PhosphorIconsBold.checks, size: 18),
+            label: Text(l.markAllRead),
+            style: TextButton.styleFrom(foregroundColor: Palette.link),
+          );
     final header = Padding(
       padding: EdgeInsets.fromLTRB(pad, dense ? Space.card : 0, pad, 0),
-      child: Row(
-        children: [
-          if (dense)
-            Expanded(child: Text(l.notices, style: text.headlineSmall))
-          else
-            const Spacer(),
-          if (news.isNotEmpty)
-            TextButton.icon(
-              onPressed: () async {
-                HapticFeedback.selectionClick();
-                final service = ref.read(receptionProvider);
-                for (final i in news) {
-                  await service.markNoticeRead(i.notice!);
-                }
-              },
-              icon: const Icon(PhosphorIconsBold.checks, size: 18),
-              label: Text(l.markAllRead),
-              style: TextButton.styleFrom(foregroundColor: Palette.link),
+      child: dense
+          ? Row(
+              children: [
+                Expanded(child: Text(l.notices, style: text.headlineSmall)),
+                ?read,
+                const _SoundsButton(iconOnly: true),
+              ],
+            )
+          // On a narrow phone, or in large letters, one under the other.
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [const _SoundsButton(), ?read],
             ),
-        ],
-      ),
     );
 
     if (items.isEmpty) {
@@ -351,11 +359,15 @@ class NotificationList extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (dense)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(l.notices, style: text.headlineSmall),
-              ),
+            Row(
+              children: [
+                if (dense) ...[
+                  Expanded(child: Text(l.notices, style: text.headlineSmall)),
+                  const _SoundsButton(iconOnly: true),
+                ] else
+                  const _SoundsButton(),
+              ],
+            ),
             const SizedBox(height: Space.m),
             EmptyState(
               icon: PhosphorIconsBold.bell,
@@ -383,6 +395,35 @@ class NotificationList extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// « Sons des alertes ».
+class _SoundsButton extends StatelessWidget {
+  const _SoundsButton({this.iconOnly = false});
+  final bool iconOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    const icon = Icon(PhosphorIconsBold.speakerHigh, size: 18);
+    void open() => showSoundSettings(context);
+    return iconOnly
+        ? IconButton(
+            tooltip: l.soundsTitle,
+            onPressed: open,
+            color: Palette.text,
+            icon: icon,
+          )
+        : TextButton.icon(
+            onPressed: open,
+            icon: icon,
+            label: Text(l.soundsTitle),
+            style: TextButton.styleFrom(
+              foregroundColor: Palette.link,
+              minimumSize: const Size(48, 48),
+            ),
+          );
   }
 }
 
@@ -438,7 +479,7 @@ class _NotifRow extends ConsumerWidget {
       NotifKind.instruction => (
         _face(people[i.instruction!.toPersonId], i.instruction!.toName),
         l.notifInstructionDone(i.instruction!.toName),
-        i.instruction!.title,
+        instructionName(l, i.instruction!),
         Palette.accent,
       ),
       NotifKind.notice => (
@@ -448,8 +489,12 @@ class _NotifRow extends ConsumerWidget {
             NoticeKind.delegated => PhosphorIconsBold.arrowBendUpRight,
             NoticeKind.rescheduled => PhosphorIconsBold.clockClockwise,
             NoticeKind.added => PhosphorIconsBold.calendarPlus,
+            NoticeKind.speechAdded => PhosphorIconsBold.filePdf,
+            NoticeKind.speechMissing => PhosphorIconsBold.fileDashed,
           },
-          color: i.notice!.kind == NoticeKind.delegated
+          color: i.notice!.urgent || i.notice!.kind == NoticeKind.speechMissing
+              ? Palette.urgent
+              : i.notice!.kind == NoticeKind.delegated
               ? Palette.gold
               : Palette.accent,
           size: 48,
@@ -598,12 +643,12 @@ Future<void> _openNotice(
   final service = ref.read(receptionProvider);
   // Handed over by the minister: mark it read and open the page that
   // handles it.
-  if (n.kind == NoticeKind.delegated) {
+  if (n.kind == NoticeKind.delegated || n.kind.isSpeech) {
     await service.markNoticeRead(n);
     if (!context.mounted) return;
     final router = GoRouter.of(context);
     onDone?.call();
-    router.go(n.link ?? '/');
+    router.go(n.link ?? (n.kind.isSpeech ? '/speeches' : '/'));
     return;
   }
   final canEdit =

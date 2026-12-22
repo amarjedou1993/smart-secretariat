@@ -14,6 +14,8 @@ import '../../app/providers.dart' show clockProvider;
 import '../../app/reception.dart' show visitorCategoryMapProvider;
 import '../../app/weekly_report.dart';
 import '../../core/theme/phosphor.dart';
+import '../../core/office_text.dart' show instructionName;
+import '../../core/widgets/urgency.dart' show eventKindName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show latinDigits;
 import '../../core/widgets/modal.dart';
@@ -414,7 +416,7 @@ Future<Uint8List> buildWeeklyPdf(
             [
               for (final i in s.late)
                 [
-                  i.title,
+                  instructionName(fr, i),
                   i.toName,
                   date(i.dueAt!),
                   fr.reportDays(
@@ -467,7 +469,9 @@ Future<Uint8List> buildWeeklyPdf(
                 [
                   '${date(a.start)} ${hm(a.start)}',
                   a.visitorName,
-                  categories[a.categoryId]?.nameFr ?? '',
+                  a.kind.isVisit
+                      ? categories[a.categoryId]?.nameFr ?? ''
+                      : eventKindName(fr, a.kind),
                   a.subject ?? '',
                 ],
             ],
@@ -729,11 +733,15 @@ Future<Uint8List> buildDaySheetPdf({
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
                           frText(
-                            categories[a.categoryId]?.nameFr ?? '',
+                            a.kind.isVisit
+                                ? categories[a.categoryId]?.nameFr ?? ''
+                                : eventKindName(fr, a.kind),
                             size: 8.5,
                           ),
                           arText(
-                            categories[a.categoryId]?.nameAr ?? '',
+                            a.kind.isVisit
+                                ? categories[a.categoryId]?.nameAr ?? ''
+                                : eventKindName(ar, a.kind),
                             size: 8,
                             color: _muted,
                           ),
@@ -920,6 +928,15 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
               canChangePageFormat: false,
               canChangeOrientation: false,
               canDebug: false,
+              onError: (context, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.l),
+                  child: Text(
+                    AppLocalizations.of(context).speechOpenFailed,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
               maxPageWidth: 720,
               scrollViewDecoration: const BoxDecoration(
                 color: Colors.transparent,

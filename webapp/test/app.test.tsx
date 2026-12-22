@@ -49,7 +49,7 @@ describe('who sees what', () => {
   it('minister', async () => {
     await enter('ministre');
     expect(nav()).toEqual([
-      '/', '/decide', '/brief', '/agenda', '/visitors', '/audiences', '/summons', '/calls',
+      '/', '/decide', '/brief', '/agenda', '/speeches', '/visitors', '/audiences', '/summons', '/calls',
       '/folders', '/performance', '/instructions', '/meetings', '/directory', '/organs', '/protocol',
     ]);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Monsieur le Ministre');

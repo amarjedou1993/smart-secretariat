@@ -11,6 +11,7 @@ import {
   signOut,
 } from 'firebase/auth';
 import {
+  Bytes,
   collection,
   doc,
   getDoc,
@@ -50,9 +51,10 @@ const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
 });
 
-/** Firestore timestamps become dates, at any depth. */
+/** Firestore timestamps become dates, and bytes plain bytes, at any depth. */
 function plain(v: unknown): unknown {
   if (v instanceof Timestamp) return v.toDate();
+  if (v instanceof Bytes) return v.toUint8Array();
   if (Array.isArray(v)) return v.map(plain);
   if (v && typeof v === 'object') {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
@@ -64,12 +66,12 @@ const toDoc = (id: string, data: DocumentData): Doc => ({
   id,
 });
 
-/** Firestore refuses undefined; the Flutter app writes null. */
+/** Firestore refuses undefined; the Flutter app writes null. Files have their own type. */
 const clean = (data: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(data)
       .filter(([k]) => k !== 'id')
-      .map(([k, v]) => [k, v === undefined ? null : v]),
+      .map(([k, v]) => [k, v === undefined ? null : v instanceof Uint8Array ? Bytes.fromUint8Array(v) : v]),
   );
 
 const build = (q: Query) =>

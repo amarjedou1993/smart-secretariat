@@ -8,6 +8,7 @@ import type { Meeting, MeetingGuest, Organ } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { addDays, dateValue, fromValues, prayerClash, timeValue } from '../../lib/time';
 import { Button, Chips, Dialog, Field, useSubmit } from '../../ui/kit';
+import { SpeechSwitch, UrgencyChoice } from '../events';
 import { PeoplePicker, useColleagues } from '../../ui/PeoplePicker';
 
 export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; onClose: () => void }) {
@@ -28,6 +29,9 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
   const [guests, setGuests] = useState<MeetingGuest[]>(m?.guests ?? []);
   const [guest, setGuest] = useState({ name: '', title: '' });
   const [agenda, setAgenda] = useState(m?.agenda ?? '');
+  const [urgent, setUrgent] = useState(!!m?.urgent);
+  const [speechWanted, setSpeechWanted] = useState(!!m?.speechWanted);
+  const withSpeech = useModules()('speeches');
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
   const rooms = settings.rooms.length ? settings.rooms : [t('webRoomMinister'), t('webRoomCabinet')];
@@ -71,6 +75,8 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
             location,
             start,
             minutes,
+            urgent,
+            speechWanted,
             invitees: people.filter((p) => invitees.includes(p.id)),
             organIds,
             // A name typed but not added yet is not lost.
@@ -133,6 +139,7 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
             ))}
           </div>
         </div>
+        <UrgencyChoice urgent={urgent} onChange={setUrgent} />
         <PeoplePicker
           label={t('participants')}
           value={invitees}
@@ -182,6 +189,7 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
             </Button>
           )}
         </fieldset>
+        {withSpeech && <SpeechSwitch on={speechWanted} onChange={setSpeechWanted} />}
         <Field multiline label={t('meetingAgendaLabel')} maxLength={2000} value={agenda} onChange={setAgenda} />
       </div>
     </Dialog>

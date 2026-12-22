@@ -1,0 +1,4 @@
+# Fictional data and known passwords, for development only.
+smartsec:
+  pepper: demo-only-pepper-not-for-a-real-installation
+  secure-cookies: false

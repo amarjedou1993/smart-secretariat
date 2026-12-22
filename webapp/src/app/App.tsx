@@ -26,6 +26,7 @@ import { OrgansPage } from '../features/OrgansPage';
 import { PerformancePage } from '../features/PerformancePage';
 import { PrincipalHome } from '../features/PrincipalHome';
 import { ProtocolAdmin, ProtocolPage } from '../features/ProtocolPage';
+import { ProgrammePage, SpeechesPage } from '../features/speeches/SpeechesPage';
 import { SummonsPage } from '../features/SummonsPage';
 import { VisitorsPage } from '../features/VisitorsPage';
 import { WallPage } from '../features/WallPage';
@@ -36,6 +37,7 @@ import { LookProvider } from './look';
 import { CallProvider } from './calls';
 import { usePages } from './pages';
 import { SessionProvider, useSession, useUser } from './session';
+import { useRights } from './entrusted';
 import { Shell } from './Shell';
 
 const elements: Record<string, () => ReactNode> = {
@@ -47,6 +49,8 @@ const elements: Record<string, () => ReactNode> = {
   '/folders': FoldersPage,
   '/directory': DirectoryPage,
   '/me': MySpace,
+  '/speeches': SpeechesPage,
+  '/programme': ProgrammePage,
   '/brief': BriefPage,
   '/performance': PerformancePage,
   '/calls': CallsPage,
@@ -73,6 +77,7 @@ function Home() {
 
 function SignedIn() {
   const pages = usePages();
+  const { pending } = useRights();
   const { user } = useSession();
   const wall = pages.some((p) => p.path === '/wall');
   return (
@@ -104,7 +109,7 @@ function SignedIn() {
           );
         })}
         {/* Unknown, switched off or not theirs: the first page they have. */}
-        <Route path="*" element={<Navigate to={pages[0].path} replace />} />
+        <Route path="*" element={pending ? null : <Navigate to={pages[0].path} replace />} />
       </Route>
     </Routes>
   );

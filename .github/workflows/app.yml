@@ -1,0 +1,89 @@
+name: App tests
+
+# Checks a pull request that touches the app. Publishes nothing: the demo
+# APK and the dashboard are only released from main.
+on:
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'pubspec.*'
+      - 'server/src/main/**'
+      - 'server/ops/**'
+      - '.github/workflows/app.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.2, cache: true }
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  server:
+    # The app on the real server, with its fictional ministry.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: smartsec
+          POSTGRES_PASSWORD: smartsec
+          POSTGRES_DB: smartsec
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U smartsec" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.2, cache: true }
+      - name: Start the server
+        working-directory: server
+        env:
+          SMARTSEC_DB_PASSWORD: smartsec
+        run: |
+          ./mvnw -B -q spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/server.log 2>&1 &
+          curl -sf --retry 60 --retry-delay 3 --retry-all-errors localhost:8080/actuator/health || { cat /tmp/server.log; exit 1; }
+      - run: flutter pub get
+      - run: flutter test test/server
+        env:
+          SERVER_URL: http://localhost:8080
+      - name: Back up that ministry, lose it, restore it
+        # In the database's own image: its tools must be of the same version.
+        run: >-
+          docker run --rm --network host -v "$PWD/server/ops:/ops:ro"
+          -e PGHOST=localhost -e PGUSER=smartsec -e PGPASSWORD=smartsec postgres:16
+          bash -c 'apt-get update -q && apt-get install -y -q age && /ops/test.sh'
+      - if: failure()
+        run: tail -100 /tmp/server.log
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.2, cache: true }
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-secretariat-apk-pr
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7

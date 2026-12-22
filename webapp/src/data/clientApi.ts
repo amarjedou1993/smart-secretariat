@@ -1,5 +1,5 @@
 import { addDays, startOfDay } from '../lib/time';
-import { type Api, ApiError, type Auth, type Unsubscribe, type Watch } from './api';
+import { type Api, ApiError, type AppointmentDraft, type Auth, type Unsubscribe, type Watch } from './api';
 import {
   type Appointment,
   type AppSettings,
@@ -20,6 +20,7 @@ import {
 } from './models';
 import { adminCommands } from './clientAdmin';
 import { callCommands } from './clientCalls';
+import { speechCommands } from './clientSpeeches';
 import { staffCommands } from './clientStaff';
 import { rankBetween, rankForNewVisit } from './queue';
 import { deskOf, isPrincipal, principalOf } from './roles';
@@ -104,6 +105,7 @@ export function clientApi(
         appointmentId: a.id,
         from: a.start,
         to: to ?? null,
+        urgent: !!a.urgent,
       };
       if (isPrincipal(user().role)) {
         if (kind === 'added') return;
@@ -120,6 +122,14 @@ export function clientApi(
       console.warn('notice', e);
     }
   }
+
+  const eventFields = (d: AppointmentDraft) => ({
+    kind: d.kind ?? 'visit',
+    urgent: !!d.urgent,
+    speechWanted: !!d.speechWanted,
+    notes: blank(d.notes),
+    categoryDetail: blank(d.categoryDetail),
+  });
 
   const range = (field: string, from: Date, to: Date): Query['where'] => [
     [field, '>=', from],
@@ -182,6 +192,7 @@ export function clientApi(
     ...adminCommands({ store, clock, list, audit, createIdentity }),
     ...staffCommands({ store, clock, user, list, audit }),
     ...callCommands({ store, clock, user, list }),
+    ...speechCommands({ store, clock, user, list, audit }),
     settings: () => (next, fail) =>
       store.watchDoc(
         'meta',
@@ -289,6 +300,8 @@ export function clientApi(
           organisation: blank(d.organisation),
           categoryId: d.categoryId,
           purpose: blank(d.purpose),
+          categoryDetail: blank(d.categoryDetail),
+          urgent: !!d.urgent,
           appointmentId: d.appointmentId ?? null,
           arrivedAt: clock(),
           admittedAt: null,
@@ -331,6 +344,7 @@ export function clientApi(
         organisation: blank(d.organisation),
         subject: blank(d.subject),
         location: blank(d.location),
+        ...eventFields(d),
         start,
         status: 'scheduled' as const,
         rescheduledFrom: null,
@@ -352,6 +366,7 @@ export function clientApi(
           location: blank(d.location),
           minutes: d.minutes,
           onWall: d.onWall ?? false,
+          ...eventFields(d),
           ...(moved ? { start: d.start, rescheduledFrom: a.start } : {}),
         }),
       ]);

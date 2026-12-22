@@ -121,6 +121,8 @@ class MeetingService {
     List<MeetingGuest>? guests,
     String? requestId,
     String? hostId,
+    bool? urgent,
+    bool? speechWanted,
   }) {
     _log(
       existing == null
@@ -147,6 +149,9 @@ class MeetingService {
         organIds: organIds ?? existing?.organIds ?? const [],
         guests: guests ?? existing?.guests ?? const [],
         requestId: requestId ?? existing?.requestId,
+        urgent: urgent ?? existing?.urgent ?? false,
+        speechWanted: speechWanted ?? existing?.speechWanted ?? false,
+        version: existing?.version,
       ),
     );
   }
@@ -180,6 +185,15 @@ class MeetingService {
     DateTime? dueAt,
     bool asInstruction = false,
   }) async {
+    if (_repo case final MeetingDecisions r) {
+      return r.addDecision(
+        m,
+        text: text.trim(),
+        personId: person?.id,
+        dueAt: dueAt,
+        asInstruction: person != null && asInstruction,
+      );
+    }
     var d = MeetingDecision(
       id: 'dec-${_now().microsecondsSinceEpoch}',
       text: text.trim(),
@@ -265,6 +279,14 @@ class MeetingService {
     required List<Person> people,
     required Map<String, Organ> organs,
   }) async {
+    if (_ref.read(audienceRepositoryProvider) case final MeetingRequests q) {
+      return q.acceptMeeting(
+        r,
+        start,
+        note: _clean(note),
+        location: _clean(location),
+      );
+    }
     final byId = {for (final p in people) p.id: p};
     final invitees = [
       for (final id in {r.fromPersonId, ...r.attendeeIds})

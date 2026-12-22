@@ -1,0 +1,758 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart';
+import '../../app/reception.dart' show minuteProvider;
+import '../../app/speeches.dart';
+import '../../core/refusal.dart';
+import '../../core/theme/app_theme.dart' show serifFeatures;
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/modal.dart';
+import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
+import '../../data/models.dart';
+import '../../data/repositories.dart' show ServerFailure;
+import '../../l10n/app_localizations.dart';
+import '../agenda/appointment_editor.dart';
+import '../brief/weekly_pdf.dart' show showPdfViewer;
+import '../reception/reception_ui.dart';
+
+/// Speeches: the PDF of what the head of an office will say, attached to an
+/// event of their calendar.
+
+String fileSize(AppLocalizations l, int bytes) => bytes < 1024 * 1024
+    ? l.kilobytes((bytes / 1024).ceil())
+    : l.megabytes(
+        (bytes / 1024 / 1024).toStringAsFixed(
+          bytes % (1024 * 1024) == 0 ? 0 : 1,
+        ),
+      );
+
+/// Opens the PDF inside the app: to read, print or keep.
+Future<void> openSpeech(BuildContext context, Speech s) => showPdfViewer(
+  context,
+  title: (_) => s.name.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
+  shortTitle: (l) => l.speechVersion(s.number),
+  fileName: (_, _) => s.name,
+  make: (ref) => ref.read(fileRepositoryProvider).read(s.file),
+);
+
+/// « Prêt », « Discours attendu ».
+class SpeechPill extends StatelessWidget {
+  const SpeechPill({super.key, required this.speech});
+  final Speech? speech;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return speech == null
+        ? Pill(
+            label: l.speechWanted,
+            icon: PhosphorIconsBold.fileDashed,
+            color: Palette.accent,
+          )
+        : Pill(
+            label: '${l.speechReady} · v${speech!.number}',
+            icon: PhosphorIconsBold.filePdf,
+            color: Palette.ok,
+          );
+  }
+}
+
+/// The speech of an event, inside its details: the current version to read,
+/// the earlier ones, and « Déposer » for those who may.
+///
+/// Nothing at all for the people who have no part in it.
+class SpeechBox extends ConsumerWidget {
+  const SpeechBox({super.key, required this.event, this.top = 0});
+  final SharedEvent event;
+  final double top;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final office = Office.fromHost(event.hostId);
+    if (!ref.watch(readsSpeechesProvider(office))) {
+      return const SizedBox.shrink();
+    }
+    final versions = ref.watch(
+      eventSpeechesProvider((office: office, id: event.id)),
+    );
+    final sends =
+        ref.watch(sendsSpeechesProvider(office)) &&
+        (event.kind != EventKind.visit || event.speechWanted);
+    if (versions.isEmpty && !event.speechWanted) {
+      return const SizedBox.shrink();
+    }
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final current = versions.firstOrNull;
+    return Padding(
+      padding: EdgeInsets.only(top: top),
+      child: Container(
+        padding: const EdgeInsets.all(Space.sm),
+        decoration: BoxDecoration(
+          color: Palette.inner,
+          borderRadius: BorderRadius.circular(Radii.inner),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.xs,
+              children: [
+                SpeechPill(speech: current),
+                if (current?.urgent ?? false) const UrgentPill(),
+              ],
+            ),
+            if (current != null) ...[
+              const SizedBox(height: Space.s),
+              _VersionRow(speech: current, current: true),
+              for (final s in versions.skip(1)) _VersionRow(speech: s),
+              const SizedBox(height: Space.s),
+              PillButton(
+                label: l.speechRead,
+                height: 48,
+                icon: const Icon(PhosphorIconsBold.bookOpenText, size: 18),
+                onPressed: () => openSpeech(context, current),
+              ),
+            ] else if (ref.watch(mayAddEventsProvider(office))) ...[
+              // For the office, not for the writer it speaks of.
+              const SizedBox(height: Space.s),
+              Text(l.speechWantedHint, style: text.bodySmall),
+            ],
+            if (sends) ...[
+              const SizedBox(height: Space.s),
+              PillButton(
+                label: current == null ? l.speechSend : l.speechSendVersion,
+                kind: current == null ? PillKind.gold : PillKind.outline,
+                height: 48,
+                icon: const Icon(PhosphorIconsBold.uploadSimple, size: 18),
+                onPressed: () => showSpeechUpload(context, event),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VersionRow extends ConsumerWidget {
+  const _VersionRow({required this.speech, this.current = false});
+  final Speech speech;
+  final bool current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final s = speech;
+    final uid = ref.watch(currentUserProvider.select((u) => u.value?.uid));
+    // Who sent it, or the office itself.
+    final mine =
+        s.uploadedBy == uid ||
+        (ref.watch(currentUserProvider).value?.role.isDesk ?? false);
+
+    Future<void> remove() async {
+      final ok = await showAppDialog<bool>(
+        context: context,
+        builder: (context) => FormDialog(
+          title: l.speechRemove,
+          icon: PhosphorIconsBold.trash,
+          maxWidth: 460,
+          actions: [
+            PillButton(
+              label: l.cancel,
+              kind: PillKind.ghost,
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+            PillButton(
+              label: l.speechRemove,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+          ],
+          child: Text(l.speechRemoveConfirm(isolate(s.name))),
+        ),
+      );
+      if (ok != true) return;
+      await ref.read(speechServiceProvider).remove(s);
+      if (context.mounted) {
+        toast(context, l.speechRemoved, icon: PhosphorIconsBold.trash);
+      }
+    }
+
+    return Row(
+      children: [
+        Expanded(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(Radii.field),
+              onTap: () => openSpeech(context, s),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Icon(
+                      PhosphorIconsBold.filePdf,
+                      size: 20,
+                      color: current ? Palette.text : Palette.muted,
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          NameText(
+                            s.name,
+                            maxLines: current ? 2 : 1,
+                            style: current
+                                ? text.titleSmall
+                                : text.bodyMedium?.copyWith(
+                                    color: Palette.muted,
+                                  ),
+                          ),
+                          Text(
+                            facts([
+                              l.speechVersion(s.number),
+                              l.speechBy(
+                                isolate(s.uploadedByName),
+                                dayAndTime(context, s.uploadedAt),
+                              ),
+                            ]),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (mine)
+          IconButton(
+            tooltip: l.speechRemove,
+            onPressed: remove,
+            icon: Icon(PhosphorIconsBold.trash, size: 18, color: Palette.muted),
+          ),
+      ],
+    );
+  }
+}
+
+// ---- Sending ------------------------------------------------------------------
+
+/// The PDF chosen by the person: its name and bytes, null when they changed
+/// their mind. Replaced in tests.
+final pdfPickerProvider =
+    Provider<Future<({String name, Uint8List bytes})?> Function()>(
+      (ref) => () async {
+        final f = await FilePicker.pickFile(
+          type: FileType.custom,
+          allowedExtensions: const ['pdf'],
+        );
+        return f == null ? null : (name: f.name, bytes: await f.readAsBytes());
+      },
+    );
+
+Future<void> showSpeechUpload(BuildContext context, SharedEvent event) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => _Upload(event: event),
+    );
+
+class _Upload extends ConsumerStatefulWidget {
+  const _Upload({required this.event});
+  final SharedEvent event;
+
+  @override
+  ConsumerState<_Upload> createState() => _UploadState();
+}
+
+class _UploadState extends ConsumerState<_Upload> {
+  ({String name, Uint8List bytes})? _file;
+  SpeechRefusal? _refusal;
+  String? _failure;
+  late bool _urgent = widget.event.urgent;
+  bool _busy = false;
+
+  Future<void> _pick() async {
+    final f = await ref.read(pdfPickerProvider)();
+    if (f == null || !mounted) return;
+    HapticFeedback.selectionClick();
+    final refusal = ref.read(speechServiceProvider).check(f.bytes);
+    setState(() {
+      _refusal = refusal;
+      _failure = null;
+      _file = refusal == null ? f : null;
+    });
+  }
+
+  Future<void> _send() async {
+    final l = AppLocalizations.of(context);
+    final f = _file!;
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      await ref
+          .read(speechServiceProvider)
+          .send(widget.event, pdf: f.bytes, name: f.name, urgent: _urgent);
+    } on Object catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _failure = e is ServerFailure ? refusalText(l, e) : l.networkError;
+      });
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    toast(context, l.speechSent, icon: PhosphorIconsBold.checkCircle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final e = widget.event;
+    final max = fileSize(l, ref.read(speechServiceProvider).maxBytes);
+    final f = _file;
+    final problem = switch (_refusal) {
+      SpeechRefusal.notPdf => l.speechNotPdf,
+      SpeechRefusal.tooLarge => l.speechTooLarge(max),
+      null => _failure,
+    };
+    return FormDialog(
+      title: l.speechSend,
+      icon: PhosphorIconsBold.uploadSimple,
+      actions: [
+        PillButton(
+          label: l.cancel,
+          kind: PillKind.ghost,
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: _busy ? l.speechSending : l.send,
+          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
+          onPressed: f == null || _busy ? null : _send,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          NameText(e.title ?? '', maxLines: 2, style: text.titleMedium),
+          const SizedBox(height: Space.xs),
+          Text(
+            facts([dayAndTime(context, e.start), e.location]),
+            style: text.bodySmall,
+          ),
+          const SizedBox(height: Space.l),
+          Semantics(
+            button: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: _busy ? null : _pick,
+                borderRadius: BorderRadius.circular(Radii.inner),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.all(Space.m),
+                  decoration: BoxDecoration(
+                    color: Palette.inner,
+                    borderRadius: BorderRadius.circular(Radii.inner),
+                    border: Border.all(
+                      color: problem != null
+                          ? Palette.urgent
+                          : f != null
+                          ? Palette.ok
+                          : Palette.border,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      IconBadge(
+                        f == null
+                            ? PhosphorIconsBold.fileArrowUp
+                            : PhosphorIconsBold.filePdf,
+                        size: 48,
+                        color: f == null ? null : Palette.ok,
+                      ),
+                      const SizedBox(width: Space.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            NameText(
+                              f?.name ?? l.speechPick,
+                              maxLines: 2,
+                              style: text.titleSmall,
+                            ),
+                            const SizedBox(height: Space.xs),
+                            Text(
+                              f == null
+                                  ? l.speechPickHint(max)
+                                  : fileSize(l, f.bytes.length),
+                              style: text.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_busy) ...[
+            const SizedBox(height: Space.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.chip),
+              child: LinearProgressIndicator(
+                minHeight: 4,
+                color: Palette.accent,
+                backgroundColor: Palette.inner,
+                semanticsLabel: l.speechSending,
+              ),
+            ),
+          ],
+          if (problem != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.s),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  problem,
+                  style: text.bodySmall?.copyWith(color: Palette.urgent),
+                ),
+              ),
+            ),
+          const SizedBox(height: Space.l),
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- Events -------------------------------------------------------------------
+
+/// One event of an office's calendar, seen by the people entrusted with it.
+/// A time that is only « Occupé » is a quiet line, not a card.
+class EventRow extends StatelessWidget {
+  const EventRow({
+    super.key,
+    required this.event,
+    this.speech,
+    this.speechKnown = true,
+    this.onTap,
+  });
+  final SharedEvent event;
+  final Speech? speech;
+
+  /// False for the people who may not see speeches: an event would
+  /// otherwise look as if its speech were still missing.
+  final bool speechKnown;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final e = event;
+    final hours = text.titleMedium?.copyWith(
+      fontFamily: Fonts.serif,
+      fontFeatures: serifFeatures,
+    );
+    final length = duration(l, Duration(minutes: e.minutes));
+    final pills = Wrap(
+      spacing: Space.s,
+      runSpacing: Space.xs,
+      children: [
+        EventKindPill(e.kind),
+        if (speechKnown && (speech != null || e.speechWanted))
+          SpeechPill(speech: speech),
+        if (e.urgent || (speech?.urgent ?? false)) const UrgentPill(),
+      ],
+    );
+    final caret = Icon(
+      Directionality.of(context) == TextDirection.rtl
+          ? PhosphorIconsBold.caretLeft
+          : PhosphorIconsBold.caretRight,
+      size: 18,
+      color: Palette.muted,
+    );
+    final name = NameText(e.title!, maxLines: 2, style: text.titleMedium);
+    final place = e.location == null
+        ? null
+        : NameText(e.location!, maxLines: 1, style: text.bodySmall);
+    return Pressable(
+      onTap: onTap,
+      radius: Radii.inner,
+      semanticLabel: '${hm(context, e.start)}, ${e.title}',
+      child: Container(
+        padding: const EdgeInsets.all(Space.m),
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            color: Palette.card,
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: Palette.border),
+            boxShadow: Elevation.card,
+          ),
+        ),
+        child: LayoutBuilder(
+          builder: (context, box) => box.maxWidth < 420
+              // Phones: the time above, so the words keep the full width.
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(hm(context, e.start), style: hours),
+                        const SizedBox(width: Space.s),
+                        Expanded(child: Text(length, style: text.bodySmall)),
+                        caret,
+                      ],
+                    ),
+                    const SizedBox(height: Space.xs),
+                    name,
+                    ?place,
+                    const SizedBox(height: Space.s),
+                    pills,
+                  ],
+                )
+              : Row(
+                  children: [
+                    SizedBox(
+                      width: 64,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(hm(context, e.start), style: hours),
+                          Text(length, style: text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          name,
+                          ?place,
+                          const SizedBox(height: Space.s),
+                          pills,
+                        ],
+                      ),
+                    ),
+                    caret,
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The hours already taken, side by side: one sees when the head of the
+/// office is free, and nothing else.
+class BusyRow extends StatelessWidget {
+  const BusyRow({super.key, required this.events});
+  final List<SharedEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.xs,
+        vertical: Space.xs,
+      ),
+      child: Wrap(
+        spacing: Space.s,
+        runSpacing: Space.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                PhosphorIconsBold.lockSimple,
+                size: 16,
+                color: Palette.muted,
+              ),
+              const SizedBox(width: Space.s),
+              Text(l.programmeBusy, style: text.bodyMedium),
+            ],
+          ),
+          for (final e in events)
+            Semantics(
+              label: l.programmeBusyAt(hmRange(context, e.start, e.end)),
+              excludeSemantics: true,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.sm,
+                  vertical: Space.s,
+                ),
+                decoration: BoxDecoration(
+                  color: Palette.inner,
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                ),
+                child: Text(
+                  hmRange(context, e.start, e.end),
+                  style: text.labelMedium,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// « jeudi 24 décembre », above the events of a day.
+class EventDay extends ConsumerWidget {
+  const EventDay({super.key, required this.day, this.first = false});
+  final DateTime day;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(minuteProvider);
+    final l = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(day));
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Space.xs,
+        first ? 0 : Space.m,
+        Space.xs,
+        Space.s,
+      ),
+      child: Text(
+        DateUtils.isSameDay(day, now) ? facts([l.today, date]) : date,
+        style: Theme.of(context).textTheme.labelMedium,
+      ),
+    );
+  }
+}
+
+/// The details of an event for the people entrusted with it.
+Future<void> showEventSheet(BuildContext context, SharedEvent event) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => _EventSheet(initial: event),
+    );
+
+class _EventSheet extends ConsumerWidget {
+  const _EventSheet({required this.initial});
+  final SharedEvent initial;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final office = Office.fromHost(initial.hostId);
+    // Kept live: a new version or a new time shows at once.
+    final e =
+        (ref.watch(upcomingEventsProvider(office)).value ?? const [])
+            .where((x) => x.id == initial.id)
+            .firstOrNull ??
+        initial;
+    final edits =
+        !e.meeting &&
+        e.editable &&
+        ref.watch(mayAddEventsProvider(office)) &&
+        e.kind != EventKind.visit;
+    Widget fact(IconData icon, String value) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.s),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: Palette.muted),
+          const SizedBox(width: Space.sm),
+          Expanded(child: Text(isolate(value), style: text.bodyMedium)),
+        ],
+      ),
+    );
+    return FormDialog(
+      title: e.title ?? l.programmeBusy,
+      icon: eventKindIcon(e.kind),
+      maxWidth: 520,
+      actions: [
+        if (edits)
+          PillButton(
+            label: l.edit,
+            kind: PillKind.outline,
+            icon: const Icon(PhosphorIconsBold.pencilSimple, size: 18),
+            onPressed: () => showAppointmentEditor(
+              context,
+              existing: appointmentOf(e),
+              eventsFor: office,
+            ),
+          ),
+        PillButton(
+          label: l.close,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.xs,
+            children: [EventKindPill(e.kind), if (e.urgent) const UrgentPill()],
+          ),
+          const SizedBox(height: Space.m),
+          fact(
+            PhosphorIconsBold.clock,
+            facts([
+              shortDay(context, e.start),
+              hmRange(context, e.start, e.end),
+            ]),
+          ),
+          if (e.location != null) fact(PhosphorIconsBold.mapPin, e.location!),
+          if (e.notes != null) fact(PhosphorIconsBold.note, e.notes!),
+          SpeechBox(event: e, top: Space.s),
+        ],
+      ),
+    );
+  }
+}
+
+/// The calendar entry behind an event this person added.
+Appointment appointmentOf(SharedEvent e) => Appointment(
+  id: e.id,
+  hostId: e.hostId,
+  visitorName: e.title ?? '',
+  categoryId: '',
+  location: e.location,
+  start: e.start,
+  minutes: e.minutes,
+  kind: e.kind ?? EventKind.mission,
+  urgent: e.urgent,
+  speechWanted: e.speechWanted,
+  notes: e.notes,
+  version: e.version,
+);

@@ -25,6 +25,7 @@ import '../features/folders/folders_screen.dart';
 import '../features/search/command_palette.dart';
 import '../features/reception/visitors_screen.dart';
 import 'reception.dart' show WallStart;
+import '../features/speeches/speeches_screen.dart';
 import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
 import '../features/staff/instructions_screen.dart';
@@ -43,6 +44,7 @@ import '../features/wall/wall_screen.dart';
 import '../features/staff/my_space_screen.dart';
 import 'admin.dart' show settingsProvider;
 import 'providers.dart';
+import 'speeches.dart';
 
 /// Re-runs the router's redirect whenever the signed-in user changes.
 class _AuthListenable extends ChangeNotifier {
@@ -126,6 +128,21 @@ final routerProvider = Provider<GoRouter>((ref) {
           !(role?.seesAgenda ?? false)) {
         return '/';
       }
+      // Staff have these two by permission. Until the permissions are read
+      // the page opens, and shows only what they allow.
+      if ((path == '/speeches' || path == '/programme') &&
+          (role?.onlyMySpace ?? false) &&
+          ref.read(myGrantsProvider).hasValue &&
+          !ref.read(entrustedPagesProvider).contains(path)) {
+        return '/';
+      }
+      if (path == '/speeches' &&
+          !((role?.canManageAgenda ?? false) || (role?.onlyMySpace ?? false))) {
+        return '/';
+      }
+      if (path == '/programme' && !(role?.onlyMySpace ?? false)) {
+        return (role?.seesAgenda ?? false) ? '/agenda' : '/';
+      }
       if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
       if (path == '/calls' && !(role != null && canPlaceCalls(role))) {
@@ -198,6 +215,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/agenda',
             pageBuilder: (_, state) => _page(state, const AgendaScreen()),
+          ),
+          GoRoute(
+            path: '/speeches',
+            pageBuilder: (_, state) => _page(state, const SpeechesScreen()),
+          ),
+          GoRoute(
+            path: '/programme',
+            pageBuilder: (_, state) => _page(state, const ProgrammeScreen()),
           ),
           GoRoute(
             path: '/visitors',

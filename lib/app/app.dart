@@ -15,6 +15,9 @@ import 'providers.dart';
 import 'router.dart';
 import 'theme_mode.dart';
 
+/// For messages that belong to no screen, such as a refused action.
+final appMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
 class SmartSecretariatApp extends ConsumerStatefulWidget {
   const SmartSecretariatApp({super.key});
 
@@ -54,6 +57,7 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
     }
     return MaterialApp.router(
       scrollBehavior: const AppScrollBehavior(),
+      scaffoldMessengerKey: appMessengerKey,
       title: 'Smart Secretariat',
       debugShowCheckedModeBanner: false,
       locale: locale,

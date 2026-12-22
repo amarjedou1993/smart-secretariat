@@ -18,12 +18,16 @@ import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../organs/organs_ui.dart';
 import '../reception/reception_ui.dart';
 import '../protocol/protocol_ui.dart';
+import '../agenda/appointment_editor.dart' show SpeechWantedSwitch;
+import '../speeches/speeches_ui.dart' show SpeechBox;
 import '../staff/instructions_screen.dart' show askNote;
 import '../staff/staff_ui.dart' show when;
 
@@ -258,8 +262,16 @@ class MeetingCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (state != null) ...[
-                        state,
+                      if (state != null || (m.urgent && !over)) ...[
+                        Wrap(
+                          spacing: Space.s,
+                          runSpacing: Space.xs,
+                          children: [
+                            ?state,
+                            if (m.urgent && !over && !m.cancelled)
+                              const UrgentPill(),
+                          ],
+                        ),
                         const SizedBox(height: Space.s),
                       ],
                       NameText(
@@ -682,6 +694,13 @@ class _MeetingDetails extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (m.urgent && !over && !m.cancelled) ...[
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: UrgentPill(),
+            ),
+            const SizedBox(height: Space.s),
+          ],
           if (live || m.cancelled || m.closedAt != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -719,6 +738,7 @@ class _MeetingDetails extends ConsumerWidget {
             const SizedBox(height: Space.m),
             AnswerBar(meeting: m, me: me),
           ],
+          SpeechBox(event: SharedEvent.ofMeeting(m), top: Space.l),
           if (points.isNotEmpty) ...[
             heading(l.agendaSection),
             for (var i = 0; i < points.length; i++)
@@ -1077,6 +1097,8 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
   }
 
   late int _minutes = widget.existing?.minutes ?? 60;
+  late bool _urgent = widget.existing?.urgent ?? false;
+  late bool _speech = widget.existing?.speechWanted ?? false;
   String _query = '';
   late DateTime _start = widget.existing?.start ?? _defaultStart();
   bool _busy = false;
@@ -1138,7 +1160,12 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             ],
             organIds: [..._organIds],
             guests: [..._guests],
-          );
+            urgent: _urgent,
+            speechWanted: _speech,
+          )
+          .whenRefused(() {
+            if (mounted) setState(() => _busy = false);
+          });
       HapticFeedback.mediumImpact();
       if (!context.mounted) return;
       Navigator.of(context).pop();
@@ -1220,26 +1247,6 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           ),
           ProtocolTimeNote(start: _start, minutes: _minutes),
           const SizedBox(height: Space.l),
-          TextField(
-            controller: _location,
-            decoration: InputDecoration(
-              labelText: l.locationLabel,
-              prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
-            ),
-          ),
-          const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              for (final p in places)
-                ActionChip(
-                  label: Text(p),
-                  onPressed: () => setState(() => _location.text = p),
-                ),
-            ],
-          ),
-          const SizedBox(height: Space.l),
           Row(
             children: [
               Text(l.participants, style: text.labelSmall),
@@ -1304,6 +1311,38 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
                     onTap: () => _toggleOrgan(o),
                   ),
               ],
+            ),
+          ],
+          const SizedBox(height: Space.l),
+          TextField(
+            controller: _location,
+            decoration: InputDecoration(
+              labelText: l.locationLabel,
+              prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
+            ),
+          ),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final p in places)
+                ActionChip(
+                  label: Text(p),
+                  onPressed: () => setState(() => _location.text = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
+          ),
+          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+            const SizedBox(height: Space.s),
+            SpeechWantedSwitch(
+              value: _speech,
+              onChanged: (v) => setState(() => _speech = v),
             ),
           ],
           const SizedBox(height: Space.l),
@@ -1437,7 +1476,10 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
                         person: person,
                         dueAt: _due,
                         asInstruction: _asInstruction,
-                      );
+                      )
+                      .whenRefused(() {
+                        if (mounted) setState(() => _busy = false);
+                      });
                   HapticFeedback.mediumImpact();
                   if (context.mounted) Navigator.of(context).pop();
                 },

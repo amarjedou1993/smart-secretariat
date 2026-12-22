@@ -4,6 +4,7 @@ import { App } from './app/App';
 import { fakeMedia, webRtcMedia } from './lib/callMedia';
 import './styles/app.css';
 import './styles/pages.css';
+import './styles/features.css';
 
 const root = createRoot(document.getElementById('root')!);
 

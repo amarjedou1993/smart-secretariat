@@ -22,7 +22,7 @@ export const canManageAgenda = (r: Role) =>
   isPrincipal(r) || isDesk(r) || r === 'superAdmin';
 export const seesVisitors = (r: Role) => canReceiveVisitors(r) || isPrincipal(r);
 export const isStaff = (r: Role) =>
-  ['secretaryGeneral', 'director', 'deputyDirector', 'adviser', 'chargeDeMission'].includes(r);
+  ['secretaryGeneral', 'director', 'deputyDirector', 'adviser', 'chargeDeMission', 'cabinetDirector'].includes(r);
 export const onlyMySpace = (r: Role) => isStaff(r) && r !== 'secretaryGeneral';
 export const seesDirectory = (r: Role) => !onlyMySpace(r) && r !== 'wallScreen';
 export const handlesAudiences = (r: Role) =>
@@ -49,4 +49,5 @@ export const roleKey: Record<Role, string> = {
   superAdmin: 'roleSuperAdmin',
   sgSecretariat: 'roleSgSecretariat',
   wallScreen: 'roleWallScreen',
+  cabinetDirector: 'roleCabinetDirector',
 };

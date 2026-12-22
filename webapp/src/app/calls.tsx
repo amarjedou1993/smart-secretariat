@@ -1,10 +1,11 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import type { Api } from '../data/api';
 import { callRings, isCallOpen, lineOf } from '../data/lines';
-import type { AppUser, CallStatus, VoiceCall } from '../data/models';
+import type { AppUser, CallStatus, SoundName, VoiceCall } from '../data/models';
 import type { CallMedia, OpenMedia } from '../lib/callMedia';
-import { play, type Sound } from '../lib/sounds';
+import { play } from '../lib/sounds';
 import { useCalls } from './data';
+import { useSounds } from './entrusted';
 import { useSession } from './session';
 
 export interface CallState {
@@ -35,6 +36,8 @@ export class CallEngine {
   private ring: ReturnType<typeof setInterval> | undefined;
   /** Shown once, whatever the list says again. */
   private readonly handled = new Set<string>();
+  /** What this person chose for « Appels ». */
+  ringtone: SoundName = 'call';
   private readonly api: Api;
   private readonly user: AppUser;
   private readonly openMedia: OpenMedia;
@@ -122,7 +125,7 @@ export class CallEngine {
       }
       this.begin({ call: c, outgoing: false, otherLine: c.fromLine, otherName: c.fromName, phase: 'incoming' });
       this.watch(c.id);
-      this.ringEvery(2500, 'call');
+      this.ringEvery(2500, this.ringtone);
       // The caller's page may be closed: never ring forever.
       this.timers.push(
         setTimeout(() => {
@@ -239,7 +242,7 @@ export class CallEngine {
     );
   }
 
-  private ringEvery(ms: number, sound: Sound) {
+  private ringEvery(ms: number, sound: SoundName) {
     play(sound);
     this.ring = setInterval(() => play(sound), ms);
   }
@@ -270,6 +273,10 @@ export function CallProvider({ media, children }: { media: OpenMedia; children: 
   const { api, user } = useSession();
   const engine = useMemo(() => new CallEngine(api, user!, media), [api, user, media]);
   const calls = useCalls().data;
+  const ringtone = useSounds().call;
+  useEffect(() => {
+    engine.ringtone = ringtone;
+  }, [engine, ringtone]);
   useEffect(() => {
     if (calls) engine.notice(calls);
   }, [engine, calls]);

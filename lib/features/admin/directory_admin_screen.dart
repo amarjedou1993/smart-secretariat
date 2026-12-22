@@ -12,6 +12,7 @@ import '../directory/directory_screen.dart' show matchesPerson;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/modal.dart';
@@ -361,7 +362,13 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
   late String? _photo = widget.person?.photoUrl;
   // Kept as a lookup, not a sentence, so it follows a language switch.
   String Function(AppLocalizations)? _photoError;
+  late bool _withSg = widget.person?.attachedTo == Office.sg.hostId;
   bool _busy = false;
+
+  bool get _adviser =>
+      (widget.person?.role ??
+          (_category == null ? null : roleForCategory(_category!))) ==
+      Role.adviser;
 
   @override
   void dispose() {
@@ -404,8 +411,14 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       extension: opt(_extension),
       canBeSummoned: old?.canBeSummoned ?? true,
       active: old?.active ?? true,
+      attachedTo: _adviser && _withSg ? Office.sg.hostId : null,
+      version: old?.version,
     );
-    await ref.read(directoryRepositoryProvider).savePerson(person);
+    await ref.read(directoryRepositoryProvider).savePerson(person).whenRefused(
+      () {
+        if (mounted) setState(() => _busy = false);
+      },
+    );
     ref.read(auditProvider).record(AuditAction.personSaved, person.fullName);
     if (mounted) Navigator.of(context).pop();
   }
@@ -598,6 +611,24 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 ),
               ],
             ),
+            if (_adviser && ref.watch(moduleOnProvider(AppModule.sgOffice)))
+              Padding(
+                padding: const EdgeInsets.only(top: Space.s),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _withSg,
+                    onChanged: (v) => setState(() => _withSg = v),
+                    secondary: Icon(
+                      PhosphorIconsBold.userCircleGear,
+                      color: Palette.text,
+                    ),
+                    title: Text(l.attachedSg, style: text.titleSmall),
+                    subtitle: Text(l.attachedSgHint, style: text.bodySmall),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

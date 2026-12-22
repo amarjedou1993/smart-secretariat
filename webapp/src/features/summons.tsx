@@ -13,14 +13,15 @@ import {
   WarningCircleIcon,
   WarningIcon,
 } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMySummons, usePresence } from '../app/data';
+import { useRing } from '../app/entrusted';
 import { useSession, useUser } from '../app/session';
 import { useOfficeName } from '../app/words';
 import type { Person, Summon, SummonStatus, SummonUrgency } from '../data/models';
 import { canSummon } from '../data/roles';
 import { useI18n } from '../i18n';
-import { play } from '../lib/sounds';
+import { hush } from '../lib/sounds';
 import { Button, Chips, Dialog, Field, Pill, Portrait, type Tone, useAct, useSubmit } from '../ui/kit';
 
 const urgencies: Record<SummonUrgency, [string, Tone, Icon]> = {
@@ -37,6 +38,7 @@ const statuses: Record<SummonStatus, [string, Tone, Icon]> = {
   cancelled: ['summonStatusCancelled', 'muted', ArrowCounterClockwiseIcon],
 };
 
+export const summonState = (s: Summon) => statuses[s.status];
 export function SummonStatusPill({ summon: s }: { summon: Summon }) {
   const { t } = useI18n();
   const [word, tone, icon] = statuses[s.status];
@@ -128,10 +130,16 @@ export function SummonAlert() {
   const [later, setLater] = useState<string[]>([]);
   const s = useMySummons().find((x) => x.status === 'sent' && !later.includes(x.id));
   const id = s?.id;
-  const pressing = !!s && s.urgency !== 'normal';
+  const ring = useRing();
+  const latest = useRef(ring);
   useEffect(() => {
-    if (id) play(pressing ? 'urgent' : 'call');
-  }, [id, pressing]);
+    latest.current = ring;
+  });
+  useEffect(() => {
+    if (!id) return;
+    latest.current('summons');
+    return hush;
+  }, [id]);
   if (!s) return null;
   const head = t(s.hostId === 'sg' ? 'headSg' : 'headMinister');
   const reply = (status: 'coming' | 'delayed' | 'unavailable', eta?: number) =>

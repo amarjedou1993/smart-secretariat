@@ -71,6 +71,9 @@ void main() {
       const Size(390, 844),
     );
     expect(find.byType(PrincipalHome), findsOneWidget);
+    // Just below « Faire venir ».
+    await tester.drag(find.byType(PrincipalHome), const Offset(0, -300));
+    await tester.pumpAndSettle();
     expect(findText('Viser · au Ministre'), findsWidgets);
   });
 }

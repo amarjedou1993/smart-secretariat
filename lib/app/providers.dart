@@ -5,12 +5,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/fake/fake_reception.dart';
 import '../data/fake/fake_repositories.dart';
+import '../data/fake/fake_speeches.dart';
 import '../data/fake/fake_staff.dart';
 import '../data/firebase/firebase_reception.dart';
 import '../data/firebase/firebase_repositories.dart';
+import '../data/firebase/firebase_speeches.dart';
 import '../data/firebase/firebase_staff.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
+import '../data/server/server_admin.dart';
+import '../data/server/server_api.dart';
+import '../data/server/server_auth.dart';
+import '../data/server/server_reception.dart';
+import '../data/server/server_speeches.dart';
+import '../data/server/server_staff.dart';
 
 /// Which surface this build runs as. The web build is the administration
 /// dashboard; Android builds are the tablet / phone app. Override with
@@ -28,111 +36,232 @@ final surfaceProvider = Provider<Surface>((ref) {
 /// Data layer. Phase 0 wires the in-memory implementations; the Firebase
 /// implementations replace them here once the demo project exists, and the
 /// on-premise ones in phase 6. Screens never change.
-enum Backend { fake, firebase }
+enum Backend { fake, firebase, server }
 
 /// Set in main() once Firebase is initialised; tests keep the default.
 final backendProvider = Provider<Backend>((ref) => Backend.fake);
 
+/// The ministry's server, when [Backend.server]: main() gives its address.
+final serverAddressProvider = Provider<Uri>(
+  (ref) => throw StateError('no server address'),
+);
+
+/// Starts the app again, on the server just chosen. Null where the server
+/// cannot be chosen (web, tests).
+final restartProvider = Provider<Future<void> Function()?>((ref) => null);
+
+/// Where the session is kept on this device.
+final vaultProvider = Provider<Vault>((ref) => DeviceVault());
+
+final serverApiProvider = Provider<ServerApi>((ref) {
+  final api = ServerApi(ref.watch(serverAddressProvider));
+  ref.onDispose(api.dispose);
+  return api;
+});
+
+final serverAuthProvider = Provider<ServerAuthRepository>((ref) {
+  final auth = ServerAuthRepository(
+    ref.watch(serverApiProvider),
+    ref.watch(vaultProvider),
+  );
+  ref.onDispose(auth.dispose);
+  return auth;
+});
+
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseAuthRepository()
-      : FakeAuthRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseAuthRepository(),
+    Backend.server => ref.watch(serverAuthProvider),
+    Backend.fake => FakeAuthRepository(),
+  },
 );
 final directoryRepositoryProvider = Provider<DirectoryRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseDirectoryRepository()
-      : FakeDirectoryRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseDirectoryRepository(),
+    Backend.server => ServerDirectoryRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeDirectoryRepository(),
+  },
 );
 final visitorCategoryRepositoryProvider = Provider<VisitorCategoryRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseVisitorCategoryRepository()
-      : FakeVisitorCategoryRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseVisitorCategoryRepository(),
+    Backend.server => ServerVisitorCategoryRepository(
+      ref.watch(serverApiProvider),
+    ),
+    Backend.fake => FakeVisitorCategoryRepository(),
+  },
 );
 
 final accountRepositoryProvider = Provider<AccountRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseAccountRepository()
-      : FakeAccountRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseAccountRepository(),
+    Backend.server => ServerAccountRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeAccountRepository(),
+  },
 );
 
 final agendaRepositoryProvider = Provider<AgendaRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseAgendaRepository()
-      : FakeAgendaRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseAgendaRepository(),
+    Backend.server => ServerAgendaRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeAgendaRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final visitRepositoryProvider = Provider<VisitRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseVisitRepository()
-      : FakeVisitRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseVisitRepository(),
+    Backend.server => ServerVisitRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeVisitRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final noticeRepositoryProvider = Provider<NoticeRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseNoticeRepository()
-      : FakeNoticeRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseNoticeRepository(),
+    Backend.server => ServerNoticeRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeNoticeRepository(),
+  },
 );
 
 final summonRepositoryProvider = Provider<SummonRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseSummonRepository()
-      : FakeSummonRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseSummonRepository(),
+    Backend.server => ServerSummonRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeSummonRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final callRepositoryProvider = Provider<CallRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseCallRepository()
-      : FakeCallRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseCallRepository(),
+    Backend.server => ServerCallRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeCallRepository(),
+  },
 );
 
 final presenceRepositoryProvider = Provider<PresenceRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebasePresenceRepository()
-      : FakePresenceRepository(
-          initial: const {'p-as': Presence.office, 'p-ma': Presence.meeting},
-        ),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebasePresenceRepository(),
+    Backend.server => ServerPresenceRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakePresenceRepository(
+      initial: const {'p-as': Presence.office, 'p-ma': Presence.meeting},
+    ),
+  },
 );
 
 final photoRequestRepositoryProvider = Provider<PhotoRequestRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebasePhotoRequestRepository()
-      : FakePhotoRequestRepository(ref.watch(directoryRepositoryProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebasePhotoRequestRepository(),
+    Backend.server => ServerPhotoRequestRepository(
+      ref.watch(serverApiProvider),
+    ),
+    Backend.fake => FakePhotoRequestRepository(
+      ref.watch(directoryRepositoryProvider),
+    ),
+  },
 );
 
 final audienceRepositoryProvider = Provider<AudienceRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseAudienceRepository()
-      : FakeAudienceRepository(
-          ref.watch(agendaRepositoryProvider),
-          clock: ref.read(clockProvider),
-        ),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseAudienceRepository(),
+    Backend.server => ServerAudienceRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeAudienceRepository(
+      ref.watch(agendaRepositoryProvider),
+      clock: ref.read(clockProvider),
+    ),
+  },
 );
 
 final instructionRepositoryProvider = Provider<InstructionRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseInstructionRepository()
-      : FakeInstructionRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseInstructionRepository(),
+    Backend.server => ServerInstructionRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeInstructionRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final folderRepositoryProvider = Provider<FolderRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseFolderRepository()
-      : FakeFolderRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseFolderRepository(),
+    Backend.server => ServerFolderRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeFolderRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final meetingRepositoryProvider = Provider<MeetingRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseMeetingRepository()
-      : FakeMeetingRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseMeetingRepository(),
+    Backend.server => ServerMeetingRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeMeetingRepository(clock: ref.read(clockProvider)),
+  },
+);
+
+final fileRepositoryProvider = Provider<FileRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseFileRepository(
+      () => ref.read(currentUserProvider).value?.uid,
+    ),
+    Backend.server => ServerFileRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeFileRepository(),
+  },
+);
+
+final speechRepositoryProvider = Provider<SpeechRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseSpeechRepository(),
+    Backend.server => ServerSpeechRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeSpeechRepository(clock: ref.read(clockProvider)),
+  },
+);
+
+final sharedCalendarRepositoryProvider = Provider<SharedCalendarRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseSharedCalendarRepository(
+      ref.watch(agendaRepositoryProvider),
+      ref.watch(speechRepositoryProvider),
+      () => ref.read(currentUserProvider).value?.uid,
+    ),
+    Backend.server => ServerSharedCalendarRepository(
+      ref.watch(serverApiProvider),
+    ),
+    Backend.fake => FakeSharedCalendarRepository(
+      ref.watch(agendaRepositoryProvider),
+      ref.watch(meetingRepositoryProvider),
+      ref.watch(speechRepositoryProvider),
+      () => ref.read(currentUserProvider).value?.uid,
+    ),
+  },
+);
+
+final grantRepositoryProvider = Provider<GrantRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseGrantRepository(),
+    Backend.server => ServerGrantRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeGrantRepository(),
+  },
+);
+
+final preferenceRepositoryProvider = Provider<PreferenceRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebasePreferenceRepository(),
+    Backend.server => ServerPreferenceRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakePreferenceRepository(),
+  },
 );
 
 final currentUserProvider = StreamProvider<AppUser?>(
   (ref) => ref.watch(authRepositoryProvider).watchUser(),
 );
 
-final deviceProfileProvider = FutureProvider<DeviceProfile?>(
-  (ref) => ref.watch(authRepositoryProvider).deviceProfile(),
-);
+final deviceProfileProvider = FutureProvider<DeviceProfile?>((ref) {
+  final auth = ref.watch(authRepositoryProvider);
+  if (auth is ServerAuthRepository) {
+    final lost = auth.deviceLost.listen((_) => ref.invalidateSelf());
+    ref.onDispose(lost.cancel);
+  }
+  return auth.deviceProfile();
+});
 
 /// The interface language: Arabic by default, French on demand.
 /// The choice is kept on the device and restored at the next start.
@@ -198,25 +327,33 @@ final nowProvider = StreamProvider<DateTime>((ref) async* {
 });
 
 final auditRepositoryProvider = Provider<AuditRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseAuditRepository()
-      : FakeAuditRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseAuditRepository(),
+    Backend.server => ServerAuditRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeAuditRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final deviceRepositoryProvider = Provider<DeviceRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseDeviceRepository()
-      : FakeDeviceRepository(clock: ref.read(clockProvider)),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseDeviceRepository(),
+    Backend.server => ServerDeviceRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeDeviceRepository(clock: ref.read(clockProvider)),
+  },
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseSettingsRepository()
-      : FakeSettingsRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseSettingsRepository(),
+    Backend.server => ServerSettingsRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeSettingsRepository(),
+  },
 );
 
 final organRepositoryProvider = Provider<OrganRepository>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? FirebaseOrganRepository()
-      : FakeOrganRepository(),
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseOrganRepository(),
+    Backend.server => ServerOrganRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeOrganRepository(),
+  },
 );

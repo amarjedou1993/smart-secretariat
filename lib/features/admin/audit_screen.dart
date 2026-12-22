@@ -96,6 +96,19 @@ String auditVerb(AppLocalizations l, AuditAction a) => switch (a) {
   AuditAction.accountRevoked => l.auditAccountRevoked,
   AuditAction.categorySaved => l.auditCategorySaved,
   AuditAction.settingsChanged => l.auditSettingsChanged,
+  AuditAction.appointmentRestored => l.auditAppointmentRestored,
+  AuditAction.speechAdded => l.auditSpeechAdded,
+  AuditAction.speechRemoved => l.auditSpeechRemoved,
+  AuditAction.decisionRemoved => l.auditDecisionRemoved,
+  AuditAction.folderEdited => l.auditFolderEdited,
+  AuditAction.folderReopened => l.auditFolderReopened,
+  AuditAction.folderBrought => l.auditFolderBrought,
+  AuditAction.permissionsChanged => l.auditPermissionsChanged,
+  AuditAction.secretChanged => l.auditSecretChanged,
+  AuditAction.secretReset => l.auditSecretReset,
+  AuditAction.enrolmentCodeCreated => l.auditEnrolmentCodeCreated,
+  AuditAction.deviceEnrolled => l.auditDeviceEnrolled,
+  AuditAction.deviceRemoved => l.auditDeviceRemoved,
 };
 
 /// The stored detail, made readable: role codes become role names.

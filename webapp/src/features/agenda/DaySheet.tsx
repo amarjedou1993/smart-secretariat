@@ -1,11 +1,14 @@
 import { useSettings, useVisitorCategories } from '../../app/data';
 import { useHead } from '../../app/words';
+import { isVisit } from '../../data/events';
 import type { Appointment } from '../../data/models';
 import { useI18n } from '../../i18n';
+import { lookOf } from '../events';
 
 /** The day on one A4 page: only the printer sees it. */
 export function DaySheet({ day, items }: { day: Date; items: Appointment[] }) {
-  const { t, pick, fullDay, hm, duration } = useI18n();
+  const i18n = useI18n();
+  const { t, pick, fullDay, hm, duration } = i18n;
   const s = useSettings();
   const head = useHead();
   const cats = useVisitorCategories().byId;
@@ -28,7 +31,7 @@ export function DaySheet({ day, items }: { day: Date; items: Appointment[] }) {
         </thead>
         <tbody>
           {items.map((a) => {
-            const c = cats.get(a.categoryId);
+            const look = lookOf(a, cats.get(a.categoryId), i18n);
             return (
               <tr key={a.id}>
                 <td>
@@ -41,8 +44,11 @@ export function DaySheet({ day, items }: { day: Date; items: Appointment[] }) {
                   <br />
                   {a.organisation}
                 </td>
-                <td>{c && pick(c.nameFr, c.nameAr)}</td>
-                <td>{a.subject}</td>
+                <td>
+                  {look.name}
+                  {a.urgent && <b> · {t('urgentPill')}</b>}
+                </td>
+                <td>{isVisit(a) ? a.subject : [a.location, a.notes].filter(Boolean).join(' · ')}</td>
                 <td>☐</td>
               </tr>
             );

@@ -181,6 +181,7 @@ class FakeNoticeRepository implements NoticeRepository {
       to: notice.to,
       note: notice.note,
       link: notice.link,
+      urgent: notice.urgent,
     ),
   );
 
@@ -202,6 +203,7 @@ class FakeNoticeRepository implements NoticeRepository {
         read: true,
         note: n.note,
         link: n.link,
+        urgent: n.urgent,
       ),
     );
   }

@@ -1,0 +1,17 @@
+# Copy with the timer to /etc/systemd/system, then:
+#   systemctl enable --now smartsec-backup.timer
+[Unit]
+Description=Smart Secretariat backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+# The database's own system user reads it without a password.
+User=postgres
+EnvironmentFile=/etc/smartsec/backup.env
+ExecStart=/opt/smartsec/ops/backup.sh
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+Nice=10
+IOSchedulingClass=idle

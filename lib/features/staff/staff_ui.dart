@@ -12,6 +12,7 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../app/meetings.dart';
 import '../meetings/meetings_screen.dart' show PersonPick;
@@ -667,7 +668,10 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                         minutes: _minutes,
                         preferred: _times,
                         office: _to,
-                      );
+                      )
+                      .whenRefused(() {
+                        if (mounted) setState(() => _busy = false);
+                      });
                   HapticFeedback.mediumImpact();
                   if (!context.mounted) return;
                   Navigator.of(context).pop();
@@ -981,6 +985,10 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
               : () async {
                   setState(() => _busy = true);
                   final note = _note.text;
+                  void free() {
+                    if (mounted) setState(() => _busy = false);
+                  }
+
                   switch (d) {
                     case AudienceStatus.accepted when r.isMeeting:
                       await ref
@@ -992,13 +1000,18 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
                             people:
                                 ref.read(staffPeopleProvider).value ?? const [],
                             organs: ref.read(organMapProvider),
-                          );
+                          )
+                          .whenRefused(free);
                     case AudienceStatus.accepted:
-                      await service.accept(r, _time!, note: note);
+                      await service
+                          .accept(r, _time!, note: note)
+                          .whenRefused(free);
                     case AudienceStatus.proposed:
-                      await service.propose(r, _time!, note: note);
+                      await service
+                          .propose(r, _time!, note: note)
+                          .whenRefused(free);
                     default:
-                      await service.decline(r, note: note);
+                      await service.decline(r, note: note).whenRefused(free);
                   }
                   HapticFeedback.mediumImpact();
                   if (context.mounted) Navigator.of(context).pop();
@@ -1223,7 +1236,10 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           organIds: [..._organIds],
           attendeeIds: [..._attendees],
           office: _to,
-        );
+        )
+        .whenRefused(() {
+          if (mounted) setState(() => _busy = false);
+        });
     HapticFeedback.mediumImpact();
     if (!mounted) return;
     final l = AppLocalizations.of(context);

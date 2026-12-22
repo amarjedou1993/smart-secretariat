@@ -90,6 +90,17 @@ abstract final class DemoData {
       extension: '1201',
     ),
     Person(
+      id: 'p-dc',
+      fullName: 'Yahya Ould Cheikh Ahmed',
+      titleFr: 'Directeur de Cabinet',
+      titleAr: 'مدير الديوان',
+      categoryId: 'adviser',
+      role: Role.cabinetDirector,
+      directorateId: 'cabinet',
+      office: 'Bureau 203',
+      extension: '1203',
+    ),
+    Person(
       id: 'p-sb',
       photoUrl: 'asset:assets/demo/p-sb.jpg',
       fullName: 'Sidi Mohamed Ould Brahim',
@@ -140,6 +151,7 @@ abstract final class DemoData {
       categoryId: 'adviser',
       role: Role.adviser,
       directorateId: 'cabinet',
+      attachedTo: 'sg',
     ),
     Person(
       id: 'p-be',
@@ -308,6 +320,34 @@ abstract final class DemoData {
       email: 'directeur@demo.mr',
     ),
     Account(
+      uid: 'u-dc',
+      displayName: 'Yahya Ould Cheikh Ahmed',
+      initials: 'YC',
+      role: Role.cabinetDirector,
+      kind: AccountKind.dashboard,
+      personId: 'p-dc',
+      email: 'cabinet@demo.mr',
+    ),
+    // Entrusted with the speeches, and with missions and protocol.
+    Account(
+      uid: 'u-be',
+      displayName: 'Brahim Ould Ely',
+      initials: 'BE',
+      role: Role.adviser,
+      kind: AccountKind.dashboard,
+      personId: 'p-be',
+      email: 'discours@demo.mr',
+    ),
+    Account(
+      uid: 'u-km',
+      displayName: 'Khadijetou Mint Moctar',
+      initials: 'KM',
+      role: Role.chargeDeMission,
+      kind: AccountKind.dashboard,
+      personId: 'p-km',
+      email: 'protocole@demo.mr',
+    ),
+    Account(
       uid: 'u-hall',
       displayName: 'Accueil',
       initials: 'AC',
@@ -334,6 +374,36 @@ abstract final class DemoData {
   ];
 
   static final emailAccounts = <String, ({String password, AppUser user})>{
+    'cabinet@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(
+        uid: 'u-dc',
+        personId: 'p-dc',
+        displayName: 'Yahya Ould Cheikh Ahmed',
+        initials: 'YC',
+        role: Role.cabinetDirector,
+      ),
+    ),
+    'discours@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(
+        uid: 'u-be',
+        personId: 'p-be',
+        displayName: 'Brahim Ould Ely',
+        initials: 'BE',
+        role: Role.adviser,
+      ),
+    ),
+    'protocole@demo.mr': (
+      password: 'demo1234',
+      user: const AppUser(
+        uid: 'u-km',
+        personId: 'p-km',
+        displayName: 'Khadijetou Mint Moctar',
+        initials: 'KM',
+        role: Role.chargeDeMission,
+      ),
+    ),
     'secretariat@demo.mr': (
       password: 'demo1234',
       user: const AppUser(
@@ -800,6 +870,19 @@ abstract final class DemoData {
         status: InstructionStatus.done,
         progressNote: 'Projet transmis au cabinet, version FR et AR.',
         updatedAt: now.subtract(const Duration(hours: 2)),
+      ),
+      // Spoken, nothing written.
+      Instruction(
+        id: 'ins-d4',
+        groupId: 'g-d4',
+        title: '',
+        voice: 'demo:voice-1',
+        voiceSeconds: 6,
+        toPersonId: 'p-be',
+        toName: 'Brahim Ould Ely',
+        fromName: 'Monsieur le Ministre',
+        priority: InstructionPriority.urgent,
+        createdAt: now.subtract(const Duration(minutes: 25)),
       ),
     ];
   }

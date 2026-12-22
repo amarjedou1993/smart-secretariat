@@ -12,6 +12,7 @@ import {
   type Presence,
   type VisitorCategory,
 } from '../data/models';
+import { isSummonFor } from '../data/events';
 import { isCallMine, isMissedBy } from '../data/lines';
 import { canManageDirectory, deskOf, handlesAudiences, isPrincipal, isStaff, principalOf } from '../data/roles';
 import { addDays, startOfDay } from '../lib/time';
@@ -22,7 +23,7 @@ import { useSession } from './session';
 /** The live lists, shaped the way the screens use them. */
 
 /** Prefixes a query with the user, so two people never share an answer. */
-function useKey(name: string, on = true): string | null {
+export function useKey(name: string, on = true): string | null {
   const { user } = useSession();
   return user && on ? `${user.uid}/${name}` : null;
 }
@@ -162,11 +163,12 @@ export function useSummons() {
   const live = useTodaySummons();
   return useMemo(() => ({ ...live, data: live.data?.filter((s) => s.hostId === office) }), [live, office]);
 }
+/** Those that call me, or the desk I sit at. */
 export function useMySummons() {
   const { user } = useSession();
   const { data } = useTodaySummons();
   return useMemo(
-    () => (user?.personId ? (data ?? []).filter((s) => s.toPersonId === user.personId) : []),
+    () => (user ? (data ?? []).filter((s) => isSummonFor(s, user)) : []),
     [data, user],
   );
 }
@@ -175,10 +177,10 @@ export function useAvailable() {
   return usePresence()[office] !== 'away';
 }
 
-export function useAppointments(from: Date, days: number) {
+export function useAppointments(from: Date, days: number, on = true) {
   const { api, office } = useSession();
   const start = startOfDay(from);
-  return useLive(useKey(`appointments/${office}/${start.getTime()}/${days}`), () =>
+  return useLive(useKey(`appointments/${office}/${start.getTime()}/${days}`, on), () =>
     api.appointments(office, start, addDays(start, days)),
   );
 }

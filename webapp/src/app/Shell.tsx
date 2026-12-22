@@ -14,6 +14,7 @@ import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
 import { type NavCount, useNavCounts, useSettings } from './data';
 import { Finder } from './Finder';
 import { CallLayer } from '../features/calls';
+import { Alerts } from '../features/alerts';
 import { SummonAlert } from '../features/summons';
 import { type Page, phoneTabs, usePages } from './pages';
 import { useSession, useUser } from './session';
@@ -261,6 +262,7 @@ export function Shell() {
         <Outlet />
       </main>
       <PhoneTabs onFind={() => setFinding(true)} />
+      <Alerts />
       <SummonAlert />
       <CallLayer />
       {finding && <Finder onClose={() => setFinding(false)} />}

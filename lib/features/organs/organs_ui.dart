@@ -12,6 +12,7 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
@@ -433,8 +434,11 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             MeetingGuest(name: n.text.trim(), title: _t(t)),
       ],
       active: widget.existing?.active ?? true,
+      version: widget.existing?.version,
     );
-    await ref.read(organRepositoryProvider).save(o);
+    await ref.read(organRepositoryProvider).save(o).whenRefused(() {
+      if (mounted) setState(() => _busy = false);
+    });
     ref.read(auditProvider).record(AuditAction.organSaved, o.nameFr);
     if (!mounted) return;
     HapticFeedback.mediumImpact();

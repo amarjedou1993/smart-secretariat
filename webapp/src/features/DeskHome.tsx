@@ -22,7 +22,8 @@ import { type Page, usePages } from '../app/pages';
 import { useSession, useUser } from '../app/session';
 import type { InstructionStatus } from '../data/models';
 import { useI18n } from '../i18n';
-import { CategoryPill, Empty, Loaded, Tile, type Tone } from '../ui/kit';
+import { Empty, Loaded, Tile, type Tone } from '../ui/kit';
+import { AppointmentPill } from './events';
 import { Hello, useProgramme } from './home';
 
 const openStatuses: InstructionStatus[] = ['sent', 'acknowledged', 'inProgress', 'blocked'];
@@ -120,7 +121,7 @@ function Programme() {
                     <span className="org clip" dir="auto">
                       {a.organisation ?? a.subject}
                     </span>
-                    <CategoryPill category={cats.get(a.categoryId)} gold={focus} />
+                    <AppointmentPill appointment={a} category={cats.get(a.categoryId)} gold={focus} />
                   </Link>
                 );
               })}

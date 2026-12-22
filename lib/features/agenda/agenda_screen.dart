@@ -18,9 +18,11 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
+import '../speeches/speeches_ui.dart' show SpeechBox;
 import 'appointment_editor.dart';
 import 'month_view.dart';
 import '../brief/weekly_pdf.dart' show showPdfViewer, buildDaySheetPdf;
@@ -1445,7 +1447,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
   @override
   Widget build(BuildContext context) {
     final a = widget.appointment;
-    final color = categoryColor(widget.category);
+    final color = appointmentColor(widget.appointment, widget.category);
     final cancelled = a.status == AppointmentStatus.cancelled;
     final done = a.status == AppointmentStatus.done;
     final active = widget.selected || _hover;
@@ -1514,6 +1516,10 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                   Row(
                                     children: [
                                       time,
+                                      if (a.urgent) ...[
+                                        const SizedBox(width: 8),
+                                        const _UrgentMark(),
+                                      ],
                                       if (a.rescheduledFrom != null) ...[
                                         const SizedBox(width: 8),
                                         Icon(
@@ -1541,8 +1547,16 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                               )
                             : Row(
                                 children: [
-                                  time,
-                                  const SizedBox(width: 12),
+                                  // Many at once: the name, since the place
+                                  // on the page already tells the hour.
+                                  if (box.maxWidth >= 170) ...[
+                                    time,
+                                    const SizedBox(width: 12),
+                                  ],
+                                  if (a.urgent) ...[
+                                    const _UrgentMark(),
+                                    const SizedBox(width: 8),
+                                  ],
                                   Expanded(child: name),
                                 ],
                               ),
@@ -1557,7 +1571,10 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                 color: Palette.ok,
                                 size: 20,
                               )
-                            : CategoryPill(category: widget.category),
+                            : AppointmentPill(
+                                appointment: a,
+                                category: widget.category,
+                              ),
                       ),
                   ],
                 );
@@ -1571,6 +1588,19 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
 }
 
 /// Side panel when no appointment is selected: the day at a glance.
+/// The red mark of what cannot wait, where a pill has no room.
+class _UrgentMark extends StatelessWidget {
+  const _UrgentMark();
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    PhosphorIconsFill.warningCircle,
+    size: 14,
+    color: Palette.urgent,
+    semanticLabel: AppLocalizations.of(context).urgentPill,
+  );
+}
+
 class _DaySummary extends ConsumerWidget {
   const _DaySummary({
     required this.day,
@@ -1624,7 +1654,7 @@ class _DaySummary extends ConsumerWidget {
           ],
           if (active.isNotEmpty) ...[
             const SizedBox(height: Space.l),
-            for (final c in _byCategory(active, categories))
+            for (final c in _byType(context, active, categories))
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.s),
                 child: Row(
@@ -1634,18 +1664,13 @@ class _DaySummary extends ConsumerWidget {
                       height: 8,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: categoryColor(c.$1),
+                        color: c.$2,
                       ),
                     ),
                     const SizedBox(width: Space.s),
-                    Expanded(
-                      child: Text(
-                        categoryName(context, c.$1),
-                        style: text.bodyMedium,
-                      ),
-                    ),
+                    Expanded(child: Text(c.$1, style: text.bodyMedium)),
                     Text(
-                      '${c.$2}',
+                      '${c.$3}',
                       style: text.labelLarge?.copyWith(color: Palette.gold),
                     ),
                   ],
@@ -1657,17 +1682,34 @@ class _DaySummary extends ConsumerWidget {
     );
   }
 
-  static List<(VisitorCategory?, int)> _byCategory(
+  /// How many of each visitor category, the highest priority first, then of
+  /// each kind of event.
+  static List<(String, Color, int)> _byType(
+    BuildContext context,
     Iterable<Appointment> items,
     Map<String, VisitorCategory> categories,
   ) {
-    final counts = <String, int>{};
+    final groups = <String, List<Appointment>>{};
     for (final a in items) {
-      counts[a.categoryId] = (counts[a.categoryId] ?? 0) + 1;
+      groups
+          .putIfAbsent(a.kind.isVisit ? a.categoryId : a.kind.name, () => [])
+          .add(a);
     }
-    final list = [for (final e in counts.entries) (categories[e.key], e.value)]
-      ..sort((a, b) => (b.$1?.priority ?? 0).compareTo(a.$1?.priority ?? 0));
-    return list;
+    int priority(Appointment a) => a.kind.isVisit
+        ? categories[a.categoryId]?.priority ?? 0
+        : -1 - a.kind.index;
+    final list = groups.values.toList()
+      ..sort((a, b) => priority(b.first).compareTo(priority(a.first)));
+    return [
+      for (final g in list)
+        (
+          g.first.kind.isVisit
+              ? categoryName(context, categories[g.first.categoryId])
+              : eventKindName(AppLocalizations.of(context), g.first.kind),
+          appointmentColor(g.first, categories[g.first.categoryId]),
+          g.length,
+        ),
+    ];
   }
 }
 
@@ -1813,7 +1855,7 @@ class AppointmentDetails extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final a = appointment;
     final category = ref.watch(visitorCategoryMapProvider)[a.categoryId];
-    final color = categoryColor(category);
+    final color = appointmentColor(a, category);
     final now = ref.watch(minuteProvider);
     final service = ref.read(receptionProvider);
     final locale = Localizations.localeOf(context).languageCode;
@@ -1909,7 +1951,8 @@ class AppointmentDetails extends ConsumerWidget {
                     spacing: Space.s,
                     runSpacing: 6,
                     children: [
-                      CategoryPill(category: category),
+                      AppointmentPill(appointment: a, category: category),
+                      if (a.urgent) const UrgentPill(),
                       if (a.seriesId != null)
                         Pill(
                           label: l.seriesBadge,
@@ -1972,6 +2015,13 @@ class AppointmentDetails extends ConsumerWidget {
             label: l.durationLabel,
             value: duration(l, Duration(minutes: a.minutes)),
           ),
+          if (a.notes != null)
+            _Fact(
+              icon: PhosphorIconsBold.note,
+              label: l.eventNotes,
+              value: a.notes!,
+            ),
+          SpeechBox(event: SharedEvent.ofAppointment(a), top: Space.m),
           if (a.rescheduledFrom != null)
             Container(
               margin: const EdgeInsets.only(top: Space.s),
@@ -2362,8 +2412,15 @@ class _DayCard extends StatelessWidget {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: CategoryPill(category: category),
+                                    child: AppointmentPill(
+                                      appointment: a,
+                                      category: category,
+                                    ),
                                   ),
+                                  if (a.urgent && !over) ...[
+                                    const SizedBox(width: Space.s),
+                                    const UrgentPill(),
+                                  ],
                                   if (live) ...[
                                     const SizedBox(width: Space.s),
                                     _LiveTag(label: l.statusNow),
@@ -3412,7 +3469,7 @@ class _WeekBlockState extends State<_WeekBlock> {
   @override
   Widget build(BuildContext context) {
     final a = widget.appointment;
-    final color = categoryColor(widget.category);
+    final color = appointmentColor(widget.appointment, widget.category);
     final range = hmRange(context, a.start, a.end);
     return Semantics(
       button: true,

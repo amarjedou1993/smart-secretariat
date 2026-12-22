@@ -13,7 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
-import { useAllPeople, useDirectorates, usePhotoRequests, useStaffCategories } from '../../app/data';
+import { useAllPeople, useDirectorates, useModules, usePhotoRequests, useStaffCategories } from '../../app/data';
 import { useSession } from '../../app/session';
 import type { PersonDraft } from '../../data/api';
 import type { Person, StaffCategory } from '../../data/models';
@@ -172,6 +172,7 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
   const { api } = useSession();
   const categories = useStaffCategories().data ?? [];
   const directorates = useDirectorates().data ?? [];
+  const sgOffice = useModules()('sgOffice');
   const { busy, submit } = useSubmit(onClose);
   const input = useRef<HTMLInputElement>(null);
   const [tried, setTried] = useState(false);
@@ -186,6 +187,7 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
     office: p?.office ?? '',
     extension: p?.extension ?? '',
     active: p?.active ?? true,
+    attachedTo: p?.attachedTo ?? null,
   });
   const set = (change: Partial<PersonDraft>) => setDraft((x) => ({ ...x, ...change }));
   const missing = (v: string, word: string) => (tried && !v.trim() ? t(word) : undefined);
@@ -272,6 +274,14 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
           <Field label={t('officeLabel')} maxLength={40} value={d.office ?? ''} onChange={(office) => set({ office })} />
           <Field label={t('extensionLabel')} type="tel" maxLength={20} value={d.extension ?? ''} onChange={(extension) => set({ extension })} />
         </div>
+        {sgOffice && p?.role === 'adviser' && (
+          <SwitchRow
+            label={t('attachedSg')}
+            hint={t('attachedSgHint')}
+            on={d.attachedTo === 'sg'}
+            onChange={(on) => set({ attachedTo: on ? 'sg' : null })}
+          />
+        )}
         {p && <SwitchRow label={t('statusVisible')} hint={t('webPersonHide')} on={d.active !== false} onChange={(active) => set({ active })} />}
       </div>
     </Dialog>

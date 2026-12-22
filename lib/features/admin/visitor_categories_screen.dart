@@ -204,6 +204,7 @@ class _EditorState extends ConsumerState<_Editor> {
             sound: widget.existing?.sound ?? 'standard',
             bypassDoNotDisturb: _bypass,
             notifySecretariatOnReschedule: _notify,
+            needsDetail: widget.existing?.needsDetail ?? false,
           ),
         );
     if (mounted) Navigator.of(context).pop();

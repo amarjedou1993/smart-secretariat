@@ -19,6 +19,8 @@ void main() {
     '/brief',
     '/folders',
     '/agenda',
+    '/speeches',
+    '/programme',
     '/visitors',
     '/summons',
     '/audiences',
@@ -45,6 +47,8 @@ void main() {
     'admin@demo.mr',
     'directeur@demo.mr',
     'sg@demo.mr',
+    'discours@demo.mr',
+    'protocole@demo.mr',
   ]) {
     for (final size in sizes) {
       testWidgets('bottom space $who ${size.width.toInt()}', (tester) async {

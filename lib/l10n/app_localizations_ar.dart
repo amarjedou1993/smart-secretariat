@@ -3713,4 +3713,475 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreActions => 'إجراءات أخرى';
+
+  @override
+  String get roleCabinetDirector => 'مدير الديوان';
+
+  @override
+  String get auditAppointmentRestored => 'استعاد موعدًا';
+
+  @override
+  String get auditSpeechAdded => 'أضاف خطابًا';
+
+  @override
+  String get auditSpeechRemoved => 'حذف خطابًا';
+
+  @override
+  String get auditDecisionRemoved => 'حذف قرارًا';
+
+  @override
+  String get auditFolderEdited => 'عدّل ملفًا';
+
+  @override
+  String get auditFolderReopened => 'أعاد ملفًا إلى التوقيع';
+
+  @override
+  String get auditFolderBrought => 'أحضر ملفًا';
+
+  @override
+  String get auditPermissionsChanged => 'غيّر صلاحيات';
+
+  @override
+  String get auditSecretChanged => 'غيّر رمزه أو كلمة مروره';
+
+  @override
+  String get auditSecretReset => 'أعطى رمزًا أو كلمة مرور جديدة';
+
+  @override
+  String get auditEnrolmentCodeCreated => 'أنشأ رمز جهاز لوحي';
+
+  @override
+  String get auditDeviceEnrolled => 'فعّل جهازًا لوحيًا';
+
+  @override
+  String get auditDeviceRemoved => 'أزال جهازًا لوحيًا';
+
+  @override
+  String get categoryDetailLabel => 'حدّد الفئة';
+
+  @override
+  String get categoryDetailHint => 'مثال: مقاول، جار…';
+
+  @override
+  String get resetAskAdmin => 'اطلب كلمة مرور جديدة من المشرف العام.';
+
+  @override
+  String get refusedStale =>
+      'قام شخص آخر بتعديل هذا العنصر للتو. هذه هي النسخة الحالية، أعد المحاولة.';
+
+  @override
+  String get refusedState => 'لم يعد هذا الإجراء ممكنًا: لقد تغيّر العنصر.';
+
+  @override
+  String get refusedRights => 'حسابك لا يسمح بهذا الإجراء.';
+
+  @override
+  String get refusedOther => 'رفض الخادم هذا الإجراء. لم يُحفظ شيء.';
+
+  @override
+  String get certificateError =>
+      'شهادة هذا الخادم غير معروفة. أبلغ قسم المعلوماتية.';
+
+  @override
+  String get serverAddress => 'عنوان الخادم';
+
+  @override
+  String get serverAddressHelp =>
+      'يقدمه قسم المعلوماتية في الوزارة. فارغ: العرض التجريبي على الإنترنت.';
+
+  @override
+  String get serverAddressHint => 'secretariat.culture.lan';
+
+  @override
+  String get serverNotFound => 'لا يوجد خادم Smart Secretariat في هذا العنوان.';
+
+  @override
+  String get serverNotPrivate =>
+      'العنوان خارج شبكة الوزارة يجب أن يبدأ بـ https.';
+
+  @override
+  String get serverUnencrypted => 'اتصال غير مشفّر: للتجربة فقط.';
+
+  @override
+  String get serverConnect => 'الاتصال بهذا الخادم';
+
+  @override
+  String get newEnrolmentCode => 'رمز جديد للجهاز اللوحي';
+
+  @override
+  String get newPassword => 'كلمة مرور جديدة';
+
+  @override
+  String get newPin => 'رمز PIN جديد';
+
+  @override
+  String get secretReset => 'تم حفظ الرمز الجديد. سلّمه للشخص المعني.';
+
+  @override
+  String get weakPin => 'رمز بسيط جدًا. تجنب 1234 أو 0000.';
+
+  @override
+  String get signInWithEmail => 'الدخول بالبريد الإلكتروني';
+
+  @override
+  String get signInWithCode => 'استخدام رمز الجهاز اللوحي';
+
+  @override
+  String get accountKeys => 'الرموز وكلمة المرور';
+
+  @override
+  String get urgentPill => 'عاجل';
+
+  @override
+  String get kindVisit => 'زيارة';
+
+  @override
+  String get kindMission => 'مهمة';
+
+  @override
+  String get kindProtocol => 'بروتوكول';
+
+  @override
+  String get kindCeremony => 'مراسم';
+
+  @override
+  String get kindOutsideMeeting => 'اجتماع خارجي';
+
+  @override
+  String get kindMeeting => 'اجتماع';
+
+  @override
+  String get kindLabel => 'نوع الحدث';
+
+  @override
+  String get eventNew => 'حدث جديد';
+
+  @override
+  String get eventEdit => 'تعديل الحدث';
+
+  @override
+  String get eventTitleLabel => 'عنوان الحدث';
+
+  @override
+  String get errEventTitle => 'أدخل عنوان الحدث';
+
+  @override
+  String get eventNotesLabel => 'ملاحظات للديوان (الموكب، اللباس…)';
+
+  @override
+  String get eventNotes => 'ملاحظات';
+
+  @override
+  String get speechWanted => 'خطاب مطلوب';
+
+  @override
+  String get speechWantedHint =>
+      'يُبلَّغ كاتب الخطاب، ويُنبَّه إلى الخطاب الناقص.';
+
+  @override
+  String get moduleSpeeches => 'الخطابات';
+
+  @override
+  String get navSpeeches => 'الخطابات';
+
+  @override
+  String speechesSubtitle(String head) {
+    return 'خطابات $head القادمة، الجاهزة والمنتظرة';
+  }
+
+  @override
+  String get speechesToCome => 'قيد الإعداد';
+
+  @override
+  String get speechesReady => 'جاهزة';
+
+  @override
+  String get speechesNone => 'لا خطابات منتظرة في الأسابيع الثلاثة القادمة';
+
+  @override
+  String get speechReady => 'جاهز';
+
+  @override
+  String speechVersion(int n) {
+    return 'النسخة $n';
+  }
+
+  @override
+  String get speechMissing => 'الخطاب غير متوفر';
+
+  @override
+  String get speechRead => 'قراءة الخطاب';
+
+  @override
+  String get speechSend => 'رفع الخطاب';
+
+  @override
+  String get speechSendVersion => 'رفع نسخة جديدة';
+
+  @override
+  String speechBy(String name, String when) {
+    return '$name، $when';
+  }
+
+  @override
+  String get speechVersions => 'النسخ';
+
+  @override
+  String get speechCurrent => 'النسخة الحالية';
+
+  @override
+  String get speechRemove => 'سحب هذه النسخة';
+
+  @override
+  String speechRemoveConfirm(String name) {
+    return 'سحب «$name»؟ تعود النسخة السابقة هي الحالية.';
+  }
+
+  @override
+  String get speechRemoved => 'سُحبت النسخة';
+
+  @override
+  String get speechNotPdf => 'اختر ملف PDF.';
+
+  @override
+  String speechTooLarge(String max) {
+    return 'الملف كبير جدًا (الحد الأقصى $max).';
+  }
+
+  @override
+  String get speechSent => 'رُفع الخطاب وأُبلغ الديوان.';
+
+  @override
+  String get speechSending => 'جارٍ إرسال الخطاب…';
+
+  @override
+  String get speechPick => 'اختيار ملف PDF';
+
+  @override
+  String speechPickHint(String max) {
+    return 'ملف PDF، الحد الأقصى $max';
+  }
+
+  @override
+  String get speechOpenFailed => 'تعذّر فتح هذا الخطاب.';
+
+  @override
+  String speechPage(int n, int total) {
+    return 'الصفحة $n من $total';
+  }
+
+  @override
+  String get speechPrint => 'طباعة';
+
+  @override
+  String megabytes(String n) {
+    return '$n م.ب';
+  }
+
+  @override
+  String kilobytes(int n) {
+    return '$n ك.ب';
+  }
+
+  @override
+  String programmeOf(String head) {
+    return 'برنامج $head';
+  }
+
+  @override
+  String get programmeAdd => 'إضافة حدث';
+
+  @override
+  String get programmeBusy => 'مشغول';
+
+  @override
+  String get programmeEmpty => 'لا شيء مبرمج في الأسابيع الثلاثة القادمة';
+
+  @override
+  String get voiceInstruction => 'تعليمات صوتية';
+
+  @override
+  String get voiceStart => 'إملاء التعليمات';
+
+  @override
+  String get voiceStartHint =>
+      'المس وتحدّث ثم المس مجددًا. ثلاث دقائق كحد أقصى.';
+
+  @override
+  String get voiceStop => 'إيقاف التسجيل';
+
+  @override
+  String get voiceDiscard => 'حذف التسجيل';
+
+  @override
+  String get voiceRefused =>
+      'الميكروفون غير مسموح به. اسمح به في إعدادات الجهاز.';
+
+  @override
+  String get voiceListen => 'استماع';
+
+  @override
+  String get voicePause => 'إيقاف مؤقت';
+
+  @override
+  String get voiceFailed => 'تعذّر تشغيل التسجيل. المس للمحاولة مجددًا.';
+
+  @override
+  String get instructionTitleOptional => 'تعليمات مكتوبة (اختياري)';
+
+  @override
+  String get bringIn => 'استدعاء فوري';
+
+  @override
+  String get bringInHint => 'استدعاء الآن';
+
+  @override
+  String bringInPerson(String name) {
+    return 'استدعاء فوري: $name';
+  }
+
+  @override
+  String get bringInCancel => 'إلغاء الاستدعاء';
+
+  @override
+  String get bringInDesk => 'سكرتاريتكم';
+
+  @override
+  String reminderIn(int n) {
+    return 'بعد $n دقيقة';
+  }
+
+  @override
+  String get reminderNow => 'حان الوقت';
+
+  @override
+  String reminderUntil(String time) {
+    return '$time · يبدأ بعد';
+  }
+
+  @override
+  String get reminderOk => 'حسنًا';
+
+  @override
+  String get reminderSnooze => 'ذكّرني بعد 5 دقائق';
+
+  @override
+  String noticeSpeechAdded(String event, String when) {
+    return 'رُفع خطاب «$event»، $when';
+  }
+
+  @override
+  String noticeSpeechMissing(String event, String when) {
+    return 'لم يصل خطاب «$event»، $when';
+  }
+
+  @override
+  String get soundsTitle => 'أصوات التنبيهات';
+
+  @override
+  String get soundsSubtitle =>
+      'صوت لكل نوع من التنبيهات. يرافقك هذا الاختيار على كل أجهزتك.';
+
+  @override
+  String soundsOf(String alert) {
+    return 'الصوت: $alert';
+  }
+
+  @override
+  String get soundTry => 'تجربة';
+
+  @override
+  String get alertVip => 'الدبلوماسيون وكبار الشخصيات';
+
+  @override
+  String get alertUrgent => 'كل ما هو عاجل';
+
+  @override
+  String get alertMeeting => 'تذكير باجتماع';
+
+  @override
+  String get alertProtocol => 'المهام والبروتوكول';
+
+  @override
+  String get alertSummons => 'الاستدعاءات';
+
+  @override
+  String get alertCall => 'المكالمات';
+
+  @override
+  String get alertFolder => 'ملفات التوقيع';
+
+  @override
+  String get alertUpdate => 'تحديثات أخرى';
+
+  @override
+  String get soundSoft => 'هادئ';
+
+  @override
+  String get soundCrystal => 'كريستال';
+
+  @override
+  String get soundMarimba => 'ماريمبا';
+
+  @override
+  String get soundCarillon => 'أجراس';
+
+  @override
+  String get soundStrings => 'أوتار';
+
+  @override
+  String get soundCall => 'رنين';
+
+  @override
+  String get soundUrgent => 'ملحّ';
+
+  @override
+  String get soundSilent => 'صامت';
+
+  @override
+  String get grantsTitle => 'الصلاحيات';
+
+  @override
+  String grantsFor(String name) {
+    return 'ما يمكن لـ$name فعله إضافةً إلى وظيفته';
+  }
+
+  @override
+  String get grantProtocol => 'المهام والبروتوكول';
+
+  @override
+  String get grantProtocolHint =>
+      'يضيف أحداثًا إلى البرنامج، ويرى بقية المواعيد «مشغول».';
+
+  @override
+  String get grantSpeeches => 'الخطابات';
+
+  @override
+  String get grantSpeechesHint =>
+      'يرفع الخطابات ويقرؤها، ولا يرى سوى الأحداث التي تتطلب خطابًا.';
+
+  @override
+  String get grantsSaved => 'حُفظت الصلاحيات';
+
+  @override
+  String get attachedSg => 'يعمل لدى الأمين العام';
+
+  @override
+  String get attachedSgHint => 'يمكن للأمين العام استدعاؤه بلمسة واحدة.';
+
+  @override
+  String get moduleSpeechesBody => 'الخطابات بصيغة PDF، مرفقة بأحداث البرنامج.';
+
+  @override
+  String get bringInShort => 'استدعاء';
+
+  @override
+  String programmeBusyAt(String range) {
+    return 'مشغول، $range';
+  }
+
+  @override
+  String agendaConflictBusy(String time) {
+    return 'هذا الوقت محجوز ($time).';
+  }
 }

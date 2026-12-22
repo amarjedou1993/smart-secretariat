@@ -16,6 +16,8 @@ void main() {
     '/',
     '/folders',
     '/agenda',
+    '/speeches',
+    '/programme',
     '/visitors',
     '/audiences',
     '/instructions',
@@ -37,8 +39,16 @@ void main() {
         'minister',
         'secretariat@demo.mr',
         'directeur@demo.mr',
+        'discours@demo.mr',
+        'protocole@demo.mr',
       ]) {
-        for (final r in routes) {
+        // The staff with permissions: the pages they add to « Mon espace ».
+        final pages = switch (who) {
+          'discours@demo.mr' => const ['/speeches'],
+          'protocole@demo.mr' => const ['/programme'],
+          _ => routes,
+        };
+        for (final r in pages) {
           testWidgets('$who $r ${look.name} ${size.width.toInt()}', (
             tester,
           ) async {

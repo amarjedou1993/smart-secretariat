@@ -11,8 +11,12 @@ import 'package:material_ui/material_ui.dart';
 /// (a data: URI of about 30 KB). This works the same on Firebase and on the
 /// ministry's own server, with no separate file storage to run.
 
+/// Reads a picture kept by the ministry's server (`/api/files/…`), which
+/// only shows it to those allowed. Set while the app is on that server.
+ImageProvider Function(String path)? serverPhoto;
+
 /// Image provider for a stored photo (data: URI, bundled `asset:` path for
-/// the demo portraits, or web address), or null.
+/// the demo portraits, the server's file, or web address), or null.
 ImageProvider? photoProvider(String? photo) {
   if (photo == null || photo.isEmpty) return null;
   if (photo.startsWith('data:')) {
@@ -20,6 +24,7 @@ ImageProvider? photoProvider(String? photo) {
     return MemoryImage(base64Decode(photo.substring(comma + 1)));
   }
   if (photo.startsWith('asset:')) return AssetImage(photo.substring(6));
+  if (photo.startsWith('/')) return serverPhoto?.call(photo);
   return NetworkImage(photo);
 }
 

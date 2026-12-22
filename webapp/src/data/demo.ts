@@ -1,6 +1,7 @@
 import { addDays, addMinutes, startOfDay } from '../lib/time';
 import { ApiError, type Auth } from './api';
 import { demoHistory } from './demoHistory';
+import { demoSpeech, demoVoice } from './demoFiles';
 import { deskLine } from './lines';
 import { MemoryStore } from './memory';
 import type {
@@ -9,6 +10,7 @@ import type {
   AppUser,
   AudienceRequest,
   AuditArea,
+  EventKind,
   Instruction,
   Meeting,
   MeetingResponse,
@@ -17,6 +19,7 @@ import type {
   Person,
   Role,
   SignFolder,
+  Speech,
   Summon,
   Visit,
   VisitorCategory,
@@ -55,12 +58,13 @@ const person = (
 const people: Person[] = [
   person('minister', 'Monsieur le Ministre', 'Ministre de la Culture', 'وزير الثقافة', 'sg', 'minister', 'cabinet', { canBeSummoned: false }),
   person('p-as', 'Ahmed Salem Ould Mohamed', 'Secrétaire général', 'الأمين العام', 'sg', 'secretaryGeneral', 'cabinet', { office: 'Bureau 201', extension: '1201' }),
+  person('p-dc', 'Yahya Ould Cheikh Ahmed', 'Directeur de Cabinet', 'مدير الديوان', 'adviser', 'cabinetDirector', 'cabinet', { office: 'Bureau 203', extension: '1203' }),
   person('p-sb', 'Sidi Mohamed Ould Brahim', 'Directeur du Patrimoine culturel', 'مدير التراث الثقافي', 'director', 'director', 'heritage', { office: 'Bureau 214', extension: '1214' }),
   person('p-ma', 'Mariem Mint Ahmed', 'Directrice des Arts et du Spectacle', 'مديرة الفنون والعروض', 'director', 'director', 'arts'),
   person('p-ca', 'Cheikh Ould Abdallahi', 'Directeur du Livre et de la Lecture', 'مدير الكتاب والمطالعة', 'director', 'director', 'books'),
   person('p-ac', 'Aïchetou Mint Cheikh', 'Directrice adjointe du Patrimoine', 'مديرة التراث المساعدة', 'deputy', 'deputyDirector', 'heritage'),
   person('p-ml', 'Mohamed Lemine Ould Babe', 'Directeur adjoint des Arts et du Spectacle', 'المدير المساعد للفنون والعروض', 'deputy', 'deputyDirector', 'arts', { office: 'Bureau 118', extension: '1118' }),
-  person('p-fs', 'Fatimetou Mint Sidi', 'Conseillère juridique', 'المستشارة القانونية', 'adviser', 'adviser', 'cabinet'),
+  person('p-fs', 'Fatimetou Mint Sidi', 'Conseillère juridique', 'المستشارة القانونية', 'adviser', 'adviser', 'cabinet', { attachedTo: 'sg' }),
   person('p-be', 'Brahim Ould Ely', 'Conseiller chargé de la communication', 'المستشار المكلف بالاتصال', 'adviser', 'adviser', 'cabinet'),
   person('p-km', 'Khadijetou Mint Moctar', 'Chargée de mission', 'مكلفة بمهمة', 'mission', 'chargeDeMission', 'cabinet'),
   person('p-ab', 'Abdallahi Ould Sidi Mahmoud', 'Chargé de mission', 'مكلف بمهمة', 'mission', 'chargeDeMission', 'cabinet'),
@@ -89,6 +93,7 @@ const visitorCategories: VisitorCategory[] = [
   { id: 'press', nameFr: 'Presse', nameAr: 'صحافة', priority: 3, alert: 'standard' },
   { id: 'artist', nameFr: 'Artiste', nameAr: 'فنان', priority: 3, alert: 'standard' },
   { id: 'citizen', nameFr: 'Citoyen', nameAr: 'مواطن', priority: 2, alert: 'standard' },
+  { id: 'other', nameFr: 'Autre', nameAr: 'أخرى', priority: 1, alert: 'standard', needsDetail: true },
 ];
 
 const organs: Organ[] = [
@@ -125,7 +130,28 @@ function appointments(now: Date): Appointment[] {
     onWall: ['a4', 'a6'].includes(id),
     seriesId: null,
   });
+  /** What the head of the office goes to. */
+  const e = (
+    id: string,
+    kind: EventKind,
+    day: number,
+    h: number,
+    title: string,
+    location: string,
+    minutes: number,
+    extra: Partial<Appointment> = {},
+  ): Appointment => ({
+    ...a(id, day, h, 0, title, '', null, '', minutes, 'minister', location),
+    subject: null,
+    kind,
+    createdBy: 'u-km',
+    ...extra,
+  });
   return [
+    e('e1', 'ceremony', 1, 16, 'Ouverture du Festival des villes anciennes', 'Palais des congrès', 90, { speechWanted: true, notes: 'Départ du cortège à 15:30. Tenue traditionnelle.' }),
+    e('e2', 'protocol', 2, 15, 'Accueil du ministre de la Culture du Sénégal', 'Salon d’honneur, aéroport Oumtounsy', 60, { urgent: true, speechWanted: true }),
+    e('e3', 'mission', 3, 8, 'Mission à Chinguetti : bibliothèques restaurées', 'Chinguetti, Adrar', 240, { notes: 'Vol à 06:30, retour le soir.' }),
+    e('sg-e1', 'outsideMeeting', 2, 9, 'Comité interministériel du budget', 'Ministère des Finances', 120, { hostId: 'sg', createdBy: 'demo' }),
     a('a1', 0, 9, 0, "S.E. l'Ambassadeur du Japon", 'diplomat', 'Ambassade du Japon', 'Coopération pour les bibliothèques de Chinguetti', 45),
     a('a2', 0, 10, 0, 'Mohamed Lemine Ould Sidi', 'official', 'Ministère des Affaires étrangères', 'Préparation de la semaine culturelle'),
     a('a3', 0, 11, 30, 'Aïcha Mint Brahim', 'press', 'Al Akhbar Culture', 'Entretien sur le Festival des villes anciennes', 40),
@@ -267,6 +293,8 @@ function instructions(now: Date): Instruction[] {
     { ...base, id: 'ins-d1', groupId: 'g-d1', title: 'Inventaire des manuscrits restaurés en 2026', toPersonId: 'p-sb', toName: 'Sidi Mohamed Ould Brahim', priority: 'high', dueAt: addMinutes(addDays(day, 3), 720), createdAt: addMinutes(now, -40), status: 'sent' },
     { ...base, id: 'ins-d2', groupId: 'g-d2', title: 'Note sur le calendrier du Festival des villes anciennes', toPersonId: 'p-ma', toName: 'Mariem Mint Ahmed', priority: 'urgent', dueAt: addMinutes(day, -360), createdAt: addMinutes(now, -3 * 1440), status: 'inProgress', progressNote: 'Attente des dates confirmées par la wilaya.' },
     { ...base, id: 'ins-d3', groupId: 'g-d3', title: 'Projet de discours pour la Journée du patrimoine', toPersonId: 'p-as', toName: 'Ahmed Salem Ould Mohamed', priority: 'normal', dueAt: addMinutes(addDays(day, 1), 1020), createdAt: addMinutes(now, -2 * 1440), status: 'done', progressNote: 'Projet transmis au cabinet, version FR et AR.' },
+    // Spoken, nothing written.
+    { ...base, id: 'ins-d4', groupId: 'g-d4', title: '', voice: 'files/demo-voice', voiceSeconds: 6, toPersonId: 'p-be', toName: 'Brahim Ould Ely', priority: 'urgent', createdAt: addMinutes(now, -25), status: 'sent' },
   ];
 }
 
@@ -339,6 +367,33 @@ function meetings(now: Date): Meeting[] {
         { id: 'dec-1', text: 'Préparer le calendrier des lectures dans les écoles.', personId: 'p-ca', personName: 'Cheikh Ould Abdallahi', dueAt: addMinutes(addDays(startOfDay(now), 6), 17 * 60) },
       ],
     },
+  ];
+}
+
+function speeches(now: Date): Speech[] {
+  return [
+    ['Discours ouverture du festival, projet.pdf', 26] as const,
+    ['Discours ouverture du festival.pdf', 3] as const,
+  ].map(([name, ago], i) => ({
+    id: `sp-demo-${i + 1}`,
+    hostId: 'minister',
+    appointmentId: 'e1',
+    meetingId: null,
+    file: `files/demo-speech-${i + 1}`,
+    name,
+    number: i + 1,
+    urgent: false,
+    uploadedBy: 'u-be',
+    uploadedByName: 'Brahim Ould Ely',
+    uploadedAt: addMinutes(now, -ago * 60),
+  }));
+}
+
+function files(now: Date) {
+  const file = (id: string, kind: 'speech' | 'voice', mime: string, by: string, data: Uint8Array) => ({ id, kind, mime, hostId: 'minister', by, at: now, data });
+  return [
+    file('demo-voice', 'voice', 'audio/wav', 'u-minister', demoVoice()),
+    ...[1, 2].map((n) => file(`demo-speech-${n}`, 'speech', 'application/pdf', 'u-be', demoSpeech())),
   ];
 }
 
@@ -443,6 +498,12 @@ export function demoSeed(now: Date): Record<string, Doc[]> {
     meetings: meetings(now),
     summons: [...summons(now), ...past.summons],
     calls: calls(now),
+    speeches: speeches(now),
+    files: files(now),
+    grants: [
+      { id: 'p-be', items: ['speeches:minister'] },
+      { id: 'p-km', items: ['protocol:minister'] },
+    ],
     photoRequests: [
       { id: 'p-ac', personId: 'p-ac', personName: 'Aïchetou Mint Cheikh', photo: 'asset:assets/demo/p-ac.jpg', requestedAt: addMinutes(now, -70) },
     ],
@@ -491,6 +552,9 @@ export const demoUsers: Record<string, AppUser> = {
   'accueil@demo.mr': { uid: 'u-hall', personId: 'hall', displayName: 'Accueil', initials: 'AC', role: 'reception' },
   'admin@demo.mr': { uid: 'u-admin', personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: 'superAdmin', email: 'admin@demo.mr' },
   'ecran@demo.mr': { uid: 'u-wall', personId: '', displayName: "Écran d'accueil", initials: 'EA', role: 'wallScreen' },
+  'cabinet@demo.mr': { uid: 'u-dc', personId: 'p-dc', displayName: 'Yahya Ould Cheikh Ahmed', initials: 'YC', role: 'cabinetDirector' },
+  'discours@demo.mr': { uid: 'u-be', personId: 'p-be', displayName: 'Brahim Ould Ely', initials: 'BE', role: 'adviser' },
+  'protocole@demo.mr': { uid: 'u-km', personId: 'p-km', displayName: 'Khadijetou Mint Moctar', initials: 'KM', role: 'chargeDeMission' },
   'directeur@demo.mr': { uid: 'u-dir', personId: 'p-sb', displayName: 'Sidi Mohamed Ould Brahim', initials: 'SB', role: 'director' },
 };
 export const demoPassword = 'demo1234';

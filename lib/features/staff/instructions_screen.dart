@@ -14,10 +14,12 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
+import '../voice/voice_ui.dart';
 import 'staff_ui.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/split.dart';
@@ -386,10 +388,14 @@ class InstructionCard extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             NameText(
-              i.title,
+              instructionName(l, i),
               maxLines: compact ? 2 : null,
               style: text.titleLarge?.copyWith(height: 1.25),
             ),
+            if (i.voice case final v?) ...[
+              const SizedBox(height: Space.sm),
+              VoiceBar.stored(ref, address: v, seconds: i.voiceSeconds ?? 0),
+            ],
             if (i.details != null && !compact) ...[
               const SizedBox(height: 8),
               Text(
@@ -663,16 +669,21 @@ class _NoteDialogState extends State<_NoteDialog> {
   );
 }
 
-Future<void> showNewInstruction(BuildContext context, {Person? to}) =>
-    showAppDialog<void>(
-      context: context,
-      barrierColor: Palette.scrim,
-      builder: (_) => _NewInstruction(initial: to),
-    );
+/// [spoken]: opens on the microphone, already recording.
+Future<void> showNewInstruction(
+  BuildContext context, {
+  Person? to,
+  bool spoken = false,
+}) => showAppDialog<void>(
+  context: context,
+  barrierColor: Palette.scrim,
+  builder: (_) => _NewInstruction(initial: to, spoken: spoken),
+);
 
 class _NewInstruction extends ConsumerStatefulWidget {
-  const _NewInstruction({this.initial});
+  const _NewInstruction({this.initial, this.spoken = false});
   final Person? initial;
+  final bool spoken;
 
   @override
   ConsumerState<_NewInstruction> createState() => _NewInstructionState();
@@ -684,6 +695,8 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
   late final _to = <String>{?widget.initial?.id};
   var _priority = InstructionPriority.normal;
   DateTime? _due;
+  VoiceNote? _voice;
+  bool _recording = false;
   bool _busy = false;
 
   @override
@@ -701,10 +714,37 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
       for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
         if (p.role.isStaff) p,
     ];
-    final ready = _title.text.trim().isNotEmpty && _to.isNotEmpty && !_busy;
+    final ready =
+        (_title.text.trim().isNotEmpty || _voice != null) &&
+        _to.isNotEmpty &&
+        !_recording &&
+        !_busy;
+    // Spoken: who it is for comes right after the voice; writing is extra.
+    final written = [
+      TextField(
+        controller: _title,
+        autofocus: !widget.spoken,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: _voice == null && !widget.spoken
+              ? l.instructionTitle
+              : l.instructionTitleOptional,
+          hintText: l.instructionTitleHint,
+        ),
+      ),
+      const SizedBox(height: Space.m),
+      TextField(
+        controller: _details,
+        minLines: 2,
+        maxLines: 4,
+        decoration: InputDecoration(labelText: l.instructionDetails),
+      ),
+    ];
     return FormDialog(
-      title: l.newInstruction,
-      icon: PhosphorIconsBold.clipboardText,
+      title: widget.spoken ? l.voiceInstruction : l.newInstruction,
+      icon: widget.spoken
+          ? PhosphorIconsBold.microphone
+          : PhosphorIconsBold.clipboardText,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -729,7 +769,11 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                         details: _details.text,
                         priority: _priority,
                         dueAt: _due,
-                      );
+                        voice: _voice,
+                      )
+                      .whenRefused(() {
+                        if (mounted) setState(() => _busy = false);
+                      });
                   HapticFeedback.mediumImpact();
                   if (!context.mounted) return;
                   Navigator.of(context).pop();
@@ -745,23 +789,14 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _title,
-            autofocus: true,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l.instructionTitle,
-              hintText: l.instructionTitleHint,
-            ),
+          VoiceBox(
+            note: _voice,
+            autoStart: widget.spoken,
+            onChanged: (n) => setState(() => _voice = n),
+            onRecording: (on) => setState(() => _recording = on),
           ),
           const SizedBox(height: Space.m),
-          TextField(
-            controller: _details,
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: l.instructionDetails),
-          ),
-          const SizedBox(height: Space.l),
+          if (!widget.spoken) ...[...written, const SizedBox(height: Space.l)],
           Text(l.recipients, style: text.labelSmall),
           const SizedBox(height: Space.s),
           Wrap(
@@ -833,6 +868,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                   : () => setState(() => _due = null),
             ),
           ),
+          if (widget.spoken) ...[const SizedBox(height: Space.l), ...written],
         ],
       ),
     );

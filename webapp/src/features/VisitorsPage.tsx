@@ -21,6 +21,7 @@ import { useI18n } from '../i18n';
 import { Button, CategoryPill, Empty, Loaded, Menu, useAct } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { AppointmentEditor } from './agenda/AppointmentEditor';
+import { UrgentPill } from './events';
 import { Availability } from './home';
 import { VisitDialog } from './VisitDialog';
 
@@ -215,7 +216,7 @@ function VisitorRow({
   const category = useVisitorCategories().byId.get(v.categoryId);
   const [giving, setGiving] = useState(false);
   const first = index === 0;
-  const kind = category && pick(category.nameFr, category.nameAr);
+  const kind = v.categoryDetail || (category && pick(category.nameFr, category.nameAr));
   return (
     <>
       <button
@@ -245,7 +246,8 @@ function VisitorRow({
           {[v.organisation, kind].filter(Boolean).join(' · ')}
         </p>
         <p className="chips">
-          <CategoryPill category={category} gold={first} />
+          <CategoryPill category={category} detail={v.categoryDetail} gold={first} />
+          {v.urgent && <UrgentPill />}
           {!v.appointmentId && <span className="pill">{t('withoutAppointment')}</span>}
         </p>
         {v.purpose && (
@@ -295,6 +297,8 @@ function VisitorRow({
             organisation: v.organisation ?? '',
             categoryId: v.categoryId,
             subject: v.purpose ?? '',
+            categoryDetail: v.categoryDetail ?? '',
+            urgent: !!v.urgent,
           }}
           onClose={() => setGiving(false)}
         />
@@ -322,7 +326,7 @@ function Received({ done }: { done: Visit[] }) {
                 <span>
                   <b dir="auto">{v.visitorName}</b>{' '}
                   <span className="muted">
-                    {[c && pick(c.nameFr, c.nameAr), v.organisation].filter(Boolean).join(' · ')}
+                    {[v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <time className="end">{hm(v.admittedAt ?? v.arrivedAt)}</time>

@@ -11,6 +11,23 @@ service cloud.firestore {
     function cabinet() { return hasRole(['minister', 'secretariat', 'secretaryGeneral', 'sgSecretariat', 'superAdmin']); }
     function canManageDirectory() { return hasProfile() && me().role in ['superAdmin', 'secretariat']; }
     function hasRole(roles) { return hasProfile() && me().role in roles; }
+    // What the super-admin entrusted to this member of staff for an office:
+    // 'speeches:minister', 'protocol:sg'…
+    function granted(what, host) {
+      return hasProfile() && me().get('personId', '') != ''
+        && exists(/databases/$(database)/documents/grants/$(me().personId))
+        && (what + ':' + host) in get(/databases/$(database)/documents/grants/$(me().personId)).data.items;
+    }
+    // The Directeur de Cabinet coordinates the Minister's office.
+    function coordinates(host) { return hasRole(['cabinetDirector']) && host == 'minister'; }
+    function readsSpeeches(host) { return cabinet() || coordinates(host) || granted('speeches', host); }
+    function sendsSpeeches(host) { return cabinet() || granted('speeches', host); }
+    function addsEvents(host) { return coordinates(host) || granted('protocol', host); }
+    // An event (never a visit) added by the person who writes it.
+    function ownEvent(a) {
+      return a.createdBy == request.auth.uid
+        && a.kind in ['mission', 'protocol', 'ceremony', 'outsideMeeting'];
+    }
     function bootstrapped() { return exists(/databases/$(database)/documents/meta/bootstrap); }
 
     // First sign-in on a fresh project: that account becomes super-admin, once.
@@ -57,6 +74,13 @@ service cloud.firestore {
     match /appointments/{id} {
       allow read: if hasProfile();
       allow create, update: if cabinet();
+      // Missions, ceremonies and protocol, by the people entrusted with
+      // them: they add events, and change only their own.
+      allow create: if addsEvents(request.resource.data.hostId)
+        && ownEvent(request.resource.data);
+      allow update: if addsEvents(resource.data.hostId)
+        && ownEvent(resource.data) && ownEvent(request.resource.data)
+        && request.resource.data.hostId == resource.data.hostId;
       // A member of staff confirms the time the minister proposed: the
       // appointment must match that proposal exactly.
       allow create: if hasProfile()
@@ -160,13 +184,48 @@ service cloud.firestore {
     // reads their meetings and changes only the invitees list (their answer).
     match /meetings/{id} {
       allow read: if cabinet()
-        || (hasProfile() && me().personId in resource.data.inviteeIds);
+        || (hasProfile() && me().personId in resource.data.inviteeIds)
+        // The people who plan around the head of the office.
+        || addsEvents(resource.data.hostId) || granted('speeches', resource.data.hostId);
       allow create: if cabinet();
       allow update: if cabinet()
         || (hasProfile() && me().personId in resource.data.inviteeIds
             && request.resource.data.diff(resource.data).affectedKeys()
                  .hasOnly(['invitees']));
       allow delete: if isSuperAdmin();
+    }
+    // Speeches (PDF versions attached to an event) and who may send them.
+    match /speeches/{id} {
+      allow read: if readsSpeeches(resource.data.hostId);
+      allow create: if sendsSpeeches(request.resource.data.hostId)
+        && request.resource.data.uploadedBy == request.auth.uid;
+      allow update: if false;
+      allow delete: if cabinet()
+        || (granted('speeches', resource.data.hostId) && resource.data.uploadedBy == request.auth.uid);
+    }
+    // The PDFs and the voice notes themselves. Never listed: one reads the
+    // file whose address is on a speech or an instruction one can read.
+    match /files/{id} {
+      allow get: if resource.data.kind == 'speech'
+        ? readsSpeeches(resource.data.hostId)
+        : hasProfile();
+      allow list: if false;
+      allow create: if request.resource.data.by == request.auth.uid
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() < 950000
+        && ((request.resource.data.kind == 'speech' && sendsSpeeches(request.resource.data.hostId))
+          || (request.resource.data.kind == 'voice' && cabinet()));
+      allow update: if false;
+      allow delete: if cabinet()
+        || (hasProfile() && resource.data.by == request.auth.uid);
+    }
+    match /grants/{personId} {
+      allow get: if hasProfile() && (me().get('personId', '') == personId || isSuperAdmin());
+      allow list, write: if isSuperAdmin();
+    }
+    // Each person's own sounds.
+    match /preferences/{uid} {
+      allow read, write: if hasProfile() && request.auth.uid == uid;
     }
     // Bodies under supervision: everyone reads, the secretariat manages.
     match /organs/{id} {

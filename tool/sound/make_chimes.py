@@ -58,3 +58,37 @@ save('soft', seq([(0, G5, 1.4, 1.0, .7)], 1.2))
 save('call', seq([(0, D5, 1.2, .9, .8), (.22, A5, 1.5, 1.0, .9)], 1.6))
 save('urgent', seq([(0, A5, .9, .9, 1.1), (.16, C6, .9, .9, 1.1), (.32, D6, 1.6, 1.0, 1.2),
                     (.75, A5, .9, .7, 1.0), (.91, D6, 1.6, .85, 1.1)], 2.1))
+
+
+# The other sounds each person can choose from (« Sons »), calm ones first.
+def wood(freq, dur):
+    """A marimba bar: round attack, short, almost no metal."""
+    t = np.arange(int(SR * dur)) / SR
+    out = np.sin(2 * np.pi * freq * t) * np.exp(-7 * t)
+    out += .28 * np.sin(2 * np.pi * freq * 3.93 * t) * np.exp(-22 * t)
+    return out * np.minimum(1, t / .003)
+
+def pluck(freq, dur):
+    """A plucked string (Karplus-Strong), warm like a tidinit."""
+    n = int(SR / freq)
+    buf = np.convolve(rng.uniform(-1, 1, n), np.ones(6) / 6, mode='same')
+    out = np.empty(int(SR * dur))
+    for k in range(0, len(out), n):
+        m = min(n, len(out) - k)
+        out[k:k + m] = buf[:m]
+        buf = .4985 * (buf + np.roll(buf, 1))
+    return out * np.linspace(1, 0, len(out)) ** .5
+
+def line(voice, notes, total):
+    out = np.zeros(int(SR * total))
+    for start, freq, dur, gain in notes:
+        b = voice(freq, dur) * gain
+        i = int(SR * start)
+        out[i:i + len(b)] += b[: len(out) - i]
+    return out
+
+A4, C5, E5 = 440.0, 523.25, 659.25
+save('crystal', seq([(0, D6, 1.1, .8, .5), (.12, D6 * 1.5, 1.3, .55, .4)], 1.3))
+save('marimba', line(wood, [(0, C5, .7, 1), (.13, E5, .7, .95), (.26, G5, .9, 1)], 1.1))
+save('carillon', seq([(0, G5, 1.3, .9, .9), (.24, E5, 1.3, .9, .9), (.48, C5, 1.8, 1, .9)], 2.0))
+save('strings', line(pluck, [(0, D5 / 2, 1.0, 1), (.15, A4, 1.0, .9), (.30, D5, 1.4, 1)], 1.6))

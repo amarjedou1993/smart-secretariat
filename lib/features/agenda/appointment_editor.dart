@@ -7,10 +7,14 @@ import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
+import '../../app/speeches.dart' show upcomingEventsProvider;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
+import '../../data/repositories.dart' show ServerFailure;
 import '../../l10n/app_localizations.dart';
 
 import 'package:flutter/services.dart';
@@ -21,17 +25,22 @@ import '../../core/widgets/modal.dart';
 
 /// Creates an appointment at [start], or edits [existing]. Returns the saved
 /// appointment, or null when cancelled.
+///
+/// [eventsFor]: a member of staff entrusted with the missions and protocol
+/// of that office. They add events, never visits.
 Future<Appointment?> showAppointmentEditor(
   BuildContext context, {
   Appointment? existing,
   DateTime? start,
   Visit? fromVisit,
+  Office? eventsFor,
 }) => showAppDialog<Appointment>(
   context: context,
   builder: (_) => _AppointmentEditor(
     existing: existing,
     start: start ?? existing?.start ?? DateTime.now(),
     fromVisit: fromVisit,
+    eventsFor: eventsFor,
   ),
 );
 
@@ -40,11 +49,13 @@ class _AppointmentEditor extends ConsumerStatefulWidget {
     required this.existing,
     required this.start,
     required this.fromVisit,
+    this.eventsFor,
   });
 
   final Appointment? existing;
   final DateTime start;
   final Visit? fromVisit;
+  final Office? eventsFor;
 
   @override
   ConsumerState<_AppointmentEditor> createState() => _EditorState();
@@ -62,6 +73,20 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     text: widget.existing?.subject ?? widget.fromVisit?.purpose,
   );
   late final TextEditingController _location;
+  late final _detail = TextEditingController(
+    text: widget.existing?.categoryDetail ?? widget.fromVisit?.categoryDetail,
+  );
+  late final _notes = TextEditingController(text: widget.existing?.notes);
+  late EventKind _kind =
+      widget.existing?.kind ??
+      (widget.eventsFor == null ? EventKind.visit : EventKind.mission);
+  late bool _urgent =
+      widget.existing?.urgent ?? widget.fromVisit?.urgent ?? false;
+  late bool _speech = widget.existing?.speechWanted ?? false;
+  bool get _visit => _kind.isVisit;
+  bool get _detailWanted =>
+      _visit &&
+      (ref.read(visitorCategoryMapProvider)[_category]?.needsDetail ?? false);
   late String? _category =
       widget.existing?.categoryId ?? widget.fromVisit?.categoryId;
   late DateTime _start = widget.start;
@@ -93,13 +118,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     _location = TextEditingController(
       text:
           widget.existing?.location ??
-          AppLocalizations.of(context).defaultLocation,
+          (_visit ? AppLocalizations.of(context).defaultLocation : ''),
     );
   }
 
   @override
   void dispose() {
-    for (final c in [_name, _org, _subject, _location]) {
+    for (final c in [_name, _org, _subject, _location, _detail, _notes]) {
       c.dispose();
     }
     super.dispose();
@@ -107,8 +132,8 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 
   Future<void> _save() async {
     final valid = _form.currentState!.validate();
-    setState(() => _categoryError = _category == null);
-    if (!valid || _category == null) return;
+    setState(() => _categoryError = _visit && _category == null);
+    if (!valid || _categoryError) return;
     // The Friday prayer stays free: the note under the time says why.
     if (prayerClashText(ref, context, _start, _minutes) != null) {
       HapticFeedback.heavyImpact();
@@ -119,10 +144,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     final base = widget.existing;
     final a = Appointment(
       id: base?.id ?? '',
-      hostId: base?.hostId ?? ref.read(hostIdProvider),
+      hostId:
+          base?.hostId ?? widget.eventsFor?.hostId ?? ref.read(hostIdProvider),
       visitorName: _name.text.trim(),
-      organisation: _org.text.trim().isEmpty ? null : _org.text.trim(),
-      categoryId: _category!,
+      organisation: !_visit || _org.text.trim().isEmpty
+          ? null
+          : _org.text.trim(),
+      categoryId: _visit ? _category! : '',
       subject: _subject.text.trim().isEmpty ? null : _subject.text.trim(),
       location: _location.text.trim().isEmpty ? null : _location.text.trim(),
       start: _start,
@@ -130,12 +158,14 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       status: base?.status ?? AppointmentStatus.scheduled,
       rescheduledFrom: base?.rescheduledFrom,
       createdBy: base?.createdBy,
-      onWall: _onWall,
-      seriesId:
-          base?.seriesId ??
-          (_repeat == 'none'
-              ? null
-              : 's${DateTime.now().microsecondsSinceEpoch}'),
+      onWall: _visit && _onWall,
+      seriesId: base?.seriesId,
+      version: base?.version,
+      categoryDetail: _detailWanted ? _detail.text.trim() : null,
+      kind: _kind,
+      urgent: _urgent,
+      speechWanted: !_visit && _speech,
+      notes: _visit || _notes.text.trim().isEmpty ? null : _notes.text.trim(),
     );
     final Appointment saved;
     final Future<Appointment> work;
@@ -153,18 +183,19 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
         await service.reschedule(kept, _start);
         return kept.copyWith(start: _start);
       } else {
-        final first = await service.saveAppointment(a);
-        // The copies, one by one: working days skip the weekend.
+        if (_repeat == 'none') return service.saveAppointment(a);
+        // Working days skip the weekend.
+        final starts = [_start];
         var at = _start;
-        for (var n = 1; _repeat != 'none' && n < _times; n++) {
+        for (var n = 1; n < _times; n++) {
           do {
             at = at.add(Duration(days: _repeat == 'weekly' ? 7 : 1));
           } while (_repeat == 'daily' &&
               (at.weekday == DateTime.saturday ||
                   at.weekday == DateTime.sunday));
-          await service.saveAppointment(a.copyWith(start: at));
+          starts.add(at);
         }
-        return first;
+        return service.saveSeries(a, starts);
       }
     }();
     try {
@@ -179,6 +210,10 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       // never let the appointment look saved and vanish on refresh.
       if (!mounted) return;
       setState(() => _saving = false);
+      if (e is ServerFailure) {
+        toast(context, refusalText(AppLocalizations.of(context), e));
+        return;
+      }
       final code = e is TimeoutException
           ? 'timeout'
           : RegExp(r'\[([\w/-]+)\]').firstMatch('$e')?.group(1) ?? '$e';
@@ -197,6 +232,18 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     Navigator.of(context).pop(saved);
   }
 
+  void _chooseKind(EventKind k) => setState(() {
+    final office = AppLocalizations.of(context).defaultLocation;
+    // The usual room is right for a visit only.
+    if (_kind.isVisit && !k.isVisit && _location.text == office) {
+      _location.clear();
+    } else if (!_kind.isVisit && k.isVisit && _location.text.isEmpty) {
+      _location.text = office;
+    }
+    _kind = k;
+    if (!k.isVisit) _repeat = 'none';
+  });
+
   Widget _chip(String label, bool on, VoidCallback onTap) => ChoiceChip(
     label: Text(label),
     selected: on,
@@ -214,7 +261,9 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     final categories = ref.watch(visitorCategoriesProvider).value ?? const [];
     final title = widget.fromVisit != null
         ? l.giveAppointment
-        : (widget.existing == null ? l.newAppointment : l.editAppointment);
+        : _visit
+        ? (widget.existing == null ? l.newAppointment : l.editAppointment)
+        : (widget.existing == null ? l.eventNew : l.eventEdit);
 
     return FormDialog(
       title: title,
@@ -238,31 +287,73 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.fromVisit == null) ...[
+              Text(l.kindLabel, style: text.labelMedium),
+              const SizedBox(height: Space.s),
+              Wrap(
+                spacing: Space.s,
+                runSpacing: Space.s,
+                children: [
+                  for (final k in EventKind.values)
+                    if (!k.isVisit || widget.eventsFor == null)
+                      ChoiceChip(
+                        avatar: Icon(
+                          eventKindIcon(k),
+                          size: 16,
+                          color: _kind == k ? Palette.gold : Palette.muted,
+                        ),
+                        label: Text(eventKindName(l, k)),
+                        selected: _kind == k,
+                        onSelected: (_) => _chooseKind(k),
+                        showCheckmark: false,
+                        selectedColor: Palette.selected,
+                        side: BorderSide(
+                          color: _kind == k ? Palette.gold : Palette.line,
+                        ),
+                        labelStyle: TextStyle(
+                          color: _kind == k ? Palette.gold : Palette.text,
+                        ),
+                      ),
+                ],
+              ),
+              const SizedBox(height: Space.l),
+            ],
             TextFormField(
               controller: _name,
               autofocus: widget.existing == null && widget.fromVisit == null,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: l.visitorNameLabel),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? l.errVisitorName : null,
+              decoration: InputDecoration(
+                labelText: _visit ? l.visitorNameLabel : l.eventTitleLabel,
+              ),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? (_visit ? l.errVisitorName : l.errEventTitle)
+                  : null,
             ),
-            const SizedBox(height: Space.m),
-            TextFormField(
-              controller: _org,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: l.organisationLabel),
-            ),
+            if (_visit) ...[
+              const SizedBox(height: Space.m),
+              TextFormField(
+                controller: _org,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(labelText: l.organisationLabel),
+              ),
+              const SizedBox(height: Space.l),
+              Text(l.visitorCategoryLabel, style: text.labelMedium),
+              const SizedBox(height: Space.s),
+              CategoryChoice(
+                categories: categories,
+                selected: _category,
+                error: _categoryError,
+                onSelected: (id) => setState(() {
+                  _category = id;
+                  _categoryError = false;
+                }),
+              ),
+              if (_detailWanted) CategoryDetailField(controller: _detail),
+            ],
             const SizedBox(height: Space.l),
-            Text(l.visitorCategoryLabel, style: text.labelMedium),
-            const SizedBox(height: Space.s),
-            CategoryChoice(
-              categories: categories,
-              selected: _category,
-              error: _categoryError,
-              onSelected: (id) => setState(() {
-                _category = id;
-                _categoryError = false;
-              }),
+            UrgencyChoice(
+              urgent: _urgent,
+              onChanged: (v) => setState(() => _urgent = v),
             ),
             const SizedBox(height: Space.l),
             _DateTimeField(
@@ -277,6 +368,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               start: _start,
               minutes: _minutes,
               exceptId: widget.existing?.id,
+              office: widget.eventsFor,
             ),
             const SizedBox(height: Space.m),
             Text(l.durationLabel, style: text.labelMedium),
@@ -318,7 +410,9 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 ),
               ),
             ],
-            if (widget.existing == null && widget.fromVisit == null) ...[
+            if (widget.existing == null &&
+                widget.fromVisit == null &&
+                _visit) ...[
               const SizedBox(height: Space.m),
               Text(l.repeatLabel, style: text.labelMedium),
               const SizedBox(height: Space.s),
@@ -369,7 +463,23 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
               ),
             ),
-            if (ref.watch(moduleOnProvider(AppModule.wall))) ...[
+            if (!_visit) ...[
+              const SizedBox(height: Space.m),
+              TextFormField(
+                controller: _notes,
+                minLines: 1,
+                maxLines: 4,
+                decoration: InputDecoration(labelText: l.eventNotesLabel),
+              ),
+              if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+                const SizedBox(height: Space.s),
+                SpeechWantedSwitch(
+                  value: _speech,
+                  onChanged: (v) => setState(() => _speech = v),
+                ),
+              ],
+            ],
+            if (_visit && ref.watch(moduleOnProvider(AppModule.wall))) ...[
               const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
@@ -482,6 +592,34 @@ class CategoryChoice extends StatelessWidget {
   }
 }
 
+/// « Discours attendu »: the writer is expected to send a speech.
+class SpeechWantedSwitch extends StatelessWidget {
+  const SpeechWantedSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Material(
+      type: MaterialType.transparency,
+      child: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: value,
+        onChanged: onChanged,
+        secondary: Icon(PhosphorIconsBold.microphoneStage, color: Palette.gold),
+        title: Text(l.speechWanted, style: text.titleSmall),
+        subtitle: Text(l.speechWantedHint, style: text.bodySmall),
+      ),
+    );
+  }
+}
+
 /// Warns, without blocking, when the chosen time overlaps another
 /// appointment of the same agenda: « Chevauche S.E. l'Ambassadeur (09:00 –
 /// 09:45) ».
@@ -491,28 +629,46 @@ class ConflictNote extends ConsumerWidget {
     required this.start,
     required this.minutes,
     this.exceptId,
+    this.office,
   });
 
   final DateTime start;
   final int minutes;
   final String? exceptId;
 
+  /// Set for staff who see this calendar from outside the office: some of
+  /// it is only « Occupé » to them.
+  final Office? office;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final end = start.add(Duration(minutes: minutes));
-    final week =
-        ref.watch(weekAgendaProvider(mondayOf(start))).value ?? const [];
-    final clash = week
-        .where(
-          (a) =>
-              a.id != exceptId &&
+    // No name: someone else's appointment, only « Occupé » here.
+    final (String?, DateTime, DateTime)? clash;
+    if (office case final o?) {
+      clash = [
+        for (final e
+            in ref.watch(upcomingEventsProvider(o)).value ??
+                const <SharedEvent>[])
+          if (e.id != exceptId && e.start.isBefore(end) && e.end.isAfter(start))
+            (e.title, e.start, e.end),
+      ].firstOrNull;
+    } else {
+      clash = [
+        for (final a
+            in ref.watch(weekAgendaProvider(mondayOf(start))).value ??
+                const <Appointment>[])
+          if (a.id != exceptId &&
               a.status != AppointmentStatus.cancelled &&
               a.start.isBefore(end) &&
-              a.end.isAfter(start),
-        )
-        .firstOrNull;
+              a.end.isAfter(start))
+            (a.visitorName, a.start, a.end),
+      ].firstOrNull;
+    }
     if (clash == null) return const SizedBox.shrink();
+    final range = hmRange(context, clash.$2, clash.$3);
+    final name = clash.$1;
     return Padding(
       padding: const EdgeInsets.only(top: Space.s),
       child: Semantics(
@@ -530,10 +686,9 @@ class ConflictNote extends ConsumerWidget {
               const SizedBox(width: Space.s),
               Expanded(
                 child: Text(
-                  l.agendaConflict(
-                    isolate(clash.visitorName),
-                    hmRange(context, clash.start, clash.end),
-                  ),
+                  name == null
+                      ? l.agendaConflictBusy(range)
+                      : l.agendaConflict(isolate(name), range),
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.4,

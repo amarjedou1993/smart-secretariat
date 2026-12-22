@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
@@ -152,6 +154,9 @@ final myInstructionsProvider = StreamProvider<List<Instruction>>((ref) {
   if (id.isEmpty) return Stream.value(const []);
   return ref.watch(instructionRepositoryProvider).watchFor(id);
 });
+
+/// What was recorded for a spoken instruction.
+typedef VoiceNote = ({Uint8List bytes, String mime, int seconds});
 
 final staffServiceProvider = Provider<StaffService>(StaffService.new);
 
@@ -361,8 +366,15 @@ class StaffService {
     String? details,
     required InstructionPriority priority,
     DateTime? dueAt,
-  }) {
+    VoiceNote? voice,
+  }) async {
     final now = _now();
+    final host = _ref.read(hostIdProvider);
+    final recording = voice == null
+        ? null
+        : await _ref
+              .read(fileRepositoryProvider)
+              .storeVoice(voice.bytes, voice.mime, host);
     final group = 'g-${now.microsecondsSinceEpoch}';
     _ref
         .read(auditProvider)
@@ -375,7 +387,7 @@ class StaffService {
       for (final p in to)
         Instruction(
           id: '',
-          hostId: _ref.read(hostIdProvider),
+          hostId: host,
           groupId: group,
           title: title.trim(),
           details: _clean(details),
@@ -385,6 +397,8 @@ class StaffService {
           priority: priority,
           dueAt: dueAt,
           createdAt: now,
+          voice: recording,
+          voiceSeconds: voice?.seconds,
         ),
     ]);
   }
