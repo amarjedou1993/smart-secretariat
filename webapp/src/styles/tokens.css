@@ -5,6 +5,7 @@
   color-scheme: light;
   --page: #f2f2f7;
   --card: #ffffff;
+  --sheet: #f2f2f7;
   --inner: #f2f2f7;
   --inner-high: #e5e5ea;
   --border: #e5e5ea;
@@ -15,6 +16,11 @@
   --ink: #1c1c1e;
   --ink-hover: #3a3a3c;
   --on-ink: #ffffff;
+  /* Apple's blue: words and icons; then under white words. */
+  --tint: #0062d6;
+  --tint-fill: #0062d6;
+  --tint-hover: #0053b5;
+  --tint-soft: #e2edfb;
   --accent: #9a5b06;
   --accent-soft: #fef3c7;
   --urgent: #b91c1c;
@@ -29,10 +35,31 @@
   --on-hero: #ffffff;
   --on-hero-soft: #c7c7cc;
   --hero-accent: #fbbf24;
-  --badge: #b91c1c;
+  /* The call screen: the same warm dusk by day and by night, as on an iPhone. */
+  --call-top: #5e4335;
+  --call-top-end: #5a5243;
+  --call-base: #3f3b36;
+  --call-glow: #713c2b;
+  --call-light: #735640;
+  --call-low: #50361f;
+  --call-words: #ffffff;
+  --call-soft: rgb(255 255 255 / 0.85);
+  --call-key: rgb(255 255 255 / 0.16);
+  --call-edge: rgb(255 255 255 / 0.3);
+  --call-on-key: #1c1c1e;
+  --call-green: #248a3d;
+  --island: #000000;
+  --island-green: #30d158;
+  /* The one red of counters, of today and of hanging up. */
+  --badge: #d9342b;
   --on-badge: #ffffff;
-  --scrim: rgb(28 28 30 / 0.4);
-  --chip: #f2f2f7;
+  --scrim: rgb(0 0 0 / 0.2);
+  /* The grey of quiet buttons and of values one can change. */
+  --quiet: #e5e5ea;
+  --chip: #e5e5ea;
+  --switch-on: #248a3d;
+  --switch-off: #8e8e93;
+  --initials: #6e6e73;
   /* A subject's colour: its icon square (always under white) and its title. */
   --agenda: #c42b30;
   --agenda-fill: #e5484d;
@@ -51,39 +78,49 @@
   --past: #57534e;
   --past-fill: #78716c;
   --on-fill: #ffffff;
-  --box-edge: #dcdce3;
-  --track: #e5e5ea;
-  --thumb: #ffffff;
-  --lifted: #ffffff;
-  /* A crisp line of contact, then one soft shade: no grey halo. */
-  --shadow-card: 0 1px 3px rgb(28 28 30 / 0.1), 0 8px 20px -6px rgb(28 28 30 / 0.14);
-  --shadow-inner: 0 1px 2px rgb(28 28 30 / 0.08), 0 4px 10px -4px rgb(28 28 30 / 0.15);
-  --shadow-lift: 0 2px 6px rgb(28 28 30 / 0.06), 0 18px 40px rgb(28 28 30 / 0.14);
-  --shadow-button: 0 1px 2px rgb(28 28 30 / 0.08), 0 6px 14px rgb(28 28 30 / 0.1);
-  --shadow-thumb: 0 1px 2px rgb(28 28 30 / 0.08), 0 2px 6px rgb(28 28 30 / 0.08);
+  /* The edge of what floats; boxes only have one at night. */
+  --edge: #dcdce3;
+  --box-edge: transparent;
+  --floating: #ffffff;
+  --thumb: #e5e5ea;
+  /* Only what floats above the page has a shade. */
+  --shadow-float: 0 2px 6px rgb(28 28 30 / 0.08);
+  --shadow-bar: 0 8px 24px rgb(28 28 30 / 0.08);
+  --shadow-menu: 0 8px 48px rgb(0 0 0 / 0.12);
+  --shadow-lift: 0 18px 40px rgb(28 28 30 / 0.12), 0 2px 6px rgb(28 28 30 / 0.06);
 
-  --r-box: 24px;
+  --r-box: 26px;
   --r-inner: 16px;
-  --r-button: 12px;
+  --r-field: 20px;
+  --r-button: 999px;
+  --r-sheet: 34px;
+  --r-menu: 26px;
   --gap: 20px;
   /* Between the named groups of a page. */
   --group-gap: 25px;
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
+  /* iPhone's sheet: a quick start, a long soft landing. */
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
 }
 :root[data-look='nuit'] {
   color-scheme: dark;
   --page: #000000;
-  --card: #1c1c1e;
-  --inner: #2c2c2e;
-  --inner-high: #3a3a3c;
-  --border: #38383a;
-  --line: #38383a;
+  --card: #26262a;
+  --sheet: #17171a;
+  --inner: #36363b;
+  --inner-high: #45454b;
+  --border: #4a4a50;
+  --line: #404045;
   --text: #f5f5f7;
-  --muted: #aeaeb2;
-  --placeholder: #98989d;
+  --muted: #babac0;
+  --placeholder: #a6a6ac;
   --ink: #f5f5f7;
   --ink-hover: #d1d1d6;
   --on-ink: #1c1c1e;
+  --tint: #7cbbff;
+  --tint-fill: #1b6ce4;
+  --tint-hover: #3a82f0;
+  --tint-soft: rgb(27 108 228 / 0.22);
   --accent: #e2a93b;
   --accent-soft: #3a2d14;
   --urgent: #f2877a;
@@ -92,12 +129,15 @@
   --ok-soft: #16301f;
   --info: #8ab2f5;
   --violet: #b79cf5;
-  --hero: #2c2c2e;
-  --hero-high: #48484a;
-  --badge: #f2877a;
-  --on-badge: #1c1c1e;
-  --scrim: rgb(0 0 0 / 0.6);
-  --chip: #38383a;
+  --hero: #26262a;
+  --hero-high: #45454b;
+  --on-hero-soft: #babac0;
+  --hero-accent: #e2a93b;
+  --scrim: rgb(0 0 0 / 0.48);
+  --quiet: #45454b;
+  --chip: #45454b;
+  --switch-on: #2e9e50;
+  --switch-off: #77777d;
   --agenda: #f2877a;
   --waiting: #5cc9b8;
   --folders: #a9a9f5;
@@ -106,15 +146,14 @@
   --people: #c3a1f0;
   --done: #63c98f;
   --past: #ada7a1;
-  --box-edge: #3e3e42;
-  --track: #2c2c2e;
+  --edge: #505056;
+  --box-edge: rgb(80 80 86 / 0.55);
+  --floating: #36363b;
   --thumb: #545456;
-  --lifted: #2c2c2e;
-  --shadow-card: 0 8px 20px rgb(0 0 0 / 0.3);
-  --shadow-inner: 0 2px 8px rgb(0 0 0 / 0.25);
+  --shadow-float: 0 1px 4px rgb(0 0 0 / 0.25);
+  --shadow-bar: 0 10px 30px rgb(0 0 0 / 0.5);
+  --shadow-menu: 0 8px 48px rgb(0 0 0 / 0.6);
   --shadow-lift: 0 20px 40px rgb(0 0 0 / 0.5);
-  --shadow-button: 0 6px 14px rgb(0 0 0 / 0.3);
-  --shadow-thumb: 0 1px 4px rgb(0 0 0 / 0.4);
 }
 @media (prefers-contrast: more) {
   :root {
@@ -123,11 +162,4 @@
     --muted: var(--text);
     --placeholder: var(--text);
   }
-}
-/* At night the brief's band turns white, as the app's ink does. */
-:root[data-look='nuit'] .hero {
-  --hero: #f5f5f7;
-  --on-hero: #1c1c1e;
-  --on-hero-soft: #55555b;
-  --hero-accent: #9a5b06;
 }

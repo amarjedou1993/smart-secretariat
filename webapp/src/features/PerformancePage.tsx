@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArmchairIcon,
   InfoIcon,
@@ -8,11 +9,10 @@ import {
   EqualsIcon,
   HandWavingIcon,
   HourglassMediumIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   SignatureIcon,
   BuildingsIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
 import {
@@ -43,7 +43,10 @@ export function useSpan() {
   return (m: Average) => {
     if (m === null) return '—';
     if (m < 1440) return duration(m);
-    return t('daysHours', { days: Math.floor(m / 1440), hours: Math.floor((m % 1440) / 60) });
+    return t('daysHours', {
+      days: Math.floor(m / 1440),
+      hours: Math.floor((m % 1440) / 60),
+    });
   };
 }
 
@@ -108,7 +111,11 @@ export function PerformancePage() {
               {show('figures') && <Cards now={current} before={before} />}
               {show('wait') && <WaitChart days={current.days} average={current.wait} />}
               {show('directorates') && <Directorates lines={current.directorates} />}
-              {show('figures') && <p className="muted perf-note"><InfoIcon size={16} weight="bold" aria-hidden /> {t('perfTrial')}</p>}
+              {show('figures') && (
+                <p className="muted perf-note">
+                  <InfoIcon size={16} aria-hidden /> {t('perfTrial')}
+                </p>
+              )}
             </div>
           );
         }}
@@ -122,9 +129,36 @@ function Cards({ now: n, before: b }: { now: Figures; before: Figures }) {
   const on = useModules();
   const span = useSpan();
   const cards: [AppModule | null, Icon, Tone, string, Average, Average, 'rate' | 'time', string][] = [
-    ['instructions', ClipboardTextIcon, 'instructions', 'perfOnTime', n.onTime, b.onTime, 'rate', t('perfOnTimeSub', { done: n.done, late: n.lateNow })],
-    [null, ArmchairIcon, 'waiting', 'perfWait', n.wait, b.wait, 'time', t('perfWaitSub', { visitors: n.visitors, long: n.longWaits })],
-    [null, MegaphoneSimpleIcon, 'progress', 'perfSummons', n.summonAnswer, b.summonAnswer, 'time', t('perfSummonsSub', { count: n.summons })],
+    [
+      'instructions',
+      ClipboardTextIcon,
+      'instructions',
+      'perfOnTime',
+      n.onTime,
+      b.onTime,
+      'rate',
+      t('perfOnTimeSub', { done: n.done, late: n.lateNow }),
+    ],
+    [
+      null,
+      ArmchairIcon,
+      'waiting',
+      'perfWait',
+      n.wait,
+      b.wait,
+      'time',
+      t('perfWaitSub', { visitors: n.visitors, long: n.longWaits }),
+    ],
+    [
+      null,
+      MegaphoneSimpleIcon,
+      'progress',
+      'perfSummons',
+      n.summonAnswer,
+      b.summonAnswer,
+      'time',
+      t('perfSummonsSub', { count: n.summons }),
+    ],
     [
       'audiences',
       HandWavingIcon,
@@ -135,10 +169,35 @@ function Cards({ now: n, before: b }: { now: Figures; before: Figures }) {
       'rate',
       n.requestAnswer === null
         ? t('perfRequestsSubNone', { answered: n.answered, total: n.requests })
-        : t('perfRequestsSub', { answered: n.answered, total: n.requests, time: span(n.requestAnswer) }),
+        : t('perfRequestsSub', {
+            answered: n.answered,
+            total: n.requests,
+            time: span(n.requestAnswer),
+          }),
     ],
-    ['folders', SignatureIcon, 'folders', 'perfSign', n.signTime, b.signTime, 'time', t('perfSignSub', { received: n.foldersReceived, decided: n.foldersDecided })],
-    ['meetings', CheckSquareIcon, 'ok', 'perfDecisions', n.decisionsRate, b.decisionsRate, 'rate', t('perfDecisionsSub', { done: n.decisionsDone, total: n.decisions })],
+    [
+      'folders',
+      SignatureIcon,
+      'folders',
+      'perfSign',
+      n.signTime,
+      b.signTime,
+      'time',
+      t('perfSignSub', {
+        received: n.foldersReceived,
+        decided: n.foldersDecided,
+      }),
+    ],
+    [
+      'meetings',
+      CheckSquareIcon,
+      'ok',
+      'perfDecisions',
+      n.decisionsRate,
+      b.decisionsRate,
+      'rate',
+      t('perfDecisionsSub', { done: n.decisionsDone, total: n.decisions }),
+    ],
   ];
   return (
     <section aria-label={t('perfTabFigures')}>
@@ -180,7 +239,7 @@ function Trend({ now, before, kind }: { now: Average; before: Average; kind: 'ra
   const word = t(same ? 'perfSame' : `${better ? 'perfBetter' : 'perfWorse'}${phone ? 'Short' : ''}`);
   return (
     <span className="trend">
-      <I size={17} weight="bold" className={same ? 'muted' : `tone-${better ? 'ok' : 'urgent'}`} aria-hidden />
+      <I size={17} className={same ? 'muted' : `tone-${better ? 'ok' : 'urgent'}`} aria-hidden />
       {word}
       {!phone && !same && kind === 'rate' && ` · ${t('perfPoints', { sign, count })}`}
     </span>
@@ -198,7 +257,11 @@ function WaitChart({ days, average }: { days: Figures['days']; average: Average 
   const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
   const tip = (d: Figures['days'][number]) =>
     d.visitors
-      ? t('perfWaitTip', { day: longDay(d.day), visitors: d.visitors, wait: span(d.wait) })
+      ? t('perfWaitTip', {
+          day: longDay(d.day),
+          visitors: d.visitors,
+          wait: span(d.wait),
+        })
       : `${longDay(d.day)} · ${t('perfNoVisitors')}`;
   const move = (e: React.KeyboardEvent) => {
     const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -209,70 +272,76 @@ function WaitChart({ days, average }: { days: Figures['days']; average: Average 
   };
   const shown = at === null ? undefined : days[at];
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={HourglassMediumIcon} tone="waiting">{t('perfWaitChart')}</BoxTitle>
+        <BoxTitle icon={HourglassMediumIcon} tone="waiting">
+          {t('perfWaitChart')}
+        </BoxTitle>
         {average !== null && <span className="muted end avg-word">{t('perfAverage', { time: span(average) })}</span>}
       </div>
-      <p className="muted panel-hint">{t('perfWaitChartHint')}</p>
-      {worst === 0 ? (
-        <Empty icon={HourglassMediumIcon}>{t('perfNoData')}</Empty>
-      ) : (
-        <figure className="chart">
-          <div className="chart-ticks" aria-hidden>
-            {ticks.map((n) => (
-              <span key={n} style={{ insetBlockEnd: `${(n / top) * 100}%` }}>
-                {n}
-              </span>
-            ))}
-          </div>
-          <div
-            className="chart-plot"
-            tabIndex={0}
-            role="group"
-            aria-label={t('perfWaitChart')}
-            onKeyDown={move}
-            onBlur={() => setAt(null)}
-            onPointerLeave={() => setAt(null)}
-          >
-            {ticks.map((n) => (
-              <hr key={n} style={{ insetBlockEnd: `${(n / top) * 100}%` }} />
-            ))}
-            {days.map((d, i) => (
-              <span
-                key={d.day.getTime()}
-                className={`chart-col ${i === at ? 'on' : ''}`}
-                onPointerEnter={() => setAt(i)}
-                onPointerDown={() => setAt(i)}
-              >
-                {d.wait !== null && <i style={{ height: `${(d.wait / top) * 100}%` }} />}
-              </span>
-            ))}
-            {average !== null && <div className="chart-avg" style={{ insetBlockEnd: `${(average / top) * 100}%` }} />}
-            {shown && (
-              <div
-                className="chart-tip"
-                style={{ insetInlineStart: `clamp(110px, ${((at! + 0.5) / days.length) * 100}%, calc(100% - 110px))` }}
-              >
-                {tip(shown)}
-              </div>
-            )}
-          </div>
-          <div className="chart-days" aria-hidden>
-            <span>{shortDay(days[0].day)}</span>
-            <span>{shortDay(days[Math.floor(days.length / 2)].day)}</span>
-            <span>{shortDay(days.at(-1)!.day)}</span>
-          </div>
-          <p className="sr" role="status">
-            {shown && tip(shown)}
-          </p>
-          <ul className="sr">
-            {days.map((d) => (
-              <li key={d.day.getTime()}>{tip(d)}</li>
-            ))}
-          </ul>
-        </figure>
-      )}
+      <div className="box">
+        <p className="muted panel-hint">{t('perfWaitChartHint')}</p>
+        {worst === 0 ? (
+          <Empty icon={HourglassMediumIcon}>{t('perfNoData')}</Empty>
+        ) : (
+          <figure className="chart">
+            <div className="chart-ticks" aria-hidden>
+              {ticks.map((n) => (
+                <span key={n} style={{ insetBlockEnd: `${(n / top) * 100}%` }}>
+                  {n}
+                </span>
+              ))}
+            </div>
+            <div
+              className="chart-plot"
+              tabIndex={0}
+              role="group"
+              aria-label={t('perfWaitChart')}
+              onKeyDown={move}
+              onBlur={() => setAt(null)}
+              onPointerLeave={() => setAt(null)}
+            >
+              {ticks.map((n) => (
+                <hr key={n} style={{ insetBlockEnd: `${(n / top) * 100}%` }} />
+              ))}
+              {days.map((d, i) => (
+                <span
+                  key={d.day.getTime()}
+                  className={`chart-col ${i === at ? 'on' : ''}`}
+                  onPointerEnter={() => setAt(i)}
+                  onPointerDown={() => setAt(i)}
+                >
+                  {d.wait !== null && <i style={{ height: `${(d.wait / top) * 100}%` }} />}
+                </span>
+              ))}
+              {average !== null && <div className="chart-avg" style={{ insetBlockEnd: `${(average / top) * 100}%` }} />}
+              {shown && (
+                <div
+                  className="chart-tip"
+                  style={{
+                    insetInlineStart: `clamp(110px, ${((at! + 0.5) / days.length) * 100}%, calc(100% - 110px))`,
+                  }}
+                >
+                  {tip(shown)}
+                </div>
+              )}
+            </div>
+            <div className="chart-days" aria-hidden>
+              <span>{shortDay(days[0].day)}</span>
+              <span>{shortDay(days[Math.floor(days.length / 2)].day)}</span>
+              <span>{shortDay(days.at(-1)!.day)}</span>
+            </div>
+            <p className="sr" role="status">
+              {shown && tip(shown)}
+            </p>
+            <ul className="sr">
+              {days.map((d) => (
+                <li key={d.day.getTime()}>{tip(d)}</li>
+              ))}
+            </ul>
+          </figure>
+        )}
+      </div>
     </section>
   );
 }
@@ -281,41 +350,49 @@ function Directorates({ lines }: { lines: DirectorateLine[] }) {
   const { t, pick } = useI18n();
   const span = useSpan();
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={BuildingsIcon} tone="progress">{t('perfByDirectorate')}</BoxTitle>
+        <BoxTitle icon={BuildingsIcon} tone="progress">
+          {t('perfByDirectorate')}
+        </BoxTitle>
       </div>
-      {lines.length ? (
-        <ul className="inner rows perf-dirs">
-          {lines.map((l) => (
-            <li key={l.directorate.id}>
-              <div>
-                <b>{pick(l.directorate.nameFr, l.directorate.nameAr)}</b>
-                <small>
-                  {[
-                    t('perfLine', { given: l.given, late: l.lateNow, folders: l.folders }),
-                    l.averageDelay !== null && t('perfLateBy', { time: span(l.averageDelay) }),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </small>
-              </div>
-              {l.onTimeRate === null ? (
-                <span className="muted">—</span>
-              ) : (
-                <span className={`meter tone-${l.onTimeRate < 60 ? 'urgent' : 'ok'}`}>
-                  <span aria-hidden>
-                    <i style={{ width: `${l.onTimeRate}%` }} />
+      <div className="box">
+        {lines.length ? (
+          <ul className="inner rows perf-dirs">
+            {lines.map((l) => (
+              <li key={l.directorate.id}>
+                <div>
+                  <b>{pick(l.directorate.nameFr, l.directorate.nameAr)}</b>
+                  <small>
+                    {[
+                      t('perfLine', {
+                        given: l.given,
+                        late: l.lateNow,
+                        folders: l.folders,
+                      }),
+                      l.averageDelay !== null && t('perfLateBy', { time: span(l.averageDelay) }),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                </div>
+                {l.onTimeRate === null ? (
+                  <span className="muted">—</span>
+                ) : (
+                  <span className={`meter tone-${l.onTimeRate < 60 ? 'urgent' : 'ok'}`}>
+                    <span aria-hidden>
+                      <i style={{ width: `${l.onTimeRate}%` }} />
+                    </span>
+                    {t('perfOnTimeShort', { rate: l.onTimeRate })}
                   </span>
-                  {t('perfOnTimeShort', { rate: l.onTimeRate })}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Empty icon={ClipboardTextIcon}>{t('perfNoData')}</Empty>
-      )}
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty icon={ClipboardTextIcon}>{t('perfNoData')}</Empty>
+        )}
+      </div>
     </section>
   );
 }

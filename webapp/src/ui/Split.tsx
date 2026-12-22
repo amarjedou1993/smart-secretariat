@@ -1,4 +1,4 @@
-import type { Icon } from '@phosphor-icons/react';
+import type { Icon } from './glyph';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useI18n } from '../i18n';
@@ -91,14 +91,14 @@ export function Group({
   children: ReactNode;
 }) {
   return (
-    <section className={free ? 'free-group' : 'box group-box'}>
+    <section className={free ? 'free-group' : 'part'}>
       <div className="box-head">
         <BoxTitle icon={icon} tone={tone}>
           {label}
         </BoxTitle>
         <span className="count">{count}</span>
       </div>
-      {children}
+      {free ? children : <div className="box group-box">{children}</div>}
     </section>
   );
 }

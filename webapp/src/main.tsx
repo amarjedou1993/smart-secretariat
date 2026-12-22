@@ -6,6 +6,8 @@ import './styles/app.css';
 import './styles/pages.css';
 import './styles/features.css';
 import './styles/sizes.css';
+import './styles/layers.css';
+import './styles/office.css';
 
 const root = createRoot(document.getElementById('root')!);
 

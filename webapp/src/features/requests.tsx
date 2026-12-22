@@ -1,11 +1,4 @@
-import {
-  CalendarBlankIcon,
-  CheckIcon,
-  ClockCounterClockwiseIcon,
-  PaperPlaneTiltIcon,
-  PlusIcon,
-  XIcon,
-} from '@phosphor-icons/react';
+import { CalendarBlankIcon, CheckIcon, ClockCounterClockwiseIcon, PlusIcon, XIcon } from '../ui/icons';
 import { HolidayNote } from './protocol';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
@@ -17,6 +10,7 @@ import { addDays, dateValue, fromValues, nextSlot, prayerClash, timeValue } from
 import { Button, Chips, Dialog, Field, SwitchRow, useAct, useSubmit } from '../ui/kit';
 import { PeoplePicker } from '../ui/PeoplePicker';
 import { MeetingWith, RequestFacts } from './audience';
+import { MomentField } from '../ui/moment';
 
 /** A date and a time, refused during the Friday prayer. */
 function useMoment(first: Date, minutes: number) {
@@ -33,10 +27,14 @@ function useMoment(first: Date, minutes: number) {
       : undefined;
   const fields = (
     <>
-      <div className="two">
-        <Field label={t('dateLabel')} type="date" min={dateValue(new Date())} value={date} onChange={setDate} />
-        <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-      </div>
+      <MomentField
+        label={t('meetingWhen')}
+        min={dateValue(new Date())}
+        date={date}
+        onDate={setDate}
+        time={time}
+        onTime={setTime}
+      />
       {error && (
         <p className="err" role="alert">
           {error}
@@ -49,15 +47,7 @@ function useMoment(first: Date, minutes: number) {
 }
 
 /** A member of staff asks the Minister or the SG for an audience, or a meeting. */
-export function RequestForm({
-  me,
-  kind,
-  onClose,
-}: {
-  me: Person;
-  kind: AudienceRequest['kind'];
-  onClose: () => void;
-}) {
+export function RequestForm({ me, kind, onClose }: { me: Person; kind: AudienceRequest['kind']; onClose: () => void }) {
   const { t, pick, dayTime, duration } = useI18n();
   const { api } = useSession();
   const on = useModules();
@@ -78,7 +68,17 @@ export function RequestForm({
     setTried(true);
     if (!subject.trim()) return;
     void submit(
-      () => api.requestAudience(me, { kind, host, subject, urgent, minutes, preferred, organIds, attendeeIds }),
+      () =>
+        api.requestAudience(me, {
+          kind,
+          host,
+          subject,
+          urgent,
+          minutes,
+          preferred,
+          organIds,
+          attendeeIds,
+        }),
       t('requestSent', { head: t(host === 'sg' ? 'headSg' : 'headMinister') }),
     );
   };
@@ -87,14 +87,9 @@ export function RequestForm({
       title={t(meeting ? 'requestMeeting' : 'requestAudience')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={PaperPlaneTiltIcon} busy={busy} onClick={send}>
-            {t('sendRequest')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={send}>
+          {t('sendRequest')}
+        </Button>
       }
     >
       <div className="form">
@@ -128,9 +123,7 @@ export function RequestForm({
                   type="button"
                   className="chip"
                   aria-pressed={organIds.includes(o.id)}
-                  onClick={() =>
-                    setOrganIds(organIds.includes(o.id) ? organIds.filter((x) => x !== o.id) : [...organIds, o.id])
-                  }
+                  onClick={() => setOrganIds(organIds.includes(o.id) ? organIds.filter((x) => x !== o.id) : [...organIds, o.id])}
                 >
                   {pick(o.nameFr, o.nameAr)}
                 </button>
@@ -144,7 +137,10 @@ export function RequestForm({
           label={t('audienceDuration')}
           value={minutes}
           onChange={setMinutes}
-          options={(meeting ? [30, 60, 90, 120] : [15, 30, 45, 60]).map((n) => ({ value: n, label: duration(n) }))}
+          options={(meeting ? [30, 60, 90, 120] : [15, 30, 45, 60]).map((n) => ({
+            value: n,
+            label: duration(n),
+          }))}
         />
         <fieldset className="field">
           <legend>{t('preferredTimes')}</legend>
@@ -157,14 +153,14 @@ export function RequestForm({
                 aria-label={t('webRemove', { name: dayTime(d) })}
                 onClick={() => setPreferred(preferred.filter((x) => x !== d))}
               >
-                <CalendarBlankIcon size={15} weight="bold" aria-hidden />
+                <CalendarBlankIcon size={15} aria-hidden />
                 {dayTime(d)}
-                <XIcon size={14} weight="bold" aria-hidden />
+                <XIcon size={14} aria-hidden />
               </button>
             ))}
             {preferred.length < 2 && !adding && (
               <button type="button" className="chip" onClick={() => setAdding(true)}>
-                <PlusIcon size={15} weight="bold" aria-hidden />
+                <PlusIcon size={15} aria-hidden />
                 {t('addTime')}
               </button>
             )}
@@ -211,18 +207,9 @@ function OtherTime({ request: r, onClose }: { request: AudienceRequest; onClose:
       title={t('askAnotherTime')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button
-            icon={PaperPlaneTiltIcon}
-            busy={busy}
-            onClick={() => start && void submit(() => api.askAnotherTime(r, start, note), t('audiencePending'))}
-          >
-            {t('send')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={() => start && void submit(() => api.askAnotherTime(r, start, note), t('audiencePending'))}>
+          {t('send')}
+        </Button>
       }
     >
       <div className="form">

@@ -1,10 +1,11 @@
-import { CheckIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { CheckIcon, MagnifyingGlassIcon } from './icons';
 import { useId, useState } from 'react';
 import { usePeople, usePresence } from '../app/data';
 import type { Person } from '../data/models';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
 import { Portrait } from './kit';
+import { More } from './Split';
 
 /** The people one may call, invite or instruct: not the Minister, not oneself. */
 export function useColleagues(except?: string): Person[] {
@@ -44,7 +45,7 @@ export function PeoplePicker({
       </legend>
       <label className="search">
         <span className="sr">{t('filterSearchPeople')}</span>
-        <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+        <MagnifyingGlassIcon size={19} aria-hidden />
         <input
           className="input"
           type="search"
@@ -55,25 +56,29 @@ export function PeoplePicker({
         />
       </label>
       <div className={`picker inner ${error ? 'err-edge' : ''}`} tabIndex={-1}>
-        {found.map((p) => {
-          const on = value.includes(p.id);
-          return (
-            <label key={p.id} className="pick-row">
-              <input
-                type="checkbox"
-                className="sr"
-                checked={on}
-                onChange={() => onChange(on ? value.filter((x) => x !== p.id) : [...value, p.id])}
-              />
-              <Portrait person={p} name={p.fullName} presence={presence[p.id]} />
-              <span>
-                <b dir="auto">{p.fullName}</b>
-                <small>{pick(p.titleFr, p.titleAr)}</small>
-              </span>
-              <i className="tick">{on && <CheckIcon size={14} weight="bold" aria-hidden />}</i>
-            </label>
-          );
-        })}
+        <More
+          size={6}
+          items={found}
+          row={(p) => {
+            const on = value.includes(p.id);
+            return (
+              <label key={p.id} className="pick-row">
+                <input
+                  type="checkbox"
+                  className="sr"
+                  checked={on}
+                  onChange={() => onChange(on ? value.filter((x) => x !== p.id) : [...value, p.id])}
+                />
+                <Portrait person={p} name={p.fullName} presence={presence[p.id]} />
+                <span>
+                  <b dir="auto">{p.fullName}</b>
+                  <small>{pick(p.titleFr, p.titleAr)}</small>
+                </span>
+                <i className="tick">{on && <CheckIcon size={14} aria-hidden />}</i>
+              </label>
+            );
+          }}
+        />
         {!found.length && <p className="muted none">{t('noResults')}</p>}
       </div>
       {error && (

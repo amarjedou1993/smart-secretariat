@@ -1,4 +1,3 @@
-import { CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useKey, useModules } from '../../app/data';
 import { useLive } from '../../app/live';
@@ -25,18 +24,9 @@ export function GrantsDialog({ person: p, onClose }: { person: Person; onClose: 
       title={t('grantsTitle')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button
-            icon={CheckIcon}
-            busy={busy}
-            onClick={() => (edited ? void submit(() => api.saveGrants(p, edited), t('grantsSaved')) : onClose())}
-          >
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={() => (edited ? void submit(() => api.saveGrants(p, edited), t('grantsSaved')) : onClose())}>
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">

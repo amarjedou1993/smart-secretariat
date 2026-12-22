@@ -1,6 +1,6 @@
+import type { Icon } from '../../ui/glyph';
 import {
   BankIcon,
-  type Icon,
   LockSimpleIcon,
   MapPinIcon,
   PlusIcon,
@@ -9,7 +9,7 @@ import {
   StarAndCrescentIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings } from '../../app/data';
@@ -19,7 +19,8 @@ import { useI18n } from '../../i18n';
 import { hijriLabel } from '../../lib/time';
 import { Button, Chips, Field, SwitchRow, useSubmit } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
-import { moduleBody, moduleName } from './modules';
+import { moduleBody, moduleLook, moduleName } from './modules';
+import { MomentField } from '../../ui/moment';
 
 const packs: Record<string, readonly AppModule[]> = {
   packEssential: [],
@@ -80,13 +81,16 @@ export function SettingsPage() {
           <fieldset className="field">
             <legend>{t('fridayPrayer')}</legend>
             <div className="two">
-              <Field label={t('prayerFrom')} type="time" value={clockOf(s.prayerStart)} onChange={(v) => v && set({ prayerStart: minutesOf(v) })} />
-              <Field
+              <MomentField
+                label={t('prayerFrom')}
+                time={clockOf(s.prayerStart)}
+                onTime={(v) => set({ prayerStart: minutesOf(v) })}
+              />
+              <MomentField
                 label={t('prayerTo')}
-                type="time"
-                value={clockOf(s.prayerEnd)}
+                time={clockOf(s.prayerEnd)}
                 error={prayerWrong ? t('webErrEnd') : undefined}
-                onChange={(v) => v && set({ prayerEnd: minutesOf(v) })}
+                onTime={(v) => set({ prayerEnd: minutesOf(v) })}
               />
             </div>
           </fieldset>
@@ -101,7 +105,9 @@ export function SettingsPage() {
               onChange={(hijriAdjust) => set({ hijriAdjust })}
             />
             <p className="muted" style={{ marginBlockStart: 8, fontSize: '0.875rem' }}>
-              {t('hijriAdjustHint', { date: hijriLabel(now, lang, s.hijriAdjust) })}
+              {t('hijriAdjustHint', {
+                date: hijriLabel(now, lang, s.hijriAdjust),
+              })}
             </p>
           </div>
         </div>
@@ -113,8 +119,20 @@ export function SettingsPage() {
       hint: 'settingsMinistryHint',
       body: () => (
         <div className="form">
-          <Field label={t('ministryFrLabel')} value={s.ministryFr} maxLength={80} error={tried && !s.ministryFr.trim() ? t('errMinistryName') : undefined} onChange={(ministryFr) => set({ ministryFr })} />
-          <Field label={t('ministryArLabel')} value={s.ministryAr} maxLength={80} error={tried && !s.ministryAr.trim() ? t('errMinistryName') : undefined} onChange={(ministryAr) => set({ ministryAr })} />
+          <Field
+            label={t('ministryFrLabel')}
+            value={s.ministryFr}
+            maxLength={80}
+            error={tried && !s.ministryFr.trim() ? t('errMinistryName') : undefined}
+            onChange={(ministryFr) => set({ ministryFr })}
+          />
+          <Field
+            label={t('ministryArLabel')}
+            value={s.ministryAr}
+            maxLength={80}
+            error={tried && !s.ministryAr.trim() ? t('errMinistryName') : undefined}
+            onChange={(ministryAr) => set({ ministryAr })}
+          />
         </div>
       ),
     },
@@ -130,7 +148,10 @@ export function SettingsPage() {
           <Chips
             label={t('reminderLabel')}
             value={s.reminderMinutes}
-            options={[5, 10, 15, 30].map((m) => ({ value: m, label: t('minutesShort', { count: m }) }))}
+            options={[5, 10, 15, 30].map((m) => ({
+              value: m,
+              label: t('minutesShort', { count: m }),
+            }))}
             onChange={(reminderMinutes) => set({ reminderMinutes })}
           />
         </div>
@@ -151,27 +172,25 @@ export function SettingsPage() {
     <>
       <PageHeader title={t('navSettings')} subtitle={t('settingsSubtitle')} />
       <div className="settings">
-        <div className="box nav-box">
-          <nav className="nav" aria-label={t('webSections')}>
-            <ul>
-              {(Object.keys(sections) as Section[])
-                .filter((k) => k !== 'protocol' || !s.modulesOff.includes('protocol'))
-                .map((k) => {
-                  const I = sections[k].icon;
-                  return (
-                    <li key={k}>
-                      <button type="button" aria-current={k === section} onClick={() => setSection(k)}>
-                        <I size={20} weight={k === section ? 'fill' : 'bold'} aria-hidden />
-                        {t(sections[k].title)}
-                      </button>
-                    </li>
-                  );
-                })}
-            </ul>
-          </nav>
-        </div>
+        <nav className="section-chips" aria-label={t('webSections')}>
+          <ul className="chips">
+            {(Object.keys(sections) as Section[])
+              .filter((k) => k !== 'protocol' || !s.modulesOff.includes('protocol'))
+              .map((k) => {
+                const I = sections[k].icon;
+                return (
+                  <li key={k}>
+                    <button type="button" className="chip" aria-current={k === section} onClick={() => setSection(k)}>
+                      <I size={18} weight={k === section ? 'fill' : undefined} aria-hidden />
+                      {t(sections[k].title)}
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+        </nav>
         <div>
-          <section className="box">
+          <section>
             <div className="lead">
               <h2>{t(shown.title)}</h2>
               {shown.hint && <p>{t(shown.hint)}</p>}
@@ -212,18 +231,23 @@ function Modules({ off, onChange }: { off: AppModule[]; onChange: (off: AppModul
           hideLabel
           label={t('settingsModules')}
           value={pack ?? 'packCustom'}
-          options={[...Object.keys(packs), ...(pack ? [] : ['packCustom'])].map((p) => ({ value: p, label: t(p) }))}
+          options={[...Object.keys(packs), ...(pack ? [] : ['packCustom'])].map((p) => ({
+            value: p,
+            label: t(p),
+          }))}
           onChange={(p) => packs[p] && onChange(appModules.filter((m) => !packs[p].includes(m)))}
         />
-        <p className="note tone-muted" style={{ marginBlockEnd: 6 }}>
-          <LockSimpleIcon size={16} weight="bold" aria-hidden />
+        <p className="page-hint">
+          <LockSimpleIcon size={16} aria-hidden />
           {t('moduleCore')}
         </p>
       </div>
-      <div className="inner rows modules">
+      <div className="box rows modules">
         {appModules.map((m) => (
           <SwitchRow
             key={m}
+            icon={moduleLook[m][0]}
+            tone={moduleLook[m][1]}
             label={t(moduleName[m])}
             hint={t(moduleBody(m))}
             on={isOn(m)}
@@ -253,11 +277,16 @@ function Places({ places, onChange }: { places: string[]; onChange: (p: string[]
       <ul className="places">
         {places.map((p) => (
           <li key={p} className="inner">
-            <MapPinIcon size={17} weight="bold" aria-hidden />
+            <MapPinIcon size={17} aria-hidden />
             <span dir="auto">{p}</span>
             {places.length > 1 && (
-              <button type="button" className="dots" aria-label={t('webRemove', { name: p })} onClick={() => onChange(places.filter((x) => x !== p))}>
-                <XIcon size={16} weight="bold" aria-hidden />
+              <button
+                type="button"
+                className="dots"
+                aria-label={t('webRemove', { name: p })}
+                onClick={() => onChange(places.filter((x) => x !== p))}
+              >
+                <XIcon size={16} aria-hidden />
               </button>
             )}
           </li>

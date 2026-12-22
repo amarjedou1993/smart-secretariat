@@ -1,4 +1,4 @@
-import { MicrophoneIcon } from '@phosphor-icons/react';
+import { MicrophoneIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useModules } from '../app/data';
 import { useI18n } from '../i18n';

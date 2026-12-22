@@ -1,24 +1,24 @@
-import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon, UsersFourIcon } from '../ui/icons';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
-import { useAvailable, useTodayAppointments, useVisits, useVisitorCategories } from '../app/data';
+import { useAvailable, useMeetings, useTodayAppointments, useVisits, useVisitorCategories } from '../app/data';
 import { useSession, useUser } from '../app/session';
 import { type Appointment, endOf, type Visit } from '../data/models';
 import { canManageAgenda, isPrincipal } from '../data/roles';
 import { type I18n, useI18n } from '../i18n';
 import { useMedia } from '../lib/media';
-import { minuteOfDay } from '../lib/time';
+import { addMinutes, sameDay } from '../lib/time';
 import { Button, categoryIcon, Tile, type Tone, useAct } from '../ui/kit';
+import { Shrunk } from '../ui/WholeRows';
 import { Bell, LookButton, useHijri, usePageTitle } from '../ui/tools';
 import { lookOf } from './events';
 import { UserMenu } from './UserMenu';
 
-export const greeting = ({ t }: I18n, now: Date) =>
-  t(now.getHours() < 18 ? 'goodMorning' : 'goodEvening');
+export const greeting = ({ t }: I18n, now: Date) => t(now.getHours() < 18 ? 'goodMorning' : 'goodEvening');
 
 /** The date, who is greeted, the live clock and the tools. */
-export function Hello({ principal, name }: { principal?: boolean; name: string }) {
+export function Hello({ principal, name, extra }: { principal?: boolean; name: string; extra?: ReactNode }) {
   const i18n = useI18n();
   const { t, ar, dayWords, fullDay, hm } = i18n;
   const phone = useMedia('(max-width: 599px)');
@@ -51,12 +51,11 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
       </div>
       <div className="side-tools">
         <div className="tools">
-          <LookButton />
-          <Bell />
+          {extra}
+          <HeaderTools />
           <UserMenu />
         </div>
         <p className="clock" aria-hidden>
-          {principal && <SunArc now={now} />}
           <time>{hm(now)}</time>
         </p>
       </div>
@@ -64,18 +63,13 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
   );
 }
 
-/** Where the sun stands between six and seven in the evening. */
-function SunArc({ now }: { now: Date }) {
-  const part = Math.min(1, Math.max(0, (minuteOfDay(now) - 6 * 60) / (13 * 60)));
-  const x = 4 + part * 72;
-  const y = 26 - Math.sin(part * Math.PI) * 18;
-  return (
-    <svg className="sun-arc" viewBox="0 0 80 30">
-      <path d="M4 26 Q40 -10 76 26" />
-      <circle cx={x} cy={y} r="4" />
-    </svg>
-  );
-}
+/** The look and the notices, in one capsule. */
+export const HeaderTools = () => (
+  <div className="capsule">
+    <LookButton />
+    <Bell />
+  </div>
+);
 
 /** Only the head of the office changes it; the others read it. */
 export function Availability() {
@@ -91,7 +85,7 @@ export function Availability() {
     return (
       <span className={cls}>
         <i aria-hidden>
-          <I weight="bold" />
+          <I />
         </i>
         {word}
       </span>
@@ -108,7 +102,7 @@ export function Availability() {
       onClick={() => void act(() => api.setAvailable(office, !on))}
     >
       <i aria-hidden>
-        <I weight="bold" />
+        <I />
       </i>
       {word}
       <span className="switch" />
@@ -129,8 +123,76 @@ export function useProgramme() {
   };
 }
 
-/** The one thing that matters this minute. */
-export function NowCard() {
+/** Today's appointments and meetings, in order. */
+export function useDayRows() {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const now = useNow();
+  const cats = useVisitorCategories().byId;
+  const { live, all, isNow } = useProgramme();
+  const meetings = (useMeetings().data ?? []).filter((m) => !m.cancelled && sameDay(m.start, now));
+  const rows = [
+    ...all.map((a) => {
+      const look = lookOf(a, cats.get(a.categoryId), i18n);
+      return {
+        id: a.id,
+        meeting: false,
+        start: a.start,
+        end: endOf(a),
+        title: a.visitorName,
+        icon: look.icon,
+        kind: look.name,
+        tone: look.tone,
+        urgent: !!a.urgent,
+        live: isNow(a),
+        past: a.status === 'done' || endOf(a) <= now,
+      };
+    }),
+    ...meetings.map((m) => {
+      const end = addMinutes(m.start, m.minutes);
+      return {
+        id: m.id,
+        meeting: true,
+        start: m.start,
+        end,
+        title: m.title,
+        icon: UsersFourIcon,
+        kind: m.location || t('homeMeeting'),
+        tone: 'info' as const,
+        urgent: !!m.urgent,
+        live: m.start <= now && now < end,
+        past: end <= now,
+      };
+    }),
+  ].sort((a, b) => a.start.getTime() - b.start.getTime());
+  return { live, rows };
+}
+export type DayRow = ReturnType<typeof useDayRows>['rows'][number];
+
+/** What a line of the day says: the hour, who, and what for. */
+export function DayRowFace({ row: r }: { row: DayRow }) {
+  const { t, hm, range } = useI18n();
+  return (
+    <>
+      <time dateTime={r.start.toISOString()}>{hm(r.start)}</time>
+      <span>
+        <b dir="auto">{r.title}</b>
+        <small>
+          <r.icon size={14} aria-hidden />
+          {[range(r.start, r.end), r.kind].join(' · ')}
+          {r.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
+        </small>
+      </span>
+    </>
+  );
+}
+export const dayRowClass = (r: DayRow) => `day-row tone-${r.tone} ${r.live ? 'live' : r.past ? 'past' : ''}`;
+
+/**
+ * The one thing that matters this minute. [fill]: on the big screen, who it is
+ * in letters one reads from the desk, the action at the bottom.
+ */
+export function NowCard({ fill }: { fill?: boolean }) {
   const i18n = useI18n();
   const { t, pick, duration, waited, hm } = i18n;
   const { api } = useSession();
@@ -152,20 +214,35 @@ export function NowCard() {
     icon: Parameters<typeof Tile>[0]['icon'],
     tone: Tone,
     action?: ReactNode,
-  ) => (
-    <section className="box pad now" aria-label={t('now')}>
-      <Tile icon={icon} tone={tone} big />
-      <div className="now-text">
-        <p className={`kicker tone-${tone}`}>
-          {kicker}
-          {since && <span className="muted"> · {since}</span>}
+  ) =>
+    fill ? (
+      <div className={`bx-now tone-${tone}`}>
+        <p className="bx-now-top">
+          <Tile icon={icon} tone={tone} />
+          <b>{[kicker, since].filter(Boolean).join(' · ')}</b>
         </p>
-        <h2 dir="auto">{title}</h2>
-        <p>{detail}</p>
+        <div className="bx-now-foot">
+          <Shrunk>
+            <h2 dir="auto">{title}</h2>
+            {detail && <p>{detail}</p>}
+          </Shrunk>
+          {action}
+        </div>
       </div>
-      {action}
-    </section>
-  );
+    ) : (
+      <section className="box pad now" aria-label={t('now')}>
+        <Tile icon={icon} tone={tone} big />
+        <div className="now-text">
+          <p className={`kicker tone-${tone}`}>
+            {kicker}
+            {since && <span className="muted"> · {since}</span>}
+          </p>
+          <h2 dir="auto">{title}</h2>
+          <p>{detail}</p>
+        </div>
+        {action}
+      </section>
+    );
   const about = (v: Pick<Visit, 'categoryId' | 'categoryDetail' | 'organisation'>) => {
     const c = cats.get(v.categoryId);
     return [v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ');
@@ -211,7 +288,9 @@ export function NowCard() {
     return card(
       t('homeNextAppointment'),
       next.start > now
-        ? t('homeNextIn', { time: duration((next.start.getTime() - now.getTime()) / 60_000) })
+        ? t('homeNextIn', {
+            time: duration((next.start.getTime() - now.getTime()) / 60_000),
+          })
         : t('statusNow'),
       next.visitorName,
       [look.name, next.organisation || next.location].filter(Boolean).join(' · '),

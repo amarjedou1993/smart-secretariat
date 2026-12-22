@@ -121,9 +121,10 @@ export interface VoiceNote {
 export interface InstructionDraft {
   /** One record each, so everyone moves their own forward. */
   to: Person[];
-  /** May be empty with a [voice]. */
+  /** May be empty with [voices]. */
   title: string;
-  voice?: VoiceNote | null;
+  /** In order, ten at most. */
+  voices?: VoiceNote[];
   details?: string;
   priority: Instruction['priority'];
   dueAt: Date | null;

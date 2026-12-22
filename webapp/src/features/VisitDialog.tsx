@@ -1,11 +1,10 @@
-import { CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useTodayAppointments, useVisitorCategories } from '../app/data';
 import { useSession } from '../app/session';
 import { isVisit } from '../data/events';
 import type { Visit } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, categoryIcon, Chips, Dialog, Field, useSubmit } from '../ui/kit';
+import { Button, Chips, Dialog, Field, FieldGroup, categoryIcon, useSubmit } from '../ui/kit';
 import { OfficeSwitch } from '../ui/tools';
 import { CategoryDetail, UrgencyChoice } from './events';
 
@@ -52,14 +51,9 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
       title={t('registerVisitor')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={CheckIcon} busy={busy} onClick={save}>
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">
@@ -80,7 +74,10 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
             }}
             options={[
               { value: '', label: t('withoutAppointment') },
-              ...expected.map((a) => ({ value: a.id, label: `${hm(a.start)} · ${a.visitorName}` })),
+              ...expected.map((a) => ({
+                value: a.id,
+                label: `${hm(a.start)} · ${a.visitorName}`,
+              })),
             ]}
           />
         )}
@@ -97,18 +94,24 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
           value={categoryId}
           onChange={setCategory}
           error={tried && !categoryId ? t('chooseCategory') : undefined}
-          options={list.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr), icon: categoryIcon(c) }))}
+          options={list.map((c) => ({
+            value: c.id,
+            label: pick(c.nameFr, c.nameAr),
+            icon: categoryIcon(c),
+          }))}
         />
         {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
         <UrgencyChoice urgent={urgent} onChange={setUrgent} />
-        <Field
-          label={t('organisationLabel')}
-          maxLength={120}
-          autoComplete="off"
-          value={organisation}
-          onChange={setOrganisation}
-        />
-        <Field label={t('purposeLabel')} maxLength={200} autoComplete="off" value={purpose} onChange={setPurpose} />
+        <FieldGroup>
+          <Field
+            label={t('organisationLabel')}
+            maxLength={120}
+            autoComplete="off"
+            value={organisation}
+            onChange={setOrganisation}
+          />
+          <Field label={t('purposeLabel')} maxLength={200} autoComplete="off" value={purpose} onChange={setPurpose} />
+        </FieldGroup>
       </div>
     </Dialog>
   );

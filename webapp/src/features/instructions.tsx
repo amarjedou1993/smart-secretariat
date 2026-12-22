@@ -1,51 +1,60 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowBendUpLeftIcon,
   CalendarBlankIcon,
   CaretRightIcon,
-  ChatCircleTextIcon,
   CheckCircleIcon,
   CheckIcon,
   ClipboardTextIcon,
-  ClockCountdownIcon,
-  FlagBannerIcon,
-  HandPalmIcon,
-  HourglassMediumIcon,
-  type Icon,
   PaperPlaneTiltIcon,
+  ProhibitIcon,
+  FlagBannerIcon,
+  HourglassMediumIcon,
   SealCheckIcon,
   MicrophoneIcon,
   WarningIcon,
-  XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { useNow } from '../app/clock';
 import { usePeople } from '../app/data';
 import { useSession } from '../app/session';
 import { instructionName, useOfficeName } from '../app/words';
 import type { VoiceNote } from '../data/api';
-import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen } from '../data/models';
+import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen, recordingsOf } from '../data/models';
 import { useI18n } from '../i18n';
 import { useMedia } from '../lib/media';
 import { dateValue, fromValues } from '../lib/time';
-import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, Tile, type Tone, useAct, useSubmit } from '../ui/kit';
+import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, Tile, type Tone, useAct, useSubmit, FactBox } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { PeoplePicker, useColleagues } from '../ui/PeoplePicker';
 import { clockOf } from './calls';
 import { InstructionVoice, VoiceBox } from './voice';
+import { MomentField } from '../ui/moment';
 
 const statuses: Record<InstructionStatus, [string, Tone, Icon]> = {
-  sent: ['insSent', 'muted', ClockCountdownIcon],
+  sent: ['insSent', 'progress', PaperPlaneTiltIcon],
   acknowledged: ['insAcknowledged', 'info', CheckIcon],
-  inProgress: ['insInProgress', 'accent', HourglassMediumIcon],
-  blocked: ['insBlocked', 'urgent', HandPalmIcon],
+  inProgress: ['insInProgress', 'info', HourglassMediumIcon],
+  blocked: ['insBlocked', 'urgent', WarningIcon],
   done: ['insDone', 'accent', CheckCircleIcon],
   validated: ['insValidated', 'ok', SealCheckIcon],
-  cancelled: ['insCancelled', 'muted', XIcon],
+  cancelled: ['insCancelled', 'muted', ProhibitIcon],
 };
+/** Where an instruction stands: one word, one colour, one icon. */
+export function instructionLook(i: Instruction): { word: string; tone: Tone; icon: Icon } {
+  const [word, tone, icon] = statuses[i.status];
+  return { word, tone, icon };
+}
 const priorities: Record<Instruction['priority'], [string, Tone]> = {
   normal: ['priorityNormal', 'muted'],
   high: ['priorityHigh', 'accent'],
   urgent: ['priorityUrgent', 'urgent'],
+};
+
+/** How long the recordings last together, or null when nothing was spoken. */
+const spokenFor = (i: Instruction) => {
+  const all = recordingsOf(i);
+  return all.length ? clockOf(all.reduce((sum, r) => sum + r.seconds, 0) * 1000) : null;
 };
 
 export function InstructionPill({ instruction: i }: { instruction: Instruction }) {
@@ -65,11 +74,7 @@ function Who({ instruction: i, mine }: { instruction: Instruction; mine?: boolea
   const person = usePeople().data?.find((p) => p.id === i.toPersonId);
   return (
     <div className="person-line">
-      {mine ? (
-        <Tile icon={ClipboardTextIcon} tone={statuses[i.status][1]} />
-      ) : (
-        <Portrait person={person} name={i.toName} />
-      )}
+      {mine ? <Tile icon={ClipboardTextIcon} tone={statuses[i.status][1]} /> : <Portrait person={person} name={i.toName} />}
       <div>
         <b dir="auto">{mine ? officeName(i.fromName) : i.toName}</b>
       </div>
@@ -81,10 +86,11 @@ function Facts({ instruction: i, pill }: { instruction: Instruction; pill?: bool
   const { t, dayTime } = useI18n();
   const late = isInstructionLate(i, useNow());
   const [word, tone] = priorities[i.priority];
+  const spoken = spokenFor(i);
   return (
     <p className="facts" style={{ alignItems: 'center', marginBlockStart: 10 }}>
       {pill && <InstructionPill instruction={i} />}
-      {i.voice && <Fact icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Fact>}
+      {spoken && <Fact icon={MicrophoneIcon}>{spoken}</Fact>}
       {i.priority !== 'normal' && (
         <Fact icon={FlagBannerIcon} tone={tone} filled>
           {t(word)}
@@ -119,6 +125,7 @@ export function InstructionCard({
   const person = usePeople().data?.find((p) => p.id === i.toPersonId);
   const late = isInstructionLate(i, useNow());
   const report = !mine && i.status === 'done';
+  const spoken = spokenFor(i);
   const quick: ReactNode = report ? (
     <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
       {t('validate')}
@@ -150,7 +157,7 @@ export function InstructionCard({
             {i.dueAt && <time className={late ? 'tone-urgent' : ''}>{shortDue(i.dueAt)}</time>}
           </p>
           {title}
-          {(pill || i.voice || i.priority !== 'normal') && (
+          {(pill || spoken || i.priority !== 'normal') && (
             <p className="chips">
               {pill && <InstructionPill instruction={i} />}
               {i.priority !== 'normal' && (
@@ -158,7 +165,7 @@ export function InstructionCard({
                   {t(priorities[i.priority][0])}
                 </Pill>
               )}
-              {i.voice && <Pill icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Pill>}
+              {spoken && <Pill icon={MicrophoneIcon}>{spoken}</Pill>}
             </p>
           )}
           {quick && (
@@ -182,7 +189,7 @@ export function InstructionCard({
       {quick && (
         <div className="acts">
           {quick}
-          <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+          <CaretRightIcon size={18} className="flip muted" aria-hidden />
         </div>
       )}
     </article>
@@ -208,27 +215,18 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
       <h3 dir="auto" className="detail-title">
         {instructionName(i, i18n)}
       </h3>
-      {i.voice && (
-        <div style={{ marginBlockStart: 12 }}>
-          <InstructionVoice instruction={i} />
-        </div>
-      )}
-      {i.details && (
-        <p className="muted pre" dir="auto">
-          {i.details}
-        </p>
-      )}
       <Facts instruction={i} />
+      <InstructionVoice instruction={i} />
+      <FactBox
+        facts={[
+          [t('instructionDetails'), i.details],
+          [t('progressNoteTitle'), i.progressNote],
+        ]}
+      />
       {i.reviewNote && i.status === 'inProgress' && (
         <p className="note tone-urgent" style={{ marginBlockStart: 14 }}>
-          <ArrowBendUpLeftIcon size={18} weight="bold" className="flip" aria-hidden />
+          <ArrowBendUpLeftIcon size={18} className="flip" aria-hidden />
           <span dir="auto">{t('sentBackLabel', { note: i.reviewNote })}</span>
-        </p>
-      )}
-      {i.progressNote && (
-        <p className="note grey" style={{ marginBlockStart: 14 }}>
-          <ChatCircleTextIcon size={18} weight="bold" aria-hidden />
-          <span dir="auto">{i.progressNote}</span>
         </p>
       )}
       <div className="detail-acts row">
@@ -320,15 +318,16 @@ export function NewInstruction({
   const [to, setTo] = useState<string[]>([]);
   const [priority, setPriority] = useState<Instruction['priority']>('normal');
   const [due, setDue] = useState('');
-  const [voice, setVoice] = useState<VoiceNote | null>(null);
+  const [voices, setVoices] = useState<VoiceNote[]>([]);
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
   // Rare: a browser that records heavier than it was asked to.
-  const heavy = !!voice && voice.data.length > api.maxFileBytes;
+  const heavy = voices.some((v) => v.data.length > api.maxFileBytes);
+  const nothing = !title.trim() && !voices.length;
   const send = () => {
     setTried(true);
-    if ((!title.trim() && !voice) || !to.length || recording || heavy) return;
+    if (nothing || !to.length || recording || heavy) return;
     void submit(
       () =>
         api
@@ -336,7 +335,7 @@ export function NewInstruction({
             to: people.filter((p) => to.includes(p.id)),
             title,
             details,
-            voice: voice ?? undefined,
+            voices,
             priority,
             dueAt: due ? fromValues(due, '17:00') : null,
           })
@@ -344,7 +343,6 @@ export function NewInstruction({
       t('instructionSent'),
     );
   };
-  const nothing = !title.trim() && !voice;
   const picker = (
     <PeoplePicker
       label={t('recipients')}
@@ -358,20 +356,14 @@ export function NewInstruction({
       title={t(spoken ? 'voiceInstruction' : 'newInstruction')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={PaperPlaneTiltIcon} busy={busy} disabled={recording} onClick={send}>
-            {t('send')}
-          </Button>
-        </>
+        <Button busy={busy} disabled={recording} onClick={send}>
+          {t('send')}
+        </Button>
       }
     >
       <div className="form">
-        {spoken && picker}
         <div>
-          <VoiceBox note={voice} onChange={setVoice} onRecording={setRecording} autoStart={spoken} />
+          <VoiceBox notes={voices} onChange={setVoices} onRecording={setRecording} large={spoken} />
           {heavy && (
             <p className="err" role="alert">
               {t('webVoiceTooLong')}
@@ -383,8 +375,9 @@ export function NewInstruction({
             </p>
           )}
         </div>
+        {spoken && picker}
         <Field
-          label={t(spoken || voice ? 'instructionTitleOptional' : 'instructionTitle')}
+          label={t(spoken || voices.length ? 'instructionTitleOptional' : 'instructionTitle')}
           placeholder={t('instructionTitleHint')}
           maxLength={200}
           value={title}
@@ -406,7 +399,7 @@ export function NewInstruction({
             label: t(priorities[p][0]),
           }))}
         />
-        <Field label={t('dueDate')} type="date" min={dateValue(now)} value={due} onChange={setDue} />
+        <MomentField label={t('dueDate')} min={dateValue(now)} optional date={due} onDate={setDue} />
       </div>
     </Dialog>
   );

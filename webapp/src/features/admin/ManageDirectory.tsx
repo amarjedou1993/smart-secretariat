@@ -6,13 +6,14 @@ import {
   MagnifyingGlassIcon,
   PencilSimpleIcon,
   PlusIcon,
+  TagIcon,
   TrashIcon,
+  UserIcon,
   UserPlusIcon,
   UsersIcon,
-  XIcon,
   UsersThreeIcon,
-  TagIcon,
-} from '@phosphor-icons/react';
+  XIcon,
+} from '../../ui/icons';
 import { useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAllPeople, useDirectorates, useModules, usePhotoRequests, useStaffCategories } from '../../app/data';
@@ -23,21 +24,22 @@ import { useI18n } from '../../i18n';
 import { portraitOf } from '../../lib/image';
 import { matches } from '../../lib/search';
 import {
+  BoxTitle,
   Button,
   Dialog,
   Empty,
   Field,
+  FieldGroup,
   Loaded,
   Portrait,
   Segmented,
-  Select,
   SwitchRow,
   useAct,
   useSubmit,
-  BoxTitle,
 } from '../../ui/kit';
 import { More } from '../../ui/Split';
 import { PageHeader } from '../../ui/tools';
+import { Select } from '../../ui/select';
 
 /** Where the secretariat keeps the directory: people, portraits, categories. */
 export function ManageDirectory() {
@@ -73,33 +75,39 @@ function Photos() {
   const people = useAllPeople().data ?? [];
   if (!requests.length) return null;
   return (
-    <section className="box" style={{ marginBlockEnd: 'var(--gap)' }}>
+    <section className="part" style={{ marginBlockEnd: 'var(--gap)' }}>
       <div className="box-head">
-        <BoxTitle icon={CameraIcon} tone="instructions">{t('webPhotosToApprove')}</BoxTitle>
+        <BoxTitle icon={CameraIcon} tone="instructions">
+          {t('webPhotosToApprove')}
+        </BoxTitle>
         <span className="count">{requests.length}</span>
       </div>
-      <ul className="photos">
-        {requests.map((r) => {
-          const person = people.find((p) => p.id === r.personId);
-          return (
-            <li key={r.personId} className="inner photo-ask">
-              <Portrait person={{ ...person, photoUrl: r.photo } as Person} name={r.personName} />
-              <div>
-                <b dir="auto">{r.personName}</b>
-                <small>{[person && pick(person.titleFr, person.titleAr), waited(r.requestedAt, now)].filter(Boolean).join(' · ')}</small>
-                <div className="acts">
-                  <Button icon={CheckIcon} onClick={() => void act(() => api.approvePhoto(r), t('saved'))}>
-                    {t('approve')}
-                  </Button>
-                  <Button kind="ghost" icon={XIcon} onClick={() => void act(() => api.rejectPhoto(r))}>
-                    {t('reject')}
-                  </Button>
+      <div className="box">
+        <ul className="photos">
+          {requests.map((r) => {
+            const person = people.find((p) => p.id === r.personId);
+            return (
+              <li key={r.personId} className="inner photo-ask">
+                <Portrait person={{ ...person, photoUrl: r.photo } as Person} name={r.personName} />
+                <div>
+                  <b dir="auto">{r.personName}</b>
+                  <small>
+                    {[person && pick(person.titleFr, person.titleAr), waited(r.requestedAt, now)].filter(Boolean).join(' · ')}
+                  </small>
+                  <div className="acts">
+                    <Button icon={CheckIcon} onClick={() => void act(() => api.approvePhoto(r), t('saved'))}>
+                      {t('approve')}
+                    </Button>
+                    <Button kind="ghost" icon={XIcon} onClick={() => void act(() => api.rejectPhoto(r))}>
+                      {t('reject')}
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -120,7 +128,7 @@ function People() {
       <div className="toolbar">
         <label className="search" style={{ flex: '1 1 260px', maxWidth: 460 }}>
           <span className="sr">{t('filterSearchPeople')}</span>
-          <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"
@@ -142,37 +150,46 @@ function People() {
               matches(query.trim(), p.fullName, p.titleFr, p.titleAr, nameOf(directorates, p.directorateId)),
           );
           return (
-            <section className="box">
+            <section className="part">
               <div className="box-head">
-                <BoxTitle icon={UsersThreeIcon} tone="people">{t('peopleTab')}</BoxTitle>
+                <BoxTitle icon={UsersThreeIcon} tone="people">
+                  {t('peopleTab')}
+                </BoxTitle>
                 <span className="count">{found.length}</span>
               </div>
-              {found.length ? (
-                <div className="inner rows">
-                  <More
-                    key={query}
-                    size={12}
-                    items={found}
-                    row={(p) => (
-                      <button key={p.id} type="button" className={`manage-row ${p.active === false ? 'off' : ''}`} onClick={() => setEditing(p)}>
-                        <span className="person-line">
-                          <Portrait person={p} name={p.fullName} />
-                          <span>
-                            <b dir="auto">{p.fullName}</b>
-                            <small>{pick(p.titleFr, p.titleAr)}</small>
+              <div className="box">
+                {found.length ? (
+                  <div className="inner rows">
+                    <More
+                      key={query}
+                      size={12}
+                      items={found}
+                      row={(p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`manage-row ${p.active === false ? 'off' : ''}`}
+                          onClick={() => setEditing(p)}
+                        >
+                          <span className="person-line">
+                            <Portrait person={p} name={p.fullName} />
+                            <span>
+                              <b dir="auto">{p.fullName}</b>
+                              <small>{pick(p.titleFr, p.titleAr)}</small>
+                            </span>
                           </span>
-                        </span>
-                        <small className="cell">{nameOf(categories, p.categoryId)}</small>
-                        <small className="cell">{nameOf(directorates, p.directorateId)}</small>
-                        <small className="cell">{t(p.active === false ? 'statusHidden' : 'statusVisible')}</small>
-                        <PencilSimpleIcon size={18} weight="bold" className="muted" aria-label={t('edit')} />
-                      </button>
-                    )}
-                  />
-                </div>
-              ) : (
-                <Empty icon={UsersIcon}>{t('noResults')}</Empty>
-              )}
+                          <small className="cell">{nameOf(categories, p.categoryId)}</small>
+                          <small className="cell">{nameOf(directorates, p.directorateId)}</small>
+                          <small className="cell">{t(p.active === false ? 'statusHidden' : 'statusVisible')}</small>
+                          <PencilSimpleIcon size={18} className="muted" aria-label={t('edit')} />
+                        </button>
+                      )}
+                    />
+                  </div>
+                ) : (
+                  <Empty icon={UsersIcon}>{t('noResults')}</Empty>
+                )}
+              </div>
             </section>
           );
         }}
@@ -189,7 +206,10 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
   const directorates = useDirectorates().data ?? [];
   const everyone = useAllPeople().data ?? [];
   // The posts still free, and the one this person already holds.
-  const posts = openPosts(directorates, everyone.filter((x) => x.id !== p?.id));
+  const posts = openPosts(
+    directorates,
+    everyone.filter((x) => x.id !== p?.id),
+  );
   const sgOffice = useModules()('sgOffice');
   const { busy, submit } = useSubmit(onClose);
   const input = useRef<HTMLInputElement>(null);
@@ -241,19 +261,19 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
       title={t(p ? 'editPerson' : 'addPerson')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={CheckIcon} busy={busy} onClick={save}>
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">
         <div className="photo-edit">
-          <Portrait key={d.photoUrl} person={{ ...p, photoUrl: d.photoUrl } as Person} name={d.fullName || '?'} />
+          <Portrait
+            key={d.photoUrl}
+            person={{ ...p, photoUrl: d.photoUrl } as Person}
+            name={d.fullName}
+            icon={d.fullName.trim() ? undefined : UserIcon}
+          />
           <div className="chips">
             <Button kind="outline" icon={CameraIcon} onClick={() => input.current?.click()}>
               {t('choosePhoto')}
@@ -280,30 +300,53 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
             {t('photoError')}
           </p>
         )}
-        <Field label={t('fullNameLabel')} maxLength={120} value={d.fullName} error={missing(d.fullName, 'errFullName')} onChange={(fullName) => set({ fullName })} />
-        {posts.length > 0 && (
-          <Select
-            label={t('postLabel')}
-            value={d.postId ?? ''}
-            onChange={pickPost}
-            options={[
-              { value: '', label: t('noneOption') },
-              ...posts.map(({ post }) => ({ value: post.id, label: pick(post.titleFr, post.titleAr) })),
-            ]}
+        <FieldGroup>
+          <Field
+            label={t('fullNameLabel')}
+            maxLength={120}
+            value={d.fullName}
+            error={missing(d.fullName, 'errFullName')}
+            onChange={(fullName) => set({ fullName })}
           />
-        )}
-        <Field label={t('titleFrLabel')} maxLength={160} value={d.titleFr} error={missing(d.titleFr, 'errTitleFr')} onChange={(titleFr) => set({ titleFr })} />
-        <Field label={t('titleArLabel')} maxLength={160} value={d.titleAr} error={missing(d.titleAr, 'errTitleAr')} onChange={(titleAr) => set({ titleAr })} />
-        <div className="two">
+          {posts.length > 0 && (
+            <Select
+              label={t('postLabel')}
+              value={d.postId ?? ''}
+              onChange={pickPost}
+              options={[
+                { value: '', label: t('noneOption') },
+                ...posts.map(({ post }) => ({
+                  value: post.id,
+                  label: pick(post.titleFr, post.titleAr),
+                })),
+              ]}
+            />
+          )}
+          <Field
+            label={t('titleFrLabel')}
+            maxLength={160}
+            value={d.titleFr}
+            error={missing(d.titleFr, 'errTitleFr')}
+            onChange={(titleFr) => set({ titleFr })}
+          />
+          <Field
+            label={t('titleArLabel')}
+            maxLength={160}
+            value={d.titleAr}
+            error={missing(d.titleAr, 'errTitleAr')}
+            onChange={(titleAr) => set({ titleAr })}
+          />
+        </FieldGroup>
+        <FieldGroup>
           <Select
             label={t('categoryLabel')}
             value={d.categoryId}
             error={missing(d.categoryId, 'errCategory')}
             onChange={(categoryId) => set({ categoryId })}
-            options={[
-              ...(d.categoryId ? [] : [{ value: '', label: t('webChoose') }]),
-              ...categories.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr) })),
-            ]}
+            options={categories.map((c) => ({
+              value: c.id,
+              label: pick(c.nameFr, c.nameAr),
+            }))}
           />
           <Select
             label={t('directorateLabel')}
@@ -311,14 +354,21 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
             onChange={(v) => set({ directorateId: v || null })}
             options={[
               { value: '', label: t('noneOption') },
-              ...directorates.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr) })),
+              ...directorates.map((c) => ({
+                value: c.id,
+                label: pick(c.nameFr, c.nameAr),
+              })),
             ]}
           />
-        </div>
-        <div className="two">
           <Field label={t('officeLabel')} maxLength={40} value={d.office ?? ''} onChange={(office) => set({ office })} />
-          <Field label={t('extensionLabel')} type="tel" maxLength={20} value={d.extension ?? ''} onChange={(extension) => set({ extension })} />
-        </div>
+          <Field
+            label={t('extensionLabel')}
+            type="tel"
+            maxLength={20}
+            value={d.extension ?? ''}
+            onChange={(extension) => set({ extension })}
+          />
+        </FieldGroup>
         {sgOffice && p?.role === 'adviser' && (
           <SwitchRow
             label={t('attachedSg')}
@@ -327,7 +377,14 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
             onChange={(on) => set({ attachedTo: on ? 'sg' : null })}
           />
         )}
-        {p && <SwitchRow label={t('statusVisible')} hint={t('webPersonHide')} on={d.active !== false} onChange={(active) => set({ active })} />}
+        {p && (
+          <SwitchRow
+            label={t('statusVisible')}
+            hint={t('webPersonHide')}
+            on={d.active !== false}
+            onChange={(active) => set({ active })}
+          />
+        )}
       </div>
     </Dialog>
   );
@@ -341,7 +398,12 @@ function Categories() {
   const people = useAllPeople().data ?? [];
   const [editing, setEditing] = useState<StaffCategory | null>(null);
   const swap = (a: StaffCategory, b: StaffCategory) =>
-    void act(() => api.saveStaffCategories([{ ...a, order: b.order }, { ...b, order: a.order }]));
+    void act(() =>
+      api.saveStaffCategories([
+        { ...a, order: b.order },
+        { ...b, order: a.order },
+      ]),
+    );
   const next = Math.max(-1, ...list.map((c) => c.order)) + 1;
   return (
     <>
@@ -350,46 +412,68 @@ function Categories() {
           {t('addCategory')}
         </Button>
       </div>
-      <section className="box">
+      <section className="part">
         <div className="box-head">
-          <BoxTitle icon={TagIcon} tone="waiting">{t('categoriesTab')}</BoxTitle>
+          <BoxTitle icon={TagIcon} tone="waiting">
+            {t('categoriesTab')}
+          </BoxTitle>
           <span className="count">{list.length}</span>
         </div>
-        <ul className="inner rows">
-          {list.map((c, i) => {
-            const used = people.filter((p) => p.categoryId === c.id).length;
-            return (
-              <li key={c.id} className="cat-row">
-                <div>
-                  <b>{c.nameFr}</b>
-                  <small lang="ar" dir="rtl">
-                    {c.nameAr}
-                  </small>
-                  <small>{t('peopleCount', { count: used })}</small>
-                </div>
-                <button type="button" className="dots" disabled={!i} aria-label={`${t('moveUp')} · ${c.nameFr}`} onClick={() => swap(c, list[i - 1])}>
-                  <ArrowUpIcon size={18} weight="bold" aria-hidden />
-                </button>
-                <button type="button" className="dots" disabled={i === list.length - 1} aria-label={`${t('moveDown')} · ${c.nameFr}`} onClick={() => swap(c, list[i + 1])}>
-                  <ArrowDownIcon size={18} weight="bold" aria-hidden />
-                </button>
-                <button type="button" className="dots" aria-label={`${t('edit')} · ${c.nameFr}`} onClick={() => setEditing(c)}>
-                  <PencilSimpleIcon size={18} weight="bold" aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className="dots"
-                  disabled={used > 0}
-                  title={used ? t('categoryInUse') : undefined}
-                  aria-label={`${t('deleteCategory')} · ${c.nameFr}`}
-                  onClick={() => void act(() => api.deleteStaffCategory(c.id), t('saved'), () => api.saveStaffCategories([c]))}
-                >
-                  <TrashIcon size={18} weight="bold" aria-hidden />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="box">
+          <ul className="inner rows">
+            {list.map((c, i) => {
+              const used = people.filter((p) => p.categoryId === c.id).length;
+              return (
+                <li key={c.id} className="cat-row">
+                  <div>
+                    <b>{c.nameFr}</b>
+                    <small lang="ar" dir="rtl">
+                      {c.nameAr}
+                    </small>
+                    <small>{t('peopleCount', { count: used })}</small>
+                  </div>
+                  <button
+                    type="button"
+                    className="dots"
+                    disabled={!i}
+                    aria-label={`${t('moveUp')} · ${c.nameFr}`}
+                    onClick={() => swap(c, list[i - 1])}
+                  >
+                    <ArrowUpIcon size={18} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="dots"
+                    disabled={i === list.length - 1}
+                    aria-label={`${t('moveDown')} · ${c.nameFr}`}
+                    onClick={() => swap(c, list[i + 1])}
+                  >
+                    <ArrowDownIcon size={18} aria-hidden />
+                  </button>
+                  <button type="button" className="dots" aria-label={`${t('edit')} · ${c.nameFr}`} onClick={() => setEditing(c)}>
+                    <PencilSimpleIcon size={18} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="dots"
+                    disabled={used > 0}
+                    title={used ? t('categoryInUse') : undefined}
+                    aria-label={`${t('deleteCategory')} · ${c.nameFr}`}
+                    onClick={() =>
+                      void act(
+                        () => api.deleteStaffCategory(c.id),
+                        t('saved'),
+                        () => api.saveStaffCategories([c]),
+                      )
+                    }
+                  >
+                    <TrashIcon size={18} aria-hidden />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </section>
       {editing && <CategoryEditor category={editing} onClose={() => setEditing(null)} />}
     </>
@@ -409,25 +493,33 @@ function CategoryEditor({ category: c, onClose }: { category: StaffCategory; onC
       title={t(c.id ? 'editCategory' : 'addCategory')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button
-            busy={busy}
-            onClick={() => {
-              setTried(true);
-              if (nameFr.trim() && nameAr.trim()) void submit(() => api.saveStaffCategories([{ ...c, nameFr, nameAr }]), t('saved'));
-            }}
-          >
-            {t('save')}
-          </Button>
-        </>
+        <Button
+          busy={busy}
+          onClick={() => {
+            setTried(true);
+            if (nameFr.trim() && nameAr.trim())
+              void submit(() => api.saveStaffCategories([{ ...c, nameFr, nameAr }]), t('saved'));
+          }}
+        >
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">
-        <Field label={t('nameFrLabel')} maxLength={60} value={nameFr} onChange={setFr} error={tried && !nameFr.trim() ? t('errNameFr') : undefined} />
-        <Field label={t('nameArLabel')} maxLength={60} value={nameAr} onChange={setAr} error={tried && !nameAr.trim() ? t('errNameAr') : undefined} />
+        <Field
+          label={t('nameFrLabel')}
+          maxLength={60}
+          value={nameFr}
+          onChange={setFr}
+          error={tried && !nameFr.trim() ? t('errNameFr') : undefined}
+        />
+        <Field
+          label={t('nameArLabel')}
+          maxLength={60}
+          value={nameAr}
+          onChange={setAr}
+          error={tried && !nameAr.trim() ? t('errNameAr') : undefined}
+        />
       </div>
     </Dialog>
   );

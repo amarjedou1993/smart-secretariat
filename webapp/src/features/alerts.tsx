@@ -1,17 +1,17 @@
+import type { Icon } from '../ui/glyph';
 import {
-  ArrowRightIcon,
+  CaretRightIcon,
   BellRingingIcon,
   BookOpenTextIcon,
   CalendarBlankIcon,
   ClipboardTextIcon,
   FileDashedIcon,
   FilePdfIcon,
-  type Icon,
   SignatureIcon,
   SignInIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -42,14 +42,16 @@ import {
   type OfficeId,
   type SharedEvent,
   type Speech,
+  type Visit,
 } from '../data/models';
 import { canManageAgenda, isDesk, isPrincipal } from '../data/roles';
 import { useI18n } from '../i18n';
 import { hush } from '../lib/sounds';
 import { minute } from '../lib/time';
-import { Button, CategoryPill, Pill, Tile, type Tone, useAct } from '../ui/kit';
+import { Button, categoryIcon, CategoryPill, categoryTone, Pill, Tile, type Tone, useAct } from '../ui/kit';
 import { KindPill, UrgentPill } from './events';
 import { SpeechReader } from './speeches/speech';
+import { AlertStage } from './stage';
 import { summonState } from './summons';
 
 /** Begun and not answered: it leaves by itself after this. */
@@ -88,7 +90,10 @@ function useChanges<T extends { id: string }>(
   useEffect(() => {
     if (!list) return;
     const known = seen.current?.scope === scope ? seen.current.items : null;
-    seen.current = { scope, items: new Map([...(known ?? []), ...list.map((x) => [x.id, x] as const)]) };
+    seen.current = {
+      scope,
+      items: new Map([...(known ?? []), ...list.map((x) => [x.id, x] as const)]),
+    };
     if (known) for (const x of list) latest.current(x, known.get(x.id));
   }, [list, scope]);
 }
@@ -102,7 +107,8 @@ export function Alerts() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const show = (b: Banner) => setBanners((all) => [...all.filter((x) => x.id !== b.id), b].slice(-3));
   const close = (id: string) => setBanners((all) => all.filter((x) => x.id !== id));
-  useNews(show);
+  const [special, setSpecial] = useState<Visit | null>(null);
+  useNews(show, setSpecial);
   const reminders = useReminders();
   const [reading, setReading] = useState<Speech | null>(null);
   const any = reminders.due.length + banners.length > 0;
@@ -132,8 +138,64 @@ export function Alerts() {
           <BannerCard key={b.id} banner={b} onClose={() => close(b.id)} />
         ))}
       </div>
+      {special && <SpecialArrival key={special.id} visit={special} onDone={() => setSpecial(null)} />}
       {reading && <SpeechReader speech={reading} onClose={() => setReading(null)} />}
     </>
+  );
+}
+
+/** A VIP or a diplomat has come: the whole screen, and a chime that insists. */
+function SpecialArrival({ visit: v, onDone }: { visit: Visit; onDone: () => void }) {
+  const { t, hm, pick } = useI18n();
+  const { api } = useSession();
+  const act = useAct();
+  const ring = useRing();
+  const c = useVisitorCategories().byId.get(v.categoryId);
+  const latest = useRef(ring);
+  useEffect(() => {
+    latest.current = ring;
+  });
+  useEffect(() => {
+    // One chime is easy to miss in a meeting: five more, 8 s apart.
+    latest.current('vip');
+    let left = 5;
+    const again = setInterval(() => {
+      latest.current('vip');
+      if (!--left) clearInterval(again);
+    }, 8000);
+    return () => {
+      clearInterval(again);
+      hush();
+    };
+  }, []);
+  // Received or gone meanwhile: nothing left to answer.
+  const waiting = useVisits().data?.some((x) => x.id === v.id && x.status === 'waiting') ?? true;
+  if (!waiting) return null;
+  return (
+    <AlertStage
+      icon={c ? categoryIcon(c) : SignInIcon}
+      tone={c ? categoryTone(c) : 'violet'}
+      kicker={t('arrivalTitle', { category: v.categoryDetail || (c ? pick(c.nameFr, c.nameAr) : '') })}
+      title={v.visitorName}
+      subtitle={v.organisation}
+      facts={[t('arrivedAt', { time: hm(v.arrivedAt) }), v.purpose]}
+      onLater={onDone}
+    >
+      <Button
+        tall
+        wide
+        icon={SignInIcon}
+        onClick={() => {
+          onDone();
+          void act(() => api.admit(v));
+        }}
+      >
+        {t('admit')}
+      </Button>
+      <Button tall wide kind="ghost" onClick={onDone}>
+        {t('later')}
+      </Button>
+    </AlertStage>
   );
 }
 
@@ -162,7 +224,7 @@ function BannerCard({ banner: b, onClose }: { banner: Banner; onClose: () => voi
     >
       <Tile icon={b.icon} tone={b.tone} />
       <div>
-        <p className={`kicker tone-${b.tone}`}>{b.title}</p>
+        <p className="alert-title">{b.title}</p>
         <p className="body" dir="auto">
           {b.body}
         </p>
@@ -178,15 +240,15 @@ function BannerCard({ banner: b, onClose }: { banner: Banner; onClose: () => voi
           >
             {b.act?.label ?? t('notifOpen')}
             {b.act ? (
-              <b.act.icon size={16} weight="bold" className="flip" aria-hidden />
+              <b.act.icon size={16} className="flip" aria-hidden />
             ) : (
-              <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+              <CaretRightIcon size={14} className="flip" aria-hidden />
             )}
           </button>
         )}
       </div>
       <button type="button" className="dots" aria-label={t('close')} onClick={onClose}>
-        <XIcon size={18} weight="bold" aria-hidden />
+        <XIcon size={18} aria-hidden />
       </button>
     </article>
   );
@@ -214,25 +276,23 @@ function useReminders() {
         // Whoever is not going is left in peace.
         return !m.cancelled && me !== 'absent' && me !== 'represented';
       })
-      .map((m): Reminder => ({
-        key: `${m.id}@${m.start.getTime()}`,
-        event: sharedMeeting(m),
-        alert: m.urgent ? 'urgent' : 'meeting',
-      })),
+      .map(
+        (m): Reminder => ({
+          key: `${m.id}@${m.start.getTime()}`,
+          event: sharedMeeting(m),
+          alert: m.urgent ? 'urgent' : 'meeting',
+        }),
+      ),
     ...(canManageAgenda(user.role) ? agenda : [])
       .filter((a) => a.status === 'scheduled')
-      .map((a): Reminder => ({
-        key: `${a.id}@${a.start.getTime()}`,
-        event: sharedAppointment(a),
-        alert: a.urgent
-          ? 'urgent'
-          : !isVisit(a)
-            ? 'protocol'
-            : cats.get(a.categoryId)?.alert === 'special'
-              ? 'vip'
-              : 'meeting',
-        visit: isVisit(a) ? a : undefined,
-      })),
+      .map(
+        (a): Reminder => ({
+          key: `${a.id}@${a.start.getTime()}`,
+          event: sharedAppointment(a),
+          alert: a.urgent ? 'urgent' : !isVisit(a) ? 'protocol' : cats.get(a.categoryId)?.alert === 'special' ? 'vip' : 'meeting',
+          visit: isVisit(a) ? a : undefined,
+        }),
+      ),
   ];
   const due = all
     .filter(({ key, event: { start } }) => {
@@ -314,7 +374,7 @@ function ReminderCard({
           )}
         </span>
         <div>
-          <p className={`kicker tone-${tone}`} role="status">
+          <p className={`alert-title tone-${tone}`} role="status">
             {left ? t('reminderIn', { n: Math.ceil(left / 60) }) : t('reminderNow')}
           </p>
           <h2 dir="auto">{e.title}</h2>
@@ -355,7 +415,7 @@ function ReminderCard({
 
 // ---- What just happened ---------------------------------------------------------
 
-function useNews(show: (b: Banner) => void) {
+function useNews(show: (b: Banner) => void, arrive: (v: Visit) => void) {
   const i18n = useI18n();
   const { t, dayTime, pick } = i18n;
   const { api, office } = useSession();
@@ -373,16 +433,22 @@ function useNews(show: (b: Banner) => void) {
     const special = c?.alert === 'special';
     // Unavailable: only VIP and urgent arrivals come through.
     if (!special && !v.urgent && !available) return;
-    if (special) ring('vip');
-    else if (v.urgent) ring('urgent');
+    if (special) return arrive(v);
+    if (v.urgent) ring('urgent');
     show({
       id: v.id,
       icon: SignInIcon,
-      tone: v.urgent ? 'urgent' : special ? 'violet' : 'accent',
-      title: t('arrivalTitle', { category: v.categoryDetail || (c ? pick(c.nameFr, c.nameAr) : '') }),
+      tone: v.urgent ? 'urgent' : 'accent',
+      title: t('arrivalTitle', {
+        category: v.categoryDetail || (c ? pick(c.nameFr, c.nameAr) : ''),
+      }),
       body: [v.visitorName, v.organisation].filter(Boolean).join(' · '),
-      seconds: special || v.urgent ? 60 : 10,
-      act: { label: t('admit'), icon: SignInIcon, run: () => void act(() => api.admit(v)) },
+      seconds: v.urgent ? 60 : 10,
+      act: {
+        label: t('admit'),
+        icon: SignInIcon,
+        run: () => void act(() => api.admit(v)),
+      },
     });
   });
 
@@ -445,7 +511,10 @@ function useNews(show: (b: Banner) => void) {
       icon,
       tone,
       title: t('summonReplyTitle'),
-      body: t('summonReplyBody', { name: s.toName, status: t(word, { minutes: s.etaMinutes ?? 10 }) }),
+      body: t('summonReplyBody', {
+        name: s.toName,
+        status: t(word, { minutes: s.etaMinutes ?? 10 }),
+      }),
       seconds: 10,
     });
   });
@@ -461,7 +530,9 @@ function useNews(show: (b: Banner) => void) {
       tone: urgent ? 'urgent' : 'accent',
       title: back
         ? t('instructionUpdateAlert')
-        : t('newInstructionAlert', { head: t(i.hostId === 'sg' ? 'headSg' : 'headMinister') }),
+        : t('newInstructionAlert', {
+            head: t(i.hostId === 'sg' ? 'headSg' : 'headMinister'),
+          }),
       body: [instructionName(i, i18n), back && i.reviewNote && t('sentBackLabel', { note: i.reviewNote })]
         .filter(Boolean)
         .join(' · '),
@@ -526,7 +597,10 @@ function useMissing(office: OfficeId, show: (b: Banner) => void) {
         icon: FileDashedIcon,
         tone: 'urgent',
         title: t('speechMissing'),
-        body: t('noticeSpeechMissing', { event: late.title ?? '', when: dayTime(late.start) }),
+        body: t('noticeSpeechMissing', {
+          event: late.title ?? '',
+          when: dayTime(late.start),
+        }),
         seconds: 60,
         to: '/speeches',
       });

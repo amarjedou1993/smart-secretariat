@@ -89,16 +89,20 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
 
   const sendInstruction: Api['sendInstruction'] = async (host, d) => {
     const groupId = store.newId('instructions');
-    // One recording for all, stored before anyone is told of it.
-    const voice = d.voice && (await storeFile({ store, clock, user }, 'voice', host, d.voice.mime, d.voice.data));
+    // Stored once for all, before anyone is told of it.
+    const recordings = await Promise.all(
+      (d.voices ?? []).map(async (v) => ({
+        file: await storeFile({ store, clock, user }, 'voice', host, v.mime, v.data),
+        seconds: v.seconds,
+      })),
+    );
     const made = d.to.map((p) => ({
       id: store.newId('instructions'),
       hostId: host,
       groupId,
       title: d.title.trim(),
       details: blank(d.details),
-      voice: voice ?? null,
-      voiceSeconds: d.voice?.seconds ?? null,
+      recordings,
       toPersonId: p.id,
       toName: p.fullName,
       fromName: user().displayName,

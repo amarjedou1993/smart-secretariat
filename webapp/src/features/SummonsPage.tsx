@@ -1,4 +1,4 @@
-import { CheckIcon, DeskIcon, MegaphoneSimpleIcon, ClockIcon } from '@phosphor-icons/react';
+import { CheckIcon, DeskIcon, MegaphoneSimpleIcon, ClockIcon } from '../ui/icons';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { usePeople, usePresence, useSummons } from '../app/data';
@@ -20,7 +20,11 @@ export function SummonsPage() {
       <PageHeader
         title={t('summonsTitle')}
         subtitle={t('summonsSubtitle', { head: useHead() })}
-        action={{ icon: MegaphoneSimpleIcon, label: t('summon'), onClick: () => void go('/directory') }}
+        action={{
+          icon: MegaphoneSimpleIcon,
+          label: t('summon'),
+          onClick: () => void go('/directory'),
+        }}
       />
       <Loaded live={live}>{(all) => <Board all={all ?? []} />}</Loaded>
     </>
@@ -33,33 +37,41 @@ function Board({ all }: { all: Summon[] }) {
   const past = all.filter((s) => !isSummonOpen(s));
   return (
     <>
-      <section className="box">
+      <section className="part">
         <div className="box-head">
-          <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">{t('openSummons')}</BoxTitle>
+          <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">
+            {t('openSummons')}
+          </BoxTitle>
           <span className="count">{open.length}</span>
         </div>
-        {open.length ? (
-          <div className="queue">
-            {open.map((s, i) => (
-              <Open key={s.id} summon={s} first={i === 0} />
-            ))}
-          </div>
-        ) : (
-          <Empty icon={MegaphoneSimpleIcon} hint={t('summonFromDirectory')}>
-            {t('noSummons')}
-          </Empty>
-        )}
+        <div className="box">
+          {open.length ? (
+            <div className="queue">
+              {open.map((s, i) => (
+                <Open key={s.id} summon={s} first={i === 0} />
+              ))}
+            </div>
+          ) : (
+            <Empty icon={MegaphoneSimpleIcon} hint={t('summonFromDirectory')}>
+              {t('noSummons')}
+            </Empty>
+          )}
+        </div>
       </section>
       {past.length > 0 && (
-        <section className="box">
+        <section className="part">
           <div className="box-head">
-            <BoxTitle icon={ClockIcon} tone="muted">{t('pastSummons')}</BoxTitle>
+            <BoxTitle icon={ClockIcon} tone="muted">
+              {t('pastSummons')}
+            </BoxTitle>
             <span className="count">{past.length}</span>
           </div>
-          <div className="inner rows">
-            {past.map((s) => (
-              <Past key={s.id} summon={s} />
-            ))}
+          <div className="box">
+            <div className="inner rows">
+              {past.map((s) => (
+                <Past key={s.id} summon={s} />
+              ))}
+            </div>
           </div>
         </section>
       )}

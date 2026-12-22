@@ -1,5 +1,5 @@
 import { HolidayNote } from '../protocol';
-import { CheckIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
+import { PlusIcon, XIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useModules, useOrgans, useSettings } from '../../app/data';
@@ -7,9 +7,10 @@ import { useSession } from '../../app/session';
 import type { Meeting, MeetingGuest, Organ } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { addDays, dateValue, fromValues, prayerClash, timeValue } from '../../lib/time';
-import { Button, Chips, Dialog, Field, useSubmit } from '../../ui/kit';
+import { Button, Chips, Dialog, Field, FieldGroup, useSubmit } from '../../ui/kit';
 import { SpeechSwitch, UrgencyChoice } from '../events';
 import { PeoplePicker, useColleagues } from '../../ui/PeoplePicker';
+import { MomentField } from '../../ui/moment';
 
 export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; onClose: () => void }) {
   const { t, pick, hm, duration } = useI18n();
@@ -51,9 +52,7 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
       setGuests(guests.filter((g) => g.organId !== o.id));
     } else {
       setOrganIds([...organIds, o.id]);
-      const head = o.headName
-        ? { name: o.headName, title: o.headTitle, phone: o.phone }
-        : o.contacts?.[0];
+      const head = o.headName ? { name: o.headName, title: o.headTitle, phone: o.phone } : o.contacts?.[0];
       if (head) setGuests([...guests, { ...head, organId: o.id }]);
     }
   };
@@ -92,14 +91,9 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
       title={t(m ? 'editMeeting' : 'newMeeting')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={CheckIcon} busy={busy} onClick={save}>
-            {t(m ? 'save' : 'convene')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t(m ? 'save' : 'convene')}
+        </Button>
       }
     >
       <div className="form">
@@ -111,10 +105,7 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
           onChange={setTitle}
           error={tried && !title.trim() ? t('errMeetingTitle') : undefined}
         />
-        <div className="two">
-          <Field label={t('dateLabel')} type="date" value={date} onChange={setDate} />
-          <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-        </div>
+        <MomentField label={t('meetingWhen')} date={date} onDate={setDate} time={time} onTime={setTime} />
         {(tried || clash) && whenError && (
           <p className="err" role="alert">
             {whenError}
@@ -151,7 +142,13 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
             <legend>{t('bodiesLabel')}</legend>
             <div className="chips">
               {organs.map((o) => (
-                <button key={o.id} type="button" className="chip" aria-pressed={organIds.includes(o.id)} onClick={() => toggle(o)}>
+                <button
+                  key={o.id}
+                  type="button"
+                  className="chip"
+                  aria-pressed={organIds.includes(o.id)}
+                  onClick={() => toggle(o)}
+                >
                   {pick(o.nameFr, o.nameAr)}
                 </button>
               ))}
@@ -175,14 +172,19 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
                 aria-label={t('webRemove', { name: g.name })}
                 onClick={() => setGuests(guests.filter((_, j) => j !== i))}
               >
-                <XIcon size={18} weight="bold" aria-hidden />
+                <XIcon size={18} aria-hidden />
               </button>
             </div>
           ))}
-          <div className="two">
+          <FieldGroup>
             <Field label={t('contactName')} maxLength={80} value={guest.name} onChange={(name) => setGuest({ ...guest, name })} />
-            <Field label={t('contactTitle')} maxLength={120} value={guest.title} onChange={(v) => setGuest({ ...guest, title: v })} />
-          </div>
+            <Field
+              label={t('contactTitle')}
+              maxLength={120}
+              value={guest.title}
+              onChange={(v) => setGuest({ ...guest, title: v })}
+            />
+          </FieldGroup>
           {guest.name.trim() && (
             <Button kind="ghost" icon={PlusIcon} onClick={add}>
               {t('addGuest')}

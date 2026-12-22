@@ -7,7 +7,7 @@ import {
   TimerIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { HolidayNote } from './protocol';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
@@ -16,9 +16,10 @@ import { useSession } from '../app/session';
 import type { AudienceRequest, AudienceStatus } from '../data/models';
 import { useI18n } from '../i18n';
 import { addMinutes, dateValue, fromValues, nextSlot, prayerClash, timeValue } from '../lib/time';
-import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, type Tone, useSubmit } from '../ui/kit';
+import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, type Tone, useSubmit, FactBox } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { monogram } from './meetings/meeting';
+import { MomentField } from '../ui/moment';
 
 const statusKey: Record<AudienceStatus, [string, Tone]> = {
   pending: ['audiencePending', 'muted'],
@@ -49,7 +50,7 @@ export function MeetingKicker({ request: r }: { request: AudienceRequest }) {
   if (r.kind !== 'meeting') return null;
   return (
     <p className="kicker with-icon tone-accent">
-      <UsersFourIcon size={15} weight="bold" aria-hidden />
+      <UsersFourIcon size={15} aria-hidden />
       {t('meetingRequestBadge')}
     </p>
   );
@@ -67,7 +68,9 @@ export function RequestFacts({ request: r, all }: { request: AudienceRequest; al
             {t('audienceUrgent')}
           </Fact>
         )}
-        <Fact icon={TimerIcon} dark>{duration(r.minutes)}</Fact>
+        <Fact icon={TimerIcon} dark>
+          {duration(r.minutes)}
+        </Fact>
         {r.status === 'accepted' && r.scheduledStart && (
           <Fact icon={CalendarCheckIcon} tone="ok">
             {t('acceptedFor', { when: dayTime(r.scheduledStart) })}
@@ -77,9 +80,9 @@ export function RequestFacts({ request: r, all }: { request: AudienceRequest; al
           <Fact icon={CalendarBlankIcon}>{t('proposedFor', { when: dayTime(r.scheduledStart) })}</Fact>
         )}
       </p>
-      {r.status === 'pending' && r.preferred.length > 0 && (
+      {!all && r.status === 'pending' && r.preferred.length > 0 && (
         <p className="facts" style={{ marginBlockStart: 12 }}>
-          {(all ? r.preferred : r.preferred.slice(0, 1)).map((d) => (
+          {r.preferred.slice(0, 1).map((d) => (
             <Fact key={d.getTime()} icon={CalendarBlankIcon} dark>
               {dayTime(d)}
             </Fact>
@@ -117,7 +120,7 @@ export function MeetingWith({ request: r }: { request: AudienceRequest }) {
 }
 
 export function RequestDetail({ request: r, onDone }: { request: AudienceRequest; onDone?: () => void }) {
-  const { t } = useI18n();
+  const { t, dayTime } = useI18n();
   const { api } = useSession();
   const [asking, setAsking] = useState<'accept' | 'propose' | 'decline' | null>(null);
   const close = () => setAsking(null);
@@ -130,22 +133,16 @@ export function RequestDetail({ request: r, onDone }: { request: AudienceRequest
       </h3>
       <RequestFacts request={r} all />
       <MeetingWith request={r} />
-      {r.requesterNote && (
-        <section className="sect">
-          <h4 className="kicker">{t('noteFrom', { name: r.fromName })}</h4>
-          <p className="quote" dir="auto">
-            {r.requesterNote}
-          </p>
-        </section>
-      )}
-      {r.note && (
-        <section className="sect">
-          <h4 className="kicker">{t('noteFrom', { name: r.decidedBy ?? '' })}</h4>
-          <p className="quote" dir="auto">
-            {r.note}
-          </p>
-        </section>
-      )}
+      <FactBox
+        facts={[
+          [
+            t('webWishedTimes'),
+            r.status === 'pending' && r.preferred.length > 0 && r.preferred.map((d) => dayTime(d)).join('\n'),
+          ],
+          [t('noteFrom', { name: r.fromName }), r.requesterNote],
+          [t('noteFrom', { name: r.decidedBy ?? '' }), r.note],
+        ]}
+      />
       {(r.status === 'pending' || r.status === 'proposed') && (
         <div className="detail-acts row">
           {r.status === 'pending' && (
@@ -223,25 +220,19 @@ export function TimeDialog({
       title={t(title)}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button
-            icon={CheckIcon}
-            busy={busy}
-            onClick={() => {
-              setTried(true);
-              if (error || !start) return;
-              void submit(
-                () => (accept ? api.acceptAudience(r, start, note) : api.proposeAudience(r, start, note)),
-                accept ? t('acceptedFor', { when: dayTime(start) }) : t('proposedFor', { when: dayTime(start) }),
-              );
-            }}
-          >
-            {t(accept ? (meeting ? 'convokeAction' : 'accept') : 'send')}
-          </Button>
-        </>
+        <Button
+          busy={busy}
+          onClick={() => {
+            setTried(true);
+            if (error || !start) return;
+            void submit(
+              () => (accept ? api.acceptAudience(r, start, note) : api.proposeAudience(r, start, note)),
+              accept ? t('acceptedFor', { when: dayTime(start) }) : t('proposedFor', { when: dayTime(start) }),
+            );
+          }}
+        >
+          {t(accept ? (meeting ? 'convokeAction' : 'accept') : 'send')}
+        </Button>
       }
     >
       <div className="form">
@@ -257,17 +248,11 @@ export function TimeDialog({
             label={t('chooseTime')}
             value={pick}
             onChange={setPick}
-            options={[
-              ...wished.map((d, i) => ({ value: i, label: dayTime(d) })),
-              { value: -1, label: t('otherTime') },
-            ]}
+            options={[...wished.map((d, i) => ({ value: i, label: dayTime(d) })), { value: -1, label: t('otherTime') }]}
           />
         )}
         {pick < 0 && (
-          <div className="two">
-            <Field label={t('dateLabel')} type="date" min={dateValue(now)} value={date} onChange={setDate} />
-            <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-          </div>
+          <MomentField label={t('meetingWhen')} min={dateValue(now)} date={date} onDate={setDate} time={time} onTime={setTime} />
         )}
         {(tried || clash) && error && (
           <p className="err" role="alert">

@@ -25,15 +25,12 @@
 .tiles.three .figure-tile .square { width: 32px; height: 32px; border-radius: 10px; }
 
 /* ---- The menu of phones and tablets ---- */
-dialog:has(.menu-tiles) .dlg-head { position: relative; padding: 8px 16px 8px; }
-dialog:has(.menu-tiles) .dlg-head h2 { opacity: 0; }
-dialog:has(.menu-tiles) .dlg-head::before { content: ''; position: absolute; inset-inline-start: 50%; margin-inline-start: -20px; width: 40px; height: 4px; border-radius: 9px; background: var(--placeholder); opacity: 0.6; }
-dialog:has(.menu-tiles) .dlg-head .dots { width: 46px; height: 46px; border-radius: 50%; background: var(--card); border: 1px solid var(--box-edge); box-shadow: var(--shadow-inner); color: var(--text); }
 dialog:has(.menu-tiles) .dlg-body { display: grid; grid: auto-flow max-content / minmax(0, 1fr); gap: 14px; padding: 4px 16px calc(20px + env(safe-area-inset-bottom)); align-content: start; }
 dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
 .menu-tiles.nav { display: grid; grid-template-columns: minmax(0, 1fr); min-height: auto; gap: 14px; margin: 0; padding: 0; overflow: visible; }
-.menu-tiles section, .menu-tiles > ul { background: var(--card); border: 1px solid var(--box-edge); border-radius: var(--r-box); box-shadow: var(--shadow-card); padding: 12px 8px 8px; }
-.menu-tiles.nav .group-title { padding: 0 6px 10px; }
+dialog .me { background: var(--card); border: 1px solid var(--box-edge); border-radius: var(--r-box); padding: 10px 8px 10px 16px; }
+[dir='rtl'] dialog .me { padding: 10px 16px 10px 8px; }
+.menu-tiles.nav .group-title { padding: 4px 16px 10px; }
 .menu-tiles ul { margin: 0; gap: 8px; }
 .menu-tiles.nav a { min-height: 84px; font-size: 0.8125rem; }
 .look-switch .seg > button { padding-inline: 4px; min-width: 0; }
@@ -70,9 +67,7 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   .item-card .btn, .detail-acts .btn { font-size: 0.875rem; }
   .seg > button { font-size: 0.8125rem; }
   .link { font-size: 0.8125rem; }
-  .person b { font-size: 0.875rem; }
-  .person > span:not(.photo) { font-size: 0.8125rem; }
-  .person small, .item-card .facts { font-size: 0.75rem; }
+  .item-card .facts { font-size: 0.75rem; }
   .item-card .facts { font-size: 0.8125rem; }
   .phone-ev time { font-size: 0.9375rem; }
   .day-row time { font-size: 0.9375rem; font-weight: 700; }
@@ -84,8 +79,6 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   .mail .btn { border-radius: 99px; }
   .now h2 { font-size: 1.0625rem; }
   .target .words b { font-size: 0.8125rem; }
-  .dlg-head h2 { font-size: 1.125rem; }
-  .profile h3 { font-size: 1.25rem; }
   .detail-title { font-size: 1.0625rem; }
 
   /* What to decide: its action always at the same place, under the words. */
@@ -95,10 +88,9 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   .decide .btn { border-radius: 99px; min-height: 36px; font-size: 0.8125rem; }
 
   .toolbar:has(.page-tabs) + :is(.split, .box) { margin-block-start: 24px; }
-  .with-host { padding: 16px; }
   .with-top { flex-wrap: nowrap; margin-block-end: 0; }
-  .with-top > h2 { flex: 1; min-width: 0; }
   .with-top + * { margin-block-start: 10px; }
+  .with-top > h2 { flex: 1; min-width: 0; }
 }
 /* Narrower than most phones: everything a touch smaller, never under 11 px. */
 @media (max-width: 392px) { html { font-size: clamp(92%, 4.0712vw, 100%); } }

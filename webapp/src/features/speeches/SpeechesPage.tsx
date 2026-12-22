@@ -2,22 +2,18 @@ import {
   CalendarBlankIcon,
   CaretRightIcon,
   CheckCircleIcon,
-  ClockIcon,
-  type Icon,
   LockSimpleIcon,
-  MapPinIcon,
   MicrophoneStageIcon,
-  NotePencilIcon,
   PencilSimpleIcon,
   PlusIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useRights, useSpeechEvents, useUpcoming } from '../../app/entrusted';
 import { type Appointment, endOf, type OfficeId, type SharedEvent, type Speech } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { atMinute, addDays, sameDay } from '../../lib/time';
-import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle } from '../../ui/kit';
+import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle, FactBox } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { AppointmentEditor } from '../agenda/AppointmentEditor';
 import { KindPill, UrgentPill } from '../events';
@@ -51,15 +47,27 @@ function OfficeSpeeches({ office, named }: { office: OfficeId; named: boolean })
       <Loaded live={live}>
         {(all) => {
           const parts = [
-            { label: 'speechesToCome', icon: MicrophoneStageIcon, tone: 'instructions' as const, items: all.filter((x) => !x.speech) },
-            { label: 'speechesReady', icon: CheckCircleIcon, tone: 'ok' as const, items: all.filter((x) => x.speech) },
+            {
+              label: 'speechesToCome',
+              icon: MicrophoneStageIcon,
+              tone: 'instructions' as const,
+              items: all.filter((x) => !x.speech),
+            },
+            {
+              label: 'speechesReady',
+              icon: CheckCircleIcon,
+              tone: 'ok' as const,
+              items: all.filter((x) => x.speech),
+            },
           ].filter((p) => p.items.length);
           return parts.length ? (
             <div className={parts.length > 1 ? 'cols even' : ''}>
               {parts.map((p) => (
-                <section key={p.label} className="box">
+                <section key={p.label} className="box open">
                   <div className="box-head">
-                    <BoxTitle icon={p.icon} tone={p.tone}>{t(p.label)}</BoxTitle>
+                    <BoxTitle icon={p.icon} tone={p.tone}>
+                      {t(p.label)}
+                    </BoxTitle>
                     <span className="count">{p.items.length}</span>
                   </div>
                   <Days
@@ -98,7 +106,11 @@ export function ProgrammePage() {
     <>
       <PageHeader
         title={t('programmeOf', { head: t(headKey(office)) })}
-        action={{ icon: PlusIcon, label: t('programmeAdd'), onClick: () => setAdding(true) }}
+        action={{
+          icon: PlusIcon,
+          label: t('programmeAdd'),
+          onClick: () => setAdding(true),
+        }}
       />
       {adds.length > 1 && (
         <div className="toolbar">
@@ -114,9 +126,11 @@ export function ProgrammePage() {
         {(all) => {
           const ahead = all.filter((e) => endOf(e) > now);
           return (
-            <section className="box readable">
+            <section className="box open readable">
               <div className="box-head">
-                <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('navAgenda')}</BoxTitle>
+                <BoxTitle icon={CalendarBlankIcon} tone="agenda">
+                  {t('navAgenda')}
+                </BoxTitle>
                 <span className="count">{ahead.filter((e) => e.title !== undefined).length}</span>
               </div>
               {ahead.length ? (
@@ -175,7 +189,9 @@ function Days({
         }
         return (
           <section key={day[0].start.getTime()}>
-            <h3 className="group-title">{[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}</h3>
+            <h3 className="group-title">
+              {[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}
+            </h3>
             <ul>
               {runs.map((run) => (
                 <li key={run[0].id}>
@@ -205,7 +221,7 @@ function Busy({ events }: { events: SharedEvent[] }) {
   return (
     <p className="busy-line">
       <span className="muted">
-        <LockSimpleIcon size={16} weight="bold" aria-hidden />
+        <LockSimpleIcon size={16} aria-hidden />
         {t('programmeBusy')}
       </span>
       {events.map((e) => (
@@ -252,23 +268,18 @@ function EventRow({
           {(e.urgent || speech?.urgent) && <UrgentPill />}
         </p>
       </div>
-      <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+      <CaretRightIcon size={18} className="flip muted" aria-hidden />
     </article>
   );
 }
 
 /** The details of an event for the people entrusted with it. */
-function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => void }) {
+export function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => void }) {
   const { t, longDay, range } = useI18n();
   const { adds } = useRights();
   const [editing, setEditing] = useState(false);
   const edits = !e.meeting && e.editable && e.kind !== 'visit' && adds.includes(e.hostId);
   if (editing) return <AppointmentEditor eventsFor={e.hostId} existing={appointmentOf(e)} onClose={onClose} />;
-  const facts: [Icon, string | null | undefined][] = [
-    [ClockIcon, `${longDay(e.start)} · ${range(e.start, endOf(e))}`],
-    [MapPinIcon, e.location],
-    [NotePencilIcon, e.notes],
-  ];
   return (
     <Dialog
       title={e.title ?? t('programmeBusy')}
@@ -285,16 +296,13 @@ function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => 
         <KindPill kind={e.meeting ? undefined : e.kind} />
         {e.urgent && <UrgentPill />}
       </p>
-      <ul className="lines">
-        {facts
-          .filter(([, v]) => v)
-          .map(([I, v]) => (
-            <li key={v}>
-              <I size={18} weight="bold" aria-hidden />
-              <span dir="auto">{v}</span>
-            </li>
-          ))}
-      </ul>
+      <FactBox
+        facts={[
+          [t('meetingWhen'), `${longDay(e.start)} · ${range(e.start, endOf(e))}`],
+          [t('locationLabel'), e.location],
+          [t('eventNotes'), e.notes],
+        ]}
+      />
       <SpeechBox event={e} />
     </Dialog>
   );

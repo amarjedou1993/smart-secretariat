@@ -3,6 +3,8 @@ import { soundType } from '../data/clientSpeeches';
 
 /** Longest spoken instruction: at 32 kbit/s it stays under the demo's file limit. */
 export const maxVoiceSeconds = 180;
+/** Recordings in one instruction, as on the server. */
+export const maxRecordings = 10;
 
 export interface Recording {
   /** How loud it is now, 0 to 1. */

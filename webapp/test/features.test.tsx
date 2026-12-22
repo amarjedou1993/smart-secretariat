@@ -5,9 +5,19 @@ import { pagesOf } from '../src/app/pages';
 import type { Api, Watch } from '../src/data/api';
 import { clientApi } from '../src/data/clientApi';
 import { demoApi, demoAuth, demoPassword, demoStore, demoUsers } from '../src/data/demo';
-import { type AppUser, defaultSounds, type SharedEvent } from '../src/data/models';
+import { type AppUser, defaultSounds, type Instruction, recordingsOf, type SharedEvent } from '../src/data/models';
 import { fakeMedia } from '../src/lib/callMedia';
 import { addDays, startOfDay } from '../src/lib/time';
+
+let taken = 0;
+vi.mock('../src/lib/recorder', async (original) => ({
+  ...(await original<object>()),
+  record: async () => ({
+    level: () => 0.5,
+    cancel: () => {},
+    stop: async () => ({ data: new Uint8Array(16), mime: 'audio/mp4', seconds: ++taken }),
+  }),
+}));
 
 const now = new Date(2026, 11, 21, 9, 20);
 let me: AppUser;
@@ -98,16 +108,21 @@ describe('« Faire venir »', () => {
 });
 
 describe('voice instructions, permissions and sounds', () => {
-  it('one recording serves every recipient, and needs no title', async () => {
+  it('several recordings serve every recipient, in order, and need no title', async () => {
     as('ministre');
     const to = (await get(api.people())).filter((p) => p.id === 'p-sb' || p.id === 'p-ma');
-    const voice = { data: new Uint8Array(64), mime: 'audio/mp4', seconds: 7 };
-    const ids = await api.sendInstruction('minister', { to, title: '', details: '', priority: 'urgent', dueAt: null, voice });
+    const voices = [64, 32].map((size) => ({ data: new Uint8Array(size), mime: 'audio/mp4', seconds: size / 8 }));
+    const ids = await api.sendInstruction('minister', { to, title: '', details: '', priority: 'urgent', dueAt: null, voices });
     const sent = (await get(api.instructions('minister'))).filter((i) => ids.includes(i.id));
     expect(sent).toHaveLength(2);
-    expect(new Set(sent.map((i) => i.voice)).size).toBe(1);
-    expect(sent[0].voiceSeconds).toBe(7);
-    expect((await api.readFile(sent[0].voice!)).size).toBe(64);
+    expect(sent[0].recordings).toEqual(sent[1].recordings);
+    expect(recordingsOf(sent[0]).map((r) => r.seconds)).toEqual([8, 4]);
+    expect((await api.readFile(recordingsOf(sent[0])[1].file)).size).toBe(32);
+  });
+  it('an instruction sent with one recording is still heard', () => {
+    const old = { voice: 'files/a', voiceSeconds: 7 } as Instruction;
+    expect(recordingsOf(old)).toEqual([{ file: 'files/a', seconds: 7 }]);
+    expect(recordingsOf({ ...old, voice: null })).toEqual([]);
   });
   it('permissions are saved by office, sounds by person', async () => {
     as('admin');
@@ -149,6 +164,41 @@ describe('on screen', () => {
     expect(within(form).queryByRole('radio', { name: 'Visite' })).toBeNull();
     fireEvent.click(within(form).getByRole('button', { name: 'Enregistrer' }));
     expect(within(form).getByText("Indiquez le titre de l'événement")).toBeTruthy();
+  });
+  it('dictates in several parts: each is heard again, deleted or brought back', async () => {
+    taken = 0;
+    const heard: string[] = [];
+    URL.createObjectURL = () => `blob:${heard.length}`;
+    URL.revokeObjectURL = () => {};
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => void heard.push('play'));
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => void heard.push('pause'));
+    try {
+      await enter('ministre');
+      const tap = (name: string | RegExp) => act(async () => fireEvent.click(screen.getByRole('button', { name })));
+      const bars = () => screen.queryAllByRole('button', { name: /Écouter|Pause/ }).map((b) => b.getAttribute('aria-label'));
+      await tap(/^Instruction vocale/);
+      // The microphone waits to be touched.
+      expect(screen.queryByRole('button', { name: "Arrêter l'enregistrement" })).toBeNull();
+      await tap(/^Dicter l'instruction/);
+      await tap("Arrêter l'enregistrement");
+      for (let i = 0; i < 2; i++) {
+        await tap('Ajouter un enregistrement');
+        await tap("Arrêter l'enregistrement");
+      }
+      expect(bars()).toEqual([1, 2, 3].map((n) => `Enregistrement ${n}, Écouter, 0:0${n}`));
+      await tap(/^Enregistrement 1, Écouter/);
+      await tap(/^Enregistrement 2, Écouter/);
+      expect(heard).toEqual(['play', 'pause', 'play']);
+      expect(bars()[0]).toContain('Écouter');
+      expect(bars()[1]).toContain('Pause');
+      await tap("Effacer l'enregistrement (2)");
+      expect(bars()).toEqual(['Enregistrement 1, Écouter, 0:01', 'Enregistrement 2, Écouter, 0:03']);
+      await tap('Rétablir');
+      expect(bars()[1]).toBe('Enregistrement 2, Écouter, 0:02');
+    } finally {
+      play.mockRestore();
+      pause.mockRestore();
+    }
   });
   it('a director without permission is sent home', async () => {
     await enter('directeur', '/speeches');

@@ -1,4 +1,3 @@
-import { PrinterIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNow } from '../app/clock';
@@ -58,7 +57,15 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
     summons &&
     agenda &&
     weekOf(
-      { now, visits, summons, instructions, audiences, meetings, folders: asHandledBy(folders, office) },
+      {
+        now,
+        visits,
+        summons,
+        instructions,
+        audiences,
+        meetings,
+        folders: asHandledBy(folders, office),
+      },
       agenda,
       categories,
     );
@@ -75,13 +82,7 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
         wide
         title={t('reportTitle')}
         onClose={onClose}
-        foot={
-          week && (
-            <Button icon={PrinterIcon} onClick={print}>
-              {t('reportPrint')} · PDF
-            </Button>
-          )
-        }
+        foot={week && <Button onClick={print}>{t('reportPrint')} · PDF</Button>}
       >
         {week ? (
           <Report week={week} />
@@ -203,7 +204,7 @@ function Report({ week: w }: { week: Week }) {
       <Title k="reportKeyFigures" />
       <dl>
         {figures.map(([k, v, alert]) => (
-          <div key={k} className={alert ? 'alert' : undefined}>
+          <div key={k} className={alert ? 'bad' : undefined}>
             <dt>
               <span>{fr(k)}</span>
               <Ar>{ar(k)}</Ar>

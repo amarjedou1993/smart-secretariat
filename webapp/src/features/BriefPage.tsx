@@ -1,11 +1,10 @@
+import type { Icon } from '../ui/glyph';
 import {
-  ArrowRightIcon,
   CheckCircleIcon,
   ClipboardTextIcon,
   FlagBannerIcon,
   FileTextIcon,
   HandWavingIcon,
-  type Icon,
   SealCheckIcon,
   SignatureIcon,
   SunHorizonIcon,
@@ -17,7 +16,7 @@ import {
   LightningIcon,
   NewspaperIcon,
   ScalesIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -58,7 +57,15 @@ function useBrief(): Brief {
   const audiences = useAudiences().data ?? [];
   const instructions = useInstructions().data ?? [];
   const folders = (useFolders().data ?? []).filter((f) => f.hostId === office);
-  return buildBrief({ now, agenda, categories, meetings, audiences, instructions, folders });
+  return buildBrief({
+    now,
+    agenda,
+    categories,
+    meetings,
+    audiences,
+    instructions,
+    folders,
+  });
 }
 
 /** The day at a glance, and the report of the week. */
@@ -76,12 +83,17 @@ export function BriefPage() {
       <PageHeader
         title={t('navBrief')}
         subtitle={t('briefSubtitle')}
-        action={{ icon: NewspaperIcon, label: t('reportButton'), onClick: () => setReport(true), quiet: true }}
+        action={{
+          icon: NewspaperIcon,
+          label: t('reportButton'),
+          onClick: () => setReport(true),
+          quiet: true,
+        }}
       />
       <Hero brief={brief} />
       {ready && (
         <p className="note tone-accent report-ready">
-          <FileTextIcon size={18} weight="bold" aria-hidden />
+          <FileTextIcon size={18} aria-hidden />
           <span>{t('reportReady')}</span>
           <button type="button" className="text-link" onClick={() => setReport(true)}>
             {t('reportOpen')}
@@ -167,7 +179,12 @@ function Hero({ brief: b }: { brief: Brief }) {
         </div>
         <div className="ribbon-hours">
           {[8, 10, 12, 14, 16, 18].map((h) => (
-            <span key={h} style={{ insetInlineStart: `${((h * 60 - from) / (to - from)) * 100}%` }}>
+            <span
+              key={h}
+              style={{
+                insetInlineStart: `${((h * 60 - from) / (to - from)) * 100}%`,
+              }}
+            >
               {String(h).padStart(2, '0')}
             </span>
           ))}
@@ -195,10 +212,17 @@ function Figures({ brief: b }: { brief: Brief }) {
     ['briefFactMeetings', b.meetings, '/meetings', UsersFourIcon, 'info', on('meetings')],
     ['briefFactDecide', b.toDecide, '/audiences', ScalesIcon, b.toDecide ? 'accent' : 'muted', on('audiences')],
     ['briefFactSign', b.folders.length, '/folders', SignatureIcon, b.folders.length ? 'urgent' : 'muted', on('folders')],
-    ['briefFactLate', b.late.length, '/instructions', HourglassMediumIcon, b.late.length ? 'urgent' : 'muted', on('instructions')],
+    [
+      'briefFactLate',
+      b.late.length,
+      '/instructions',
+      HourglassMediumIcon,
+      b.late.length ? 'urgent' : 'muted',
+      on('instructions'),
+    ],
   ];
   return (
-    <section className="box brief-facts" aria-label={t('briefSubtitle')}>
+    <section className="box open brief-facts" aria-label={t('briefSubtitle')}>
       {all
         .filter((f) => f[5])
         .map(([label, n, path, icon, tone]) => (
@@ -221,50 +245,58 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
   const cats = useVisitorCategories().byId;
   const phone = usePhone();
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
         <BoxTitle icon={CalendarBlankIcon} tone="agenda">
           {t('briefProgramme')}
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <CaretRightIcon size={14} className="flip" aria-hidden />
         </Link>
       </div>
-      {items.length ? (
-        <ol className="line">
-          {items.map((p) => {
-            const past = p.end <= now;
-            const live = p.start <= now && !past;
-            const meeting = p.kind === 'meeting';
-            const cat = meeting ? undefined : cats.get(p.item.categoryId);
-            const look = meeting ? { name: t('briefMeetingTag'), icon: UsersFourIcon, tone: 'info' as const } : lookOf(p.item, cat, i18n);
-            const about = meeting ? p.item.location : p.item.subject || p.item.organisation || p.item.location;
-            return (
-              <li key={p.id} className={`${live ? 'live' : past ? 'past' : ''} `}>
-                <time dateTime={p.start.toISOString()}>{hm(p.start)}</time>
-                <i aria-hidden />
-                <Link to={meeting ? `/meetings?id=${p.id}` : `/agenda?id=${p.id}`} className="inner">
-                  <span>
-                    <b>
-                      {(p.vip || meeting) && <look.icon size={16} weight="bold" aria-hidden />}
-                      <bdi>{meeting ? p.item.title : p.item.visitorName}</bdi>
-                    </b>
-                    <small dir="auto">
-                      {phone && p.item.urgent && <em className="tone-urgent">{t('urgentPill')} · </em>}
-                      {[phone && live && t('briefNow'), look.name, about].filter(Boolean).join(' · ')}
-                    </small>
-                  </span>
-                  {!phone && p.item.urgent && <Pill tone="urgent">{t('urgentPill')}</Pill>}
-                  {!phone && (live || past) && <Pill>{t(live ? 'briefNow' : 'briefDone')}</Pill>}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <Empty icon={SunHorizonIcon}>{t('briefNoProgramme')}</Empty>
-      )}
+      <div className="box">
+        {items.length ? (
+          <ol className="line">
+            {items.map((p) => {
+              const past = p.end <= now;
+              const live = p.start <= now && !past;
+              const meeting = p.kind === 'meeting';
+              const cat = meeting ? undefined : cats.get(p.item.categoryId);
+              const look = meeting
+                ? {
+                    name: t('briefMeetingTag'),
+                    icon: UsersFourIcon,
+                    tone: 'info' as const,
+                  }
+                : lookOf(p.item, cat, i18n);
+              const about = meeting ? p.item.location : p.item.subject || p.item.organisation || p.item.location;
+              return (
+                <li key={p.id} className={`${live ? 'live' : past ? 'past' : ''} `}>
+                  <time dateTime={p.start.toISOString()}>{hm(p.start)}</time>
+                  <i aria-hidden />
+                  <Link to={meeting ? `/meetings?id=${p.id}` : `/agenda?id=${p.id}`} className="inner">
+                    <span>
+                      <b>
+                        {(p.vip || meeting) && <look.icon size={16} aria-hidden />}
+                        <bdi>{meeting ? p.item.title : p.item.visitorName}</bdi>
+                      </b>
+                      <small dir="auto">
+                        {phone && p.item.urgent && <em className="tone-urgent">{t('urgentPill')} · </em>}
+                        {[phone && live && t('briefNow'), look.name, about].filter(Boolean).join(' · ')}
+                      </small>
+                    </span>
+                    {!phone && p.item.urgent && <Pill tone="urgent">{t('urgentPill')}</Pill>}
+                    {!phone && (live || past) && <Pill>{t(live ? 'briefNow' : 'briefDone')}</Pill>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          <Empty icon={SunHorizonIcon}>{t('briefNoProgramme')}</Empty>
+        )}
+      </div>
     </section>
   );
 }
@@ -304,7 +336,7 @@ function Panel({
   const { t } = useI18n();
   const phone = usePhone();
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
         <BoxTitle icon={icon} tone={tone}>
           {title}
@@ -313,39 +345,41 @@ function Panel({
         {more && rows.length > 0 && (
           <Link className="link end" to={more} aria-label={`${t('seeAll')} · ${title}`}>
             {t('seeAll')}
-            <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+            <CaretRightIcon size={14} className="flip" aria-hidden />
           </Link>
         )}
       </div>
-      {hint && <p className="muted panel-hint">{hint}</p>}
-      {rows.length ? (
-        <ul className="inner rows">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <Link to={r.to} className="brief-row">
-                <span className={`tile tone-${r.tone}`} aria-hidden>
-                  <r.icon size={20} weight={r.fill ? 'fill' : 'bold'} />
-                </span>
-                <span>
-                  {r.kind && <small className={`kicker tone-${r.tone}`}>{r.kind}</small>}
-                  <b dir="auto">{r.title}</b>
-                  <small>
-                    {phone && r.pill && <em className={`tone-${r.tone}`}>{r.pill} · </em>}
-                    {r.meta}
-                  </small>
-                </span>
-                {!phone && r.pill && <Pill tone={r.tone}>{r.pill}</Pill>}
-                <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="panel-empty">
-          <CheckCircleIcon size={18} weight="bold" aria-hidden />
-          {empty}
-        </p>
-      )}
+      <div className="box">
+        {hint && <p className="muted panel-hint">{hint}</p>}
+        {rows.length ? (
+          <ul className="inner rows">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <Link to={r.to} className="brief-row">
+                  <span className={`tile tone-${r.tone}`} aria-hidden>
+                    <r.icon size={20} weight={r.fill ? 'fill' : undefined} />
+                  </span>
+                  <span>
+                    {r.kind && <small className={`kicker tone-${r.tone}`}>{r.kind}</small>}
+                    <b dir="auto">{r.title}</b>
+                    <small>
+                      {phone && r.pill && <em className={`tone-${r.tone}`}>{r.pill} · </em>}
+                      {r.meta}
+                    </small>
+                  </span>
+                  {!phone && r.pill && <Pill tone={r.tone}>{r.pill}</Pill>}
+                  <CaretRightIcon size={18} className="flip muted" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="panel-empty">
+            <CheckCircleIcon size={18} aria-hidden />
+            {empty}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -369,9 +403,7 @@ function Folders({ brief: b }: { brief: Brief }) {
         fill: f.priority === 'veryUrgent',
         tone: priorityTone[f.priority],
         pill:
-          f.priority === 'normal'
-            ? undefined
-            : t(f.priority === 'urgent' ? 'folderPriorityUrgent' : 'folderPriorityVeryUrgent'),
+          f.priority === 'normal' ? undefined : t(f.priority === 'urgent' ? 'folderPriorityUrgent' : 'folderPriorityVeryUrgent'),
         title: f.subject,
         meta: `${waited(f.receivedAt, now)} · ${pick(f.fromNameFr, f.fromNameAr)}`,
       }))}
@@ -412,7 +444,16 @@ function ToDecide({ brief: b }: { brief: Brief }) {
       meta: [decision.personName, meeting.title].filter(Boolean).join(' · '),
     })),
   ];
-  return <Panel icon={ScalesIcon} tone="instructions" title={t('briefToDecide')} count={b.toDecide} rows={rows} empty={t('briefDecideCount', { count: 0 })} />;
+  return (
+    <Panel
+      icon={ScalesIcon}
+      tone="instructions"
+      title={t('briefToDecide')}
+      count={b.toDecide}
+      rows={rows}
+      empty={t('briefDecideCount', { count: 0 })}
+    />
+  );
 }
 
 function FollowUp({ brief: b }: { brief: Brief }) {

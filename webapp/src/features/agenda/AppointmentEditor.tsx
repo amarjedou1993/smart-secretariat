@@ -1,4 +1,4 @@
-import { CheckIcon, WarningIcon } from '@phosphor-icons/react';
+import { WarningIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAppointments, useModules, useSettings, useVisitorCategories } from '../../app/data';
@@ -6,18 +6,11 @@ import { useUpcoming } from '../../app/entrusted';
 import { useSession } from '../../app/session';
 import { type Appointment, endOf, type EventKind, eventKinds, type OfficeId } from '../../data/models';
 import { useI18n } from '../../i18n';
-import {
-  addMinutes,
-  dateValue,
-  fromValues,
-  nextSlot,
-  prayerClash,
-  repeatDates,
-  timeValue,
-} from '../../lib/time';
-import { Button, categoryIcon, Chips, Dialog, Field, SwitchRow, useSubmit } from '../../ui/kit';
+import { addMinutes, dateValue, fromValues, nextSlot, prayerClash, repeatDates, timeValue } from '../../lib/time';
+import { Button, Chips, Dialog, Field, FieldGroup, SwitchRow, categoryIcon, useSubmit } from '../../ui/kit';
 import { CategoryDetail, kinds, SpeechSwitch, UrgencyChoice } from '../events';
 import { HolidayNote } from '../protocol';
+import { MomentField } from '../../ui/moment';
 
 const durations = [15, 30, 45, 60, 90];
 type Every = 'none' | 'daily' | 'weekly';
@@ -79,11 +72,8 @@ export function AppointmentEditor({
   const clash = starts.map((s) => prayerClash(s, minutes, settings)).find(Boolean);
   const own = useAppointments(start ?? now, 1, !eventsFor).data ?? [];
   const shared = useUpcoming(eventsFor ?? office).data ?? [];
-  const taken = eventsFor
-    ? shared
-    : own.filter((o) => o.status === 'scheduled').map((o) => ({ ...o, title: o.visitorName }));
-  const other =
-    start && taken.find((o) => o.id !== a?.id && o.start < addMinutes(start, minutes) && endOf(o) > start);
+  const taken = eventsFor ? shared : own.filter((o) => o.status === 'scheduled').map((o) => ({ ...o, title: o.visitorName }));
+  const other = start && taken.find((o) => o.id !== a?.id && o.start < addMinutes(start, minutes) && endOf(o) > start);
   const whenError = !start
     ? t('webErrTime')
     : clash
@@ -91,15 +81,7 @@ export function AppointmentEditor({
       : undefined;
 
   const speeches = on('speeches');
-  const title = visit
-    ? a
-      ? 'editAppointment'
-      : preset
-        ? 'giveAppointment'
-        : 'newAppointment'
-    : a
-      ? 'eventEdit'
-      : 'eventNew';
+  const title = visit ? (a ? 'editAppointment' : preset ? 'giveAppointment' : 'newAppointment') : a ? 'eventEdit' : 'eventNew';
 
   const save = () => {
     setTried(true);
@@ -132,14 +114,9 @@ export function AppointmentEditor({
       title={t(title)}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={CheckIcon} busy={busy} onClick={save}>
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">
@@ -153,7 +130,11 @@ export function AppointmentEditor({
             }}
             options={eventKinds
               .filter((k) => k !== 'visit' || !eventsFor)
-              .map((k) => ({ value: k, label: t(kinds[k][0]), icon: kinds[k][1] }))}
+              .map((k) => ({
+                value: k,
+                label: t(kinds[k][0]),
+                icon: kinds[k][1],
+              }))}
           />
         )}
         <Field
@@ -164,31 +145,31 @@ export function AppointmentEditor({
           onChange={setName}
           error={tried && !name.trim() ? t(visit ? 'errVisitorName' : 'errEventTitle') : undefined}
         />
-        <div className="two">
-          <Field label={t('dateLabel')} type="date" value={date} onChange={setDate} />
-          <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-        </div>
+        <MomentField label={t('meetingWhen')} date={date} onDate={setDate} time={time} onTime={setTime} />
         <Chips
           label={t('durationLabel')}
           value={minutes}
           onChange={setMinutes}
-          options={[...new Set([...durations, minutes])]
-            .sort((x, y) => x - y)
-            .map((m) => ({ value: m, label: duration(m) }))}
+          options={[...new Set([...durations, minutes])].sort((x, y) => x - y).map((m) => ({ value: m, label: duration(m) }))}
         />
         {whenError && (tried || clash) && (
           <p className="note tone-urgent" role="alert">
-            <WarningIcon size={18} weight="bold" aria-hidden />
+            <WarningIcon size={18} aria-hidden />
             {whenError}
           </p>
         )}
         <HolidayNote start={start} />
         {other && !whenError && (
           <p className="note tone-accent" role="status">
-            <WarningIcon size={18} weight="bold" aria-hidden />
+            <WarningIcon size={18} aria-hidden />
             {other.title === undefined
-              ? t('agendaConflictBusy', { time: range(other.start, endOf(other)) })
-              : t('agendaConflict', { name: other.title, time: range(other.start, endOf(other)) })}
+              ? t('agendaConflictBusy', {
+                  time: range(other.start, endOf(other)),
+                })
+              : t('agendaConflict', {
+                  name: other.title,
+                  time: range(other.start, endOf(other)),
+                })}
           </p>
         )}
         <UrgencyChoice urgent={urgent} onChange={setUrgent} />
@@ -199,20 +180,30 @@ export function AppointmentEditor({
               value={categoryId}
               onChange={setCategory}
               error={tried && !categoryId ? t('chooseCategory') : undefined}
-              options={list.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr), icon: categoryIcon(c) }))}
+              options={list.map((c) => ({
+                value: c.id,
+                label: pick(c.nameFr, c.nameAr),
+                icon: categoryIcon(c),
+              }))}
             />
             {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
-            <Field
-              label={t('organisationLabel')}
-              maxLength={120}
-              autoComplete="off"
-              value={organisation}
-              onChange={setOrganisation}
-            />
-            <Field label={t('subjectLabel')} maxLength={200} autoComplete="off" value={subject} onChange={setSubject} />
           </>
         )}
-        <Field label={t('locationLabel')} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
+        <FieldGroup>
+          {visit && (
+            <>
+              <Field
+                label={t('organisationLabel')}
+                maxLength={120}
+                autoComplete="off"
+                value={organisation}
+                onChange={setOrganisation}
+              />
+              <Field label={t('subjectLabel')} maxLength={200} autoComplete="off" value={subject} onChange={setSubject} />
+            </>
+          )}
+          <Field label={t('locationLabel')} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
+        </FieldGroup>
         {!visit && <Field multiline label={t('eventNotesLabel')} maxLength={1000} value={notes} onChange={setNotes} />}
         {speeches && <SpeechSwitch on={speechWanted} onChange={setSpeechWanted} />}
         {!a && visit && (
@@ -233,7 +224,10 @@ export function AppointmentEditor({
             label={t('repeatLabel')}
             value={times}
             onChange={setTimes}
-            options={[2, 4, 8, 12].map((n) => ({ value: n, label: t('repeatTimes', { n }) }))}
+            options={[2, 4, 8, 12].map((n) => ({
+              value: n,
+              label: t('repeatTimes', { n }),
+            }))}
           />
         )}
         {wall && visit && <SwitchRow label={t('wallShow')} hint={t('wallShowHint')} on={onWall} onChange={setOnWall} />}

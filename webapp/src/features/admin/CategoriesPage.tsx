@@ -1,4 +1,4 @@
-import { ArrowsLeftRightIcon, PlusIcon, TagIcon } from '@phosphor-icons/react';
+import { ArrowsLeftRightIcon, PlusIcon, TagIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useVisitorCategories } from '../../app/data';
 import { useSession } from '../../app/session';
@@ -7,18 +7,19 @@ import type { AlertStyle, VisitorCategory } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { useOpened } from '../../lib/media';
 import {
+  BoxTitle,
   Button,
-  categoryIcon,
-  categoryTone,
   Chips,
   Dialog,
   Fact,
   Field,
+  FieldGroup,
   Pill,
   SwitchRow,
   Tile,
+  categoryIcon,
+  categoryTone,
   useSubmit,
-  BoxTitle,
 } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 
@@ -42,32 +43,36 @@ export function CategoriesPage() {
           {t('addVisitorCategory')}
         </Button>
       </div>
-      <section className="box">
+      <section className="part">
         <div className="box-head">
-          <BoxTitle icon={TagIcon} tone="waiting">{t('categoriesTab')}</BoxTitle>
+          <BoxTitle icon={TagIcon} tone="waiting">
+            {t('categoriesTab')}
+          </BoxTitle>
           <span className="count">{list.length}</span>
         </div>
-        <ul className="cats">
-          {list.map((c) => (
-            <li key={c.id}>
-              <button type="button" className="inner cat" onClick={() => open(c.id)}>
-                <span className="person-line">
-                  <Tile icon={categoryIcon(c)} tone={categoryTone(c)} />
-                  <span style={{ flex: 1 }}>
-                    <b>{pick(c.nameFr, c.nameAr)}</b>
-                    <Priority n={c.priority} />
+        <div className="box">
+          <ul className="cats">
+            {list.map((c) => (
+              <li key={c.id}>
+                <button type="button" className="inner cat" onClick={() => open(c.id)}>
+                  <span className="person-line">
+                    <Tile icon={categoryIcon(c)} tone={categoryTone(c)} />
+                    <span style={{ flex: 1 }}>
+                      <b>{pick(c.nameFr, c.nameAr)}</b>
+                      <Priority n={c.priority} />
+                    </span>
+                    <Pill tone={categoryTone(c)}>{t(alerts[c.alert][0])}</Pill>
                   </span>
-                  <Pill tone={categoryTone(c)}>{t(alerts[c.alert][0])}</Pill>
-                </span>
-                {c.notifySecretariatOnReschedule && (
-                  <span className="facts">
-                    <Fact icon={ArrowsLeftRightIcon}>{t('notifyRescheduleShort')}</Fact>
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
+                  {c.notifySecretariatOnReschedule && (
+                    <span className="facts">
+                      <Fact icon={ArrowsLeftRightIcon}>{t('notifyRescheduleShort')}</Fact>
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
       {(current || opened === 'new') && <Editor key={opened} existing={current} onClose={() => open(null)} />}
     </>
@@ -109,23 +114,35 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
       title={t(existing ? 'editVisitorCategory' : 'addVisitorCategory')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button busy={busy} onClick={save}>
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">
-        <div className="two">
-          <Field label={t('nameFrLabel')} value={d.nameFr} maxLength={40} error={tried && !d.nameFr.trim() ? t('errNameFr') : undefined} onChange={(nameFr) => set({ nameFr })} />
-          <Field label={t('nameArLabel')} value={d.nameAr} maxLength={40} error={tried && !d.nameAr.trim() ? t('errNameAr') : undefined} onChange={(nameAr) => set({ nameAr })} />
-        </div>
+        <FieldGroup>
+          <Field
+            label={t('nameFrLabel')}
+            value={d.nameFr}
+            maxLength={40}
+            error={tried && !d.nameFr.trim() ? t('errNameFr') : undefined}
+            onChange={(nameFr) => set({ nameFr })}
+          />
+          <Field
+            label={t('nameArLabel')}
+            value={d.nameAr}
+            maxLength={40}
+            error={tried && !d.nameAr.trim() ? t('errNameAr') : undefined}
+            onChange={(nameAr) => set({ nameAr })}
+          />
+        </FieldGroup>
         <div>
-          <Chips label={t('priorityLabel')} value={d.priority} options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: n }))} onChange={(priority) => set({ priority })} />
+          <Chips
+            label={t('priorityLabel')}
+            value={d.priority}
+            options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: n }))}
+            onChange={(priority) => set({ priority })}
+          />
           <p className="muted" style={{ marginBlockStart: 8, fontSize: '0.875rem' }}>
             {t('webPriorityHint')}
           </p>
@@ -134,7 +151,10 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
           <Chips
             label={t('alertLabel')}
             value={d.alert}
-            options={(Object.keys(alerts) as AlertStyle[]).map((a) => ({ value: a, label: t(alerts[a][0]) }))}
+            options={(Object.keys(alerts) as AlertStyle[]).map((a) => ({
+              value: a,
+              label: t(alerts[a][0]),
+            }))}
             onChange={(alert) => set({ alert })}
           />
           <p className="muted" style={{ marginBlockStart: 8, fontSize: '0.875rem' }}>

@@ -1,3 +1,4 @@
+import type { Icon } from '../../ui/glyph';
 import {
   ArrowCounterClockwiseIcon,
   ArrowUUpLeftIcon,
@@ -6,13 +7,12 @@ import {
   FileTextIcon,
   HandArrowUpIcon,
   HourglassIcon,
-  type Icon,
   LightningIcon,
   PencilSimpleIcon,
   SealCheckIcon,
   SignatureIcon,
   TrayIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSession, useUser } from '../../app/session';
@@ -21,7 +21,7 @@ import { type FolderPriority, isFolderLate, isFolderWanted, type SignFolder } fr
 import { isPrincipal } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { sameDay } from '../../lib/time';
-import { Button, Fact, Pill, type Tone, useAct } from '../../ui/kit';
+import { Button, Fact, Pill, type Tone, useAct, FactBox } from '../../ui/kit';
 import { NoteDialog } from '../../ui/NoteDialog';
 import { photoUrl } from '../../ui/photos';
 import { FolderEditor } from './FolderEditor';
@@ -49,7 +49,11 @@ export function useDecideFolder() {
     run: (f: SignFolder) =>
       visa
         ? act(() => api.visaFolder(f), t('folderForwarded'))
-        : act(() => api.signFolder(f), t('folderStatusSigned'), () => api.reopenFolder(f)),
+        : act(
+            () => api.signFolder(f),
+            t('folderStatusSigned'),
+            () => api.reopenFolder(f),
+          ),
   };
 }
 
@@ -61,7 +65,7 @@ export function SheetThumb({ folder, large }: { folder: SignFolder; large?: bool
     <img className={cls} src={url} alt={large ? t('folderPhoto') : ''} loading="lazy" />
   ) : (
     <span className={cls} aria-hidden>
-      <FileTextIcon size={large ? 34 : 22} weight="bold" />
+      <FileTextIcon size={large ? 34 : 22} />
     </span>
   );
 }
@@ -93,9 +97,11 @@ export function FolderFacts({ folder: f, due }: { folder: SignFolder; due?: bool
       {f.status !== 'waiting' && (
         <Fact icon={f.status === 'returned' ? ArrowUUpLeftIcon : CheckIcon} tone={f.status === 'returned' ? 'accent' : 'ok'}>
           {t(
-            { signed: 'folderStatusSigned', returned: 'folderStatusReturned', handedBack: 'folderStatusHandedBack' }[
-              f.status
-            ],
+            {
+              signed: 'folderStatusSigned',
+              returned: 'folderStatusReturned',
+              handedBack: 'folderStatusHandedBack',
+            }[f.status],
           )}
         </Fact>
       )}
@@ -162,37 +168,26 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
           <FolderFacts folder={f} due />
         </div>
       </div>
-      {f.note && (
-        <section className="sect">
-          <h4 className="kicker">{t('folderNoteFrom')}</h4>
-          <p className="quote" dir="auto">
-            {f.note}
-          </p>
-        </section>
-      )}
-      {f.remark && (
-        <section className="sect">
-          <h4 className="kicker">{t('folderRemark', { head })}</h4>
-          <p className="quote" dir="auto">
-            {f.remark}
-          </p>
-        </section>
-      )}
-      <section className="sect">
-        <h4 className="kicker">{t('folderHistory')}</h4>
+      <FactBox
+        facts={[
+          [t('folderNoteFrom'), f.note],
+          [t('folderRemark', { head }), f.remark],
+        ]}
+      />
+      <FactBox title={t('folderHistory')}>
         <ol className="path">
           {path
             .filter(([, , at]) => at)
             .sort((a, b) => a[2]!.getTime() - b[2]!.getTime())
             .map(([I, text, at]) => (
               <li key={text}>
-                <I size={18} weight="bold" aria-hidden />
+                <I size={18} aria-hidden />
                 <span>{text}</span>
                 <time dateTime={at!.toISOString()}>{dayTime(at!)}</time>
               </li>
             ))}
         </ol>
-      </section>
+      </FactBox>
       {here && (
         <div className="detail-acts">
           {f.status === 'waiting' && (
@@ -228,7 +223,11 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
           {(f.status === 'signed' || f.status === 'returned') && (
             <>
               {!chief && (
-                <Button icon={CheckIcon} wide onClick={() => void run(() => act(() => api.handBackFolder(f), t('folderEvHandedBack')))}>
+                <Button
+                  icon={CheckIcon}
+                  wide
+                  onClick={() => void run(() => act(() => api.handBackFolder(f), t('folderEvHandedBack')))}
+                >
                   {t('folderHandBack')}
                 </Button>
               )}

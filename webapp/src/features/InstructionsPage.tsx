@@ -1,4 +1,4 @@
-import { CheckCircleIcon, PlusIcon, SealCheckIcon, ClockIcon, PaperPlaneTiltIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, PlusIcon, SealCheckIcon, ClockIcon, PaperPlaneTiltIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
 import { useInstructions } from '../app/data';
@@ -19,8 +19,18 @@ export function InstructionsPage() {
   const now = useNow();
   const [adding, setAdding] = useState(false);
   const sections = (all: Instruction[]) => [
-    { label: t('toValidate'), icon: SealCheckIcon, tone: 'instructions' as const, items: all.filter((i) => i.status === 'done') },
-    { label: t('lateSection'), icon: ClockIcon, tone: 'agenda' as const, items: all.filter((i) => isInstructionLate(i, now)) },
+    {
+      label: t('toValidate'),
+      icon: SealCheckIcon,
+      tone: 'instructions' as const,
+      items: all.filter((i) => i.status === 'done'),
+    },
+    {
+      label: t('lateSection'),
+      icon: ClockIcon,
+      tone: 'agenda' as const,
+      items: all.filter((i) => isInstructionLate(i, now)),
+    },
     {
       label: t('openSection'),
       icon: PaperPlaneTiltIcon,
@@ -30,14 +40,23 @@ export function InstructionsPage() {
         .sort((a, b) => (a.dueAt?.getTime() ?? Infinity) - (b.dueAt?.getTime() ?? Infinity) || 0),
       empty: <Empty icon={CheckCircleIcon}>{t('noOpenInstructions')}</Empty>,
     },
-    { label: t('closedSection'), icon: CheckCircleIcon, tone: 'ok' as const, items: all.filter((i) => i.status === 'validated') },
+    {
+      label: t('closedSection'),
+      icon: CheckCircleIcon,
+      tone: 'ok' as const,
+      items: all.filter((i) => i.status === 'validated'),
+    },
   ];
   return (
     <>
       <PageHeader
         title={t('navInstructions')}
         subtitle={t('instructionsSubtitle', { head: useHead() })}
-        action={{ icon: PlusIcon, label: t('newInstruction'), onClick: () => setAdding(true) }}
+        action={{
+          icon: PlusIcon,
+          label: t('newInstruction'),
+          onClick: () => setAdding(true),
+        }}
       />
       <Loaded live={live}>
         {(all) => (

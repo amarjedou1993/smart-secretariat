@@ -1,10 +1,5 @@
-import {
-  ArrowsInSimpleIcon,
-  MicrophoneIcon,
-  MicrophoneSlashIcon,
-  PhoneDisconnectIcon,
-  PhoneIcon,
-} from '@phosphor-icons/react';
+import type { Icon } from '../ui/glyph';
+import { ArrowsInSimpleIcon, MicrophoneSlashIcon, PhoneDisconnectIcon, PhoneIcon } from '../ui/icons';
 import { useEffect, useState } from 'react';
 import { type CallState, useCallEngine } from '../app/calls';
 import { useModules, usePeople } from '../app/data';
@@ -12,7 +7,7 @@ import { useUser } from '../app/session';
 import { canPlaceCalls, deskLine } from '../data/lines';
 import type { CallStatus, Person } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, Dialog, Portrait } from '../ui/kit';
+import { Dialog, Portrait } from '../ui/kit';
 
 /** « 4:07 »: how long they have been talking. */
 export const clockOf = (ms: number) => {
@@ -28,7 +23,11 @@ export function useLines() {
     if (line === deskLine('minister')) return { name: t('callDeskMinister'), title: '' };
     if (line === deskLine('sg')) return { name: t('callDeskSg'), title: '' };
     const person = people.find((p) => p.id === line);
-    return { name: person?.fullName ?? name, title: person ? pick(person.titleFr, person.titleAr) : '', person };
+    return {
+      name: person?.fullName ?? name,
+      title: person ? pick(person.titleFr, person.titleAr) : '',
+      person,
+    };
   };
 }
 
@@ -69,11 +68,6 @@ function CallWindow({ state: s }: { state: CallState }) {
   const other = useLines()(s.otherLine, s.otherName);
   const talk = useTalkTime(s);
   const over = s.phase === 'ended';
-  const kicker = over
-    ? null
-    : s.phase === 'live'
-      ? t('callLive')
-      : t(s.outgoing ? 'callOutgoing' : 'callIncoming');
   const status = over
     ? t(s.failed ? 'webCallNoMic' : (endWords[s.endedAs!] ?? 'callEnded'))
     : s.phase === 'live'
@@ -88,50 +82,59 @@ function CallWindow({ state: s }: { state: CallState }) {
   const aside = () => !over && s.phase !== 'incoming' && engine.minimize(true);
   return (
     <Dialog bare narrow title={label} onClose={aside}>
-      <div className="call-in calling">
+      <div className="calling">
+        <div className="call-who">
+          <p className={`call-status ${s.phase === 'live' ? 'talk' : ''}`} role={s.phase === 'live' ? 'timer' : 'status'}>
+            {status}
+          </p>
+          <h2 dir="auto">{other.name}</h2>
+          {other.title && <p className="call-title">{other.title}</p>}
+        </div>
         <span className={`halo ${s.phase === 'incoming' || s.phase === 'dialing' ? 'ringing' : ''}`}>
           <Portrait person={other.person} name={other.name} />
         </span>
-        {kicker && <p className="kicker tone-accent">{kicker}</p>}
-        <h2 dir="auto">{other.name}</h2>
-        {other.title && <p className="muted">{other.title}</p>}
-        <p className={`call-status ${s.phase === 'live' ? 'talk' : ''}`} role={s.phase === 'live' ? 'timer' : 'status'}>
-          {status}
-        </p>
-        {s.phase === 'incoming' ? (
-          <div className="call-keys two-keys">
-            <Button tall kind="danger" icon={PhoneDisconnectIcon} onClick={() => engine.hangUp()}>
-              {t('callDecline')}
-            </Button>
-            <Button tall className="go-call" icon={PhoneIcon} onClick={() => void engine.answer()}>
-              {t('callAnswer')}
-            </Button>
+        {!over && (
+          <div className="call-keys">
+            {s.phase === 'incoming' ? (
+              <>
+                <CallKey tone="hang" icon={PhoneDisconnectIcon} label={t('callDecline')} onClick={() => engine.hangUp()} />
+                <CallKey tone="take" icon={PhoneIcon} label={t('callAnswer')} onClick={() => void engine.answer()} />
+              </>
+            ) : (
+              <>
+                <CallKey icon={MicrophoneSlashIcon} label={t('callMute')} pressed={s.muted} onClick={() => engine.toggleMute()} />
+                <CallKey tone="hang" icon={PhoneDisconnectIcon} label={t('callHangUp')} onClick={() => engine.hangUp()} />
+                <CallKey icon={ArrowsInSimpleIcon} label={t('callMinimize')} onClick={() => engine.minimize(true)} />
+              </>
+            )}
           </div>
-        ) : (
-          !over && (
-            <>
-              <div className="call-keys two-keys">
-                <Button
-                  tall
-                  kind="ghost"
-                  icon={s.muted ? MicrophoneSlashIcon : MicrophoneIcon}
-                  aria-pressed={s.muted}
-                  onClick={() => engine.toggleMute()}
-                >
-                  {t('callMute')}
-                </Button>
-                <Button tall kind="ghost" icon={ArrowsInSimpleIcon} onClick={() => engine.minimize(true)}>
-                  {t('callMinimize')}
-                </Button>
-              </div>
-              <Button tall wide className="end-call" icon={PhoneDisconnectIcon} onClick={() => engine.hangUp()}>
-                {t('callHangUp')}
-              </Button>
-            </>
-          )
         )}
       </div>
     </Dialog>
+  );
+}
+
+/** One of the round keys of a call, its word below it. */
+function CallKey({
+  icon: I,
+  label,
+  tone = '',
+  pressed,
+  onClick,
+}: {
+  icon: Icon;
+  label: string;
+  tone?: 'hang' | 'take' | '';
+  pressed?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" className={`call-key ${tone}`} aria-pressed={pressed} onClick={onClick}>
+      <span aria-hidden>
+        <I size={30} weight="fill" />
+      </span>
+      {label}
+    </button>
   );
 }
 
@@ -144,7 +147,9 @@ function CallPill({ state: s }: { state: CallState }) {
     <div className="call-pill" role="region" aria-label={t('callLiveWith', { name: other.name })}>
       <button type="button" onClick={() => engine.minimize(false)} title={t('callOpen')}>
         <PhoneIcon size={18} weight="fill" aria-hidden />
-        <b className="clip">{other.name}</b>
+        <b className="clip" dir="auto">
+          {other.name}
+        </b>
         <span>{talk ?? t('callConnecting')}</span>
         <span className="sr">{t('callOpen')}</span>
       </button>

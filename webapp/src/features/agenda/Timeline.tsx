@@ -1,10 +1,11 @@
-import { MosqueIcon, WarningCircleIcon } from '@phosphor-icons/react';
+import { MosqueIcon, WarningCircleIcon } from '../../ui/icons';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
 import { useSession } from '../../app/session';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
+import { useMedia } from '../../lib/media';
 import { lanes } from '../../lib/lanes';
 import { addDays, addMinutes, atMinute, fridayPrayer, minuteOfDay, prayerClash, sameDay } from '../../lib/time';
 import { useAct } from '../../ui/kit';
@@ -41,7 +42,8 @@ export function Timeline({
   const act = useAct();
   const now = useNow();
   /** Pixels: one day alone has room for its names. */
-  const hour = days.length > 1 ? 64 : 96;
+  const phone = useMedia('(max-width: 767px)');
+  const hour = days.length > 1 ? 64 : phone ? 76 : 96;
   const scroll = useRef<HTMLDivElement>(null);
   const [moving, setMoving] = useState<Moving | null>(null);
   const [slot, setSlot] = useState<Date | null>(null);
@@ -81,7 +83,10 @@ export function Timeline({
       dragged.current = true;
       const delta = Math.round(((dy / hour) * 60) / snap) * snap;
       if (resize) {
-        next = { ...next, minutes: Math.max(snap, Math.min(a.minutes + delta, 24 * 60 - minuteOfDay(a.start))) };
+        next = {
+          ...next,
+          minutes: Math.max(snap, Math.min(a.minutes + delta, 24 * 60 - minuteOfDay(a.start))),
+        };
       } else {
         const to = Math.max(0, Math.min(days.length - 1, at + Math.round(dx / col)));
         const minute = Math.max(first * 60, Math.min(minuteOfDay(a.start) + delta, last * 60 - a.minutes));
@@ -151,7 +156,12 @@ export function Timeline({
         )}
         <div
           className="cal-grid"
-          style={{ gridTemplateColumns: columns, height: (last - first) * hour + 24, paddingBlockStart: 12, ['--hour' as string]: `${hour}px` }}
+          style={{
+            gridTemplateColumns: columns,
+            height: (last - first) * hour + 24,
+            paddingBlockStart: 12,
+            ['--hour' as string]: `${hour}px`,
+          }}
         >
           <div className="cal-hours" aria-hidden>
             {Array.from({ length: last - first }, (_, i) => (
@@ -163,9 +173,7 @@ export function Timeline({
           {days.map((d) => {
             const today = sameDay(d, now);
             const prayer = fridayPrayer(d, settings);
-            const placed = lanes(
-              shown.filter((a) => sameDay(a.start, d)).map((a) => ({ a, start: a.start, end: endOf(a) })),
-            );
+            const placed = lanes(shown.filter((a) => sameDay(a.start, d)).map((a) => ({ a, start: a.start, end: endOf(a) })));
             return (
               <div
                 key={d.getTime()}
@@ -179,10 +187,13 @@ export function Timeline({
                 {prayer && (
                   <div
                     className="prayer"
-                    style={{ insetBlockStart: top(prayer.start), height: top(prayer.end) - top(prayer.start) }}
+                    style={{
+                      insetBlockStart: top(prayer.start),
+                      height: top(prayer.end) - top(prayer.start),
+                    }}
                     title={t('fridayPrayer')}
                   >
-                    <MosqueIcon size={17} weight="bold" aria-hidden />
+                    <MosqueIcon size={17} aria-hidden />
                     <span className={week ? 'sr' : ''}>{t('fridayPrayer')}</span>
                   </div>
                 )}
@@ -195,7 +206,7 @@ export function Timeline({
                   const height = Math.max(24, (a.minutes / 60) * hour - 3);
                   const c = cats.get(a.categoryId);
                   const look = lookOf(a, c, i18n);
-                  const tiny = height < 50;
+                  const tiny = height < (week ? 40 : 50);
                   return (
                     <button
                       key={a.id}
@@ -212,14 +223,14 @@ export function Timeline({
                       onPointerDown={(e) => drag(e, a)}
                       onClick={() => !dragged.current && onOpen(a)}
                     >
-                      <time>{week ? hm(a.start) : range(a.start, endOf(a))}</time>
                       <b className="clip" dir="auto">
                         {a.urgent && (
                           <WarningCircleIcon size={14} weight="fill" className="urgent-mark" aria-label={t('urgentPill')} />
                         )}
                         {a.visitorName}
                       </b>
-                      {!week && height >= 60 && of === 1 && (
+                      {!(week && tiny) && <time>{week || tiny ? hm(a.start) : range(a.start, endOf(a))}</time>}
+                      {!week && !phone && height >= 60 && of === 1 && (
                         <span className="ev-pills">
                           <AppointmentPill appointment={a} category={c} />
                         </span>
@@ -229,7 +240,12 @@ export function Timeline({
                   );
                 })}
                 {today && minuteOfDay(now) >= first * 60 && minuteOfDay(now) < last * 60 && (
-                  <div className="nowline" style={{ insetBlockStart: top(now) }} aria-hidden />
+                  <div
+                    className={`nowline ${week ? '' : 'timed'}`}
+                    data-time={hm(now)}
+                    style={{ insetBlockStart: top(now) }}
+                    aria-hidden
+                  />
                 )}
               </div>
             );

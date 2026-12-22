@@ -6,8 +6,8 @@ import {
   SidebarSimpleIcon,
   SignOutIcon,
   SquaresFourIcon,
-} from '@phosphor-icons/react';
-import { Fragment, useEffect, useRef, useState } from 'react';
+} from '../ui/icons';
+import { type CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { roleKey } from '../data/roles';
 import { useI18n } from '../i18n';
@@ -108,13 +108,8 @@ function ModeRow({ iconOnly }: { iconOnly?: boolean }) {
   const I = simple ? DotsNineIcon : SquaresFourIcon;
   const word = t(simple ? 'navShowAll' : 'navSimpleMode');
   return (
-    <button
-      type="button"
-      className="mode-row"
-      title={iconOnly ? word : undefined}
-      onClick={toggle}
-    >
-      <I size={18} weight="bold" aria-hidden />
+    <button type="button" className="mode-row" title={iconOnly ? word : undefined} onClick={toggle}>
+      <I size={18} aria-hidden />
       <span className={iconOnly ? 'sr' : ''}>
         <b>{word}</b>
         <small>{t(simple ? 'navShowAllHint' : 'navSimpleHint')}</small>
@@ -141,7 +136,9 @@ function Me({ folded }: { folded?: boolean }) {
       </span>
       {!folded && (
         <div>
-          <b className="clip" dir="auto">{user.displayName}</b>
+          <b className="clip" dir="auto">
+            {user.displayName}
+          </b>
           <small className="clip">{user.role === 'superAdmin' && user.email ? user.email : t(roleKey[user.role])}</small>
         </div>
       )}
@@ -153,11 +150,11 @@ function Me({ folded }: { folded?: boolean }) {
           title={t('webChangePassword')}
           onClick={() => setChanging(true)}
         >
-          <LockKeyIcon size={20} weight="bold" aria-hidden />
+          <LockKeyIcon size={20} aria-hidden />
         </button>
       )}
       <button type="button" className="dots" aria-label={t('signOut')} title={t('signOut')} onClick={signOut}>
-        <SignOutIcon size={20} weight="bold" className="flip" aria-hidden />
+        <SignOutIcon size={20} className="flip" aria-hidden />
       </button>
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
     </div>
@@ -186,7 +183,9 @@ function Sidebar({ onFind }: { onFind: () => void }) {
         </span>
         {!folded && (
           <div>
-            <b className="clip" dir="auto">Smart Secretariat</b>
+            <b className="clip" dir="auto">
+              Smart Secretariat
+            </b>
             <small className="clip">{pick(s.ministryFr, s.ministryAr)}</small>
           </div>
         )}
@@ -201,12 +200,12 @@ function Sidebar({ onFind }: { onFind: () => void }) {
             setFolded(!folded);
           }}
         >
-          <SidebarSimpleIcon size={19} weight="bold" className="flip" aria-hidden />
+          <SidebarSimpleIcon size={19} className="flip" aria-hidden />
         </button>
       </div>
       {!alone && (
         <button type="button" className="find" aria-label={t('searchButton')} onClick={onFind}>
-          <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={18} aria-hidden />
           {!folded && (
             <>
               {t('searchButton')}
@@ -240,16 +239,22 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
   const more = pages.some((p) => counts[p.path]?.count && !tabs.includes(p));
   // One page needs no bar: the way out is in its header.
   if (pages.length < 2) return null;
-  const away = !tabs.some((p) => p.path === pathname);
+  const at = tabs.findIndex((p) => p.path === pathname);
+  const away = at < 0;
   return (
     <>
-      <nav className="tabs" aria-label={t('webMainNav')}>
+      <nav
+        className="tabs"
+        aria-label={t('webMainNav')}
+        style={{ '--n': tabs.length + 1, '--at': away ? tabs.length : at } as CSSProperties}
+      >
+        <i className="glider" aria-hidden />
         {tabs.map((p) => (
           <NavLink key={p.path} to={p.path} end>
             {({ isActive }) => (
               <>
                 <span className="ico">
-                  <p.icon size={24} weight={isActive ? 'fill' : 'bold'} aria-hidden />
+                  <p.icon size={24} weight={isActive ? 'fill' : undefined} aria-hidden />
                   {!!counts[p.path]?.count && (
                     <span className="dot-badge" aria-hidden>
                       {counts[p.path].count}
@@ -263,7 +268,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
         ))}
         <button type="button" aria-haspopup="dialog" aria-current={away ? 'page' : undefined} onClick={() => setMenu(true)}>
           <span className="ico">
-            <ListIcon size={24} weight={away ? 'fill' : 'bold'} aria-hidden />
+            <ListIcon size={24} weight={away ? 'fill' : undefined} aria-hidden />
             {more && <i className="more-dot" />}
           </span>
           {t('menu')}
@@ -280,7 +285,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
               onFind();
             }}
           >
-            <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+            <MagnifyingGlassIcon size={18} aria-hidden />
             {t('searchButton')}
           </button>
           <OfficeSwitch />
@@ -304,11 +309,11 @@ export function Shell() {
   const [finding, setFinding] = useState(false);
   useEffect(() => {
     // A new page starts at its top, and keyboards and readers start in it.
+    window.scrollTo(0, 0);
     if (first.current) {
       first.current = false;
       return;
     }
-    window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => {
@@ -320,6 +325,20 @@ export function Shell() {
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
+  }, []);
+  useEffect(() => {
+    // In a row that slides, the chosen chip moves to the middle.
+    const centre = (e: MouseEvent) => {
+      const chip = (e.target as Element).closest?.('.chip');
+      const row = chip?.parentElement;
+      if (!chip || !row || row.scrollWidth <= row.clientWidth + 1) return;
+      const a = chip.getBoundingClientRect();
+      const b = row.getBoundingClientRect();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), behavior: still ? 'auto' : 'smooth' });
+    };
+    document.addEventListener('click', centre);
+    return () => document.removeEventListener('click', centre);
   }, []);
   return (
     <div className="frame">

@@ -1,4 +1,4 @@
-import { LockKeyIcon, SignOutIcon, TranslateIcon } from '@phosphor-icons/react';
+import { LockKeyIcon, SignOutIcon, TranslateIcon } from '../ui/icons';
 import { useState } from 'react';
 import { usePages } from '../app/pages';
 import { useSession, useUser } from '../app/session';
@@ -22,10 +22,22 @@ export function UserMenu() {
         label={user.displayName}
         items={[
           ...(alone
-            ? [{ label: ar ? 'Français' : 'العربية', icon: TranslateIcon, onPick: () => setLang(ar ? 'fr' : 'ar') }]
+            ? [
+                {
+                  label: ar ? 'Français' : 'العربية',
+                  icon: TranslateIcon,
+                  onPick: () => setLang(ar ? 'fr' : 'ar'),
+                },
+              ]
             : []),
           ...(auth.changeSecret
-            ? [{ label: t('webChangePassword'), icon: LockKeyIcon, onPick: () => setChanging(true) }]
+            ? [
+                {
+                  label: t('webChangePassword'),
+                  icon: LockKeyIcon,
+                  onPick: () => setChanging(true),
+                },
+              ]
             : []),
           { label: t('signOut'), icon: SignOutIcon, onPick: signOut },
         ]}

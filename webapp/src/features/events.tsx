@@ -1,14 +1,14 @@
+import type { Icon } from '../ui/glyph';
 import {
   AirplaneTiltIcon,
   BellIcon,
   ConfettiIcon,
   FlagIcon,
   HandshakeIcon,
-  type Icon,
   UserIcon,
   UsersFourIcon,
   WarningCircleIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { isVisit } from '../data/events';
 import type { Appointment, EventKind, VisitorCategory } from '../data/models';
 import { type I18n, useI18n } from '../i18n';
@@ -64,13 +64,7 @@ export function UrgentPill() {
   );
 }
 /** The category or the kind, and « Urgent » when it is. */
-export function AppointmentPill({
-  appointment: a,
-  category,
-}: {
-  appointment: Appointment;
-  category?: VisitorCategory;
-}) {
+export function AppointmentPill({ appointment: a, category }: { appointment: Appointment; category?: VisitorCategory }) {
   return (
     <>
       {isVisit(a) ? <CategoryPill category={category} detail={a.categoryDetail} /> : <KindPill kind={a.kind!} />}
@@ -94,7 +88,11 @@ export function UrgencyChoice({ urgent, onChange }: { urgent: boolean; onChange:
         onChange={(v) => onChange(v === 'urgent')}
         options={[
           { value: 'normal', label: t('urgencyNormal'), icon: BellIcon },
-          { value: 'urgent', label: t('urgencyUrgent'), icon: WarningCircleIcon },
+          {
+            value: 'urgent',
+            label: t('urgencyUrgent'),
+            icon: WarningCircleIcon,
+          },
         ]}
       />
     </div>

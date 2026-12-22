@@ -1,4 +1,5 @@
-import { BellRingingIcon, CalendarBlankIcon, ArmchairIcon, type Icon, SignOutIcon, TicketIcon, XIcon } from '@phosphor-icons/react';
+import type { Icon } from '../ui/glyph';
+import { BellRingingIcon, CalendarBlankIcon, ArmchairIcon, SignOutIcon, TicketIcon, XIcon } from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -14,10 +15,23 @@ import { Button, Dialog, Portrait, Square, type Tone } from '../ui/kit';
 import { usePageTitle } from '../ui/tools';
 import { protocolIcon } from './protocol';
 
-const officeKey: Record<OfficeId, string> = { minister: 'wallOfficeMinister', sg: 'wallOfficeSg' };
+const officeKey: Record<OfficeId, string> = {
+  minister: 'wallOfficeMinister',
+  sg: 'wallOfficeSg',
+};
 
 /** The hall speaks both languages at once, French first. */
-function Both({ k, args, as: Tag = 'p', className = '' }: { k: string; args?: Record<string, string>; as?: 'p' | 'h1' | 'h2'; className?: string }) {
+function Both({
+  k,
+  args,
+  as: Tag = 'p',
+  className = '',
+}: {
+  k: string;
+  args?: Record<string, string>;
+  as?: 'p' | 'h1' | 'h2';
+  className?: string;
+}) {
   return (
     <Tag className={`both ${className}`}>
       <span lang="fr">{translate('fr', k, args)}</span>
@@ -28,7 +42,12 @@ function Both({ k, args, as: Tag = 'p', className = '' }: { k: string; args?: Re
   );
 }
 const longDate = (d: Date, locale: string) => {
-  const s = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  const s = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(d);
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
@@ -41,10 +60,7 @@ export function WallPage() {
   const sg = on('sgOffice');
   const minister = useOfficeDay('minister');
   const second = useOfficeDay('sg', sg);
-  const board = wallBoard(now, [
-    { office: 'minister', ...minister },
-    ...(sg ? [{ office: 'sg' as const, ...second }] : []),
-  ]);
+  const board = wallBoard(now, [{ office: 'minister', ...minister }, ...(sg ? [{ office: 'sg' as const, ...second }] : [])]);
   const people = usePeople().data ?? [];
   const heads: Record<OfficeId, Person | undefined> = {
     minister: people.find((p) => p.role === 'minister'),
@@ -97,12 +113,18 @@ export function WallPage() {
           )}
           {event && EventIcon && (
             <div className="wall-event">
-              <EventIcon size="1.5em" weight="bold" aria-hidden />
+              <EventIcon size="1.5em" aria-hidden />
               {event.kind === 'nationalDay' ? (
                 <p className="both">
-                  <span lang="fr">{translate('fr', 'protocolNationalDay', { country: event.nameFr })}</span>
+                  <span lang="fr">
+                    {translate('fr', 'protocolNationalDay', {
+                      country: event.nameFr,
+                    })}
+                  </span>
                   <span lang="ar" dir="rtl">
-                    {translate('ar', 'protocolNationalDay', { country: event.nameAr })}
+                    {translate('ar', 'protocolNationalDay', {
+                      country: event.nameAr,
+                    })}
                   </span>
                 </p>
               ) : (
@@ -126,7 +148,7 @@ export function WallPage() {
               {heads[call.office] && <WallPortrait person={heads[call.office]!} />}
               <div>
                 <div className="wall-now">
-                  <BellRingingIcon size="1.4em" weight="bold" aria-hidden />
+                  <BellRingingIcon size="1.4em" aria-hidden />
                   <Both k="wallCalling" />
                 </div>
                 <Both k={officeKey[call.office]} as="h2" />
@@ -141,7 +163,7 @@ export function WallPage() {
             <>
               <div>
                 <span className="wall-badge" aria-hidden>
-                  <TicketIcon size="2em" weight="bold" />
+                  <TicketIcon size="2em" />
                 </span>
                 <Both k="wallPatience" className="wall-patience" />
               </div>
@@ -239,21 +261,14 @@ function Corner() {
         title={label}
         onClick={() => (alone ? setAsking(true) : void go('/'))}
       >
-        <I size={15} weight="bold" aria-hidden />
+        <I size={15} aria-hidden />
       </button>
       {asking && (
         <Dialog
           narrow
           title={t('wallSignOutTitle')}
           onClose={() => setAsking(false)}
-          foot={
-            <>
-              <Button kind="ghost" onClick={() => setAsking(false)}>
-                {t('cancel')}
-              </Button>
-              <Button onClick={() => void auth.signOut()}>{t('signOut')}</Button>
-            </>
-          }
+          foot={<Button onClick={() => void auth.signOut()}>{t('signOut')}</Button>}
         >
           <p>{t('wallSignOutBody')}</p>
         </Dialog>

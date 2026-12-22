@@ -1,4 +1,5 @@
-import { ArrowRightIcon, type Icon } from '@phosphor-icons/react';
+import type { Icon } from './glyph';
+import { CaretRightIcon } from './icons';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BoxTitle, Square, type Tone } from './kit';
@@ -62,7 +63,19 @@ export function FigureTile({
 }
 
 /** The icon and its figure, then what it counts; it opens its page. */
-export const StatTile = ({ icon, tone, label, value, to }: { icon: Icon; tone: Tone; label: string; value: number; to: string }) => (
+export const StatTile = ({
+  icon,
+  tone,
+  label,
+  value,
+  to,
+}: {
+  icon: Icon;
+  tone: Tone;
+  label: string;
+  value: number;
+  to: string;
+}) => (
   <Link className={`box figure-tile stat tone-${tone}`} to={to}>
     <span>
       <Square icon={icon} tone={tone} />
@@ -70,7 +83,7 @@ export const StatTile = ({ icon, tone, label, value, to }: { icon: Icon; tone: T
     </span>
     <span>
       <b>{label}</b>
-      <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+      <CaretRightIcon size={14} className="flip" aria-hidden />
     </span>
   </Link>
 );

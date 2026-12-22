@@ -1,31 +1,36 @@
+import type { Icon } from '../../ui/glyph';
 import {
   BuildingsIcon,
   CheckIcon,
   CircleIcon,
-  ClockIcon,
   HourglassIcon,
-  type Icon,
-  MapPinIcon,
   PencilSimpleIcon,
   PlusIcon,
-  PresentationIcon,
   ProhibitIcon,
   QuestionIcon,
   SealCheckIcon,
   TrashIcon,
   UserSwitchIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useOrgans, usePeople } from '../../app/data';
 import { useSession, useUser } from '../../app/session';
 import { useOfficeName } from '../../app/words';
 import { sharedMeeting } from '../../data/events';
-import { endOf, isMeetingLive, type Meeting, type MeetingInvitee, type MeetingResponse, type Organ, type Person } from '../../data/models';
+import {
+  endOf,
+  isMeetingLive,
+  type Meeting,
+  type MeetingInvitee,
+  type MeetingResponse,
+  type Organ,
+  type Person,
+} from '../../data/models';
 import { handlesAudiences } from '../../data/roles';
 import { useI18n } from '../../i18n';
-import { Button, Dialog, Fact, Pill, Portrait, type Tone, useAct } from '../../ui/kit';
+import { Button, Dialog, Fact, Pill, Portrait, type Tone, useAct, FactBox } from '../../ui/kit';
 import { NoteDialog } from '../../ui/NoteDialog';
 import { UrgentPill } from '../events';
 import { SpeechBox } from '../speeches/speech';
@@ -70,7 +75,9 @@ function State({ meeting: m }: { meeting: Meeting }) {
 /** A calendar leaf: the month, then the day in large figures. */
 function Leaf({ meeting: m }: { meeting: Meeting }) {
   const { lang } = useI18n();
-  const month = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'fr-FR', { month: 'short' });
+  const month = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'fr-FR', {
+    month: 'short',
+  });
   return (
     <span className={`leaf ${m.cancelled ? '' : 'on'}`} aria-hidden>
       <small>{month.format(m.start)}</small>
@@ -106,7 +113,7 @@ function Faces({ meeting: m }: { meeting: Meeting }) {
           return (
             n > 0 && (
               <li key={r} className={`tone-${tone}`} title={t(word)}>
-                <I size={16} weight="bold" aria-hidden />
+                <I size={16} aria-hidden />
                 {n} <span className="sr">{t(word)}</span>
               </li>
             )
@@ -156,7 +163,7 @@ export function MeetingCard({
             {m.location && <span dir="auto">{m.location}</span>}
             {organs.length > 0 && (
               <b>
-                <BuildingsIcon size={15} weight="bold" aria-hidden />
+                <BuildingsIcon size={15} aria-hidden />
                 {organs.map(monogram).join(' · ')}
               </b>
             )}
@@ -197,7 +204,7 @@ function AnswerBar({ meeting: m, me }: { meeting: Meeting; me: MeetingInvitee })
               aria-pressed={on}
               onClick={() => (r === 'represented' ? setAsking(true) : void act(() => api.answerMeeting(m, r)))}
             >
-              {on && <I size={16} weight="bold" aria-hidden />}
+              {on && <I size={16} aria-hidden />}
               {t(word)}
             </button>
           );
@@ -250,37 +257,18 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
       <h3 dir="auto" className="detail-title">
         {m.title}
       </h3>
-      <ul className="lines">
-        <li>
-          <ClockIcon size={18} weight="bold" aria-hidden />
-          {longDay(m.start)}
-          {ar ? '، ' : ', '}
-          {range(m.start, endOf(m))}
-        </li>
-        {m.location && (
-          <li>
-            <MapPinIcon size={18} weight="bold" aria-hidden />
-            <span dir="auto">{m.location}</span>
-          </li>
-        )}
-        {m.createdBy && (
-          <li>
-            <PresentationIcon size={18} weight="bold" aria-hidden />
-            {t('chairedBy', { name: officeName(m.createdBy) })}
-          </li>
-        )}
-        {organs.length > 0 && (
-          <li>
-            <BuildingsIcon size={18} weight="bold" aria-hidden />
-            {organs.map((o) => pick(o.nameFr, o.nameAr)).join(' · ')}
-          </li>
-        )}
-      </ul>
+      <FactBox
+        facts={[
+          [t('meetingWhen'), `${longDay(m.start)}${ar ? '، ' : ', '}${range(m.start, endOf(m))}`],
+          [t('locationLabel'), m.location],
+          [t('meetingChair'), m.createdBy && officeName(m.createdBy)],
+          [t('bodiesLabel'), organs.map((o) => pick(o.nameFr, o.nameAr)).join(' · ')],
+        ]}
+      />
       {me && !over && !m.cancelled && <AnswerBar meeting={m} me={me} />}
       {!m.cancelled && <SpeechBox event={sharedMeeting(m)} />}
       {points.length > 0 && (
-        <section className="sect">
-          <h4 className="kicker">{t('agendaSection')}</h4>
+        <FactBox title={t('agendaSection')}>
           <ol className="points">
             {points.map((p, i) => (
               <li key={i} dir="auto">
@@ -288,12 +276,9 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
               </li>
             ))}
           </ol>
-        </section>
+        </FactBox>
       )}
-      <section className="sect">
-        <h4 className="kicker">
-          {t('participants')} <span>{m.invitees.length}</span>
-        </h4>
+      <FactBox title={t('participants')} count={m.invitees.length}>
         <ul className="invitees">
           {m.invitees.map((i) => {
             const [word, tone, icon] = answers[i.response];
@@ -317,10 +302,10 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
             );
           })}
         </ul>
-      </section>
+      </FactBox>
       {m.guests?.length > 0 && (
-        <section className="sect">
-          <h4 className="kicker">{t('outsideGuests')}</h4>
+        <FactBox title={t('outsideGuests')} count={m.guests.length}>
+          <p className="hint-line">{t('outsideHint')}</p>
           <ul className="invitees">
             {m.guests.map((g, i) => (
               <li key={i}>
@@ -334,19 +319,15 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
               </li>
             ))}
           </ul>
-          <p className="muted" style={{ fontSize: '0.8125rem', marginBlockStart: 8 }}>
-            {t('outsideHint')}
-          </p>
-        </section>
+        </FactBox>
       )}
       {!m.cancelled && (started || decisions.length > 0) && (
-        <section className="sect">
-          <h4 className="kicker">{t('decisions')}</h4>
+        <FactBox title={t('decisions')} count={decisions.length}>
           {decisions.length ? (
             <ul className="decisions">
               {decisions.map((d) => (
-                <li key={d.id} className="inner">
-                  <CheckIcon size={18} weight="bold" aria-hidden />
+                <li key={d.id}>
+                  <CheckIcon size={18} aria-hidden />
                   <div>
                     <p dir="auto">{d.text}</p>
                     <small>
@@ -366,16 +347,16 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
                       aria-label={t('webRemove', { name: d.text })}
                       onClick={() => void act(() => api.removeDecision(m, d.id))}
                     >
-                      <TrashIcon size={18} weight="bold" aria-hidden />
+                      <TrashIcon size={18} aria-hidden />
                     </button>
                   )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="muted">{t('noDecisions')}</p>
+            <p className="hint-line">{t('noDecisions')}</p>
           )}
-        </section>
+        </FactBox>
       )}
       {editable && (
         <div className="detail-acts">
@@ -384,7 +365,12 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
               <Button wide icon={PlusIcon} onClick={() => setOpen('decide')}>
                 {t('addDecision')}
               </Button>
-              <Button wide kind="outline" icon={SealCheckIcon} onClick={() => void act(() => api.closeMeeting(m), t('meetingClosed'))}>
+              <Button
+                wide
+                kind="outline"
+                icon={SealCheckIcon}
+                onClick={() => void act(() => api.closeMeeting(m), t('meetingClosed'))}
+              >
                 {t('closeMinutes')}
               </Button>
             </>

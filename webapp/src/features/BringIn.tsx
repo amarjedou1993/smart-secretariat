@@ -1,4 +1,4 @@
-import { BellRingingIcon, DeskIcon, XIcon } from '@phosphor-icons/react';
+import { BellRingingIcon, DeskIcon, XIcon } from '../ui/icons';
 import { useState } from 'react';
 import { usePresence, useSummons } from '../app/data';
 import { useCallTargets } from '../app/entrusted';
@@ -18,16 +18,26 @@ export function BringIn() {
   const targets = useCallTargets();
   if (!targets.length) return null;
   return (
-    <section className="box bring">
+    <section className="box open bring">
       <div className="box-head">
-        <BoxTitle icon={BellRingingIcon} tone="people">{t('bringIn')}</BoxTitle>
+        <BoxTitle icon={BellRingingIcon} tone="people">
+          {t('bringIn')}
+        </BoxTitle>
       </div>
-      <ul style={{ '--n': targets.length } as React.CSSProperties}>
-        {targets.map((p) => (
-          <Target key={p?.id ?? 'desk'} person={p} />
-        ))}
-      </ul>
+      <CallTargets />
     </section>
+  );
+}
+
+/** Whom one tap calls: side by side, or in [columns]. */
+export function CallTargets({ columns }: { columns?: number }) {
+  const targets = useCallTargets();
+  return (
+    <ul className="targets" style={{ '--n': columns ?? targets.length } as React.CSSProperties}>
+      {targets.map((p) => (
+        <Target key={p?.id ?? 'desk'} person={p} />
+      ))}
+    </ul>
   );
 }
 
@@ -77,13 +87,19 @@ function Target({ person: p }: { person: Person | null }) {
             title={t('bringInCancel')}
             onClick={() => void act(() => api.withdrawSummon(open))}
           >
-            <XIcon size={18} weight="bold" aria-hidden />
+            <XIcon size={18} aria-hidden />
           </button>
         </>
       ) : (
-        <button type="button" className="call" aria-label={t('bringInPerson', { name: title })} aria-busy={sending || undefined} onClick={() => void call()}>
+        <button
+          type="button"
+          className="call"
+          aria-label={t('bringInPerson', { name: title })}
+          aria-busy={sending || undefined}
+          onClick={() => void call()}
+        >
           {words}
-          <BellRingingIcon size={20} weight="bold" className="ring-ico" aria-hidden />
+          <BellRingingIcon size={20} className="ring-ico" aria-hidden />
         </button>
       )}
     </li>

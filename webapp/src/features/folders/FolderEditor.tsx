@@ -1,4 +1,3 @@
-import { CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useDirectorates } from '../../app/data';
@@ -8,6 +7,7 @@ import type { FolderPriority, SignFolder } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { dateValue, fromValues } from '../../lib/time';
 import { Button, Chips, Dialog, Field, useSubmit } from '../../ui/kit';
+import { MomentField } from '../../ui/moment';
 
 /** Office hours end at 17:00: a folder « for that day » is late after it. */
 const endOfDay = '17:00';
@@ -54,14 +54,9 @@ export function FolderEditor({ existing, onClose }: { existing?: SignFolder; onC
       title={t(existing ? 'folderEditTitle' : 'folderNew')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={CheckIcon} busy={busy} onClick={save}>
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t('save')}
+        </Button>
       }
     >
       <div className="form">
@@ -78,7 +73,10 @@ export function FolderEditor({ existing, onClose }: { existing?: SignFolder; onC
           value={from}
           onChange={setFrom}
           error={tried ? errFrom : undefined}
-          options={directorates.map((d) => ({ value: d.id, label: pick(d.nameFr, d.nameAr) }))}
+          options={directorates.map((d) => ({
+            value: d.id,
+            label: pick(d.nameFr, d.nameAr),
+          }))}
         />
         <Chips
           label={t('folderPriority')}
@@ -90,7 +88,7 @@ export function FolderEditor({ existing, onClose }: { existing?: SignFolder; onC
             { value: 'veryUrgent', label: t('folderPriorityVeryUrgent') },
           ]}
         />
-        <Field label={t('folderDue')} type="date" min={dateValue(now)} value={due} onChange={setDue} />
+        <MomentField label={t('folderDue')} min={dateValue(now)} optional date={due} onDate={setDue} />
         <Field
           multiline
           label={t('folderNote', { head })}

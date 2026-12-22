@@ -1,37 +1,15 @@
-import {
-  ArrowCounterClockwiseIcon,
-  CalendarDotsIcon,
-  MagnifyingGlassIcon,
-  PlusIcon,
-  TrashIcon,
-} from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon, CalendarDotsIcon, MagnifyingGlassIcon, PlusIcon, TrashIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useSettings, useToday } from '../app/data';
 import { useSession } from '../app/session';
-import {
-  nextDate,
-  protocolCalendar,
-  type ProtocolDay,
-  type ProtocolKind,
-  protocolKinds,
-} from '../data/protocol';
+import { nextDate, protocolCalendar, type ProtocolDay, type ProtocolKind, protocolKinds } from '../data/protocol';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
 import { hijriMonthNames, hijriOf } from '../lib/time';
-import {
-  Button,
-  Chips,
-  Dialog,
-  Empty,
-  Field,
-  Pill,
-  Segmented,
-  Select,
-  useAct,
-  useSubmit,
-} from '../ui/kit';
+import { Button, Chips, Dialog, Empty, Field, Pill, Segmented, useAct, useSubmit } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { protocolIcon, protocolKindKey, protocolTone } from './protocol';
+import { Select } from '../ui/select';
 
 const soonDays = 7;
 
@@ -60,7 +38,7 @@ function Calendar({ editable }: { editable?: boolean }) {
       <div className="toolbar">
         <label className="search grow">
           <span className="sr">{t('protocolSearch')}</span>
-          <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"
@@ -75,7 +53,11 @@ function Calendar({ editable }: { editable?: boolean }) {
             icon={ArrowCounterClockwiseIcon}
             onClick={() => {
               const before = s.protocolDays!;
-              void act(() => save(null), t('protocolRestored'), () => save(before));
+              void act(
+                () => save(null),
+                t('protocolRestored'),
+                () => save(before),
+              );
             }}
           >
             {t('protocolRestore')}
@@ -94,7 +76,10 @@ function Calendar({ editable }: { editable?: boolean }) {
           value={kind}
           onChange={setKind}
           options={[
-            { value: 'all' as const, label: `${t('auditAll')} · ${all.length}` },
+            {
+              value: 'all' as const,
+              label: `${t('auditAll')} · ${all.length}`,
+            },
             ...protocolKinds.map((k) => ({
               value: k,
               label: `${t(protocolKindKey[k])} · ${all.filter((d) => d.kind === k).length}`,
@@ -110,19 +95,21 @@ function Calendar({ editable }: { editable?: boolean }) {
       )}
       <div className="stack">
         {months.map((m) => (
-          <section key={m} className="box">
+          <section key={m} className="part">
             <div className="box-head">
               <h2 className="group-title">{m}</h2>
             </div>
-            <ul className="protocol-days">
-              {rows
-                .filter((r) => month(r.date) === m)
-                .map((r) => (
-                  <li key={r.day.id}>
-                    <DayCard {...r} onEdit={editable ? () => setEditing(r.day) : undefined} />
-                  </li>
-                ))}
-            </ul>
+            <div className="box">
+              <ul className="protocol-days">
+                {rows
+                  .filter((r) => month(r.date) === m)
+                  .map((r) => (
+                    <li key={r.day.id}>
+                      <DayCard {...r} onEdit={editable ? () => setEditing(r.day) : undefined} />
+                    </li>
+                  ))}
+              </ul>
+            </div>
           </section>
         ))}
       </div>
@@ -143,7 +130,10 @@ export function useDaysAway() {
   const today = useToday();
   return (date: Date) => {
     const n = Math.round((date.getTime() - today.getTime()) / 86_400_000);
-    return { n, label: t(n === 0 ? 'today' : n === 1 ? 'protocolTomorrow' : 'protocolInDays', { count: n }) };
+    return {
+      n,
+      label: t(n === 0 ? 'today' : n === 1 ? 'protocolTomorrow' : 'protocolInDays', { count: n }),
+    };
   };
 }
 
@@ -245,7 +235,11 @@ function Editor({
             onClick={() => {
               setTried(true);
               if (!d.nameFr.trim() || !d.nameAr.trim()) return;
-              const clean = { ...d, nameFr: d.nameFr.trim(), nameAr: d.nameAr.trim() };
+              const clean = {
+                ...d,
+                nameFr: d.nameFr.trim(),
+                nameAr: d.nameAr.trim(),
+              };
               void submit(() => onSave(clean), t('protocolSaved'));
             }}
           >
@@ -260,7 +254,11 @@ function Editor({
           label={t('webProtocolKinds')}
           value={d.kind}
           onChange={(kind) => patch({ kind })}
-          options={protocolKinds.map((k) => ({ value: k, label: t(protocolKindKey[k]), icon: protocolIcon[k] }))}
+          options={protocolKinds.map((k) => ({
+            value: k,
+            label: t(protocolKindKey[k]),
+            icon: protocolIcon[k],
+          }))}
         />
         <Field
           label={t(country ? 'protocolCountryFr' : 'protocolNameFr')}
@@ -292,7 +290,10 @@ function Editor({
             label={t('protocolDay')}
             value={String(d.day)}
             onChange={(v) => patch({ day: +v })}
-            options={Array.from({ length: daysIn(d) }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
+            options={Array.from({ length: daysIn(d) }, (_, i) => ({
+              value: String(i + 1),
+              label: String(i + 1),
+            }))}
           />
           <Select
             label={t('protocolMonth')}
@@ -300,18 +301,19 @@ function Editor({
             onChange={(v) => patch({ month: +v })}
             options={Array.from({ length: 12 }, (_, i) => ({
               value: String(i + 1),
-              label: d.hijri
-                ? hijriMonthNames[lang][i]
-                : monthName(new Date(2024, i, 1)).replace(/\s*\d+$/, ''),
+              label: d.hijri ? hijriMonthNames[lang][i] : monthName(new Date(2024, i, 1)).replace(/\s*\d+$/, ''),
             }))}
           />
         </div>
-        <p className="muted">{t('protocolNextOn', { date: fullDay(nextDate(d, today, hijriAdjust)) })}</p>
+        <p className="muted">
+          {t('protocolNextOn', {
+            date: fullDay(nextDate(d, today, hijriAdjust)),
+          })}
+        </p>
       </div>
     </Dialog>
   );
 }
 
 /** 29 February exists every four years: it stays allowed. */
-const daysIn = (d: Pick<ProtocolDay, 'hijri' | 'month'>) =>
-  d.hijri ? 30 : new Date(2024, d.month, 0).getDate();
+const daysIn = (d: Pick<ProtocolDay, 'hijri' | 'month'>) => (d.hijri ? 30 : new Date(2024, d.month, 0).getDate());

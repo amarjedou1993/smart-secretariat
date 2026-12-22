@@ -1,18 +1,17 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowCounterClockwiseIcon,
   BellIcon,
   BellRingingIcon,
   ClockCountdownIcon,
   HourglassMediumIcon,
-  type Icon,
   MegaphoneSimpleIcon,
-  PaperPlaneTiltIcon,
   PersonSimpleWalkIcon,
   ProhibitIcon,
   UserCheckIcon,
   WarningCircleIcon,
   WarningIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useMySummons, usePresence } from '../app/data';
 import { useRing } from '../app/entrusted';
@@ -21,8 +20,9 @@ import { useOfficeName } from '../app/words';
 import type { Person, Summon, SummonStatus, SummonUrgency } from '../data/models';
 import { canSummon } from '../data/roles';
 import { useI18n } from '../i18n';
+import { AlertStage } from './stage';
 import { hush } from '../lib/sounds';
-import { Button, Chips, Dialog, Field, Pill, Portrait, type Tone, useAct, useSubmit } from '../ui/kit';
+import { Button, Segmented, Dialog, Field, Pill, Portrait, type Tone, useAct, useSubmit } from '../ui/kit';
 
 const urgencies: Record<SummonUrgency, [string, Tone, Icon]> = {
   normal: ['urgencyNormal', 'muted', BellIcon],
@@ -77,18 +77,9 @@ export function SummonDialog({ person: p, onClose }: { person: Person; onClose: 
       title={t('summon')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button
-            icon={PaperPlaneTiltIcon}
-            busy={busy}
-            onClick={() => void submit(() => api.summon(office, p, urgency, note), t('summonSent'))}
-          >
-            {t('send')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={() => void submit(() => api.summon(office, p, urgency, note), t('summonSent'))}>
+          {t('send')}
+        </Button>
       }
     >
       <div className="form">
@@ -101,18 +92,20 @@ export function SummonDialog({ person: p, onClose }: { person: Person; onClose: 
         </div>
         {(presence === 'away' || presence === 'meeting') && (
           <p className={`note tone-${presence === 'away' ? 'urgent' : 'accent'}`}>
-            <WarningIcon size={18} weight="bold" aria-hidden />
-            {t(presence === 'away' ? 'currentlyAway' : 'currentlyInMeeting', { name: p.fullName })}
+            <WarningIcon size={18} aria-hidden />
+            {t(presence === 'away' ? 'currentlyAway' : 'currentlyInMeeting', {
+              name: p.fullName,
+            })}
           </p>
         )}
-        <Chips
+        <Segmented
+          wide
           label={t('urgencyLabel')}
           value={urgency}
           onChange={setUrgency}
           options={(Object.keys(urgencies) as SummonUrgency[]).map((u) => ({
             value: u,
             label: t(urgencies[u][0]),
-            icon: urgencies[u][2],
           }))}
         />
         <Field multiline label={t('summonNote')} maxLength={300} value={note} onChange={setNote} />
@@ -142,40 +135,28 @@ export function SummonAlert() {
   }, [id]);
   if (!s) return null;
   const head = t(s.hostId === 'sg' ? 'headSg' : 'headMinister');
-  const reply = (status: 'coming' | 'delayed' | 'unavailable', eta?: number) =>
-    void act(() => api.answerSummon(s, status, eta));
+  const reply = (status: 'coming' | 'delayed' | 'unavailable', eta?: number) => void act(() => api.answerSummon(s, status, eta));
   return (
-    <Dialog bare narrow title={t('summonAlertTitle', { head })} onClose={() => setLater([...later, s.id])}>
-      <div className="call-in" role="alert">
-        <span className={`ring tone-${urgencies[s.urgency][1]}`} aria-hidden>
-          <MegaphoneSimpleIcon size={34} weight="bold" />
-        </span>
-        <p className={`kicker tone-${urgencies[s.urgency][1]}`}>
-          {t('summonAlertTitle', { head })} · {t(urgencies[s.urgency][0])}
-        </p>
-        <h2>{t('summonAlertBody', { head })}</h2>
-        <p className="muted">
-          {[s.fromName && t('summonFrom', { name: officeName(s.fromName) }), t('sentAt', { time: hm(s.createdAt) })]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
-        {s.note && (
-          <p className="quote" dir="auto">
-            {s.note}
-          </p>
-        )}
-        <div className="detail-acts">
-          <Button tall wide icon={PersonSimpleWalkIcon} onClick={() => reply('coming')}>
-            {t('replyComing')}
-          </Button>
-          <Button tall wide kind="outline" onClick={() => reply('delayed', 10)}>
-            {t('replyDelayed')}
-          </Button>
-          <Button tall wide kind="ghost" onClick={() => reply('unavailable')}>
-            {t('replyUnavailable')}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
+    <AlertStage
+      icon={MegaphoneSimpleIcon}
+      tone={urgencies[s.urgency][1]}
+      kicker={`${t('summonAlertTitle', { head })} · ${t(urgencies[s.urgency][0])}`}
+      title={t('summonAlertBody', { head })}
+      subtitle={[s.fromName && t('summonFrom', { name: officeName(s.fromName) }), t('sentAt', { time: hm(s.createdAt) })]
+        .filter(Boolean)
+        .join(' · ')}
+      facts={[s.note]}
+      onLater={() => setLater([...later, s.id])}
+    >
+      <Button tall wide icon={PersonSimpleWalkIcon} onClick={() => reply('coming')}>
+        {t('replyComing')}
+      </Button>
+      <Button tall wide kind="ghost" onClick={() => reply('delayed', 10)}>
+        {t('replyDelayed')}
+      </Button>
+      <Button tall wide kind="ghost" onClick={() => reply('unavailable')}>
+        {t('replyUnavailable')}
+      </Button>
+    </AlertStage>
   );
 }

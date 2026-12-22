@@ -9,14 +9,11 @@ import {
   SignOutIcon,
   UserPlusIcon,
   ArrowsDownUpIcon,
-  BuildingsIcon,
   CalendarBlankIcon,
-  ClockIcon,
   CoffeeIcon,
   DotsSixVerticalIcon,
-  NotePencilIcon,
   CheckCircleIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -40,6 +37,7 @@ import {
   Menu,
   Pill,
   useAct,
+  FactBox,
 } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { AppointmentEditor } from './agenda/AppointmentEditor';
@@ -62,7 +60,11 @@ export function VisitorsPage() {
         subtitle={t('visitorsSubtitle')}
         action={
           canReceiveVisitors(user.role)
-            ? { icon: UserPlusIcon, label: t('registerVisitor'), onClick: () => setAdding(true) }
+            ? {
+                icon: UserPlusIcon,
+                label: t('registerVisitor'),
+                onClick: () => setAdding(true),
+              }
             : undefined
         }
       />
@@ -100,19 +102,27 @@ function WithHost({ inside }: { inside: Visit[] }) {
         </h2>
         <Availability />
       </div>
-      {inside.length ? (
-        inside.map((v) => (
-          <div key={v.id} className="with-one">
-            <b dir="auto">{v.visitorName}</b>
-            <span className="muted">{t('homeInAudienceSince', { time: waited(v.admittedAt ?? now, now) })}</span>
-            <Button kind="outline" icon={CheckIcon} onClick={() => void act(() => api.finish(v))}>
-              {t('finishVisit')}
-            </Button>
-          </div>
-        ))
-      ) : (
-        !(phone && on) && <b className="nobody">{t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', { head })}</b>
-      )}
+      {inside.length
+        ? inside.map((v) => (
+            <div key={v.id} className="with-one">
+              <b dir="auto">{v.visitorName}</b>
+              <span className="muted">
+                {t('homeInAudienceSince', {
+                  time: waited(v.admittedAt ?? now, now),
+                })}
+              </span>
+              <Button kind="outline" icon={CheckIcon} onClick={() => void act(() => api.finish(v))}>
+                {t('finishVisit')}
+              </Button>
+            </div>
+          ))
+        : !(phone && on) && (
+            <b className="nobody">
+              {t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', {
+                head,
+              })}
+            </b>
+          )}
     </section>
   );
 }
@@ -200,42 +210,85 @@ function Queue({ day }: { day: Visit[] }) {
   };
 
   return (
-    <section className="box queue-box">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={ArmchairIcon} tone="waiting">{t('waitingNow')}</BoxTitle>
+        <BoxTitle icon={ArmchairIcon} tone="waiting">
+          {t('waitingNow')}
+        </BoxTitle>
         {shown.length > 1 && (
           <span className="muted end drag-hint">
-            <ArrowsDownUpIcon size={16} weight="bold" aria-hidden />
+            <ArrowsDownUpIcon size={16} aria-hidden />
             {t('dragToReorder')}
           </span>
         )}
         <span className="count">{shown.length}</span>
       </div>
-      {shown.length ? (
-        <ol className="queue" ref={list}>
-          {shown.map((v, i) => (
-            <li
-              key={v.id}
-              style={shift(i, v)}
-              className={`visitor ${i === 0 ? 'focus-card' : 'inner'} ${
-                drag ? (drag.id === v.id ? 'dragging' : 'shift') : ''
-              }`}
-            >
-              <VisitorRow
-                visit={v}
-                day={day}
-                index={i}
-                last={i === shown.length - 1}
-                onLift={(e) => lift(e, v, i)}
-                onMove={(to) => void move(v, to)}
-              />
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <Empty icon={ArmchairIcon}>{t('emptyQueue')}</Empty>
-      )}
+      <div className="box queue-box">
+        {shown.length ? (
+          <ol className="queue" ref={list}>
+            {shown.map((v, i) => (
+              <li
+                key={v.id}
+                style={shift(i, v)}
+                className={`visitor ${i === 0 ? 'focus-card' : 'inner'} ${drag ? (drag.id === v.id ? 'dragging' : 'shift') : ''}`}
+              >
+                <VisitorRow
+                  visit={v}
+                  day={day}
+                  index={i}
+                  last={i === shown.length - 1}
+                  onLift={(e) => lift(e, v, i)}
+                  onMove={(to) => void move(v, to)}
+                />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <Empty icon={ArmchairIcon}>{t('emptyQueue')}</Empty>
+        )}
+      </div>
     </section>
+  );
+}
+
+/** Who this visitor is, and what for. */
+export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visit[]; onClose: () => void }) {
+  const { t, hm, waited } = useI18n();
+  const { api } = useSession();
+  const act = useAct();
+  const now = useNow();
+  const category = useVisitorCategories().byId.get(v.categoryId);
+  return (
+    <Dialog
+      narrow
+      title={v.visitorName}
+      onClose={onClose}
+      foot={
+        <Button
+          flip
+          onClick={() => {
+            onClose();
+            void act(() => api.admit(v));
+          }}
+        >
+          {t('admit')}
+        </Button>
+      }
+    >
+      <p className="chips">
+        <CategoryPill category={category} detail={v.categoryDetail} />
+        {v.urgent && <UrgentPill />}
+        {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
+      </p>
+      <FactBox
+        facts={[
+          [t('arrivedAt', { time: hm(v.arrivedAt) }), waited(v.arrivedAt, now)],
+          ['N°', ticketOf(v, day)],
+          [t('organisationLabel'), v.organisation],
+          [t('subjectLabel'), v.purpose],
+        ]}
+      />
+    </Dialog>
   );
 }
 
@@ -269,11 +322,41 @@ function VisitorRow({
     <Menu
       label={v.visitorName}
       items={[
-        ...(first ? [] : [{ label: t('admit'), icon: SignInIcon, onPick: () => void act(() => api.admit(v)) }]),
-        ...(first ? [] : [{ label: t('moveUp'), icon: ArrowUpIcon, onPick: () => onMove(index - 1) }]),
-        ...(last ? [] : [{ label: t('moveDown'), icon: ArrowDownIcon, onPick: () => onMove(index + 1) }]),
+        ...(first
+          ? []
+          : [
+              {
+                label: t('admit'),
+                icon: SignInIcon,
+                onPick: () => void act(() => api.admit(v)),
+              },
+            ]),
+        ...(first
+          ? []
+          : [
+              {
+                label: t('moveUp'),
+                icon: ArrowUpIcon,
+                onPick: () => onMove(index - 1),
+              },
+            ]),
+        ...(last
+          ? []
+          : [
+              {
+                label: t('moveDown'),
+                icon: ArrowDownIcon,
+                onPick: () => onMove(index + 1),
+              },
+            ]),
         ...(canManageAgenda(user.role)
-          ? [{ label: t('giveAppointment'), icon: CalendarPlusIcon, onPick: () => setGiving(true) }]
+          ? [
+              {
+                label: t('giveAppointment'),
+                icon: CalendarPlusIcon,
+                onPick: () => setGiving(true),
+              },
+            ]
           : []),
         {
           label: t('visitorLeft'),
@@ -330,61 +413,19 @@ function VisitorRow({
       {first ? (
         <>
           <button type="button" className="dots grip" tabIndex={-1} aria-hidden title={t('dragToReorder')} onPointerDown={onLift}>
-            <DotsSixVerticalIcon size={22} weight="bold" />
+            <DotsSixVerticalIcon size={22} />
           </button>
           <div className="acts">
             <Button icon={SignInIcon} flip onClick={() => void act(() => api.admit(v))}>
               {t('admit')}
             </Button>
-            {menu(<DotsThreeIcon size={24} weight="bold" aria-hidden />)}
+            {menu(<DotsThreeIcon size={24} aria-hidden />)}
           </div>
         </>
       ) : (
-        menu(<DotsSixVerticalIcon size={22} weight="bold" aria-hidden />, onLift)
+        menu(<DotsSixVerticalIcon size={22} aria-hidden />, onLift)
       )}
-      {shown && (
-        <Dialog
-          narrow
-          title={v.visitorName}
-          onClose={() => setShown(false)}
-          foot={
-            <Button
-              icon={SignInIcon}
-              flip
-              onClick={() => {
-                setShown(false);
-                void act(() => api.admit(v));
-              }}
-            >
-              {t('admit')}
-            </Button>
-          }
-        >
-          <p className="chips">
-            <CategoryPill category={category} detail={v.categoryDetail} />
-            {v.urgent && <UrgentPill />}
-            {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
-          </p>
-          <ul className="lines">
-            {v.organisation && (
-              <li>
-                <BuildingsIcon size={18} weight="bold" aria-hidden />
-                <span dir="auto">{v.organisation}</span>
-              </li>
-            )}
-            {v.purpose && (
-              <li>
-                <NotePencilIcon size={18} weight="bold" aria-hidden />
-                <span dir="auto">{v.purpose}</span>
-              </li>
-            )}
-            <li>
-              <ClockIcon size={18} weight="bold" aria-hidden />
-              {t('arrivedAt', { time: hm(v.arrivedAt) })} · N° {ticketOf(v, day)}
-            </li>
-          </ul>
-        </Dialog>
-      )}
+      {shown && <VisitSheet visit={v} day={day} onClose={() => setShown(false)} />}
       {giving && (
         <AppointmentEditor
           preset={{
@@ -406,35 +447,39 @@ function Received({ done }: { done: Visit[] }) {
   const { t, pick, hm } = useI18n();
   const cats = useVisitorCategories().byId;
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={CheckCircleIcon} tone="ok">{t('receivedToday')}</BoxTitle>
+        <BoxTitle icon={CheckCircleIcon} tone="ok">
+          {t('receivedToday')}
+        </BoxTitle>
         <span className="count">{done.length}</span>
       </div>
-      {done.length ? (
-        <ul className="inner rows">
-          {done.map((v) => {
-            const c = cats.get(v.categoryId);
-            return (
-              <li key={v.id} className="received">
-                <CheckIcon size={18} weight="bold" aria-hidden />
-                <span>
-                  <b dir="auto">{v.visitorName}</b>{' '}
-                  <span className="muted">
-                    {[v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ')}
+      <div className="box">
+        {done.length ? (
+          <ul className="inner rows">
+            {done.map((v) => {
+              const c = cats.get(v.categoryId);
+              return (
+                <li key={v.id} className="received">
+                  <CheckIcon size={18} aria-hidden />
+                  <span>
+                    <b dir="auto">{v.visitorName}</b>{' '}
+                    <span className="muted">
+                      {[v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
-                </span>
-                <time className="end">{hm(v.admittedAt ?? v.arrivedAt)}</time>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="inner received muted">
-          <CoffeeIcon size={20} weight="bold" aria-hidden />
-          {t('receivedNone')}
-        </p>
-      )}
+                  <time className="end">{hm(v.admittedAt ?? v.arrivedAt)}</time>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="inner received muted">
+            <CoffeeIcon size={20} aria-hidden />
+            {t('receivedNone')}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -449,37 +494,45 @@ function Expected({ day }: { day: Visit[] }) {
     (a) => a.status === 'scheduled' && a.start > now && (a.kind ?? 'visit') === 'visit' && !here.has(a.id),
   );
   return (
-    <section className="box expected">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('expectedToday')}</BoxTitle>
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">
+          {t('expectedToday')}
+        </BoxTitle>
         <span className="count">{next.length}</span>
       </div>
-      {next.length ? (
-        <ul className="inner">
-          {next.slice(0, 6).map((a, i) => {
-            const c = cats.get(a.categoryId);
-            const I = categoryIcon(c);
-            return (
-              <li key={a.id}>
-                <Link to={`/agenda?id=${a.id}`}>
-                  <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
-                  <I size={17} weight="bold" className={`tone-${categoryTone(c)}`} aria-hidden />
-                  <span>
-                    <span className="clip" dir="auto">
-                      {a.visitorName}
+      <div className="box expected">
+        {next.length ? (
+          <ul className="inner">
+            {next.slice(0, 6).map((a, i) => {
+              const c = cats.get(a.categoryId);
+              const I = categoryIcon(c);
+              return (
+                <li key={a.id}>
+                  <Link to={`/agenda?id=${a.id}`}>
+                    <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
+                    <I size={17} className={`tone-${categoryTone(c)}`} aria-hidden />
+                    <span>
+                      <span className="clip" dir="auto">
+                        {a.visitorName}
+                      </span>
+                      {i === 0 && (
+                        <small>
+                          {t('expectedIn', {
+                            time: duration((a.start.getTime() - now.getTime()) / 60_000),
+                          })}
+                        </small>
+                      )}
                     </span>
-                    {i === 0 && (
-                      <small>{t('expectedIn', { time: duration((a.start.getTime() - now.getTime()) / 60_000) })}</small>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="inner received muted">{t('expectedNone')}</p>
-      )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="inner received muted">{t('expectedNone')}</p>
+        )}
+      </div>
     </section>
   );
 }

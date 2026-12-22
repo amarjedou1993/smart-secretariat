@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSession } from '../app/session';
 import { useI18n } from '../i18n';
-import { Button, Dialog, Field, useAct } from '../ui/kit';
+import { Button, Dialog, Field, FieldGroup, useAct } from '../ui/kit';
 import { refusalOf } from '../ui/refusals';
 
 /**
@@ -40,9 +40,7 @@ export function ChangePassword({ first, onClose }: { first?: boolean; onClose: (
       onClose();
     } catch (e) {
       const code = (e as { code?: string }).code;
-      setRefused(
-        code === 'wrong-credentials' ? 'webPasswordWrong' : code === 'locked' ? 'webLocked' : refusalOf(e),
-      );
+      setRefused(code === 'wrong-credentials' ? 'webPasswordWrong' : code === 'locked' ? 'webLocked' : refusalOf(e));
     } finally {
       setBusy(false);
     }
@@ -74,9 +72,35 @@ export function ChangePassword({ first, onClose }: { first?: boolean; onClose: (
         }}
       >
         {first && <p className="muted">{t('webPasswordFirst')}</p>}
-        <Field label={t('webPasswordNow')} type="password" autoComplete="current-password" maxLength={200} value={text.current} error={shown('current')} onChange={type('current')} />
-        <Field label={t('newPassword')} type="password" autoComplete="new-password" maxLength={200} value={text.next} error={shown('next')} onChange={type('next')} />
-        <Field label={t('webPasswordAgain')} type="password" autoComplete="new-password" maxLength={200} value={text.again} error={shown('again')} onChange={type('again')} />
+        <FieldGroup>
+          <Field
+            label={t('webPasswordNow')}
+            type="password"
+            autoComplete="current-password"
+            maxLength={200}
+            value={text.current}
+            error={shown('current')}
+            onChange={type('current')}
+          />
+          <Field
+            label={t('newPassword')}
+            type="password"
+            autoComplete="new-password"
+            maxLength={200}
+            value={text.next}
+            error={shown('next')}
+            onChange={type('next')}
+          />
+          <Field
+            label={t('webPasswordAgain')}
+            type="password"
+            autoComplete="new-password"
+            maxLength={200}
+            value={text.again}
+            error={shown('again')}
+            onChange={type('again')}
+          />
+        </FieldGroup>
         {refused && (
           <p className="err" role="alert">
             {t(refused)}

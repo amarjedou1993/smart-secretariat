@@ -1,5 +1,4 @@
 import {
-  ArrowRightIcon,
   CalendarBlankIcon,
   CaretRightIcon,
   ClipboardTextIcon,
@@ -9,7 +8,7 @@ import {
   SignatureIcon,
   SquaresFourIcon,
   SunHorizonIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
 import {
@@ -80,7 +79,7 @@ export function DeskHome() {
           <NextCards />
         </>
       )}
-      <section className="box quick-box">
+      <section className="box open quick-box">
         <div className="box-head">
           <BoxTitle icon={SquaresFourIcon} tone="muted">
             {t('quickAccess')}
@@ -157,7 +156,13 @@ function Figures() {
       )}
       {on('folders') && <StatTile icon={SignatureIcon} tone="folders" label={t('homeToSign')} value={folders} to="/folders" />}
       {on('instructions') && (
-        <StatTile icon={ClipboardTextIcon} tone="instructions" label={t('statOpenInstructions')} value={orders} to="/instructions" />
+        <StatTile
+          icon={ClipboardTextIcon}
+          tone="instructions"
+          label={t('statOpenInstructions')}
+          value={orders}
+          to="/instructions"
+        />
       )}
     </div>
   );
@@ -170,25 +175,25 @@ function NextCards() {
   const cats = useVisitorCategories().byId;
   const { live, ahead, isNow } = useProgramme();
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
         <BoxTitle icon={CalendarBlankIcon} tone="agenda">
           {t('upNext')}
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <CaretRightIcon size={14} className="flip" aria-hidden />
         </Link>
       </div>
       <Loaded live={live}>
         {() =>
           ahead.length ? (
             <ul className="next-cards">
-              {ahead.map((a, n) => {
+              {ahead.map((a) => {
                 const look = lookOf(a, cats.get(a.categoryId), i18n);
                 return (
                   <li key={a.id}>
-                    <Link to={`/agenda?id=${a.id}`} className={n ? 'inner' : 'focus-card'}>
+                    <Link to={`/agenda?id=${a.id}`} className={`box ${isNow(a) ? 'now-card' : ''}`}>
                       <span className="when">
                         <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
                         {isNow(a) ? <Pill tone="urgent">{t('now')}</Pill> : <small>{duration(a.minutes)}</small>}
@@ -211,7 +216,9 @@ function NextCards() {
               })}
             </ul>
           ) : (
-            <Empty icon={SunHorizonIcon}>{t('noMoreToday')}</Empty>
+            <div className="box">
+              <Empty icon={SunHorizonIcon}>{t('noMoreToday')}</Empty>
+            </div>
           )
         }
       </Loaded>
@@ -265,7 +272,7 @@ function Programme() {
   const cats = useVisitorCategories().byId;
   const { live, ahead, isNow } = useProgramme();
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
         <BoxTitle icon={CalendarBlankIcon} tone="agenda">
           {t('upNext')}
@@ -274,34 +281,36 @@ function Programme() {
           {t('homeAppointments', { count: ahead.length })}
         </Link>
       </div>
-      <Loaded live={live}>
-        {() =>
-          ahead.length ? (
-            <ul className="inner rows day-list">
-              {ahead.slice(0, 3).map((a) => {
-                const look = lookOf(a, cats.get(a.categoryId), i18n);
-                const on = isNow(a);
-                return (
-                  <li key={a.id}>
-                    <Link to={`/agenda?id=${a.id}`} className={`day-row tone-${look.tone} ${on ? 'live' : ''}`}>
-                      <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
-                      <span>
-                        <b dir="auto">{a.visitorName}</b>
-                        <small>
-                          {[look.name, on && t('now').toLocaleLowerCase()].filter(Boolean).join(' · ')}
-                          {a.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
-                        </small>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <Empty icon={SunHorizonIcon}>{t('noMoreToday')}</Empty>
-          )
-        }
-      </Loaded>
+      <div className="box">
+        <Loaded live={live}>
+          {() =>
+            ahead.length ? (
+              <ul className="inner rows day-list">
+                {ahead.slice(0, 3).map((a) => {
+                  const look = lookOf(a, cats.get(a.categoryId), i18n);
+                  const on = isNow(a);
+                  return (
+                    <li key={a.id}>
+                      <Link to={`/agenda?id=${a.id}`} className={`day-row tone-${look.tone} ${on ? 'live' : ''}`}>
+                        <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
+                        <span>
+                          <b dir="auto">{a.visitorName}</b>
+                          <small>
+                            {[look.name, on && t('now').toLocaleLowerCase()].filter(Boolean).join(' · ')}
+                            {a.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
+                          </small>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <Empty icon={SunHorizonIcon}>{t('noMoreToday')}</Empty>
+            )
+          }
+        </Loaded>
+      </div>
     </section>
   );
 }
@@ -317,7 +326,7 @@ function Quick({ page }: { page: Page }) {
         <b>{t(page.label)}</b>
         <small>{t(quick[page.path], { head })}</small>
       </div>
-      <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
+      <CaretRightIcon size={18} className="flip" aria-hidden />
     </Link>
   );
 }

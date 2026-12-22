@@ -1,3 +1,4 @@
+import type { Icon } from '../../ui/glyph';
 import {
   AddressBookIcon,
   CalendarBlankIcon,
@@ -5,12 +6,11 @@ import {
   ArmchairIcon,
   GearSixIcon,
   HandWavingIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   SignatureIcon,
   UsersFourIcon,
   UsersIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import type { AuditArea, AuditEntry, Role } from '../../data/models';
 import { roleKey } from '../../data/roles';
 import { allWords, type I18n, useI18n } from '../../i18n';

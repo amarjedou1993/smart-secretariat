@@ -1,15 +1,15 @@
+import type { Icon } from '../ui/glyph';
 import {
-  ArrowRightIcon,
+  CaretRightIcon,
   BuildingsIcon,
   CameraIcon,
   HandWavingIcon,
   HourglassMediumIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   UsersFourIcon,
   SignatureIcon,
   ClipboardTextIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useRef, useState } from 'react';
 import { useNow } from '../app/clock';
 import {
@@ -39,19 +39,7 @@ import { onlyMySpace } from '../data/roles';
 import { useI18n } from '../i18n';
 import { portraitOf } from '../lib/image';
 import { useMedia } from '../lib/media';
-import {
-  Dialog,
-  Empty,
-  Loaded,
-  Pill,
-  Portrait,
-  presenceKey,
-  Segmented,
-  Tile,
-  type Tone,
-  useAct,
-  BoxTitle,
-} from '../ui/kit';
+import { Dialog, Empty, Loaded, Pill, Portrait, presenceKey, Segmented, Tile, type Tone, useAct, BoxTitle } from '../ui/kit';
 import { More, Group } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { greeting } from './home';
@@ -85,27 +73,37 @@ export function MySpace() {
 
   const ask = on('audiences') && me && (
     <div className="ask">
-      <Ask primary icon={HandWavingIcon} title={t('requestAudience')} body={t('webRequestAudienceBody')} onClick={() => setAsking('audience')} />
+      <Ask
+        primary
+        icon={HandWavingIcon}
+        title={t('requestAudience')}
+        body={t('webRequestAudienceBody')}
+        onClick={() => setAsking('audience')}
+      />
       {on('meetings') && (
-        <Ask icon={UsersFourIcon} title={t('requestMeeting')} body={t('webRequestMeetingBody')} onClick={() => setAsking('meeting')} />
+        <Ask
+          icon={UsersFourIcon}
+          title={t('requestMeeting')}
+          body={t('webRequestMeetingBody')}
+          onClick={() => setAsking('meeting')}
+        />
       )}
     </div>
   );
   const myMeetings = on('meetings') && (
-    <Group icon={UsersFourIcon} tone="people" label={t('myMeetings')} count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}>
-      <Loaded live={meetings}>
-        {(all) => <Meetings all={all.filter((m) => endOf(m) > now)} />}
-      </Loaded>
+    <Group
+      icon={UsersFourIcon}
+      tone="people"
+      label={t('myMeetings')}
+      count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}
+    >
+      <Loaded live={meetings}>{(all) => <Meetings all={all.filter((m) => endOf(m) > now)} />}</Loaded>
     </Group>
   );
   const myTasks = on('instructions') && (
     <Group icon={ClipboardTextIcon} tone="instructions" label={t('myInstructions')} count={todo}>
       <Loaded live={instructions}>
-        {(all) => (
-          <Tasks
-            all={[...tasks, ...all.filter((i) => i.status === 'validated').slice(0, 3)]}
-          />
-        )}
+        {(all) => <Tasks all={[...tasks, ...all.filter((i) => i.status === 'validated').slice(0, 3)]} />}
       </Loaded>
     </Group>
   );
@@ -119,7 +117,10 @@ export function MySpace() {
   const tabs: { value: Tab; label: string }[] = [
     { value: 'me', label: t('mySpaceTabMe') },
     ...(on('audiences') ? [{ value: 'requests' as const, label: t('mySpaceTabRequests') }] : []),
-    { value: 'follow', label: todo ? `${t('mySpaceTabFollow')} · ${todo}` : t('mySpaceTabFollow') },
+    {
+      value: 'follow',
+      label: todo ? `${t('mySpaceTabFollow')} · ${todo}` : t('mySpaceTabFollow'),
+    },
   ];
   return (
     <>
@@ -173,7 +174,11 @@ export function MySpace() {
 }
 
 const statuses: Presence[] = ['office', 'meeting', 'away'];
-const presenceTone: Record<Presence, Tone> = { office: 'ok', meeting: 'accent', away: 'urgent' };
+const presenceTone: Record<Presence, Tone> = {
+  office: 'ok',
+  meeting: 'accent',
+  away: 'urgent',
+};
 
 function Profile({ me }: { me?: Person }) {
   const i18n = useI18n();
@@ -196,10 +201,16 @@ function Profile({ me }: { me?: Person }) {
   return (
     <section className="box my-card">
       <div className="who-am-i">
-        <button type="button" disabled={!me} aria-label={t('changePhoto')} title={t('changePhoto')} onClick={() => input.current?.click()}>
+        <button
+          type="button"
+          disabled={!me}
+          aria-label={t('changePhoto')}
+          title={t('changePhoto')}
+          onClick={() => input.current?.click()}
+        >
           <Portrait person={me && { ...me, photoUrl: pending?.photo ?? me.photoUrl }} name={name} />
           <i>
-            <CameraIcon size={14} weight="bold" aria-hidden />
+            <CameraIcon size={14} aria-hidden />
           </i>
         </button>
         <input
@@ -225,7 +236,7 @@ function Profile({ me }: { me?: Person }) {
       )}
       {pending && (
         <p className="note tone-accent" style={{ marginBlockEnd: 10, alignItems: 'center' }}>
-          <HourglassMediumIcon size={18} weight="bold" aria-hidden />
+          <HourglassMediumIcon size={18} aria-hidden />
           <span style={{ flex: 1 }}>{t('photoPending')}</span>
           <button type="button" className="link" onClick={() => void act(() => api.withdrawPhoto(pending.personId))}>
             {t('withdraw')}
@@ -258,30 +269,46 @@ function Calls() {
   const officeName = useOfficeName();
   const calls = useMySummons();
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">{t('myCalls')}</BoxTitle>
+        <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">
+          {t('myCalls')}
+        </BoxTitle>
       </div>
-      {calls.length ? (
-        <ul className="inner rows">
-          {calls.slice(0, 4).map((s) => (
-            <li key={s.id} className="received">
-              <time>{hm(s.createdAt)}</time>
-              <b className="clip" style={{ flex: 1 }}>
-                {officeName(s.fromName)}
-              </b>
-              <SummonStatusPill summon={s} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Empty icon={MegaphoneSimpleIcon}>{t('noCallsToday')}</Empty>
-      )}
+      <div className="box">
+        {calls.length ? (
+          <ul className="inner rows">
+            {calls.slice(0, 4).map((s) => (
+              <li key={s.id} className="received">
+                <time>{hm(s.createdAt)}</time>
+                <b className="clip" style={{ flex: 1 }}>
+                  {officeName(s.fromName)}
+                </b>
+                <SummonStatusPill summon={s} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty icon={MegaphoneSimpleIcon}>{t('noCallsToday')}</Empty>
+        )}
+      </div>
     </section>
   );
 }
 
-function Ask({ icon, title, body, primary, onClick }: { icon: Icon; title: string; body: string; primary?: boolean; onClick: () => void }) {
+function Ask({
+  icon,
+  title,
+  body,
+  primary,
+  onClick,
+}: {
+  icon: Icon;
+  title: string;
+  body: string;
+  primary?: boolean;
+  onClick: () => void;
+}) {
   return (
     <button type="button" className={`box ask-card ${primary ? 'ink' : ''}`} onClick={onClick}>
       <Tile icon={icon} tone={primary ? 'accent' : 'info'} big />
@@ -289,7 +316,7 @@ function Ask({ icon, title, body, primary, onClick }: { icon: Icon; title: strin
         <b>{title}</b>
         <small>{body}</small>
       </span>
-      <ArrowRightIcon size={20} weight="bold" className="flip" aria-hidden />
+      <CaretRightIcon size={18} className="flip" aria-hidden />
     </button>
   );
 }
@@ -332,14 +359,14 @@ function Requests({ all, now }: { all: AudienceRequest[]; now: Date }) {
   const { t } = useI18n();
   if (!all.length) return <Nothing icon={HandWavingIcon}>{t('noRequests')}</Nothing>;
   const open = (r: AudienceRequest) =>
-    r.status === 'pending' || r.status === 'proposed' || (r.status === 'accepted' && !!r.scheduledStart && r.scheduledStart > now);
+    r.status === 'pending' ||
+    r.status === 'proposed' ||
+    (r.status === 'accepted' && !!r.scheduledStart && r.scheduledStart > now);
   const ordered = [...all.filter(open), ...all.filter((r) => !open(r))];
   return <More items={ordered} size={5} row={(r) => <MyRequest key={r.id} request={r} />} />;
 }
 
-const Nothing = ({ icon, children }: { icon: Icon; children: string }) => (
-  <Empty icon={icon}>{children}</Empty>
-);
+const Nothing = ({ icon, children }: { icon: Icon; children: string }) => <Empty icon={icon}>{children}</Empty>;
 
 const folderState: Record<SignFolder['status'], [string, Tone]> = {
   waiting: ['folderStatusWaiting', 'muted'],
@@ -353,26 +380,34 @@ function Folders({ all }: { all: SignFolder[] }) {
   const ready = (f: SignFolder) => +(f.status !== 'waiting');
   const rows = [...all].sort((a, b) => ready(b) - ready(a) || a.receivedAt.getTime() - b.receivedAt.getTime());
   return (
-    <section className="box">
+    <section className="part">
       <div className="box-head">
-        <BoxTitle icon={SignatureIcon} tone="folders">{t('myFoldersTitle')}</BoxTitle>
+        <BoxTitle icon={SignatureIcon} tone="folders">
+          {t('myFoldersTitle')}
+        </BoxTitle>
         <span className="count">{all.length}</span>
       </div>
-      <ul className="inner rows">
-        {rows.map((f) => {
-          const [word, tone] = folderState[f.status];
-          return (
-            <li key={f.id} className="my-folder">
-              <BuildingsIcon size={18} weight="bold" className="muted" aria-hidden />
-              <div>
-                <b dir="auto">{f.subject}</b>
-                {f.remark && <small dir="auto">{f.remark}</small>}
-                <Pill tone={tone}>{t(word, { head: t(f.hostId === 'sg' ? 'headSg' : 'headMinister') })}</Pill>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="box">
+        <ul className="inner rows">
+          {rows.map((f) => {
+            const [word, tone] = folderState[f.status];
+            return (
+              <li key={f.id} className="my-folder">
+                <BuildingsIcon size={18} className="muted" aria-hidden />
+                <div>
+                  <b dir="auto">{f.subject}</b>
+                  {f.remark && <small dir="auto">{f.remark}</small>}
+                  <Pill tone={tone}>
+                    {t(word, {
+                      head: t(f.hostId === 'sg' ? 'headSg' : 'headMinister'),
+                    })}
+                  </Pill>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }

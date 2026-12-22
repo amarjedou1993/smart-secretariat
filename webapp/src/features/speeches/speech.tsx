@@ -5,11 +5,10 @@ import {
   FileArrowUpIcon,
   FileDashedIcon,
   FilePdfIcon,
-  PaperPlaneTiltIcon,
   TrashIcon,
   UploadSimpleIcon,
   WarningIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useRights, useVersions } from '../../app/entrusted';
 import { useSession, useUser } from '../../app/session';
@@ -74,11 +73,11 @@ export function SpeechReader({ speech: s, onClose }: { speech: Speech; onClose: 
         url && (
           <>
             <a className="btn ghost" href={url} download={s.name}>
-              <DownloadSimpleIcon size={18} weight="bold" aria-hidden />
+              <DownloadSimpleIcon size={18} aria-hidden />
               {t('webDownload')}
             </a>
             <a className="btn primary" href={url} target="_blank" rel="noreferrer">
-              <ArrowSquareOutIcon size={18} weight="bold" className="flip" aria-hidden />
+              <ArrowSquareOutIcon size={18} className="flip" aria-hidden />
               {t('webOpenApart')}
             </a>
           </>
@@ -117,7 +116,7 @@ export function SpeechBox({ event: e }: { event: SharedEvent }) {
   const sends = rights.sends.includes(e.hostId) && (e.kind !== 'visit' || e.speechWanted);
   const [current, ...earlier] = versions;
   return (
-    <section className="inner speech-box" aria-label={t('moduleSpeeches')}>
+    <section className="facts-box speech-box" aria-label={t('moduleSpeeches')}>
       <p className="chips">
         <SpeechPill speech={current} />
         {current?.urgent && <UrgentPill />}
@@ -155,11 +154,15 @@ function Version({ speech: s, current, onRead }: { speech: Speech; current?: boo
   return (
     <li className={current ? 'current' : ''}>
       <button type="button" className="version" onClick={() => onRead(s)}>
-        <FilePdfIcon size={20} weight="bold" aria-hidden />
+        <FilePdfIcon size={20} aria-hidden />
         <span>
           <b dir="auto">{s.name}</b>
           <small>
-            {t('speechVersion', { n: s.number })} · {t('speechBy', { name: s.uploadedByName, when: dayTime(s.uploadedAt) })}
+            {t('speechVersion', { n: s.number })} ·{' '}
+            {t('speechBy', {
+              name: s.uploadedByName,
+              when: dayTime(s.uploadedAt),
+            })}
           </small>
         </span>
       </button>
@@ -171,7 +174,7 @@ function Version({ speech: s, current, onRead }: { speech: Speech; current?: boo
           title={t('speechRemove')}
           onClick={() => setRemoving(true)}
         >
-          <TrashIcon size={18} weight="bold" aria-hidden />
+          <TrashIcon size={18} aria-hidden />
         </button>
       )}
       {removing && <Remove speech={s} onClose={() => setRemoving(false)} />}
@@ -189,14 +192,9 @@ function Remove({ speech: s, onClose }: { speech: Speech; onClose: () => void })
       title={t('speechRemove')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button kind="danger" busy={busy} onClick={() => void submit(() => api.removeSpeech(s), t('speechRemoved'))}>
-            {t('speechRemove')}
-          </Button>
-        </>
+        <Button kind="danger" busy={busy} onClick={() => void submit(() => api.removeSpeech(s), t('speechRemoved'))}>
+          {t('speechRemove')}
+        </Button>
       }
     >
       <p>{t('speechRemoveConfirm', { name: s.name })}</p>
@@ -231,20 +229,16 @@ export function SpeechUpload({ event: e, onClose }: { event: SharedEvent; onClos
       title={t('speechSend')}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button
-            icon={PaperPlaneTiltIcon}
-            busy={busy}
-            onClick={() =>
-              file ? void submit(() => api.sendSpeech(e, { ...file, urgent }), t('speechSent')) : setProblem(problem ?? t('speechNotPdf'))
-            }
-          >
-            {t(busy ? 'speechSending' : 'send')}
-          </Button>
-        </>
+        <Button
+          busy={busy}
+          onClick={() =>
+            file
+              ? void submit(() => api.sendSpeech(e, { ...file, urgent }), t('speechSent'))
+              : setProblem(problem ?? t('speechNotPdf'))
+          }
+        >
+          {t(busy ? 'speechSending' : 'send')}
+        </Button>
       }
     >
       <div className="form">

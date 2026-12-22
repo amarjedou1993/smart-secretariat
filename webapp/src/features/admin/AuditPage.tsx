@@ -1,4 +1,4 @@
-import { ClipboardTextIcon, MagnifyingGlassIcon, ScrollIcon } from '@phosphor-icons/react';
+import { ClipboardTextIcon, MagnifyingGlassIcon, ScrollIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAudit } from '../../app/data';
@@ -32,9 +32,7 @@ function Log({ all }: { all: AuditEntry[] }) {
   const [area, setArea] = useState<AuditArea | null>(null);
   const [limit, setLimit] = useState(page);
   const found = all.filter(
-    (e) =>
-      (!area || e.area === area) &&
-      matches(query.trim(), e.actorName, e.target, auditDetail(e, i18n), auditVerb(e, i18n)),
+    (e) => (!area || e.area === area) && matches(query.trim(), e.actorName, e.target, auditDetail(e, i18n), auditVerb(e, i18n)),
   );
   const today = all.filter((e) => sameDay(e.at, now));
   const days: { day: Date; entries: AuditEntry[] }[] = [];
@@ -43,14 +41,13 @@ function Log({ all }: { all: AuditEntry[] }) {
     if (last && sameDay(last.day, e.at)) last.entries.push(e);
     else days.push({ day: e.at, entries: [e] });
   }
-  const name = (d: Date) =>
-    sameDay(d, now) ? t('auditToday') : sameDay(d, addDays(now, -1)) ? t('auditYesterday') : longDay(d);
+  const name = (d: Date) => (sameDay(d, now) ? t('auditToday') : sameDay(d, addDays(now, -1)) ? t('auditYesterday') : longDay(d));
   return (
     <>
       <div className="toolbar">
         <label className="search" style={{ flex: '1 1 300px', maxWidth: 420 }}>
           <span className="sr">{t('auditSearch')}</span>
-          <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"
@@ -87,23 +84,27 @@ function Log({ all }: { all: AuditEntry[] }) {
                   setLimit(page);
                 }}
               >
-                <I size={15} weight="bold" aria-hidden />
+                <I size={15} aria-hidden />
                 {t(areaKey(a))}
               </button>
             );
           })}
       </div>
       {days.map(({ day, entries }) => (
-        <section key={day.toDateString()} className="box">
+        <section key={day.toDateString()} className="part">
           <div className="box-head">
-            <BoxTitle icon={ScrollIcon} tone="instructions">{name(day)}</BoxTitle>
+            <BoxTitle icon={ScrollIcon} tone="instructions">
+              {name(day)}
+            </BoxTitle>
             <span className="count">{entries.length}</span>
           </div>
-          <ul className="inner rows log">
-            {entries.map((e) => (
-              <LogRow key={e.id} entry={e} />
-            ))}
-          </ul>
+          <div className="box">
+            <ul className="inner rows log">
+              {entries.map((e) => (
+                <LogRow key={e.id} entry={e} />
+              ))}
+            </ul>
+          </div>
         </section>
       ))}
       {!found.length && (

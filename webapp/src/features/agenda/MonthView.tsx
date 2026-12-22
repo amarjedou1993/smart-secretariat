@@ -1,5 +1,5 @@
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { CaretLeftIcon, CaretRightIcon } from '../../ui/icons';
+import { useEffect, useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useVisitorCategories } from '../../app/data';
 import { type Appointment, endOf } from '../../data/models';
@@ -8,7 +8,12 @@ import { addDays, monthGridStart, sameDay, mondayOf } from '../../lib/time';
 import { categoryTone } from '../../ui/kit';
 import { lookOf } from '../events';
 
-const cells = (month: Date) => Array.from({ length: 42 }, (_, i) => addDays(monthGridStart(month), i));
+/** The weeks of a month: four, five or six of them. */
+const cells = (month: Date) => {
+  const start = monthGridStart(month);
+  const all = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  return all.filter((_, i) => i < 7 || all[i - (i % 7)].getMonth() === month.getMonth());
+};
 const shownPerDay = 3;
 
 export function MonthView({
@@ -27,6 +32,11 @@ export function MonthView({
   const now = useNow();
   const cats = useVisitorCategories().byId;
   const days = cells(month);
+  const chosen = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // On a phone lying down, the month opens on the chosen week.
+    if (matchMedia('(max-height: 560px) and (max-width: 1023px)').matches) chosen.current?.scrollIntoView({ block: 'start' });
+  }, []);
   return (
     <div className="box cal">
       <div className="month">
@@ -37,14 +47,11 @@ export function MonthView({
         ))}
         {days.map((d) => {
           const day = items.filter((a) => sameDay(a.start, d));
-          const cls = [
-            'month-day',
-            d.getMonth() !== month.getMonth() && 'out',
-            sameDay(d, now) && 'today',
-          ];
+          const cls = ['month-day', d.getMonth() !== month.getMonth() && 'out', sameDay(d, now) && 'today'];
           return (
             <div
               key={d.getTime()}
+              ref={sameDay(d, month) ? chosen : undefined}
               className={cls.filter(Boolean).join(' ')}
               onClick={(e) => e.target === e.currentTarget && onDay(d)}
             >
@@ -74,15 +81,78 @@ export function MonthView({
   );
 }
 
-export function MiniMonth({
-  day,
-  items,
-  onPick,
-}: {
-  day: Date;
-  items: Appointment[];
-  onPick: (d: Date) => void;
-}) {
+/** The month on a phone: a short bar for each kind of the day, the day itself below. */
+export function PhoneMonth({ day, items, onDay }: { day: Date; items: Appointment[]; onDay: (d: Date) => void }) {
+  const i18n = useI18n();
+  const { t, dayMark, longDay } = i18n;
+  const now = useNow();
+  const cats = useVisitorCategories().byId;
+  const days = cells(day);
+  return (
+    <div className="box phone-month">
+      {days.slice(0, 7).map((d) => (
+        <span key={d.getTime()} aria-hidden>
+          {dayMark(d)}
+        </span>
+      ))}
+      {days.map((d) => {
+        const its = items.filter((a) => sameDay(a.start, d));
+        return (
+          <button
+            key={d.getTime()}
+            type="button"
+            className={`${d.getMonth() !== day.getMonth() ? 'out' : ''} ${sameDay(d, now) ? 'today' : ''}`}
+            aria-label={`${longDay(d)} · ${t('appointmentsCount', { count: its.length })}`}
+            aria-pressed={sameDay(d, day)}
+            onClick={() => onDay(d)}
+          >
+            <b>{d.getDate()}</b>
+            <span>
+              {its.slice(0, shownPerDay).map((a) => (
+                <i key={a.id} className={`tone-${lookOf(a, cats.get(a.categoryId), i18n).tone}`} />
+              ))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Twelve small months; one opens the month. */
+export function YearView({ year, onMonth }: { year: number; onMonth: (d: Date) => void }) {
+  const { month } = useI18n();
+  const now = useNow();
+  return (
+    <div className="year">
+      {Array.from({ length: 12 }, (_, m) => {
+        const first = new Date(year, m, 1);
+        const name = month(first);
+        const current = m === now.getMonth() && year === now.getFullYear();
+        return (
+          <button
+            key={m}
+            type="button"
+            className={`box ${current ? 'now' : ''}`}
+            aria-label={name}
+            onClick={() => onMonth(first)}
+          >
+            <b>{name.replace(/[\s\d\u0660-\u0669]+$/, '')}</b>
+            <span aria-hidden>
+              {cells(first).map((d) => (
+                <i key={d.getTime()} className={sameDay(d, now) ? 'today' : d.getDay() % 6 ? '' : 'rest'}>
+                  {d.getMonth() === m && d.getDate()}
+                </i>
+              ))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function MiniMonth({ day, items, onPick }: { day: Date; items: Appointment[]; onPick: (d: Date) => void }) {
   const { t, month, weekday, longDay } = useI18n();
   const now = useNow();
   const [browsed, setBrowsed] = useState<Date | null>(null);
@@ -95,10 +165,10 @@ export function MiniMonth({
       <div style={{ display: 'flex', alignItems: 'center', marginBlockEnd: 8 }}>
         <h3 style={{ flex: 1, fontSize: '1rem' }}>{month(shown)}</h3>
         <button type="button" className="fold" aria-label={t('previousMonth')} onClick={() => go(-1)}>
-          <CaretLeftIcon size={16} weight="bold" className="flip" aria-hidden />
+          <CaretLeftIcon size={16} className="flip" aria-hidden />
         </button>
         <button type="button" className="fold" aria-label={t('nextMonth')} onClick={() => go(1)}>
-          <CaretRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <CaretRightIcon size={16} className="flip" aria-hidden />
         </button>
       </div>
       <div className="mini">
@@ -130,15 +200,7 @@ export function MiniMonth({
   );
 }
 
-export function DaySummary({
-  day,
-  items,
-  onOpen,
-}: {
-  day: Date;
-  items: Appointment[];
-  onOpen: (a: Appointment) => void;
-}) {
+export function DaySummary({ day, items, onOpen }: { day: Date; items: Appointment[]; onOpen: (a: Appointment) => void }) {
   const { t, pick, longDay, hm } = useI18n();
   const now = useNow();
   const { list } = useVisitorCategories();
@@ -166,7 +228,10 @@ export function DaySummary({
       )}
       <ul style={{ marginBlockStart: 14, display: 'grid', gap: 8 }}>
         {list
-          .map((c) => ({ c, n: items.filter((a) => a.categoryId === c.id).length }))
+          .map((c) => ({
+            c,
+            n: items.filter((a) => a.categoryId === c.id).length,
+          }))
           .filter((x) => x.n)
           .map(({ c, n }) => (
             <li key={c.id} className={`legend tone-${categoryTone(c)}`}>

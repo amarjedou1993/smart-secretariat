@@ -1,13 +1,13 @@
+import type { Icon } from '../../ui/glyph';
 import {
-  ArrowRightIcon,
+  CaretRightIcon,
   ClipboardTextIcon,
   DeviceTabletIcon,
-  type Icon,
   PlusIcon,
   ShieldIcon,
   ToggleRightIcon,
   UsersIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../../app/clock';
@@ -47,11 +47,7 @@ export function AdminHome() {
   const names = off.map((m) => t(moduleName[m])).join(', ');
   return (
     <>
-      <PageHeader
-        home
-        title={`${greeting(i18n, now)}${ar ? '،' : ','} ${user.displayName}`}
-        subtitle={t('webAdminSubtitle')}
-      />
+      <PageHeader home title={`${greeting(i18n, now)}${ar ? '،' : ','} ${user.displayName}`} subtitle={t('webAdminSubtitle')} />
       <section className="tiles four" aria-label={t('today')}>
         <Stat
           to="/admin/accounts"
@@ -88,7 +84,9 @@ export function AdminHome() {
               ? t('webAllActive')
               : off.length > 2
                 ? t('webModulesOffCount', { count: off.length })
-                : t(off.length > 1 ? 'webModulesOff' : 'webModuleOff', { names })
+                : t(off.length > 1 ? 'webModulesOff' : 'webModuleOff', {
+                    names,
+                  })
           }
         />
         <Stat
@@ -100,53 +98,61 @@ export function AdminHome() {
         />
       </section>
       <div className="admin-cols">
-        <section className="box">
+        <section className="part">
           <div className="box-head">
-            <BoxTitle icon={ClipboardTextIcon} tone="instructions">{t('webActivity')}</BoxTitle>
+            <BoxTitle icon={ClipboardTextIcon} tone="instructions">
+              {t('webActivity')}
+            </BoxTitle>
             <Link className="link end" to="/admin/audit">
               {t('webFullLog')}
-              <ArrowRightIcon size={15} weight="bold" className="flip" aria-hidden />
+              <CaretRightIcon size={14} className="flip" aria-hidden />
             </Link>
           </div>
-          <Loaded live={log}>
-            {(all) =>
-              all.length ? (
-                <ul className="inner rows log">
-                  {all.slice(0, 6).map((e) => (
-                    <LogRow key={e.id} entry={e} />
-                  ))}
-                </ul>
-              ) : (
-                <Empty icon={ClipboardTextIcon}>{t('auditEmpty')}</Empty>
-              )
-            }
-          </Loaded>
+          <div className="box">
+            <Loaded live={log}>
+              {(all) =>
+                all.length ? (
+                  <ul className="inner rows log">
+                    {all.slice(0, 6).map((e) => (
+                      <LogRow key={e.id} entry={e} />
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty icon={ClipboardTextIcon}>{t('auditEmpty')}</Empty>
+                )
+              }
+            </Loaded>
+          </div>
         </section>
-        <section className="box">
+        <section className="part">
           <div className="box-head">
-            <BoxTitle icon={DeviceTabletIcon} tone="waiting">{t('navDevices')}</BoxTitle>
+            <BoxTitle icon={DeviceTabletIcon} tone="waiting">
+              {t('navDevices')}
+            </BoxTitle>
             {!!devices?.length && (
               <span className="count end" dir="ltr">
                 {online} / {devices.length}
               </span>
             )}
           </div>
-          <Loaded live={deviceList}>
-            {(all) =>
-              all.length ? (
-                <ul className="inner rows posts">
-                  {[...all.filter((d) => isOnline(d, now)), ...quiet].slice(-5).map((d) => (
-                    <Post key={d.id} device={d} />
-                  ))}
-                </ul>
-              ) : (
-                <Empty icon={DeviceTabletIcon}>{t('devicesEmpty')}</Empty>
-              )
-            }
-          </Loaded>
-          <Button wide icon={PlusIcon} onClick={() => setCreating(true)}>
-            {t('addAccount')}
-          </Button>
+          <div className="box">
+            <Loaded live={deviceList}>
+              {(all) =>
+                all.length ? (
+                  <ul className="inner rows posts">
+                    {[...all.filter((d) => isOnline(d, now)), ...quiet].slice(-5).map((d) => (
+                      <Post key={d.id} device={d} />
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty icon={DeviceTabletIcon}>{t('devicesEmpty')}</Empty>
+                )
+              }
+            </Loaded>
+            <Button wide icon={PlusIcon} onClick={() => setCreating(true)}>
+              {t('addAccount')}
+            </Button>
+          </div>
         </section>
       </div>
       {creating && <CreateAccount onClose={() => setCreating(false)} />}

@@ -1,26 +1,28 @@
+import type { Icon } from '../ui/glyph';
 import {
   CalendarBlankIcon,
   ClipboardTextIcon,
   HandWavingIcon,
-  type Icon,
   MagnifyingGlassIcon,
   SignatureIcon,
   UserIcon,
   UsersFourIcon,
-} from '@phosphor-icons/react';
+  XIcon,
+} from '../ui/icons';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
-import { Dialog } from '../ui/kit';
+import { Dialog, Square, type Tone } from '../ui/kit';
 import { useAudiences, useFolders, useInstructions, useMeetings, usePeople, useTodayAppointments } from './data';
-import { usePages } from './pages';
+import { toneOf, usePages } from './pages';
 import { instructionName } from './words';
 
 interface Hit {
   key: string;
   group: string;
   icon: Icon;
+  tone: Tone;
   title: string;
   detail?: string;
   to: string;
@@ -44,7 +46,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
   const today = useTodayAppointments().data ?? [];
 
   const all: Hit[] = [
-    ...pages.map((p) => ({ key: p.path, group: 'searchGroupPages', icon: p.icon, title: t(p.label), to: p.path })),
+    ...pages.map((p) => ({ key: p.path, group: 'searchGroupPages', icon: p.icon, tone: p.tone, title: t(p.label), to: p.path })),
     ...(has('/directory')
       ? people
           .filter((p) => p.role !== 'minister')
@@ -52,6 +54,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
             key: p.id,
             group: 'searchGroupPeople',
             icon: UserIcon,
+            tone: toneOf['/directory'],
             title: p.fullName,
             detail: pick(p.titleFr, p.titleAr),
             to: `/directory?id=${p.id}`,
@@ -63,6 +66,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
         key: a.id,
         group: 'navAgenda',
         icon: CalendarBlankIcon,
+        tone: toneOf['/agenda'],
         title: a.visitorName,
         detail: `${hm(a.start)}${a.organisation ? ` · ${a.organisation}` : ''}`,
         to: `/agenda?id=${a.id}`,
@@ -71,6 +75,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
       key: f.id,
       group: 'searchGroupFolders',
       icon: SignatureIcon,
+      tone: toneOf['/folders'],
       title: f.subject,
       detail: pick(f.fromNameFr, f.fromNameAr),
       to: `/folders?id=${f.id}`,
@@ -79,6 +84,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
       key: r.id,
       group: 'searchGroupAudiences',
       icon: HandWavingIcon,
+      tone: toneOf['/audiences'],
       title: r.subject,
       detail: r.fromName,
       to: `/audiences?id=${r.id}`,
@@ -87,6 +93,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
       key: i.id,
       group: 'navInstructions',
       icon: ClipboardTextIcon,
+      tone: toneOf['/instructions'],
       title: instructionName(i, i18n),
       detail: i.toName,
       to: `/instructions?id=${i.id}`,
@@ -95,6 +102,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
       key: m.id,
       group: 'navMeetings',
       icon: UsersFourIcon,
+      tone: toneOf['/meetings'],
       title: m.title,
       detail: m.location ?? undefined,
       to: `/meetings?id=${m.id}`,
@@ -114,57 +122,66 @@ export function Finder({ onClose }: { onClose: () => void }) {
   return (
     <Dialog bare title={t('searchButton')} onClose={onClose}>
       <div className="finder">
-        <span className="search">
-          <MagnifyingGlassIcon size={20} weight="bold" aria-hidden />
-          <input
-            className="input"
-            autoFocus
-            role="combobox"
-            aria-expanded
-            aria-controls={id}
-            aria-activedescendant={hits[active] ? `${id}-${active}` : undefined}
-            aria-label={t('searchButton')}
-            placeholder={t('searchHint')}
-            value={query}
-            maxLength={80}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setAt(0);
-            }}
-            onKeyDown={(e) => {
-              const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-              if (step && hits.length) {
-                e.preventDefault();
-                const next = (active + step + hits.length) % hits.length;
-                setAt(next);
-                document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: 'nearest' });
-              } else if (e.key === 'Enter') {
-                e.preventDefault();
-                open(hits[active]);
-              }
-            }}
-          />
-        </span>
+        <div className="finder-top">
+          <span className="search">
+            <MagnifyingGlassIcon size={20} aria-hidden />
+            <input
+              className="input"
+              data-first
+              role="combobox"
+              aria-expanded
+              aria-controls={id}
+              aria-activedescendant={hits[active] ? `${id}-${active}` : undefined}
+              aria-label={t('searchButton')}
+              placeholder={t('searchHint')}
+              value={query}
+              maxLength={80}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setAt(0);
+              }}
+              onKeyDown={(e) => {
+                const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+                if (step && hits.length) {
+                  e.preventDefault();
+                  const next = (active + step + hits.length) % hits.length;
+                  setAt(next);
+                  document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: 'nearest' });
+                } else if (e.key === 'Enter') {
+                  e.preventDefault();
+                  open(hits[active]);
+                }
+              }}
+            />
+          </span>
+          <button type="button" className="round" aria-label={t('close')} onClick={onClose}>
+            <XIcon size={18} aria-hidden />
+          </button>
+        </div>
         <div id={id} role="listbox" aria-label={t('searchButton')}>
-          {hits.map((h, i) => (
-            <div key={h.key} role="presentation">
-              {hits[i - 1]?.group !== h.group && (
-                <div className="kicker" role="presentation">
-                  {t(h.group)}
-                </div>
-              )}
-              <div
-                id={`${id}-${i}`}
-                role="option"
-                aria-selected={i === active}
-                onPointerMove={() => setAt(i)}
-                onClick={() => open(h)}
-              >
-                <h.icon size={20} weight="bold" aria-hidden />
-                <span className="clip">
-                  {h.title}
-                  {h.detail && <small className="clip">{h.detail}</small>}
-                </span>
+          {[...new Set(hits.map((h) => h.group))].map((g) => (
+            <div key={g} role="group" aria-label={t(g)}>
+              <h3 role="presentation">{t(g)}</h3>
+              <div className="finder-box" role="presentation">
+                {hits.map(
+                  (h, i) =>
+                    h.group === g && (
+                      <div
+                        key={h.key}
+                        id={`${id}-${i}`}
+                        role="option"
+                        aria-selected={i === active}
+                        onPointerMove={() => setAt(i)}
+                        onClick={() => open(h)}
+                      >
+                        <Square icon={h.icon} tone={h.tone} />
+                        <span className="clip" dir="auto">
+                          {h.title}
+                          {h.detail && <small className="clip">{h.detail}</small>}
+                        </span>
+                      </div>
+                    ),
+                )}
               </div>
             </div>
           ))}

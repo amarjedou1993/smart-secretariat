@@ -6,7 +6,7 @@ import {
   PlusIcon,
   TelevisionIcon,
   TranslateIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useDevices } from '../../app/data';
@@ -14,7 +14,7 @@ import { type Device, isOnline } from '../../data/models';
 import { roleKey } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { sameDay } from '../../lib/time';
-import { Button, Empty, Fact, Loaded, Tile, BoxTitle } from '../../ui/kit';
+import { Button, Empty, Fact, Loaded, Pill, Tile, BoxTitle } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { CreateAccount } from './CreateAccount';
 
@@ -28,7 +28,9 @@ export function useSeen() {
       on,
       text: on
         ? `${t('deviceOnline')} · ${t('webAgo', { time: waited(d.lastSeen, now) })}`
-        : t('deviceOffline', { since: sameDay(d.lastSeen, now) ? hm(d.lastSeen) : dayTime(d.lastSeen) }),
+        : t('deviceOffline', {
+            since: sameDay(d.lastSeen, now) ? hm(d.lastSeen) : dayTime(d.lastSeen),
+          }),
     };
   };
 }
@@ -46,7 +48,7 @@ export function DevicesPage() {
           {t('addTablet')}
         </Button>
       </div>
-      <section className="box">
+      <section className="part">
         <Loaded live={live}>
           {(all) => {
             const online = all.filter((d) => isOnline(d, now));
@@ -57,8 +59,15 @@ export function DevicesPage() {
             return all.length ? (
               <>
                 <div className="box-head">
-                  <BoxTitle icon={DeviceTabletIcon} tone="waiting">{t('webDevicesOnline')}</BoxTitle>
-                  <span className="count">{t('webDevicesOfTotal', { online: online.length, total: all.length })}</span>
+                  <BoxTitle icon={DeviceTabletIcon} tone="waiting">
+                    {t('webDevicesOnline')}
+                  </BoxTitle>
+                  <span className="count">
+                    {t('webDevicesOfTotal', {
+                      online: online.length,
+                      total: all.length,
+                    })}
+                  </span>
                 </div>
                 <ul className="devices">
                   {sorted.map((d) => (
@@ -67,13 +76,15 @@ export function DevicesPage() {
                 </ul>
               </>
             ) : (
-              <Empty icon={DeviceTabletIcon}>{t('devicesEmpty')}</Empty>
+              <div className="box">
+                <Empty icon={DeviceTabletIcon}>{t('devicesEmpty')}</Empty>
+              </div>
             );
           }}
         </Loaded>
       </section>
-      <p className="note tone-muted" style={{ marginBlockStart: 14 }}>
-        <InfoIcon size={18} weight="bold" aria-hidden />
+      <p className="page-hint">
+        <InfoIcon size={18} aria-hidden />
         {t('devicesHint')}
       </p>
       {adding && <CreateAccount onClose={() => setAdding(false)} />}
@@ -85,7 +96,7 @@ function DeviceCard({ device: d }: { device: Device }) {
   const { t } = useI18n();
   const seen = useSeen()(d);
   return (
-    <li className="inner device">
+    <li className="box device">
       <div className="person-line">
         <Tile icon={d.role === 'wallScreen' ? TelevisionIcon : DeviceTabletIcon} />
         <div>
@@ -93,9 +104,10 @@ function DeviceCard({ device: d }: { device: Device }) {
           <small>{d.role in roleKey && t(roleKey[d.role])}</small>
         </div>
       </div>
-      <p className={`state ${seen.on ? '' : 'off'}`} style={{ marginBlockStart: 14 }}>
-        <span className={`lamp ${seen.on ? '' : 'off'}`} aria-hidden />
-        {seen.text}
+      <p style={{ marginBlockStart: 12 }}>
+        <Pill tone={seen.on ? 'ok' : 'urgent'} dot>
+          {seen.text}
+        </Pill>
       </p>
       <p className="facts">
         {d.platform && <Fact icon={AndroidLogoIcon}>{d.platform}</Fact>}
