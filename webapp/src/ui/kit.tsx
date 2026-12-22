@@ -17,6 +17,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -455,6 +456,28 @@ export interface MenuItem {
   onPick: () => void;
 }
 
+/** A panel opens towards the start of the line, wherever its button is: it is moved to stay whole. */
+function keepOnScreen(root: HTMLElement) {
+  const panel = root.querySelector<HTMLElement>(':scope > .pop-panel');
+  // On a phone, some are placed on the screen itself.
+  if (!panel || panel.offsetParent !== root) return;
+  const edge = 12;
+  const at = root.getBoundingClientRect();
+  const start = at.left + panel.offsetLeft;
+  const last = document.documentElement.clientWidth - edge - panel.offsetWidth;
+  const moved = Math.max(edge, Math.min(start, last)) - start;
+  if (moved) panel.style.translate = `${moved}px`;
+  // Above its button when there is no room below.
+  const bar = document.querySelector<HTMLElement>('.tabs');
+  const below = innerHeight - edge - (bar?.offsetHeight ?? 0) - at.bottom - 8;
+  const above = at.top - 8 - edge;
+  const up = panel.offsetHeight > below && above > below;
+  panel.classList.toggle('up', up);
+  // A phone held sideways: what does not fit scrolls inside.
+  const room = Math.max(up ? above : below, 160);
+  if (panel.offsetHeight > room) panel.style.maxHeight = `${room}px`;
+}
+
 /** A panel under its button: closes on Escape, on a click outside, on leaving. */
 export function Popover({
   button,
@@ -476,6 +499,9 @@ export function Popover({
     document.addEventListener('pointerdown', out);
     root.current?.querySelector<HTMLElement>('[data-first]')?.focus();
     return () => document.removeEventListener('pointerdown', out);
+  }, [open]);
+  useLayoutEffect(() => {
+    if (open && root.current) keepOnScreen(root.current);
   }, [open]);
   return (
     <div
