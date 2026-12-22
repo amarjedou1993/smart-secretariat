@@ -53,6 +53,7 @@ import { KindPill, UrgentPill } from './events';
 import { SpeechReader } from './speeches/speech';
 import { AlertStage } from './stage';
 import { summonState } from './summons';
+import { DelegationList } from './vip';
 
 /** Begun and not answered: it leaves by itself after this. */
 const lingers = 5;
@@ -179,6 +180,8 @@ function SpecialArrival({ visit: v, onDone }: { visit: Visit; onDone: () => void
       title={v.visitorName}
       subtitle={v.organisation}
       facts={[t('arrivedAt', { time: hm(v.arrivedAt) }), v.purpose]}
+      photo={v.photo}
+      footer={<DelegationList members={v.delegation} />}
       onLater={onDone}
     >
       <Button

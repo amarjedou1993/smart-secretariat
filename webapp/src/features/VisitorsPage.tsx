@@ -44,6 +44,7 @@ import { AppointmentEditor } from './agenda/AppointmentEditor';
 import { UrgentPill } from './events';
 import { Availability } from './home';
 import { VisitDialog } from './VisitDialog';
+import { DelegationList, DelegationPill, VisitorPhoto } from './vip';
 
 /** Waiting longer than this is shown in red. */
 const longWait = 30 * 60_000;
@@ -275,6 +276,7 @@ export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visi
         </Button>
       }
     >
+      <VisitorPhoto photo={v.photo} />
       <p className="chips">
         <CategoryPill category={category} detail={v.categoryDetail} />
         {v.urgent && <UrgentPill />}
@@ -288,6 +290,7 @@ export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visi
           [t('subjectLabel'), v.purpose],
         ]}
       />
+      <DelegationList members={v.delegation} />
     </Dialog>
   );
 }
@@ -382,7 +385,7 @@ function VisitorRow({
     <>
       <button
         type="button"
-        className="rank"
+        className={`rank ${v.photo ? 'with-photo' : ''}`}
         aria-label={t('queuePosition', { n: index + 1 })}
         title={t('dragToReorder')}
         onPointerDown={onLift}
@@ -393,7 +396,7 @@ function VisitorRow({
           e.preventDefault();
         }}
       >
-        {index + 1}
+        <VisitorPhoto photo={v.photo} badge={index + 1} />
       </button>
       <div className="who">
         <h3 dir="auto">
@@ -404,6 +407,7 @@ function VisitorRow({
         <p className="org" dir="auto">
           {[v.organisation, kind].filter(Boolean).join('  ·  ')}
           {v.urgent && <UrgentPill />}
+          <DelegationPill members={v.delegation} />
         </p>
       </div>
       <div className="wait">

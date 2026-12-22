@@ -239,6 +239,15 @@ export interface Visit extends Stored {
   categoryDetail?: string | null;
   /** Cannot wait: said loudly, whatever the category. The rank stays the same. */
   urgent?: boolean | null;
+  /** Taken at the desk, for a VIP or a diplomat. */
+  photo?: string | null;
+  /** Who comes with them. */
+  delegation?: Delegate[] | null;
+}
+
+export interface Delegate {
+  name: string;
+  title?: string | null;
 }
 
 export type NoticeKind =

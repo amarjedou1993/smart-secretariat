@@ -20,7 +20,12 @@ const waiting = async () => (await get(api.visits('minister', now))).filter((v) 
 
 beforeEach(() => {
   as('secretariat');
-  api = clientApi(demoStore(now), () => me, async () => 'u-new', () => now);
+  api = clientApi(
+    demoStore(now),
+    () => me,
+    async () => 'u-new',
+    () => now,
+  );
 });
 
 describe('commands', () => {
@@ -75,6 +80,35 @@ describe('commands', () => {
     if (!f) throw new Error('The demo needs a folder on the SG’s desk');
     await api.visaFolder(f);
     expect((await get(api.folders('minister'))).find((x) => x.id === f.id)?.visaBy).toBe(me!.displayName);
+  });
+  it('changes the rest of a series, each at its own time', async () => {
+    const days = [20, 23, 30].map((d, i) => new Date(2026, 11, d, 16 + i));
+    const draft = { hostId: 'minister' as const, visitorName: 'Suite', categoryId: 'official', start: days[0], minutes: 30 };
+    await api.createAppointments(draft, days);
+    const all = async () =>
+      (await get(api.appointments('minister', new Date(2026, 11, 1), new Date(2027, 0, 5)))).filter((a) => a.seriesId === id);
+    const id = (await get(api.appointments('minister', new Date(2026, 11, 1), new Date(2027, 0, 5)))).find(
+      (a) => a.visitorName === 'Suite',
+    )!.seriesId;
+    const second = (await all())[1];
+    const later = new Date(2026, 11, 23, 9);
+    await api.editAppointment(second, { ...draft, visitorName: 'Autre', minutes: 45, start: later }, true);
+    const now = await all();
+    expect(now.map((a) => a.visitorName).sort()).toEqual(['Autre', 'Autre', 'Suite']);
+    expect(now.find((a) => a.id === second.id)?.start).toEqual(later);
+    expect(now.find((a) => a.start.getDate() === 30)).toMatchObject({ start: days[2], minutes: 45, rescheduledFrom: null });
+    await api.editAppointment(now.find((a) => a.id === second.id)!, { ...draft, visitorName: 'Seul', start: later });
+    expect((await all()).filter((a) => a.visitorName === 'Seul')).toHaveLength(1);
+  });
+  it('keeps a VIP’s photo and who comes with them', async () => {
+    as('secretariat');
+    const delegation = [{ name: 'Awa Diop', title: 'Conseillère' }];
+    const photo = 'data:image/jpeg;base64,AA==';
+    await api.registerVisit('minister', { visitorName: 'Hôte', categoryId: 'vip', photo, delegation });
+    await api.registerVisit('minister', { visitorName: 'Simple', categoryId: 'citizen', photo: null, delegation: [] });
+    const day = await get(api.visits('minister', now));
+    expect(day.find((v) => v.visitorName === 'Hôte')).toMatchObject({ photo, delegation });
+    expect(day.find((v) => v.visitorName === 'Simple')).not.toHaveProperty('photo');
   });
   it('cancels the rest of a series, not what is past', async () => {
     const days = [20, 23, 30].map((d) => new Date(2026, 11, d, 18));

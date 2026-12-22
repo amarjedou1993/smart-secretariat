@@ -1,4 +1,4 @@
-import { WarningIcon } from '../../ui/icons';
+import { RepeatIcon, WarningIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAppointments, useModules, useSettings, useVisitorCategories } from '../../app/data';
@@ -64,6 +64,8 @@ export function AppointmentEditor({
   const [onWall, setOnWall] = useState(a?.onWall ?? false);
   const [every, setEvery] = useState<Every>('none');
   const [times, setTimes] = useState(4);
+  /** One of a series: the later ones change with it. */
+  const [wholeSeries, setWholeSeries] = useState(false);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
 
@@ -104,7 +106,7 @@ export function AppointmentEditor({
       onWall: visit && onWall,
     };
     void submit(
-      () => (a ? api.editAppointment(a, draft) : api.createAppointments(draft, starts)),
+      () => (a ? api.editAppointment(a, draft, wholeSeries) : api.createAppointments(draft, starts)),
       starts.length > 1 ? t('repeatCreated', { n: starts.length }) : t('saved'),
     );
   };
@@ -171,6 +173,15 @@ export function AppointmentEditor({
                   time: range(other.start, endOf(other)),
                 })}
           </p>
+        )}
+        {a?.seriesId && (
+          <SwitchRow
+            icon={RepeatIcon}
+            label={t('seriesApplyAll')}
+            hint={t('seriesApplyAllHint')}
+            on={wholeSeries}
+            onChange={setWholeSeries}
+          />
         )}
         <UrgencyChoice urgent={urgent} onChange={setUrgent} />
         {visit && (

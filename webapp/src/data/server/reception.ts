@@ -11,7 +11,7 @@ import {
   type VoiceCall,
 } from '../models';
 import { officeOf, onlyMySpace, principalOf } from '../roles';
-import { isLate, type ServerLink, unlessLate } from './link';
+import { isLate, type ServerLink, stored, unlessLate } from './link';
 
 /** The agenda, the waiting room, the bell, summons and calls. */
 
@@ -89,8 +89,9 @@ export function receptionCommands(link: ServerLink) {
       else await link.post('/api/appointments', form({ ...d, start: starts[0] ?? d.start }));
     },
     // The version the window was opened on: someone else's change is not lost.
-    async editAppointment(a, d) {
-      keep(await link.put<Appointment>(`/api/appointments/${a.id}`, form(d, a.version)));
+    async editAppointment(a, d, wholeSeries) {
+      const scope = wholeSeries && a.seriesId ? 'later' : 'one';
+      keep(await link.put<Appointment>(`/api/appointments/${a.id}`, form(d, a.version), { scope }));
     },
     async reschedule(a, start, minutes) {
       const version = versions.get(a.id) ?? a.version ?? 0;
@@ -126,7 +127,8 @@ export function receptionCommands(link: ServerLink) {
             { empty: [] },
           ),
     /** The server gives the number, the time and the place in the queue. */
-    registerVisit: (hostId, d) => link.post('/api/visits', { hostId, ...d, urgent: !!d.urgent }),
+    registerVisit: async (hostId, d) =>
+      link.post('/api/visits', { hostId, ...d, urgent: !!d.urgent, photo: await stored(link, d.photo, hostId) }),
     admit: (v) => link.post(`/api/visits/${v.id}/admit`),
     finish: (v) => link.post(`/api/visits/${v.id}/finish`),
     leave: (v) => link.post(`/api/visits/${v.id}/leave`),
@@ -180,11 +182,9 @@ export function receptionCommands(link: ServerLink) {
 
     // ---- Calls: the voice goes straight between the two devices ------------------
     calls: (from) =>
-      link.watch(
-        ['calls'],
-        async () => (await link.get<VoiceCall[]>('/api/calls')).filter((c) => c.createdAt >= from),
-        { empty: [] },
-      ),
+      link.watch(['calls'], async () => (await link.get<VoiceCall[]>('/api/calls')).filter((c) => c.createdAt >= from), {
+        empty: [],
+      }),
     startCall: (d) => link.post<VoiceCall>('/api/calls', { toLine: d.toLine, offer: sdp(d.offer) }),
     async answerCall(id, answer) {
       try {
@@ -203,10 +203,9 @@ export function receptionCommands(link: ServerLink) {
       return link.watch<Awaited<Candidates>>(
         ['calls'],
         async () => {
-          const more = await link.get<{ seq: number; candidate: RTCIceCandidateInit }[]>(
-            `/api/calls/${id}/candidates`,
-            { after },
-          );
+          const more = await link.get<{ seq: number; candidate: RTCIceCandidateInit }[]>(`/api/calls/${id}/candidates`, {
+            after,
+          });
           for (const { seq, candidate } of more) {
             after = seq;
             all.push({ ...candidate, id: String(seq) });

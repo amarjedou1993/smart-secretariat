@@ -43,6 +43,7 @@ import { InstructionDetail, instructionLook, NewInstruction } from '../instructi
 import { MeetingDetail } from '../meetings/meeting';
 import { EventSheet } from '../speeches/SpeechesPage';
 import { VisitSheet } from '../VisitorsPage';
+import { VisitorPhoto } from '../vip';
 
 /** Each box's name, what it is for, its colour and its icon. */
 export const boxLooks: Record<OfficeBox, { name: string; about: string; tone: Tone; icon: Icon }> = {
@@ -235,7 +236,7 @@ function WaitingBox() {
             return (
               <Line
                 key={v.id}
-                lead={<Tile icon={categoryIcon(c)} tone={categoryTone(c)} />}
+                lead={v.photo ? <VisitorPhoto photo={v.photo} /> : <Tile icon={categoryIcon(c)} tone={categoryTone(c)} />}
                 title={v.visitorName}
                 detail={[waited(v.arrivedAt, now), v.categoryDetail || (c && pick(c.nameFr, c.nameAr))]}
                 onOpen={() => setOpened(v.id)}

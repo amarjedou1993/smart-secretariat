@@ -96,6 +96,13 @@ export function clientApi(
    * moves a VIP or a diplomat, the principal when anyone else touches the
    * agenda. The change is saved already, so a missing notice only warns.
    */
+  /** [a] and what is still to come of its series. */
+  async function laterOf(a: Appointment): Promise<Appointment[]> {
+    if (!a.seriesId) return [a];
+    const series = await store.read({ collection: 'appointments', where: [['seriesId', '==', a.seriesId]] });
+    return (series as unknown as Appointment[]).filter((s) => s.status === 'scheduled' && s.start >= a.start);
+  }
+
   async function tell(a: Appointment, kind: Notice['kind'], to?: Date) {
     try {
       const base = {
@@ -308,6 +315,8 @@ export function clientApi(
           status: 'waiting',
           rank: rankForNewVisit(waiting, byId.get(d.categoryId)?.priority ?? 0, byId),
           registeredBy: user().uid,
+          ...(d.photo ? { photo: d.photo } : {}),
+          ...(d.delegation?.length ? { delegation: d.delegation } : {}),
         }),
       ]);
       audit('reception', 'visitorRegistered', d.visitorName.trim(), byId.get(d.categoryId)?.nameFr);
@@ -355,20 +364,25 @@ export function clientApi(
       audit('agenda', 'appointmentSaved', d.visitorName.trim());
       await tell(made[0], 'added');
     },
-    async editAppointment(a, d) {
+    async editAppointment(a, d, wholeSeries) {
       const moved = a.start.getTime() !== d.start.getTime();
+      const details = {
+        visitorName: d.visitorName.trim(),
+        organisation: blank(d.organisation),
+        categoryId: d.categoryId,
+        subject: blank(d.subject),
+        location: blank(d.location),
+        minutes: d.minutes,
+        onWall: d.onWall ?? false,
+        ...eventFields(d),
+      };
+      const others = wholeSeries ? (await laterOf(a)).filter((s) => s.id !== a.id) : [];
       await store.commit([
         patch('appointments', a.id, {
-          visitorName: d.visitorName.trim(),
-          organisation: blank(d.organisation),
-          categoryId: d.categoryId,
-          subject: blank(d.subject),
-          location: blank(d.location),
-          minutes: d.minutes,
-          onWall: d.onWall ?? false,
-          ...eventFields(d),
+          ...details,
           ...(moved ? { start: d.start, rescheduledFrom: a.start } : {}),
         }),
+        ...others.map((s) => patch('appointments', s.id, details)),
       ]);
       audit('agenda', moved ? 'appointmentMoved' : 'appointmentSaved', d.visitorName.trim());
       if (moved) await tell(a, 'rescheduled', d.start);
@@ -387,15 +401,7 @@ export function clientApi(
     completeAppointment: (a) =>
       store.commit([patch('appointments', a.id, { status: 'done' })]),
     async cancelAppointment(a, wholeSeries) {
-      const all =
-        wholeSeries && a.seriesId
-          ? ((await store.read({
-              collection: 'appointments',
-              where: [['seriesId', '==', a.seriesId]],
-            })) as unknown as Appointment[]).filter(
-              (s) => s.status === 'scheduled' && s.start >= a.start,
-            )
-          : [a];
+      const all = wholeSeries ? await laterOf(a) : [a];
       await store.commit(
         all.map((s) => patch('appointments', s.id, { status: 'cancelled' })),
       );

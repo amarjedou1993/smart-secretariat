@@ -19,6 +19,7 @@ import type {
   OfficeId,
   Organ,
   Person,
+  Delegate,
   PhotoRequest,
   Presence,
   Role,
@@ -71,6 +72,8 @@ export interface VisitDraft {
   appointmentId?: string;
   categoryDetail?: string;
   urgent?: boolean;
+  photo?: string | null;
+  delegation?: Delegate[];
 }
 
 export type AppointmentDraft = Pick<
@@ -276,7 +279,8 @@ export interface Api {
   moveVisit(waiting: Visit[], v: Visit, index: number): Promise<void>;
 
   createAppointments(draft: AppointmentDraft, starts: Date[]): Promise<void>;
-  editAppointment(a: Appointment, draft: AppointmentDraft): Promise<void>;
+  /** With [wholeSeries], the later ones take the same details; each keeps its time. */
+  editAppointment(a: Appointment, draft: AppointmentDraft, wholeSeries?: boolean): Promise<void>;
   reschedule(a: Appointment, start: Date, minutes?: number): Promise<void>;
   completeAppointment(a: Appointment): Promise<void>;
   cancelAppointment(a: Appointment, wholeSeries?: boolean): Promise<void>;
