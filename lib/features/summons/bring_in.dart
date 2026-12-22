@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/speeches.dart';
 import '../../app/summons.dart';
+import '../../app/staff.dart' show presenceProvider;
+import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -115,12 +117,26 @@ class _TargetState extends ConsumerState<_Target> {
     final status = open == null
         ? (widget.tall || isLowScreen(context) ? l.bringInShort : l.bringInHint)
         : summonStatusName(l, open);
+    final presence = p == null
+        ? null
+        : ref.watch(presenceProvider).value?[p.id];
     final face = p == null
         ? IconBadge(AppIcons.desk, size: widget.tall ? 36 : 44)
-        : GoldAvatar(
-            initials: p.initials,
-            size: widget.tall ? 36 : 44,
-            photo: photoProvider(p.photoUrl),
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              GoldAvatar(
+                initials: p.initials,
+                size: widget.tall ? 36 : 44,
+                photo: photoProvider(p.photoUrl),
+              ),
+              if (presence != null)
+                PositionedDirectional(
+                  end: -2,
+                  bottom: -2,
+                  child: PresenceDot(presence),
+                ),
+            ],
           );
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

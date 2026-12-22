@@ -1010,25 +1010,33 @@ Future<String?> askNote(
   BuildContext context, {
   required String title,
   required String hint,
+  String? label,
   required IconData icon,
   required String action,
 }) => showAppDialog<String>(
   context: context,
   barrierColor: Palette.scrim,
-  builder: (context) =>
-      _NoteDialog(title: title, hint: hint, icon: icon, action: action),
+  builder: (context) => _NoteDialog(
+    title: title,
+    label: label ?? hint,
+    hint: label == null ? null : hint,
+    icon: icon,
+    action: action,
+  ),
 );
 
 /// Owns its text controller, so the field outlives the closing animation.
 class _NoteDialog extends StatefulWidget {
   const _NoteDialog({
     required this.title,
+    required this.label,
     required this.hint,
     required this.icon,
     required this.action,
   });
   final String title;
-  final String hint;
+  final String label;
+  final String? hint;
   final IconData icon;
   final String action;
 
@@ -1057,15 +1065,21 @@ class _NoteDialogState extends State<_NoteDialog> {
       ),
       PillButton(
         label: widget.action,
+        icon: Icon(widget.icon, size: 18),
         onPressed: () => Navigator.of(context).pop(_c.text),
       ),
     ],
     child: TextField(
       controller: _c,
-      autofocus: true,
-      minLines: 2,
-      maxLines: 4,
-      decoration: InputDecoration(labelText: widget.hint),
+      minLines: 3,
+      maxLines: 5,
+      maxLength: 500,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hint,
+        alignLabelWithHint: true,
+        counterText: '',
+      ),
     ),
   );
 }

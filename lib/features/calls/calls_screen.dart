@@ -286,15 +286,7 @@ class _QuickRow extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: Space.sm),
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Palette.okSoft,
-                ),
-                child: Icon(AppIconsFill.phone, size: 20, color: Palette.ok),
-              ),
+              const CallRound(),
             ],
           ),
         ),
@@ -335,19 +327,23 @@ class _CallRow extends ConsumerWidget {
             ),
       child: Row(
         children: [
-          LineAvatar(line: line, name: name, size: 40),
-          const SizedBox(width: Space.m),
+          LineAvatar(line: line, name: name, size: 44),
+          const SizedBox(width: Space.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 NameText(
                   name,
-                  style: text.bodyLarge?.copyWith(
-                    color: missed ? Palette.alert : null,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: missed ? Palette.alert : Palette.text,
                   ),
                 ),
-                const SizedBox(height: Space.xs),
+                const SizedBox(height: 2),
                 Row(
                   children: [
                     Icon(icon, size: 16, color: color),
@@ -376,7 +372,8 @@ class _CallRow extends ConsumerWidget {
                 : () => ref
                       .read(callControllerProvider.notifier)
                       .call(line: line, name: name),
-            icon: Icon(AppIconsFill.phone, color: Palette.ok),
+            padding: EdgeInsets.zero,
+            icon: Opacity(opacity: busy ? .5 : 1, child: const CallRound()),
           ),
         ],
       ),

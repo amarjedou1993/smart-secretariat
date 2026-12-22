@@ -29,6 +29,12 @@ String urgencyName(AppLocalizations l, SummonUrgency u) => switch (u) {
   SummonUrgency.immediate => l.urgencyImmediate,
 };
 
+IconData urgencyIcon(SummonUrgency u) => switch (u) {
+  SummonUrgency.normal => AppIcons.bell,
+  SummonUrgency.urgent => AppIcons.bellRinging,
+  SummonUrgency.immediate => AppIcons.warningCircle,
+};
+
 String summonStatusName(AppLocalizations l, Summon s) => switch (s.status) {
   SummonStatus.sent => l.summonStatusSent,
   SummonStatus.coming => l.summonStatusComing,
@@ -40,7 +46,7 @@ String summonStatusName(AppLocalizations l, Summon s) => switch (s.status) {
 
 Color summonStatusColor(SummonStatus s) => switch (s) {
   SummonStatus.sent => Palette.muted,
-  SummonStatus.coming || SummonStatus.arrived => Palette.gold,
+  SummonStatus.coming || SummonStatus.arrived => Palette.ok,
   SummonStatus.delayed => Palette.accent,
   SummonStatus.unavailable => Palette.alert,
   SummonStatus.cancelled => Palette.muted,

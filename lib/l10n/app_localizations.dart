@@ -7810,6 +7810,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisissez au moins une personne.'**
   String get errRecipients;
+
+  /// No description provided for @personHideHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquée, la personne disparaît de l\'annuaire ; rien n\'est supprimé.'**
+  String get personHideHint;
 }
 
 class _AppLocalizationsDelegate

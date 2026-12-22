@@ -3,6 +3,7 @@ import {
   ArrowUpIcon,
   CameraIcon,
   CheckIcon,
+  DotsThreeIcon,
   MagnifyingGlassIcon,
   PencilSimpleIcon,
   PlusIcon,
@@ -31,6 +32,7 @@ import {
   Field,
   FieldGroup,
   Loaded,
+  Menu,
   Portrait,
   Segmented,
   SwitchRow,
@@ -432,43 +434,36 @@ function Categories() {
                     </small>
                     <small>{t('peopleCount', { count: used })}</small>
                   </div>
-                  <button
-                    type="button"
-                    className="dots"
-                    disabled={!i}
-                    aria-label={`${t('moveUp')} · ${c.nameFr}`}
-                    onClick={() => swap(c, list[i - 1])}
-                  >
-                    <ArrowUpIcon size={18} aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="dots"
-                    disabled={i === list.length - 1}
-                    aria-label={`${t('moveDown')} · ${c.nameFr}`}
-                    onClick={() => swap(c, list[i + 1])}
-                  >
-                    <ArrowDownIcon size={18} aria-hidden />
-                  </button>
-                  <button type="button" className="dots" aria-label={`${t('edit')} · ${c.nameFr}`} onClick={() => setEditing(c)}>
-                    <PencilSimpleIcon size={18} aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="dots"
-                    disabled={used > 0}
-                    title={used ? t('categoryInUse') : undefined}
-                    aria-label={`${t('deleteCategory')} · ${c.nameFr}`}
-                    onClick={() =>
-                      void act(
-                        () => api.deleteStaffCategory(c.id),
-                        t('saved'),
-                        () => api.saveStaffCategories([c]),
-                      )
-                    }
-                  >
-                    <TrashIcon size={18} aria-hidden />
-                  </button>
+                  <Menu
+                    label={c.nameFr}
+                    items={[
+                      { label: t('edit'), icon: PencilSimpleIcon, onPick: () => setEditing(c) },
+                      ...(i ? [{ label: t('moveUp'), icon: ArrowUpIcon, onPick: () => swap(c, list[i - 1]) }] : []),
+                      ...(i < list.length - 1
+                        ? [{ label: t('moveDown'), icon: ArrowDownIcon, onPick: () => swap(c, list[i + 1]) }]
+                        : []),
+                      ...(used
+                        ? []
+                        : [
+                            {
+                              label: t('deleteCategory'),
+                              icon: TrashIcon,
+                              danger: true,
+                              onPick: () =>
+                                void act(
+                                  () => api.deleteStaffCategory(c.id),
+                                  t('saved'),
+                                  () => api.saveStaffCategories([c]),
+                                ),
+                            },
+                          ]),
+                    ]}
+                    button={(p) => (
+                      <button type="button" className="dots" aria-label={`${t('webMore')} · ${c.nameFr}`} {...p}>
+                        <DotsThreeIcon size={22} aria-hidden />
+                      </button>
+                    )}
+                  />
                 </li>
               );
             })}

@@ -393,11 +393,11 @@ class _OptionListState<T> extends State<_OptionList<T>> {
         onTap: () => widget.onPick(o.value),
         semanticLabel: o.label,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
+          constraints: const BoxConstraints(minHeight: 52),
           color: Colors.transparent,
           padding: const EdgeInsets.symmetric(
             horizontal: Space.m,
-            vertical: Space.sm,
+            vertical: Space.s,
           ),
           child: Row(
             children: [
@@ -421,7 +421,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                     if (o.subtitle != null)
                       Text(
                         isolate(o.subtitle!),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall,
                       ),

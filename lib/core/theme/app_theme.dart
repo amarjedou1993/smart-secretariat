@@ -182,7 +182,11 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       hoverColor: Palette.inner.withValues(alpha: .5),
       isDense: false,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      labelStyle: textTheme.bodyLarge?.copyWith(color: Palette.muted),
+      labelStyle: textTheme.bodyLarge?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: Palette.muted,
+      ),
       // Drawn at three quarters: 13.5 over a value at 16.
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(
         (s) => textTheme.bodyLarge!.copyWith(

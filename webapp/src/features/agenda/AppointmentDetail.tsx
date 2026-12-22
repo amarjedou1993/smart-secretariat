@@ -160,15 +160,12 @@ function CancelDialog({
       onClose={onBack}
       foot={
         <>
-          <Button kind="ghost" onClick={onBack}>
-            {t('back')}
-          </Button>
           {a.seriesId && (
-            <Button kind="ghost" busy={busy} onClick={() => cancel(true)}>
+            <Button kind="danger" busy={busy} onClick={() => cancel(true)}>
               {t('seriesCancelAll')}
             </Button>
           )}
-          <Button kind="danger" icon={XIcon} busy={busy} onClick={() => cancel(false)}>
+          <Button kind="danger" busy={busy} onClick={() => cancel(false)}>
             {t(a.seriesId ? 'seriesCancelOne' : 'cancelAppointment')}
           </Button>
         </>

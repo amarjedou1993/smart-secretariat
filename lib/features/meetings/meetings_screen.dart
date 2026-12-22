@@ -910,7 +910,6 @@ class _MeetingDetails extends ConsumerWidget {
                     message: l.cancelMeetingConfirm(m.title),
                     actions: [
                       AlertAction(l.cancelMeeting, true, destructive: true),
-                      AlertAction(l.back, false),
                     ],
                   );
                   if (ok ?? false) await service.cancel(m);

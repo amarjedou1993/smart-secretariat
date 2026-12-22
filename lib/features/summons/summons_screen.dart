@@ -9,7 +9,9 @@ import '../../core/theme/app_icons.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/summons.dart';
+import '../../app/staff.dart' show presenceProvider;
 import '../../core/photo.dart';
+import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
@@ -135,93 +137,117 @@ class SummonCard extends ConsumerWidget {
       label: summonStatusName(l, s),
       icon: summonStatusIcon(s.status),
       color: status,
-      filled: s.status != SummonStatus.sent,
+      filled: true,
     );
+    Widget portrait(double size) => s.toDesk
+        ? Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Palette.innerHigh,
+            ),
+            child: Icon(AppIcons.desk, size: size * .45, color: Palette.text),
+          )
+        : PersonTap(
+            person: person,
+            child: GoldAvatar(
+              initials: person?.initials ?? '?',
+              size: size,
+              photo: photoProvider(person?.photoUrl),
+            ),
+          );
 
     if (compact) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: boxEdge(),
-          color: Palette.surface,
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.sm,
         ),
         child: Row(
           children: [
-            PersonTap(
-              person: person,
-              child: GoldAvatar(
-                initials: person?.initials ?? '?',
-                size: 36,
-                photo: photoProvider(person?.photoUrl),
+            portrait(40),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: NameText(
+                s.toName,
+                style: text.titleMedium?.copyWith(fontSize: 15),
               ),
             ),
-            const SizedBox(width: Space.m),
-            Expanded(child: NameText(s.toName, style: text.bodyLarge)),
+            const SizedBox(width: Space.s),
             Text(hm(context, s.createdAt), style: text.bodySmall),
-            const SizedBox(width: Space.m),
+            const SizedBox(width: Space.s),
             statusPill,
           ],
         ),
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        border: boxEdge(),
-        color: Palette.card,
-        boxShadow: Elevation.card,
-      ),
+    final presence = ref.watch(presenceProvider).value?[s.toPersonId];
+    return Padding(
       padding: const EdgeInsets.all(Space.m),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 620;
           final who = Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PersonTap(
-                person: person,
-                child: GoldAvatar(
-                  initials: person?.initials ?? '?',
-                  size: 64,
-                  photo: photoProvider(person?.photoUrl),
-                ),
+              Stack(
+                children: [
+                  portrait(56),
+                  if (presence != null && !s.toDesk)
+                    PositionedDirectional(
+                      end: 0,
+                      bottom: 0,
+                      child: PresenceDot(presence),
+                    ),
+                ],
               ),
-              const SizedBox(width: Space.m),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       isolate(s.toName),
-                      style: text.headlineSmall?.copyWith(fontSize: 21),
+                      style: text.titleMedium?.copyWith(fontSize: 16),
                     ),
                     if (person != null)
                       Text(
                         ar ? person.titleAr : person.titleFr,
-                        style: text.bodyMedium?.copyWith(color: Palette.muted),
+                        style: text.bodySmall,
                       ),
-                    const SizedBox(height: Space.s),
+                    const SizedBox(height: Space.xs),
                     Wrap(
                       spacing: Space.s,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: Space.xs,
                       children: [
-                        Pill(label: urgencyName(l, s.urgency), color: urgency),
-                        statusPill,
-                        Text(
-                          '${l.sentAt(hm(context, s.createdAt))} · ${duration(l, now.difference(s.createdAt))}',
-                          style: text.bodySmall,
+                        Pill(
+                          label: urgencyName(l, s.urgency),
+                          icon: urgencyIcon(s.urgency),
+                          color: urgency,
+                          filled: true,
                         ),
+                        statusPill,
                       ],
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      '${l.sentAt(hm(context, s.createdAt))} · ${duration(l, now.difference(s.createdAt))}',
+                      style: text.bodySmall,
                     ),
                     if (s.note != null) ...[
                       const SizedBox(height: Space.s),
-                      Text(
-                        '« ${s.note} »',
-                        style: text.bodySmall?.copyWith(
-                          fontStyle: FontStyle.italic,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.sm,
+                          vertical: Space.s,
                         ),
+                        decoration: BoxDecoration(
+                          color: Palette.inner,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(isolate(s.note!), style: text.bodyMedium),
                       ),
                     ],
                   ],
@@ -229,38 +255,39 @@ class SummonCard extends ConsumerWidget {
               ),
             ],
           );
-          final actions = Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              PillButton(
-                label: l.markArrived,
-                height: 42,
-                icon: const Icon(AppIcons.userCheck, size: 18),
-                onPressed: () => service.arrived(s),
-              ),
-              PillButton(
-                label: l.withdrawSummon,
-                kind: PillKind.ghost,
-                height: 42,
-                onPressed: () => service.withdraw(s),
-              ),
-            ],
+          final arrived = PillButton(
+            label: l.markArrived,
+            expand: true,
+            icon: const Icon(AppIcons.check, size: 18),
+            onPressed: () => service.arrived(s),
+          );
+          final withdraw = PillButton(
+            label: l.withdrawSummon,
+            kind: PillKind.ghost,
+            onPressed: () => service.withdraw(s),
           );
           return narrow
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     who,
-                    const SizedBox(height: Space.m),
-                    actions,
+                    const SizedBox(height: Space.sm),
+                    Row(
+                      children: [
+                        Expanded(child: arrived),
+                        const SizedBox(width: Space.s),
+                        withdraw,
+                      ],
+                    ),
                   ],
                 )
               : Row(
                   children: [
                     Expanded(child: who),
                     const SizedBox(width: Space.m),
-                    actions,
+                    withdraw,
+                    const SizedBox(width: Space.s),
+                    SizedBox(width: 200, child: arrived),
                   ],
                 );
         },

@@ -876,28 +876,6 @@ class FolderActions extends ConsumerWidget {
         );
       }
       if (!compact) {
-        buttons.add(
-          PillButton(
-            label: l.folderReturn,
-            kind: PillKind.ghost,
-            height: 44,
-            expand: inSheet,
-            icon: const Icon(AppIcons.arrowUUpLeft, size: 20),
-            onPressed: () async {
-              final remark = await askNote(
-                context,
-                title: l.folderReturnTitle,
-                hint: l.folderRemarkHint,
-                icon: AppIcons.arrowUUpLeft,
-                action: l.folderReturn,
-              );
-              if (remark == null) return;
-              HapticFeedback.mediumImpact();
-              await ref.read(folderServiceProvider).giveBack(f, remark);
-              if (context.mounted) close();
-            },
-          ),
-        );
         if (minister && !f.isWanted) {
           buttons.add(
             PillButton(
@@ -916,6 +894,29 @@ class FolderActions extends ConsumerWidget {
             ),
           );
         }
+        buttons.add(
+          PillButton(
+            label: l.folderReturn,
+            kind: PillKind.ghost,
+            height: 44,
+            expand: inSheet,
+            icon: const Icon(AppIcons.arrowUUpLeft, size: 20),
+            onPressed: () async {
+              final remark = await askNote(
+                context,
+                title: l.folderReturnTitle,
+                label: l.folderRemarkLabel,
+                hint: l.folderRemarkHint,
+                icon: AppIcons.arrowUUpLeft,
+                action: l.folderReturn,
+              );
+              if (remark == null) return;
+              HapticFeedback.mediumImpact();
+              await ref.read(folderServiceProvider).giveBack(f, remark);
+              if (context.mounted) close();
+            },
+          ),
+        );
       }
     }
     if (f.isWanted && manage && !compact) {

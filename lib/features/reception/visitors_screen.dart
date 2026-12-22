@@ -220,6 +220,16 @@ class _Queue extends ConsumerWidget {
                     child: VisitCard(
                       visit: v,
                       position: i + 1,
+                      onUp: canReorder && i > 0
+                          ? () => ref
+                                .read(receptionProvider)
+                                .move(waiting, i, i - 1)
+                          : null,
+                      onDown: canReorder && i < waiting.length - 1
+                          ? () => ref
+                                .read(receptionProvider)
+                                .move(waiting, i, i + 1)
+                          : null,
                       dragHandle: canReorder && waiting.length > 1
                           ? ReorderableDragStartListener(
                               index: i,
@@ -268,10 +278,16 @@ class VisitCard extends ConsumerWidget {
     required this.visit,
     required this.position,
     this.dragHandle,
+    this.onUp,
+    this.onDown,
   });
 
   final Visit visit;
   final int position;
+
+  /// One place earlier or later in the queue, without dragging.
+  final VoidCallback? onUp;
+  final VoidCallback? onDown;
   final Widget? dragHandle;
 
   @override
@@ -295,10 +311,18 @@ class VisitCard extends ConsumerWidget {
 
     final menu = AppMenu(
       items: [
+        if (onUp != null)
+          AppMenuItem(label: l.moveUp, icon: AppIcons.arrowUp, onTap: onUp!),
+        if (onDown != null)
+          AppMenuItem(
+            label: l.moveDown,
+            icon: AppIcons.arrowDown,
+            onTap: onDown!,
+          ),
         if (role?.canManageAgenda ?? false)
           AppMenuItem(
             label: l.giveAppointment,
-            icon: AppIcons.calendarDots,
+            icon: AppIcons.calendarPlus,
             onTap: () => showAppointmentEditor(
               context,
               fromVisit: v,
@@ -308,6 +332,7 @@ class VisitCard extends ConsumerWidget {
         AppMenuItem(
           label: l.visitorLeft,
           icon: AppIcons.signOut,
+          destructive: true,
           onTap: () => service.leave(v),
         ),
       ],

@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/reception.dart' show minuteProvider;
 import '../../app/staff.dart';
+import '../folders/folders_screen.dart' show waitedFor;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -146,6 +148,11 @@ class PhotoApprovals extends ConsumerWidget {
     final requests = ref.watch(photoRequestsProvider).value ?? [];
     if (requests.isEmpty) return SizedBox.shrink();
     final service = ref.read(staffServiceProvider);
+    final people = {
+      for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
+        p.id: p,
+    };
+    final now = ref.watch(minuteProvider);
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.l),
       child: BoxSection(
@@ -181,13 +188,19 @@ class PhotoApprovals extends ConsumerWidget {
                               style: text.titleMedium?.copyWith(fontSize: 15),
                             ),
                             Text(
-                              when(context, r.requestedAt),
+                              [
+                                ?switch (people[r.personId]) {
+                                  final p? =>
+                                    isArabic(context) ? p.titleAr : p.titleFr,
+                                  _ => null,
+                                },
+                                waitedFor(l, now.difference(r.requestedAt)),
+                              ].map(isolate).join(' · '),
                               style: text.bodySmall,
                             ),
-                            const SizedBox(height: Space.s),
+                            const SizedBox(height: Space.xs),
                             Wrap(
                               spacing: Space.s,
-                              runSpacing: Space.s,
                               children: [
                                 PillButton(
                                   label: l.approve,

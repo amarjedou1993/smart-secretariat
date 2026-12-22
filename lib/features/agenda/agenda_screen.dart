@@ -1014,7 +1014,7 @@ const _weekMin = 720.0;
 const _firstHour = 7;
 const _lastHour = 21;
 const _hourTall = 88.0;
-const _hourShort = 72.0; // Phones: five hours and more in view.
+const _hourShort = 76.0; // Phones: five hours and more in view.
 
 /// Apple's red for today and for the current time.
 Color get _now => BoxTone.agenda.ink;
@@ -1483,7 +1483,8 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
   }
 }
 
-/// One hairline an hour, as in Apple Calendar.
+/// One hairline an hour and a fainter one at the half hour, as in Apple
+/// Calendar.
 class _HourGridPainter extends CustomPainter {
   const _HourGridPainter({required this.rtl, required this.hour});
   final bool rtl;
@@ -1494,6 +1495,9 @@ class _HourGridPainter extends CustomPainter {
     final line = Paint()
       ..color = Palette.line
       ..strokeWidth = 1;
+    final half = Paint()
+      ..color = Palette.line.withValues(alpha: Palette.line.a * .45)
+      ..strokeWidth = 1;
     double x(double fromStart) => rtl ? size.width - fromStart : fromStart;
     for (var h = 0; h <= _lastHour - _firstHour; h++) {
       final y = h * hour + .5;
@@ -1502,6 +1506,13 @@ class _HourGridPainter extends CustomPainter {
         Offset(x(size.width), y),
         line,
       );
+      if (h < _lastHour - _firstHour) {
+        canvas.drawLine(
+          Offset(x(_gutter - 4), y + hour / 2),
+          Offset(x(size.width), y + hour / 2),
+          half,
+        );
+      }
     }
   }
 
@@ -2066,7 +2077,6 @@ class AppointmentDetails extends ConsumerWidget {
           ),
           if (a.seriesId != null)
             AlertAction(l.seriesCancelAll, 'all', destructive: true),
-          AlertAction(l.back, null),
         ],
       );
       if (choice == null || !context.mounted) return;
@@ -2740,7 +2750,7 @@ class _PhoneBar extends StatelessWidget {
         arrow(true),
         arrow(false),
         const SizedBox(width: Space.xs),
-        if (trailing != null) ...[trailing!, const SizedBox(width: Space.s)],
+        if (trailing != null) ...[trailing!],
         AppMenu(
           items: [
             for (final (v, name) in [
@@ -2772,7 +2782,6 @@ class _PhoneBar extends StatelessWidget {
           ),
         ),
         if (onCreate != null) ...[
-          const SizedBox(width: Space.s),
           RoundIconButton(
             icon: AppIcons.plus,
             tooltip: l.newAppointment,

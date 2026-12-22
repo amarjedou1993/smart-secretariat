@@ -2393,5 +2393,6 @@
   "wishedTimes": "Moments souhaités",
   "errVoice": "Enregistrez l'instruction, ou écrivez-la.",
   "errInstruction": "Écrivez l'instruction.",
-  "errRecipients": "Choisissez au moins une personne."
+  "errRecipients": "Choisissez au moins une personne.",
+  "personHideHint": "Masquée, la personne disparaît de l'annuaire ; rien n'est supprimé."
 }

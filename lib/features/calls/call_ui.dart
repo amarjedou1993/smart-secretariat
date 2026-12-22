@@ -44,7 +44,8 @@ String callEndText(
 };
 
 String clockOf(Duration d) {
-  final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final minutes = d.inMinutes.remainder(60).toString();
+  final m = d.inHours > 0 ? minutes.padLeft(2, '0') : minutes;
   final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
   return d.inHours > 0 ? '${d.inHours}:$m:$s' : '$m:$s';
 }
@@ -669,4 +670,18 @@ class CallButton extends ConsumerWidget {
       },
     );
   }
+}
+
+/// The green round of a line one may call: a look only, the row or the
+/// button around it takes the tap.
+class CallRound extends StatelessWidget {
+  const CallRound({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.okSoft),
+    child: Icon(AppIconsFill.phone, size: 20, color: Palette.ok),
+  );
 }

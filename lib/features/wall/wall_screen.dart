@@ -121,10 +121,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
       context: context,
       title: l.wallSignOutTitle,
       message: l.wallSignOutBody,
-      actions: [
-        AlertAction(l.signOut, true, main: true),
-        AlertAction(l.cancel, false),
-      ],
+      actions: [AlertAction(l.signOut, true, main: true)],
     );
     if (yes ?? false) await ref.read(authRepositoryProvider).signOut();
   }

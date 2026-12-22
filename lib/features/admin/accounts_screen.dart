@@ -406,10 +406,7 @@ Future<void> _confirmRevoke(
     context: context,
     title: l.revoke,
     message: l.revokeConfirm(a.displayName),
-    actions: [
-      AlertAction(l.revoke, true, destructive: true),
-      AlertAction(l.cancel, false),
-    ],
+    actions: [AlertAction(l.revoke, true, destructive: true)],
   );
   if (ok ?? false) {
     await ref.read(accountRepositoryProvider).revoke(a.uid);
@@ -692,8 +689,16 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           children: [
             Segmented<AccountKind>(
               segments: [
-                Segment(AccountKind.device, l.accountKindDevice),
-                Segment(AccountKind.dashboard, l.accountKindDashboard),
+                Segment(
+                  AccountKind.device,
+                  l.accountKindDevice,
+                  icon: AppIcons.deviceTablet,
+                ),
+                Segment(
+                  AccountKind.dashboard,
+                  l.accountKindDashboard,
+                  icon: AppIcons.desktop,
+                ),
               ],
               value: _kind,
               onChanged: (k) => setState(() {
@@ -759,7 +764,12 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                     }
                   }),
                 ),
-                if (_kind == AccountKind.device)
+              ],
+            ),
+            if (_kind == AccountKind.device) ...[
+              const SizedBox(height: Space.m),
+              FieldGroup(
+                children: [
                   TextFormField(
                     controller: _pin,
                     keyboardType: TextInputType.number,
@@ -775,8 +785,9 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                         ? l.pinFormat
                         : null,
                   ),
-              ],
-            ),
+                ],
+              ),
+            ],
             if (_kind == AccountKind.dashboard) ...[
               const SizedBox(height: Space.m),
               FieldGroup(

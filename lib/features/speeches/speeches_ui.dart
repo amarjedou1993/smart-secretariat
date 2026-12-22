@@ -182,10 +182,7 @@ class _VersionRow extends ConsumerWidget {
         context: context,
         title: l.speechRemove,
         message: l.speechRemoveConfirm(isolate(s.name)),
-        actions: [
-          AlertAction(l.speechRemove, true, destructive: true),
-          AlertAction(l.cancel, false),
-        ],
+        actions: [AlertAction(l.speechRemove, true, destructive: true)],
       );
       if (ok != true) return;
       await ref.read(speechServiceProvider).remove(s);

@@ -49,7 +49,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
                     label: l.categoriesTab,
                     count: items.length,
                     tone: BoxTone.waiting,
-                    icon: AppIconsFill.identificationBadge,
+                    icon: AppIconsFill.tag,
                   ),
                   child: Column(
                     children: [

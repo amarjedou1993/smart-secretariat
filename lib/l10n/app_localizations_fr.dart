@@ -4509,4 +4509,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errRecipients => 'Choisissez au moins une personne.';
+
+  @override
+  String get personHideHint =>
+      'Masquée, la personne disparaît de l\'annuaire ; rien n\'est supprimé.';
 }

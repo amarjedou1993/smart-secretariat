@@ -4524,4 +4524,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errRecipients => 'اختر شخصًا واحدًا على الأقل.';
+
+  @override
+  String get personHideHint =>
+      'عند الإخفاء يختفي الشخص من الدليل ولا يُحذف شيء.';
 }

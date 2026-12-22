@@ -12,7 +12,7 @@ import '../../app/structure.dart';
 import '../../core/photo.dart';
 import '../staff/audiences_screen.dart' show PhotoApprovals;
 import '../../core/widgets/app_shell.dart';
-import '../directory/directory_screen.dart' show matchesPerson;
+import '../directory/directory_screen.dart' show foldForSearch, matchesPerson;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
@@ -160,10 +160,17 @@ class _PhonePeople extends ConsumerWidget {
           in ref.watch(_directoratesProvider).value ?? const <Directorate>[])
         d.id: d,
     };
-    final people = [
-      for (final p in ref.watch(_allPeopleProvider).value ?? const <Person>[])
-        if (p.role != Role.minister && matchesPerson(p, query, directorates)) p,
-    ];
+    final people =
+        [
+          for (final p
+              in ref.watch(_allPeopleProvider).value ?? const <Person>[])
+            if (p.role != Role.minister &&
+                matchesPerson(p, query, directorates))
+              p,
+        ]..sort(
+          (a, b) =>
+              foldForSearch(a.fullName).compareTo(foldForSearch(b.fullName)),
+        );
     return BoxSection(
       rows: true,
       heading: SectionHeading(
@@ -241,7 +248,6 @@ class _PhoneCategories extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final cats =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
@@ -250,8 +256,8 @@ class _PhoneCategories extends ConsumerWidget {
       heading: SectionHeading(
         label: l.categoriesTab,
         count: cats.length,
-        tone: BoxTone.people,
-        icon: AppIconsFill.squaresFour,
+        tone: BoxTone.waiting,
+        icon: AppIconsFill.tag,
       ),
       child: Column(
         children: [
@@ -274,8 +280,16 @@ class _PhoneCategories extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              ar ? c.nameAr : c.nameFr,
+                              c.nameFr,
+                              textDirection: TextDirection.ltr,
                               style: text.titleMedium?.copyWith(fontSize: 15),
+                            ),
+                            Text(
+                              c.nameAr,
+                              textDirection: TextDirection.rtl,
+                              style: text.bodySmall?.copyWith(
+                                fontFamily: Fonts.arabic,
+                              ),
                             ),
                             Text(
                               l.peopleCount(
@@ -507,20 +521,15 @@ class _CategoryMenu extends ConsumerWidget {
             icon: AppIcons.arrowDown,
             onTap: () => swap(i, i + 1),
           ),
-        AppMenuItem(
-          label: l.deleteCategory,
-          icon: AppIcons.trash,
-          destructive: true,
-          gapAbove: true,
-          onTap: () {
-            if (count > 0) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(l.categoryInUse)));
-            } else {
-              repo.deleteCategory(c.id);
-            }
-          },
-        ),
+        // A category in use stays: its people would have none.
+        if (count == 0)
+          AppMenuItem(
+            label: l.deleteCategory,
+            icon: AppIcons.trash,
+            destructive: true,
+            gapAbove: true,
+            onTap: () => repo.deleteCategory(c.id),
+          ),
       ],
       builder: (context, toggle) => IconButton(
         tooltip: l.moreActions,
@@ -565,6 +574,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
   // Kept as a lookup, not a sentence, so it follows a language switch.
   String Function(AppLocalizations)? _photoError;
   late bool _withSg = widget.person?.attachedTo == Office.sg.hostId;
+  late bool _active = widget.person?.active ?? true;
   bool _busy = false;
 
   bool get _adviser =>
@@ -623,7 +633,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       office: opt(_office),
       extension: opt(_extension),
       canBeSummoned: old?.canBeSummoned ?? true,
-      active: old?.active ?? true,
+      active: _active,
       attachedTo: _adviser && _withSg ? Office.sg.hostId : null,
       version: old?.version,
     );
@@ -632,7 +642,14 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
         if (mounted) setState(() => _busy = false);
       },
     );
-    ref.read(auditProvider).record(AuditAction.personSaved, person.fullName);
+    ref
+        .read(auditProvider)
+        .record(
+          (old?.active ?? true) && !_active
+              ? AuditAction.personArchived
+              : AuditAction.personSaved,
+          person.fullName,
+        );
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -684,9 +701,14 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
+            // Portrait and buttons on one line; two buttons go under it on
+            // a phone.
+            Wrap(
+              spacing: Space.m,
+              runSpacing: Space.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (_photo == null && initials.isEmpty)
+                if (_photo == null && _name.text.trim().isEmpty)
                   Container(
                     width: 96,
                     height: 96,
@@ -702,37 +724,23 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                     size: 96,
                     photo: photoProvider(_photo),
                   ),
-                const SizedBox(width: Space.l),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (_name.text.isNotEmpty) ...[
-                        Text(_name.text, style: text.titleLarge, maxLines: 2),
-                        const SizedBox(height: Space.s),
-                      ],
-                      Wrap(
-                        spacing: Space.s,
-                        runSpacing: Space.s,
-                        children: [
-                          PillButton(
-                            label: l.choosePhoto,
-                            kind: PillKind.outline,
-                            height: 42,
-                            icon: const Icon(AppIcons.camera, size: 18),
-                            onPressed: _pickPhoto,
-                          ),
-                          if (_photo != null)
-                            PillButton(
-                              label: l.removePhoto,
-                              kind: PillKind.ghost,
-                              height: 42,
-                              onPressed: () => setState(() => _photo = null),
-                            ),
-                        ],
+                Wrap(
+                  spacing: Space.s,
+                  runSpacing: Space.s,
+                  children: [
+                    PillButton(
+                      label: l.choosePhoto,
+                      kind: PillKind.outline,
+                      icon: const Icon(AppIcons.camera, size: 18),
+                      onPressed: _pickPhoto,
+                    ),
+                    if (_photo != null)
+                      PillButton(
+                        label: l.removePhoto,
+                        kind: PillKind.ghost,
+                        onPressed: () => setState(() => _photo = null),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -812,11 +820,6 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                   ],
                   onChanged: (v) => setState(() => _directorate = v),
                 ),
-              ],
-            ),
-            const SizedBox(height: Space.m),
-            FieldGroup(
-              children: [
                 TextFormField(
                   controller: _office,
                   decoration: InputDecoration(labelText: l.officeLabel),
@@ -830,16 +833,22 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
             ),
             if (_adviser && ref.watch(moduleOnProvider(AppModule.sgOffice)))
               Padding(
-                padding: const EdgeInsets.only(top: Space.s),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: SwitchBox(
-                    value: _withSg,
-                    onChanged: (v) => setState(() => _withSg = v),
-                    title: l.attachedSg,
-                    subtitle: l.attachedSgHint,
-                    icon: AppIcons.userCircleGear,
-                  ),
+                padding: const EdgeInsets.only(top: Space.m),
+                child: SwitchBox(
+                  value: _withSg,
+                  onChanged: (v) => setState(() => _withSg = v),
+                  title: l.attachedSg,
+                  subtitle: l.attachedSgHint,
+                ),
+              ),
+            if (widget.person != null)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.m),
+                child: SwitchBox(
+                  value: _active,
+                  onChanged: (v) => setState(() => _active = v),
+                  title: l.statusVisible,
+                  subtitle: l.personHideHint,
                 ),
               ),
           ],

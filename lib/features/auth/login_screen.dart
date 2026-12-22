@@ -490,7 +490,10 @@ class _FormHeading extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: text.headlineMedium?.copyWith(
+              fontSize: 26,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: Space.s),
@@ -502,23 +505,39 @@ class _FormHeading extends StatelessWidget {
 
 /// A label above its field (never a placeholder alone).
 class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
+  const _Labelled({required this.label, required this.child, this.end});
   final String label;
   final Widget child;
+
+  /// A link on the label's line (« Mot de passe oublié ? »).
+  final Widget? end;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.m),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(fontWeight: FontWeight.w600),
+        padding: EdgeInsetsDirectional.only(
+          start: Space.m,
+          end: end == null ? Space.m : Space.xs,
+          bottom: end == null ? Space.s : 0,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: Palette.muted,
+                ),
+              ),
+            ),
+            ?end,
+          ],
         ),
       ),
-      const SizedBox(height: Space.s),
       FocusHalo(child: child),
     ],
   );
@@ -967,6 +986,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
               controller: _email,
               decoration: const InputDecoration(
                 hintText: 'vous@culture.gov.mr',
+                prefixIcon: Icon(AppIcons.envelopeSimple, size: 20),
               ),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.username],
@@ -978,6 +998,15 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
           const SizedBox(height: Space.card),
           _Labelled(
             label: l.passwordLabel,
+            end: TextButton(
+              onPressed: _sending ? null : _forgot,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+                foregroundColor: Palette.link,
+              ),
+              child: Text(l.forgotPassword),
+            ),
             child: TextField(
               controller: _password,
               obscureText: _hidden,
@@ -985,6 +1014,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
               onSubmitted: (_) => _submit(),
               decoration: InputDecoration(
                 hintText: '••••••••',
+                prefixIcon: const Icon(AppIcons.lockSimple, size: 20),
                 suffixIcon: IconButton(
                   tooltip: _hidden ? l.showPassword : l.hidePassword,
                   icon: Icon(
@@ -994,17 +1024,6 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
                   onPressed: () => setState(() => _hidden = !_hidden),
                 ),
               ),
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: _sending ? null : _forgot,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: Palette.link,
-              ),
-              child: Text(l.forgotPassword),
             ),
           ),
           if (_resetTo != null && _error == null) ...[

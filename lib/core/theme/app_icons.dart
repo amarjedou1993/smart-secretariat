@@ -186,6 +186,7 @@ abstract final class AppIcons {
 
 /// Solid forms: coloured tiles, the chosen tab, playing and calling.
 abstract final class AppIconsFill {
+  static const tag = IconData(0xf48d, fontFamily: 'CupertinoIcons');
   static const airplaneTilt = IconData(0xf4d4, fontFamily: 'CupertinoIcons');
   static const armchair = IconData(0xe012, fontFamily: 'PhosphorFill');
   static const bellRinging = IconData(0xe5e8, fontFamily: 'PhosphorFill');

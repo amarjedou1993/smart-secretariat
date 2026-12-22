@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'boxes.dart' show floatDecoration;
+import 'ui.dart' show PillButton, PillKind;
 
 /// Every window opens over one light, even veil, as on iPhone: the page
 /// behind stays readable, only quieter. No blur and no second shade.
@@ -332,126 +333,48 @@ class AlertAction<T> {
   final bool destructive;
 }
 
-/// A question that must be answered: Apple's small centred alert, on every
-/// screen. The safe answer comes last.
+/// A question that must be answered, in the same window as everything else:
+/// a sheet on phones, a centred box elsewhere. Its close button is the « no »,
+/// so [actions] only holds what can be done.
 Future<T?> showAppAlert<T>({
   required BuildContext context,
   required String title,
   required String message,
   required List<AlertAction<T>> actions,
-}) {
-  final nav = Navigator.of(context, rootNavigator: true);
-  return nav.push<T>(
-    _FrostedDialogRoute<T>(
-      context: context,
-      alert: true,
-      barrierDismissible: true,
-      barrierColor: Modal.scrim,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      themes: InheritedTheme.capture(from: context, to: nav.context),
-      builder: (_) =>
-          _AppAlert<T>(title: title, message: message, actions: actions),
-    ),
-  );
-}
+}) => showDetailSheet<T>(
+  context: context,
+  title: title,
+  maxWidth: 440,
+  child: _AppAlert<T>(message: message, actions: actions),
+);
 
 class _AppAlert<T> extends StatelessWidget {
-  const _AppAlert({
-    required this.title,
-    required this.message,
-    required this.actions,
-  });
-  final String title;
+  const _AppAlert({required this.message, required this.actions});
   final String message;
   final List<AlertAction<T>> actions;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      insetPadding: const EdgeInsets.all(Space.l),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.sheet),
-            boxShadow: Elevation.lifted,
-          ),
-          child: Material(
-            color: Palette.card,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedSuperellipseBorder(
-              borderRadius: BorderRadius.circular(Radii.sheet),
-              side: BorderSide(color: Palette.edge),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.m),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(message, style: text.bodyLarge),
+          const SizedBox(height: Space.l),
+          for (final (i, a) in actions.indexed) ...[
+            if (i > 0) const SizedBox(height: Space.s),
+            PillButton(
+              label: a.label,
+              expand: true,
+              height: 52,
+              kind: a.destructive ? PillKind.danger : PillKind.gold,
+              onPressed: () => Navigator.of(context).pop(a.value),
             ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                Space.m,
-                Space.l,
-                Space.m,
-                Space.m,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: text.titleLarge?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: Space.s),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: text.bodyMedium?.copyWith(
-                      fontSize: 15,
-                      color: Palette.muted,
-                    ),
-                  ),
-                  const SizedBox(height: Space.l),
-                  for (final (i, a) in actions.indexed) ...[
-                    if (i > 0) const SizedBox(height: Space.s),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 52),
-                        backgroundColor: a.destructive
-                            ? Palette.urgentSoft
-                            : a.main
-                            ? Palette.ink
-                            : Palette.fill,
-                        foregroundColor: a.destructive
-                            ? Palette.urgent
-                            : a.main
-                            ? Palette.onInk
-                            : Palette.text,
-                        textStyle: text.labelLarge?.copyWith(
-                          fontSize: 15,
-                          fontWeight: a.main || a.destructive
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Radii.button),
-                        ),
-                      ),
-                      onPressed: () => Navigator.of(context).pop(a.value),
-                      child: Text(a.label, textAlign: TextAlign.center),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }
@@ -496,22 +419,12 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
     super.barrierColor,
     super.barrierLabel,
     super.themes,
-    this.alert = false,
   });
 
-  /// A small centred question ([showAppAlert]) rather than a window.
-  final bool alert;
-
-  bool get _sheet => !alert && isPhoneWidth(navigator!.context);
+  bool get _sheet => isPhoneWidth(navigator!.context);
 
   @override
-  Duration get transitionDuration => Duration(
-    milliseconds: alert
-        ? 260
-        : _sheet
-        ? 460
-        : 380,
-  );
+  Duration get transitionDuration => Duration(milliseconds: _sheet ? 460 : 380);
 
   /// Leaving is quicker than arriving.
   @override
@@ -532,18 +445,6 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
     );
     if (MediaQuery.disableAnimationsOf(context)) {
       return FadeTransition(opacity: curved, child: child);
-    }
-    // Alerts settle from a touch larger, as on iPhone.
-    if (alert) {
-      return FadeTransition(
-        opacity: curved,
-        child: ScaleTransition(
-          scale: animation.status == AnimationStatus.reverse
-              ? const AlwaysStoppedAnimation(1)
-              : Tween(begin: 1.12, end: 1.0).animate(curved),
-          child: child,
-        ),
-      );
     }
     // Phones: the window is a sheet, so it rises from the bottom edge on
     // Apple's sheet curve: fast, then a long soft landing, no bounce.

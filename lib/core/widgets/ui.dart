@@ -156,7 +156,7 @@ class _PillButtonState extends State<PillButton> {
         Palette.text,
       ),
       PillKind.ghost || PillKind.outline => (Palette.tintSoft, Palette.link),
-      PillKind.danger => (Palette.soft(Palette.alert), Palette.alert),
+      PillKind.danger => (Palette.urgentSoft, Palette.urgent),
       PillKind.soft => (Palette.innerHigh, Palette.text),
     };
     final style = ButtonStyle(
