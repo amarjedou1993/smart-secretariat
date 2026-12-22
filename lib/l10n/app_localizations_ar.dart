@@ -238,10 +238,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addAccount => 'إنشاء حساب';
 
   @override
-  String get accountKindDevice => 'جهاز لوحي (رمز سري)';
+  String get accountKindDevice => 'جهاز لوحي\n(رمز سري)';
 
   @override
-  String get accountKindDashboard => 'لوحة التحكم (بريد إلكتروني)';
+  String get accountKindDashboard => 'لوحة التحكم\n(بريد إلكتروني)';
 
   @override
   String get personLabel => 'شخص من الدليل';
@@ -1626,7 +1626,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get auditSearch => 'ابحث عن شخص أو اسم أو موضوع';
+  String get auditSearch => 'البحث في السجل';
 
   @override
   String get auditEmpty => 'لا توجد إجراءات للعرض.';

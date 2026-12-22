@@ -638,25 +638,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Expanded(
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
-                        child: PageListView(
-                          key: ValueKey(at),
-                          padding: EdgeInsets.only(
-                            bottom: pageEndPadding(context),
-                          ),
-                          children: [
-                            Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 760,
+                        child: // The sections stay on top, so the page title does not
+                            // fold over them.
+                            NotificationListener<ScrollNotification>(
+                              key: ValueKey(at),
+                              onNotification: (_) => true,
+                              child: PageListView(
+                                padding: EdgeInsets.only(
+                                  bottom: pageEndPadding(context),
                                 ),
-                                child: parts[at],
+                                children: [
+                                  Center(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 760,
+                                      ),
+                                      child: parts[at],
+                                    ),
+                                  ),
+                                  // Room for the save bar over the last field.
+                                  if (dirty)
+                                    const SizedBox(
+                                      height: Space.xxl + Space.xl,
+                                    ),
+                                ],
                               ),
                             ),
-                            // Room for the save bar over the last field.
-                            if (dirty)
-                              const SizedBox(height: Space.xxl + Space.xl),
-                          ],
-                        ),
                       ),
                     ),
                   ],

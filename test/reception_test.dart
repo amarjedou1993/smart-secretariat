@@ -126,6 +126,11 @@ void main() {
         findsOneWidget,
       );
       expect(findText('Rendez-vous annulé'), findsOneWidget);
+      // Cancelled ones are kept at the end of the « Liste » view.
+      await tester.tap(find.byTooltip('Affichage').first);
+      await tester.pumpAndSettle();
+      await tester.tap(findText('Liste'));
+      await tester.pumpAndSettle();
       // The day list now holds free-time lines too: scroll to its end.
       await tester.scrollUntilVisible(
         findText('Voir les annulés (1)'),

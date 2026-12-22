@@ -1490,8 +1490,6 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
               AppSelect<String?>(
                 label: l.decisionOwner,
                 initialValue: _personId,
-                icon: PhosphorIconsBold.userCircle,
-                searchHint: l.searchPeople,
                 options: [
                   SelectOption(value: null, label: l.noneOption),
                   for (final p in people)

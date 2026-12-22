@@ -239,10 +239,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get addAccount => 'Créer un compte';
 
   @override
-  String get accountKindDevice => 'Tablette (code PIN)';
+  String get accountKindDevice => 'Tablette\n(code PIN)';
 
   @override
-  String get accountKindDashboard => 'Tableau de bord (e-mail)';
+  String get accountKindDashboard => 'Tableau de bord\n(e-mail)';
 
   @override
   String get personLabel => 'Personne de l\'annuaire';
@@ -1637,7 +1637,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get auditSearch => 'Rechercher une personne, un nom, un objet';
+  String get auditSearch => 'Rechercher dans le journal';
 
   @override
   String get auditEmpty => 'Aucune action à afficher.';
@@ -3465,26 +3465,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lookAuto => 'Auto';
 
   @override
-  String get lookLight => 'Ivoire';
+  String get lookLight => 'Clair';
 
   @override
-  String get lookNight => 'Nuit';
+  String get lookNight => 'Sombre';
 
   @override
   String get lookDevice => 'Appareil';
 
   @override
-  String get lookAutoHint => 'Ivoire le jour, nuit de 19 h à 7 h.';
+  String get lookAutoHint => 'Clair le jour, sombre de 19 h à 7 h.';
 
   @override
   String get lookDeviceHint => 'Suit le mode sombre de l’appareil.';
 
   @override
-  String get lookLightHint => 'Toujours en ivoire.';
+  String get lookLightHint => 'Toujours clair.';
 
   @override
   String get lookNightHint =>
-      'Toujours en mode nuit, plus doux pour les yeux le soir.';
+      'Toujours sombre, plus doux pour les yeux le soir.';
 
   @override
   String get loginTitle => 'Connexion';

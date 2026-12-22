@@ -174,8 +174,14 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 );
               case 1:
                 return a.kind == AccountKind.device
-                    ? Pill(label: l.accountKindDevice, color: Palette.accent)
-                    : Pill(label: l.accountKindDashboard, color: Palette.muted);
+                    ? Pill(
+                        label: l.accountKindDevice.replaceAll('\n', ' '),
+                        color: Palette.accent,
+                      )
+                    : Pill(
+                        label: l.accountKindDashboard.replaceAll('\n', ' '),
+                        color: Palette.muted,
+                      );
               case 2:
                 if (a.enrolmentCode == null) {
                   return Text('—', style: text.bodySmall);
@@ -567,79 +573,81 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               }),
             ),
             const SizedBox(height: Space.l),
-            if (!_noPerson) ...[
-              AppSelect<String?>(
-                label: l.personLabel,
-                initialValue: _personId,
-                icon: PhosphorIconsBold.userCircle,
-                searchHint: l.searchPeople,
-                options: [
-                  if (_kind == AccountKind.dashboard)
-                    SelectOption(value: null, label: l.noneOption),
-                  for (final p in people)
-                    SelectOption(
-                      value: p.id,
-                      label: p.fullName,
-                      subtitle:
-                          Localizations.localeOf(context).languageCode == 'ar'
-                          ? p.titleAr
-                          : p.titleFr,
-                      leading: GoldAvatar(
-                        initials: p.initials,
-                        size: 36,
-                        photo: photoProvider(p.photoUrl),
-                      ),
-                    ),
-                ],
-                validator: (v) =>
-                    _kind == AccountKind.device && !_noPerson && v == null
-                    ? l.errDevicePerson
-                    : null,
-                onChanged: (v) => setState(() {
-                  _personId = v;
-                  final p = people.where((p) => p.id == v).firstOrNull;
-                  if (p != null) {
-                    _role = p.role;
-                    if (_name.text.isEmpty) _name.text = p.fullName;
-                  }
-                }),
-              ),
-              const SizedBox(height: Space.m),
-            ],
-            AppSelect<Role>(
-              key: ValueKey(_role),
-              label: l.roleLabel,
-              initialValue: _role,
-              icon: PhosphorIconsBold.identificationBadge,
-              options: [
-                for (final r in Role.values)
-                  SelectOption(value: r, label: roleLabel(l, r)),
-              ],
-              onChanged: (r) => setState(() {
-                _role = r;
-                if (_noPerson) {
-                  _personId = null;
-                  _name.text = l.roleWallScreen;
-                }
-              }),
-            ),
-            const SizedBox(height: Space.m),
-            if (_kind == AccountKind.device)
-              TextFormField(
-                controller: _pin,
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                maxLength: 4,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: l.pinLabel,
-                  counterText: '',
+            FieldGroup(
+              children: [
+                if (!_noPerson)
+                  AppSelect<String?>(
+                    label: l.personLabel,
+                    initialValue: _personId,
+                    searchHint: l.searchPeople,
+                    options: [
+                      if (_kind == AccountKind.dashboard)
+                        SelectOption(value: null, label: l.noneOption),
+                      for (final p in people)
+                        SelectOption(
+                          value: p.id,
+                          label: p.fullName,
+                          subtitle:
+                              Localizations.localeOf(context).languageCode ==
+                                  'ar'
+                              ? p.titleAr
+                              : p.titleFr,
+                          leading: GoldAvatar(
+                            initials: p.initials,
+                            size: 36,
+                            photo: photoProvider(p.photoUrl),
+                          ),
+                        ),
+                    ],
+                    validator: (v) =>
+                        _kind == AccountKind.device && !_noPerson && v == null
+                        ? l.errDevicePerson
+                        : null,
+                    onChanged: (v) => setState(() {
+                      _personId = v;
+                      final p = people.where((p) => p.id == v).firstOrNull;
+                      if (p != null) {
+                        _role = p.role;
+                        if (_name.text.isEmpty) _name.text = p.fullName;
+                      }
+                    }),
+                  ),
+                AppSelect<Role>(
+                  key: ValueKey(_role),
+                  label: l.roleLabel,
+                  initialValue: _role,
+                  options: [
+                    for (final r in Role.values)
+                      SelectOption(value: r, label: roleLabel(l, r)),
+                  ],
+                  onChanged: (r) => setState(() {
+                    _role = r;
+                    if (_noPerson) {
+                      _personId = null;
+                      _name.text = l.roleWallScreen;
+                    }
+                  }),
                 ),
-                validator: (v) => (v == null || !RegExp(r'^\d{4}$').hasMatch(v))
-                    ? l.pinFormat
-                    : null,
-              )
-            else ...[
+                if (_kind == AccountKind.device)
+                  TextFormField(
+                    controller: _pin,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    maxLength: 4,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(
+                      labelText: l.pinLabel,
+                      counterText: '',
+                    ),
+                    validator: (v) =>
+                        (v == null || !RegExp(r'^\d{4}$').hasMatch(v))
+                        ? l.pinFormat
+                        : null,
+                  ),
+              ],
+            ),
+            if (_kind == AccountKind.dashboard) ...[
+              const SizedBox(height: Space.m),
               FieldGroup(
                 children: [
                   TextFormField(

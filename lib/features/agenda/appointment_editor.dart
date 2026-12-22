@@ -432,10 +432,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 ),
                 TextFormField(
                   controller: _location,
-                  decoration: InputDecoration(
-                    labelText: l.locationLabel,
-                    prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
-                  ),
+                  decoration: InputDecoration(labelText: l.locationLabel),
                 ),
               ],
             ),

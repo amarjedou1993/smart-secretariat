@@ -1680,7 +1680,6 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
               AppSelect<String>(
                 key: ValueKey('from-${dirs.length}-$noFrom'),
                 label: l.folderFrom,
-                icon: PhosphorIconsBold.buildings,
                 initialValue: _from,
                 options: [
                   for (final d in dirs)

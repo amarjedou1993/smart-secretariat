@@ -2047,12 +2047,14 @@ class SearchField extends StatelessWidget {
     required this.hint,
     required this.onChanged,
     this.width = 380,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String> onChanged;
   final double width;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -2061,6 +2063,7 @@ class SearchField extends StatelessWidget {
       // Apple's search field: a soft grey well, no edge and no shadow.
       child: TextField(
         controller: controller,
+        autofocus: autofocus,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),

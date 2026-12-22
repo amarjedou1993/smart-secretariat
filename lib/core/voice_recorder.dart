@@ -10,6 +10,10 @@ import 'package:record/record.dart';
 
 import '../app/staff.dart' show VoiceNote;
 
+/// True while a voice instruction is being recorded: banners wait, so that
+/// nothing covers the microphone and its stop button.
+final voiceRecording = ValueNotifier<bool>(false);
+
 /// Longest spoken instruction. At 32 kbit/s it stays under the demo's file
 /// limit.
 const maxVoiceSeconds = 180;

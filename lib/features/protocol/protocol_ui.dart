@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/segmented.dart';
 import '../../core/widgets/boxes.dart';
 
 import '../../app/admin.dart';
@@ -888,7 +889,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                   avatar: Icon(
                     protocolIcon(k),
                     size: 16,
-                    color: protocolColor(k),
+                    color: _kind == k ? Palette.onInk : protocolColor(k),
                   ),
                   label: Text(protocolKindName(l, k)),
                   selected: _kind == k,
@@ -925,17 +926,12 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: 0,
-            children: [
-              for (final h in [false, true])
-                ChoiceChip(
-                  label: Text(h ? l.protocolHijri : l.protocolGregorian),
-                  selected: _hijri == h,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _hijri = h),
-                ),
+          Segmented<bool>(
+            value: _hijri,
+            onChanged: (h) => setState(() => _hijri = h),
+            segments: [
+              Segment(false, l.protocolGregorian),
+              Segment(true, l.protocolHijri),
             ],
           ),
           const SizedBox(height: Space.m),

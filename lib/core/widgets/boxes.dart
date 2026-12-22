@@ -744,7 +744,7 @@ class FieldGroup extends StatelessWidget {
                   height: 1,
                   thickness: 1,
                   color: Palette.line,
-                  indent: Space.m,
+                  indent: 20, // where the fields' text starts
                 ),
               c,
             ],

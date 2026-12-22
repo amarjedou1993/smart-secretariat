@@ -67,7 +67,10 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
   void dispose() {
     _sub?.cancel();
     _tick?.cancel();
-    if (_on) unawaited(_recorder.cancel());
+    if (_on) {
+      unawaited(_recorder.cancel());
+      scheduleMicrotask(() => voiceRecording.value = false);
+    }
     super.dispose();
   }
 
@@ -110,6 +113,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
       _busy = false;
       _on = true;
     });
+    voiceRecording.value = true;
     widget.onRecording?.call(true);
   }
 
@@ -126,6 +130,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
       note = null;
     }
     _on = false;
+    voiceRecording.value = false;
     if (!mounted) return;
     setState(() => _busy = false);
     widget.onRecording?.call(false);

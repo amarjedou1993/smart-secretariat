@@ -500,12 +500,10 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        _name.text.isEmpty ? l.fullNameLabel : _name.text,
-                        style: text.titleLarge,
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: Space.s),
+                      if (_name.text.isNotEmpty) ...[
+                        Text(_name.text, style: text.titleLarge, maxLines: 2),
+                        const SizedBox(height: Space.s),
+                      ],
                       Wrap(
                         spacing: Space.s,
                         runSpacing: Space.s,
@@ -542,40 +540,30 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               ),
             ],
             const SizedBox(height: Space.l),
-            TextFormField(
-              controller: _name,
-              decoration: InputDecoration(
-                labelText: l.fullNameLabel,
-                prefixIcon: const Icon(
-                  PhosphorIconsBold.identificationBadge,
-                  size: 20,
-                ),
-              ),
-              validator: need(l.errFullName),
-              onChanged: (_) => setState(() {}),
-            ),
-            if (posts.isNotEmpty) ...[
-              const SizedBox(height: Space.m),
-              AppSelect<String?>(
-                label: l.postLabel,
-                initialValue: _post,
-                icon: PhosphorIconsBold.treeStructure,
-                searchHint: l.searchPeople,
-                options: [
-                  SelectOption(value: null, label: l.noneOption),
-                  for (final p in posts)
-                    SelectOption(
-                      value: p.post.id,
-                      label: ar ? p.post.titleAr : p.post.titleFr,
-                    ),
-                ],
-                onChanged: (v) =>
-                    _choosePost(posts.where((p) => p.post.id == v).firstOrNull),
-              ),
-            ],
-            const SizedBox(height: Space.m),
             FieldGroup(
               children: [
+                TextFormField(
+                  controller: _name,
+                  decoration: InputDecoration(labelText: l.fullNameLabel),
+                  validator: need(l.errFullName),
+                  onChanged: (_) => setState(() {}),
+                ),
+                if (posts.isNotEmpty)
+                  AppSelect<String?>(
+                    label: l.postLabel,
+                    initialValue: _post,
+                    options: [
+                      SelectOption(value: null, label: l.noneOption),
+                      for (final p in posts)
+                        SelectOption(
+                          value: p.post.id,
+                          label: ar ? p.post.titleAr : p.post.titleFr,
+                        ),
+                    ],
+                    onChanged: (v) => _choosePost(
+                      posts.where((p) => p.post.id == v).firstOrNull,
+                    ),
+                  ),
                 TextFormField(
                   controller: _titleFr,
                   decoration: InputDecoration(labelText: l.titleFrLabel),
@@ -590,68 +578,49 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               ],
             ),
             const SizedBox(height: Space.m),
-            Row(
+            FieldGroup(
               children: [
-                Expanded(
-                  child: AppSelect<String?>(
-                    key: ValueKey('category-$_post'),
-                    label: l.categoryLabel,
-                    initialValue: _category,
-                    icon: PhosphorIconsBold.tag,
-                    options: [
-                      for (final c in categories)
-                        SelectOption(
-                          value: c.id,
-                          label: ar ? c.nameAr : c.nameFr,
-                        ),
-                    ],
-                    validator: need(l.errCategory),
-                    onChanged: (v) => setState(() => _category = v),
-                  ),
+                AppSelect<String?>(
+                  key: ValueKey('category-$_post'),
+                  label: l.categoryLabel,
+                  initialValue: _category,
+                  options: [
+                    for (final c in categories)
+                      SelectOption(
+                        value: c.id,
+                        label: ar ? c.nameAr : c.nameFr,
+                      ),
+                  ],
+                  validator: need(l.errCategory),
+                  onChanged: (v) => setState(() => _category = v),
                 ),
-                const SizedBox(width: Space.m),
-                Expanded(
-                  child: AppSelect<String?>(
-                    key: ValueKey('directorate-$_post'),
-                    label: l.directorateLabel,
-                    initialValue: _directorate,
-                    icon: PhosphorIconsBold.buildings,
-                    searchHint: l.searchPeople,
-                    options: [
-                      SelectOption(value: null, label: l.noneOption),
-                      for (final d in directorates)
-                        SelectOption(
-                          value: d.id,
-                          label: ar ? d.nameAr : d.nameFr,
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => _directorate = v),
-                  ),
+                AppSelect<String?>(
+                  key: ValueKey('directorate-$_post'),
+                  label: l.directorateLabel,
+                  initialValue: _directorate,
+                  options: [
+                    SelectOption(value: null, label: l.noneOption),
+                    for (final d in directorates)
+                      SelectOption(
+                        value: d.id,
+                        label: ar ? d.nameAr : d.nameFr,
+                      ),
+                  ],
+                  onChanged: (v) => setState(() => _directorate = v),
                 ),
               ],
             ),
             const SizedBox(height: Space.m),
-            Row(
+            FieldGroup(
               children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _office,
-                    decoration: InputDecoration(
-                      labelText: l.officeLabel,
-                      prefixIcon: const Icon(PhosphorIconsBold.door, size: 20),
-                    ),
-                  ),
+                TextFormField(
+                  controller: _office,
+                  decoration: InputDecoration(labelText: l.officeLabel),
                 ),
-                const SizedBox(width: Space.m),
-                Expanded(
-                  child: TextFormField(
-                    controller: _extension,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      labelText: l.extensionLabel,
-                      prefixIcon: const Icon(PhosphorIconsBold.phone, size: 20),
-                    ),
-                  ),
+                TextFormField(
+                  controller: _extension,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(labelText: l.extensionLabel),
                 ),
               ],
             ),

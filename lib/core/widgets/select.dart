@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
+import '../../l10n/app_localizations.dart';
+import 'app_shell.dart' show SearchField;
 import 'modal.dart';
 import 'ui.dart';
 
@@ -144,6 +146,8 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                   ),
                   const SizedBox(width: Space.s),
                 ],
+                // As tall as an empty field, so that they line up.
+                const SizedBox(height: 24),
                 Expanded(
                   child: Text(
                     isolate(current.label),
@@ -280,7 +284,14 @@ class _OptionList<T> extends StatefulWidget {
 }
 
 class _OptionListState<T> extends State<_OptionList<T>> {
+  final _search = TextEditingController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   static String _fold(String s) => s
       .toLowerCase()
@@ -318,23 +329,16 @@ class _OptionListState<T> extends State<_OptionList<T>> {
               sheet ? Space.m : Space.s,
               Space.s,
               sheet ? Space.m : Space.s,
-              Space.xs,
+              sheet ? Space.s : Space.xs,
             ),
-            child: TextField(
+            child: SearchField(
+              controller: _search,
               autofocus: !sheet,
+              width: double.infinity,
+              hint:
+                  widget.searchHint ??
+                  AppLocalizations.of(context).searchButton,
               onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: widget.searchHint,
-                isDense: true,
-                prefixIcon: const Icon(
-                  PhosphorIconsBold.magnifyingGlass,
-                  size: 18,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-              ),
             ),
           ),
         Flexible(
@@ -376,11 +380,11 @@ class _OptionListState<T> extends State<_OptionList<T>> {
         onTap: () => widget.onPick(o.value),
         semanticLabel: o.label,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: 56),
           color: Colors.transparent,
           padding: const EdgeInsets.symmetric(
             horizontal: Space.m,
-            vertical: 10,
+            vertical: Space.sm,
           ),
           child: Row(
             children: [

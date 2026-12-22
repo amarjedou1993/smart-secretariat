@@ -513,10 +513,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
               ),
               TextField(
                 controller: _head,
-                decoration: InputDecoration(
-                  labelText: l.organHead,
-                  prefixIcon: const Icon(PhosphorIconsBold.user, size: 20),
-                ),
+                decoration: InputDecoration(labelText: l.organHead),
               ),
               TextField(
                 controller: _headTitle,
@@ -526,10 +523,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                 controller: _phone,
                 keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
-                decoration: InputDecoration(
-                  labelText: l.organPhone,
-                  prefixIcon: const Icon(PhosphorIconsBold.phone, size: 20),
-                ),
+                decoration: InputDecoration(labelText: l.organPhone),
               ),
             ],
           ),
