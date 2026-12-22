@@ -287,11 +287,24 @@ class AudienceCard extends ConsumerWidget {
                   color: color,
                   size: 40,
                 ),
-                const Spacer(),
+                // The whole rest of the line, so the status is never cut.
+                Expanded(
+                  child: !pillBelow && !quietStatus
+                      ? Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: Space.s,
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: statusPill,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ],
               // Phones: the status moves down to the details line, so the
               // person's name keeps the whole width.
-              if (!pillBelow && !quietStatus) ...[
+              if (decider && !pillBelow && !quietStatus) ...[
                 const SizedBox(width: Space.s),
                 Flexible(child: statusPill),
               ],

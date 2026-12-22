@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
@@ -958,6 +959,22 @@ class _FadingRowState extends State<FadingRow> {
   final _controller = ScrollController();
   bool _start = false;
   bool _end = false;
+  Offset _down = Offset.zero;
+
+  /// The chip just chosen slides to the middle, out of the faded edge. Only
+  /// this row moves, never the page around it.
+  void _centre(BuildContext chip) {
+    final box = chip.findRenderObject();
+    if (box == null || !_controller.hasClients) return;
+    _controller.position.ensureVisible(
+      box,
+      alignment: .5,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   void initState() {
@@ -1010,7 +1027,23 @@ class _FadingRowState extends State<FadingRow> {
         child: SingleChildScrollView(
           controller: _controller,
           scrollDirection: Axis.horizontal,
-          child: Row(children: widget.children),
+          child: Row(
+            children: [
+              for (final c in widget.children)
+                Builder(
+                  builder: (chip) => Listener(
+                    onPointerDown: (e) => _down = e.position,
+                    onPointerUp: (e) {
+                      // A tap, not the end of a swipe.
+                      if ((e.position - _down).distance < kTouchSlop) {
+                        _centre(chip);
+                      }
+                    },
+                    child: c,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
