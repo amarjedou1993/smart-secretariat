@@ -1,12 +1,18 @@
 import {
+  AirplaneTiltIcon,
   BriefcaseIcon,
+  CaretRightIcon,
+  ChatsCircleIcon,
+  type Icon,
   MagnifyingGlassIcon,
   MegaphoneSimpleIcon,
   PhoneIcon,
-  SignOutIcon,
+  SealCheckIcon,
+  ShieldCheckIcon,
   UserCircleDashedIcon,
   UserCirclePlusIcon,
   UserFocusIcon,
+  UsersFourIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
@@ -17,7 +23,7 @@ import { type OpenPost, openPosts, type Organ, type Person, type Presence } from
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
-import { BoxTitle, Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
+import { BoxTitle, Dialog, Empty, Loaded, Portrait, presenceKey, type Tone } from '../ui/kit';
 import { More } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { useMayCall } from './calls';
@@ -61,6 +67,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
     const d = directorates.find((x) => x.id === p.directorateId);
     return d ? pick(d.nameFr, d.nameAr) : '';
   };
+  const services = (p: Person) => directorates.find((x) => x.id === p.directorateId)?.services ?? [];
   const matching = all.filter((p) => matches(query.trim(), p.fullName, p.titleFr, p.titleAr, p.extension, sector(p)));
   const found = matching.filter((p) => !only || p.categoryId === only);
   const posts = openPosts(directorates, everyone).filter((o) =>
@@ -120,22 +127,46 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
       </p>
       {groups.map(({ c, people, open: free }) => (
         <section key={c.id} className="people-group">
-          <h2 className="group-title">
-            {pick(c.nameFr, c.nameAr)} <span className="count">{people.length + seatsOf(free)}</span>
-          </h2>
-          {people.length > 0 && (
-            <ul className="people">
-              {people.map((p) => (
-                <li key={p.id}>
-                  <button type="button" className="person" onClick={() => open(p.id)}>
-                    <Photo person={p} presence={presence[p.id]} />
-                    <b className="clip" dir="auto">{p.fullName}</b>
-                    <span className="clip">{pick(p.titleFr, p.titleAr)}</span>
-                    <small className="clip">{sector(p) || '\u00a0'}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {people.length > 0 ? (
+            <div className="box contacts">
+              <div className="box-head">
+                <BoxTitle {...rankLook(c.id)}>{pick(c.nameFr, c.nameAr)}</BoxTitle>
+                <span className="count">{people.length + seatsOf(free)}</span>
+              </div>
+              <ul>
+                {people.map((p) => (
+                  <li key={p.id} className="contact-row">
+                    <button type="button" onClick={() => open(p.id)}>
+                      <Portrait person={p} name={p.fullName} />
+                      <span>
+                        <b dir="auto">{p.fullName}</b>
+                        <small>{pick(p.titleFr, p.titleAr)}</small>
+                        <PresenceLine presence={presence[p.id]} />
+                      </span>
+                    </button>
+                    {mayCall(p) ? (
+                      <button
+                        type="button"
+                        className="call-round"
+                        aria-label={`${t('callAction')} ${p.fullName}`}
+                        title={t('callAction')}
+                        onClick={() => void engine.start(p.id, p.fullName)}
+                      >
+                        <span>
+                          <PhoneIcon size={18} weight="fill" aria-hidden />
+                        </span>
+                      </button>
+                    ) : (
+                      <CaretRightIcon size={16} weight="bold" className="flip chevron" aria-hidden />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <h2 className="group-title">
+              {pick(c.nameFr, c.nameAr)} <span className="count">{seatsOf(free)}</span>
+            </h2>
           )}
           {free.length > 0 && (
             <div className="box open-posts">
@@ -167,58 +198,67 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
         </div>
       )}
       {current && (
-        <Dialog
-          narrow
-          title={t('directoryTitle')}
-          onClose={() => open(null)}
-          foot={
-            (may(current) || mayCall(current)) && (
-              <>
-                {mayCall(current) && (
-                  <Button
-                    kind="ghost"
-                    icon={PhoneIcon}
-                    onClick={() => {
-                      open(null);
-                      void engine.start(current.id, current.fullName);
-                    }}
-                  >
-                    {t('callAction')}
-                  </Button>
-                )}
-                {may(current) && (
-                  <Button icon={MegaphoneSimpleIcon} onClick={() => setCalling(current)}>
-                    {t('summon')}
-                  </Button>
-                )}
-              </>
-            )
-          }
-        >
+        <Dialog narrow title={t('directoryTitle')} untitled onClose={() => open(null)}>
           <div className="profile">
-            <Portrait person={current} name={current.fullName} presence={presence[current.id]} />
-            <h3>{current.fullName}</h3>
-            <p className="muted">{pick(current.titleFr, current.titleAr)}</p>
-            <p style={{ marginBlockStart: 8 }}>
-              <Pill>{t(presenceKey(presence[current.id]))}</Pill>
-            </p>
-            <div className="contact">
-              <div className="inner">
-                <small>{t('officeLabel')}</small>
-                <b>{current.office || '–'}</b>
-              </div>
-              <div className="inner">
-                <small>{t('extensionLabel')}</small>
-                <b>{current.extension || '–'}</b>
-              </div>
-              {sector(current) && (
-                <div className="inner" style={{ gridColumn: '1 / -1' }}>
-                  <small>{t('directorateLabel')}</small>
-                  <b>{sector(current)}</b>
-                </div>
+            <Portrait person={current} name={current.fullName} />
+            <h3 dir="auto">{current.fullName}</h3>
+            <p>{pick(current.titleFr, current.titleAr)}</p>
+            {presence[current.id] && (
+              <span className={`pill soft tone-${presenceTone[presence[current.id]]}`}>
+                <i className="pill-dot" aria-hidden />
+                {t(presenceKey(presence[current.id]))}
+              </span>
+            )}
+          </div>
+          {(may(current) || mayCall(current)) && (
+            <div className="round-acts">
+              {mayCall(current) && (
+                <button
+                  type="button"
+                  className="tone-ok"
+                  onClick={() => {
+                    open(null);
+                    void engine.start(current.id, current.fullName);
+                  }}
+                >
+                  <PhoneIcon size={24} weight="fill" aria-hidden />
+                  {t('callAction')}
+                </button>
+              )}
+              {may(current) && (
+                <button type="button" className="tone-instructions" onClick={() => setCalling(current)}>
+                  <MegaphoneSimpleIcon size={24} weight="fill" aria-hidden />
+                  {t('summon')}
+                </button>
               )}
             </div>
-          </div>
+          )}
+          <dl className="facts-box">
+            {(
+              [
+                ['directorateLabel', sector(current)],
+                ['officeLabel', current.office],
+                ['extensionLabel', current.extension],
+              ] as const
+            )
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <dt>{t(k)}</dt>
+                  <dd dir="auto">{v}</dd>
+                </div>
+              ))}
+          </dl>
+          {services(current).length > 0 && (
+            <section className="facts-box">
+              <h4>
+                {t('servicesTitle')} <span className="count">{services(current).length}</span>
+              </h4>
+              {services(current).map((x) => (
+                <div key={x.nameFr}>{pick(x.nameFr, x.nameAr)}</div>
+              ))}
+            </section>
+          )}
         </Dialog>
       )}
       {calling && <SummonDialog person={calling} onClose={() => setCalling(null)} />}
@@ -245,25 +285,29 @@ function OpenPostRow({ open: { post, directorate, seats } }: { open: OpenPost })
   );
 }
 
-/** The portrait fills the card; the extension and the presence lie on it. */
-function Photo({ person: p, presence }: { person: Person; presence?: Presence }) {
+/** A rank's colour and icon, from the subjects the app already uses. */
+const rankLook = (id: string): { icon: Icon; tone: Tone } =>
+  (
+    ({
+      sg: { icon: SealCheckIcon, tone: 'folders' },
+      director: { icon: UsersThreeIcon, tone: 'people' },
+      deputy: { icon: UsersFourIcon, tone: 'progress' },
+      adviser: { icon: ChatsCircleIcon, tone: 'instructions' },
+      mission: { icon: AirplaneTiltIcon, tone: 'agenda' },
+      inspection: { icon: ShieldCheckIcon, tone: 'waiting' },
+    }) as Record<string, { icon: Icon; tone: Tone }>
+  )[id] ?? { icon: BriefcaseIcon, tone: 'people' };
+
+const presenceTone: Record<Presence, Tone> = { office: 'ok', meeting: 'accent', away: 'urgent' };
+
+/** « Au bureau » under a name: a dot and a word, no pill. */
+function PresenceLine({ presence }: { presence?: Presence }) {
   const { t } = useI18n();
-  const PresenceIcon = presence && { office: BriefcaseIcon, meeting: UsersThreeIcon, away: SignOutIcon }[presence];
+  if (!presence) return null;
   return (
-    <span className="photo">
-      <Portrait person={p} name={p.fullName} />
-      {p.extension && (
-        <span className="on-photo ext">
-          <PhoneIcon size={14} weight="fill" aria-hidden />
-          <span className="sr">{t('extensionLabel')}</span> {p.extension}
-        </span>
-      )}
-      {presence && PresenceIcon && (
-        <span className={`on-photo presence ${presence}`}>
-          <PresenceIcon size={14} weight="fill" aria-hidden />
-          {t(presenceKey(presence))}
-        </span>
-      )}
+    <span className={`presence-line tone-${presenceTone[presence]}`}>
+      <i aria-hidden />
+      {t(presenceKey(presence))}
     </span>
   );
 }

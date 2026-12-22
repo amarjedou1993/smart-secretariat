@@ -258,7 +258,7 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
     >
       <div className="form">
         <div className="photo-edit">
-          <Portrait key={d.photoUrl} person={{ ...p, photoUrl: d.photoUrl } as Person} name={d.fullName || '?'} />
+          <Portrait key={d.photoUrl} person={{ ...p, photoUrl: d.photoUrl } as Person} name={d.fullName} icon={d.fullName.trim() ? undefined : UserIcon} />
           <div className="chips">
             <Button kind="outline" icon={CameraIcon} onClick={() => input.current?.click()}>
               {t('choosePhoto')}

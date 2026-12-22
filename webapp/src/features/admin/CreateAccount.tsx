@@ -1,4 +1,4 @@
-import { DesktopIcon, DeviceTabletIcon, IdentificationBadgeIcon, UserCircleIcon } from '@phosphor-icons/react';
+import { DesktopIcon, DeviceTabletIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { usePeople } from '../../app/data';
 import { useSession } from '../../app/session';
@@ -127,7 +127,6 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
           {!nobody && (
             <Select
               label={t('personLabel')}
-              icon={UserCircleIcon}
               value={personId}
               error={err('person')}
               options={[
@@ -150,7 +149,7 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
               }}
             />
           )}
-          <Select label={t('roleLabel')} icon={IdentificationBadgeIcon} value={role} options={roles} onChange={setRole} />
+          <Select label={t('roleLabel')} value={role} options={roles} onChange={setRole} />
         </FieldGroup>
         {tablet ? (
           <Field

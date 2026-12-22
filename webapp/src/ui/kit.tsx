@@ -688,6 +688,7 @@ export function Dialog({
   small,
   wide,
   bare,
+  untitled,
 }: {
   title: string;
   onClose: () => void;
@@ -702,6 +703,8 @@ export function Dialog({
   wide?: boolean;
   /** No title bar: the content brings its own first field. */
   bare?: boolean;
+  /** The content opens with its own title: this one is only said. */
+  untitled?: boolean;
 }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
@@ -747,7 +750,9 @@ export function Dialog({
         <>
           <div className="dlg-head" {...pull}>
             {I && <Square icon={I} tone={tone} />}
-            <h2 id={id}>{title}</h2>
+            <h2 id={id}>
+              <span className={untitled ? 'sr' : undefined}>{title}</span>
+            </h2>
             <button type="button" className="shut" aria-label={t('close')} onClick={onClose}>
               <span>
                 <XIcon size={16} weight="bold" aria-hidden />

@@ -66,9 +66,7 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   .item-card .btn, .detail-acts .btn { font-size: 0.875rem; }
   .seg > button { font-size: 0.8125rem; }
   .link { font-size: 0.8125rem; }
-  .person b { font-size: 0.875rem; }
-  .person > span:not(.photo) { font-size: 0.8125rem; }
-  .person small, .item-card .facts { font-size: 0.75rem; }
+  .item-card .facts { font-size: 0.75rem; }
   .item-card .facts { font-size: 0.8125rem; }
   .phone-ev time { font-size: 0.9375rem; }
   .day-row time { font-size: 0.9375rem; font-weight: 700; }
@@ -80,7 +78,6 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   .mail .btn { border-radius: 99px; }
   .now h2 { font-size: 1.0625rem; }
   .target .words b { font-size: 0.8125rem; }
-  .profile h3 { font-size: 1.25rem; }
   .detail-title { font-size: 1.0625rem; }
 
   /* What to decide: its action always at the same place, under the words. */

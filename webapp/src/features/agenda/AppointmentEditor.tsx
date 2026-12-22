@@ -1,4 +1,4 @@
-import { CalendarDotsIcon, CheckIcon, MapPinIcon, WarningIcon } from '@phosphor-icons/react';
+import { CalendarDotsIcon, CheckIcon, WarningIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAppointments, useModules, useSettings, useVisitorCategories } from '../../app/data';
@@ -211,7 +211,7 @@ export function AppointmentEditor({
               <Field label={t('subjectLabel')} maxLength={200} autoComplete="off" value={subject} onChange={setSubject} />
             </>
           )}
-          <Field label={t('locationLabel')} icon={MapPinIcon} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
+          <Field label={t('locationLabel')} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
         </FieldGroup>
         {!visit && <Field multiline label={t('eventNotesLabel')} maxLength={1000} value={notes} onChange={setNotes} />}
         {speeches && <SpeechSwitch on={speechWanted} onChange={setSpeechWanted} />}

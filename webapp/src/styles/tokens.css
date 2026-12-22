@@ -32,7 +32,7 @@
   --hero-accent: #fbbf24;
   --badge: #b91c1c;
   --on-badge: #ffffff;
-  --scrim: rgb(28 28 30 / 0.4);
+  --scrim: rgb(0 0 0 / 0.2);
   --chip: #f2f2f7;
   /* A subject's colour: its icon square (always under white) and its title. */
   --agenda: #c42b30;
@@ -101,7 +101,7 @@
   --hero-high: #48484a;
   --badge: #f2877a;
   --on-badge: #1c1c1e;
-  --scrim: rgb(0 0 0 / 0.6);
+  --scrim: rgb(0 0 0 / 0.48);
   --chip: #45454b;
   --agenda: #f2877a;
   --waiting: #5cc9b8;
