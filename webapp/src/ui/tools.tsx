@@ -1,17 +1,18 @@
 import {
   ArrowLeftIcon,
   ArrowsLeftRightIcon,
-  BellIcon,
+  BellRingingIcon,
   CameraIcon,
   CalendarXIcon,
   ChecksIcon,
   CircleHalfIcon,
-  DevicesIcon,
+  DeviceTabletIcon,
   FileDashedIcon,
   FilePdfIcon,
   HandWavingIcon,
   type Icon,
   MoonIcon,
+  MoonStarsIcon,
   PaperPlaneTiltIcon,
   PlusCircleIcon,
   SpeakerHighIcon,
@@ -19,23 +20,25 @@ import {
   SunIcon,
 } from '@phosphor-icons/react';
 import { type ReactNode, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { useAudiences, useInstructions, useNotices, usePhotoRequests, useSettings } from '../app/data';
 import { type LookMode, lookModes, useLook } from '../app/look';
+import { useNavPages } from '../app/simple';
 import { useSession } from '../app/session';
 import { instructionName, noticeText } from '../app/words';
 import type { Notice, NoticeKind } from '../data/models';
 import { SoundSettings } from '../features/SoundSettings';
 import { useI18n } from '../i18n';
 import { hijriLabel } from '../lib/time';
-import { Menu, Popover, RoundButton, Segmented, Tile, type Tone, useAct } from './kit';
+import { useMedia } from '../lib/media';
+import { Button, Menu, Popover, RoundButton, Segmented, Tile, type Tone, useAct } from './kit';
 
 const lookIcons: Record<LookMode, Icon> = {
   auto: CircleHalfIcon,
   light: SunIcon,
   night: MoonIcon,
-  device: DevicesIcon,
+  device: DeviceTabletIcon,
 };
 const lookNames: Record<LookMode, string> = {
   auto: 'lookAuto',
@@ -59,6 +62,25 @@ export function LookButton() {
       }))}
       button={(p) => <RoundButton icon={night ? MoonIcon : SunIcon} label={t('lookTitle')} {...p} />}
     />
+  );
+}
+
+/** The same choice, laid out in the phone's menu. */
+export function LookSwitch() {
+  const { t } = useI18n();
+  const { mode, setMode } = useLook();
+  return (
+    <section className="look-switch">
+      <h2>{t('lookTitle')}</h2>
+      <Segmented
+        wide
+        label={t('lookTitle')}
+        value={mode}
+        onChange={setMode}
+        options={lookModes.map((m) => ({ value: m, label: t(lookNames[m]), icon: lookIcons[m] }))}
+      />
+      <p className="muted">{t(`${lookNames[mode]}Hint`)}</p>
+    </section>
   );
 }
 
@@ -146,7 +168,7 @@ export function Bell() {
       role="dialog"
       button={(p) => (
         <RoundButton
-          icon={BellIcon}
+          icon={BellRingingIcon}
           badge={count}
           label={`${t('notices')} · ${t('notifCount', { count })}`}
           {...p}
@@ -249,6 +271,15 @@ export function useHijri() {
   return (d: Date) => (s.modulesOff.includes('protocol') ? null : hijriLabel(d, lang, s.hijriAdjust));
 }
 
+export function HijriLine({ date }: { date: string }) {
+  const { t } = useI18n();
+  return (
+    <p className="hijri" title={t('webHijri')}>
+      <MoonStarsIcon size={16} weight="bold" aria-hidden /> {date}
+    </p>
+  );
+}
+
 export const usePageTitle = (title: string) =>
   useEffect(() => {
     document.title = `${title} · Smart Secretariat`;
@@ -260,6 +291,7 @@ export function PageHeader({
   back,
   home,
   extra,
+  action,
 }: {
   title: string;
   subtitle?: string;
@@ -268,14 +300,19 @@ export function PageHeader({
   home?: boolean;
   /** One more tool, at the end. */
   extra?: ReactNode;
+  /** The page's main act: a round button on a phone, a line below it elsewhere. */
+  action?: { icon: Icon; label: string; onClick: () => void; quiet?: boolean };
 }): ReactNode {
-  const { t, hm, fullDay } = useI18n();
-  const now = useNow();
+  const { t } = useI18n();
+  const phone = useMedia('(max-width: 599px)');
   const go = useNavigate();
   usePageTitle(home ? t('navHome') : title);
+  const { pathname } = useLocation();
+  const pages = useNavPages();
   return (
+    <>
     <header className="head">
-      {back && (
+      {(back ?? (!home && pages[0]?.path !== pathname)) && (
         <RoundButton
           icon={ArrowLeftIcon}
           flip
@@ -288,14 +325,19 @@ export function PageHeader({
         {subtitle && <p>{subtitle}</p>}
       </div>
       <div className="tools">
-        <p className="clock page-clock" aria-hidden>
-          <time>{hm(now)}</time>
-          <small>{fullDay(now)}</small>
-        </p>
         <LookButton />
         <Bell />
         {extra}
+        {phone && action && <RoundButton solid icon={action.icon} label={action.label} onClick={action.onClick} />}
       </div>
     </header>
+    {!phone && action && (
+      <div className="toolbar">
+        <Button kind={action.quiet ? 'outline' : 'primary'} icon={action.icon} onClick={action.onClick}>
+          {action.label}
+        </Button>
+      </div>
+    )}
+    </>
   );
 }

@@ -10,7 +10,6 @@ import { addDays, addMinutes, atMinute, fridayPrayer, minuteOfDay, prayerClash, 
 import { useAct } from '../../ui/kit';
 import { AppointmentPill, lookOf } from '../events';
 
-const hour = 64;
 const snap = 15;
 const gutter = 64;
 
@@ -41,6 +40,8 @@ export function Timeline({
   const cats = useVisitorCategories().byId;
   const act = useAct();
   const now = useNow();
+  /** Pixels: one day alone has room for its names. */
+  const hour = days.length > 1 ? 64 : 96;
   const scroll = useRef<HTMLDivElement>(null);
   const [moving, setMoving] = useState<Moving | null>(null);
   const [slot, setSlot] = useState<Date | null>(null);
@@ -194,7 +195,7 @@ export function Timeline({
                   const height = Math.max(24, (a.minutes / 60) * hour - 3);
                   const c = cats.get(a.categoryId);
                   const look = lookOf(a, c, i18n);
-                  const tiny = height < 44;
+                  const tiny = height < 50;
                   return (
                     <button
                       key={a.id}

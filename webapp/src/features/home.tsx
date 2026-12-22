@@ -1,4 +1,4 @@
-import { CheckCircleIcon, CoffeeIcon, ProhibitIcon, SignInIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -7,6 +7,8 @@ import { useSession, useUser } from '../app/session';
 import { type Appointment, endOf, type Visit } from '../data/models';
 import { canManageAgenda, isPrincipal } from '../data/roles';
 import { type I18n, useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
+import { minuteOfDay } from '../lib/time';
 import { Button, categoryIcon, Tile, type Tone, useAct } from '../ui/kit';
 import { Bell, LookButton, useHijri, usePageTitle } from '../ui/tools';
 import { lookOf } from './events';
@@ -18,7 +20,8 @@ export const greeting = ({ t }: I18n, now: Date) =>
 /** The date, who is greeted, the live clock and the tools. */
 export function Hello({ principal, name }: { principal?: boolean; name: string }) {
   const i18n = useI18n();
-  const { t, ar, longDay, fullDay, hm } = i18n;
+  const { t, ar, dayWords, fullDay, hm } = i18n;
+  const phone = useMedia('(max-width: 599px)');
   const now = useNow();
   const hijri = useHijri()(now);
   const hi = greeting(i18n, now);
@@ -27,7 +30,7 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
     <header className={`head hello ${principal ? 'principal' : ''}`}>
       <div className="head-text">
         <p className="date">
-          <span>{principal ? longDay(now) : fullDay(now)}</span>
+          <span>{phone || principal ? dayWords(now) : fullDay(now)}</span>
           {hijri && (
             <>
               <i aria-hidden> · </i>
@@ -36,7 +39,7 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
           )}
         </p>
         <h1>
-          {principal ? (
+          {principal && !phone ? (
             <>
               <span className="soft">{hi}</span> {name}
             </>
@@ -47,16 +50,30 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
         <Availability />
       </div>
       <div className="side-tools">
-        <p className="clock" aria-hidden>
-          <time>{hm(now)}</time>
-        </p>
         <div className="tools">
           <LookButton />
           <Bell />
           <UserMenu />
         </div>
+        <p className="clock" aria-hidden>
+          {principal && <SunArc now={now} />}
+          <time>{hm(now)}</time>
+        </p>
       </div>
     </header>
+  );
+}
+
+/** Where the sun stands between six and seven in the evening. */
+function SunArc({ now }: { now: Date }) {
+  const part = Math.min(1, Math.max(0, (minuteOfDay(now) - 6 * 60) / (13 * 60)));
+  const x = 4 + part * 72;
+  const y = 26 - Math.sin(part * Math.PI) * 18;
+  return (
+    <svg className="sun-arc" viewBox="0 0 80 30">
+      <path d="M4 26 Q40 -10 76 26" />
+      <circle cx={x} cy={y} r="4" />
+    </svg>
   );
 }
 
@@ -68,12 +85,14 @@ export function Availability() {
   const act = useAct();
   const on = useAvailable();
   const word = t(on ? 'ministerAvailable' : 'ministerUnavailable');
-  const I = on ? CheckCircleIcon : ProhibitIcon;
+  const I = on ? CheckIcon : ProhibitIcon;
   const cls = `avail ${on ? '' : 'off'}`;
   if (!isPrincipal(user.role)) {
     return (
       <span className={cls}>
-        <I size={16} weight="fill" aria-hidden />
+        <i aria-hidden>
+          <I weight="bold" />
+        </i>
         {word}
       </span>
     );
@@ -88,7 +107,9 @@ export function Availability() {
       className={cls}
       onClick={() => void act(() => api.setAvailable(office, !on))}
     >
-      <I size={18} weight="fill" aria-hidden />
+      <i aria-hidden>
+        <I weight="bold" />
+      </i>
       {word}
       <span className="switch" />
     </button>

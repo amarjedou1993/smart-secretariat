@@ -78,3 +78,36 @@ it('writes colours only in tokens.css', () => {
     .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/#[0-9a-fA-F]{6}\b|rgba?\(/g)].map((m) => `${f} ${m[0]}`));
   expect(raw).toEqual([]);
 });
+
+/** One look for the phone app and the web app: the Flutter scheme decides. */
+describe('the Flutter app', () => {
+  const dart = readFileSync('../lib/core/theme/scheme.dart', 'utf8');
+  const accent = /brandAccent = Color\(0xFF(\w{6})\)/.exec(dart)![1];
+  const scheme = (name: string) =>
+    Object.fromEntries(
+      [...dart.split(`static const ${name} = Scheme(`)[1].split('\n  );')[0].matchAll(/(\w+): (?:Color\(0xFF(\w{6})\)|brandAccent)/g)].map(
+        (m) => [m[1].replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`), `#${(m[2] ?? accent).toLowerCase()}`],
+      ),
+    );
+  // Two shades of the app that the web app has no use for.
+  const unused = ['page-deep', 'info-soft'];
+  it.each([
+    ['ivoire', ':root {'],
+    ['nuit', ":root[data-look='nuit']"],
+  ])('has the same colours: %s', (name, selector) => {
+    const wanted = Object.fromEntries(Object.entries(scheme(name)).filter(([k]) => !unused.includes(k)));
+    expect(Object.keys(wanted).length).toBeGreaterThan(18);
+    expect(block(selector)).toMatchObject(wanted);
+  });
+  it('has the same colour for each subject', () => {
+    const [day, night] = [block(':root {'), block(":root[data-look='nuit']")];
+    const tones = [...dart.matchAll(/^ {2}(\w+)\(Color\(0xFF(\w{6})\), Color\(0xFF(\w{6})\), Color\(0xFF(\w{6})\)\)/gm)];
+    expect(tones).toHaveLength(8);
+    for (const [, name, fill, ink, dark] of tones) {
+      expect([name, day[`${name}-fill`], day[name], night[name]]).toEqual([
+        name,
+        ...[fill, ink, dark].map((c) => `#${c.toLowerCase()}`),
+      ]);
+    }
+  });
+});

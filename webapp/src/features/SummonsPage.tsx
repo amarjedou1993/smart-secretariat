@@ -1,4 +1,4 @@
-import { CheckIcon, DeskIcon, MegaphoneSimpleIcon } from '@phosphor-icons/react';
+import { CheckIcon, DeskIcon, MegaphoneSimpleIcon, ClockIcon } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { usePeople, usePresence, useSummons } from '../app/data';
@@ -6,7 +6,7 @@ import { useSession } from '../app/session';
 import { useHead } from '../app/words';
 import { isSummonOpen, type Summon } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, Empty, Loaded, Portrait, Tile, useAct } from '../ui/kit';
+import { Button, Empty, Loaded, Portrait, Tile, useAct, BoxTitle } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { SummonStatusPill, UrgencyPill } from './summons';
 
@@ -17,12 +17,11 @@ export function SummonsPage() {
   const live = useSummons();
   return (
     <>
-      <PageHeader back title={t('summonsTitle')} subtitle={t('summonsSubtitle', { head: useHead() })} />
-      <div className="toolbar">
-        <Button icon={MegaphoneSimpleIcon} onClick={() => void go('/directory')}>
-          {t('summon')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('summonsTitle')}
+        subtitle={t('summonsSubtitle', { head: useHead() })}
+        action={{ icon: MegaphoneSimpleIcon, label: t('summon'), onClick: () => void go('/directory') }}
+      />
       <Loaded live={live}>{(all) => <Board all={all ?? []} />}</Loaded>
     </>
   );
@@ -36,8 +35,8 @@ function Board({ all }: { all: Summon[] }) {
     <>
       <section className="box">
         <div className="box-head">
-          <h2>{t('openSummons')}</h2>
-          {open.length > 0 && <span className="count">{open.length}</span>}
+          <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">{t('openSummons')}</BoxTitle>
+          <span className="count">{open.length}</span>
         </div>
         {open.length ? (
           <div className="queue">
@@ -46,13 +45,15 @@ function Board({ all }: { all: Summon[] }) {
             ))}
           </div>
         ) : (
-          <Empty icon={MegaphoneSimpleIcon}>{`${t('noSummons')}\n${t('summonFromDirectory')}`}</Empty>
+          <Empty icon={MegaphoneSimpleIcon} hint={t('summonFromDirectory')}>
+            {t('noSummons')}
+          </Empty>
         )}
       </section>
       {past.length > 0 && (
         <section className="box">
           <div className="box-head">
-            <h2>{t('pastSummons')}</h2>
+            <BoxTitle icon={ClockIcon} tone="muted">{t('pastSummons')}</BoxTitle>
             <span className="count">{past.length}</span>
           </div>
           <div className="inner rows">
