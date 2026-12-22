@@ -9,12 +9,9 @@ import {
   SignOutIcon,
   UserPlusIcon,
   ArrowsDownUpIcon,
-  BuildingsIcon,
   CalendarBlankIcon,
-  ClockIcon,
   CoffeeIcon,
   DotsSixVerticalIcon,
-  NotePencilIcon,
   CheckCircleIcon,
 } from '@phosphor-icons/react';
 import { type ReactNode, useRef, useState } from 'react';
@@ -40,6 +37,7 @@ import {
   Menu,
   Pill,
   useAct,
+  FactBox,
 } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { AppointmentEditor } from './agenda/AppointmentEditor';
@@ -365,24 +363,14 @@ function VisitorRow({
             {v.urgent && <UrgentPill />}
             {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
           </p>
-          <ul className="lines">
-            {v.organisation && (
-              <li>
-                <BuildingsIcon size={18} weight="bold" aria-hidden />
-                <span dir="auto">{v.organisation}</span>
-              </li>
-            )}
-            {v.purpose && (
-              <li>
-                <NotePencilIcon size={18} weight="bold" aria-hidden />
-                <span dir="auto">{v.purpose}</span>
-              </li>
-            )}
-            <li>
-              <ClockIcon size={18} weight="bold" aria-hidden />
-              {t('arrivedAt', { time: hm(v.arrivedAt) })} · N° {ticketOf(v, day)}
-            </li>
-          </ul>
+          <FactBox
+            facts={[
+              [t('arrivedAt', { time: hm(v.arrivedAt) }), waited(v.arrivedAt, now)],
+              ['N°', ticketOf(v, day)],
+              [t('organisationLabel'), v.organisation],
+              [t('subjectLabel'), v.purpose],
+            ]}
+          />
         </Dialog>
       )}
       {giving && (

@@ -2,12 +2,8 @@ import {
   CalendarBlankIcon,
   CaretRightIcon,
   CheckCircleIcon,
-  ClockIcon,
-  type Icon,
   LockSimpleIcon,
-  MapPinIcon,
   MicrophoneStageIcon,
-  NotePencilIcon,
   PencilSimpleIcon,
   PlusIcon,
 } from '@phosphor-icons/react';
@@ -17,7 +13,7 @@ import { useRights, useSpeechEvents, useUpcoming } from '../../app/entrusted';
 import { type Appointment, endOf, type OfficeId, type SharedEvent, type Speech } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { atMinute, addDays, sameDay } from '../../lib/time';
-import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle } from '../../ui/kit';
+import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle, FactBox } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { AppointmentEditor } from '../agenda/AppointmentEditor';
 import { KindPill, UrgentPill } from '../events';
@@ -57,7 +53,7 @@ function OfficeSpeeches({ office, named }: { office: OfficeId; named: boolean })
           return parts.length ? (
             <div className={parts.length > 1 ? 'cols even' : ''}>
               {parts.map((p) => (
-                <section key={p.label} className="box">
+                <section key={p.label} className="box open">
                   <div className="box-head">
                     <BoxTitle icon={p.icon} tone={p.tone}>{t(p.label)}</BoxTitle>
                     <span className="count">{p.items.length}</span>
@@ -114,7 +110,7 @@ export function ProgrammePage() {
         {(all) => {
           const ahead = all.filter((e) => endOf(e) > now);
           return (
-            <section className="box readable">
+            <section className="box open readable">
               <div className="box-head">
                 <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('navAgenda')}</BoxTitle>
                 <span className="count">{ahead.filter((e) => e.title !== undefined).length}</span>
@@ -264,11 +260,6 @@ function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => 
   const [editing, setEditing] = useState(false);
   const edits = !e.meeting && e.editable && e.kind !== 'visit' && adds.includes(e.hostId);
   if (editing) return <AppointmentEditor eventsFor={e.hostId} existing={appointmentOf(e)} onClose={onClose} />;
-  const facts: [Icon, string | null | undefined][] = [
-    [ClockIcon, `${longDay(e.start)} · ${range(e.start, endOf(e))}`],
-    [MapPinIcon, e.location],
-    [NotePencilIcon, e.notes],
-  ];
   return (
     <Dialog
       title={e.title ?? t('programmeBusy')}
@@ -285,16 +276,13 @@ function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => 
         <KindPill kind={e.meeting ? undefined : e.kind} />
         {e.urgent && <UrgentPill />}
       </p>
-      <ul className="lines">
-        {facts
-          .filter(([, v]) => v)
-          .map(([I, v]) => (
-            <li key={v}>
-              <I size={18} weight="bold" aria-hidden />
-              <span dir="auto">{v}</span>
-            </li>
-          ))}
-      </ul>
+      <FactBox
+        facts={[
+          [t('meetingWhen'), `${longDay(e.start)} · ${range(e.start, endOf(e))}`],
+          [t('locationLabel'), e.location],
+          [t('eventNotes'), e.notes],
+        ]}
+      />
       <SpeechBox event={e} />
     </Dialog>
   );

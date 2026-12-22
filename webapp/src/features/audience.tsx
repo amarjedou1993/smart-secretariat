@@ -16,7 +16,7 @@ import { useSession } from '../app/session';
 import type { AudienceRequest, AudienceStatus } from '../data/models';
 import { useI18n } from '../i18n';
 import { addMinutes, dateValue, fromValues, nextSlot, prayerClash, timeValue } from '../lib/time';
-import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, type Tone, useSubmit } from '../ui/kit';
+import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, type Tone, useSubmit, FactBox } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { monogram } from './meetings/meeting';
 import { MomentField } from '../ui/moment';
@@ -131,22 +131,12 @@ export function RequestDetail({ request: r, onDone }: { request: AudienceRequest
       </h3>
       <RequestFacts request={r} all />
       <MeetingWith request={r} />
-      {r.requesterNote && (
-        <section className="sect">
-          <h4 className="kicker">{t('noteFrom', { name: r.fromName })}</h4>
-          <p className="quote" dir="auto">
-            {r.requesterNote}
-          </p>
-        </section>
-      )}
-      {r.note && (
-        <section className="sect">
-          <h4 className="kicker">{t('noteFrom', { name: r.decidedBy ?? '' })}</h4>
-          <p className="quote" dir="auto">
-            {r.note}
-          </p>
-        </section>
-      )}
+      <FactBox
+        facts={[
+          [t('noteFrom', { name: r.fromName }), r.requesterNote],
+          [t('noteFrom', { name: r.decidedBy ?? '' }), r.note],
+        ]}
+      />
       {(r.status === 'pending' || r.status === 'proposed') && (
         <div className="detail-acts row">
           {r.status === 'pending' && (

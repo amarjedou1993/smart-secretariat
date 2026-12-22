@@ -220,6 +220,43 @@ const presenceWords: Record<Presence, string> = {
 };
 export const presenceKey = (p?: Presence) => (p ? presenceWords[p] : 'presenceUnknown');
 
+/** A white box of a window: a title when it has one, facts (a small grey name
+ *  over each value) and lists, a hairline between the lines. */
+export function FactBox({
+  title,
+  count,
+  facts = [],
+  children,
+}: {
+  title?: string;
+  count?: number;
+  facts?: [label: string, value: ReactNode][];
+  children?: ReactNode;
+}) {
+  const known = facts.filter(([, value]) => value);
+  if (!known.length && !children) return null;
+  return (
+    <section className="facts-box">
+      {title && (
+        <h4>
+          {title} {count !== undefined && <span className="count">{count}</span>}
+        </h4>
+      )}
+      {known.length > 0 && (
+        <dl>
+          {known.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd dir="auto">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {children}
+    </section>
+  );
+}
+
 export function Portrait({
   person,
   name,

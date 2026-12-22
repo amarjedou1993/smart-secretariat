@@ -2,9 +2,6 @@ import {
   CheckIcon,
   ClockClockwiseIcon,
   ClockCounterClockwiseIcon,
-  type Icon,
-  MapPinIcon,
-  NotePencilIcon,
   PencilSimpleIcon,
   RepeatIcon,
   XIcon,
@@ -19,7 +16,7 @@ import { isVisit, sharedAppointment } from '../../data/events';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { dateValue, fromValues, prayerClash, timeValue } from '../../lib/time';
-import { Button, Dialog, Pill, useAct, useSubmit } from '../../ui/kit';
+import { Button, Dialog, Pill, useAct, useSubmit, FactBox } from '../../ui/kit';
 import { AppointmentPill } from '../events';
 import { SpeechBox } from '../speeches/speech';
 import { AppointmentEditor } from './AppointmentEditor';
@@ -40,11 +37,6 @@ export function AppointmentDetail({ appointment: a, onClose }: { appointment: Ap
   if (step === 'move') return <MoveDialog appointment={a} onClose={onClose} />;
   if (step === 'cancel') return <CancelDialog appointment={a} onBack={() => setStep(null)} onClose={onClose} />;
 
-  const rows: [Icon, string, string | null | undefined][] = [
-    [NotePencilIcon, t('subjectLabel'), isVisit(a) ? a.subject : a.notes],
-    [MapPinIcon, t('locationLabel'), a.location || (!isVisit(a) ? '' : a.hostId === 'minister' ? t('defaultLocation') : head)],
-    [ClockCounterClockwiseIcon, t('reschedule'), a.rescheduledFrom && t('rescheduledFrom', { time: dayTime(a.rescheduledFrom) })],
-  ];
   return (
     <Dialog narrow title={t(running ? 'statusNow' : live ? 'statusUpcoming' : a.status === 'done' ? 'statusDone' : 'statusCancelled')} onClose={onClose}>
       <div className="detail">
@@ -53,24 +45,25 @@ export function AppointmentDetail({ appointment: a, onClose }: { appointment: Ap
           {a.seriesId && <Pill icon={RepeatIcon}>{t('seriesBadge')}</Pill>}
         </p>
         <h3 dir="auto">{a.visitorName}</h3>
-        <p className="muted" dir="auto">
-          {a.organisation}
-        </p>
-        <p className="detail-time">{range(a.start, endOf(a))}</p>
-        <p className="muted">
-          {longDay(a.start)} · {duration(a.minutes)}
-        </p>
-        <dl>
-          {rows
-            .filter(([, , v]) => v)
-            .map(([I, label, value]) => (
-              <div key={label}>
-                <I size={20} weight="bold" aria-hidden />
-                <dt>{label}</dt>
-                <dd dir="auto">{value}</dd>
-              </div>
-            ))}
-        </dl>
+        {a.organisation && (
+          <p className="muted" dir="auto">
+            {a.organisation}
+          </p>
+        )}
+        <FactBox>
+          <p className="detail-time">
+            <small>{longDay(a.start)}</small>
+            {range(a.start, endOf(a))}
+          </p>
+        </FactBox>
+        <FactBox
+          facts={[
+            [t(isVisit(a) ? 'subjectLabel' : 'eventNotes'), isVisit(a) ? a.subject : a.notes],
+            [t('locationLabel'), a.location || (!isVisit(a) ? '' : a.hostId === 'minister' ? t('defaultLocation') : head)],
+            [t('durationLabel'), duration(a.minutes)],
+            [t('reschedule'), a.rescheduledFrom && t('rescheduledFrom', { time: dayTime(a.rescheduledFrom) })],
+          ]}
+        />
         <SpeechBox event={sharedAppointment(a)} />
         {live && (
           <div className="detail-acts">

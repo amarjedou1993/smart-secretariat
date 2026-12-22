@@ -34,29 +34,31 @@ export function CallsPage() {
   return (
     <>
       <PageHeader back title={t('navCalls')} subtitle={t('callsSubtitle')} />
-      <section className="box">
+      <section className="box contacts">
         <div className="box-head">
           <BoxTitle icon={PhoneIcon} tone="people">{t('callsQuick')}</BoxTitle>
         </div>
-        <ul className="call-lines">
+        <ul>
           {quick.map((line) => {
             const l = lines(line, '');
             return (
-              <li key={line}>
+              <li key={line} className="contact-row">
                 <button
                   type="button"
-                  className="inner"
                   aria-label={`${t('callAction')} · ${l.name}`}
                   aria-disabled={!!state}
                   onClick={() => void engine.start(line, l.name)}
                 >
                   <Portrait person={l.person} name={l.name} icon={HeadsetIcon} />
-                  <b dir="auto">{l.name}</b>
-                  <span className="call-word">
-                    <PhoneIcon size={16} weight="fill" aria-hidden />
-                    {t('callAction')}
+                  <span>
+                    <b dir="auto">{l.name}</b>
                   </span>
                 </button>
+                <span className="call-round" aria-hidden>
+                  <span>
+                    <PhoneIcon size={18} weight="fill" />
+                  </span>
+                </span>
               </li>
             );
           })}

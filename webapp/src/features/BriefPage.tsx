@@ -198,7 +198,7 @@ function Figures({ brief: b }: { brief: Brief }) {
     ['briefFactLate', b.late.length, '/instructions', HourglassMediumIcon, b.late.length ? 'urgent' : 'muted', on('instructions')],
   ];
   return (
-    <section className="box brief-facts" aria-label={t('briefSubtitle')}>
+    <section className="box open brief-facts" aria-label={t('briefSubtitle')}>
       {all
         .filter((f) => f[5])
         .map(([label, n, path, icon, tone]) => (

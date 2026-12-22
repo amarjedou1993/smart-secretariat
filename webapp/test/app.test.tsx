@@ -169,7 +169,7 @@ describe('what the head of an office reads', () => {
   });
   it('calls from the page, and hangs up', async () => {
     await enter('ministre', '/calls', 'fr');
-    await act(async () => fireEvent.click(document.querySelector('.call-lines button')!));
+    await act(async () => fireEvent.click(document.querySelector('.contact-row button')!));
     expect(within(screen.getByRole('dialog')).getByText('Appel en cours…')).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Raccrocher' })));
     expect(screen.queryByRole('button', { name: 'Raccrocher' })).toBeNull();

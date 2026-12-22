@@ -148,15 +148,6 @@ button.protocol-day:hover { background: var(--inner); }
 .protocol-line .pill { max-width: 100%; }
 
 /* ---- Calls ---- */
-.call-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(236px, 46%), 1fr)); gap: 16px; }
-.call-lines button { width: 100%; height: 100%; padding: 18px 14px 14px; display: grid; justify-items: center; align-content: start; grid-template-rows: auto 1fr auto; gap: 12px; transition: background 0.15s; }
-.call-lines button:hover { background: var(--inner); }
-.call-lines .portrait { width: 68px; height: 68px; }
-.call-lines .portrait .avatar { font-size: 1.125rem; }
-.call-lines b { font-weight: 600; align-self: center; text-align: center !important; line-height: 1.35; }
-.call-word { width: 100%; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-button); background: var(--ok-soft); color: var(--ok); font-weight: 600; font-size: 0.9375rem; }
-.call-word svg { color: inherit; }
-.call-lines [aria-disabled='true'] { opacity: 0.55; cursor: default; }
 .call-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
 .call-row > div { flex: 1; min-width: 0; }
 .call-row b { display: block; font-weight: 600; }
@@ -272,7 +263,6 @@ button.protocol-day:hover { background: var(--inner); }
   .perf-dirs li { flex-wrap: wrap; gap: 10px; }
   .perf-dirs li > div { flex-basis: 100%; }
   .meter { width: 100%; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
-  .call-lines { grid-template-columns: 1fr 1fr; }
   .chart-plot { height: 190px; }
   .report dl > div { grid-template-columns: minmax(0, 1fr) 76px; }
 }

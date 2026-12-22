@@ -21,7 +21,7 @@ import { type FolderPriority, isFolderLate, isFolderWanted, type SignFolder } fr
 import { isPrincipal } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { sameDay } from '../../lib/time';
-import { Button, Fact, Pill, type Tone, useAct } from '../../ui/kit';
+import { Button, Fact, Pill, type Tone, useAct, FactBox } from '../../ui/kit';
 import { NoteDialog } from '../../ui/NoteDialog';
 import { photoUrl } from '../../ui/photos';
 import { FolderEditor } from './FolderEditor';
@@ -162,24 +162,13 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
           <FolderFacts folder={f} due />
         </div>
       </div>
-      {f.note && (
-        <section className="sect">
-          <h4 className="kicker">{t('folderNoteFrom')}</h4>
-          <p className="quote" dir="auto">
-            {f.note}
-          </p>
-        </section>
-      )}
-      {f.remark && (
-        <section className="sect">
-          <h4 className="kicker">{t('folderRemark', { head })}</h4>
-          <p className="quote" dir="auto">
-            {f.remark}
-          </p>
-        </section>
-      )}
-      <section className="sect">
-        <h4 className="kicker">{t('folderHistory')}</h4>
+      <FactBox
+        facts={[
+          [t('folderNoteFrom'), f.note],
+          [t('folderRemark', { head }), f.remark],
+        ]}
+      />
+      <FactBox title={t('folderHistory')}>
         <ol className="path">
           {path
             .filter(([, , at]) => at)
@@ -192,7 +181,7 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
               </li>
             ))}
         </ol>
-      </section>
+      </FactBox>
       {here && (
         <div className="detail-acts">
           {f.status === 'waiting' && (

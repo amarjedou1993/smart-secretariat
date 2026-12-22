@@ -117,7 +117,7 @@ export function SpeechBox({ event: e }: { event: SharedEvent }) {
   const sends = rights.sends.includes(e.hostId) && (e.kind !== 'visit' || e.speechWanted);
   const [current, ...earlier] = versions;
   return (
-    <section className="inner speech-box" aria-label={t('moduleSpeeches')}>
+    <section className="facts-box speech-box" aria-label={t('moduleSpeeches')}>
       <p className="chips">
         <SpeechPill speech={current} />
         {current?.urgent && <UrgentPill />}

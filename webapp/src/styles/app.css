@@ -222,7 +222,8 @@ dialog:has(.menu-tiles) { background: var(--page); }
 .box-head .end { margin-inline-start: auto; }
 .box-head .link.end { margin-inline-end: -8px; }
 .box-head h2 ~ .link svg { stroke: currentColor; stroke-width: 6; }
-/* A box in a box is a small card of its own; a list is plain rows. */
+/* On its own on the page or in a window, a small white card; in a box, a flat
+   line (layers.css). */
 .inner { background: var(--lifted); border: 1px solid var(--edge); border-radius: var(--r-inner); box-shadow: var(--shadow-inner); }
 .inner.rows { background: none; border: 0; box-shadow: none; }
 .focus-card { background: var(--card); border: 1.5px solid var(--accent); border-radius: var(--r-inner); box-shadow: var(--shadow-inner); }
@@ -243,15 +244,6 @@ dialog:has(.menu-tiles) { background: var(--page); }
 .tile.filled { background: var(--fill, var(--past-fill)); color: var(--on-fill); }
 .tile.big { width: 52px; height: 52px; border-radius: 16px; }
 .rows > * + * { border-block-start: 1px solid var(--line); }
-/* Cards in a named box: small cards on a wide page, plain rows on a phone. */
-.box > .item-card { background: var(--lifted); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--shadow-inner); padding: 20px; }
-.box > .item-card + .item-card { margin-block-start: 14px; }
-.box > .item-card.on { border: 1.5px solid var(--ink); padding: 19.5px; }
-@media (max-width: 599px) {
-  .box > .item-card, .box > .item-card.on { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 14px; }
-  .box > .item-card + .item-card { margin: 0; }
-  .box > .item-card + .item-card::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 14px; border-block-start: 1px solid var(--line); }
-}
 .box > .btn.ghost { width: 100%; margin-block-start: 8px; }
 
 /* ---- Buttons ---- */
@@ -314,7 +306,6 @@ button.avail { min-height: 44px; }
 [dir='rtl'] [aria-checked='true'] > .switch::after { transform: translateX(-18px); }
 .empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 34px 20px 38px; white-space: pre-line; font-weight: 600; }
 .empty .hint { color: var(--muted); font-weight: 400; font-size: 0.875rem; max-width: 34em; }
-@media (min-width: 600px) { .box-head ~ .empty { border: 1px solid var(--edge); border-radius: var(--r-inner); box-shadow: var(--shadow-inner); } }
 .spot { position: relative; width: 200px; height: 136px; display: grid; place-items: center; margin-block-end: 10px; border-radius: 50%; background: radial-gradient(circle, var(--inner) 26%, transparent 62%); animation: settle 0.6s var(--spring) both; }
 .spot::before { content: ''; position: absolute; width: 124px; height: 124px; border-radius: 50%; border: 1px solid var(--border); }
 .spot > span { position: relative; width: 68px; height: 68px; border-radius: 22px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; box-shadow: var(--shadow-card); }
@@ -629,7 +620,6 @@ a.figure-tile:active { transform: scale(0.985); }
 .decide { position: relative; display: flex; gap: 14px; padding: 14px 16px; align-items: center; }
 .rows > .decide + .decide { border: 0; }
 .decide + .decide::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 70px 0; border-block-start: 1px solid var(--line); }
-@media (min-width: 600px) { .cols > .box > .inner.rows { background: var(--lifted); border: 1px solid var(--edge); box-shadow: var(--shadow-inner); } }
 .decide-text { flex: 1; min-width: 0; }
 .decide .meta { font-size: 0.8125rem; color: var(--muted); }
 .decide .btn { position: relative; min-height: 34px; padding-inline: 16px; font-size: 0.875rem; border-width: 1px; border-radius: 10px; }
@@ -826,12 +816,6 @@ a.figure-tile:active { transform: scale(0.985); }
 .phone-ev b { font-size: 1.0625rem; font-weight: 550; display: block; }
 .free { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.8125rem; padding-inline: 14px; }
 .free::after { content: ''; flex: 1; border-block-start: 1px dashed var(--placeholder); }
-.detail-time { font-size: 2rem; font-weight: 400; letter-spacing: -0.02em; margin-block: 14px 0; line-height: 1.2; }
-.detail dl { display: grid; gap: 14px; margin-block-start: 22px; }
-.detail dl > div { display: grid; grid-template-columns: 22px 1fr; gap: 0 12px; }
-.detail dt { color: var(--muted); font-size: 0.875rem; }
-.detail dd { grid-column: 2; }
-.detail svg { margin-block-start: 1px; }
 .detail h3 { font-size: 1.3125rem; margin-block-start: 18px; }
 @media (max-width: 1279px) { .agenda { grid-template-columns: minmax(0, 1fr); } .agenda aside { display: none; } }
 
@@ -1020,15 +1004,6 @@ a.figure-tile:active { transform: scale(0.985); }
 .round-acts button { flex: 1; display: grid; justify-items: center; gap: 4px; padding: 12px; min-height: 72px; background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-inner); box-shadow: var(--shadow-card); color: var(--tone); font-size: 0.9375rem; font-weight: 600; transition: transform 0.15s; }
 .round-acts button:hover { border-color: var(--tone); }
 .round-acts button:active { transform: scale(0.97); }
-.facts-box { margin: 12px 0 0; background: var(--card); border: 1px solid var(--edge); border-radius: 22px; box-shadow: var(--shadow-card); overflow: hidden; }
-.facts-box:empty { display: none; }
-.facts-box > div { position: relative; padding: 11px 16px; }
-.facts-box > div + div::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 16px 0; height: 1px; background: var(--line); }
-.facts-box h4 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 14px 16px 6px; font-size: 1.125rem; font-weight: 700; }
-.facts-box .count { padding: 0; background: none; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
-.facts-box h4 + div::before { display: none; }
-.facts-box dt { font-size: 0.8125rem; color: var(--muted); }
-.facts-box dd { margin: 1px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.35; }
 
 /* A rank of the directory: one box, one line for each person. */
 .contacts { padding: 16px 0 4px; container-type: inline-size; overflow: hidden; }

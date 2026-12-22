@@ -80,7 +80,7 @@ export function DeskHome() {
           <NextCards />
         </>
       )}
-      <section className="box quick-box">
+      <section className="box open quick-box">
         <div className="box-head">
           <BoxTitle icon={SquaresFourIcon} tone="muted">
             {t('quickAccess')}

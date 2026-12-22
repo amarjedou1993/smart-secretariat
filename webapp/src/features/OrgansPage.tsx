@@ -7,7 +7,7 @@ import type { MeetingGuest, Organ } from '../data/models';
 import { canManageDirectory } from '../data/roles';
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
-import { Button, Dialog, Empty, Field, FieldGroup, Loaded, Portrait, SwitchRow, useSubmit } from '../ui/kit';
+import { Button, Dialog, Empty, Field, FieldGroup, Loaded, Portrait, SwitchRow, useSubmit, FactBox } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { monogram } from './meetings/meeting';
 
@@ -36,7 +36,7 @@ export function OrgansPage() {
         {(all) =>
           all.length ? (
             <section className="box">
-              <div className="quick">
+              <div className="organs">
                 {all.map((o) => (
                   <OrganCard key={o.id} organ={o} onOpen={() => open(o.id)} />
                 ))}
@@ -52,6 +52,7 @@ export function OrgansPage() {
       {current && !editing && (
         <Dialog
           narrow
+          untitled
           title={pick(current.nameFr, current.nameAr)}
           onClose={() => open(null)}
           foot={
@@ -62,26 +63,38 @@ export function OrgansPage() {
             )
           }
         >
-          <ul className="invitees">
-            {peopleOf(current).map((g, i) => (
-              <li key={i}>
-                <div className="person-line">
-                  <Portrait name={g.name} />
-                  <div>
-                    <b dir="auto">{g.name}</b>
-                    <small dir="auto">{g.title}</small>
-                  </div>
-                </div>
-                {g.phone && (
-                  <a className="link" href={`tel:${g.phone.replace(/[^\d+]/g, '')}`} dir="ltr">
-                    <PhoneIcon size={16} weight="bold" aria-hidden />
-                    {g.phone}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-          {!peopleOf(current).length && <p className="muted">{t('organPeople', { count: 0 })}</p>}
+          <div className="profile">
+            <span className="mono-tile" aria-hidden>
+              {monogram(current)}
+            </span>
+            <h3>{pick(current.nameFr, current.nameAr)}</h3>
+            <p dir="auto">{pick(current.nameAr, current.nameFr)}</p>
+          </div>
+          {peopleOf(current).length > 0 ? (
+            <FactBox>
+              <ul className="invitees">
+                {peopleOf(current).map((g, i) => (
+                  <li key={i}>
+                    <div className="person-line">
+                      <Portrait name={g.name} />
+                      <div>
+                        <b dir="auto">{g.name}</b>
+                        <small dir="auto">{g.title}</small>
+                      </div>
+                    </div>
+                    {g.phone && (
+                      <a className="link" href={`tel:${g.phone.replace(/[^\d+]/g, '')}`} dir="ltr">
+                        <PhoneIcon size={16} weight="bold" aria-hidden />
+                        {g.phone}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </FactBox>
+          ) : (
+            <p className="muted centre">{t('organPeople', { count: 0 })}</p>
+          )}
         </Dialog>
       )}
       {editing && <OrganEditor existing={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}

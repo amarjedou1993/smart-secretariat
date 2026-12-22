@@ -1,0 +1,68 @@
+/* Two layers only, as on an iPhone: the grey page and its white boxes. What a
+   box holds is a flat line, a hairline before each one but the first. Tiles
+   are boxes themselves, under a title that stands on the page. */
+
+/* ---- Lines of a box ---- */
+.box .inner { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.box:has(:is(.queue, .protocol-days, .cats, .devices, .photos, .organs)) { overflow: clip; padding: 14px 0 4px; }
+.box:has(.organs) { padding-block: 4px; }
+.box:has(:is(.queue, .protocol-days, .cats, .devices, .photos, .organs)) > .box-head { padding-inline: 16px 18px; }
+/* The first row's hairline falls outside the list, and is clipped. */
+:is(.queue, .protocol-days, .cats, .devices, .photos, .organs) { gap: 0; overflow: clip; }
+:is(.queue, .protocol-days, .cats, .devices, .photos, .organs) > * { position: relative; }
+:is(.queue, .protocol-days, .cats, .devices, .photos, .organs) > *::before { content: ''; position: absolute; inset-block-start: -1px; inset-inline: 16px 0; height: 1px; background: var(--line); }
+.queue:has(.dragging) { overflow: visible; }
+.box .visitor.dragging { background: var(--card); border-radius: var(--r-inner); box-shadow: var(--shadow-lift); }
+.box .focus-card { background: color-mix(in srgb, var(--accent) 7%, transparent); border: 0; border-radius: 0; box-shadow: none; }
+.box .focus-card.visitor.dragging { background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.box > .item-card { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 16px 14px; }
+.box > .item-card + .item-card { margin: 0; }
+.box > .item-card + .item-card::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 14px; border-block-start: 1px solid var(--line); }
+.box > .item-card.on { border: 0; border-radius: var(--r-inner); padding: 16px 14px; background: var(--inner); }
+.box > .item-card.on::before, .box > .item-card.on + .item-card::before { display: none; }
+.box .line li.live a { border-radius: var(--r-inner); }
+.box-head ~ .empty { border: 0; box-shadow: none; }
+
+/* ---- Tiles, and groups of boxes: the title is on the page ---- */
+.box.open { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; overflow: visible; }
+.box.open > .box-head { padding: 0 4px 8px; }
+.box.open :is(.target, .quick > .inner), .box.open.brief-facts > .inner { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-inner); box-shadow: var(--shadow-card); }
+.box.open :is(.target:not(.open), .quick > .inner, .brief-facts > .inner):hover, .box.open.brief-facts > .inner:hover { background: var(--card); border-color: var(--placeholder); }
+.box.open .target.open { border-color: var(--tone); }
+.box.open .event-days { padding: 0; }
+.box.open .event-days ul { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-box); box-shadow: var(--shadow-card); overflow: clip; display: block; }
+.box.open .event-days li + li { border-block-start: 1px solid var(--line); margin: 0; }
+.box.open .event-days .group-title { padding-inline: 4px; font-size: 0.9375rem; font-weight: 600; color: var(--muted); }
+
+/* ---- A day of the agenda on a phone ---- */
+.phone-day { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-box); box-shadow: var(--shadow-card); overflow: clip; gap: 0; }
+.phone-day > .phone-ev { border: 0; border-radius: 0; box-shadow: none; background: none; margin: 0; }
+.phone-day > .phone-ev.live { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.phone-day > * + * { position: relative; }
+.phone-day > * + *::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 16px 0; height: 1px; background: var(--line); }
+.phone-day > .free { margin: 0; padding: 10px 16px; }
+.phone-day > .free::after { display: none; }
+
+/* ---- Beside a list: the detail stands on the page, in its own boxes ---- */
+.box.beside { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0 4px; }
+
+/* ---- A window's facts ---- */
+.facts-box { margin: 12px 0 0; background: var(--card); border: 1px solid var(--edge); border-radius: 22px; box-shadow: var(--shadow-card); overflow: clip; text-align: start; }
+.facts-box h4 { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 14px 16px 6px; font-size: 1.0625rem; font-weight: 700; }
+.facts-box .count { padding: 0; background: none; font-size: 0.9375rem; font-weight: 500; color: var(--muted); }
+.facts-box :is(dl, ul, ol) { display: block; margin: 0; padding: 0; list-style: none; }
+.facts-box :is(dl > div, ul > li, ol > li) { position: relative; margin: 0; padding: 11px 16px; }
+.facts-box :is(dl > div, ul > li, ol > li) + :is(div, li)::after { content: ''; position: absolute; inset-block-start: 0; inset-inline: 16px 0; height: 1px; background: var(--line); }
+.facts-box dt { font-size: 0.8125rem; color: var(--muted); }
+.facts-box dd { margin: 1px 0 0; font-size: 1rem; font-weight: 500; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.facts-box .invitees > li + li::after { inset-inline-start: 68px; }
+.facts-box .hint-line { padding: 0 16px 10px; color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+.facts-box .detail-time { display: grid; margin: 0; padding: 12px 16px; font-size: 1.875rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.facts-box .detail-time small { font-size: 0.875rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.facts-box.speech-box { padding: 14px 16px; margin-block: 12px 0; }
+.facts-box.speech-box li { padding: 4px 0; }
+.facts-box.speech-box li::after { display: none; }
+.profile .mono-tile { width: 88px; height: 88px; border-radius: 26px; font-size: 1.375rem; margin-block-end: 10px; background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow-card); }
+.centre { text-align: center; margin-block-start: 16px; }
+.organs > .organ { width: 100%; }
+.contacts > .panel-hint { padding: 8px 16px 12px; margin: 0; }

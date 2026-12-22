@@ -18,7 +18,7 @@ export function BringIn() {
   const targets = useCallTargets();
   if (!targets.length) return null;
   return (
-    <section className="box bring">
+    <section className="box open bring">
       <div className="box-head">
         <BoxTitle icon={BellRingingIcon} tone="people">{t('bringIn')}</BoxTitle>
       </div>

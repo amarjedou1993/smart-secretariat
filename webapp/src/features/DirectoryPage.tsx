@@ -23,7 +23,7 @@ import { type OpenPost, openPosts, type Organ, type Person, type Presence } from
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
-import { BoxTitle, Dialog, Empty, Loaded, Portrait, presenceKey, type Tone } from '../ui/kit';
+import { BoxTitle, Dialog, Empty, Loaded, Portrait, presenceKey, type Tone, FactBox } from '../ui/kit';
 import { More } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { useMayCall } from './calls';
@@ -233,31 +233,21 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
               )}
             </div>
           )}
-          <dl className="facts-box">
-            {(
-              [
-                ['directorateLabel', sector(current)],
-                ['officeLabel', current.office],
-                ['extensionLabel', current.extension],
-              ] as const
-            )
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <div key={k}>
-                  <dt>{t(k)}</dt>
-                  <dd dir="auto">{v}</dd>
-                </div>
-              ))}
-          </dl>
+          <FactBox
+            facts={[
+              [t('directorateLabel'), sector(current)],
+              [t('officeLabel'), current.office],
+              [t('extensionLabel'), current.extension],
+            ]}
+          />
           {services(current).length > 0 && (
-            <section className="facts-box">
-              <h4>
-                {t('servicesTitle')} <span className="count">{services(current).length}</span>
-              </h4>
-              {services(current).map((x) => (
-                <div key={x.nameFr}>{pick(x.nameFr, x.nameAr)}</div>
-              ))}
-            </section>
+            <FactBox title={t('servicesTitle')} count={services(current).length}>
+              <ul>
+                {services(current).map((x) => (
+                  <li key={x.nameFr}>{pick(x.nameFr, x.nameAr)}</li>
+                ))}
+              </ul>
+            </FactBox>
           )}
         </Dialog>
       )}
