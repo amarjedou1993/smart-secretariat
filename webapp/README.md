@@ -2,7 +2,9 @@
 
 The web version of Smart Secretariat, in the « Ivoire & encre » design (day and
 night, French and Arabic). Android stays on Flutter. This folder is separate
-from the live web demo: nothing here is deployed yet.
+from the Flutter web app. Each push to `main` that touches it is tested, then
+put online at https://smart-secretariat-react.web.app, on the same demo data
+(`.github/workflows/deploy-webapp.yml`).
 
 ## Run it
 
@@ -43,8 +45,9 @@ In demo mode the sign-in page offers one button per role.
 - Signing out closes every live list. PINs and passwords are never stored in a
   record nor written to the activity log.
 - « Mot de passe oublié ? » answers the same whether or not the account exists.
-- `frame-ancestors`, HSTS and `nosniff` are HTTP headers: set them on the web
-  server that will serve `dist/`.
+- `frame-ancestors`, `nosniff` and the permissions are HTTP headers:
+  `firebase.json` sets them online. The ministry's web server must send the
+  same ones, and HSTS.
 
 ## Calls
 
