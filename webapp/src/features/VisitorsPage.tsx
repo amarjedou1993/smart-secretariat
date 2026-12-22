@@ -251,6 +251,47 @@ function Queue({ day }: { day: Visit[] }) {
   );
 }
 
+/** Who this visitor is, and what for. */
+export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visit[]; onClose: () => void }) {
+  const { t, hm, waited } = useI18n();
+  const { api } = useSession();
+  const act = useAct();
+  const now = useNow();
+  const category = useVisitorCategories().byId.get(v.categoryId);
+  return (
+    <Dialog
+      narrow
+      title={v.visitorName}
+      onClose={onClose}
+      foot={
+        <Button
+          flip
+          onClick={() => {
+            onClose();
+            void act(() => api.admit(v));
+          }}
+        >
+          {t('admit')}
+        </Button>
+      }
+    >
+      <p className="chips">
+        <CategoryPill category={category} detail={v.categoryDetail} />
+        {v.urgent && <UrgentPill />}
+        {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
+      </p>
+      <FactBox
+        facts={[
+          [t('arrivedAt', { time: hm(v.arrivedAt) }), waited(v.arrivedAt, now)],
+          ['N°', ticketOf(v, day)],
+          [t('organisationLabel'), v.organisation],
+          [t('subjectLabel'), v.purpose],
+        ]}
+      />
+    </Dialog>
+  );
+}
+
 function VisitorRow({
   visit: v,
   day,
@@ -384,38 +425,7 @@ function VisitorRow({
       ) : (
         menu(<DotsSixVerticalIcon size={22} aria-hidden />, onLift)
       )}
-      {shown && (
-        <Dialog
-          narrow
-          title={v.visitorName}
-          onClose={() => setShown(false)}
-          foot={
-            <Button
-              flip
-              onClick={() => {
-                setShown(false);
-                void act(() => api.admit(v));
-              }}
-            >
-              {t('admit')}
-            </Button>
-          }
-        >
-          <p className="chips">
-            <CategoryPill category={category} detail={v.categoryDetail} />
-            {v.urgent && <UrgentPill />}
-            {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
-          </p>
-          <FactBox
-            facts={[
-              [t('arrivedAt', { time: hm(v.arrivedAt) }), waited(v.arrivedAt, now)],
-              ['N°', ticketOf(v, day)],
-              [t('organisationLabel'), v.organisation],
-              [t('subjectLabel'), v.purpose],
-            ]}
-          />
-        </Dialog>
-      )}
+      {shown && <VisitSheet visit={v} day={day} onClose={() => setShown(false)} />}
       {giving && (
         <AppointmentEditor
           preset={{

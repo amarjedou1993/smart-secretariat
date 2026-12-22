@@ -638,7 +638,7 @@ a.figure-tile:active { transform: scale(0.985); }
 .decide + .decide::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 70px 16px; border-block-start: 1px solid var(--line); }
 .decide-text { flex: 1; min-width: 0; }
 .decide .meta { font-size: 0.8125rem; color: var(--muted); }
-.decide .btn { position: relative; min-height: 36px; padding-inline: 16px; font-size: 0.875rem; background: var(--tint-soft); color: var(--tint); }
+.decide .btn { position: relative; min-height: 36px; padding-inline: 16px; font-size: 0.875rem; }
 /* The finger still gets 48 px. */
 .decide .btn::after { content: ''; position: absolute; inset: -7px; }
 .decide h3 { text-wrap: wrap; font-weight: 550; font-size: 1rem; line-height: 1.3; margin-block: 2px 3px; }

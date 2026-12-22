@@ -24,12 +24,20 @@ export function BringIn() {
           {t('bringIn')}
         </BoxTitle>
       </div>
-      <ul style={{ '--n': targets.length } as React.CSSProperties}>
-        {targets.map((p) => (
-          <Target key={p?.id ?? 'desk'} person={p} />
-        ))}
-      </ul>
+      <CallTargets />
     </section>
+  );
+}
+
+/** Whom one tap calls: side by side, or in [columns]. */
+export function CallTargets({ columns }: { columns?: number }) {
+  const targets = useCallTargets();
+  return (
+    <ul className="targets" style={{ '--n': columns ?? targets.length } as React.CSSProperties}>
+      {targets.map((p) => (
+        <Target key={p?.id ?? 'desk'} person={p} />
+      ))}
+    </ul>
   );
 }
 

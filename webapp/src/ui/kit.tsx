@@ -1,5 +1,5 @@
 import type { Icon } from './glyph';
-import { CheckIcon, CrownIcon, FlagIcon, StarFourIcon, UserIcon, UsersIcon, WarningIcon, XIcon } from './icons';
+import { CheckIcon, CrownIcon, FlagIcon, StarFourIcon, UserIcon, WarningIcon, XIcon } from './icons';
 import {
   type ButtonHTMLAttributes,
   createContext,
@@ -106,7 +106,7 @@ export function RoundButton({
 // ---- Small parts -------------------------------------------------------------
 
 export const categoryIcon = (c?: VisitorCategory): Icon =>
-  c?.alert === 'special' ? CrownIcon : c?.alert === 'priority' ? FlagIcon : c?.id === 'citizen' ? UserIcon : UsersIcon;
+  c?.alert === 'special' ? CrownIcon : c?.alert === 'priority' ? FlagIcon : UserIcon;
 export const categoryTone = (c?: VisitorCategory): Tone =>
   c?.alert === 'special' ? 'violet' : c?.alert === 'priority' ? 'accent' : 'muted';
 
@@ -523,20 +523,25 @@ export interface MenuItem {
   onPick: () => void;
 }
 
+/** How much a wall screen enlarges what holds [el]: positions on the screen count in larger pixels. */
+export const zoomOf = (el: Element) => (el as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+
 /** A panel opens towards the start of the line, wherever its button is: it is moved to stay whole. */
 function keepOnScreen(root: HTMLElement) {
   const panel = root.querySelector<HTMLElement>(':scope > .pop-panel');
   // On a phone, some are placed on the screen itself.
   if (!panel || panel.offsetParent !== root) return;
   const edge = 12;
-  const at = root.getBoundingClientRect();
+  const zoom = zoomOf(root);
+  const box = root.getBoundingClientRect();
+  const at = { left: box.left / zoom, top: box.top / zoom, bottom: box.bottom / zoom };
   const start = at.left + panel.offsetLeft;
-  const last = document.documentElement.clientWidth - edge - panel.offsetWidth;
+  const last = document.documentElement.clientWidth / zoom - edge - panel.offsetWidth;
   const moved = Math.max(edge, Math.min(start, last)) - start;
   if (moved) panel.style.translate = `${moved}px`;
   // Above its button when there is no room below.
   const bar = document.querySelector<HTMLElement>('.tabs');
-  const below = (bar?.offsetHeight ? bar.getBoundingClientRect().top : innerHeight) - edge - at.bottom - 8;
+  const below = (bar?.offsetHeight ? bar.getBoundingClientRect().top : innerHeight) / zoom - edge - at.bottom - 8;
   const above = at.top - 8 - edge;
   const up = panel.offsetHeight > below && above > below;
   panel.classList.toggle('up', up);
@@ -635,7 +640,7 @@ export function Menu({
                 onPick();
               }}
             >
-              {ticks && (
+              {ticks && !(I && checked === undefined) && (
                 <CheckIcon size={16} className="tick-at" aria-hidden style={{ visibility: checked ? undefined : 'hidden' }} />
               )}
               {I && <I size={20} aria-hidden />}
@@ -757,7 +762,8 @@ export function Dialog({
     d.querySelector<HTMLElement>('[data-first]')?.focus();
     if (performance.now() - tap.at < 600) {
       const r = d.getBoundingClientRect();
-      d.style.transformOrigin = `${tap.x - r.left}px ${tap.y - r.top}px`;
+      const zoom = zoomOf(d);
+      d.style.transformOrigin = `${(tap.x - r.left) / zoom}px ${(tap.y - r.top) / zoom}px`;
       d.style.setProperty('--from', '0.82');
     }
     return () => {

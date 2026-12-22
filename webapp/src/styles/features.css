@@ -58,7 +58,7 @@
 
 /* « Faire venir ». */
 .bring { margin-block-start: var(--gap); }
-.bring ul { display: grid; gap: 10px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.targets { display: grid; gap: 10px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .target { position: relative; display: flex; align-items: center; min-width: 0; transition: background 0.15s; }
 .target:not(.open):hover { background: var(--inner); }
 .target .call { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; text-align: start; border-radius: var(--r-inner); }
@@ -71,7 +71,7 @@
 .target .ring-ico { flex: none; }
 .target .dots { margin-inline-end: 6px; }
 @media (max-width: 699px) {
-  .bring ul { gap: 8px; }
+  .targets { gap: 8px; }
   .target { align-items: stretch; }
   .target .call { flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 12px 4px; padding: 11px 10px; }
   .target .call > :is(.portrait, .tile) { width: 32px; height: 32px; border-radius: 10px; font-size: 0.6875rem; }

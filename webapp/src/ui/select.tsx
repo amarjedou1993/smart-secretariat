@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } f
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
-import { Dialog, onPhone } from './kit';
+import { Dialog, onPhone, zoomOf } from './kit';
 
 export interface Choice<T extends string> {
   value: T;
@@ -125,18 +125,21 @@ function Under({
   });
   useLayoutEffect(() => {
     const p = panel.current!;
-    const field = anchor.current!.closest('.fcell')!.getBoundingClientRect();
     p.showPopover?.();
-    const width = Math.min(Math.max(field.width, 240), innerWidth - 24);
+    const zoom = zoomOf(p);
+    const [screenW, screenH] = [innerWidth / zoom, innerHeight / zoom];
+    const r = anchor.current!.closest('.fcell')!.getBoundingClientRect();
+    const field = { left: r.left / zoom, right: r.right / zoom, top: r.top / zoom, bottom: r.bottom / zoom };
+    const width = Math.min(Math.max(field.right - field.left, 240), screenW - 24);
     const start = document.documentElement.dir === 'rtl' ? field.right - width : field.left;
-    const below = innerHeight - field.bottom - 20;
+    const below = screenH - field.bottom - 20;
     const above = field.top - 20;
     const up = below < 260 && above > below;
     Object.assign(p.style, {
       width: `${width}px`,
-      left: `${Math.max(12, Math.min(start, innerWidth - 12 - width))}px`,
+      left: `${Math.max(12, Math.min(start, screenW - 12 - width))}px`,
       maxHeight: `${Math.min(380, Math.max(160, up ? above : below))}px`,
-      ...(up ? { bottom: `${innerHeight - field.top + 8}px` } : { top: `${field.bottom + 8}px` }),
+      ...(up ? { bottom: `${screenH - field.top + 8}px` } : { top: `${field.bottom + 8}px` }),
     });
     p.classList.toggle('up', up);
   }, [anchor]);

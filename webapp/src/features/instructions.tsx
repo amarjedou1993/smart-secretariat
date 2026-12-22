@@ -6,14 +6,13 @@ import {
   CheckCircleIcon,
   CheckIcon,
   ClipboardTextIcon,
-  ClockCountdownIcon,
+  PaperPlaneTiltIcon,
+  ProhibitIcon,
   FlagBannerIcon,
-  HandPalmIcon,
   HourglassMediumIcon,
   SealCheckIcon,
   MicrophoneIcon,
   WarningIcon,
-  XIcon,
 } from '../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { useNow } from '../app/clock';
@@ -33,14 +32,19 @@ import { InstructionVoice, VoiceBox } from './voice';
 import { MomentField } from '../ui/moment';
 
 const statuses: Record<InstructionStatus, [string, Tone, Icon]> = {
-  sent: ['insSent', 'muted', ClockCountdownIcon],
+  sent: ['insSent', 'progress', PaperPlaneTiltIcon],
   acknowledged: ['insAcknowledged', 'info', CheckIcon],
-  inProgress: ['insInProgress', 'accent', HourglassMediumIcon],
-  blocked: ['insBlocked', 'urgent', HandPalmIcon],
+  inProgress: ['insInProgress', 'info', HourglassMediumIcon],
+  blocked: ['insBlocked', 'urgent', WarningIcon],
   done: ['insDone', 'accent', CheckCircleIcon],
   validated: ['insValidated', 'ok', SealCheckIcon],
-  cancelled: ['insCancelled', 'muted', XIcon],
+  cancelled: ['insCancelled', 'muted', ProhibitIcon],
 };
+/** Where an instruction stands: one word, one colour, one icon. */
+export function instructionLook(i: Instruction): { word: string; tone: Tone; icon: Icon } {
+  const [word, tone, icon] = statuses[i.status];
+  return { word, tone, icon };
+}
 const priorities: Record<Instruction['priority'], [string, Tone]> = {
   normal: ['priorityNormal', 'muted'],
   high: ['priorityHigh', 'accent'],

@@ -274,7 +274,7 @@ function EventRow({
 }
 
 /** The details of an event for the people entrusted with it. */
-function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => void }) {
+export function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => void }) {
   const { t, longDay, range } = useI18n();
   const { adds } = useRights();
   const [editing, setEditing] = useState(false);

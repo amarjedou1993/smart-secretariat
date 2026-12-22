@@ -15,9 +15,9 @@ import { useAudiences, useInstructions, useWaitingFolders } from '../app/data';
 import { useSession } from '../app/session';
 import { type AudienceRequest, type Instruction, isFolderLate, type SignFolder } from '../data/models';
 import { useI18n } from '../i18n';
-import { useMedia } from '../lib/media';
 import { Button, Dialog, Empty, Tile, type Tone, useAct } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
+import { WholeRows } from '../ui/WholeRows';
 import { PageHeader } from '../ui/tools';
 import { RequestDetail } from './audience';
 import { FolderDetail, priorityTone, useDecideFolder } from './folders/folder';
@@ -108,19 +108,20 @@ export function useDecideItems(): Item[] {
   ].sort((a, b) => a.rank - b.rank);
 }
 
-export function DecideList({ items }: { items: Item[] }) {
+/** [whole]: in a box of a set height, only the lines that fit. */
+export function DecideList({ items, whole }: { items: Item[]; whole?: boolean }) {
   const { t } = useI18n();
   const { api, office } = useSession();
-  const phone = useMedia('(max-width: 599px)');
   const [opened, setOpened] = useState<string | null>(null);
   const [handing, setHanding] = useState<Item | null>(null);
   const [handed, setHanded] = useState<ReadonlySet<string>>(new Set());
   const current = items.find((i) => i.id === opened);
   const close = () => setOpened(null);
+  const List = whole ? WholeRows : 'ul';
   if (!items.length) return <Empty icon={SealCheckIcon}>{t('homeDecideNone')}</Empty>;
   return (
     <>
-      <ul className="inner rows">
+      <List className="inner rows">
         {items.map((it) => (
           <li key={it.id} className="decide">
             <Tile icon={it.icon} tone={it.tone} />
@@ -134,7 +135,7 @@ export function DecideList({ items }: { items: Item[] }) {
               <p className="meta">{it.meta}</p>
             </div>
             <div className="acts">
-              <Button kind={phone ? 'soft' : 'outline'} onClick={it.run ?? (() => setOpened(it.id))}>
+              <Button kind="soft" onClick={it.run ?? (() => setOpened(it.id))}>
                 {it.action}
               </Button>
               <button
@@ -150,7 +151,7 @@ export function DecideList({ items }: { items: Item[] }) {
             </div>
           </li>
         ))}
-      </ul>
+      </List>
       {current && (
         <Dialog title={current.kind} onClose={close}>
           {'folder' in current.subject && <FolderDetail folder={current.subject.folder} onDone={close} />}
