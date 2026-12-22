@@ -1,4 +1,4 @@
-import { CheckIcon, DeskIcon, MegaphoneSimpleIcon, ClockIcon } from '@phosphor-icons/react';
+import { CheckIcon, DeskIcon, MegaphoneSimpleIcon, ClockIcon } from '../ui/icons';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { usePeople, usePresence, useSummons } from '../app/data';

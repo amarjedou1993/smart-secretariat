@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArmchairIcon,
   InfoIcon,
@@ -8,11 +9,10 @@ import {
   EqualsIcon,
   HandWavingIcon,
   HourglassMediumIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   SignatureIcon,
   BuildingsIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
 import {
@@ -108,7 +108,7 @@ export function PerformancePage() {
               {show('figures') && <Cards now={current} before={before} />}
               {show('wait') && <WaitChart days={current.days} average={current.wait} />}
               {show('directorates') && <Directorates lines={current.directorates} />}
-              {show('figures') && <p className="muted perf-note"><InfoIcon size={16} weight="bold" aria-hidden /> {t('perfTrial')}</p>}
+              {show('figures') && <p className="muted perf-note"><InfoIcon size={16} aria-hidden /> {t('perfTrial')}</p>}
             </div>
           );
         }}
@@ -180,7 +180,7 @@ function Trend({ now, before, kind }: { now: Average; before: Average; kind: 'ra
   const word = t(same ? 'perfSame' : `${better ? 'perfBetter' : 'perfWorse'}${phone ? 'Short' : ''}`);
   return (
     <span className="trend">
-      <I size={17} weight="bold" className={same ? 'muted' : `tone-${better ? 'ok' : 'urgent'}`} aria-hidden />
+      <I size={17} className={same ? 'muted' : `tone-${better ? 'ok' : 'urgent'}`} aria-hidden />
       {word}
       {!phone && !same && kind === 'rate' && ` · ${t('perfPoints', { sign, count })}`}
     </span>

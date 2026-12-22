@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon, CaretRightIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useVisitorCategories } from '../../app/data';
@@ -95,10 +95,10 @@ export function MiniMonth({
       <div style={{ display: 'flex', alignItems: 'center', marginBlockEnd: 8 }}>
         <h3 style={{ flex: 1, fontSize: '1rem' }}>{month(shown)}</h3>
         <button type="button" className="fold" aria-label={t('previousMonth')} onClick={() => go(-1)}>
-          <CaretLeftIcon size={16} weight="bold" className="flip" aria-hidden />
+          <CaretLeftIcon size={16} className="flip" aria-hidden />
         </button>
         <button type="button" className="fold" aria-label={t('nextMonth')} onClick={() => go(1)}>
-          <CaretRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <CaretRightIcon size={16} className="flip" aria-hidden />
         </button>
       </div>
       <div className="mini">

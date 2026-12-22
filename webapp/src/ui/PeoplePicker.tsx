@@ -1,4 +1,4 @@
-import { CheckIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { CheckIcon, MagnifyingGlassIcon } from './icons';
 import { useId, useState } from 'react';
 import { usePeople, usePresence } from '../app/data';
 import type { Person } from '../data/models';
@@ -45,7 +45,7 @@ export function PeoplePicker({
       </legend>
       <label className="search">
         <span className="sr">{t('filterSearchPeople')}</span>
-        <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+        <MagnifyingGlassIcon size={19} aria-hidden />
         <input
           className="input"
           type="search"
@@ -71,7 +71,7 @@ export function PeoplePicker({
                 <b dir="auto">{p.fullName}</b>
                 <small>{pick(p.titleFr, p.titleAr)}</small>
               </span>
-              <i className="tick">{on && <CheckIcon size={14} weight="bold" aria-hidden />}</i>
+              <i className="tick">{on && <CheckIcon size={14} aria-hidden />}</i>
             </label>
           );
         }} />

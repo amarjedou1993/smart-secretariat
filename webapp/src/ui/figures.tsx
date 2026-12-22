@@ -1,4 +1,5 @@
-import { ArrowRightIcon, type Icon } from '@phosphor-icons/react';
+import type { Icon } from './glyph';
+import { ArrowRightIcon } from './icons';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BoxTitle, Square, type Tone } from './kit';
@@ -70,7 +71,7 @@ export const StatTile = ({ icon, tone, label, value, to }: { icon: Icon; tone: T
     </span>
     <span>
       <b>{label}</b>
-      <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+      <ArrowRightIcon size={16} className="flip" aria-hidden />
     </span>
   </Link>
 );

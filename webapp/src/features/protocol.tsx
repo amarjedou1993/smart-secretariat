@@ -1,4 +1,5 @@
-import { FlagBannerIcon, type Icon, SparkleIcon, StarAndCrescentIcon } from '@phosphor-icons/react';
+import type { Icon } from '../ui/glyph';
+import { FlagBannerIcon, SparkleIcon, StarAndCrescentIcon } from '../ui/icons';
 import { useSettings } from '../app/data';
 import { type ProtocolDay, type ProtocolKind, protocolOn } from '../data/protocol';
 import { useI18n } from '../i18n';
@@ -40,7 +41,7 @@ export function ProtocolLine({ day }: { day: Date }) {
         const I = protocolIcon[d.kind];
         return (
           <li key={d.id} className={`pill soft tone-${protocolTone[d.kind]}`}>
-            <I size={14} weight="bold" aria-hidden />
+            <I size={14} aria-hidden />
             <span className="clip">{title(d)}</span>
           </li>
         );
@@ -57,7 +58,7 @@ export function HolidayNote({ start }: { start?: Date | null }) {
   if (!holiday) return null;
   return (
     <p className="note tone-accent" role="status">
-      <StarAndCrescentIcon size={18} weight="bold" aria-hidden />
+      <StarAndCrescentIcon size={18} aria-hidden />
       {t('holidayWarning', { name: pick(holiday.nameFr, holiday.nameAr) })}
     </p>
   );

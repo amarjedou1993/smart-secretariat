@@ -1,15 +1,15 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowRightIcon,
   BuildingsIcon,
   CameraIcon,
   HandWavingIcon,
   HourglassMediumIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   UsersFourIcon,
   SignatureIcon,
   ClipboardTextIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useRef, useState } from 'react';
 import { useNow } from '../app/clock';
 import {
@@ -199,7 +199,7 @@ function Profile({ me }: { me?: Person }) {
         <button type="button" disabled={!me} aria-label={t('changePhoto')} title={t('changePhoto')} onClick={() => input.current?.click()}>
           <Portrait person={me && { ...me, photoUrl: pending?.photo ?? me.photoUrl }} name={name} />
           <i>
-            <CameraIcon size={14} weight="bold" aria-hidden />
+            <CameraIcon size={14} aria-hidden />
           </i>
         </button>
         <input
@@ -225,7 +225,7 @@ function Profile({ me }: { me?: Person }) {
       )}
       {pending && (
         <p className="note tone-accent" style={{ marginBlockEnd: 10, alignItems: 'center' }}>
-          <HourglassMediumIcon size={18} weight="bold" aria-hidden />
+          <HourglassMediumIcon size={18} aria-hidden />
           <span style={{ flex: 1 }}>{t('photoPending')}</span>
           <button type="button" className="link" onClick={() => void act(() => api.withdrawPhoto(pending.personId))}>
             {t('withdraw')}
@@ -289,7 +289,7 @@ function Ask({ icon, title, body, primary, onClick }: { icon: Icon; title: strin
         <b>{title}</b>
         <small>{body}</small>
       </span>
-      <ArrowRightIcon size={20} weight="bold" className="flip" aria-hidden />
+      <ArrowRightIcon size={20} className="flip" aria-hidden />
     </button>
   );
 }
@@ -363,7 +363,7 @@ function Folders({ all }: { all: SignFolder[] }) {
           const [word, tone] = folderState[f.status];
           return (
             <li key={f.id} className="my-folder">
-              <BuildingsIcon size={18} weight="bold" className="muted" aria-hidden />
+              <BuildingsIcon size={18} className="muted" aria-hidden />
               <div>
                 <b dir="auto">{f.subject}</b>
                 {f.remark && <small dir="auto">{f.remark}</small>}

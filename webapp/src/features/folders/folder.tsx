@@ -1,3 +1,4 @@
+import type { Icon } from '../../ui/glyph';
 import {
   ArrowCounterClockwiseIcon,
   ArrowUUpLeftIcon,
@@ -6,13 +7,12 @@ import {
   FileTextIcon,
   HandArrowUpIcon,
   HourglassIcon,
-  type Icon,
   LightningIcon,
   PencilSimpleIcon,
   SealCheckIcon,
   SignatureIcon,
   TrayIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSession, useUser } from '../../app/session';
@@ -61,7 +61,7 @@ export function SheetThumb({ folder, large }: { folder: SignFolder; large?: bool
     <img className={cls} src={url} alt={large ? t('folderPhoto') : ''} loading="lazy" />
   ) : (
     <span className={cls} aria-hidden>
-      <FileTextIcon size={large ? 34 : 22} weight="bold" />
+      <FileTextIcon size={large ? 34 : 22} />
     </span>
   );
 }
@@ -175,7 +175,7 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
             .sort((a, b) => a[2]!.getTime() - b[2]!.getTime())
             .map(([I, text, at]) => (
               <li key={text}>
-                <I size={18} weight="bold" aria-hidden />
+                <I size={18} aria-hidden />
                 <span>{text}</span>
                 <time dateTime={at!.toISOString()}>{dayTime(at!)}</time>
               </li>

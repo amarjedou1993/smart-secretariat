@@ -8,7 +8,7 @@ import {
   PlusIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { HolidayNote } from './protocol';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
@@ -160,14 +160,14 @@ export function RequestForm({
                 aria-label={t('webRemove', { name: dayTime(d) })}
                 onClick={() => setPreferred(preferred.filter((x) => x !== d))}
               >
-                <CalendarBlankIcon size={15} weight="bold" aria-hidden />
+                <CalendarBlankIcon size={15} aria-hidden />
                 {dayTime(d)}
-                <XIcon size={14} weight="bold" aria-hidden />
+                <XIcon size={14} aria-hidden />
               </button>
             ))}
             {preferred.length < 2 && !adding && (
               <button type="button" className="chip" onClick={() => setAdding(true)}>
-                <PlusIcon size={15} weight="bold" aria-hidden />
+                <PlusIcon size={15} aria-hidden />
                 {t('addTime')}
               </button>
             )}

@@ -1,4 +1,4 @@
-import { CheckIcon, SignatureIcon } from '@phosphor-icons/react';
+import { CheckIcon, SignatureIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useDirectorates } from '../../app/data';

@@ -14,7 +14,7 @@ import {
   UsersIcon,
   UsersThreeIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAllPeople, useDirectorates, useModules, usePhotoRequests, useStaffCategories } from '../../app/data';
@@ -123,7 +123,7 @@ function People() {
       <div className="toolbar">
         <label className="search" style={{ flex: '1 1 260px', maxWidth: 460 }}>
           <span className="sr">{t('filterSearchPeople')}</span>
-          <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"
@@ -168,7 +168,7 @@ function People() {
                         <small className="cell">{nameOf(categories, p.categoryId)}</small>
                         <small className="cell">{nameOf(directorates, p.directorateId)}</small>
                         <small className="cell">{t(p.active === false ? 'statusHidden' : 'statusVisible')}</small>
-                        <PencilSimpleIcon size={18} weight="bold" className="muted" aria-label={t('edit')} />
+                        <PencilSimpleIcon size={18} className="muted" aria-label={t('edit')} />
                       </button>
                     )}
                   />
@@ -370,13 +370,13 @@ function Categories() {
                   <small>{t('peopleCount', { count: used })}</small>
                 </div>
                 <button type="button" className="dots" disabled={!i} aria-label={`${t('moveUp')} · ${c.nameFr}`} onClick={() => swap(c, list[i - 1])}>
-                  <ArrowUpIcon size={18} weight="bold" aria-hidden />
+                  <ArrowUpIcon size={18} aria-hidden />
                 </button>
                 <button type="button" className="dots" disabled={i === list.length - 1} aria-label={`${t('moveDown')} · ${c.nameFr}`} onClick={() => swap(c, list[i + 1])}>
-                  <ArrowDownIcon size={18} weight="bold" aria-hidden />
+                  <ArrowDownIcon size={18} aria-hidden />
                 </button>
                 <button type="button" className="dots" aria-label={`${t('edit')} · ${c.nameFr}`} onClick={() => setEditing(c)}>
-                  <PencilSimpleIcon size={18} weight="bold" aria-hidden />
+                  <PencilSimpleIcon size={18} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -386,7 +386,7 @@ function Categories() {
                   aria-label={`${t('deleteCategory')} · ${c.nameFr}`}
                   onClick={() => void act(() => api.deleteStaffCategory(c.id), t('saved'), () => api.saveStaffCategories([c]))}
                 >
-                  <TrashIcon size={18} weight="bold" aria-hidden />
+                  <TrashIcon size={18} aria-hidden />
                 </button>
               </li>
             );

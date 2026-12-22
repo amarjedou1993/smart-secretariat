@@ -6,7 +6,7 @@ import {
   MicrophoneStageIcon,
   PencilSimpleIcon,
   PlusIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useRights, useSpeechEvents, useUpcoming } from '../../app/entrusted';
@@ -201,7 +201,7 @@ function Busy({ events }: { events: SharedEvent[] }) {
   return (
     <p className="busy-line">
       <span className="muted">
-        <LockSimpleIcon size={16} weight="bold" aria-hidden />
+        <LockSimpleIcon size={16} aria-hidden />
         {t('programmeBusy')}
       </span>
       {events.map((e) => (
@@ -248,7 +248,7 @@ function EventRow({
           {(e.urgent || speech?.urgent) && <UrgentPill />}
         </p>
       </div>
-      <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+      <CaretRightIcon size={18} className="flip muted" aria-hidden />
     </article>
   );
 }

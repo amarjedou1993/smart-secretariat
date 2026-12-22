@@ -1,10 +1,10 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowCounterClockwiseIcon,
   BellIcon,
   BellRingingIcon,
   ClockCountdownIcon,
   HourglassMediumIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   PaperPlaneTiltIcon,
   PersonSimpleWalkIcon,
@@ -12,7 +12,7 @@ import {
   UserCheckIcon,
   WarningCircleIcon,
   WarningIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useMySummons, usePresence } from '../app/data';
 import { useRing } from '../app/entrusted';
@@ -103,7 +103,7 @@ export function SummonDialog({ person: p, onClose }: { person: Person; onClose: 
         </div>
         {(presence === 'away' || presence === 'meeting') && (
           <p className={`note tone-${presence === 'away' ? 'urgent' : 'accent'}`}>
-            <WarningIcon size={18} weight="bold" aria-hidden />
+            <WarningIcon size={18} aria-hidden />
             {t(presence === 'away' ? 'currentlyAway' : 'currentlyInMeeting', { name: p.fullName })}
           </p>
         )}
@@ -150,7 +150,7 @@ export function SummonAlert() {
     <Dialog bare narrow title={t('summonAlertTitle', { head })} onClose={() => setLater([...later, s.id])}>
       <div className="call-in" role="alert">
         <span className={`ring tone-${urgencies[s.urgency][1]}`} aria-hidden>
-          <MegaphoneSimpleIcon size={34} weight="bold" />
+          <MegaphoneSimpleIcon size={34} />
         </span>
         <p className={`kicker tone-${urgencies[s.urgency][1]}`}>
           {t('summonAlertTitle', { head })} · {t(urgencies[s.urgency][0])}

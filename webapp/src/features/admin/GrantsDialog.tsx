@@ -1,4 +1,4 @@
-import { CheckIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import { CheckIcon, ShieldCheckIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useKey, useModules } from '../../app/data';
 import { useLive } from '../../app/live';

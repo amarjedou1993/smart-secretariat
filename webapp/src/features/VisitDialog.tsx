@@ -1,4 +1,4 @@
-import { CheckIcon, UserPlusIcon } from '@phosphor-icons/react';
+import { CheckIcon, UserPlusIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useTodayAppointments, useVisitorCategories } from '../app/data';
 import { useSession } from '../app/session';

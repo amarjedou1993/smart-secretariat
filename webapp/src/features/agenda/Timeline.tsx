@@ -1,4 +1,4 @@
-import { MosqueIcon, WarningCircleIcon } from '@phosphor-icons/react';
+import { MosqueIcon, WarningCircleIcon } from '../../ui/icons';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
@@ -182,7 +182,7 @@ export function Timeline({
                     style={{ insetBlockStart: top(prayer.start), height: top(prayer.end) - top(prayer.start) }}
                     title={t('fridayPrayer')}
                   >
-                    <MosqueIcon size={17} weight="bold" aria-hidden />
+                    <MosqueIcon size={17} aria-hidden />
                     <span className={week ? 'sr' : ''}>{t('fridayPrayer')}</span>
                   </div>
                 )}

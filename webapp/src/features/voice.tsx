@@ -1,4 +1,4 @@
-import { MicrophoneIcon, PauseIcon, PlayIcon, StopIcon, TrashIcon } from '@phosphor-icons/react';
+import { MicrophoneIcon, PauseIcon, PlayIcon, StopIcon, TrashIcon } from '../ui/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from '../app/session';
 import type { VoiceNote } from '../data/api';
@@ -156,7 +156,7 @@ export function VoiceBox({
                 disabled={on || opening}
                 onClick={() => remove(i)}
               >
-                <TrashIcon size={20} weight="bold" aria-hidden />
+                <TrashIcon size={20} aria-hidden />
               </button>
             </li>
           ))}

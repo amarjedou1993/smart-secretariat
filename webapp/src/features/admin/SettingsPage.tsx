@@ -1,6 +1,6 @@
+import type { Icon } from '../../ui/glyph';
 import {
   BankIcon,
-  type Icon,
   LockSimpleIcon,
   MapPinIcon,
   PlusIcon,
@@ -9,7 +9,7 @@ import {
   StarAndCrescentIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings } from '../../app/data';
@@ -161,7 +161,7 @@ export function SettingsPage() {
                   return (
                     <li key={k}>
                       <button type="button" aria-current={k === section} onClick={() => setSection(k)}>
-                        <I size={20} weight={k === section ? 'fill' : 'bold'} aria-hidden />
+                        <I size={20} weight={k === section ? 'fill' : undefined} aria-hidden />
                         {t(sections[k].title)}
                       </button>
                     </li>
@@ -216,7 +216,7 @@ function Modules({ off, onChange }: { off: AppModule[]; onChange: (off: AppModul
           onChange={(p) => packs[p] && onChange(appModules.filter((m) => !packs[p].includes(m)))}
         />
         <p className="note tone-muted" style={{ marginBlockEnd: 6 }}>
-          <LockSimpleIcon size={16} weight="bold" aria-hidden />
+          <LockSimpleIcon size={16} aria-hidden />
           {t('moduleCore')}
         </p>
       </div>
@@ -253,11 +253,11 @@ function Places({ places, onChange }: { places: string[]; onChange: (p: string[]
       <ul className="places">
         {places.map((p) => (
           <li key={p} className="inner">
-            <MapPinIcon size={17} weight="bold" aria-hidden />
+            <MapPinIcon size={17} aria-hidden />
             <span dir="auto">{p}</span>
             {places.length > 1 && (
               <button type="button" className="dots" aria-label={t('webRemove', { name: p })} onClick={() => onChange(places.filter((x) => x !== p))}>
-                <XIcon size={16} weight="bold" aria-hidden />
+                <XIcon size={16} aria-hidden />
               </button>
             )}
           </li>

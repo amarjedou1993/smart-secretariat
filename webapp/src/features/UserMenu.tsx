@@ -1,4 +1,4 @@
-import { LockKeyIcon, SignOutIcon, TranslateIcon } from '@phosphor-icons/react';
+import { LockKeyIcon, SignOutIcon, TranslateIcon } from '../ui/icons';
 import { useState } from 'react';
 import { usePages } from '../app/pages';
 import { useSession, useUser } from '../app/session';

@@ -1,4 +1,4 @@
-import { ClipboardTextIcon, MagnifyingGlassIcon, ScrollIcon } from '@phosphor-icons/react';
+import { ClipboardTextIcon, MagnifyingGlassIcon, ScrollIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAudit } from '../../app/data';
@@ -50,7 +50,7 @@ function Log({ all }: { all: AuditEntry[] }) {
       <div className="toolbar">
         <label className="search" style={{ flex: '1 1 300px', maxWidth: 420 }}>
           <span className="sr">{t('auditSearch')}</span>
-          <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"
@@ -87,7 +87,7 @@ function Log({ all }: { all: AuditEntry[] }) {
                   setLimit(page);
                 }}
               >
-                <I size={15} weight="bold" aria-hidden />
+                <I size={15} aria-hidden />
                 {t(areaKey(a))}
               </button>
             );

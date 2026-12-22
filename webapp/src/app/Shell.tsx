@@ -6,7 +6,7 @@ import {
   SidebarSimpleIcon,
   SignOutIcon,
   SquaresFourIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { roleKey } from '../data/roles';
@@ -114,7 +114,7 @@ function ModeRow({ iconOnly }: { iconOnly?: boolean }) {
       title={iconOnly ? word : undefined}
       onClick={toggle}
     >
-      <I size={18} weight="bold" aria-hidden />
+      <I size={18} aria-hidden />
       <span className={iconOnly ? 'sr' : ''}>
         <b>{word}</b>
         <small>{t(simple ? 'navShowAllHint' : 'navSimpleHint')}</small>
@@ -153,11 +153,11 @@ function Me({ folded }: { folded?: boolean }) {
           title={t('webChangePassword')}
           onClick={() => setChanging(true)}
         >
-          <LockKeyIcon size={20} weight="bold" aria-hidden />
+          <LockKeyIcon size={20} aria-hidden />
         </button>
       )}
       <button type="button" className="dots" aria-label={t('signOut')} title={t('signOut')} onClick={signOut}>
-        <SignOutIcon size={20} weight="bold" className="flip" aria-hidden />
+        <SignOutIcon size={20} className="flip" aria-hidden />
       </button>
       {changing && <ChangePassword onClose={() => setChanging(false)} />}
     </div>
@@ -201,12 +201,12 @@ function Sidebar({ onFind }: { onFind: () => void }) {
             setFolded(!folded);
           }}
         >
-          <SidebarSimpleIcon size={19} weight="bold" className="flip" aria-hidden />
+          <SidebarSimpleIcon size={19} className="flip" aria-hidden />
         </button>
       </div>
       {!alone && (
         <button type="button" className="find" aria-label={t('searchButton')} onClick={onFind}>
-          <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={18} aria-hidden />
           {!folded && (
             <>
               {t('searchButton')}
@@ -249,7 +249,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
             {({ isActive }) => (
               <>
                 <span className="ico">
-                  <p.icon size={24} weight={isActive ? 'fill' : 'bold'} aria-hidden />
+                  <p.icon size={24} weight={isActive ? 'fill' : undefined} aria-hidden />
                   {!!counts[p.path]?.count && (
                     <span className="dot-badge" aria-hidden>
                       {counts[p.path].count}
@@ -263,7 +263,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
         ))}
         <button type="button" aria-haspopup="dialog" aria-current={away ? 'page' : undefined} onClick={() => setMenu(true)}>
           <span className="ico">
-            <ListIcon size={24} weight={away ? 'fill' : 'bold'} aria-hidden />
+            <ListIcon size={24} weight={away ? 'fill' : undefined} aria-hidden />
             {more && <i className="more-dot" />}
           </span>
           {t('menu')}
@@ -280,7 +280,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
               onFind();
             }}
           >
-            <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+            <MagnifyingGlassIcon size={18} aria-hidden />
             {t('searchButton')}
           </button>
           <OfficeSwitch />

@@ -5,7 +5,7 @@ import {
   MagnifyingGlassIcon,
   PlusIcon,
   TrashIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useState } from 'react';
 import { useSettings, useToday } from '../app/data';
 import { useSession } from '../app/session';
@@ -51,7 +51,7 @@ function Calendar({ editable }: { editable?: boolean }) {
       <div className="toolbar">
         <label className="search grow">
           <span className="sr">{t('protocolSearch')}</span>
-          <MagnifyingGlassIcon size={19} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"

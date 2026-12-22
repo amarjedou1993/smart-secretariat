@@ -10,7 +10,7 @@ import {
   PlusIcon,
   UserMinusIcon,
   UsersIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useAccounts, usePeople } from '../../app/data';
 import { useSession, useUser } from '../../app/session';
@@ -42,7 +42,7 @@ export function AccountsPage() {
       <div className="toolbar">
         <label className="search" style={{ flex: '0 1 420px' }}>
           <span className="sr">{t('filterSearchAccounts')}</span>
-          <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={18} aria-hidden />
           <input
             className="input"
             type="search"
@@ -117,7 +117,7 @@ function AccountRow({ account: a }: { account: Account }) {
       </div>
       <div className="access">
         <span className={`pill ${tablet ? 'gold' : ''}`}>
-          {tablet ? <DeviceTabletIcon size={15} weight="bold" aria-hidden /> : <DesktopIcon size={15} weight="bold" aria-hidden />}
+          {tablet ? <DeviceTabletIcon size={15} aria-hidden /> : <DesktopIcon size={15} aria-hidden />}
           {t(tablet ? 'accountKindDevice' : 'accountKindDashboard')}
         </span>
       </div>
@@ -184,7 +184,7 @@ function AccountRow({ account: a }: { account: Account }) {
           ]}
           button={(p) => (
             <button type="button" className="dots" aria-label={`${t('webMore')} · ${a.displayName}`} {...p}>
-              <DotsThreeIcon size={22} weight="bold" aria-hidden />
+              <DotsThreeIcon size={22} aria-hidden />
             </button>
           )}
         />

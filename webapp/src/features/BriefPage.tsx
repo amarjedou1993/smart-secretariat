@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -5,7 +6,6 @@ import {
   FlagBannerIcon,
   FileTextIcon,
   HandWavingIcon,
-  type Icon,
   SealCheckIcon,
   SignatureIcon,
   SunHorizonIcon,
@@ -17,7 +17,7 @@ import {
   LightningIcon,
   NewspaperIcon,
   ScalesIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -81,7 +81,7 @@ export function BriefPage() {
       <Hero brief={brief} />
       {ready && (
         <p className="note tone-accent report-ready">
-          <FileTextIcon size={18} weight="bold" aria-hidden />
+          <FileTextIcon size={18} aria-hidden />
           <span>{t('reportReady')}</span>
           <button type="button" className="text-link" onClick={() => setReport(true)}>
             {t('reportOpen')}
@@ -228,7 +228,7 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <ArrowRightIcon size={16} className="flip" aria-hidden />
         </Link>
       </div>
       {items.length ? (
@@ -247,7 +247,7 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
                 <Link to={meeting ? `/meetings?id=${p.id}` : `/agenda?id=${p.id}`} className="inner">
                   <span>
                     <b>
-                      {(p.vip || meeting) && <look.icon size={16} weight="bold" aria-hidden />}
+                      {(p.vip || meeting) && <look.icon size={16} aria-hidden />}
                       <bdi>{meeting ? p.item.title : p.item.visitorName}</bdi>
                     </b>
                     <small dir="auto">
@@ -313,7 +313,7 @@ function Panel({
         {more && rows.length > 0 && (
           <Link className="link end" to={more} aria-label={`${t('seeAll')} · ${title}`}>
             {t('seeAll')}
-            <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+            <ArrowRightIcon size={16} className="flip" aria-hidden />
           </Link>
         )}
       </div>
@@ -324,7 +324,7 @@ function Panel({
             <li key={r.id}>
               <Link to={r.to} className="brief-row">
                 <span className={`tile tone-${r.tone}`} aria-hidden>
-                  <r.icon size={20} weight={r.fill ? 'fill' : 'bold'} />
+                  <r.icon size={20} weight={r.fill ? 'fill' : undefined} />
                 </span>
                 <span>
                   {r.kind && <small className={`kicker tone-${r.tone}`}>{r.kind}</small>}
@@ -335,14 +335,14 @@ function Panel({
                   </small>
                 </span>
                 {!phone && r.pill && <Pill tone={r.tone}>{r.pill}</Pill>}
-                <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+                <CaretRightIcon size={18} className="flip muted" aria-hidden />
               </Link>
             </li>
           ))}
         </ul>
       ) : (
         <p className="panel-empty">
-          <CheckCircleIcon size={18} weight="bold" aria-hidden />
+          <CheckCircleIcon size={18} aria-hidden />
           {empty}
         </p>
       )}

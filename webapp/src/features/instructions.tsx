@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowBendUpLeftIcon,
   CalendarBlankIcon,
@@ -10,13 +11,12 @@ import {
   FlagBannerIcon,
   HandPalmIcon,
   HourglassMediumIcon,
-  type Icon,
   PaperPlaneTiltIcon,
   SealCheckIcon,
   MicrophoneIcon,
   WarningIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { type ReactNode, useState } from 'react';
 import { useNow } from '../app/clock';
 import { usePeople } from '../app/data';
@@ -191,7 +191,7 @@ export function InstructionCard({
       {quick && (
         <div className="acts">
           {quick}
-          <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+          <CaretRightIcon size={18} className="flip muted" aria-hidden />
         </div>
       )}
     </article>
@@ -226,13 +226,13 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
       <Facts instruction={i} />
       {i.reviewNote && i.status === 'inProgress' && (
         <p className="note tone-urgent" style={{ marginBlockStart: 14 }}>
-          <ArrowBendUpLeftIcon size={18} weight="bold" className="flip" aria-hidden />
+          <ArrowBendUpLeftIcon size={18} className="flip" aria-hidden />
           <span dir="auto">{t('sentBackLabel', { note: i.reviewNote })}</span>
         </p>
       )}
       {i.progressNote && (
         <p className="note grey" style={{ marginBlockStart: 14 }}>
-          <ChatCircleTextIcon size={18} weight="bold" aria-hidden />
+          <ChatCircleTextIcon size={18} aria-hidden />
           <span dir="auto">{i.progressNote}</span>
         </p>
       )}

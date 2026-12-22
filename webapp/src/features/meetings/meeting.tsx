@@ -1,9 +1,9 @@
+import type { Icon } from '../../ui/glyph';
 import {
   BuildingsIcon,
   CheckIcon,
   CircleIcon,
   HourglassIcon,
-  type Icon,
   PencilSimpleIcon,
   PlusIcon,
   ProhibitIcon,
@@ -12,7 +12,7 @@ import {
   TrashIcon,
   UserSwitchIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useOrgans, usePeople } from '../../app/data';
@@ -103,7 +103,7 @@ function Faces({ meeting: m }: { meeting: Meeting }) {
           return (
             n > 0 && (
               <li key={r} className={`tone-${tone}`} title={t(word)}>
-                <I size={16} weight="bold" aria-hidden />
+                <I size={16} aria-hidden />
                 {n} <span className="sr">{t(word)}</span>
               </li>
             )
@@ -153,7 +153,7 @@ export function MeetingCard({
             {m.location && <span dir="auto">{m.location}</span>}
             {organs.length > 0 && (
               <b>
-                <BuildingsIcon size={15} weight="bold" aria-hidden />
+                <BuildingsIcon size={15} aria-hidden />
                 {organs.map(monogram).join(' · ')}
               </b>
             )}
@@ -194,7 +194,7 @@ function AnswerBar({ meeting: m, me }: { meeting: Meeting; me: MeetingInvitee })
               aria-pressed={on}
               onClick={() => (r === 'represented' ? setAsking(true) : void act(() => api.answerMeeting(m, r)))}
             >
-              {on && <I size={16} weight="bold" aria-hidden />}
+              {on && <I size={16} aria-hidden />}
               {t(word)}
             </button>
           );
@@ -317,7 +317,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
             <ul className="decisions">
               {decisions.map((d) => (
                 <li key={d.id}>
-                  <CheckIcon size={18} weight="bold" aria-hidden />
+                  <CheckIcon size={18} aria-hidden />
                   <div>
                     <p dir="auto">{d.text}</p>
                     <small>
@@ -337,7 +337,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
                       aria-label={t('webRemove', { name: d.text })}
                       onClick={() => void act(() => api.removeDecision(m, d.id))}
                     >
-                      <TrashIcon size={18} weight="bold" aria-hidden />
+                      <TrashIcon size={18} aria-hidden />
                     </button>
                   )}
                 </li>

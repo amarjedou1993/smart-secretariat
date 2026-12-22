@@ -1,4 +1,5 @@
-import { BellRingingIcon, CalendarBlankIcon, ArmchairIcon, type Icon, SignOutIcon, TicketIcon, XIcon } from '@phosphor-icons/react';
+import type { Icon } from '../ui/glyph';
+import { BellRingingIcon, CalendarBlankIcon, ArmchairIcon, SignOutIcon, TicketIcon, XIcon } from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -97,7 +98,7 @@ export function WallPage() {
           )}
           {event && EventIcon && (
             <div className="wall-event">
-              <EventIcon size="1.5em" weight="bold" aria-hidden />
+              <EventIcon size="1.5em" aria-hidden />
               {event.kind === 'nationalDay' ? (
                 <p className="both">
                   <span lang="fr">{translate('fr', 'protocolNationalDay', { country: event.nameFr })}</span>
@@ -126,7 +127,7 @@ export function WallPage() {
               {heads[call.office] && <WallPortrait person={heads[call.office]!} />}
               <div>
                 <div className="wall-now">
-                  <BellRingingIcon size="1.4em" weight="bold" aria-hidden />
+                  <BellRingingIcon size="1.4em" aria-hidden />
                   <Both k="wallCalling" />
                 </div>
                 <Both k={officeKey[call.office]} as="h2" />
@@ -141,7 +142,7 @@ export function WallPage() {
             <>
               <div>
                 <span className="wall-badge" aria-hidden>
-                  <TicketIcon size="2em" weight="bold" />
+                  <TicketIcon size="2em" />
                 </span>
                 <Both k="wallPatience" className="wall-patience" />
               </div>
@@ -239,7 +240,7 @@ function Corner() {
         title={label}
         onClick={() => (alone ? setAsking(true) : void go('/'))}
       >
-        <I size={15} weight="bold" aria-hidden />
+        <I size={15} aria-hidden />
       </button>
       {asking && (
         <Dialog

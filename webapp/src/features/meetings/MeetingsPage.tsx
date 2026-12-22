@@ -1,4 +1,4 @@
-import { CalendarPlusIcon, UsersFourIcon, UsersThreeIcon, BroadcastIcon, ClockIcon } from '@phosphor-icons/react';
+import { CalendarPlusIcon, UsersFourIcon, UsersThreeIcon, BroadcastIcon, ClockIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useMeetings } from '../../app/data';

@@ -1,5 +1,5 @@
 import { HolidayNote } from '../protocol';
-import { CheckIcon, PlusIcon, UsersThreeIcon, XIcon } from '@phosphor-icons/react';
+import { CheckIcon, PlusIcon, UsersThreeIcon, XIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useModules, useOrgans, useSettings } from '../../app/data';
@@ -175,7 +175,7 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
                 aria-label={t('webRemove', { name: g.name })}
                 onClick={() => setGuests(guests.filter((_, j) => j !== i))}
               >
-                <XIcon size={18} weight="bold" aria-hidden />
+                <XIcon size={18} aria-hidden />
               </button>
             </div>
           ))}

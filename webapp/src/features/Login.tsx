@@ -8,7 +8,7 @@ import {
   LockSimpleIcon,
   SignatureIcon,
   SignInIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useId, useState } from 'react';
 import { useSession } from '../app/session';
 import type { AppUser } from '../data/models';
@@ -103,7 +103,7 @@ export function Login({ demo }: { demo?: DemoAccounts }) {
               </div>
             </div>
             <span className="btn primary wide fake">
-              <SignInIcon size={18} weight="bold" className="flip" />
+              <SignInIcon size={18} className="flip" />
               {t('admit')}
             </span>
           </div>
@@ -169,13 +169,13 @@ export function Login({ demo }: { demo?: DemoAccounts }) {
                   aria-describedby={tried && passwordError ? `${id}-e` : undefined}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-                <LockSimpleIcon size={20} weight="bold" aria-hidden />
+                <LockSimpleIcon size={20} aria-hidden />
                 <button
                   type="button"
                   aria-label={t(shown ? 'hidePassword' : 'showPassword')}
                   onClick={() => setShown(!shown)}
                 >
-                  {shown ? <EyeSlashIcon size={20} weight="bold" /> : <EyeIcon size={20} weight="bold" />}
+                  {shown ? <EyeSlashIcon size={20} /> : <EyeIcon size={20} />}
                 </button>
               </div>
               {tried && passwordError && (
@@ -186,13 +186,13 @@ export function Login({ demo }: { demo?: DemoAccounts }) {
             </div>
             {problem && (
               <p className="note tone-urgent" role="alert">
-                <LockSimpleIcon size={18} weight="bold" aria-hidden />
+                <LockSimpleIcon size={18} aria-hidden />
                 {t(problem)}
               </p>
             )}
             {resetTo && (
               <p className="note tone-ok" role="status">
-                <EnvelopeSimpleIcon size={18} weight="bold" aria-hidden />
+                <EnvelopeSimpleIcon size={18} aria-hidden />
                 {t('webResetSent', { email: resetTo })}
               </p>
             )}
@@ -214,7 +214,7 @@ export function Login({ demo }: { demo?: DemoAccounts }) {
           )}
         </main>
         <footer className="login-secure">
-          <LockSimpleIcon size={16} weight="bold" aria-hidden />
+          <LockSimpleIcon size={16} aria-hidden />
           {t('loginSecure')}
         </footer>
       </div>

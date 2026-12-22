@@ -1,13 +1,13 @@
+import type { Icon } from '../ui/glyph';
 import {
   CalendarBlankIcon,
   ClipboardTextIcon,
   HandWavingIcon,
-  type Icon,
   MagnifyingGlassIcon,
   SignatureIcon,
   UserIcon,
   UsersFourIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n';
@@ -115,7 +115,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
     <Dialog bare title={t('searchButton')} onClose={onClose}>
       <div className="finder">
         <span className="search">
-          <MagnifyingGlassIcon size={20} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={20} aria-hidden />
           <input
             className="input"
             autoFocus
@@ -160,7 +160,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
                 onPointerMove={() => setAt(i)}
                 onClick={() => open(h)}
               >
-                <h.icon size={20} weight="bold" aria-hidden />
+                <h.icon size={20} aria-hidden />
                 <span className="clip">
                   {h.title}
                   {h.detail && <small className="clip">{h.detail}</small>}

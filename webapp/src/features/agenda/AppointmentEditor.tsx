@@ -1,4 +1,4 @@
-import { CalendarDotsIcon, CheckIcon, WarningIcon } from '@phosphor-icons/react';
+import { CalendarDotsIcon, CheckIcon, WarningIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAppointments, useModules, useSettings, useVisitorCategories } from '../../app/data';
@@ -178,14 +178,14 @@ export function AppointmentEditor({
         />
         {whenError && (tried || clash) && (
           <p className="note tone-urgent" role="alert">
-            <WarningIcon size={18} weight="bold" aria-hidden />
+            <WarningIcon size={18} aria-hidden />
             {whenError}
           </p>
         )}
         <HolidayNote start={start} />
         {other && !whenError && (
           <p className="note tone-accent" role="status">
-            <WarningIcon size={18} weight="bold" aria-hidden />
+            <WarningIcon size={18} aria-hidden />
             {other.title === undefined
               ? t('agendaConflictBusy', { time: range(other.start, endOf(other)) })
               : t('agendaConflict', { name: other.title, time: range(other.start, endOf(other)) })}

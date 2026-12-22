@@ -1,4 +1,4 @@
-import { BellRingingIcon, DeskIcon, XIcon } from '@phosphor-icons/react';
+import { BellRingingIcon, DeskIcon, XIcon } from '../ui/icons';
 import { useState } from 'react';
 import { usePresence, useSummons } from '../app/data';
 import { useCallTargets } from '../app/entrusted';
@@ -77,13 +77,13 @@ function Target({ person: p }: { person: Person | null }) {
             title={t('bringInCancel')}
             onClick={() => void act(() => api.withdrawSummon(open))}
           >
-            <XIcon size={18} weight="bold" aria-hidden />
+            <XIcon size={18} aria-hidden />
           </button>
         </>
       ) : (
         <button type="button" className="call" aria-label={t('bringInPerson', { name: title })} aria-busy={sending || undefined} onClick={() => void call()}>
           {words}
-          <BellRingingIcon size={20} weight="bold" className="ring-ico" aria-hidden />
+          <BellRingingIcon size={20} className="ring-ico" aria-hidden />
         </button>
       )}
     </li>

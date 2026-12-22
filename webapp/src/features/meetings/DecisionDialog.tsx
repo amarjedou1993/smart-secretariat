@@ -1,4 +1,4 @@
-import { CheckIcon, GavelIcon } from '@phosphor-icons/react';
+import { CheckIcon, GavelIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useModules } from '../../app/data';

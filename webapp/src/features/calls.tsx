@@ -1,10 +1,4 @@
-import {
-  ArrowsInSimpleIcon,
-  MicrophoneIcon,
-  MicrophoneSlashIcon,
-  PhoneDisconnectIcon,
-  PhoneIcon,
-} from '@phosphor-icons/react';
+import { ArrowsInSimpleIcon, MicrophoneIcon, MicrophoneSlashIcon, PhoneDisconnectIcon, PhoneIcon } from '../ui/icons';
 import { useEffect, useState } from 'react';
 import { type CallState, useCallEngine } from '../app/calls';
 import { useModules, usePeople } from '../app/data';

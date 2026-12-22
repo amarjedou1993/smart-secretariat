@@ -13,7 +13,7 @@ import {
   CoffeeIcon,
   DotsSixVerticalIcon,
   CheckCircleIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { type ReactNode, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -203,7 +203,7 @@ function Queue({ day }: { day: Visit[] }) {
         <BoxTitle icon={ArmchairIcon} tone="waiting">{t('waitingNow')}</BoxTitle>
         {shown.length > 1 && (
           <span className="muted end drag-hint">
-            <ArrowsDownUpIcon size={16} weight="bold" aria-hidden />
+            <ArrowsDownUpIcon size={16} aria-hidden />
             {t('dragToReorder')}
           </span>
         )}
@@ -328,17 +328,17 @@ function VisitorRow({
       {first ? (
         <>
           <button type="button" className="dots grip" tabIndex={-1} aria-hidden title={t('dragToReorder')} onPointerDown={onLift}>
-            <DotsSixVerticalIcon size={22} weight="bold" />
+            <DotsSixVerticalIcon size={22} />
           </button>
           <div className="acts">
             <Button icon={SignInIcon} flip onClick={() => void act(() => api.admit(v))}>
               {t('admit')}
             </Button>
-            {menu(<DotsThreeIcon size={24} weight="bold" aria-hidden />)}
+            {menu(<DotsThreeIcon size={24} aria-hidden />)}
           </div>
         </>
       ) : (
-        menu(<DotsSixVerticalIcon size={22} weight="bold" aria-hidden />, onLift)
+        menu(<DotsSixVerticalIcon size={22} aria-hidden />, onLift)
       )}
       {shown && (
         <Dialog
@@ -405,7 +405,7 @@ function Received({ done }: { done: Visit[] }) {
             const c = cats.get(v.categoryId);
             return (
               <li key={v.id} className="received">
-                <CheckIcon size={18} weight="bold" aria-hidden />
+                <CheckIcon size={18} aria-hidden />
                 <span>
                   <b dir="auto">{v.visitorName}</b>{' '}
                   <span className="muted">
@@ -419,7 +419,7 @@ function Received({ done }: { done: Visit[] }) {
         </ul>
       ) : (
         <p className="inner received muted">
-          <CoffeeIcon size={20} weight="bold" aria-hidden />
+          <CoffeeIcon size={20} aria-hidden />
           {t('receivedNone')}
         </p>
       )}
@@ -451,7 +451,7 @@ function Expected({ day }: { day: Visit[] }) {
               <li key={a.id}>
                 <Link to={`/agenda?id=${a.id}`}>
                   <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
-                  <I size={17} weight="bold" className={`tone-${categoryTone(c)}`} aria-hidden />
+                  <I size={17} className={`tone-${categoryTone(c)}`} aria-hidden />
                   <span>
                     <span className="clip" dir="auto">
                       {a.visitorName}

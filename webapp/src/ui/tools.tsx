@@ -1,3 +1,4 @@
+import type { Icon } from './glyph';
 import {
   ArrowLeftIcon,
   ArrowsLeftRightIcon,
@@ -10,7 +11,6 @@ import {
   FileDashedIcon,
   FilePdfIcon,
   HandWavingIcon,
-  type Icon,
   MoonIcon,
   MoonStarsIcon,
   PaperPlaneTiltIcon,
@@ -18,7 +18,7 @@ import {
   SpeakerHighIcon,
   ClipboardTextIcon,
   SunIcon,
-} from '@phosphor-icons/react';
+} from './icons';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -200,7 +200,7 @@ export function Bell() {
                     })
                   }
                 >
-                  <ChecksIcon size={17} weight="bold" aria-hidden />
+                  <ChecksIcon size={17} aria-hidden />
                   {t('markAllRead')}
                 </button>
               )}
@@ -251,7 +251,7 @@ export function Bell() {
                   setSounds(true);
                 }}
               >
-                <SpeakerHighIcon size={18} weight="bold" aria-hidden />
+                <SpeakerHighIcon size={18} aria-hidden />
                 {t('soundsTitle')}
               </button>
             </footer>
@@ -275,7 +275,7 @@ export function HijriLine({ date }: { date: string }) {
   const { t } = useI18n();
   return (
     <p className="hijri" title={t('webHijri')}>
-      <MoonStarsIcon size={16} weight="bold" aria-hidden /> {date}
+      <MoonStarsIcon size={16} aria-hidden /> {date}
     </p>
   );
 }

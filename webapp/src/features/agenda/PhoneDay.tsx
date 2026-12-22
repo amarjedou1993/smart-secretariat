@@ -1,4 +1,4 @@
-import { CaretRightIcon, CoffeeIcon, MosqueIcon, SunHorizonIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, CoffeeIcon, MosqueIcon, SunHorizonIcon } from '../../ui/icons';
 import { Fragment, type ReactNode } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
@@ -62,7 +62,7 @@ export function PhoneDay({
       <ProtocolLine day={day} />
       {prayer && (
         <p className="note tone-muted" style={{ marginBlockEnd: 10 }}>
-          <MosqueIcon size={18} weight="bold" aria-hidden />
+          <MosqueIcon size={18} aria-hidden />
           {t('fridayPrayer')} · {range(prayer.start, prayer.end)}
         </p>
       )}
@@ -75,7 +75,7 @@ export function PhoneDay({
               <Fragment key={a.id}>
                 {free >= 30 && (
                   <p className="free">
-                    <CoffeeIcon size={16} weight="bold" aria-hidden />
+                    <CoffeeIcon size={16} aria-hidden />
                     {t('agendaFree', { duration: duration(free) })}
                   </p>
                 )}
@@ -96,7 +96,7 @@ export function PhoneDay({
                       )}
                     </span>
                   </span>
-                  <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+                  <CaretRightIcon size={18} className="flip muted" aria-hidden />
                 </button>
               </Fragment>
             );

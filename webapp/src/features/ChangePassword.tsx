@@ -3,7 +3,7 @@ import { useSession } from '../app/session';
 import { useI18n } from '../i18n';
 import { Button, Dialog, Field, FieldGroup, useAct } from '../ui/kit';
 import { refusalOf } from '../ui/refusals';
-import { KeyIcon } from '@phosphor-icons/react';
+import { KeyIcon } from '../ui/icons';
 
 /**
  * One's own password, on the ministry's server. Offered by itself while the

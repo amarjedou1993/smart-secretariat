@@ -1,4 +1,5 @@
-import { CaretRightIcon, CheckIcon, FileTextIcon, type Icon, LightningIcon, PlusIcon, SignatureIcon } from '@phosphor-icons/react';
+import type { Icon } from '../../ui/glyph';
+import { CaretRightIcon, CheckIcon, FileTextIcon, LightningIcon, PlusIcon, SignatureIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useFolders } from '../../app/data';
@@ -207,7 +208,7 @@ function FolderCard({ folder: f, on, onOpen }: { folder: SignFolder; on: boolean
           <p className="muted">{pick(f.fromNameFr, f.fromNameAr)}</p>
           <FolderFacts folder={f} />
         </div>
-        <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden style={{ marginBlockStart: 4 }} />
+        <CaretRightIcon size={18} className="flip muted" aria-hidden style={{ marginBlockStart: 4 }} />
       </div>
       {f.hostId === office && (
         <div className="acts">

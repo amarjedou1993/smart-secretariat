@@ -1,4 +1,5 @@
-import { CaretDownIcon, CheckIcon, type Icon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import type { Icon } from './glyph';
+import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon } from './icons';
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
@@ -55,7 +56,7 @@ export function Select<T extends string>({
   return (
     <div className="field">
       <div className={`fcell ${I ? 'iconed' : ''} ${hideLabel ? 'bare' : ''}`}>
-        {I && <I size={20} weight="bold" className="lead" aria-hidden />}
+        {I && <I size={20} className="lead" aria-hidden />}
         <label id={`${id}-l`} htmlFor={id} className={hideLabel ? 'sr' : now ? undefined : 'unset'}>
           {label}
         </label>
@@ -80,7 +81,7 @@ export function Select<T extends string>({
             {now?.label ?? '\u00a0'}
           </span>
         </button>
-        <CaretDownIcon size={18} weight="bold" className="end" aria-hidden />
+        <CaretDownIcon size={18} className="end" aria-hidden />
       </div>
       {error && (
         <p className="err" id={`${id}-e`} role="alert">
@@ -208,7 +209,7 @@ function Options<T extends string>({
       {options.length > 7 && (
         <label className="search">
           <span className="sr">{t('searchButton')}</span>
-          <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+          <MagnifyingGlassIcon size={18} aria-hidden />
           <input
             className="input"
             type="search"
@@ -239,7 +240,7 @@ function Options<T extends string>({
                 <b dir="auto">{o.label}</b>
                 {o.hint && <small>{o.hint}</small>}
               </span>
-              {o.value === value && <CheckIcon size={18} weight="bold" aria-hidden />}
+              {o.value === value && <CheckIcon size={18} aria-hidden />}
             </button>
           ))}
         </div>

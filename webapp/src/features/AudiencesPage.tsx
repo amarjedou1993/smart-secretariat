@@ -1,4 +1,4 @@
-import { CaretRightIcon, CheckIcon, HandWavingIcon, UsersFourIcon, CheckCircleIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, CheckIcon, HandWavingIcon, UsersFourIcon, CheckCircleIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useAudiences } from '../app/data';
 import type { AudienceRequest } from '../data/models';
@@ -47,7 +47,7 @@ function Requests({ all }: { all: AudienceRequest[] }) {
               </button>
             </h3>
           </div>
-          {r.status !== 'pending' && <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />}
+          {r.status !== 'pending' && <CaretRightIcon size={18} className="flip muted" aria-hidden />}
         </div>
         <RequestFacts request={r} />
         <MeetingWith request={r} />
@@ -56,7 +56,7 @@ function Requests({ all }: { all: AudienceRequest[] }) {
             <Button icon={r.kind === 'meeting' ? UsersFourIcon : CheckIcon} onClick={() => setAccepting(r)}>
               {t(r.kind === 'meeting' ? 'convokeAction' : 'accept')}
             </Button>
-            <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+            <CaretRightIcon size={18} className="flip muted" aria-hidden />
           </div>
         )}
       </article>

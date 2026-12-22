@@ -1,9 +1,9 @@
+import type { Icon } from '../ui/glyph';
 import {
   BellIcon,
   CaretDownIcon,
   CrownIcon,
   FlagIcon,
-  type Icon,
   MegaphoneSimpleIcon,
   PhoneIcon,
   SignatureIcon,
@@ -11,7 +11,7 @@ import {
   SpeakerSlashIcon,
   UsersFourIcon,
   WarningCircleIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useState } from 'react';
 import { useSounds } from '../app/entrusted';
 import { useSession, useUser } from '../app/session';
@@ -67,7 +67,7 @@ export function SoundSettings({ onClose }: { onClose: () => void }) {
                   <b>{t(word)}</b>
                   <small>{t(names[sounds[a]])}</small>
                 </span>
-                <CaretDownIcon size={18} weight="bold" className="muted" aria-hidden />
+                <CaretDownIcon size={18} className="muted" aria-hidden />
               </button>
               {open === a && (
                 <Chips

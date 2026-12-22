@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowRightIcon,
   BellRingingIcon,
@@ -6,12 +7,11 @@ import {
   ClipboardTextIcon,
   FileDashedIcon,
   FilePdfIcon,
-  type Icon,
   SignatureIcon,
   SignInIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -178,15 +178,15 @@ function BannerCard({ banner: b, onClose }: { banner: Banner; onClose: () => voi
           >
             {b.act?.label ?? t('notifOpen')}
             {b.act ? (
-              <b.act.icon size={16} weight="bold" className="flip" aria-hidden />
+              <b.act.icon size={16} className="flip" aria-hidden />
             ) : (
-              <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+              <ArrowRightIcon size={16} className="flip" aria-hidden />
             )}
           </button>
         )}
       </div>
       <button type="button" className="dots" aria-label={t('close')} onClick={onClose}>
-        <XIcon size={18} weight="bold" aria-hidden />
+        <XIcon size={18} aria-hidden />
       </button>
     </article>
   );

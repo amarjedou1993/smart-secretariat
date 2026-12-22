@@ -7,7 +7,7 @@ import {
   TimerIcon,
   UsersFourIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { HolidayNote } from './protocol';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
@@ -50,7 +50,7 @@ export function MeetingKicker({ request: r }: { request: AudienceRequest }) {
   if (r.kind !== 'meeting') return null;
   return (
     <p className="kicker with-icon tone-accent">
-      <UsersFourIcon size={15} weight="bold" aria-hidden />
+      <UsersFourIcon size={15} aria-hidden />
       {t('meetingRequestBadge')}
     </p>
   );

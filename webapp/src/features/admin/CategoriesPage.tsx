@@ -1,4 +1,4 @@
-import { ArrowsLeftRightIcon, PlusIcon, TagIcon } from '@phosphor-icons/react';
+import { ArrowsLeftRightIcon, PlusIcon, TagIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useVisitorCategories } from '../../app/data';
 import { useSession } from '../../app/session';

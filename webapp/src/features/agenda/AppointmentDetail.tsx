@@ -5,7 +5,7 @@ import {
   PencilSimpleIcon,
   RepeatIcon,
   XIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { HolidayNote } from '../protocol';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';

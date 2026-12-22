@@ -9,7 +9,7 @@ import {
   SignatureIcon,
   SquaresFourIcon,
   SunHorizonIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
 import {
@@ -177,7 +177,7 @@ function NextCards() {
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <ArrowRightIcon size={16} className="flip" aria-hidden />
         </Link>
       </div>
       <Loaded live={live}>
@@ -317,7 +317,7 @@ function Quick({ page }: { page: Page }) {
         <b>{t(page.label)}</b>
         <small>{t(quick[page.path], { head })}</small>
       </div>
-      <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
+      <CaretRightIcon size={18} className="flip" aria-hidden />
     </Link>
   );
 }

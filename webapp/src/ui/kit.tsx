@@ -1,14 +1,5 @@
-import {
-  CheckIcon,
-  CrownIcon,
-  FlagIcon,
-  type Icon,
-  StarFourIcon,
-  UserIcon,
-  UsersIcon,
-  WarningIcon,
-  XIcon,
-} from '@phosphor-icons/react';
+import type { Icon } from './glyph';
+import { CheckIcon, CrownIcon, FlagIcon, StarFourIcon, UserIcon, UsersIcon, WarningIcon, XIcon } from './icons';
 import {
   type ButtonHTMLAttributes,
   createContext,
@@ -77,7 +68,7 @@ export function Button({
       onClick={(e) => (busy ? e.preventDefault() : onClick?.(e))}
       {...rest}
     >
-      {I && <I size={18} weight="bold" className={flip ? 'flip' : undefined} aria-hidden />}
+      {I && <I size={18} className={flip ? 'flip' : undefined} aria-hidden />}
       {children}
     </button>
   );
@@ -101,7 +92,7 @@ export function RoundButton({
 }) {
   return (
     <button type="button" className={`round ${solid ? 'solid' : ''}`} aria-label={label} title={label} {...rest}>
-      <I size={20} weight="bold" className={flip ? 'flip' : undefined} aria-hidden />
+      <I size={20} className={flip ? 'flip' : undefined} aria-hidden />
       {!!badge && (
         <span className="dot-badge" aria-hidden>
           {badge}
@@ -138,7 +129,7 @@ export function CategoryPill({
   const I = categoryIcon(category);
   return (
     <span className={`pill soft tone-${categoryTone(category)}`}>
-      <I size={15} weight="bold" aria-hidden />
+      <I size={15} aria-hidden />
       {detail || pick(category.nameFr, category.nameAr)}
     </span>
   );
@@ -160,7 +151,7 @@ export function Pill({
   return (
     <span className={`pill ${tone ? `soft tone-${tone}` : 'grey'}`}>
       {dot && <i className="pill-dot" aria-hidden />}
-      {I && <I size={14} weight={filled ? 'fill' : 'bold'} aria-hidden />}
+      {I && <I size={14} weight={filled ? 'fill' : undefined} aria-hidden />}
       {children}
     </span>
   );
@@ -181,7 +172,7 @@ export function Fact({
 }) {
   return (
     <span className={tone ? `strong tone-${tone}` : dark ? 'dark' : undefined}>
-      <I size={15} weight={filled ? 'fill' : 'bold'} aria-hidden />
+      <I size={15} weight={filled ? 'fill' : undefined} aria-hidden />
       {children}
     </span>
   );
@@ -191,7 +182,7 @@ export function Fact({
 export function Tile({ icon: I, tone = 'muted', big, filled }: { icon: Icon; tone?: Tone; big?: boolean; filled?: boolean }) {
   return (
     <span className={`tile tone-${tone} ${big ? 'big' : ''} ${filled ? 'filled' : ''}`} aria-hidden>
-      <I size={big ? 26 : 20} weight={filled ? 'fill' : 'bold'} />
+      <I size={big ? 26 : 20} weight={filled ? 'fill' : undefined} />
     </span>
   );
 }
@@ -278,7 +269,7 @@ export function Portrait({
         <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} />
       ) : I ? (
         <span className="avatar plain" aria-hidden>
-          <I size="42%" weight="bold" />
+          <I size="42%" />
         </span>
       ) : (
         <span className="avatar" aria-hidden>
@@ -298,9 +289,9 @@ export function Empty({ icon: I, hint, children }: { icon: Icon; hint?: ReactNod
         <i className="card a" />
         <i className="card b" />
         <span>
-          <I size={30} weight="bold" />
+          <I size={30} />
         </span>
-        <CheckIcon className="done" size={28} weight="bold" />
+        <CheckIcon className="done" size={28} />
         <StarFourIcon className="s1" size={11} weight="fill" />
         <StarFourIcon className="s2" size={9} weight="fill" />
       </div>
@@ -329,7 +320,7 @@ export function Loaded<T>({ live, children }: { live: Live<T>; children: (data: 
     <>
       {!!live.error && (
         <p className="note warn-page tone-urgent" role="alert">
-          <WarningIcon size={18} weight="bold" aria-hidden />
+          <WarningIcon size={18} aria-hidden />
           {t('networkError')}
         </p>
       )}
@@ -390,7 +381,7 @@ export function Segmented<T extends string>({
           lang={lang}
           onClick={() => onChange(v)}
         >
-          {I && <I size={16} weight="bold" aria-hidden />}
+          {I && <I size={16} aria-hidden />}
           {/* « e-mail » stays whole when a label takes two lines. */}
           {typeof l === 'string' ? <span>{l.replace(/(\w)-(\w)/g, '$1\u2011$2')}</span> : l}
         </button>
@@ -438,7 +429,7 @@ export function Chips<T extends string | number>({
             tabIndex={v === value || (none && i === 0) ? 0 : -1}
             onClick={() => onChange(v)}
           >
-            {I && <I size={15} weight="bold" aria-hidden />}
+            {I && <I size={15} aria-hidden />}
             {l}
           </button>
         ))}
@@ -501,7 +492,7 @@ export function Field({ label, value, onChange, error, multiline, icon: I, place
     <div className="field">
       {above && <label htmlFor={id}>{label}</label>}
       <div className={`${above ? 'with-icon' : 'fcell'} ${I ? 'iconed' : ''}`}>
-        {I && <I size={20} weight="bold" className="lead" aria-hidden />}
+        {I && <I size={20} className="lead" aria-hidden />}
         {multiline ? (
           <textarea {...shared} rows={3} maxLength={rest.maxLength} onChange={(e) => onChange(e.target.value)} />
         ) : (
@@ -639,13 +630,13 @@ export function Menu({
                 onPick();
               }}
             >
-              {I && <I size={19} weight="bold" aria-hidden />}
+              {I && <I size={19} aria-hidden />}
               {dot && <i className={`tone-${dot}`} style={{ width: 9, height: 9, borderRadius: 9, background: 'var(--tone)' }} />}
               <span>
                 {l}
                 {hint && <small>{hint}</small>}
               </span>
-              {checked && <CheckIcon size={16} weight="bold" className="end" aria-hidden />}
+              {checked && <CheckIcon size={16} className="end" aria-hidden />}
             </button>
           ))}
         </div>
@@ -792,7 +783,7 @@ export function Dialog({
             </h2>
             <button type="button" className="shut" aria-label={t('close')} onClick={onClose}>
               <span>
-                <XIcon size={16} weight="bold" aria-hidden />
+                <XIcon size={16} aria-hidden />
               </span>
             </button>
           </div>

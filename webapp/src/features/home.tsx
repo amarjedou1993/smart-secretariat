@@ -1,4 +1,4 @@
-import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon } from '../ui/icons';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -91,7 +91,7 @@ export function Availability() {
     return (
       <span className={cls}>
         <i aria-hidden>
-          <I weight="bold" />
+          <I />
         </i>
         {word}
       </span>
@@ -108,7 +108,7 @@ export function Availability() {
       onClick={() => void act(() => api.setAvailable(office, !on))}
     >
       <i aria-hidden>
-        <I weight="bold" />
+        <I />
       </i>
       {word}
       <span className="switch" />

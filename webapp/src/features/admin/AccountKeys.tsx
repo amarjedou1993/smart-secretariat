@@ -1,4 +1,4 @@
-import { CopyIcon, KeyIcon } from '@phosphor-icons/react';
+import { CopyIcon, KeyIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { useSession } from '../../app/session';
 import { isWeakPin } from '../../data/clientAdmin';

@@ -1,13 +1,13 @@
+import type { Icon } from '../../ui/glyph';
 import {
   ArrowRightIcon,
   ClipboardTextIcon,
   DeviceTabletIcon,
-  type Icon,
   PlusIcon,
   ShieldIcon,
   ToggleRightIcon,
   UsersIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../../app/clock';
@@ -105,7 +105,7 @@ export function AdminHome() {
             <BoxTitle icon={ClipboardTextIcon} tone="instructions">{t('webActivity')}</BoxTitle>
             <Link className="link end" to="/admin/audit">
               {t('webFullLog')}
-              <ArrowRightIcon size={15} weight="bold" className="flip" aria-hidden />
+              <ArrowRightIcon size={15} className="flip" aria-hidden />
             </Link>
           </div>
           <Loaded live={log}>

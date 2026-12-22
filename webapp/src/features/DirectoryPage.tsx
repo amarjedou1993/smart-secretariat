@@ -1,9 +1,9 @@
+import type { Icon } from '../ui/glyph';
 import {
   AirplaneTiltIcon,
   BriefcaseIcon,
   CaretRightIcon,
   ChatsCircleIcon,
-  type Icon,
   MagnifyingGlassIcon,
   MegaphoneSimpleIcon,
   PhoneIcon,
@@ -14,7 +14,7 @@ import {
   UserFocusIcon,
   UsersFourIcon,
   UsersThreeIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useCallEngine } from '../app/calls';
@@ -101,7 +101,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
     <>
       <label className="search page-search">
         <span className="sr">{t('filterSearchPeople')}</span>
-        <MagnifyingGlassIcon size={20} weight="bold" aria-hidden />
+        <MagnifyingGlassIcon size={20} aria-hidden />
         <input
           className="input"
           type="search"
@@ -157,7 +157,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
                         </span>
                       </button>
                     ) : (
-                      <CaretRightIcon size={16} weight="bold" className="flip chevron" aria-hidden />
+                      <CaretRightIcon size={16} className="flip chevron" aria-hidden />
                     )}
                   </li>
                 ))}
@@ -261,7 +261,7 @@ function OpenPostRow({ open: { post, directorate, seats } }: { open: OpenPost })
   const { pick } = useI18n();
   return (
     <div className="open-post">
-      <UserCircleDashedIcon size={32} weight="bold" aria-hidden />
+      <UserCircleDashedIcon size={32} aria-hidden />
       <div>
         <b>{pick(post.titleFr, post.titleAr)}</b>
         <small>{pick(directorate.nameFr, directorate.nameAr)}</small>

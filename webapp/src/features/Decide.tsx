@@ -1,13 +1,13 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArrowBendUpRightIcon,
   ArrowRightIcon,
   ClipboardTextIcon,
   HandWavingIcon,
-  type Icon,
   SealCheckIcon,
   SignatureIcon,
   UsersFourIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -153,7 +153,7 @@ export function DecideList({ items }: { items: Item[] }) {
                 disabled={handed.has(it.id)}
                 onClick={() => setHanding(it)}
               >
-                <ArrowBendUpRightIcon size={20} weight="bold" className="flip" aria-hidden />
+                <ArrowBendUpRightIcon size={20} className="flip" aria-hidden />
               </button>
             </div>
           </li>
@@ -238,7 +238,7 @@ export function DecideMore({ count }: { count: number }) {
   return (
     <Link className="more" to="/decide">
       {t('homeDecideMore', { count })}
-      <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+      <ArrowRightIcon size={16} className="flip" aria-hidden />
     </Link>
   );
 }

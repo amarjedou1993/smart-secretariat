@@ -1,4 +1,4 @@
-import { CheckCircleIcon, PlusIcon, SealCheckIcon, ClockIcon, PaperPlaneTiltIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon, PlusIcon, SealCheckIcon, ClockIcon, PaperPlaneTiltIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
 import { useInstructions } from '../app/data';

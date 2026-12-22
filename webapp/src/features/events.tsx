@@ -1,14 +1,14 @@
+import type { Icon } from '../ui/glyph';
 import {
   AirplaneTiltIcon,
   BellIcon,
   ConfettiIcon,
   FlagIcon,
   HandshakeIcon,
-  type Icon,
   UserIcon,
   UsersFourIcon,
   WarningCircleIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import { isVisit } from '../data/events';
 import type { Appointment, EventKind, VisitorCategory } from '../data/models';
 import { type I18n, useI18n } from '../i18n';

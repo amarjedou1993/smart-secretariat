@@ -1,3 +1,4 @@
+import type { Icon } from '../ui/glyph';
 import {
   ArmchairIcon,
   BuildingsIcon,
@@ -9,7 +10,6 @@ import {
   DeviceTabletIcon,
   GearSixIcon,
   HandWavingIcon,
-  type Icon,
   IdentificationBadgeIcon,
   MegaphoneSimpleIcon,
   MicrophoneStageIcon,
@@ -24,7 +24,7 @@ import {
   UserCircleIcon,
   UsersFourIcon,
   UsersThreeIcon,
-} from '@phosphor-icons/react';
+} from '../ui/icons';
 import type { AppModule, AppUser, Role } from '../data/models';
 import {
   canManageAgenda,

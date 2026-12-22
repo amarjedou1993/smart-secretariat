@@ -1,4 +1,4 @@
-import { PrinterIcon } from '@phosphor-icons/react';
+import { PrinterIcon } from '../ui/icons';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNow } from '../app/clock';

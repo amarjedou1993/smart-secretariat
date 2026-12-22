@@ -1,4 +1,4 @@
-import type { Icon } from '@phosphor-icons/react';
+import type { Icon } from './glyph';
 import { useState } from 'react';
 import { useI18n } from '../i18n';
 import { Button, Dialog, Field, useSubmit } from './kit';

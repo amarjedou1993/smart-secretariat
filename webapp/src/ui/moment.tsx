@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, XIcon } from '@phosphor-icons/react';
+import { CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, XIcon } from './icons';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
@@ -47,7 +47,7 @@ export function MomentField({
   return (
     <div className="field">
       <div className="fcell iconed">
-        <I size={20} weight="bold" className="lead" aria-hidden />
+        <I size={20} className="lead" aria-hidden />
         <label id={`${id}-l`} htmlFor={id} className={words ? undefined : 'unset'}>
           {label}
         </label>
@@ -66,10 +66,10 @@ export function MomentField({
         </button>
         {optional && words ? (
           <button type="button" className="clear" aria-label={t('webClear', { label })} onClick={() => onDate?.('')}>
-            <XIcon size={16} weight="bold" aria-hidden />
+            <XIcon size={16} aria-hidden />
           </button>
         ) : (
-          <CaretDownIcon size={18} weight="bold" className="end" aria-hidden />
+          <CaretDownIcon size={18} className="end" aria-hidden />
         )}
       </div>
       {error && (
@@ -167,10 +167,10 @@ function Calendar({ value, min, onChange }: { value: string; min?: string; onCha
       <div className="calendar-head">
         <b aria-live="polite">{month(shown)}</b>
         <button type="button" aria-label={t('previousMonth')} disabled={!!first && shown <= first} onClick={() => turn(-1)}>
-          <CaretLeftIcon size={18} weight="bold" className="flip" aria-hidden />
+          <CaretLeftIcon size={18} className="flip" aria-hidden />
         </button>
         <button type="button" aria-label={t('nextMonth')} onClick={() => turn(1)}>
-          <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
+          <CaretRightIcon size={18} className="flip" aria-hidden />
         </button>
       </div>
       <div

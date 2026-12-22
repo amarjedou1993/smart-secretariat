@@ -1,4 +1,4 @@
-import type { Icon } from '@phosphor-icons/react';
+import type { Icon } from './glyph';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useI18n } from '../i18n';

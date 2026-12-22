@@ -1,4 +1,4 @@
-import { HeadsetIcon, PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon, ClockIcon } from '@phosphor-icons/react';
+import { HeadsetIcon, PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon, ClockIcon } from '../ui/icons';
 import { useEffect } from 'react';
 import { useCallEngine } from '../app/calls';
 import { useNow } from '../app/clock';
@@ -112,7 +112,7 @@ function CallRow({ call: c }: { call: VoiceCall }) {
           {other.name}
         </b>
         <small>
-          <I size={15} weight="bold" className={missed ? 'tone-urgent' : undefined} aria-hidden />
+          <I size={15} className={missed ? 'tone-urgent' : undefined} aria-hidden />
           {[
             t(missed ? 'callMissedShort' : incoming ? 'callIncomingShort' : 'callOutgoing'),
             `${day} ${hm(c.createdAt)}`,

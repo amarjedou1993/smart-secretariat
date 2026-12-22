@@ -1,4 +1,4 @@
-import { ArrowRightIcon, SunHorizonIcon, UsersFourIcon, CheckCircleIcon, CalendarBlankIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, SunHorizonIcon, UsersFourIcon, CheckCircleIcon, CalendarBlankIcon } from '../ui/icons';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
 import { useMeetings, useVisitorCategories } from '../app/data';
@@ -92,7 +92,7 @@ function Today() {
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+          <ArrowRightIcon size={16} className="flip" aria-hidden />
         </Link>
       </div>
       <Loaded live={live}>
@@ -106,7 +106,7 @@ function Today() {
                     <span>
                       <b dir="auto">{r.title}</b>
                       <small>
-                        <r.icon size={14} weight="bold" aria-hidden />
+                        <r.icon size={14} aria-hidden />
                         {[range(r.start, r.end), r.kind].join(' · ')}
                         {r.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
                       </small>

@@ -1,4 +1,4 @@
-import { BuildingsIcon, CaretRightIcon, PencilSimpleIcon, PhoneIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
+import { BuildingsIcon, CaretRightIcon, PencilSimpleIcon, PhoneIcon, PlusIcon, XIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useOrgans } from '../app/data';
 import { useSession, useUser } from '../app/session';
@@ -84,7 +84,7 @@ export function OrgansPage() {
                     </div>
                     {g.phone && (
                       <a className="link" href={`tel:${g.phone.replace(/[^\d+]/g, '')}`} dir="ltr">
-                        <PhoneIcon size={16} weight="bold" aria-hidden />
+                        <PhoneIcon size={16} aria-hidden />
                         {g.phone}
                       </a>
                     )}
@@ -114,7 +114,7 @@ export function OrganCard({ organ: o, onOpen }: { organ: Organ; onOpen: () => vo
         <small dir="auto">{[o.headName, o.headTitle].filter(Boolean).join(' · ')}</small>
         <small>{t('organPeople', { count: peopleOf(o).length })}</small>
       </span>
-      <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
+      <CaretRightIcon size={18} className="flip" aria-hidden />
     </button>
   );
 }
@@ -195,7 +195,7 @@ function OrganEditor({ existing: o, onClose }: { existing?: Organ; onClose: () =
                 aria-label={t('webRemove', { name: c.name || String(i + 1) })}
                 onClick={() => set({ contacts: d.contacts.filter((_, j) => j !== i) })}
               >
-                <XIcon size={18} weight="bold" aria-hidden />
+                <XIcon size={18} aria-hidden />
               </button>
             </div>
           ))}

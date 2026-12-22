@@ -8,7 +8,7 @@ import {
   PlusIcon,
   PrinterIcon,
   RowsIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAppointments, useToday, useVisitorCategories } from '../../app/data';

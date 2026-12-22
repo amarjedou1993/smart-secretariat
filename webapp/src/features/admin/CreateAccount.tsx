@@ -1,4 +1,4 @@
-import { DesktopIcon, DeviceTabletIcon } from '@phosphor-icons/react';
+import { DesktopIcon, DeviceTabletIcon } from '../../ui/icons';
 import { useState } from 'react';
 import { usePeople } from '../../app/data';
 import { useSession } from '../../app/session';

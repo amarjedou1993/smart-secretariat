@@ -6,7 +6,7 @@ import {
   PlusIcon,
   TelevisionIcon,
   TranslateIcon,
-} from '@phosphor-icons/react';
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useDevices } from '../../app/data';
@@ -73,7 +73,7 @@ export function DevicesPage() {
         </Loaded>
       </section>
       <p className="note tone-muted" style={{ marginBlockStart: 14 }}>
-        <InfoIcon size={18} weight="bold" aria-hidden />
+        <InfoIcon size={18} aria-hidden />
         {t('devicesHint')}
       </p>
       {adding && <CreateAccount onClose={() => setAdding(false)} />}
