@@ -572,6 +572,35 @@ void main() {
       );
     });
 
+    test('an instruction spoken in several parts', () async {
+      await everyone();
+      final people = await minister.sees(
+        staffPeopleProvider,
+        (l) => l.isNotEmpty,
+      );
+      Uint8List sound(int n) =>
+          Uint8List.fromList([0, 0, 0, 24, ...'ftypM4A '.codeUnits, n, n]);
+      final sent = await minister
+          .read(staffServiceProvider)
+          .sendInstruction(
+            to: [people.firstWhere((p) => p.id == 'p-heritage')],
+            title: '',
+            priority: InstructionPriority.normal,
+            voices: [
+              for (final n in [3, 5])
+                (bytes: sound(n), mime: 'audio/mp4', seconds: n),
+            ],
+          );
+      final got = (await director.sees(
+        myInstructionsProvider,
+        (l) => l.any((i) => i.id == sent.single.id),
+      )).firstWhere((i) => i.id == sent.single.id);
+      expect(got.title, isEmpty);
+      expect(got.recordings.map((r) => r.seconds), [3, 5]);
+      final files = director.read(fileRepositoryProvider);
+      expect(await files.read(got.recordings.last.file), sound(5));
+    });
+
     test('instructions and meetings', () async {
       await everyone();
       final people = await minister.sees(

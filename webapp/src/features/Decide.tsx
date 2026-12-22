@@ -196,11 +196,7 @@ function InstructionDetail({ instruction: i, onValidate }: { instruction: Instru
         {instructionName(i, i18n)}
       </h3>
       <p className="muted">{i.toName}</p>
-      {i.voice && (
-        <div className="sect">
-          <InstructionVoice instruction={i} />
-        </div>
-      )}
+      <InstructionVoice instruction={i} />
       {i.details && (
         <p className="sect" dir="auto">
           {i.details}

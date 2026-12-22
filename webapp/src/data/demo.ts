@@ -480,7 +480,7 @@ function instructions(now: Date): Instruction[] {
     { ...base, id: 'ins-d2', groupId: 'g-d2', title: 'Note sur le calendrier du Festival des villes anciennes', toPersonId: 'p-ma', toName: 'Mariem Mint Ahmed', priority: 'urgent', dueAt: addMinutes(day, -360), createdAt: addMinutes(now, -3 * 1440), status: 'inProgress', progressNote: 'Attente des dates confirmées par la wilaya.' },
     { ...base, id: 'ins-d3', groupId: 'g-d3', title: 'Projet de discours pour la Journée du patrimoine', toPersonId: 'p-as', toName: 'Ahmed Salem Ould Mohamed', priority: 'normal', dueAt: addMinutes(addDays(day, 1), 1020), createdAt: addMinutes(now, -2 * 1440), status: 'done', progressNote: 'Projet transmis au cabinet, version FR et AR.' },
     // Spoken, nothing written.
-    { ...base, id: 'ins-d4', groupId: 'g-d4', title: '', voice: 'files/demo-voice', voiceSeconds: 6, toPersonId: 'p-be', toName: 'Brahim Ould Ely', priority: 'urgent', createdAt: addMinutes(now, -25), status: 'sent' },
+    { ...base, id: 'ins-d4', groupId: 'g-d4', title: '', recordings: [{ file: 'files/demo-voice', seconds: 6 }, { file: 'files/demo-voice-2', seconds: 6 }], toPersonId: 'p-be', toName: 'Brahim Ould Ely', priority: 'urgent', createdAt: addMinutes(now, -25), status: 'sent' },
   ];
 }
 
@@ -579,6 +579,7 @@ function files(now: Date) {
   const file = (id: string, kind: 'speech' | 'voice', mime: string, by: string, data: Uint8Array) => ({ id, kind, mime, hostId: 'minister', by, at: now, data });
   return [
     file('demo-voice', 'voice', 'audio/wav', 'u-minister', demoVoice()),
+    file('demo-voice-2', 'voice', 'audio/wav', 'u-minister', demoVoice()),
     ...[1, 2].map((n) => file(`demo-speech-${n}`, 'speech', 'application/pdf', 'u-be', demoSpeech())),
   ];
 }

@@ -111,9 +111,13 @@ export function staffCommands(link: ServerLink) {
     instructions: (hostId) => instructions('/api/instructions', { hostId }),
     myInstructions: () => instructions('/api/instructions/mine'),
     async sendInstruction(hostId, d) {
-      // One recording for all, stored before anyone is told of it.
-      const voice =
-        d.voice && (await link.upload('voice', new Blob([d.voice.data as BlobPart], { type: d.voice.mime }), hostId));
+      // Stored once for all, before anyone is told of it.
+      const recordings = await Promise.all(
+        (d.voices ?? []).map(async (v) => ({
+          file: await link.upload('voice', new Blob([v.data as BlobPart], { type: v.mime }), hostId),
+          seconds: v.seconds,
+        })),
+      );
       const sent = await link.post<Instruction[]>('/api/instructions', {
         hostId,
         toPersonIds: d.to.map((p) => p.id),
@@ -121,8 +125,7 @@ export function staffCommands(link: ServerLink) {
         details: d.details,
         priority: d.priority,
         dueAt: d.dueAt,
-        voice: voice ?? null,
-        voiceSeconds: d.voice?.seconds ?? null,
+        recordings,
       });
       return d.to.map((p) => sent.find((i) => i.toPersonId === p.id)!.id);
     },

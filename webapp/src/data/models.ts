@@ -427,12 +427,21 @@ export type InstructionStatus =
   | 'validated'
   | 'cancelled';
 
+/** One recording of a spoken instruction. */
+export interface VoiceRecording {
+  /** Its address, for `api.readFile`. */
+  file: string;
+  seconds: number;
+}
+
 export interface Instruction extends Stored {
   hostId: OfficeId;
   groupId: string;
   /** Empty when it was only spoken. */
   title: string;
-  /** Address of the recording, when it was spoken. */
+  /** What was spoken, in order; read it with [recordingsOf]. */
+  recordings?: VoiceRecording[];
+  /** The only recording, when it was sent before one could hold several. */
   voice?: string | null;
   voiceSeconds?: number | null;
   details?: string | null;
@@ -447,6 +456,9 @@ export interface Instruction extends Stored {
   reviewNote?: string | null;
   updatedAt?: Date | null;
 }
+
+export const recordingsOf = (i: Instruction): VoiceRecording[] =>
+  i.recordings?.length ? i.recordings : i.voice ? [{ file: i.voice, seconds: i.voiceSeconds ?? 0 }] : [];
 
 export const appModules = [
   'folders',

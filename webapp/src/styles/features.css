@@ -112,10 +112,24 @@
 .bars .heard { background: var(--accent); }
 .bars.live { justify-content: flex-end; }
 .bars.live i { flex: 0 0 4px; background: var(--urgent); }
-.voice-bar { width: 100%; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; text-align: start; }
+.voice-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; text-align: start; }
 [dir='rtl'] .voice-bar { padding: 10px 10px 10px 14px; }
 .voice-bar .err { flex: 1; margin: 0; }
-.voice-done { display: flex; align-items: center; gap: 6px; }
+.voice-bar .bars { justify-content: space-between; }
+.voice-bar:hover { background: var(--inner); }
+.voice-box { display: grid; gap: 8px; }
+.box.voice-list { margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.box.voice-list.sent { margin-block-start: 12px; }
+.voice-list li { display: flex; align-items: center; gap: 4px; }
+.voice-list li + li { border-block-start: 1px solid var(--line); }
+.voice-list .dots { margin-inline-end: 6px; }
+.voice-list .dots:disabled { opacity: 0.4; }
+.voice-undo { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 0.875rem; }
+.voice.big { flex-direction: column; justify-content: center; gap: 14px; min-height: 200px; padding: 16px; background: none; text-align: center; }
+.voice.big .voice-dot { width: 88px; height: 88px; transition: transform 0.2s var(--spring); }
+.voice.big:active .voice-dot { transform: scale(0.95); }
+.voice.big b { font-size: 1.0625rem; }
+.voice.big .bars { flex: none; width: 220px; justify-content: center; }
 
 /* What rings by itself, over the page. */
 .alerts { position: fixed; z-index: 55; inset: 16px auto auto auto; inset-inline-end: 20px; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: visible; margin: 0; padding: 0; border: 0; background: none; color: var(--text); }

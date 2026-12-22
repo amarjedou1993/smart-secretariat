@@ -23,7 +23,7 @@ import { usePeople } from '../app/data';
 import { useSession } from '../app/session';
 import { instructionName, useOfficeName } from '../app/words';
 import type { VoiceNote } from '../data/api';
-import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen } from '../data/models';
+import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen, recordingsOf } from '../data/models';
 import { useI18n } from '../i18n';
 import { useMedia } from '../lib/media';
 import { dateValue, fromValues } from '../lib/time';
@@ -46,6 +46,12 @@ const priorities: Record<Instruction['priority'], [string, Tone]> = {
   normal: ['priorityNormal', 'muted'],
   high: ['priorityHigh', 'accent'],
   urgent: ['priorityUrgent', 'urgent'],
+};
+
+/** How long the recordings last together, or null when nothing was spoken. */
+const spokenFor = (i: Instruction) => {
+  const all = recordingsOf(i);
+  return all.length ? clockOf(all.reduce((sum, r) => sum + r.seconds, 0) * 1000) : null;
 };
 
 export function InstructionPill({ instruction: i }: { instruction: Instruction }) {
@@ -81,10 +87,11 @@ function Facts({ instruction: i, pill }: { instruction: Instruction; pill?: bool
   const { t, dayTime } = useI18n();
   const late = isInstructionLate(i, useNow());
   const [word, tone] = priorities[i.priority];
+  const spoken = spokenFor(i);
   return (
     <p className="facts" style={{ alignItems: 'center', marginBlockStart: 10 }}>
       {pill && <InstructionPill instruction={i} />}
-      {i.voice && <Fact icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Fact>}
+      {spoken && <Fact icon={MicrophoneIcon}>{spoken}</Fact>}
       {i.priority !== 'normal' && (
         <Fact icon={FlagBannerIcon} tone={tone} filled>
           {t(word)}
@@ -119,6 +126,7 @@ export function InstructionCard({
   const person = usePeople().data?.find((p) => p.id === i.toPersonId);
   const late = isInstructionLate(i, useNow());
   const report = !mine && i.status === 'done';
+  const spoken = spokenFor(i);
   const quick: ReactNode = report ? (
     <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
       {t('validate')}
@@ -150,7 +158,7 @@ export function InstructionCard({
             {i.dueAt && <time className={late ? 'tone-urgent' : ''}>{shortDue(i.dueAt)}</time>}
           </p>
           {title}
-          {(pill || i.voice || i.priority !== 'normal') && (
+          {(pill || spoken || i.priority !== 'normal') && (
             <p className="chips">
               {pill && <InstructionPill instruction={i} />}
               {i.priority !== 'normal' && (
@@ -158,7 +166,7 @@ export function InstructionCard({
                   {t(priorities[i.priority][0])}
                 </Pill>
               )}
-              {i.voice && <Pill icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Pill>}
+              {spoken && <Pill icon={MicrophoneIcon}>{spoken}</Pill>}
             </p>
           )}
           {quick && (
@@ -208,11 +216,7 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
       <h3 dir="auto" className="detail-title">
         {instructionName(i, i18n)}
       </h3>
-      {i.voice && (
-        <div style={{ marginBlockStart: 12 }}>
-          <InstructionVoice instruction={i} />
-        </div>
-      )}
+      <InstructionVoice instruction={i} />
       {i.details && (
         <p className="muted pre" dir="auto">
           {i.details}
@@ -320,15 +324,16 @@ export function NewInstruction({
   const [to, setTo] = useState<string[]>([]);
   const [priority, setPriority] = useState<Instruction['priority']>('normal');
   const [due, setDue] = useState('');
-  const [voice, setVoice] = useState<VoiceNote | null>(null);
+  const [voices, setVoices] = useState<VoiceNote[]>([]);
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
   // Rare: a browser that records heavier than it was asked to.
-  const heavy = !!voice && voice.data.length > api.maxFileBytes;
+  const heavy = voices.some((v) => v.data.length > api.maxFileBytes);
+  const nothing = !title.trim() && !voices.length;
   const send = () => {
     setTried(true);
-    if ((!title.trim() && !voice) || !to.length || recording || heavy) return;
+    if (nothing || !to.length || recording || heavy) return;
     void submit(
       () =>
         api
@@ -336,7 +341,7 @@ export function NewInstruction({
             to: people.filter((p) => to.includes(p.id)),
             title,
             details,
-            voice: voice ?? undefined,
+            voices,
             priority,
             dueAt: due ? fromValues(due, '17:00') : null,
           })
@@ -344,7 +349,6 @@ export function NewInstruction({
       t('instructionSent'),
     );
   };
-  const nothing = !title.trim() && !voice;
   const picker = (
     <PeoplePicker
       label={t('recipients')}
@@ -369,9 +373,8 @@ export function NewInstruction({
       }
     >
       <div className="form">
-        {spoken && picker}
         <div>
-          <VoiceBox note={voice} onChange={setVoice} onRecording={setRecording} autoStart={spoken} />
+          <VoiceBox notes={voices} onChange={setVoices} onRecording={setRecording} large={spoken} />
           {heavy && (
             <p className="err" role="alert">
               {t('webVoiceTooLong')}
@@ -383,8 +386,9 @@ export function NewInstruction({
             </p>
           )}
         </div>
+        {spoken && picker}
         <Field
-          label={t(spoken || voice ? 'instructionTitleOptional' : 'instructionTitle')}
+          label={t(spoken || voices.length ? 'instructionTitleOptional' : 'instructionTitle')}
           placeholder={t('instructionTitleHint')}
           maxLength={200}
           value={title}
