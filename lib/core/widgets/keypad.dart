@@ -40,36 +40,40 @@ class PadKey extends StatelessWidget {
           },
           child: SizedBox.square(
             dimension: size,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    digit,
-                    style: TextStyle(
-                      fontFamily: Fonts.sans,
-                      fontSize: 30,
-                      height: 1.1,
-                      fontWeight: FontWeight.w500,
-                      color: Palette.text,
-                      fontFeatures: const [FontFeature.liningFigures()],
+            // Air around the letters, so the disc never cuts them.
+            child: Padding(
+              padding: EdgeInsets.all(size * .12),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      digit,
+                      style: TextStyle(
+                        fontFamily: Fonts.sans,
+                        fontSize: 30,
+                        height: 1.1,
+                        fontWeight: FontWeight.w500,
+                        color: Palette.text,
+                        fontFeatures: const [FontFeature.liningFigures()],
+                      ),
                     ),
-                  ),
-                  // The 1 and the 0 keep the room of the letters, so every
-                  // digit sits on the same line.
-                  Text(
-                    keyLetters[digit] ?? '',
-                    style: TextStyle(
-                      fontFamily: Fonts.sans,
-                      fontSize: 11,
-                      height: 1.1,
-                      letterSpacing: 2,
-                      fontWeight: FontWeight.w700,
-                      color: Palette.text,
+                    // The 1 and the 0 keep the room of the letters, so every
+                    // digit sits on the same line.
+                    Text(
+                      keyLetters[digit] ?? '',
+                      style: TextStyle(
+                        fontFamily: Fonts.sans,
+                        fontSize: 11,
+                        height: 1.1,
+                        letterSpacing: 2,
+                        fontWeight: FontWeight.w700,
+                        color: Palette.text,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

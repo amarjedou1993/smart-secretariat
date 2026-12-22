@@ -7,6 +7,7 @@ import '../../app/summons.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -101,7 +102,7 @@ class _TargetState extends ConsumerState<_Target> {
     }
 
     final status = open == null
-        ? (widget.tall ? l.bringInShort : l.bringInHint)
+        ? (widget.tall || isLowScreen(context) ? l.bringInShort : l.bringInHint)
         : summonStatusName(l, open);
     final face = p == null
         ? IconBadge(AppIcons.desk, size: widget.tall ? 40 : 44)

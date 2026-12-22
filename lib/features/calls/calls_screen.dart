@@ -62,6 +62,17 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
     final canCall = user != null && canPlaceCalls(user.role);
 
     final phone = MediaQuery.sizeOf(context).width < 600;
+    final choice = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Segmented<bool>(
+        value: _keypad,
+        onChanged: (v) => setState(() => _keypad = v),
+        segments: [
+          Segment(false, l.navCalls, icon: AppIcons.phone),
+          Segment(true, l.callKeypad, icon: AppIcons.keypad),
+        ],
+      ),
+    );
     return AppShell(
       location: '/calls',
       title: l.navCalls,
@@ -70,24 +81,13 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (canCall) ...[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Segmented<bool>(
-                  value: _keypad,
-                  onChanged: (v) => setState(() => _keypad = v),
-                  segments: [
-                    Segment(false, l.navCalls, icon: AppIcons.phone),
-                    Segment(true, l.callKeypad, icon: AppIcons.keypad),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: Space.l),
+            if (!_keypad) ...[
+              Align(alignment: AlignmentDirectional.centerStart, child: choice),
+              const SizedBox(height: Space.l),
+            ],
           ],
           if (_keypad && canCall)
-            const CallKeypad()
+            CallKeypad(head: choice)
           else ...[
             if (canCall) ...[
               BoxSection(

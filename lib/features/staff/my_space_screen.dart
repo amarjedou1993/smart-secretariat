@@ -193,7 +193,8 @@ class MySpaceScreen extends ConsumerWidget {
                   [
                     if (instructionList.isEmpty)
                       const SizedBox(height: Space.l),
-                    ...instructionList,
+                    // The tabs above bring the air of the first heading.
+                    ...instructionList.skip(1),
                     const MyFolders(),
                   ],
                 ),

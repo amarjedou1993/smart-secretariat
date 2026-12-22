@@ -8,6 +8,7 @@ import '../../app/staff.dart' show staffPeopleProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/keypad.dart';
+import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -51,7 +52,10 @@ List<Person> padMatches(List<Person> people, String typed) {
 /// The keypad of « Appels »: a colleague by extension number, or by the
 /// letters of their name, as on an iPhone.
 class CallKeypad extends ConsumerStatefulWidget {
-  const CallKeypad({super.key});
+  const CallKeypad({super.key, this.head});
+
+  /// Stands over the number (the switch between « Appels » and the keypad).
+  final Widget? head;
 
   @override
   ConsumerState<CallKeypad> createState() => _CallKeypadState();
@@ -95,9 +99,8 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
         ? found.first
         : null;
 
-    final screen = MediaQuery.sizeOf(context);
-    final low = screen.height < 500 && screen.width > 560;
-    final size = low ? 56.0 : 72.0;
+    final low = isLowScreen(context);
+    final size = low ? 50.0 : 72.0;
     final gap = low ? Space.s : Space.sm;
 
     final number = SizedBox(
@@ -227,14 +230,33 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
       },
       child: low
           ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Column(children: [number, who])),
+                Expanded(
+                  child: Column(
+                    children: [
+                      if (widget.head != null) ...[
+                        widget.head!,
+                        const SizedBox(height: Space.l),
+                      ],
+                      number,
+                      who,
+                    ],
+                  ),
+                ),
                 const SizedBox(width: Space.l),
                 Expanded(child: Center(child: pad)),
               ],
             )
           : Column(
               children: [
+                if (widget.head != null) ...[
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: widget.head,
+                  ),
+                  const SizedBox(height: Space.l),
+                ],
                 number,
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),
