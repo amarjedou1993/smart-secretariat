@@ -6752,7 +6752,7 @@ abstract class AppLocalizations {
   /// No description provided for @speechesSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Les prochains discours de {head}, prêts ou attendus'**
+  /// **'Les prochains discours du {head}, prêts ou attendus'**
   String speechesSubtitle(String head);
 
   /// No description provided for @speechesToCome.
@@ -6914,7 +6914,7 @@ abstract class AppLocalizations {
   /// No description provided for @programmeOf.
   ///
   /// In fr, this message translates to:
-  /// **'Programme de {head}'**
+  /// **'Programme du {head}'**
   String programmeOf(String head);
 
   /// No description provided for @programmeAdd.
@@ -7246,6 +7246,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les discours en PDF, attachés aux événements du programme.'**
   String get moduleSpeechesBody;
+
+  /// No description provided for @bringInShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get bringInShort;
+
+  /// No description provided for @programmeBusyAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Occupé, {range}'**
+  String programmeBusyAt(String range);
+
+  /// No description provided for @agendaConflictBusy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce créneau est déjà pris ({time}).'**
+  String agendaConflictBusy(String time);
 }
 
 class _AppLocalizationsDelegate

@@ -2163,7 +2163,7 @@
   "speechWantedHint": "Le rédacteur est prévenu, et le discours manquant est signalé.",
   "moduleSpeeches": "Discours",
   "navSpeeches": "Discours",
-  "speechesSubtitle": "Les prochains discours de {head}, prêts ou attendus",
+  "speechesSubtitle": "Les prochains discours du {head}, prêts ou attendus",
   "@speechesSubtitle": {"placeholders": {"head": {"type": "String"}}},
   "speechesToCome": "À préparer",
   "speechesReady": "Prêts",
@@ -2199,7 +2199,7 @@
   "@megabytes": {"placeholders": {"n": {"type": "String"}}},
   "kilobytes": "{n} Ko",
   "@kilobytes": {"placeholders": {"n": {"type": "int"}}},
-  "programmeOf": "Programme de {head}",
+  "programmeOf": "Programme du {head}",
   "@programmeOf": {"placeholders": {"head": {"type": "String"}}},
   "programmeAdd": "Ajouter un événement",
   "programmeBusy": "Occupé",
@@ -2262,5 +2262,10 @@
   "grantsSaved": "Autorisations enregistrées",
   "attachedSg": "Travaille auprès du SG",
   "attachedSgHint": "Le SG peut le faire venir en un geste.",
-  "moduleSpeechesBody": "Les discours en PDF, attachés aux événements du programme."
+  "moduleSpeechesBody": "Les discours en PDF, attachés aux événements du programme.",
+  "bringInShort": "Appeler",
+  "programmeBusyAt": "Occupé, {range}",
+  "@programmeBusyAt": {"placeholders": {"range": {"type": "String"}}},
+  "agendaConflictBusy": "Ce créneau est déjà pris ({time}).",
+  "@agendaConflictBusy": {"placeholders": {"time": {"type": "String"}}}
 }

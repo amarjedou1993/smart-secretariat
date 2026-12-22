@@ -4171,4 +4171,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moduleSpeechesBody => 'الخطابات بصيغة PDF، مرفقة بأحداث البرنامج.';
+
+  @override
+  String get bringInShort => 'استدعاء';
+
+  @override
+  String programmeBusyAt(String range) {
+    return 'مشغول، $range';
+  }
+
+  @override
+  String agendaConflictBusy(String time) {
+    return 'هذا الوقت محجوز ($time).';
+  }
 }

@@ -27,7 +27,7 @@ List<Office> _offices(WidgetRef ref, bool Function(Office) has) {
   ];
 }
 
-/// A readable column, centred on wide windows.
+/// A readable column, under the title.
 class _Column extends StatelessWidget {
   const _Column({required this.children});
   final List<Widget> children;
@@ -36,9 +36,10 @@ class _Column extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: EdgeInsets.only(bottom: pageEndPadding(context)),
     children: [
-      Center(
+      Align(
+        alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
+          constraints: const BoxConstraints(maxWidth: 1080),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -134,10 +135,29 @@ class _OfficeSpeeches extends ConsumerWidget {
             art: EmptyArt.night,
           )
         else ...[
-          if (todo.isNotEmpty) section(l.speechesToCome, todo),
-          if (todo.isNotEmpty && ready.isNotEmpty)
-            const SizedBox(height: Space.l),
-          if (ready.isNotEmpty) section(l.speechesReady, ready),
+          LayoutBuilder(
+            builder: (context, box) {
+              final parts = [
+                if (todo.isNotEmpty) section(l.speechesToCome, todo),
+                if (ready.isNotEmpty) section(l.speechesReady, ready),
+              ];
+              if (box.maxWidth >= 880 && parts.length > 1) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: parts.first),
+                    const SizedBox(width: Space.l),
+                    Expanded(child: parts.last),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.l,
+                children: parts,
+              );
+            },
+          ),
         ],
       ],
     );
@@ -145,9 +165,27 @@ class _OfficeSpeeches extends ConsumerWidget {
 }
 
 class _ByDay extends StatelessWidget {
-  const _ByDay({required this.events, this.speechOf = const {}});
+  const _ByDay({
+    required this.events,
+    this.speechOf = const {},
+    this.speechKnown = true,
+  });
   final List<SharedEvent> events;
   final Map<String, Speech> speechOf;
+  final bool speechKnown;
+
+  /// The hours taken one after the other are one line.
+  static List<List<SharedEvent>> _runs(List<SharedEvent> day) {
+    final out = <List<SharedEvent>>[];
+    for (final e in day) {
+      if (e.isBusyOnly && out.isNotEmpty && out.last.last.isBusyOnly) {
+        out.last.add(e);
+      } else {
+        out.add([e]);
+      }
+    }
+    return out;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,14 +198,17 @@ class _ByDay extends StatelessWidget {
       children: [
         for (final (i, d) in days.keys.indexed) ...[
           EventDay(day: d, first: i == 0),
-          for (final e in days[d]!)
+          for (final run in _runs(days[d]!))
             Padding(
               padding: const EdgeInsets.only(bottom: Space.s),
-              child: EventRow(
-                event: e,
-                speech: speechOf[e.id],
-                onTap: () => showEventSheet(context, e),
-              ),
+              child: run.first.isBusyOnly
+                  ? BusyRow(events: run)
+                  : EventRow(
+                      event: run.first,
+                      speech: speechOf[run.first.id],
+                      speechKnown: speechKnown,
+                      onTap: () => showEventSheet(context, run.first),
+                    ),
             ),
         ],
       ],
@@ -246,7 +287,11 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
                 label: l.navAgenda,
                 count: events.where((e) => !e.isBusyOnly).length,
               ),
-              child: _ByDay(events: events, speechOf: speeches),
+              child: _ByDay(
+                events: events,
+                speechOf: speeches,
+                speechKnown: ref.watch(readsSpeechesProvider(office!)),
+              ),
             ),
         ],
       ),

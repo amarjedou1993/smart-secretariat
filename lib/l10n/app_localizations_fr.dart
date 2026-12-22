@@ -3877,7 +3877,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String speechesSubtitle(String head) {
-    return 'Les prochains discours de $head, prêts ou attendus';
+    return 'Les prochains discours du $head, prêts ou attendus';
   }
 
   @override
@@ -3977,7 +3977,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String programmeOf(String head) {
-    return 'Programme de $head';
+    return 'Programme du $head';
   }
 
   @override
@@ -4164,4 +4164,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get moduleSpeechesBody =>
       'Les discours en PDF, attachés aux événements du programme.';
+
+  @override
+  String get bringInShort => 'Appeler';
+
+  @override
+  String programmeBusyAt(String range) {
+    return 'Occupé, $range';
+  }
+
+  @override
+  String agendaConflictBusy(String time) {
+    return 'Ce créneau est déjà pris ($time).';
+  }
 }

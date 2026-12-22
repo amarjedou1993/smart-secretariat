@@ -21,7 +21,10 @@ class OfficeSwitch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
-    if (role == null || role.office != null) return const SizedBox.shrink();
+    // Members of staff work for neither office's desk: nothing to switch.
+    if (role == null || role.office != null || !role.canReceiveVisitors) {
+      return const SizedBox.shrink();
+    }
     if (!ref.watch(moduleOnProvider(AppModule.sgOffice))) {
       return const SizedBox.shrink();
     }

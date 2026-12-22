@@ -1044,8 +1044,16 @@ class _FadingRowState extends State<FadingRow> {
 /// « Tout voir → »: on hover the arrow slides on and an underline fades in
 /// under the words; 48 px high for touch.
 class LinkButton extends StatefulWidget {
-  const LinkButton({super.key, required this.label, required this.onPressed});
+  const LinkButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
   final String label;
+
+  /// For an action rather than a page: shown before the words, no arrow.
+  final IconData? icon;
   final VoidCallback? onPressed;
 
   @override
@@ -1074,26 +1082,40 @@ class _LinkButtonState extends State<LinkButton> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedDefaultTextStyle(
-            duration: still ? Duration.zero : t,
-            curve: Curves.easeOutCubic,
-            style: style!.copyWith(
-              decoration: TextDecoration.underline,
-              decorationThickness: 1.5,
-              decorationColor: Palette.text.withValues(alpha: _hover ? 1 : 0),
+          if (widget.icon != null) ...[
+            Icon(widget.icon, size: 18),
+            const SizedBox(width: Space.s),
+          ],
+          Flexible(
+            child: AnimatedDefaultTextStyle(
+              duration: still ? Duration.zero : t,
+              curve: Curves.easeOutCubic,
+              style: style!.copyWith(
+                decoration: TextDecoration.underline,
+                decorationThickness: 1.5,
+                decorationColor: Palette.text.withValues(alpha: _hover ? 1 : 0),
+              ),
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            child: Text(widget.label),
           ),
-          const SizedBox(width: Space.s),
-          AnimatedSlide(
-            duration: still ? Duration.zero : t,
-            curve: Curves.easeOutCubic,
-            offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
-            child: Icon(
-              rtl ? PhosphorIconsBold.arrowLeft : PhosphorIconsBold.arrowRight,
-              size: 16,
+          if (widget.icon == null) ...[
+            const SizedBox(width: Space.s),
+            AnimatedSlide(
+              duration: still ? Duration.zero : t,
+              curve: Curves.easeOutCubic,
+              offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
+              child: Icon(
+                rtl
+                    ? PhosphorIconsBold.arrowLeft
+                    : PhosphorIconsBold.arrowRight,
+                size: 16,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

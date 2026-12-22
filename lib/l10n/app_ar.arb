@@ -1191,5 +1191,8 @@
   "grantsSaved": "حُفظت الصلاحيات",
   "attachedSg": "يعمل لدى الأمين العام",
   "attachedSgHint": "يمكن للأمين العام استدعاؤه بلمسة واحدة.",
-  "moduleSpeechesBody": "الخطابات بصيغة PDF، مرفقة بأحداث البرنامج."
+  "moduleSpeechesBody": "الخطابات بصيغة PDF، مرفقة بأحداث البرنامج.",
+  "bringInShort": "استدعاء",
+  "programmeBusyAt": "مشغول، {range}",
+  "agendaConflictBusy": "هذا الوقت محجوز ({time})."
 }

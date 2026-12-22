@@ -644,14 +644,15 @@ class ConflictNote extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final end = start.add(Duration(minutes: minutes));
-    final (String, DateTime, DateTime)? clash;
+    // No name: someone else's appointment, only « Occupé » here.
+    final (String?, DateTime, DateTime)? clash;
     if (office case final o?) {
       clash = [
         for (final e
             in ref.watch(upcomingEventsProvider(o)).value ??
                 const <SharedEvent>[])
           if (e.id != exceptId && e.start.isBefore(end) && e.end.isAfter(start))
-            (e.title ?? l.programmeBusy, e.start, e.end),
+            (e.title, e.start, e.end),
       ].firstOrNull;
     } else {
       clash = [
@@ -666,6 +667,8 @@ class ConflictNote extends ConsumerWidget {
       ].firstOrNull;
     }
     if (clash == null) return const SizedBox.shrink();
+    final range = hmRange(context, clash.$2, clash.$3);
+    final name = clash.$1;
     return Padding(
       padding: const EdgeInsets.only(top: Space.s),
       child: Semantics(
@@ -683,10 +686,9 @@ class ConflictNote extends ConsumerWidget {
               const SizedBox(width: Space.s),
               Expanded(
                 child: Text(
-                  l.agendaConflict(
-                    isolate(clash.$1),
-                    hmRange(context, clash.$2, clash.$3),
-                  ),
+                  name == null
+                      ? l.agendaConflictBusy(range)
+                      : l.agendaConflict(isolate(name), range),
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.4,

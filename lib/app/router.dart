@@ -44,6 +44,7 @@ import '../features/wall/wall_screen.dart';
 import '../features/staff/my_space_screen.dart';
 import 'admin.dart' show settingsProvider;
 import 'providers.dart';
+import 'speeches.dart';
 
 /// Re-runs the router's redirect whenever the signed-in user changes.
 class _AuthListenable extends ChangeNotifier {
@@ -127,8 +128,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           !(role?.seesAgenda ?? false)) {
         return '/';
       }
-      // Staff have these two by permission; the page itself shows only what
-      // they are entrusted with, and the database refuses the rest.
+      // Staff have these two by permission. Until the permissions are read
+      // the page opens, and shows only what they allow.
+      if ((path == '/speeches' || path == '/programme') &&
+          (role?.onlyMySpace ?? false) &&
+          ref.read(myGrantsProvider).hasValue &&
+          !ref.read(entrustedPagesProvider).contains(path)) {
+        return '/';
+      }
       if (path == '/speeches' &&
           !((role?.canManageAgenda ?? false) || (role?.onlyMySpace ?? false))) {
         return '/';

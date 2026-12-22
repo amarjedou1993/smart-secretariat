@@ -57,9 +57,9 @@ abstract final class DemoSpeeches {
           children: [
             pw.Text(
               'Ouverture du Festival des villes anciennes',
-              style: pw.TextStyle(font: bold, fontSize: 22),
+              style: pw.TextStyle(font: bold, fontSize: 21),
             ),
-            pw.SizedBox(height: 28),
+            pw.SizedBox(height: 24),
             for (final p in _paragraphs)
               pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 16),

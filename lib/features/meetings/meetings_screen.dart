@@ -1247,38 +1247,6 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           ),
           ProtocolTimeNote(start: _start, minutes: _minutes),
           const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
-            onChanged: (v) => setState(() => _urgent = v),
-          ),
-          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-            const SizedBox(height: Space.s),
-            SpeechWantedSwitch(
-              value: _speech,
-              onChanged: (v) => setState(() => _speech = v),
-            ),
-          ],
-          const SizedBox(height: Space.l),
-          TextField(
-            controller: _location,
-            decoration: InputDecoration(
-              labelText: l.locationLabel,
-              prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
-            ),
-          ),
-          const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              for (final p in places)
-                ActionChip(
-                  label: Text(p),
-                  onPressed: () => setState(() => _location.text = p),
-                ),
-            ],
-          ),
-          const SizedBox(height: Space.l),
           Row(
             children: [
               Text(l.participants, style: text.labelSmall),
@@ -1343,6 +1311,38 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
                     onTap: () => _toggleOrgan(o),
                   ),
               ],
+            ),
+          ],
+          const SizedBox(height: Space.l),
+          TextField(
+            controller: _location,
+            decoration: InputDecoration(
+              labelText: l.locationLabel,
+              prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
+            ),
+          ),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: Space.s,
+            children: [
+              for (final p in places)
+                ActionChip(
+                  label: Text(p),
+                  onPressed: () => setState(() => _location.text = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
+          ),
+          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+            const SizedBox(height: Space.s),
+            SpeechWantedSwitch(
+              value: _speech,
+              onChanged: (v) => setState(() => _speech = v),
             ),
           ],
           const SizedBox(height: Space.l),

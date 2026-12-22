@@ -78,7 +78,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(findText('Conseillers').first);
       await tester.pumpAndSettle();
-      expect(find.byType(PersonCard), findsNWidgets(2));
+      expect(find.byType(PersonCard), findsNWidgets(3));
 
       await tester.ensureVisible(findText('Tous'));
       await tester.pumpAndSettle();

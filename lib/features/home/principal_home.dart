@@ -458,12 +458,16 @@ class _Calling extends ConsumerWidget {
         .watch(modulesOffProvider)
         .contains(AppModule.instructions);
     return BoxSection(
-      heading: Row(
+      // The link goes under the title when large letters leave no room.
+      heading: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(child: Text(l.bringIn, style: boxTitleStyle(context))),
+          Text(l.bringIn, style: boxTitleStyle(context)),
           if (spoken)
             LinkButton(
               label: l.voiceInstruction,
+              icon: PhosphorIconsBold.microphone,
               onPressed: () => showNewInstruction(context, spoken: true),
             ),
         ],

@@ -719,6 +719,27 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         _to.isNotEmpty &&
         !_recording &&
         !_busy;
+    // Spoken: who it is for comes right after the voice; writing is extra.
+    final written = [
+      TextField(
+        controller: _title,
+        autofocus: !widget.spoken,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: _voice == null && !widget.spoken
+              ? l.instructionTitle
+              : l.instructionTitleOptional,
+          hintText: l.instructionTitleHint,
+        ),
+      ),
+      const SizedBox(height: Space.m),
+      TextField(
+        controller: _details,
+        minLines: 2,
+        maxLines: 4,
+        decoration: InputDecoration(labelText: l.instructionDetails),
+      ),
+    ];
     return FormDialog(
       title: widget.spoken ? l.voiceInstruction : l.newInstruction,
       icon: widget.spoken
@@ -775,25 +796,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
             onRecording: (on) => setState(() => _recording = on),
           ),
           const SizedBox(height: Space.m),
-          TextField(
-            controller: _title,
-            autofocus: !widget.spoken,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: _voice == null
-                  ? l.instructionTitle
-                  : l.instructionTitleOptional,
-              hintText: l.instructionTitleHint,
-            ),
-          ),
-          const SizedBox(height: Space.m),
-          TextField(
-            controller: _details,
-            minLines: 2,
-            maxLines: 4,
-            decoration: InputDecoration(labelText: l.instructionDetails),
-          ),
-          const SizedBox(height: Space.l),
+          if (!widget.spoken) ...[...written, const SizedBox(height: Space.l)],
           Text(l.recipients, style: text.labelSmall),
           const SizedBox(height: Space.s),
           Wrap(
@@ -865,6 +868,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                   : () => setState(() => _due = null),
             ),
           ),
+          if (widget.spoken) ...[const SizedBox(height: Space.l), ...written],
         ],
       ),
     );

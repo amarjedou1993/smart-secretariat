@@ -14,6 +14,10 @@ import '../../app/reception.dart';
 import '../../app/summons.dart';
 import '../../app/staff.dart';
 import '../../app/admin.dart';
+import '../../app/router.dart' show routerProvider;
+import '../../app/sounds.dart';
+import '../../app/speeches.dart';
+import '../speeches/speeches_ui.dart' show openSpeech;
 import '../../app/meetings.dart';
 import '../meetings/meetings_screen.dart' show responseName, responseColor;
 import '../summons/summon_ui.dart';
@@ -29,6 +33,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import 'reception_ui.dart';
+import 'reminder_card.dart';
 import '../../core/photo.dart';
 import '../protocol/protocol_ui.dart';
 import '../staff/instructions_screen.dart'
@@ -98,6 +103,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
   final _myFolders = <String, FolderStatus>{};
   bool _myFoldersPrimed = false;
   DateTime? _foldersRemindedOn;
+  final _reminders = <Reminder>[];
   final _banners = <_Banner>[];
   final _timers = <String, Timer>{};
 
@@ -120,9 +126,11 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
 
   Role? get _role => ref.read(currentUserProvider).value?.role;
 
+  SoundService get _sounds => ref.read(soundServiceProvider);
+
   /// The minister or the SG: their phone rings only for what can't wait
-  /// (VIP arrival, « très urgent », urgent meeting request, meeting about to
-  /// start, a convocation's answer). The rest waits in « À décider ».
+  /// (VIP arrival, urgent, « très urgent », an event about to start, a
+  /// convocation's answer). The rest waits in « À décider ».
   bool get _quiet => _role?.isPrincipal ?? false;
 
   void _onVisits(List<Visit>? visits) {
@@ -151,7 +159,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             return;
           }
           HapticFeedback.heavyImpact();
-          ref.read(announcerProvider).chime(Tone.urgent);
+          _sounds.ring(AlertType.vip);
         });
         ref
             .read(devicePresenceProvider)
@@ -162,23 +170,37 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             );
         final ar = Localizations.localeOf(context).languageCode == 'ar';
         if (ref.read(settingsProvider).voice) {
-          ref
-              .read(announcerProvider)
-              .say(Cue.visitor(c!.id), languageCode: ar ? 'ar' : 'fr');
+          _sounds.ring(
+            AlertType.vip,
+            cue: Cue.visitor(c!.id),
+            languageCode: ar ? 'ar' : 'fr',
+          );
         } else {
-          ref.read(announcerProvider).chime(Tone.urgent);
+          _sounds.ring(AlertType.vip);
         }
       } else {
         // Unavailable: only VIP and diplomat arrivals reach the minister;
-        // the others still wait in the queue, in silence.
-        if (!ref.read(ministerAvailableProvider)) continue;
-        // The minister's phone stays quiet: the banner is enough.
-        if (c?.alert == AlertStyle.priority && !_quiet) {
-          ref.read(announcerProvider).chime(Tone.call);
+        // the others still wait in the queue, in silence. What the desk
+        // marked urgent comes through too: it cannot wait.
+        if (!v.urgent && !ref.read(ministerAvailableProvider)) continue;
+        if (v.urgent) {
+          HapticFeedback.heavyImpact();
+          _sounds.ring(AlertType.urgent);
+          ref
+              .read(devicePresenceProvider)
+              .notify(
+                AppLocalizations.of(context)
+                    .arrivalTitle(categoryName(context, c)),
+                v.visitorName,
+              );
         }
         _show(
           _arrivalBanner(v, c),
-          seconds: c?.alert == AlertStyle.priority ? 12 : 6,
+          seconds: v.urgent
+              ? 40
+              : c?.alert == AlertStyle.priority
+              ? 12
+              : 6,
         );
       }
     }
@@ -195,17 +217,25 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (!_seenNotices.add(n.id) || n.read) continue;
       final ctx = context;
       final l = AppLocalizations.of(ctx);
+      if (n.kind.isSpeech) {
+        _onSpeechNotice(n);
+        continue;
+      }
       if (n.audience.isPrincipal && n.kind != NoticeKind.delegated) {
         // Their agenda changed: the bell holds it; only VIP and diplomat
         // appointments show a banner, silent.
         final c = ref.read(visitorCategoryMapProvider)[n.categoryId];
-        if (c?.alert != AlertStyle.special) continue;
+        if (c?.alert != AlertStyle.special && !n.urgent) continue;
+        if (n.urgent) {
+          HapticFeedback.heavyImpact();
+          _sounds.ring(AlertType.urgent);
+        }
         _show(
           _Banner(
             id: n.id,
             title: l.navAgenda,
             body: noticeText(ctx, n),
-            color: Palette.gold,
+            color: n.urgent ? Palette.urgent : Palette.gold,
             icon: switch (n.kind) {
               NoticeKind.cancelled => PhosphorIconsBold.calendarX,
               NoticeKind.rescheduled => PhosphorIconsBold.clockClockwise,
@@ -239,8 +269,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       for (final x in all) {
         _summonStatus[x.id] = x.status;
         // An unanswered summons still rings after a restart.
-        if (!(x.toPersonId == user?.personId &&
-            x.status == SummonStatus.sent)) {
+        if (!(x.isFor(user) && x.status == SummonStatus.sent)) {
           _seenSummons.add(x.id);
         }
       }
@@ -251,7 +280,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       final before = _summonStatus[x.id];
       _summonStatus[x.id] = x.status;
       // Called in: full screen, chime and voice.
-      if (x.toPersonId == user?.personId &&
+      if (x.isFor(user) &&
           x.status == SummonStatus.sent &&
           _seenSummons.add(x.id)) {
         HapticFeedback.heavyImpact();
@@ -263,28 +292,27 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
               l.summonAlertBody(headOfHost(l, x.hostId)),
             );
         if (ref.read(settingsProvider).voice) {
-          ref
-              .read(announcerProvider)
-              .say(
-                x.hostId == Office.sg.hostId ? Cue.summonSg : Cue.summon,
-                languageCode: ar ? 'ar' : 'fr',
-              );
+          _sounds.ring(
+            AlertType.summons,
+            cue: x.hostId == Office.sg.hostId ? Cue.summonSg : Cue.summon,
+            languageCode: ar ? 'ar' : 'fr',
+          );
         } else {
-          ref.read(announcerProvider).chime(Tone.urgent);
+          _sounds.ring(AlertType.summons);
         }
       }
       // Withdrawn while ringing.
       if (_summon?.id == x.id && !x.isOpen) setState(() => _summon = null);
       // The minister's side: the answer comes back.
       if ((user?.role.canSummon ?? false) &&
-          x.toPersonId != user?.personId &&
+          !x.isFor(user) &&
           x.hostId == ref.read(hostIdProvider) &&
           before != null &&
           before != x.status &&
           (x.status == SummonStatus.coming ||
               x.status == SummonStatus.delayed ||
               x.status == SummonStatus.unavailable)) {
-        ref.read(announcerProvider).chime();
+        _sounds.ring(AlertType.update);
         _show(
           _Banner(
             id: 'reply-${x.id}-${x.status.name}',
@@ -331,14 +359,16 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         HapticFeedback.heavyImpact();
         if (ref.read(settingsProvider).voice) {
           final ar = Localizations.localeOf(context).languageCode == 'ar';
-          ref
-              .read(announcerProvider)
-              .say(Cue.meetingRequestUrgent, languageCode: ar ? 'ar' : 'fr');
+          _sounds.ring(
+            AlertType.urgent,
+            cue: Cue.meetingRequestUrgent,
+            languageCode: ar ? 'ar' : 'fr',
+          );
         } else {
-          ref.read(announcerProvider).chime(Tone.urgent);
+          _sounds.ring(AlertType.urgent);
         }
       } else {
-        ref.read(announcerProvider).chime(Tone.call);
+        _sounds.ring(r.urgent ? AlertType.urgent : AlertType.update);
       }
       ref.read(devicePresenceProvider).notify(title, body);
       _show(
@@ -381,8 +411,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         i.toName,
         instructionStatusName(l, i.status),
       );
-      final full = '$body\n${i.title}';
-      ref.read(announcerProvider).chime();
+      final full = '$body\n${instructionName(l, i)}';
+      _sounds.ring(AlertType.update);
       ref.read(devicePresenceProvider).notify(l.instructionUpdateAlert, full);
       _show(
         _Banner(
@@ -422,7 +452,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             _Banner(
               id: 'due-soon',
               title: l.dueSoonAlert,
-              body: soon.map((i) => i.title).join('\n'),
+              body: soon.map((i) => instructionName(l, i)).join('\n'),
               color: Palette.alert,
               icon: PhosphorIconsBold.hourglassMedium,
             ),
@@ -444,10 +474,14 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           ? l.newInstructionAlert(headOfHost(l, i.hostId))
           : l.instructionUpdateAlert;
       final body = sentBack && i.reviewNote != null
-          ? '${i.title}\n${l.sentBackLabel(i.reviewNote!)}'
-          : i.title;
+          ? '${instructionName(l, i)}\n${l.sentBackLabel(i.reviewNote!)}'
+          : instructionName(l, i);
       HapticFeedback.heavyImpact();
-      ref.read(announcerProvider).chime(Tone.call);
+      _sounds.ring(
+        i.priority == InstructionPriority.urgent
+            ? AlertType.urgent
+            : AlertType.update,
+      );
       ref.read(devicePresenceProvider).notify(title, body);
       _show(
         _Banner(
@@ -497,7 +531,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       }
       final full = r.note == null ? body : '$body\n« ${r.note} »';
       HapticFeedback.heavyImpact();
-      ref.read(announcerProvider).chime();
+      _sounds.ring(AlertType.update);
       ref.read(devicePresenceProvider).notify(l.audienceAnswerAlert, full);
       _show(
         _Banner(
@@ -552,7 +586,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           '${m.title}\n\u2068${dayAndTime(context, m.start)}\u2069'
           '${m.location == null ? '' : '  ·  ${m.location}'}';
       HapticFeedback.heavyImpact();
-      ref.read(announcerProvider).chime();
+      _sounds.ring(m.urgent ? AlertType.urgent : AlertType.update);
       ref.read(devicePresenceProvider).notify(title, body);
       _show(
         _Banner(
@@ -614,94 +648,189 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     }
   }
 
-  /// Fifteen minutes before: every invitee who is coming, and the minister.
-  void _remindMeetings(DateTime now) {
+  /// Before each event ([AppSettings.reminderMinutes], 10 by default):
+  /// every invitee who is coming to a meeting, and, for the office's own
+  /// agenda, its head and its secretariat.
+  void _remind(DateTime now) {
     final role = _role;
     final personId = ref.read(currentUserProvider).value?.personId;
-    final candidates = <Meeting>[
+    final settings = ref.read(settingsProvider);
+    final lead = settings.reminderMinutes;
+    bool soon(DateTime start) {
+      final left = start.difference(now);
+      return !left.isNegative && left <= Duration(minutes: lead);
+    }
+
+    final meetings = <Meeting>[
       ...?ref.read(myMeetingsProvider).value,
       if (role?.isPrincipal ?? false) ...?ref.read(meetingsProvider).value,
     ];
-    final l = AppLocalizations.of(context);
-    final lead = ref.read(settingsProvider).reminderMinutes;
-    for (final m in candidates) {
-      if (m.cancelled || _reminded.contains(m.id)) continue;
-      final left = m.start.difference(now);
-      if (left.isNegative || left > Duration(minutes: lead)) continue;
+    for (final m in meetings) {
+      if (m.cancelled || !soon(m.start)) continue;
       final mine = personId == null ? null : m.inviteeOf(personId);
       if (mine != null &&
           (mine.response == MeetingResponse.absent ||
               mine.response == MeetingResponse.represented)) {
         continue;
       }
-      _reminded.add(m.id);
-      final body =
-          '${m.title}\n${hm(context, m.start)}'
-          '${m.location == null ? '' : '  ·  ${m.location}'}';
-      HapticFeedback.heavyImpact();
-      if (ref.read(settingsProvider).voice) {
-        ref
-            .read(announcerProvider)
-            .say(
-              Cue.meetingSoon,
-              languageCode: _isAr() ? 'ar' : 'fr',
-              times: 1,
-            );
-      } else {
-        ref.read(announcerProvider).chime(Tone.call);
-      }
-      ref.read(devicePresenceProvider).notify(l.meetingSoon(lead), body);
-      _show(
-        _Banner(
-          id: 'meetsoon-${m.id}',
-          title: l.meetingSoon(lead),
-          body: body,
-          color: Palette.gold,
-          icon: PhosphorIconsBold.alarm,
+      _addReminder(
+        Reminder(
+          key: 'meet-${m.id}-${m.start.millisecondsSinceEpoch}',
+          event: SharedEvent.ofMeeting(m),
+          alert: m.urgent ? AlertType.urgent : AlertType.meeting,
+          lead: lead,
         ),
-        seconds: 60,
+      );
+    }
+    if (role?.canManageAgenda ?? false) {
+      final categories = ref.read(visitorCategoryMapProvider);
+      final agenda =
+          ref.read(todayAgendaProvider).value ?? const <Appointment>[];
+      for (final a in agenda) {
+        if (a.status != AppointmentStatus.scheduled || !soon(a.start)) continue;
+        final category = categories[a.categoryId];
+        _addReminder(
+          Reminder(
+            key: 'appt-${a.id}-${a.start.millisecondsSinceEpoch}',
+            event: SharedEvent.ofAppointment(a),
+            alert: a.urgent
+                ? AlertType.urgent
+                : !a.kind.isVisit
+                ? AlertType.protocol
+                : category?.alert == AlertStyle.special
+                ? AlertType.vip
+                : AlertType.meeting,
+            lead: lead,
+            category: a.kind.isVisit ? category : null,
+          ),
+        );
+      }
+    }
+    // Begun and never answered, cancelled or moved: it leaves by itself.
+    final old = [
+      for (final r in _reminders)
+        if (now.difference(r.event.start) > const Duration(minutes: 5) ||
+            !_stands(r.event))
+          r,
+    ];
+    if (old.isNotEmpty) setState(() => _reminders.removeWhere(old.contains));
+    _remindSpeeches(now);
+  }
+
+  /// Still in the calendar, at the same time?
+  bool _stands(SharedEvent e) => e.meeting
+      ? [
+          ...?ref.read(myMeetingsProvider).value,
+          ...?ref.read(meetingsProvider).value,
+        ].any((m) => m.id == e.id && !m.cancelled && m.start == e.start)
+      : (ref.read(todayAgendaProvider).value ?? const <Appointment>[]).any(
+          (a) => a.id == e.id && a.isActive && a.start == e.start,
+        );
+
+  void _addReminder(Reminder r) {
+    if (_reminded.add(r.key)) _ringReminder(r);
+  }
+
+  void _ringReminder(Reminder r) {
+    final l = AppLocalizations.of(context);
+    final e = r.event;
+    HapticFeedback.heavyImpact();
+    if (e.meeting && ref.read(settingsProvider).voice) {
+      _sounds.ring(
+        r.alert,
+        cue: Cue.meetingSoon,
+        languageCode: _isAr() ? 'ar' : 'fr',
+        times: 1,
+      );
+    } else {
+      _sounds.ring(r.alert);
+    }
+    ref
+        .read(devicePresenceProvider)
+        .notify(
+          e.meeting ? l.meetingSoon(r.lead) : l.appointmentSoon(r.lead),
+          '${e.title}\n${facts([hm(context, e.start), e.location])}',
+        );
+    setState(() {
+      _reminders
+        ..add(r)
+        ..sort((a, b) => a.event.start.compareTo(b.event.start));
+    });
+  }
+
+  void _closeReminder(Reminder r) {
+    ref.read(announcerProvider).stop();
+    setState(() => _reminders.remove(r));
+  }
+
+  void _snooze(Reminder r) {
+    _closeReminder(r);
+    final id = 'snooze-${r.key}';
+    _timers[id]?.cancel();
+    _timers[id] = Timer(const Duration(minutes: 5), () {
+      _timers.remove(id);
+      if (mounted && _stands(r.event)) _ringReminder(r);
+    });
+  }
+
+  /// Half an hour before an event whose speech has not come: the
+  /// secretariat and the people who write it.
+  void _remindSpeeches(DateTime now) {
+    if (_quiet) return;
+    for (final e in ref.read(missingSpeechesProvider)) {
+      final left = e.start.difference(now);
+      if (left.isNegative || left > const Duration(minutes: 30)) continue;
+      _speechMissing(
+        e.id,
+        AppLocalizations.of(context)
+            .noticeSpeechMissing(e.title ?? '', dayAndTime(context, e.start)),
       );
     }
   }
 
-  /// The same lead before each appointment of the office's agenda: the
-  /// secretariat gets a soft bell to prepare the welcome; the Minister or
-  /// SG a silent banner (their quiet rule), a bell only for VIP/diplomats.
-  void _remindAppointments(DateTime now) {
-    final role = _role;
-    if (!(role?.canManageAgenda ?? false)) return;
+  void _speechMissing(String eventId, String body) {
+    // Once, whether this device or the server saw it first.
+    if (!_reminded.add('speech-$eventId')) return;
     final l = AppLocalizations.of(context);
-    final lead = ref.read(settingsProvider).reminderMinutes;
-    final categories = ref.read(visitorCategoryMapProvider);
-    for (final a in ref.read(todayAgendaProvider).value ?? const []) {
-      final key = 'appt-${a.id}-${a.start.millisecondsSinceEpoch}';
-      if (a.status != AppointmentStatus.scheduled || _reminded.contains(key)) {
-        continue;
-      }
-      final left = a.start.difference(now);
-      if (left.isNegative || left > Duration(minutes: lead)) continue;
-      _reminded.add(key);
-      final category = categories[a.categoryId];
-      final special = category?.alert == AlertStyle.special;
-      final body =
-          '${a.visitorName}\n${hm(context, a.start)}'
-          '${category == null ? '' : '  ·  ${categoryName(context, category)}'}';
-      HapticFeedback.mediumImpact();
-      if (!(role?.isPrincipal ?? false) || special) {
-        ref.read(announcerProvider).chime(Tone.soft);
-      }
-      ref.read(devicePresenceProvider).notify(l.appointmentSoon(lead), body);
-      _show(
-        _Banner(
-          id: 'apptsoon-$key',
-          title: l.appointmentSoon(lead),
-          body: body,
-          color: categoryColor(category),
-          icon: PhosphorIconsBold.clock,
-        ),
-        seconds: 30,
-      );
+    HapticFeedback.heavyImpact();
+    _sounds.ring(AlertType.urgent);
+    ref.read(devicePresenceProvider).notify(l.speechMissing, body);
+    _show(
+      _Banner(
+        id: 'speech-$eventId',
+        title: l.speechMissing,
+        body: body,
+        color: Palette.urgent,
+        icon: PhosphorIconsBold.fileDashed,
+      ),
+      seconds: 60,
+    );
+  }
+
+  void _onSpeechNotice(Notice n) {
+    final body = noticeText(context, n);
+    if (n.kind == NoticeKind.speechMissing) {
+      _speechMissing(n.appointmentId ?? n.id, body);
+      return;
     }
+    final l = AppLocalizations.of(context);
+    if (n.urgent) {
+      HapticFeedback.heavyImpact();
+      _sounds.ring(AlertType.urgent);
+    } else if (!_quiet) {
+      _sounds.ring(AlertType.update);
+    }
+    ref.read(devicePresenceProvider).notify(l.navSpeeches, body);
+    _show(
+      _Banner(
+        id: n.id,
+        title: l.navSpeeches,
+        body: body,
+        color: n.urgent ? Palette.urgent : Palette.ok,
+        icon: PhosphorIconsBold.filePdf,
+      ),
+      seconds: n.urgent ? 40 : 12,
+    );
   }
 
   bool _isAr() => Localizations.localeOf(context).languageCode == 'ar';
@@ -740,14 +869,16 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         if (very) {
           HapticFeedback.heavyImpact();
           if (ref.read(settingsProvider).voice) {
-            ref
-                .read(announcerProvider)
-                .say(Cue.folderVeryUrgent, languageCode: ar ? 'ar' : 'fr');
+            _sounds.ring(
+              AlertType.urgent,
+              cue: Cue.folderVeryUrgent,
+              languageCode: ar ? 'ar' : 'fr',
+            );
           } else {
-            ref.read(announcerProvider).chime(Tone.urgent);
+            _sounds.ring(AlertType.urgent);
           }
         } else {
-          ref.read(announcerProvider).chime(Tone.call);
+          _sounds.ring(AlertType.folder);
         }
         ref.read(devicePresenceProvider).notify(title, body);
         _show(
@@ -765,7 +896,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       if (!desk) continue;
       if (f.isWanted && !before.isWanted) {
         HapticFeedback.heavyImpact();
-        ref.read(announcerProvider).chime(Tone.call);
+        _sounds.ring(AlertType.folder);
         ref
             .read(devicePresenceProvider)
             .notify(l.alertFolderWanted(headOfHost(l, f.hostId)), body);
@@ -785,7 +916,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
               f.status == FolderStatus.returned)) {
         final signed = f.status == FolderStatus.signed;
         final title = signed ? l.alertFolderSigned : l.alertFolderReturned;
-        ref.read(announcerProvider).chime();
+        _sounds.ring(AlertType.folder);
         ref.read(devicePresenceProvider).notify(title, body);
         _show(
           _Banner(
@@ -827,7 +958,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       final body = f.remark == null
           ? f.subject
           : '${f.subject}\n« ${f.remark} »';
-      ref.read(announcerProvider).chime();
+      _sounds.ring(AlertType.folder);
       ref.read(devicePresenceProvider).notify(title, body);
       _show(
         _Banner(
@@ -924,6 +1055,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     _myMeetings.clear();
     _meetings.clear();
     _reminded.clear();
+    _reminders.clear();
   }
 
   void _restartFolders() {
@@ -972,11 +1104,15 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
     );
     ref.listen(myMeetingsProvider, (_, next) => _onMyMeetings(_settled(next)));
     ref.listen(meetingsProvider, (_, next) => _onMeetings(_settled(next)));
-    // Kept alive so the minute tick can read today's appointments.
-    ref.listen(todayAgendaProvider, (_, _) {});
+    // Opened, or an appointment added, minutes before it starts: the
+    // reminder does not wait for the next minute.
+    ref.listen(todayAgendaProvider, (_, next) {
+      if (next.hasValue) _remind(ref.read(clockProvider)());
+    });
+    ref.listen(missingSpeechesProvider, (_, _) {});
+    ref.listen(soundsProvider, (_, _) {});
     ref.listen(minuteProvider, (_, now) {
-      _remindMeetings(now);
-      _remindAppointments(now);
+      _remind(now);
       _remindFolders(now);
     });
     ref.listen(foldersProvider, (_, next) => _onFolders(_settled(next)));
@@ -1035,11 +1171,32 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      // What starts soon stays on top until it is answered.
+                      for (final r in _reminders.take(phone ? 1 : 2))
+                        ReminderCard(
+                          key: ValueKey('reminder-${r.key}'),
+                          reminder: r,
+                          onDone: () => _closeReminder(r),
+                          onSnooze: () => _snooze(r),
+                          onRead: (s) {
+                            _closeReminder(r);
+                            // This sits above the pages: the PDF opens on
+                            // their navigator.
+                            final pages = ref
+                                .read(routerProvider)
+                                .configuration
+                                .navigatorKey
+                                .currentContext;
+                            if (pages != null) openSpeech(pages, s);
+                          },
+                        ),
                       // Phones: one banner at a time (it spans the width,
                       // more would cover the page), swiped up to dismiss
                       // like Android's own; wide screens: three, swiped
                       // sideways.
-                      for (final b in _banners.take(phone ? 1 : 3))
+                      for (final b in _banners.take(
+                        phone ? (_reminders.isEmpty ? 1 : 0) : 3,
+                      ))
                         Dismissible(
                           key: ValueKey('banner-${b.id}'),
                           direction: phone

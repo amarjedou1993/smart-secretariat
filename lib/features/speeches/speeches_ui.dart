@@ -121,7 +121,8 @@ class SpeechBox extends ConsumerWidget {
                 icon: const Icon(PhosphorIconsBold.bookOpenText, size: 18),
                 onPressed: () => openSpeech(context, current),
               ),
-            ] else ...[
+            ] else if (ref.watch(mayAddEventsProvider(office))) ...[
+              // For the office, not for the writer it speaks of.
               const SizedBox(height: Space.s),
               Text(l.speechWantedHint, style: text.bodySmall),
             ],
@@ -456,9 +457,19 @@ class _UploadState extends ConsumerState<_Upload> {
 /// One event of an office's calendar, seen by the people entrusted with it.
 /// A time that is only « Occupé » is a quiet line, not a card.
 class EventRow extends StatelessWidget {
-  const EventRow({super.key, required this.event, this.speech, this.onTap});
+  const EventRow({
+    super.key,
+    required this.event,
+    this.speech,
+    this.speechKnown = true,
+    this.onTap,
+  });
   final SharedEvent event;
   final Speech? speech;
+
+  /// False for the people who may not see speeches: an event would
+  /// otherwise look as if its speech were still missing.
+  final bool speechKnown;
   final VoidCallback? onTap;
 
   @override
@@ -466,43 +477,32 @@ class EventRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final e = event;
-    final time = SizedBox(
-      width: 64,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            hm(context, e.start),
-            style: text.titleMedium?.copyWith(
-              fontFamily: Fonts.serif,
-              fontFeatures: serifFeatures,
-              color: e.isBusyOnly ? Palette.muted : Palette.text,
-            ),
-          ),
-          Text(
-            duration(l, Duration(minutes: e.minutes)),
-            style: text.bodySmall,
-          ),
-        ],
-      ),
+    final hours = text.titleMedium?.copyWith(
+      fontFamily: Fonts.serif,
+      fontFeatures: serifFeatures,
     );
-    if (e.isBusyOnly) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.m,
-          vertical: Space.s,
-        ),
-        child: Row(
-          children: [
-            time,
-            const SizedBox(width: Space.sm),
-            Icon(PhosphorIconsBold.lockSimple, size: 16, color: Palette.muted),
-            const SizedBox(width: Space.s),
-            Expanded(child: Text(l.programmeBusy, style: text.bodyMedium)),
-          ],
-        ),
-      );
-    }
+    final length = duration(l, Duration(minutes: e.minutes));
+    final pills = Wrap(
+      spacing: Space.s,
+      runSpacing: Space.xs,
+      children: [
+        EventKindPill(e.kind),
+        if (speechKnown && (speech != null || e.speechWanted))
+          SpeechPill(speech: speech),
+        if (e.urgent || (speech?.urgent ?? false)) const UrgentPill(),
+      ],
+    );
+    final caret = Icon(
+      Directionality.of(context) == TextDirection.rtl
+          ? PhosphorIconsBold.caretLeft
+          : PhosphorIconsBold.caretRight,
+      size: 18,
+      color: Palette.muted,
+    );
+    final name = NameText(e.title!, maxLines: 2, style: text.titleMedium);
+    final place = e.location == null
+        ? null
+        : NameText(e.location!, maxLines: 1, style: text.bodySmall);
     return Pressable(
       onTap: onTap,
       radius: Radii.inner,
@@ -518,41 +518,112 @@ class EventRow extends StatelessWidget {
             boxShadow: Elevation.card,
           ),
         ),
-        child: Row(
-          children: [
-            time,
-            const SizedBox(width: Space.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  NameText(e.title!, maxLines: 2, style: text.titleMedium),
-                  if (e.location != null)
-                    NameText(e.location!, maxLines: 1, style: text.bodySmall),
-                  const SizedBox(height: Space.s),
-                  Wrap(
-                    spacing: Space.s,
-                    runSpacing: Space.xs,
-                    children: [
-                      EventKindPill(e.kind),
-                      if (speech != null || e.speechWanted)
-                        SpeechPill(speech: speech),
-                      if (e.urgent || (speech?.urgent ?? false))
-                        const UrgentPill(),
-                    ],
-                  ),
-                ],
+        child: LayoutBuilder(
+          builder: (context, box) => box.maxWidth < 420
+              // Phones: the time above, so the words keep the full width.
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(hm(context, e.start), style: hours),
+                        const SizedBox(width: Space.s),
+                        Expanded(child: Text(length, style: text.bodySmall)),
+                        caret,
+                      ],
+                    ),
+                    const SizedBox(height: Space.xs),
+                    name,
+                    ?place,
+                    const SizedBox(height: Space.s),
+                    pills,
+                  ],
+                )
+              : Row(
+                  children: [
+                    SizedBox(
+                      width: 64,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(hm(context, e.start), style: hours),
+                          Text(length, style: text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          name,
+                          ?place,
+                          const SizedBox(height: Space.s),
+                          pills,
+                        ],
+                      ),
+                    ),
+                    caret,
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The hours already taken, side by side: one sees when the head of the
+/// office is free, and nothing else.
+class BusyRow extends StatelessWidget {
+  const BusyRow({super.key, required this.events});
+  final List<SharedEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.xs,
+        vertical: Space.xs,
+      ),
+      child: Wrap(
+        spacing: Space.s,
+        runSpacing: Space.s,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                PhosphorIconsBold.lockSimple,
+                size: 16,
+                color: Palette.muted,
+              ),
+              const SizedBox(width: Space.s),
+              Text(l.programmeBusy, style: text.bodyMedium),
+            ],
+          ),
+          for (final e in events)
+            Semantics(
+              label: l.programmeBusyAt(hmRange(context, e.start, e.end)),
+              excludeSemantics: true,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.sm,
+                  vertical: Space.s,
+                ),
+                decoration: BoxDecoration(
+                  color: Palette.inner,
+                  borderRadius: BorderRadius.circular(Radii.chip),
+                ),
+                child: Text(
+                  hmRange(context, e.start, e.end),
+                  style: text.labelMedium,
+                ),
               ),
             ),
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsBold.caretLeft
-                  : PhosphorIconsBold.caretRight,
-              size: 18,
-              color: Palette.muted,
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -657,7 +728,7 @@ class _EventSheet extends ConsumerWidget {
           fact(
             PhosphorIconsBold.clock,
             facts([
-              dayAndTime(context, e.start),
+              shortDay(context, e.start),
               hmRange(context, e.start, e.end),
             ]),
           ),
