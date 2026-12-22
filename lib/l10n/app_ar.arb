@@ -1275,5 +1275,15 @@
   "devicesOfTotal": "{online} من {total}",
   "accountYou": "أنت",
   "copyCode": "نسخ الرمز",
-  "codeCopied": "تم نسخ الرمز"
+  "codeCopied": "تم نسخ الرمز",
+  "priorityHint": "الدرجة 5 تمر أولًا في قاعة الانتظار.",
+  "needsDetailLabel": "تحديد الفئة كتابةً",
+  "needsDetailHint": "يكتب الاستقبال من هو الزائر، كما في «أخرى».",
+  "folderDetailTitle": "ملف التوقيع",
+  "audienceDetailTitle": "مقابلة",
+  "instructionDetailTitle": "تعليمة",
+  "wishedTimes": "الأوقات المرغوبة",
+  "errVoice": "سجّل التعليمة أو اكتبها.",
+  "errInstruction": "اكتب التعليمة.",
+  "errRecipients": "اختر شخصًا واحدًا على الأقل."
 }

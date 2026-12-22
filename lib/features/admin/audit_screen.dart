@@ -322,18 +322,11 @@ class _AreaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      avatar: icon == null
-          ? null
-          : Icon(
-              icon,
-              size: 16,
-              color: selected ? Palette.onInk : Palette.text,
-            ),
-      label: Text(label),
+    return Choice(
+      label: label,
       selected: selected,
-      showCheckmark: false,
       onSelected: (_) => onTap(),
+      icon: icon,
     );
   }
 }

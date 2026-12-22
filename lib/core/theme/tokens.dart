@@ -102,9 +102,10 @@ abstract final class Palette {
   static Color get violet => _s.violet;
   static Color get scrim => _s.scrim;
 
-  /// A soft wash of [c] on the current box (badges, chips, icon tiles).
+  /// A soft wash of [c] on a white box (badges, chips, icon tiles). Solid,
+  /// so that it is as clear on the grey page as on the box.
   static Color soft(Color c, [double alpha = .12]) =>
-      c.withValues(alpha: alpha);
+      Color.alphaBlend(c.withValues(alpha: alpha), _s.card);
 
   // ---- Older names, mapped ----
   /// Page background.

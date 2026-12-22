@@ -86,23 +86,17 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
       return Semantics(
         inMutuallyExclusiveGroup: true,
         checked: on,
-        child: ChoiceChip(
-          avatar: Icon(
-            s == silentSound ? AppIcons.speakerSlash : AppIcons.speakerHigh,
-            size: 16,
-            color: on ? Palette.onInk : Palette.muted,
-          ),
-          label: Text(soundName(l, s)),
-          // Inside a white box, so grey.
-          backgroundColor: Palette.fill,
+        child: Choice(
+          label: soundName(l, s),
           selected: on,
-          showCheckmark: false,
           onSelected: (_) {
             HapticFeedback.selectionClick();
             final a = ref.read(announcerProvider);
             s == silentSound ? a.stop() : a.play(s);
             ref.read(soundServiceProvider).choose(t, s);
           },
+          icon: s == silentSound ? AppIcons.speakerSlash : AppIcons.speakerHigh,
+          backgroundColor: Palette.fill,
         ),
       );
     }

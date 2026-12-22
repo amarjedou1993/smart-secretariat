@@ -4478,4 +4478,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get codeCopied => 'Code copié';
+
+  @override
+  String get priorityHint => '5 passe en premier dans la salle d’attente.';
+
+  @override
+  String get needsDetailLabel => 'Préciser à la main';
+
+  @override
+  String get needsDetailHint =>
+      'L’accueil écrit qui est le visiteur, comme pour « Autre ».';
+
+  @override
+  String get folderDetailTitle => 'Parapheur';
+
+  @override
+  String get audienceDetailTitle => 'Audience';
+
+  @override
+  String get instructionDetailTitle => 'Instruction';
+
+  @override
+  String get wishedTimes => 'Moments souhaités';
+
+  @override
+  String get errVoice => 'Enregistrez l\'instruction, ou écrivez-la.';
+
+  @override
+  String get errInstruction => 'Écrivez l\'instruction.';
+
+  @override
+  String get errRecipients => 'Choisissez au moins une personne.';
 }

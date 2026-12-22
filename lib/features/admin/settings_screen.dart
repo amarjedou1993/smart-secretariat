@@ -232,19 +232,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               (ModulePack.cabinet, l.packCabinet),
               (ModulePack.full, l.packFull),
             ])
-              ChoiceChip(
-                label: Text(label),
+              Choice(
+                label: label,
                 selected: pack == p,
-                showCheckmark: false,
                 onSelected: (_) => _setPack(p),
               ),
             if (pack == null)
-              ChoiceChip(
-                label: Text(l.packCustom),
-                selected: true,
-                showCheckmark: false,
-                onSelected: (_) {},
-              ),
+              Choice(label: l.packCustom, selected: true, onSelected: (_) {}),
           ],
         ),
         const SizedBox(height: Space.s),
@@ -537,10 +531,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   runSpacing: chipLines(context),
                   children: [
                     for (final m in const [5, 10, 15, 30])
-                      ChoiceChip(
-                        label: Text(l.minutesShort(m)),
+                      Choice(
+                        label: l.minutesShort(m),
                         selected: _reminder == m,
-                        showCheckmark: false,
                         onSelected: (_) {
                           HapticFeedback.selectionClick();
                           setState(() => _reminder = m);
@@ -595,21 +588,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 padding: const EdgeInsetsDirectional.only(
                                   end: Space.s,
                                 ),
-                                child: ChoiceChip(
-                                  avatar: Icon(
-                                    icon,
-                                    size: 16,
-                                    color: i == at
-                                        ? Palette.onInk
-                                        : Palette.gold,
-                                  ),
-                                  label: Text(title),
+                                child: Choice(
+                                  label: title,
                                   selected: i == at,
-                                  showCheckmark: false,
                                   onSelected: (_) {
                                     HapticFeedback.selectionClick();
                                     setState(() => _section = i);
                                   },
+                                  icon: icon,
                                 ),
                               ),
                           ],

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/boxes.dart';
-import '../directory/people_pick.dart' show RoundTick;
 
 import '../../core/theme/app_icons.dart';
 
@@ -261,6 +260,8 @@ class _EditorState extends ConsumerState<_Editor> {
   late bool _bypass = widget.existing?.bypassDoNotDisturb ?? false;
   late bool _notify = widget.existing?.notifySecretariatOnReschedule ?? false;
 
+  late bool _detail = widget.existing?.needsDetail ?? false;
+
   @override
   void dispose() {
     _fr.dispose();
@@ -292,7 +293,7 @@ class _EditorState extends ConsumerState<_Editor> {
             sound: widget.existing?.sound ?? 'standard',
             bypassDoNotDisturb: _bypass,
             notifySecretariatOnReschedule: _notify,
-            needsDetail: widget.existing?.needsDetail ?? false,
+            needsDetail: _detail,
           ),
         );
     if (mounted) Navigator.of(context).pop();
@@ -318,6 +319,10 @@ class _EditorState extends ConsumerState<_Editor> {
       priority: _priority,
       alert: _alert,
     );
+
+    final text = Theme.of(context).textTheme;
+    final hint = text.bodySmall;
+    final strong = text.titleMedium?.copyWith(fontSize: 15, height: 1.3);
 
     return FormDialog(
       title: widget.existing == null
@@ -363,65 +368,55 @@ class _EditorState extends ConsumerState<_Editor> {
               ],
             ),
             const SizedBox(height: Space.l),
-            Row(
+            FormLabel(l.priorityLabel),
+            const SizedBox(height: Space.xs),
+            ChipLines(
               children: [
-                FormLabel(l.priorityLabel),
-                const Spacer(),
-                PriorityDots(value: _priority),
+                for (var n = 1; n <= 5; n++)
+                  Choice(
+                    label: '$n',
+                    selected: _priority == n,
+                    onSelected: (_) => setState(() => _priority = n),
+                  ),
               ],
             ),
-            Slider(
-              value: _priority.toDouble(),
-              min: 1,
-              max: 5,
-              divisions: 4,
-              label: '$_priority',
-              onChanged: (v) => setState(() => _priority = v.round()),
-            ),
-            const SizedBox(height: Space.m),
+            Text(l.priorityHint, style: hint),
+            const SizedBox(height: Space.l),
             FormLabel(l.alertLabel),
-            const SizedBox(height: Space.s),
-            Container(
-              decoration: cardDecoration(context),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final a in AlertStyle.values) ...[
-                    if (a.index > 0)
-                      Divider(
-                        height: 1,
-                        color: Palette.line,
-                        indent: Space.m,
-                        endIndent: Space.m,
-                      ),
-                    _AlertOption(
-                      style: a,
-                      selected: _alert == a,
-                      onTap: () => setState(() {
-                        _alert = a;
-                        if (a == AlertStyle.special) {
-                          _bypass = true;
-                          _notify = true;
-                        }
-                      }),
-                    ),
-                  ],
-                ],
-              ),
+            const SizedBox(height: Space.xs),
+            ChipLines(
+              children: [
+                for (final a in AlertStyle.values)
+                  Choice(
+                    label: alertName(l, a),
+                    selected: _alert == a,
+                    onSelected: (_) => setState(() {
+                      _alert = a;
+                      _bypass = a == AlertStyle.special;
+                      if (_bypass) _notify = true;
+                    }),
+                  ),
+              ],
             ),
-            const SizedBox(height: Space.s),
+            Text(switch (_alert) {
+              AlertStyle.standard => l.alertStandardHelp,
+              AlertStyle.priority => l.alertPriorityHelp,
+              AlertStyle.special => l.alertSpecialHelp,
+            }, style: hint),
+            const SizedBox(height: Space.l),
             FieldGroup(
               children: [
                 SwitchRow(
-                  value: _bypass,
-                  onChanged: (v) => setState(() => _bypass = v),
-                  title: Text(l.bypassDndLabel),
+                  value: _detail,
+                  onChanged: (v) => setState(() => _detail = v),
+                  title: Text(l.needsDetailLabel, style: strong),
+                  subtitle: Text(l.needsDetailHint, style: hint),
                   padding: const EdgeInsets.all(Space.m),
                 ),
                 SwitchRow(
                   value: _notify,
                   onChanged: (v) => setState(() => _notify = v),
-                  title: Text(l.notifyRescheduleLabel),
+                  title: Text(l.notifyRescheduleLabel, style: strong),
                   padding: const EdgeInsets.all(Space.m),
                 ),
               ],
@@ -435,71 +430,6 @@ class _EditorState extends ConsumerState<_Editor> {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AlertOption extends StatelessWidget {
-  const _AlertOption({
-    required this.style,
-    required this.selected,
-    required this.onTap,
-  });
-  final AlertStyle style;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final sample = VisitorCategory(
-      id: '',
-      nameFr: '',
-      nameAr: '',
-      priority: 1,
-      alert: style,
-    );
-    final color = categoryColor(sample);
-    final help = switch (style) {
-      AlertStyle.standard => l.alertStandardHelp,
-      AlertStyle.priority => l.alertPriorityHelp,
-      AlertStyle.special => l.alertSpecialHelp,
-    };
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
-            vertical: Space.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(categoryIcon(sample), color: color, size: 20),
-              const SizedBox(width: Space.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      alertName(l, style),
-                      style: text.titleMedium?.copyWith(
-                        fontSize: 15,
-                        height: 1.3,
-                      ),
-                    ),
-                    Text(help, style: text.bodySmall),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Space.sm),
-              RoundTick(on: selected),
-            ],
-          ),
         ),
       ),
     );

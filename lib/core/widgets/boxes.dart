@@ -893,7 +893,10 @@ class SwitchBox extends StatelessWidget {
           value: value,
           onChanged: onChanged,
           secondary: icon == null ? null : Icon(icon, color: Palette.text),
-          title: Text(title, style: text.titleSmall),
+          title: Text(
+            title,
+            style: text.titleMedium?.copyWith(fontSize: 15, height: 1.35),
+          ),
           subtitle: subtitle == null
               ? null
               : Text(subtitle!, style: text.bodySmall),

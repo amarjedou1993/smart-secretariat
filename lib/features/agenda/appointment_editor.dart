@@ -248,14 +248,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   });
 
   Widget _chip(String label, bool on, VoidCallback onTap, {IconData? icon}) =>
-      ChoiceChip(
-        avatar: icon == null
-            ? null
-            : Icon(icon, size: 16, color: on ? Palette.onInk : Palette.muted),
-        label: Text(label),
+      Choice(
+        label: label,
         selected: on,
         onSelected: (_) => onTap(),
-        showCheckmark: false,
+        icon: icon,
       );
 
   @override
@@ -311,7 +308,10 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
             ],
             TextFormField(
               controller: _name,
-              autofocus: widget.existing == null && widget.fromVisit == null,
+              autofocus:
+                  !isPhoneWidth(context) &&
+                  widget.existing == null &&
+                  widget.fromVisit == null,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: _visit ? l.visitorNameLabel : l.eventTitleLabel,
@@ -320,46 +320,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   ? (_visit ? l.errVisitorName : l.errEventTitle)
                   : null,
             ),
-            if (_visit) ...[
-              const SizedBox(height: Space.m),
-              TextFormField(
-                controller: _org,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l.organisationLabel),
-              ),
-              const SizedBox(height: Space.l),
-              FormLabel(l.visitorCategoryLabel),
-              const SizedBox(height: Space.s),
-              CategoryChoice(
-                categories: categories,
-                selected: _category,
-                error: _categoryError,
-                onSelected: (id) => setState(() {
-                  _category = id;
-                  _categoryError = false;
-                }),
-              ),
-              if (_detailWanted) CategoryDetailField(controller: _detail),
-            ],
-            const SizedBox(height: Space.l),
-            UrgencyChoice(
-              urgent: _urgent,
-              onChanged: (v) => setState(() => _urgent = v),
-            ),
-            const SizedBox(height: Space.l),
+            const SizedBox(height: Space.m),
             DateTimeField(
               value: _start,
               onTap: () async {
                 final t = await pickDateTime(context, initial: _start);
                 if (t != null) setState(() => _start = t);
               },
-            ),
-            ProtocolTimeNote(start: _start, minutes: _minutes),
-            ConflictNote(
-              start: _start,
-              minutes: _minutes,
-              exceptId: widget.existing?.id,
-              office: widget.eventsFor,
             ),
             const SizedBox(height: Space.m),
             FormLabel(l.durationLabel),
@@ -376,6 +343,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   ),
               ],
             ),
+            ProtocolTimeNote(start: _start, minutes: _minutes),
+            ConflictNote(
+              start: _start,
+              minutes: _minutes,
+              exceptId: widget.existing?.id,
+              office: widget.eventsFor,
+            ),
             if (widget.existing?.seriesId != null) ...[
               const SizedBox(height: Space.s),
               Material(
@@ -388,6 +362,63 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   icon: AppIcons.repeat,
                 ),
               ),
+            ],
+            const SizedBox(height: Space.l),
+            UrgencyChoice(
+              urgent: _urgent,
+              onChanged: (v) => setState(() => _urgent = v),
+            ),
+            if (_visit) ...[
+              const SizedBox(height: Space.l),
+              FormLabel(l.visitorCategoryLabel),
+              const SizedBox(height: Space.s),
+              CategoryChoice(
+                categories: categories,
+                selected: _category,
+                error: _categoryError,
+                onSelected: (id) => setState(() {
+                  _category = id;
+                  _categoryError = false;
+                }),
+              ),
+              if (_detailWanted) CategoryDetailField(controller: _detail),
+            ],
+            const SizedBox(height: Space.l),
+            FieldGroup(
+              children: [
+                if (_visit)
+                  TextFormField(
+                    controller: _org,
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(labelText: l.organisationLabel),
+                  ),
+                TextFormField(
+                  controller: _subject,
+                  maxLines: 2,
+                  minLines: 1,
+                  decoration: InputDecoration(labelText: l.subjectLabel),
+                ),
+                TextFormField(
+                  controller: _location,
+                  decoration: InputDecoration(labelText: l.locationLabel),
+                ),
+              ],
+            ),
+            if (!_visit) ...[
+              const SizedBox(height: Space.m),
+              TextFormField(
+                controller: _notes,
+                minLines: 1,
+                maxLines: 4,
+                decoration: InputDecoration(labelText: l.eventNotesLabel),
+              ),
+              if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+                const SizedBox(height: Space.s),
+                SpeechWantedSwitch(
+                  value: _speech,
+                  onChanged: (v) => setState(() => _speech = v),
+                ),
+              ],
             ],
             if (widget.existing == null &&
                 widget.fromVisit == null &&
@@ -417,37 +448,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                         () => setState(() => _times = n),
                       ),
                   ],
-                ),
-              ],
-            ],
-            const SizedBox(height: Space.l),
-            FieldGroup(
-              children: [
-                TextFormField(
-                  controller: _subject,
-                  maxLines: 2,
-                  minLines: 1,
-                  decoration: InputDecoration(labelText: l.subjectLabel),
-                ),
-                TextFormField(
-                  controller: _location,
-                  decoration: InputDecoration(labelText: l.locationLabel),
-                ),
-              ],
-            ),
-            if (!_visit) ...[
-              const SizedBox(height: Space.m),
-              TextFormField(
-                controller: _notes,
-                minLines: 1,
-                maxLines: 4,
-                decoration: InputDecoration(labelText: l.eventNotesLabel),
-              ),
-              if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-                const SizedBox(height: Space.s),
-                SpeechWantedSwitch(
-                  value: _speech,
-                  onChanged: (v) => setState(() => _speech = v),
                 ),
               ],
             ],
@@ -500,21 +500,12 @@ class CategoryChoice extends StatelessWidget {
               Builder(
                 builder: (context) {
                   final on = c.id == selected;
-                  final color = categoryColor(c);
-                  return ChoiceChip(
-                    avatar: Icon(
-                      categoryIcon(c),
-                      size: 16,
-                      color: on ? Palette.onInk : color,
-                    ),
-                    label: Text(categoryName(context, c)),
+                  return Choice(
+                    label: categoryName(context, c),
                     selected: on,
                     onSelected: (_) => onSelected(c.id),
-                    showCheckmark: false,
-                    // Blue when chosen, like every other choice.
-                    side: error
-                        ? BorderSide(color: Palette.alert, width: 1.5)
-                        : null,
+                    icon: categoryIcon(c),
+                    error: error,
                   );
                 },
               ),

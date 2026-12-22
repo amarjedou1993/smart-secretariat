@@ -979,14 +979,16 @@ class FolderActions extends ConsumerWidget {
     }
     if (buttons.isEmpty) return const SizedBox.shrink();
     if (inSheet) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < buttons.length; i++) ...[
-            if (i > 0) const SizedBox(height: Space.s),
-            buttons[i],
+      return QuietButtons(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < buttons.length; i++) ...[
+              if (i > 0) const SizedBox(height: Space.s),
+              buttons[i],
+            ],
           ],
-        ],
+        ),
       );
     }
     return Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons);
@@ -1175,6 +1177,7 @@ Future<void> showFolderSheet(BuildContext context, SignFolder initial) async {
   if (openDetail(context, initial.id, (_) => folderPane(initial))) return;
   await showDetailSheet<void>(
     context: context,
+    title: AppLocalizations.of(context).folderDetailTitle,
     maxWidth: 620,
     child: _LiveFolder(initial: initial),
   );
@@ -1316,9 +1319,9 @@ class _FolderDetail extends ConsumerWidget {
                     Text(
                       f.subject,
                       style: text.headlineSmall?.copyWith(
-                        fontSize: 18,
-                        height: 1.25,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                        height: 1.35,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: Space.xs),
@@ -1369,21 +1372,10 @@ class _FolderDetail extends ConsumerWidget {
           const SizedBox(height: Space.sm),
           DetailBox(
             title: l.folderHistory,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
-              child: Column(
-                children: [
-                  for (var i = 0; i < events.length; i++)
-                    _Event(
-                      icon: events[i].$1,
-                      label: events[i].$2,
-                      at: events[i].$3,
-                      color: events[i].$4,
-                      last: i == events.length - 1,
-                    ),
-                ],
-              ),
-            ),
+            rows: [
+              for (final (icon, label, at, _) in events)
+                _Event(icon: icon, label: label, at: at),
+            ],
           ),
           const SizedBox(height: Space.m),
           FolderActions(folder: f, role: role, inSheet: true),
@@ -1394,61 +1386,24 @@ class _FolderDetail extends ConsumerWidget {
 }
 
 class _Event extends StatelessWidget {
-  const _Event({
-    required this.icon,
-    required this.label,
-    required this.at,
-    required this.color,
-    required this.last,
-  });
+  const _Event({required this.icon, required this.label, required this.at});
   final IconData icon;
   final String label;
   final DateTime at;
-  final Color color;
-  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return IntrinsicHeight(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 32,
-            child: Column(
-              children: [
-                Icon(icon, size: 20, color: color),
-                if (!last)
-                  Expanded(
-                    child: Container(
-                      width: 1,
-                      margin: const EdgeInsets.symmetric(vertical: Space.xs),
-                      color: Palette.line,
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          Icon(icon, size: 18, color: Palette.text),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: text.bodyMedium)),
           const SizedBox(width: Space.s),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Space.m),
-              // The date under the words: both keep their room on a phone.
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: text.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(dayAndTime(context, at), style: text.bodySmall),
-                ],
-              ),
-            ),
-          ),
+          Text(dayAndTime(context, at), style: text.bodySmall),
         ],
       ),
     );
@@ -1658,7 +1613,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             children: [
               TextField(
                 controller: _subject,
-                autofocus: widget.existing == null,
+                autofocus: !isPhoneWidth(context) && widget.existing == null,
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
@@ -1723,14 +1678,9 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                       : l.folderDuePick,
                 ),
               ])
-                ChoiceChip(
-                  label: Text(label),
+                Choice(
+                  label: label,
                   selected: _dueKind == k,
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _dueKind == k ? Palette.onInk : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                   onSelected: (_) => _setDue(k),
                 ),
             ],

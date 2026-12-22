@@ -376,7 +376,7 @@ class DateTimeField extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      label ?? '${l.dateLabel} · ${l.timeLabel}',
+                      label ?? l.meetingWhen,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),

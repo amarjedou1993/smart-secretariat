@@ -1197,7 +1197,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
         children: [
           TextField(
             controller: _title,
-            autofocus: widget.existing == null,
+            autofocus: !isPhoneWidth(context) && widget.existing == null,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.meetingTitleLabel,
@@ -1228,14 +1228,9 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             runSpacing: chipLines(context),
             children: [
               for (final m in _durations)
-                ChoiceChip(
-                  label: Text(duration(l, Duration(minutes: m))),
+                Choice(
+                  label: duration(l, Duration(minutes: m)),
                   selected: _minutes == m,
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _minutes == m ? Palette.onInk : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                   onSelected: (_) => setState(() => _minutes = m),
                 ),
             ],

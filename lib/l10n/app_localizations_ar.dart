@@ -4495,4 +4495,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get codeCopied => 'تم نسخ الرمز';
+
+  @override
+  String get priorityHint => 'الدرجة 5 تمر أولًا في قاعة الانتظار.';
+
+  @override
+  String get needsDetailLabel => 'تحديد الفئة كتابةً';
+
+  @override
+  String get needsDetailHint => 'يكتب الاستقبال من هو الزائر، كما في «أخرى».';
+
+  @override
+  String get folderDetailTitle => 'ملف التوقيع';
+
+  @override
+  String get audienceDetailTitle => 'مقابلة';
+
+  @override
+  String get instructionDetailTitle => 'تعليمة';
+
+  @override
+  String get wishedTimes => 'الأوقات المرغوبة';
+
+  @override
+  String get errVoice => 'سجّل التعليمة أو اكتبها.';
+
+  @override
+  String get errInstruction => 'اكتب التعليمة.';
+
+  @override
+  String get errRecipients => 'اختر شخصًا واحدًا على الأقل.';
 }

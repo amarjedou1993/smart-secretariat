@@ -643,24 +643,13 @@ class _ProtocolCalendarScreenState
                   ChipLines(
                     children: [
                       for (final k in [null, ...ProtocolKind.values])
-                        ChoiceChip(
-                          avatar: k == null
-                              ? null
-                              : Icon(
-                                  protocolIcon(k),
-                                  size: 16,
-                                  color: _kind == k
-                                      ? Palette.onInk
-                                      : Palette.text,
-                                ),
-                          label: Text(
-                            k == null
-                                ? '${l.allCategories} · ${all.length}'
-                                : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
-                          ),
+                        Choice(
+                          label: k == null
+                              ? '${l.allCategories} · ${all.length}'
+                              : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
                           selected: _kind == k,
-                          showCheckmark: false,
                           onSelected: (_) => setState(() => _kind = k),
+                          icon: k == null ? null : protocolIcon(k),
                         ),
                     ],
                   ),
@@ -882,16 +871,11 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
             runSpacing: chipLines(context),
             children: [
               for (final k in ProtocolKind.values)
-                ChoiceChip(
-                  avatar: Icon(
-                    protocolIcon(k),
-                    size: 16,
-                    color: _kind == k ? Palette.onInk : Palette.text,
-                  ),
-                  label: Text(protocolKindName(l, k)),
+                Choice(
+                  label: protocolKindName(l, k),
                   selected: _kind == k,
-                  showCheckmark: false,
                   onSelected: (_) => setState(() => _kind = k),
+                  icon: protocolIcon(k),
                 ),
             ],
           ),
@@ -900,7 +884,6 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
             children: [
               TextField(
                 controller: _fr,
-                autofocus: widget.existing == null,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: national ? l.protocolCountryFr : l.protocolNameFr,
@@ -935,20 +918,6 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
           Row(
             children: [
               Expanded(
-                flex: 3,
-                child: AppSelect<int>(
-                  key: ValueKey('month-$_hijri'),
-                  label: l.protocolMonth,
-                  initialValue: _month,
-                  options: [
-                    for (var m = 1; m <= 12; m++)
-                      SelectOption(value: m, label: months[m - 1]),
-                  ],
-                  onChanged: (m) => setState(() => _month = m),
-                ),
-              ),
-              const SizedBox(width: Space.s),
-              Expanded(
                 flex: 2,
                 child: AppSelect<int>(
                   key: ValueKey('day-$_hijri-$_month'),
@@ -959,6 +928,20 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                       SelectOption(value: d, label: '$d'),
                   ],
                   onChanged: (d) => setState(() => _day = d),
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Expanded(
+                flex: 3,
+                child: AppSelect<int>(
+                  key: ValueKey('month-$_hijri'),
+                  label: l.protocolMonth,
+                  initialValue: _month,
+                  options: [
+                    for (var m = 1; m <= 12; m++)
+                      SelectOption(value: m, label: months[m - 1]),
+                  ],
+                  onChanged: (m) => setState(() => _month = m),
                 ),
               ),
             ],

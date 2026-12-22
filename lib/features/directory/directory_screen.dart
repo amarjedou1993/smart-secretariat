@@ -920,8 +920,11 @@ class _ActionTile extends StatelessWidget {
             const SizedBox(height: Space.xs),
             Text(
               label,
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600, color: tone.ink),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: tone.ink,
+              ),
             ),
           ],
         ),

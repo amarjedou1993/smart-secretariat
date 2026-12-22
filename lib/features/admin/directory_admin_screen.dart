@@ -686,11 +686,22 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
           children: [
             Row(
               children: [
-                GoldAvatar(
-                  initials: initials.isEmpty ? '?' : initials,
-                  size: 104,
-                  photo: photoProvider(_photo),
-                ),
+                if (_photo == null && initials.isEmpty)
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Palette.innerHigh,
+                    ),
+                    child: Icon(AppIcons.user, size: 34, color: Palette.text),
+                  )
+                else
+                  GoldAvatar(
+                    initials: initials,
+                    size: 96,
+                    photo: photoProvider(_photo),
+                  ),
                 const SizedBox(width: Space.l),
                 Expanded(
                   child: Column(

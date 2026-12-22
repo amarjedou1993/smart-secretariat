@@ -157,10 +157,9 @@ class _PeriodPicker extends StatelessWidget {
       spacing: Space.s,
       children: [
         for (final p in PerfPeriod.values)
-          ChoiceChip(
-            label: Text(l.perfDays(p.days)),
+          Choice(
+            label: l.perfDays(p.days),
             selected: value == p,
-            showCheckmark: false,
             onSelected: (_) {
               HapticFeedback.selectionClick();
               onChanged(p);

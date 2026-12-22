@@ -76,7 +76,10 @@ Future<void> showCommandPalette(BuildContext context) =>
 
 /// The search field at the top of the sidebar: says the shortcut.
 class SearchLauncher extends StatelessWidget {
-  const SearchLauncher({super.key});
+  const SearchLauncher({super.key, this.menu = false});
+
+  /// On the phone's menu: a white capsule, and no keyboard shortcut.
+  final bool menu;
 
   @override
   Widget build(BuildContext context) {
@@ -85,26 +88,40 @@ class SearchLauncher extends StatelessWidget {
     return Pressable(
       radius: 24,
       semanticLabel: l.searchButton,
-      onTap: () => showCommandPalette(context),
+      onTap: () {
+        if (!menu) {
+          showCommandPalette(context);
+          return;
+        }
+        // The menu leaves first, so that a result opens in full view.
+        final root = Navigator.of(context, rootNavigator: true);
+        Navigator.of(context).pop();
+        showCommandPalette(root.context);
+      },
       child: ExcludeSemantics(
         child: Container(
           height: 48,
           padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
           decoration: BoxDecoration(
-            color: Palette.inner,
+            color: menu ? Palette.card : Palette.inner,
+            border: menu ? Border.all(color: Palette.edge) : null,
             borderRadius: BorderRadius.circular(Radii.chip),
           ),
           child: Row(
             children: [
-              Icon(AppIcons.magnifyingGlass, size: 20, color: Palette.muted),
-              SizedBox(width: Space.s),
+              Icon(
+                AppIcons.magnifyingGlass,
+                size: menu ? 18 : 20,
+                color: Palette.muted,
+              ),
+              SizedBox(width: menu ? Space.sm : Space.s),
               Expanded(
                 child: Text(
                   l.searchButton,
                   style: TextStyle(fontSize: 14, color: Palette.muted),
                 ),
               ),
-              _Key(mac ? '⌘ K' : 'Ctrl K'),
+              if (!menu) _Key(mac ? '⌘ K' : 'Ctrl K'),
             ],
           ),
         ),

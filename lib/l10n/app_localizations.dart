@@ -7750,6 +7750,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Code copié'**
   String get codeCopied;
+
+  /// No description provided for @priorityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'5 passe en premier dans la salle d’attente.'**
+  String get priorityHint;
+
+  /// No description provided for @needsDetailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préciser à la main'**
+  String get needsDetailLabel;
+
+  /// No description provided for @needsDetailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’accueil écrit qui est le visiteur, comme pour « Autre ».'**
+  String get needsDetailHint;
+
+  /// No description provided for @folderDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheur'**
+  String get folderDetailTitle;
+
+  /// No description provided for @audienceDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Audience'**
+  String get audienceDetailTitle;
+
+  /// No description provided for @instructionDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction'**
+  String get instructionDetailTitle;
+
+  /// No description provided for @wishedTimes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moments souhaités'**
+  String get wishedTimes;
+
+  /// No description provided for @errVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrez l\'instruction, ou écrivez-la.'**
+  String get errVoice;
+
+  /// No description provided for @errInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez l\'instruction.'**
+  String get errInstruction;
+
+  /// No description provided for @errRecipients.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins une personne.'**
+  String get errRecipients;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n';
 import { dateValue, fromValues } from '../../lib/time';
 import { Button, Chips, Dialog, Field, useSubmit } from '../../ui/kit';
 import { MomentField } from '../../ui/moment';
+import { Select } from '../../ui/select';
 
 /** Office hours end at 17:00: a folder « for that day » is late after it. */
 const endOfDay = '17:00';
@@ -68,9 +69,9 @@ export function FolderEditor({ existing, onClose }: { existing?: SignFolder; onC
           onChange={setSubject}
           error={tried ? errSubject : undefined}
         />
-        <Chips
+        <Select
           label={t('folderFrom')}
-          value={from}
+          value={from ?? ''}
           onChange={setFrom}
           error={tried ? errFrom : undefined}
           options={directorates.map((d) => ({

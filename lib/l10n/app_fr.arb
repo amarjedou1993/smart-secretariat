@@ -2383,5 +2383,15 @@
   "@devicesOfTotal": {"placeholders": {"online": {"type": "int"}, "total": {"type": "int"}}},
   "accountYou": "Vous",
   "copyCode": "Copier le code",
-  "codeCopied": "Code copié"
+  "codeCopied": "Code copié",
+  "priorityHint": "5 passe en premier dans la salle d’attente.",
+  "needsDetailLabel": "Préciser à la main",
+  "needsDetailHint": "L’accueil écrit qui est le visiteur, comme pour « Autre ».",
+  "folderDetailTitle": "Parapheur",
+  "audienceDetailTitle": "Audience",
+  "instructionDetailTitle": "Instruction",
+  "wishedTimes": "Moments souhaités",
+  "errVoice": "Enregistrez l'instruction, ou écrivez-la.",
+  "errInstruction": "Écrivez l'instruction.",
+  "errRecipients": "Choisissez au moins une personne."
 }

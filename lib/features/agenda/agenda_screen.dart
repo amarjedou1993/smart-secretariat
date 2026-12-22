@@ -720,14 +720,31 @@ Widget _detailsSheet(
   ValueChanged<DateTime>? onMoved,
 }) => SheetFrame(
   maxWidth: 440,
-  child: SingleChildScrollView(
-    child: AppointmentDetails(
-      appointment: a,
-      canEdit: canEdit,
-      opaque: true,
-      onClose: () => Navigator.of(context).pop(),
-      onMoved: onMoved ?? (_) {},
-    ),
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Consumer(
+        builder: (context, ref, _) => SheetHeader(
+          title: statusLabel(
+            AppLocalizations.of(context),
+            a,
+            ref.watch(minuteProvider),
+          ),
+        ),
+      ),
+      Flexible(
+        child: SingleChildScrollView(
+          child: AppointmentDetails(
+            appointment: a,
+            canEdit: canEdit,
+            opaque: true,
+            onClose: () => Navigator.of(context).pop(),
+            onMoved: onMoved ?? (_) {},
+          ),
+        ),
+      ),
+    ],
   ),
 );
 
@@ -1955,12 +1972,7 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) => opaque
       // In a window: straight on its grey ground.
       ? Padding(
-          padding: EdgeInsets.fromLTRB(
-            padding,
-            isPhoneWidth(context) ? Space.m : Space.sm,
-            Space.m,
-            Space.m,
-          ),
+          padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.m),
           child: child,
         )
       : Container(
@@ -2015,7 +2027,6 @@ class AppointmentDetails extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final a = appointment;
     final category = ref.watch(visitorCategoryMapProvider)[a.categoryId];
-    final color = appointmentColor(a, category);
     final now = ref.watch(minuteProvider);
     final service = ref.read(receptionProvider);
     final locale = Localizations.localeOf(context).languageCode;
@@ -2102,44 +2113,28 @@ class AppointmentDetails extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          if (!opaque)
+            SheetHeader(title: statusLabel(l, a, now), onClose: onClose),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: 6,
             children: [
-              SheetClose(onPressed: onClose),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Wrap(
-                    spacing: Space.s,
-                    runSpacing: 6,
-                    children: [
-                      AppointmentPill(appointment: a, category: category),
-                      if (a.urgent) const UrgentPill(),
-                      if (a.seriesId != null)
-                        Pill(
-                          label: l.seriesBadge,
-                          icon: AppIcons.repeat,
-                          color: Palette.muted,
-                        ),
-                      Pill(
-                        label: statusLabel(l, a, now),
-                        color: a.status == AppointmentStatus.cancelled
-                            ? Palette.alert
-                            : Palette.muted,
-                      ),
-                    ],
-                  ),
+              AppointmentPill(appointment: a, category: category),
+              if (a.urgent) const UrgentPill(),
+              if (a.seriesId != null)
+                Pill(
+                  label: l.seriesBadge,
+                  icon: AppIcons.repeat,
+                  color: Palette.muted,
                 ),
-              ),
             ],
           ),
-          SizedBox(height: Space.sm),
+          const SizedBox(height: Space.m),
           Text(
             isolate(a.visitorName),
             style: text.headlineSmall?.copyWith(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
+              fontSize: 21,
+              fontWeight: FontWeight.w600,
             ),
           ),
           if (a.organisation != null) ...[
@@ -2167,7 +2162,6 @@ class AppointmentDetails extends ConsumerWidget {
                   Text(
                     hmRange(context, a.start, a.end),
                     style: text.displaySmall?.copyWith(
-                      color: color,
                       fontSize: 30,
                       fontWeight: FontWeight.w700,
                     ),
@@ -2180,50 +2174,38 @@ class AppointmentDetails extends ConsumerWidget {
           DetailBox(rows: facts),
           SpeechBox(event: SharedEvent.ofAppointment(a), top: Space.m),
           if (canEdit && a.isActive) ...[
-            const SizedBox(height: Space.l),
-            PillButton(
-              label: l.reschedule,
-              icon: const Icon(AppIcons.clockClockwise, size: 18),
-              height: 48,
-              expand: true,
-              onPressed: reschedule,
-            ),
-            const SizedBox(height: Space.s),
-            Row(
-              children: [
-                Expanded(
-                  child: PillButton(
-                    label: l.edit,
-                    kind: PillKind.ghost,
-                    height: 48,
-                    expand: true,
-                    onPressed: () =>
-                        showAppointmentEditor(context, existing: a),
-                  ),
-                ),
-                const SizedBox(width: Space.s),
-                Expanded(
-                  child: PillButton(
-                    label: l.markDone,
-                    kind: PillKind.ghost,
-                    height: 48,
-                    expand: true,
-                    onPressed: () => ref
+            const SizedBox(height: Space.m),
+            StackedButtons([
+              if (!a.start.isAfter(now))
+                PillButton(
+                  label: l.markDone,
+                  icon: const Icon(AppIcons.check, size: 18),
+                  onPressed: () async {
+                    await ref
                         .read(agendaRepositoryProvider)
-                        .setStatus(a.id, AppointmentStatus.done),
-                  ),
+                        .setStatus(a.id, AppointmentStatus.done);
+                    if (context.mounted) onClose();
+                  },
                 ),
-              ],
-            ),
-            const SizedBox(height: Space.xs),
-            TextButton(
-              onPressed: cancel,
-              style: TextButton.styleFrom(
-                foregroundColor: Palette.alert,
-                minimumSize: const Size(0, 48),
+              PillButton(
+                label: l.reschedule,
+                kind: a.start.isAfter(now) ? PillKind.gold : PillKind.outline,
+                icon: const Icon(AppIcons.clockCounterClockwise, size: 18),
+                onPressed: reschedule,
               ),
-              child: Text(l.cancelAppointment),
-            ),
+              PillButton(
+                label: l.edit,
+                kind: PillKind.ghost,
+                icon: const Icon(AppIcons.pencilSimple, size: 18),
+                onPressed: () => showAppointmentEditor(context, existing: a),
+              ),
+              PillButton(
+                label: l.cancelAppointment,
+                kind: PillKind.danger,
+                icon: const Icon(AppIcons.x, size: 18),
+                onPressed: cancel,
+              ),
+            ]),
           ],
         ],
       ),

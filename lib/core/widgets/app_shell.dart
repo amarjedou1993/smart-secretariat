@@ -1557,18 +1557,19 @@ class _UserCard extends ConsumerWidget {
                     maxLines: 1,
                   ),
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    roleName(l, user.role).replaceAll('-', '\u2011'),
-                    style: text.bodySmall?.copyWith(
-                      fontSize: 13,
-                      color: Palette.muted,
+                if (roleName(l, user.role) != user.displayName)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      roleName(l, user.role).replaceAll('-', '\u2011'),
+                      style: text.bodySmall?.copyWith(
+                        fontSize: 13,
+                        color: Palette.muted,
+                      ),
+                      maxLines: 1,
                     ),
-                    maxLines: 1,
                   ),
-                ),
               ],
             ),
           ),
@@ -1849,8 +1850,12 @@ class _BottomNav extends ConsumerWidget {
                       _UserCard(),
                       // Simple / full mode first: no scrolling to find it. The
                       // menu stays open and its pages change in place.
+                      if (role != Role.wallScreen) ...[
+                        const SizedBox(height: Space.xs),
+                        const SearchLauncher(menu: true),
+                        const SizedBox(height: Space.sm),
+                      ],
                       const _ModeSegments(),
-                      SizedBox(height: Space.sm),
                       OfficeSwitch(),
                       if (overflow.isNotEmpty) ...[
                         SizedBox(height: Space.m),
@@ -2155,7 +2160,7 @@ class Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: color.withValues(alpha: filled ? .16 : .12),
+        color: Palette.soft(color, filled ? .14 : .12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2701,24 +2706,26 @@ class FormDialog extends StatelessWidget {
               ),
               // Phones: the buttons share the width and stay in reach of
               // the thumb, always visible under the scrolling form.
-              child: phone
-                  ? Row(
-                      children: [
-                        for (var i = 0; i < actions.length; i++) ...[
-                          if (i > 0) const SizedBox(width: Space.s),
-                          Expanded(
-                            flex: i == actions.length - 1 ? 3 : 2,
-                            child: actions[i],
-                          ),
+              child: QuietButtons(
+                child: phone
+                    ? Row(
+                        children: [
+                          for (var i = 0; i < actions.length; i++) ...[
+                            if (i > 0) const SizedBox(width: Space.s),
+                            Expanded(
+                              flex: i == actions.length - 1 ? 3 : 2,
+                              child: actions[i],
+                            ),
+                          ],
                         ],
-                      ],
-                    )
-                  : Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: Space.s,
-                      runSpacing: Space.s,
-                      children: actions,
-                    ),
+                      )
+                    : Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: Space.s,
+                        runSpacing: Space.s,
+                        children: actions,
+                      ),
+              ),
             ),
         ],
       ),
@@ -3117,7 +3124,7 @@ class _MenuTile extends ConsumerWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         // At least 88 px; grows with large system text instead of clipping.
-        constraints: const BoxConstraints(minHeight: 88),
+        constraints: const BoxConstraints(minHeight: 92),
         padding: const EdgeInsets.fromLTRB(
           Space.xs,
           Space.sm,
@@ -3135,7 +3142,7 @@ class _MenuTile extends ConsumerWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                ToneIcon(dest.selectedIcon, tone, size: 40),
+                ToneIcon(dest.selectedIcon, tone, size: 44),
                 if (count != null && count.count > 0)
                   PositionedDirectional(
                     top: -6,
@@ -3146,7 +3153,7 @@ class _MenuTile extends ConsumerWidget {
             ),
             const SizedBox(height: Space.s),
             Text(
-              dest.short ?? dest.label,
+              dest.label,
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,

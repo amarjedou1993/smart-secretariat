@@ -123,16 +123,21 @@ class OrganCard extends StatelessWidget {
   }
 }
 
-Future<void> showOrganSheet(BuildContext context, Organ organ) =>
-    showDetailSheet<void>(
-      context: context,
-      maxWidth: 460,
-      child: _OrganDetails(organ: organ),
-    );
+/// Who runs it and how to reach them; [manage] adds « Modifier ».
+Future<void> showOrganSheet(
+  BuildContext context,
+  Organ organ, {
+  bool manage = false,
+}) => showDetailSheet<void>(
+  context: context,
+  maxWidth: 460,
+  child: _OrganDetails(organ: organ, manage: manage),
+);
 
 class _OrganDetails extends StatelessWidget {
-  const _OrganDetails({required this.organ});
+  const _OrganDetails({required this.organ, this.manage = false});
   final Organ organ;
+  final bool manage;
 
   @override
   Widget build(BuildContext context) {
@@ -184,6 +189,22 @@ class _OrganDetails extends StatelessWidget {
                   ),
               ],
             ),
+          if (manage) ...[
+            const SizedBox(height: Space.l),
+            PillButton(
+              label: l.edit,
+              kind: PillKind.soft,
+              expand: true,
+              icon: const Icon(AppIcons.pencilSimple, size: 18),
+              onPressed: () {
+                Navigator.of(context).pop();
+                showOrganEditor(
+                  Navigator.of(context, rootNavigator: true).context,
+                  existing: o,
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -361,7 +382,7 @@ class OrgansAdminScreen extends ConsumerWidget {
                         index: i,
                         child: OrganCard(
                           organ: o,
-                          onTap: () => showOrganEditor(context, existing: o),
+                          onTap: () => showOrganSheet(context, o, manage: true),
                         ),
                       ),
                   ],
@@ -384,8 +405,11 @@ class OrgansAdminScreen extends ConsumerWidget {
                           index: i,
                           child: OrganCard(
                             organ: organs[i],
-                            onTap: () =>
-                                showOrganEditor(context, existing: organs[i]),
+                            onTap: () => showOrganSheet(
+                              context,
+                              organs[i],
+                              manage: true,
+                            ),
                           ),
                         ),
                       ),
@@ -506,7 +530,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             children: [
               TextField(
                 controller: _fr,
-                autofocus: widget.existing == null,
+                autofocus: !isPhoneWidth(context) && widget.existing == null,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l.organNameFr,

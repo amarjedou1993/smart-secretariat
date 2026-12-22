@@ -519,7 +519,8 @@ textarea.input { resize: vertical; min-height: 76px; }
 .chip.err-edge { border-color: var(--urgent); }
 .search { position: relative; display: block; }
 .search svg { transition: color 0.18s; position: absolute; inset-inline-start: 15px; inset-block-start: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
-.search .input { padding-inline-start: 44px; border-radius: 99px; border-color: var(--edge); }
+.search .input, .field > .search .input { padding-inline-start: 44px; border-radius: 99px; border-color: var(--edge); font-weight: 400; }
+.field > label.search { padding: 0; font-size: 1rem; font-weight: 400; }
 .search .input:focus { border-color: var(--tint); }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-end: var(--gap); }
 .toolbar .grow { flex: 1; }
@@ -868,7 +869,7 @@ a.figure-tile:active { transform: scale(0.985); }
 .agenda-bar .dots { color: var(--text); }
 .agenda-bar .round, .agenda-bar .seg, .agenda-bar .btn { margin-inline-start: 4px; }
 .phone-day { display: grid; gap: 10px; }
-@media (max-width: 599px) { .agenda-title { font-size: 1.125rem; white-space: nowrap; } }
+@media (max-width: 599px) { .agenda-title { font-size: 1.125rem; white-space: nowrap; min-width: 0; } .agenda-bar { flex-wrap: nowrap; gap: 2px; } .agenda-bar .dots { width: 38px; flex: none; } }
 .hijri { display: flex; align-items: center; gap: 9px; margin-block-end: 16px; font-size: 0.875rem; color: var(--muted); }
 .day-title { display: flex; align-items: center; gap: 12px; margin-block-end: 14px; }
 .day-title h2 { flex: 1; }
