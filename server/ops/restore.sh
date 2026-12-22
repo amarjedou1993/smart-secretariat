@@ -35,6 +35,12 @@ if [[ -r $file.sha256 ]]; then
 fi
 
 ask() { psql --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 "$@"; }
+# Tools of another version speak to this server in words it does not know.
+server_major=$(ask --dbname=postgres --command "select current_setting('server_version_num')::int / 10000") \
+  || fail "the database does not answer"
+[[ $(pg_restore --version) =~ \)\ ([0-9]+) && ${BASH_REMATCH[1]} == "$server_major" ]] \
+  || fail "PostgreSQL is version $server_major: put the tools of that version first in PATH"
+
 stamp=$(date +%Y%m%d_%H%M%S)
 fresh="${target}_new_$stamp"
 
