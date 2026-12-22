@@ -8,7 +8,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import '../../app/reception.dart';
@@ -165,7 +165,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         toast(
           context,
           l.appointmentMovedTo(hm(context, t)),
-          icon: PhosphorIconsBold.clockClockwise,
+          icon: AppIcons.clockClockwise,
         );
       }
     }
@@ -178,7 +178,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
         toast(
           context,
           l.appointmentResized(duration(l, Duration(minutes: minutes))),
-          icon: PhosphorIconsBold.arrowsVertical,
+          icon: AppIcons.arrowsVertical,
         );
       }
     }
@@ -302,7 +302,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   // Narrower windows find « Imprimer » in the filter's menu.
                   if (box.maxWidth >= 900) ...[
                     RoundIconButton(
-                      icon: PhosphorIconsBold.printer,
+                      icon: AppIcons.printer,
                       tooltip: l.daySheetPrint,
                       onPressed: () => printDay(day, dayItems),
                     ),
@@ -323,16 +323,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     LayoutBuilder(
                       builder: (context, _) => box.maxWidth < 900
                           ? RoundIconButton(
-                              icon: PhosphorIconsBold.plus,
+                              icon: AppIcons.plus,
                               tooltip: l.newAppointment,
                               onPressed: create,
                             )
                           : PillButton(
                               label: l.newAppointment,
-                              icon: const Icon(
-                                PhosphorIconsBold.plus,
-                                size: 20,
-                              ),
+                              icon: const Icon(AppIcons.plus, size: 20),
                               height: 44,
                               onPressed: create,
                             ),
@@ -346,7 +343,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       ],
       child: _TodayOver(
         label: l.today,
-        onTap: day == today && !_year
+        onTap: (_year ? day.year == today.year : day == today)
             ? null
             : () {
                 if (_year) _setView('month');
@@ -777,9 +774,7 @@ class _WeekNavigator extends StatelessWidget {
       builder: (context, box) => Row(
         children: [
           RoundIconButton(
-            icon: rtl
-                ? PhosphorIconsBold.caretRight
-                : PhosphorIconsBold.caretLeft,
+            icon: rtl ? AppIcons.caretRight : AppIcons.caretLeft,
             tooltip: year
                 ? l.previousYear
                 : monthLabel != null
@@ -789,9 +784,7 @@ class _WeekNavigator extends StatelessWidget {
           ),
           const SizedBox(width: Space.s),
           RoundIconButton(
-            icon: rtl
-                ? PhosphorIconsBold.caretLeft
-                : PhosphorIconsBold.caretRight,
+            icon: rtl ? AppIcons.caretLeft : AppIcons.caretRight,
             tooltip: year
                 ? l.nextYear
                 : monthLabel != null
@@ -817,7 +810,7 @@ class _WeekNavigator extends StatelessWidget {
             // Tight headers keep « Aujourd'hui » as a round button.
             if (box.maxWidth < 400)
               RoundIconButton(
-                icon: PhosphorIconsBold.calendarCheck,
+                icon: AppIcons.calendarCheck,
                 tooltip: l.today,
                 onPressed: onToday,
               )
@@ -909,7 +902,7 @@ class _WeekStrip extends StatelessWidget {
                       color: !isSel
                           ? Colors.transparent
                           : isToday
-                          ? _now
+                          ? Palette.redFill
                           : Palette.ink,
                     ),
                     child: Text(
@@ -921,7 +914,7 @@ class _WeekStrip extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSel
-                            ? (isToday ? Palette.onStatus : Palette.onInk)
+                            ? (isToday ? Palette.onRed : Palette.onInk)
                             : isToday
                             ? _now
                             : Palette.text,
@@ -1409,7 +1402,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                     border: Border.all(color: Palette.line),
                   ),
                   child: EmptyState(
-                    icon: PhosphorIconsBold.calendarCheck,
+                    icon: AppIcons.calendarCheck,
                     message: l.noAppointments,
                     art: EmptyArt.dawn,
                   ),
@@ -1508,7 +1501,7 @@ class _NowLine extends ConsumerWidget {
               width: _gutter - 10,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: _now,
+                color: Palette.redFill,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -1517,7 +1510,7 @@ class _NowLine extends ConsumerWidget {
                   fontSize: 13,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: Palette.onStatus,
+                  color: Palette.onRed,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -1669,7 +1662,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                         if (a.rescheduledFrom != null) ...[
                                           const SizedBox(width: 8),
                                           Icon(
-                                            PhosphorIconsBold.clockClockwise,
+                                            AppIcons.clockClockwise,
                                             size: 14,
                                             color: color,
                                           ),
@@ -1710,7 +1703,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                           padding: EdgeInsetsDirectional.only(end: 12),
                           child: done
                               ? Icon(
-                                  PhosphorIconsFill.checkCircle,
+                                  AppIconsFill.checkCircle,
                                   color: Palette.ok,
                                   size: 20,
                                 )
@@ -1738,7 +1731,7 @@ class _UrgentMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Icon(
-    PhosphorIconsFill.warningCircle,
+    AppIconsFill.warningCircle,
     size: 14,
     color: Palette.urgent,
     semanticLabel: AppLocalizations.of(context).urgentPill,
@@ -2017,13 +2010,13 @@ class AppointmentDetails extends ConsumerWidget {
       if (t == null || !context.mounted) return;
       final clash = prayerClashText(ref, context, t, a.minutes);
       if (clash != null) {
-        toast(context, clash, icon: PhosphorIconsBold.mosque);
+        toast(context, clash, icon: AppIcons.mosque);
         return;
       }
       await service.reschedule(a, t);
       onMoved(t);
       if (context.mounted) {
-        toast(context, l.saved, icon: PhosphorIconsBold.clockClockwise);
+        toast(context, l.saved, icon: AppIcons.clockClockwise);
       }
     }
 
@@ -2055,7 +2048,7 @@ class AppointmentDetails extends ConsumerWidget {
       if (choice == 'one') await service.cancel(a);
       showActionToast(
         messenger,
-        icon: PhosphorIconsFill.calendarX,
+        icon: AppIconsFill.calendarX,
         color: Palette.alert,
         title: cancelled.length > 1
             ? l.seriesCancelled(cancelled.length)
@@ -2096,6 +2089,8 @@ class AppointmentDetails extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SheetClose(onPressed: onClose),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(top: 12),
@@ -2108,7 +2103,7 @@ class AppointmentDetails extends ConsumerWidget {
                       if (a.seriesId != null)
                         Pill(
                           label: l.seriesBadge,
-                          icon: PhosphorIconsBold.repeat,
+                          icon: AppIcons.repeat,
                           color: Palette.muted,
                         ),
                       Pill(
@@ -2121,7 +2116,6 @@ class AppointmentDetails extends ConsumerWidget {
                   ),
                 ),
               ),
-              SheetClose(onPressed: onClose),
             ],
           ),
           SizedBox(height: Space.sm),
@@ -2173,7 +2167,7 @@ class AppointmentDetails extends ConsumerWidget {
             const SizedBox(height: Space.l),
             PillButton(
               label: l.reschedule,
-              icon: const Icon(PhosphorIconsBold.clockClockwise, size: 18),
+              icon: const Icon(AppIcons.clockClockwise, size: 18),
               height: 48,
               expand: true,
               onPressed: reschedule,
@@ -2278,7 +2272,7 @@ class _DayList extends ConsumerWidget {
       return Align(
         alignment: Alignment.topCenter,
         child: EmptyState(
-          icon: PhosphorIconsBold.calendarCheck,
+          icon: AppIcons.calendarCheck,
           message: l.noAppointments,
           art: EmptyArt.dawn,
         ),
@@ -2319,9 +2313,7 @@ class _DayList extends ConsumerWidget {
               kind: PillKind.ghost,
               height: 40,
               icon: Icon(
-                showCancelled
-                    ? PhosphorIconsBold.eyeSlash
-                    : PhosphorIconsBold.calendarX,
+                showCancelled ? AppIcons.eyeSlash : AppIcons.calendarX,
                 size: 18,
               ),
               onPressed: onToggleCancelled,
@@ -2539,10 +2531,8 @@ class _DayCard extends StatelessWidget {
                   const SizedBox(width: Space.s),
                   Icon(
                     over && !cancelled
-                        ? PhosphorIconsFill.checkCircle
-                        : (rtl
-                              ? PhosphorIconsBold.caretLeft
-                              : PhosphorIconsBold.caretRight),
+                        ? AppIconsFill.checkCircle
+                        : (rtl ? AppIcons.caretLeft : AppIcons.caretRight),
                     size: over ? 20 : 16,
                     color: over ? Palette.ok : Palette.placeholder,
                   ),
@@ -2568,7 +2558,7 @@ class _GapLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
       child: Row(
         children: [
-          Icon(PhosphorIconsBold.coffee, size: 16, color: Palette.muted),
+          Icon(AppIcons.coffee, size: 16, color: Palette.muted),
           const SizedBox(width: Space.s),
           Expanded(
             child: Text(
@@ -2683,10 +2673,10 @@ class _PhoneBar extends StatelessWidget {
   final VoidCallback? onCreate;
 
   static IconData _icon(String v) => switch (v) {
-    'list' => PhosphorIconsBold.listBullets,
-    'month' => PhosphorIconsBold.calendarDots,
-    'year' => PhosphorIconsBold.gridNine,
-    _ => PhosphorIconsBold.rows,
+    'list' => AppIcons.listBullets,
+    'month' => AppIcons.calendarDots,
+    'year' => AppIcons.gridNine,
+    _ => AppIcons.rows,
   };
 
   @override
@@ -2709,9 +2699,7 @@ class _PhoneBar extends StatelessWidget {
                 : l.nextWeek),
       onPressed: back ? onPrevious : onNext,
       icon: Icon(
-        back != rtl
-            ? PhosphorIconsBold.caretLeft
-            : PhosphorIconsBold.caretRight,
+        back != rtl ? AppIcons.caretLeft : AppIcons.caretRight,
         size: 20,
         color: Palette.text,
       ),
@@ -2761,7 +2749,7 @@ class _PhoneBar extends StatelessWidget {
               ),
             AppMenuItem(
               label: l.daySheetPrint,
-              icon: PhosphorIconsBold.printer,
+              icon: AppIcons.printer,
               gapAbove: true,
               onTap: onPrint,
             ),
@@ -2775,7 +2763,7 @@ class _PhoneBar extends StatelessWidget {
         if (onCreate != null) ...[
           const SizedBox(width: Space.s),
           RoundIconButton(
-            icon: PhosphorIconsBold.plus,
+            icon: AppIcons.plus,
             tooltip: l.newAppointment,
             onPressed: onCreate!,
           ),
@@ -2814,15 +2802,11 @@ class _ViewSwitch extends StatelessWidget {
         iconsOnly: iconsOnly,
         onChanged: onChanged,
         segments: [
-          Segment('day', l.agendaViewDay, icon: PhosphorIconsBold.rows),
+          Segment('day', l.agendaViewDay, icon: AppIcons.rows),
           if (withWeek)
-            Segment('week', l.agendaViewWeek, icon: PhosphorIconsBold.columns),
-          Segment(
-            'month',
-            l.agendaViewMonth,
-            icon: PhosphorIconsBold.calendarDots,
-          ),
-          Segment('year', l.agendaViewYear, icon: PhosphorIconsBold.gridNine),
+            Segment('week', l.agendaViewWeek, icon: AppIcons.columns),
+          Segment('month', l.agendaViewMonth, icon: AppIcons.calendarDots),
+          Segment('year', l.agendaViewYear, icon: AppIcons.gridNine),
         ],
       ),
     );
@@ -2878,9 +2862,7 @@ class _MiniMonthState extends State<_MiniMonth> {
         () => _month = DateTime(_month.year, _month.month + (back ? -1 : 1)),
       ),
       icon: Icon(
-        back != rtl
-            ? PhosphorIconsBold.caretLeft
-            : PhosphorIconsBold.caretRight,
+        back != rtl ? AppIcons.caretLeft : AppIcons.caretRight,
         size: 18,
         color: Palette.muted,
       ),
@@ -2976,7 +2958,7 @@ class _MiniMonthState extends State<_MiniMonth> {
                   color: !sel
                       ? null
                       : today
-                      ? _now
+                      ? Palette.redFill
                       : Palette.ink,
                 ),
                 child: Text(
@@ -2987,7 +2969,7 @@ class _MiniMonthState extends State<_MiniMonth> {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: sel
-                        ? (today ? Palette.onStatus : Palette.onInk)
+                        ? (today ? Palette.onRed : Palette.onInk)
                         : (outside
                               ? Palette.placeholder
                               : (today ? _now : Palette.text)),
@@ -3208,7 +3190,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                                       painter: const _HatchPainter(),
                                       child: Center(
                                         child: Icon(
-                                          PhosphorIconsBold.mosque,
+                                          AppIcons.mosque,
                                           size: 16,
                                           color: _now,
                                         ),
@@ -3541,7 +3523,7 @@ class _WeekHead extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: today ? _now : null,
+                color: today ? Palette.redFill : null,
               ),
               child: Text(
                 '${day.day}',
@@ -3549,7 +3531,7 @@ class _WeekHead extends StatelessWidget {
                   fontFamily: Fonts.serif,
                   fontSize: 21,
                   height: 1,
-                  color: today ? Palette.onStatus : Palette.text,
+                  color: today ? Palette.onRed : Palette.text,
                   fontFeatures: const [FontFeature.liningFigures()],
                 ),
               ),
@@ -3800,7 +3782,7 @@ class _PrayerBlock extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(PhosphorIconsBold.mosque, size: 18, color: Palette.muted),
+                Icon(AppIcons.mosque, size: 18, color: Palette.muted),
                 const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(
@@ -3882,20 +3864,20 @@ class _CategoryFilter extends ConsumerWidget {
         if (hidden.isNotEmpty)
           AppMenuItem(
             label: l.agendaFilterAll,
-            icon: PhosphorIconsBold.eye,
+            icon: AppIcons.eye,
             gapAbove: true,
             onTap: () => onChanged(const {}),
           ),
         if (onPrint != null)
           AppMenuItem(
             label: l.daySheetPrint,
-            icon: PhosphorIconsBold.printer,
+            icon: AppIcons.printer,
             gapAbove: true,
             onTap: onPrint!,
           ),
       ],
       builder: (context, toggle) => RoundIconButton(
-        icon: PhosphorIconsBold.funnelSimple,
+        icon: AppIcons.funnelSimple,
         tooltip: l.agendaFilter,
         badge: hidden.length,
         onPressed: toggle,
@@ -3921,7 +3903,7 @@ class _TodayOver extends StatelessWidget {
         if (onTap != null)
           PositionedDirectional(
             start: 0,
-            bottom: pageEndPadding(context),
+            bottom: pageEndPadding(context) - Space.l,
             child: Semantics(
               button: true,
               child: GestureDetector(

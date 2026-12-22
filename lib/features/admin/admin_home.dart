@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -47,14 +47,14 @@ class AdminOverview extends ConsumerWidget {
 
     final stats = [
       (
-        PhosphorIconsBold.usersThree,
+        AppIcons.usersThree,
         '${accounts.length - pending}',
         l.adminActiveAccounts,
         l.adminPendingCodes(pending),
         '/admin/accounts',
       ),
       (
-        PhosphorIconsBold.devices,
+        AppIcons.devices,
         '$online / ${devices.length}',
         l.adminDevicesOnline,
         offline.isEmpty
@@ -65,14 +65,14 @@ class AdminOverview extends ConsumerWidget {
         '/admin/devices',
       ),
       (
-        PhosphorIconsBold.toggleRight,
+        AppIcons.toggleRight,
         '${total - off.length} / $total',
         l.adminModulesOn,
         off.isEmpty ? l.adminAllModules : l.adminModulesOffCount(off.length),
         '/admin/settings',
       ),
       (
-        PhosphorIconsBold.clipboardText,
+        AppIcons.clipboardText,
         '$today',
         l.adminActionsToday,
         l.adminInJournal,
@@ -158,7 +158,7 @@ class AdminOverview extends ConsumerWidget {
               label: l.adminCreateAccount,
               expand: true,
               height: 52,
-              icon: const Icon(PhosphorIconsBold.plus, size: 18),
+              icon: const Icon(AppIcons.plus, size: 18),
               onPressed: () => context.go('/admin/accounts'),
             ),
           ),

@@ -5,7 +5,7 @@ import '../../features/reception/reception_ui.dart'
     show CategoryPill, categoryColor, categoryIcon, categoryName;
 import 'boxes.dart' show FormLabel;
 import '../../l10n/app_localizations.dart';
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'app_shell.dart' show Pill;
 import 'segmented.dart';
@@ -31,12 +31,8 @@ class UrgencyChoice extends StatelessWidget {
         Segmented<bool>(
           value: urgent,
           segments: [
-            Segment(false, l.urgencyNormal, icon: PhosphorIconsBold.bell),
-            Segment(
-              true,
-              l.urgencyUrgent,
-              icon: PhosphorIconsBold.warningCircle,
-            ),
+            Segment(false, l.urgencyNormal, icon: AppIcons.bell),
+            Segment(true, l.urgencyUrgent, icon: AppIcons.warningCircle),
           ],
           onChanged: onChanged,
         ),
@@ -53,7 +49,7 @@ class UrgentPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pill(
     label: AppLocalizations.of(context).urgentPill,
-    icon: PhosphorIconsBold.warningCircle,
+    icon: AppIcons.warningCircle,
     color: Palette.urgent,
     filled: true,
   );
@@ -68,12 +64,12 @@ String eventKindName(AppLocalizations l, EventKind k) => switch (k) {
 };
 
 IconData eventKindIcon(EventKind? k) => switch (k) {
-  EventKind.visit => PhosphorIconsBold.user,
-  EventKind.mission => PhosphorIconsBold.airplaneTilt,
-  EventKind.protocol => PhosphorIconsBold.flag,
-  EventKind.ceremony => PhosphorIconsBold.confetti,
-  EventKind.outsideMeeting => PhosphorIconsBold.handshake,
-  null => PhosphorIconsBold.usersFour,
+  EventKind.visit => AppIcons.user,
+  EventKind.mission => AppIcons.airplaneTilt,
+  EventKind.protocol => AppIcons.flag,
+  EventKind.ceremony => AppIcons.confetti,
+  EventKind.outsideMeeting => AppIcons.handshake,
+  null => AppIcons.usersFour,
 };
 
 /// Missions and ceremonies wear one colour of their own in the agenda.

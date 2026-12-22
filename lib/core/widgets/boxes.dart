@@ -1,6 +1,7 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
 
@@ -158,6 +159,7 @@ class BoxSection extends StatelessWidget {
     required this.child,
     this.gap = Space.m,
     this.footer,
+    this.note,
     this.rows = false,
     this.tallHeading = false,
   });
@@ -175,6 +177,9 @@ class BoxSection extends StatelessWidget {
 
   /// A line under the content, inside the box (e.g. « Voir tout »).
   final Widget? footer;
+
+  /// Grey words of help on the page, under the box.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -216,6 +221,11 @@ class BoxSection extends StatelessWidget {
           child,
           ?footer,
         ],
+        if (note != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
+            child: Text(note!, style: Theme.of(context).textTheme.bodySmall),
+          ),
       ],
     );
   }
@@ -854,7 +864,12 @@ class SwitchRow extends StatelessWidget {
       toggled: value,
       enabled: onChanged != null,
       child: InkWell(
-        onTap: onChanged == null ? null : () => onChanged!(!value),
+        onTap: onChanged == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onChanged!(!value);
+              },
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
@@ -1004,8 +1019,8 @@ class ActionRow extends StatelessWidget {
                       const SizedBox(width: Space.sm),
                       Icon(
                         Directionality.of(context) == TextDirection.rtl
-                            ? PhosphorIconsBold.caretLeft
-                            : PhosphorIconsBold.caretRight,
+                            ? AppIcons.caretLeft
+                            : AppIcons.caretRight,
                         size: 16,
                         color: Palette.placeholder,
                       ),

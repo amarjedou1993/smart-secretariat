@@ -9,7 +9,7 @@ import '../../app/meetings.dart';
 import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -97,11 +97,7 @@ class SearchLauncher extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                PhosphorIconsBold.magnifyingGlass,
-                size: 20,
-                color: Palette.muted,
-              ),
+              Icon(AppIcons.magnifyingGlass, size: 20, color: Palette.muted),
               SizedBox(width: Space.s),
               Expanded(
                 child: Text(
@@ -263,9 +259,7 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupAudiences,
             title: r.subject,
             subtitle: r.fromName,
-            icon: r.isMeeting
-                ? PhosphorIconsBold.usersFour
-                : PhosphorIconsBold.handWaving,
+            icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
             color: r.urgent ? Palette.alert : Palette.gold,
             open: (c) => go(
               c,
@@ -280,7 +274,7 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupMeetings,
             title: m.title,
             subtitle: dayAndTime(context, m.start),
-            icon: PhosphorIconsBold.usersFour,
+            icon: AppIcons.usersFour,
             color: Palette.info,
             open: (c) => go(c, '/meetings', (h) => showMeetingSheet(h, m)),
           ),
@@ -290,7 +284,7 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupInstructions,
             title: instructionName(l, i),
             subtitle: i.toName,
-            icon: PhosphorIconsBold.clipboardText,
+            icon: AppIcons.clipboardText,
             color: i.isLate(now) ? Palette.alert : Palette.gold,
             open: (c) => go(
               c,
@@ -494,7 +488,7 @@ class _PaletteState extends ConsumerState<_Palette> {
                           end: Space.sm,
                         ),
                         child: Icon(
-                          PhosphorIconsBold.magnifyingGlass,
+                          AppIcons.magnifyingGlass,
                           size: 24,
                           color: Palette.gold,
                         ),
@@ -641,8 +635,8 @@ class _Row extends StatelessWidget {
               if (on)
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsBold.arrowLeft
-                      : PhosphorIconsBold.arrowRight,
+                      ? AppIcons.arrowLeft
+                      : AppIcons.arrowRight,
                   size: 18,
                   color: Palette.gold,
                 ),

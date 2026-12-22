@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import '../../app/admin.dart' show moduleOnProvider;
@@ -46,7 +46,7 @@ class VisitorsScreen extends ConsumerWidget {
         if (canRegister)
           PillButton(
             label: l.registerVisitor,
-            icon: const Icon(PhosphorIconsBold.userPlus, size: 20),
+            icon: const Icon(AppIcons.userPlus, size: 20),
             height: 44,
             onPressed: () => showRegisterVisitor(context),
           ),
@@ -138,7 +138,7 @@ class _Queue extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.sm),
               child: SectionHeading(
                 tone: BoxTone.waiting,
-                icon: PhosphorIconsFill.armchair,
+                icon: AppIconsFill.armchair,
                 label: l.waitingNow,
                 count: waiting.length,
                 trailing:
@@ -149,7 +149,7 @@ class _Queue extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            PhosphorIconsBold.arrowsDownUp,
+                            AppIcons.arrowsDownUp,
                             size: 16,
                             color: Palette.muted,
                           ),
@@ -183,7 +183,7 @@ class _Queue extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _Frame(
                 child: EmptyState(
-                  icon: PhosphorIconsBold.couch,
+                  icon: AppIcons.couch,
                   message: l.emptyQueue,
                   art: EmptyArt.tea,
                 ),
@@ -233,7 +233,7 @@ class _Queue extends ConsumerWidget {
                                 child: Padding(
                                   padding: EdgeInsets.all(8),
                                   child: Icon(
-                                    PhosphorIconsBold.dotsSixVertical,
+                                    AppIcons.dotsSixVertical,
                                     color: Palette.muted,
                                   ),
                                 ),
@@ -303,7 +303,7 @@ class VisitCard extends ConsumerWidget {
         if (role?.canManageAgenda ?? false)
           AppMenuItem(
             label: l.giveAppointment,
-            icon: PhosphorIconsBold.calendarDots,
+            icon: AppIcons.calendarDots,
             onTap: () => showAppointmentEditor(
               context,
               fromVisit: v,
@@ -312,13 +312,13 @@ class VisitCard extends ConsumerWidget {
           ),
         AppMenuItem(
           label: l.visitorLeft,
-          icon: PhosphorIconsBold.signOut,
+          icon: AppIcons.signOut,
           onTap: () => service.leave(v),
         ),
       ],
       builder: (context, toggle) => IconButton(
         tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-        icon: Icon(PhosphorIconsBold.dotsThree, color: Palette.muted),
+        icon: Icon(AppIcons.dotsThree, color: Palette.muted),
         onPressed: toggle,
       ),
     );
@@ -327,7 +327,7 @@ class VisitCard extends ConsumerWidget {
       label: l.admit,
       kind: first ? PillKind.gold : PillKind.outline,
       height: 42,
-      icon: const Icon(PhosphorIconsBold.signIn, size: 18),
+      icon: const Icon(AppIcons.signIn, size: 18),
       onPressed: () {
         HapticFeedback.mediumImpact();
         service.admit(v);
@@ -342,7 +342,7 @@ class VisitCard extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              PhosphorIconsBold.clock,
+              AppIcons.clock,
               size: 16,
               color: long ? Palette.alert : Palette.muted,
             ),
@@ -399,7 +399,7 @@ class VisitCard extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(PhosphorIconsBold.signIn, color: Palette.onInk),
+              Icon(AppIcons.signIn, color: Palette.onInk),
               const SizedBox(width: 12),
               Text(
                 l.admit,
@@ -462,7 +462,7 @@ class VisitCard extends ConsumerWidget {
                                     label: l.appointmentAt(
                                       hm(context, appointment.start),
                                     ),
-                                    icon: PhosphorIconsBold.calendarCheck,
+                                    icon: AppIcons.calendarCheck,
                                     color: Palette.text,
                                   )
                                 else
@@ -475,7 +475,7 @@ class VisitCard extends ConsumerWidget {
                                     label: l.delegationCount(
                                       v.delegation.length,
                                     ),
-                                    icon: PhosphorIconsBold.usersThree,
+                                    icon: AppIcons.usersThree,
                                   ),
                               ],
                             ),
@@ -581,7 +581,7 @@ class VisitCard extends ConsumerWidget {
                                         label: l.admit,
                                         height: 52,
                                         icon: const Icon(
-                                          PhosphorIconsBold.signIn,
+                                          AppIcons.signIn,
                                           size: 20,
                                         ),
                                         onPressed: () {
@@ -718,7 +718,7 @@ class _VisitDetails extends ConsumerWidget {
               if (appointment != null)
                 Pill(
                   label: l.appointmentAt(hm(context, appointment.start)),
-                  icon: PhosphorIconsBold.calendarCheck,
+                  icon: AppIcons.calendarCheck,
                   color: Palette.text,
                 )
               else
@@ -746,7 +746,7 @@ class _VisitDetails extends ConsumerWidget {
           PillButton(
             label: l.admit,
             height: 52,
-            icon: const Icon(PhosphorIconsBold.signIn, size: 20),
+            icon: const Icon(AppIcons.signIn, size: 20),
             onPressed: () {
               HapticFeedback.mediumImpact();
               service.admit(v);
@@ -760,7 +760,7 @@ class _VisitDetails extends ConsumerWidget {
               label: l.giveAppointment,
               kind: PillKind.outline,
               height: 48,
-              icon: const Icon(PhosphorIconsBold.calendarDots, size: 18),
+              icon: const Icon(AppIcons.calendarDots, size: 18),
               onPressed: () {
                 Navigator.of(context).pop();
                 showAppointmentEditor(
@@ -1045,7 +1045,7 @@ class _Inside extends ConsumerWidget {
       label: l.finishVisit,
       kind: PillKind.ghost,
       height: compact ? 38 : 44,
-      icon: const Icon(PhosphorIconsBold.check, size: 18),
+      icon: const Icon(AppIcons.check, size: 18),
       onPressed: () => ref.read(receptionProvider).finish(visit),
     );
     return Column(
@@ -1074,7 +1074,7 @@ class _Inside extends ConsumerWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(PhosphorIconsBold.clock, size: 16, color: Palette.muted),
+                Icon(AppIcons.clock, size: 16, color: Palette.muted),
                 const SizedBox(width: 4),
                 Text(since, style: text.bodyMedium),
               ],
@@ -1182,7 +1182,7 @@ class _Received extends ConsumerWidget {
         label: l.receivedToday,
         count: received,
         tone: BoxTone.done,
-        icon: PhosphorIconsFill.checkCircle,
+        icon: AppIconsFill.checkCircle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1193,11 +1193,7 @@ class _Received extends ConsumerWidget {
                 padding: const EdgeInsets.all(Space.m),
                 child: Row(
                   children: [
-                    Icon(
-                      PhosphorIconsBold.coffee,
-                      size: 20,
-                      color: Palette.muted,
-                    ),
+                    Icon(AppIcons.coffee, size: 20, color: Palette.muted),
                     const SizedBox(width: Space.sm),
                     Expanded(
                       child: Text(
@@ -1313,7 +1309,7 @@ class _Expected extends ConsumerWidget {
         label: l.expectedToday,
         count: next.length,
         tone: BoxTone.agenda,
-        icon: PhosphorIconsFill.calendarBlank,
+        icon: AppIconsFill.calendarBlank,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

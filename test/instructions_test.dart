@@ -5,7 +5,7 @@ import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/core/announcer.dart';
-import 'package:smart_secretariat/core/theme/phosphor.dart';
+import 'package:smart_secretariat/core/theme/app_icons.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -68,10 +68,10 @@ void main() {
     expect(find.byType(InstructionCard), findsWidgets);
 
     // The back arrow returns to the previous screen, then comes back.
-    await tester.tap(find.byIcon(PhosphorIconsBold.arrowLeft));
+    await tester.tap(find.byIcon(AppIcons.caretLeft));
     await tester.pumpAndSettle();
     expect(find.byType(InstructionsScreen), findsNothing);
-    expect(find.byIcon(PhosphorIconsBold.arrowLeft), findsNothing);
+    expect(find.byIcon(AppIcons.caretLeft), findsNothing);
     await tester.ensureVisible(
       findText('Instructions', skipOffstage: false).first,
     );

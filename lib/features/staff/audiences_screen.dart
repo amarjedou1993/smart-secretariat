@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/staff.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/animated_items.dart';
@@ -70,7 +70,7 @@ class AudiencesScreen extends ConsumerWidget {
                         label: l.toDecide,
                         count: pending.length,
                         tone: BoxTone.instructions,
-                        icon: PhosphorIconsFill.handWaving,
+                        icon: AppIconsFill.handWaving,
                       ),
                     ),
                     const SizedBox(height: Space.m),
@@ -82,7 +82,7 @@ class AudiencesScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 168)
                     else if (pending.isEmpty)
                       EmptyState(
-                        icon: PhosphorIconsBold.checkCircle,
+                        icon: AppIcons.checkCircle,
                         message: l.noPendingAudiences,
                         art: EmptyArt.night,
                       ),
@@ -110,7 +110,7 @@ class AudiencesScreen extends ConsumerWidget {
                           label: l.answered,
                           count: answered.length,
                           tone: BoxTone.done,
-                          icon: PhosphorIconsFill.checkCircle,
+                          icon: AppIconsFill.checkCircle,
                         ),
                       ),
                       SizedBox(height: Space.m),
@@ -158,7 +158,7 @@ class PhotoApprovals extends ConsumerWidget {
           children: [
             Row(
               children: [
-                IconBadge(PhosphorIconsBold.camera, size: 40),
+                IconBadge(AppIcons.camera, size: 40),
                 const SizedBox(width: Space.m),
                 Expanded(
                   child: Text(l.photosToApprove, style: text.titleLarge),
@@ -199,7 +199,7 @@ class PhotoApprovals extends ConsumerWidget {
                     PillButton(
                       label: l.approve,
                       height: 40,
-                      icon: const Icon(PhosphorIconsBold.check, size: 16),
+                      icon: const Icon(AppIcons.check, size: 16),
                       onPressed: () => service.approvePhoto(r),
                     ),
                   ],

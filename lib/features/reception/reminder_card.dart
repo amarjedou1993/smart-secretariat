@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart' show clockProvider;
 import '../../app/speeches.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
@@ -158,7 +158,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
               if (missing)
                 Pill(
                   label: l.speechMissing,
-                  icon: PhosphorIconsBold.fileDashed,
+                  icon: AppIcons.fileDashed,
                   color: Palette.urgent,
                 ),
             ],
@@ -168,7 +168,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
             PillButton(
               label: l.speechRead,
               height: 48,
-              icon: const Icon(PhosphorIconsBold.bookOpenText, size: 18),
+              icon: const Icon(AppIcons.bookOpenText, size: 18),
               onPressed: () => widget.onRead(speech),
             ),
             const SizedBox(height: Space.s),
@@ -249,7 +249,7 @@ class _Ring extends StatelessWidget {
               ),
             ),
             if (s == 0)
-              Icon(PhosphorIconsFill.bellRinging, size: 24, color: color)
+              Icon(AppIconsFill.bellRinging, size: 24, color: color)
             else
               Text(
                 '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',

@@ -17,7 +17,7 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/staff.dart';
 import '../../core/theme/app_theme.dart' show serifFeatures;
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/empty_art.dart';
@@ -237,12 +237,12 @@ class _NowCard extends ConsumerWidget {
             ),
         duration(l, now.difference(inside.first.admittedAt ?? now)),
         Palette.muted,
-        PhosphorIconsBold.doorOpen,
+        AppIcons.doorOpen,
         PillButton(
           label: l.finishVisit,
           kind: PillKind.outline,
           height: 44,
-          icon: const Icon(PhosphorIconsBold.check, size: 18),
+          icon: const Icon(AppIcons.check, size: 18),
           onPressed: () {
             HapticFeedback.mediumImpact();
             for (final v in inside) {
@@ -269,7 +269,7 @@ class _NowCard extends ConsumerWidget {
         PillButton(
           label: l.admit,
           height: 44,
-          icon: const Icon(PhosphorIconsBold.signIn, size: 18),
+          icon: const Icon(AppIcons.signIn, size: 18),
           onPressed: () {
             HapticFeedback.mediumImpact();
             reception.admit(waiting.first);
@@ -289,7 +289,7 @@ class _NowCard extends ConsumerWidget {
               : l.statusNow,
           appointmentColor(agenda.first, cats[agenda.first.categoryId]),
           agenda.first.kind.isVisit
-              ? PhosphorIconsBold.calendarCheck
+              ? AppIcons.calendarCheck
               : eventKindIcon(agenda.first.kind),
           null,
           () {
@@ -307,7 +307,7 @@ class _NowCard extends ConsumerWidget {
               ),
         null,
         Palette.gold,
-        PhosphorIconsBold.coffee,
+        AppIcons.coffee,
         null,
         null,
       ),
@@ -452,7 +452,7 @@ class _Calling extends ConsumerWidget {
             heading: ToneTitle(
               label: l.bringIn,
               tone: BoxTone.people,
-              icon: PhosphorIconsFill.bellRinging,
+              icon: AppIconsFill.bellRinging,
             ),
             child: const BringIn(),
           ),
@@ -514,7 +514,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
             FolderPriority.urgent => f.isLate(now) ? 1 : 3,
             FolderPriority.normal => f.isLate(now) ? 2 : 6,
           },
-          icon: PhosphorIconsBold.signature,
+          icon: AppIcons.signature,
           color: switch (f.priority) {
             FolderPriority.veryUrgent => Palette.alert,
             FolderPriority.urgent => Palette.accent,
@@ -537,9 +537,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
         _Item(
           id: 'a-${r.id}',
           rank: r.urgent ? 1 : 4,
-          icon: r.isMeeting
-              ? PhosphorIconsBold.usersFour
-              : PhosphorIconsBold.handWaving,
+          icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
           color: r.urgent ? Palette.alert : Palette.info,
           kind: r.isMeeting ? l.homeKindMeetingRequest : l.homeKindAudience,
           title: r.subject,
@@ -555,7 +553,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
           _Item(
             id: 'i-${i.id}',
             rank: 5,
-            icon: PhosphorIconsBold.clipboardText,
+            icon: AppIcons.clipboardText,
             color: Palette.muted,
             kind: l.homeKindInstruction,
             title: instructionName(l, i),
@@ -591,7 +589,7 @@ Future<void> _delegate(BuildContext context, WidgetRef ref, _Item it) async {
     context,
     title: l.delegateToDesk,
     hint: l.delegateNoteHint,
-    icon: PhosphorIconsBold.arrowBendUpRight,
+    icon: AppIcons.arrowBendUpRight,
     action: l.send,
   );
   if (note == null) return;
@@ -602,7 +600,7 @@ Future<void> _delegate(BuildContext context, WidgetRef ref, _Item it) async {
   ref.read(delegatedItemsProvider.notifier).add(it.id);
   showActionToast(
     messenger,
-    icon: PhosphorIconsBold.arrowBendUpRight,
+    icon: AppIcons.arrowBendUpRight,
     color: Palette.gold,
     title: l.delegateDone,
     body: it.title,
@@ -627,7 +625,7 @@ class _DecideSection extends ConsumerWidget {
         title: l.homeDecide,
         count: items.length,
         tone: BoxTone.instructions,
-        icon: PhosphorIconsFill.checkCircle,
+        icon: AppIconsFill.checkCircle,
       ),
       child: items.isEmpty
           ? _DecideNone()
@@ -652,8 +650,8 @@ class _DecideSection extends ConsumerWidget {
                             SizedBox(width: Space.xs),
                             Icon(
                               isArabic(context)
-                                  ? PhosphorIconsBold.arrowLeft
-                                  : PhosphorIconsBold.arrowRight,
+                                  ? AppIcons.arrowLeft
+                                  : AppIcons.arrowRight,
                               size: 16,
                               color: Palette.gold,
                             ),
@@ -677,7 +675,7 @@ class _DecideNone extends StatelessWidget {
       padding: EdgeInsets.all(Space.card),
       child: Row(
         children: [
-          IconBadge(PhosphorIconsBold.sealCheck, color: Palette.muted),
+          IconBadge(AppIcons.sealCheck, color: Palette.muted),
           const SizedBox(width: Space.m),
           Expanded(
             child: Text(
@@ -765,7 +763,7 @@ class DecideScreen extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 860),
               child: items.isEmpty
                   ? EmptyState(
-                      icon: PhosphorIconsBold.sealCheck,
+                      icon: AppIcons.sealCheck,
                       message: l.homeDecideNone,
                       art: EmptyArt.night,
                     )
@@ -803,8 +801,8 @@ class _DecideRow extends ConsumerWidget {
       onPressed: handedOver ? null : () => _delegate(context, ref, it),
       icon: Icon(
         isArabic(context)
-            ? PhosphorIconsBold.arrowBendUpLeft
-            : PhosphorIconsBold.arrowBendUpRight,
+            ? AppIcons.arrowBendUpLeft
+            : AppIcons.arrowBendUpRight,
         size: 20,
         color: handedOver ? Palette.ghost : Palette.muted,
       ),
@@ -911,7 +909,7 @@ class _TodaySection extends ConsumerWidget {
                 m.title,
                 m.location ?? l.homeMeeting,
                 Palette.info,
-                PhosphorIconsBold.usersFour,
+                AppIcons.usersFour,
                 () => showMeetingSheet(context, m),
               ),
         ]..sort((a, b) => a.$1.compareTo(b.$1));
@@ -944,7 +942,7 @@ class _TodaySection extends ConsumerWidget {
       tallHeading: true,
       heading: _Heading(
         tone: BoxTone.agenda,
-        icon: PhosphorIconsFill.calendarBlank,
+        icon: AppIconsFill.calendarBlank,
         title: l.homeToday,
         count: entries.where((e) => e.$2.isAfter(now)).length,
         action: l.seeAll,

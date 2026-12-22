@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/admin.dart';
 import '../../core/widgets/modal.dart';
 import '../../app/reception.dart' show minuteProvider;
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
@@ -19,16 +19,16 @@ import '../reception/reception_ui.dart';
 /// search by person or object. Entries cannot be changed.
 
 IconData areaIcon(AuditArea a) => switch (a) {
-  AuditArea.agenda => PhosphorIconsBold.calendarBlank,
-  AuditArea.reception => PhosphorIconsBold.armchair,
-  AuditArea.summons => PhosphorIconsBold.megaphoneSimple,
-  AuditArea.audiences => PhosphorIconsBold.handWaving,
-  AuditArea.instructions => PhosphorIconsBold.clipboardText,
-  AuditArea.meetings => PhosphorIconsBold.usersFour,
-  AuditArea.folders => PhosphorIconsBold.signature,
-  AuditArea.directory => PhosphorIconsBold.addressBook,
-  AuditArea.accounts => PhosphorIconsBold.shieldCheck,
-  AuditArea.settings => PhosphorIconsBold.gearSix,
+  AuditArea.agenda => AppIcons.calendarBlank,
+  AuditArea.reception => AppIcons.armchair,
+  AuditArea.summons => AppIcons.megaphoneSimple,
+  AuditArea.audiences => AppIcons.handWaving,
+  AuditArea.instructions => AppIcons.clipboardText,
+  AuditArea.meetings => AppIcons.usersFour,
+  AuditArea.folders => AppIcons.signature,
+  AuditArea.directory => AppIcons.addressBook,
+  AuditArea.accounts => AppIcons.shieldCheck,
+  AuditArea.settings => AppIcons.gearSix,
 };
 
 Color areaColor(AuditArea a) => switch (a) {
@@ -204,7 +204,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                       children: [
                         _AreaChip(
                           label: l.auditAll,
-                          icon: PhosphorIconsBold.squaresFour,
+                          icon: AppIcons.squaresFour,
                           color: Palette.gold,
                           selected: _area == null,
                           onTap: () => setState(() {
@@ -239,7 +239,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     const SkeletonList(count: 6, height: 64)
                   else if (shown.isEmpty)
                     EmptyState(
-                      icon: PhosphorIconsBold.clockCounterClockwise,
+                      icon: AppIcons.clockCounterClockwise,
                       message: l.auditEmpty,
                       art: EmptyArt.night,
                     )
@@ -277,10 +277,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                           ),
                           kind: PillKind.outline,
                           height: 44,
-                          icon: const Icon(
-                            PhosphorIconsBold.caretDown,
-                            size: 18,
-                          ),
+                          icon: const Icon(AppIcons.caretDown, size: 18),
                           onPressed: () => setState(() => _limit += 40),
                         ),
                       ),
@@ -291,7 +288,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          PhosphorIconsBold.lockSimple,
+                          AppIcons.lockSimple,
                           size: 14,
                           color: Palette.muted,
                         ),
@@ -345,7 +342,7 @@ class _TodayStrip extends StatelessWidget {
       padding: EdgeInsets.all(Space.card),
       child: Row(
         children: [
-          IconBadge(PhosphorIconsBold.clockCounterClockwise, size: 48),
+          IconBadge(AppIcons.clockCounterClockwise, size: 48),
           const SizedBox(width: Space.m),
           Expanded(
             child: Column(

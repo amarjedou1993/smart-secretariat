@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/staff.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -51,7 +51,7 @@ class MinisterAvailability extends ConsumerWidget {
             height: h - 12,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color),
             child: Icon(
-              available ? PhosphorIconsBold.check : PhosphorIconsBold.minus,
+              available ? AppIcons.check : AppIcons.minus,
               size: large ? 16 : 14,
               color: Palette.onStatus,
             ),

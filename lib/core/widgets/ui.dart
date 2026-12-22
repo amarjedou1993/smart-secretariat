@@ -5,7 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme/daylight.dart';
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
 import 'boxes.dart';
@@ -1085,9 +1085,7 @@ class _LinkButtonState extends State<LinkButton> {
               curve: Curves.easeOutCubic,
               offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
               child: Icon(
-                rtl
-                    ? PhosphorIconsBold.arrowLeft
-                    : PhosphorIconsBold.arrowRight,
+                rtl ? AppIcons.arrowLeft : AppIcons.arrowRight,
                 size: 16,
               ),
             ),

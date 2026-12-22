@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../app/server_address.dart';
 import '../../core/refusal.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
@@ -66,7 +66,7 @@ class _DialogState extends ConsumerState<_ServerAddressDialog> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: l.serverAddress,
-      icon: PhosphorIconsBold.hardDrives,
+      icon: AppIcons.hardDrives,
       maxWidth: 460,
       actions: [
         PillButton(

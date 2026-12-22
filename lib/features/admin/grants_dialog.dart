@@ -7,7 +7,7 @@ import '../../app/providers.dart';
 import '../../app/speeches.dart';
 import '../../core/office_text.dart';
 import '../../core/refusal.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
@@ -62,12 +62,12 @@ class _GrantsDialogState extends ConsumerState<_GrantsDialog> {
       HapticFeedback.mediumImpact();
       if (!context.mounted) return;
       Navigator.of(context).pop();
-      toast(context, l.grantsSaved, icon: PhosphorIconsBold.shieldCheck);
+      toast(context, l.grantsSaved, icon: AppIcons.shieldCheck);
     }
 
     return FormDialog(
       title: l.grantsTitle,
-      icon: PhosphorIconsBold.shieldCheck,
+      icon: AppIcons.shieldCheck,
       actions: [
         PillButton(
           label: l.cancel,
@@ -105,13 +105,13 @@ class _GrantsDialogState extends ConsumerState<_GrantsDialog> {
                     for (final (p, icon, title, hint) in [
                       (
                         Permission.protocol,
-                        PhosphorIconsBold.flag,
+                        AppIcons.flag,
                         l.grantProtocol,
                         l.grantProtocolHint,
                       ),
                       (
                         Permission.speeches,
-                        PhosphorIconsBold.microphoneStage,
+                        AppIcons.microphoneStage,
                         l.grantSpeeches,
                         l.grantSpeechesHint,
                       ),

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/boxes.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/admin.dart';
 import '../../app/providers.dart';
@@ -76,7 +76,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         ),
         PillButton(
           label: l.addAccount,
-          icon: const Icon(PhosphorIconsBold.plus, size: 20),
+          icon: const Icon(AppIcons.plus, size: 20),
           onPressed: () => _showCreate(context, ref),
         ),
       ],
@@ -100,7 +100,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     context: context,
                     builder: (dialogContext) => FormDialog(
                       title: a.displayName,
-                      icon: PhosphorIconsBold.identificationBadge,
+                      icon: AppIcons.identificationBadge,
                       maxWidth: 460,
                       actions: [
                         if (_personOf(ref, a) case final p?
@@ -125,7 +125,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                       child: AppSelect<Role>(
                         label: l.roleLabel,
                         initialValue: a.role,
-                        icon: PhosphorIconsBold.identificationBadge,
+                        icon: AppIcons.identificationBadge,
                         options: [
                           for (final r in Role.values)
                             SelectOption(value: r, label: roleLabel(l, r)),
@@ -222,7 +222,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     if (keys)
                       AppMenuItem(
                         label: l.accountKeys,
-                        icon: PhosphorIconsBold.key,
+                        icon: AppIcons.key,
                         onTap: () => showAppDialog<void>(
                           context: context,
                           builder: (_) => _KeysDialog(account: a),
@@ -231,23 +231,20 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     if (person != null && a.role.onlyMySpace)
                       AppMenuItem(
                         label: l.grantsTitle,
-                        icon: PhosphorIconsBold.shieldCheck,
+                        icon: AppIcons.shieldCheck,
                         onTap: () => showGrants(context, person),
                       ),
                     if (!isMe)
                       AppMenuItem(
                         label: l.revoke,
-                        icon: PhosphorIconsBold.userMinus,
+                        icon: AppIcons.userMinus,
                         destructive: true,
                         onTap: () => _confirmRevoke(context, ref, a),
                       ),
                   ],
                   builder: (context, toggle) => IconButton(
                     tooltip: l.moreActions,
-                    icon: Icon(
-                      PhosphorIconsBold.dotsThree,
-                      color: Palette.muted,
-                    ),
+                    icon: Icon(AppIcons.dotsThree, color: Palette.muted),
                     onPressed: toggle,
                   ),
                 );
@@ -352,7 +349,7 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
     final text = Theme.of(context).textTheme;
     return FormDialog(
       title: widget.account.displayName,
-      icon: PhosphorIconsBold.key,
+      icon: AppIcons.key,
       maxWidth: 460,
       actions: [
         PillButton(
@@ -389,7 +386,7 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
             ],
             PillButton(
               label: l.newEnrolmentCode,
-              icon: const Icon(PhosphorIconsBold.deviceTablet, size: 18),
+              icon: const Icon(AppIcons.deviceTablet, size: 18),
               onPressed: _busy ? null : _newCode,
             ),
             const SizedBox(height: Space.l),
@@ -699,9 +696,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
 
     return FormDialog(
       title: _created == null ? l.addAccount : l.accountsTitle,
-      icon: _created == null
-          ? PhosphorIconsBold.userPlus
-          : PhosphorIconsBold.sealCheck,
+      icon: _created == null ? AppIcons.userPlus : AppIcons.sealCheck,
       maxWidth: 560,
       child: body,
     );

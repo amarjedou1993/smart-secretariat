@@ -10,7 +10,7 @@ import '../../app/folders.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show hostIdProvider, minuteProvider;
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
@@ -40,9 +40,9 @@ Color folderPriorityColor(FolderPriority p) => switch (p) {
 };
 
 IconData folderPriorityIcon(FolderPriority p) => switch (p) {
-  FolderPriority.normal => PhosphorIconsBold.fileText,
-  FolderPriority.urgent => PhosphorIconsBold.lightning,
-  FolderPriority.veryUrgent => PhosphorIconsFill.lightning,
+  FolderPriority.normal => AppIcons.fileText,
+  FolderPriority.urgent => AppIcons.lightning,
+  FolderPriority.veryUrgent => AppIconsFill.lightning,
 };
 
 String folderPriorityName(AppLocalizations l, FolderPriority p) => switch (p) {
@@ -192,7 +192,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
           SizedBox(height: isPhoneWidth(context) ? Space.xs : Space.l),
           if (waiting.isEmpty)
             EmptyState(
-              icon: PhosphorIconsBold.signature,
+              icon: AppIcons.signature,
               message: role?.isPrincipal ?? false
                   ? l.foldersEmptyMinister
                   : l.foldersEmptyDesk(headOf(l, Office.fromHost(host))),
@@ -233,7 +233,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         _Tab.toHandBack => [
           if (toHandBack.isEmpty)
             EmptyState(
-              icon: PhosphorIconsBold.trayArrowDown,
+              icon: AppIcons.trayArrowDown,
               message: l.foldersEmptyHandBack,
               art: EmptyArt.night,
             )
@@ -247,7 +247,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         _Tab.done => [
           if (done.isEmpty)
             EmptyState(
-              icon: PhosphorIconsBold.checks,
+              icon: AppIcons.checks,
               message: l.foldersEmptyDone,
               art: EmptyArt.night,
             )
@@ -279,7 +279,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         if (manage)
           PillButton(
             label: l.folderNew,
-            icon: const Icon(PhosphorIconsBold.plus, size: 20),
+            icon: const Icon(AppIcons.plus, size: 20),
             onPressed: () => showFolderForm(context),
           ),
       ],
@@ -410,8 +410,8 @@ class _GroupLabel extends StatelessWidget {
         FolderPriority.normal => BoxTone.progress,
       },
       icon: switch (priority) {
-        FolderPriority.normal => PhosphorIconsFill.fileText,
-        _ => PhosphorIconsFill.lightning,
+        FolderPriority.normal => AppIconsFill.fileText,
+        _ => AppIconsFill.lightning,
       },
       trailing: Text(
         '$count',
@@ -452,8 +452,8 @@ class _FolderGrid extends ConsumerWidget {
         key: ValueKey('swipe-${f.id}'),
         label: sign ? (sg ? l.folderVisa : l.folderSign) : l.folderHandBack,
         icon: sign
-            ? (sg ? PhosphorIconsBold.sealCheck : PhosphorIconsBold.signature)
-            : PhosphorIconsBold.trayArrowDown,
+            ? (sg ? AppIcons.sealCheck : AppIcons.signature)
+            : AppIcons.trayArrowDown,
         enabled: (sign || back) && isPhoneWidth(context),
         onSwipe: () => sign
             ? (sg ? visaFolder(context, ref, f) : signFolder(context, ref, f))
@@ -533,7 +533,7 @@ class FolderCard extends ConsumerWidget {
     final meta = <(IconData, String, Color)>[
       if (forwarded)
         (
-          PhosphorIconsBold.paperPlaneRight,
+          AppIcons.paperPlaneRight,
           folderStatusName(l, f, viewer: host),
           Palette.muted,
         )
@@ -542,21 +542,21 @@ class FolderCard extends ConsumerWidget {
         ...const <(IconData, String, Color)>[]
       else if (f.isWaiting)
         (
-          PhosphorIconsBold.hourglassMedium,
+          AppIcons.hourglassMedium,
           l.folderWaitingSince(waitedFor(l, now.difference(f.receivedAt))),
           Palette.muted,
         )
       else
         (
-          PhosphorIconsBold.checkCircle,
+          AppIcons.checkCircle,
           folderStatusName(l, f, viewer: host),
           folderStatusColor(f.status),
         ),
       if (f.visaed && !forwarded)
-        (PhosphorIconsBold.sealCheck, l.folderVisaed, Palette.ok),
+        (AppIcons.sealCheck, l.folderVisaed, Palette.ok),
       if (f.isWaiting && f.dueAt != null)
         (
-          PhosphorIconsBold.calendarBlank,
+          AppIcons.calendarBlank,
           late ? l.folderOverdue : folderDue(context, l, f.dueAt!, now),
           late ? Palette.alert : Palette.muted,
         ),
@@ -620,7 +620,7 @@ class FolderCard extends ConsumerWidget {
                                           headOfHost(l, f.hostId),
                                         ),
                                         color: Palette.gold,
-                                        icon: PhosphorIconsBold.handGrabbing,
+                                        icon: AppIcons.handGrabbing,
                                         filled: true,
                                       ),
                                   ],
@@ -688,9 +688,7 @@ class FolderCard extends ConsumerWidget {
                             Padding(
                               padding: const EdgeInsets.only(top: Space.xs),
                               child: Icon(
-                                ar
-                                    ? PhosphorIconsBold.caretLeft
-                                    : PhosphorIconsBold.caretRight,
+                                ar ? AppIcons.caretLeft : AppIcons.caretRight,
                                 size: 16,
                                 color: Palette.muted,
                               ),
@@ -766,11 +764,7 @@ class PagePhoto extends StatelessWidget {
             : DecorationImage(image: image, fit: BoxFit.cover),
       ),
       child: image == null
-          ? Icon(
-              PhosphorIconsBold.fileText,
-              size: width * .4,
-              color: Palette.ghost,
-            )
+          ? Icon(AppIcons.fileText, size: width * .4, color: Palette.ghost)
           : null,
     );
     return onTap == null
@@ -852,7 +846,7 @@ class FolderActions extends ConsumerWidget {
             label: l.folderVisa,
             height: 44,
             expand: inSheet,
-            icon: const Icon(PhosphorIconsBold.sealCheck, size: 20),
+            icon: const Icon(AppIcons.sealCheck, size: 20),
             onPressed: () {
               close();
               visaFolder(context, ref, f);
@@ -867,7 +861,7 @@ class FolderActions extends ConsumerWidget {
             kind: sg ? PillKind.outline : PillKind.gold,
             height: 44,
             expand: inSheet,
-            icon: const Icon(PhosphorIconsBold.signature, size: 20),
+            icon: const Icon(AppIcons.signature, size: 20),
             onPressed: () {
               close();
               signFolder(context, ref, f);
@@ -882,13 +876,13 @@ class FolderActions extends ConsumerWidget {
             kind: PillKind.ghost,
             height: 44,
             expand: inSheet,
-            icon: const Icon(PhosphorIconsBold.arrowUUpLeft, size: 20),
+            icon: const Icon(AppIcons.arrowUUpLeft, size: 20),
             onPressed: () async {
               final remark = await askNote(
                 context,
                 title: l.folderReturnTitle,
                 hint: l.folderRemarkHint,
-                icon: PhosphorIconsBold.arrowUUpLeft,
+                icon: AppIcons.arrowUUpLeft,
                 action: l.folderReturn,
               );
               if (remark == null) return;
@@ -905,17 +899,13 @@ class FolderActions extends ConsumerWidget {
               kind: PillKind.ghost,
               height: 44,
               expand: inSheet,
-              icon: const Icon(PhosphorIconsBold.handGrabbing, size: 20),
+              icon: const Icon(AppIcons.handGrabbing, size: 20),
               onPressed: () async {
                 HapticFeedback.lightImpact();
                 await ref.read(folderServiceProvider).want(f);
                 if (!context.mounted) return;
                 close();
-                toast(
-                  context,
-                  l.folderWantedSent,
-                  icon: PhosphorIconsBold.handGrabbing,
-                );
+                toast(context, l.folderWantedSent, icon: AppIcons.handGrabbing);
               },
             ),
           );
@@ -929,7 +919,7 @@ class FolderActions extends ConsumerWidget {
           kind: PillKind.outline,
           height: 44,
           expand: inSheet,
-          icon: const Icon(PhosphorIconsBold.check, size: 20),
+          icon: const Icon(AppIcons.check, size: 20),
           onPressed: () {
             close();
             ref.read(folderServiceProvider).brought(f);
@@ -943,7 +933,7 @@ class FolderActions extends ConsumerWidget {
           label: l.folderHandBack,
           height: 44,
           expand: inSheet,
-          icon: const Icon(PhosphorIconsBold.trayArrowDown, size: 20),
+          icon: const Icon(AppIcons.trayArrowDown, size: 20),
           onPressed: () {
             close();
             handBackFolder(context, ref, f);
@@ -958,7 +948,7 @@ class FolderActions extends ConsumerWidget {
           kind: PillKind.ghost,
           height: 44,
           expand: true,
-          icon: const Icon(PhosphorIconsBold.arrowCounterClockwise, size: 20),
+          icon: const Icon(AppIcons.arrowCounterClockwise, size: 20),
           onPressed: () {
             close();
             ref.read(folderServiceProvider).reopen(f);
@@ -973,7 +963,7 @@ class FolderActions extends ConsumerWidget {
           kind: PillKind.ghost,
           height: 44,
           expand: true,
-          icon: const Icon(PhosphorIconsBold.pencilSimple, size: 20),
+          icon: const Icon(AppIcons.pencilSimple, size: 20),
           onPressed: () {
             close();
             showFolderForm(context, existing: f);
@@ -1010,7 +1000,7 @@ Future<void> visaFolder(
   await service.visa(f);
   showActionToast(
     messenger,
-    icon: PhosphorIconsBold.sealCheck,
+    icon: AppIcons.sealCheck,
     color: Palette.gold,
     title: l.folderForwarded,
     body: f.subject,
@@ -1032,7 +1022,7 @@ Future<void> signFolder(
   await service.sign(f);
   showActionToast(
     messenger,
-    icon: PhosphorIconsBold.signature,
+    icon: AppIcons.signature,
     color: _signedColor,
     title: l.folderSign,
     body: f.subject,
@@ -1053,7 +1043,7 @@ Future<void> handBackFolder(
   await service.handBack(f);
   showActionToast(
     messenger,
-    icon: PhosphorIconsBold.trayArrowDown,
+    icon: AppIcons.trayArrowDown,
     color: Palette.gold,
     title: l.folderEvHandedBack,
     body: f.subject,
@@ -1080,7 +1070,7 @@ class _WantedBanner extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          IconBadge(PhosphorIconsBold.handGrabbing, size: 40),
+          IconBadge(AppIcons.handGrabbing, size: 40),
           const SizedBox(width: Space.sm),
           Expanded(
             child: Column(
@@ -1103,7 +1093,7 @@ class _WantedBanner extends ConsumerWidget {
           PillButton(
             label: l.folderBrought,
             height: 40,
-            icon: const Icon(PhosphorIconsBold.check, size: 18),
+            icon: const Icon(AppIcons.check, size: 18),
             onPressed: () {
               HapticFeedback.lightImpact();
               ref.read(folderServiceProvider).brought(folder);
@@ -1133,9 +1123,7 @@ class _DoneRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              signed
-                  ? PhosphorIconsBold.sealCheck
-                  : PhosphorIconsBold.arrowUUpLeft,
+              signed ? AppIcons.sealCheck : AppIcons.arrowUUpLeft,
               size: 20,
               color: signed ? _signedColor : _urgentColor,
             ),
@@ -1231,49 +1219,44 @@ class _FolderDetail extends ConsumerWidget {
         : folderStatusColor(f.status);
     final events = <(IconData, String, DateTime, Color)>[
       (
-        PhosphorIconsBold.tray,
+        AppIcons.tray,
         l.folderEvReceived(officeName(l, f.receivedBy)),
         f.receivedAt,
         Palette.muted,
       ),
       if (f.visaAt != null)
         (
-          PhosphorIconsBold.sealCheck,
+          AppIcons.sealCheck,
           l.folderEvVisaed(f.visaBy ?? l.headSg),
           f.visaAt!,
           Palette.gold,
         ),
       if (f.wantedAt != null)
         (
-          PhosphorIconsBold.handGrabbing,
+          AppIcons.handGrabbing,
           l.folderEvWanted(head),
           f.wantedAt!,
           Palette.gold,
         ),
       if (f.broughtAt != null)
-        (
-          PhosphorIconsBold.check,
-          l.folderEvBrought(head),
-          f.broughtAt!,
-          Palette.gold,
-        ),
+        (AppIcons.check, l.folderEvBrought(head), f.broughtAt!, Palette.gold),
       if (f.decidedAt != null)
         f.status == FolderStatus.returned || f.remark != null
             ? (
-                PhosphorIconsBold.arrowUUpLeft,
+                AppIcons.arrowUUpLeft,
                 l.folderEvReturned,
                 f.decidedAt!,
                 _urgentColor,
               )
             : (
-                PhosphorIconsBold.signature,
+                AppIcons.signature,
                 l.folderEvSigned,
                 f.decidedAt!,
                 _signedColor,
               ),
       if (f.handedBackAt != null)
         (
-          PhosphorIconsBold.trayArrowDown,
+          AppIcons.trayArrowDown,
           l.folderEvHandedBack,
           f.handedBackAt!,
           Palette.muted,
@@ -1339,7 +1322,7 @@ class _FolderDetail extends ConsumerWidget {
                       Row(
                         children: [
                           Icon(
-                            PhosphorIconsBold.calendarBlank,
+                            AppIcons.calendarBlank,
                             size: 16,
                             color: f.isLate(now)
                                 ? Palette.alert
@@ -1570,7 +1553,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
     toast(
       context,
       widget.existing == null ? l10n.folderNew : l10n.save,
-      icon: PhosphorIconsBold.signature,
+      icon: AppIcons.signature,
     );
   }
 
@@ -1588,7 +1571,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
     final now = ref.watch(minuteProvider);
     return FormDialog(
       title: widget.existing == null ? l.folderNew : l.folderEditTitle,
-      icon: PhosphorIconsBold.signature,
+      icon: AppIcons.signature,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -1598,7 +1581,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
         ),
         PillButton(
           label: l.save,
-          icon: const Icon(PhosphorIconsBold.check, size: 18),
+          icon: const Icon(AppIcons.check, size: 18),
           onPressed: _busy ? null : () => _save(dirs),
         ),
       ],
@@ -1644,7 +1627,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                               : l.folderPhotoChange,
                           kind: PillKind.outline,
                           height: 40,
-                          icon: const Icon(PhosphorIconsBold.camera, size: 18),
+                          icon: const Icon(AppIcons.camera, size: 18),
                           onPressed: _takePhoto,
                         ),
                         if (_photo != null)
@@ -1822,18 +1805,18 @@ class _MyFolderRow extends StatelessWidget {
       FolderStatus.signed => (
         l.folderReadyToCollect,
         _signedColor,
-        PhosphorIconsBold.sealCheck,
+        AppIcons.sealCheck,
       ),
       FolderStatus.returned => (
         l.folderBackToYou,
         _urgentColor,
-        PhosphorIconsBold.arrowUUpLeft,
+        AppIcons.arrowUUpLeft,
       ),
       _ => (
         '${l.folderStatusWaiting(headOfHost(l, f.hostId))} · '
             '${waitedFor(l, now.difference(f.receivedAt))}',
         Palette.gold,
-        PhosphorIconsBold.hourglassMedium,
+        AppIcons.hourglassMedium,
       ),
     };
     return Pressable(

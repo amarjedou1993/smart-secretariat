@@ -59,6 +59,11 @@ abstract final class Palette {
   /// ink with `--dart-define=LOOK_BLUE=false`.
   /// On the red, green and amber fills, which are light at night.
   static Color get onStatus => _s.onInk;
+
+  /// Red that holds white words: counters, today, hanging up. The same by
+  /// day and by night, as on an iPhone.
+  static Color get redFill => _s.redFill;
+  static Color get onRed => const Color(0xFFFFFFFF);
   static Color get ink => lookBlue ? _s.tintFill : _s.ink;
   static Color get onInk => lookBlue ? const Color(0xFFFFFFFF) : _s.onInk;
 

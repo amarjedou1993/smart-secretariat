@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/boxes.dart';
@@ -259,8 +259,6 @@ class RoundTick extends StatelessWidget {
         width: 1.5,
       ),
     ),
-    child: on
-        ? Icon(PhosphorIconsBold.check, size: 14, color: Palette.onInk)
-        : null,
+    child: on ? Icon(AppIcons.check, size: 14, color: Palette.onInk) : null,
   );
 }

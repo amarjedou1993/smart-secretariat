@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/boxes.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
@@ -270,7 +270,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 
     return FormDialog(
       title: title,
-      icon: PhosphorIconsBold.calendarDots,
+      icon: AppIcons.calendarDots,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -385,7 +385,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   onChanged: (v) => setState(() => _wholeSeries = v),
                   title: l.seriesApplyAll,
                   subtitle: l.seriesApplyAllHint,
-                  icon: PhosphorIconsBold.repeat,
+                  icon: AppIcons.repeat,
                 ),
               ),
             ],
@@ -460,7 +460,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   onChanged: (v) => setState(() => _onWall = v),
                   title: l.wallShow,
                   subtitle: l.wallShowHint,
-                  icon: PhosphorIconsBold.television,
+                  icon: AppIcons.television,
                 ),
               ),
             ],
@@ -559,7 +559,7 @@ class SpeechWantedSwitch extends StatelessWidget {
         onChanged: onChanged,
         title: l.speechWanted,
         subtitle: l.speechWantedHint,
-        icon: PhosphorIconsBold.microphoneStage,
+        icon: AppIcons.microphoneStage,
       ),
     );
   }
@@ -627,7 +627,7 @@ class ConflictNote extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(PhosphorIconsBold.warning, size: 18, color: Palette.accent),
+              Icon(AppIcons.warning, size: 18, color: Palette.accent),
               const SizedBox(width: Space.s),
               Expanded(
                 child: Text(

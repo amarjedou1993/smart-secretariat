@@ -9,7 +9,7 @@ import '../../app/reception.dart' show minuteProvider;
 import '../../app/staff.dart';
 import '../../app/summons.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
@@ -86,7 +86,7 @@ class MySpaceScreen extends ConsumerWidget {
                     indent: 68,
                     rows: [
                       ActionRow(
-                        icon: PhosphorIconsFill.handWaving,
+                        icon: AppIconsFill.handWaving,
                         tone: BoxTone.waiting,
                         title: l.requestAudience,
                         subtitle: l.requestAudienceBody,
@@ -96,7 +96,7 @@ class MySpaceScreen extends ConsumerWidget {
                       ),
                       if (hasMeetings)
                         ActionRow(
-                          icon: PhosphorIconsFill.usersFour,
+                          icon: AppIconsFill.usersFour,
                           tone: BoxTone.people,
                           title: l.requestMeeting,
                           subtitle: l.requestMeetingHint,
@@ -113,7 +113,7 @@ class MySpaceScreen extends ConsumerWidget {
               PageHeading(
                 SectionHeading(
                   tone: BoxTone.instructions,
-                  icon: PhosphorIconsFill.clipboardText,
+                  icon: AppIconsFill.clipboardText,
                   label: l.myInstructions,
                   count: instructions.where((i) => i.isOpen).length,
                 ),
@@ -135,7 +135,7 @@ class MySpaceScreen extends ConsumerWidget {
               PageHeading(
                 SectionHeading(
                   tone: BoxTone.people,
-                  icon: PhosphorIconsFill.handWaving,
+                  icon: AppIconsFill.handWaving,
                   label: l.myRequests,
                   count: requests.isEmpty ? null : requests.length,
                 ),
@@ -143,7 +143,7 @@ class MySpaceScreen extends ConsumerWidget {
               const SizedBox(height: Space.m),
               if (requests.isEmpty)
                 EmptyState(
-                  icon: PhosphorIconsBold.handWaving,
+                  icon: AppIcons.handWaving,
                   message: l.noRequests,
                   art: EmptyArt.night,
                 ),
@@ -309,11 +309,11 @@ class _ProfileCard extends ConsumerWidget {
         if (uri == null || me == null) return;
         await service.submitPhoto(me!, uri);
         if (context.mounted) {
-          toast(context, l.photoSent, icon: PhosphorIconsBold.camera);
+          toast(context, l.photoSent, icon: AppIcons.camera);
         }
       } on FormatException {
         if (context.mounted) {
-          toast(context, l.photoError, icon: PhosphorIconsBold.warningCircle);
+          toast(context, l.photoError, icon: AppIcons.warningCircle);
         }
       }
     }
@@ -362,7 +362,7 @@ class _ProfileCard extends ConsumerWidget {
                               border: Border.all(color: Palette.border),
                             ),
                             child: Icon(
-                              PhosphorIconsBold.camera,
+                              AppIcons.camera,
                               size: 14,
                               color: Palette.text,
                             ),
@@ -415,7 +415,7 @@ class _ProfileCard extends ConsumerWidget {
               child: Row(
                 children: [
                   Icon(
-                    PhosphorIconsBold.hourglassMedium,
+                    AppIcons.hourglassMedium,
                     size: 18,
                     color: Palette.accent,
                   ),
@@ -494,7 +494,7 @@ class _Calls extends ConsumerWidget {
           ToneTitle(
             label: l.myCalls,
             tone: BoxTone.progress,
-            icon: PhosphorIconsFill.megaphoneSimple,
+            icon: AppIconsFill.megaphoneSimple,
           ),
           SizedBox(height: Space.sm),
           if (calls.isEmpty)

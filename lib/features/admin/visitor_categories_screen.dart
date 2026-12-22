@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/boxes.dart';
 import '../directory/people_pick.dart' show RoundTick;
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/admin.dart';
 import '../../app/providers.dart';
@@ -35,7 +35,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.addVisitorCategory,
-          icon: const Icon(PhosphorIconsBold.plus, size: 20),
+          icon: const Icon(AppIcons.plus, size: 20),
           height: 44,
           onPressed: () => _edit(context, null),
         ),
@@ -101,13 +101,13 @@ class VisitorCategoriesScreen extends ConsumerWidget {
                 if (cat.bypassDoNotDisturb)
                   Pill(
                     label: l.bypassDndShort,
-                    icon: PhosphorIconsBold.bellSimpleSlash,
+                    icon: AppIcons.bellSimpleSlash,
                     color: Palette.muted,
                   ),
                 if (cat.notifySecretariatOnReschedule)
                   Pill(
                     label: l.notifyRescheduleShort,
-                    icon: PhosphorIconsBold.clockClockwise,
+                    icon: AppIcons.clockClockwise,
                     color: Palette.muted,
                   ),
               ],
@@ -238,7 +238,7 @@ class _EditorState extends ConsumerState<_Editor> {
       title: widget.existing == null
           ? l.addVisitorCategory
           : l.editVisitorCategory,
-      icon: PhosphorIconsBold.identificationBadge,
+      icon: AppIcons.identificationBadge,
       maxWidth: 600,
       actions: [
         if (widget.existing != null)
@@ -325,16 +325,21 @@ class _EditorState extends ConsumerState<_Editor> {
               ),
             ),
             const SizedBox(height: Space.s),
-            SwitchBox(
-              value: _bypass,
-              onChanged: (v) => setState(() => _bypass = v),
-              title: l.bypassDndLabel,
-            ),
-            const SizedBox(height: Space.s),
-            SwitchBox(
-              value: _notify,
-              onChanged: (v) => setState(() => _notify = v),
-              title: l.notifyRescheduleLabel,
+            FieldGroup(
+              children: [
+                SwitchRow(
+                  value: _bypass,
+                  onChanged: (v) => setState(() => _bypass = v),
+                  title: Text(l.bypassDndLabel),
+                  padding: const EdgeInsets.all(Space.m),
+                ),
+                SwitchRow(
+                  value: _notify,
+                  onChanged: (v) => setState(() => _notify = v),
+                  title: Text(l.notifyRescheduleLabel),
+                  padding: const EdgeInsets.all(Space.m),
+                ),
+              ],
             ),
             // What the badge will look like, once it has a name.
             if (categoryName(context, preview).trim().isNotEmpty) ...[
@@ -406,6 +411,7 @@ class _AlertOption extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: Space.sm),
               RoundTick(on: selected),
             ],
           ),

@@ -94,6 +94,9 @@ flutter:
     - family: PhosphorFill
       fonts:
         - asset: assets/fonts/phosphor/Phosphor-Fill.ttf
-    - family: PhosphorBold
+    - family: Phosphor
       fonts:
-        - asset: assets/fonts/phosphor/Phosphor-Bold.ttf
+        - asset: assets/fonts/phosphor/Phosphor-Regular.ttf
+    - family: CupertinoIcons
+      fonts:
+        - asset: assets/fonts/cupertino/CupertinoIcons.ttf

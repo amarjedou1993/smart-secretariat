@@ -7,7 +7,7 @@ import '../../core/widgets/boxes.dart';
 import '../../app/admin.dart';
 import '../../app/meetings.dart';
 import '../../app/providers.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
@@ -113,8 +113,8 @@ class OrganCard extends StatelessWidget {
             ),
             Icon(
               Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsBold.caretLeft
-                  : PhosphorIconsBold.caretRight,
+                  ? AppIcons.caretLeft
+                  : AppIcons.caretRight,
               size: 18,
               color: Palette.muted,
             ),
@@ -245,7 +245,7 @@ class GuestRow extends StatelessWidget {
         if (onRemove != null)
           IconButton(
             onPressed: onRemove,
-            icon: const Icon(PhosphorIconsBold.x, size: 16),
+            icon: const Icon(AppIcons.x, size: 16),
           ),
       ],
     );
@@ -299,7 +299,7 @@ class OrganChip extends StatelessWidget {
           ),
           if (selected) ...[
             const SizedBox(width: Space.xs),
-            Icon(PhosphorIconsBold.check, size: 14, color: Palette.onInk),
+            Icon(AppIcons.check, size: 14, color: Palette.onInk),
           ],
         ],
       ),
@@ -338,7 +338,7 @@ class OrgansAdminScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.addOrgan,
-          icon: const Icon(PhosphorIconsBold.plus, size: 20),
+          icon: const Icon(AppIcons.plus, size: 20),
           onPressed: () => showOrganEditor(context),
         ),
       ],
@@ -349,7 +349,7 @@ class OrgansAdminScreen extends ConsumerWidget {
             const SkeletonList(count: 4, height: 104)
           else if (organs.isEmpty)
             EmptyState(
-              icon: PhosphorIconsBold.buildings,
+              icon: AppIcons.buildings,
               message: l.noOrgans,
               art: EmptyArt.night,
             )
@@ -462,7 +462,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     HapticFeedback.mediumImpact();
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop();
-    toast(context, l.organSaved, icon: PhosphorIconsBold.checkCircle);
+    toast(context, l.organSaved, icon: AppIcons.checkCircle);
   }
 
   @override
@@ -470,7 +470,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: widget.existing == null ? l.addOrgan : l.editOrgan,
-      icon: PhosphorIconsBold.buildings,
+      icon: AppIcons.buildings,
       maxWidth: 600,
       actions: [
         PillButton(
@@ -480,7 +480,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
         ),
         PillButton(
           label: l.save,
-          icon: const Icon(PhosphorIconsBold.checkCircle, size: 18),
+          icon: const Icon(AppIcons.checkCircle, size: 18),
           onPressed: _busy ? null : _save,
         ),
       ],
@@ -545,7 +545,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                         tooltip: l.removeContact,
                         onPressed: () => setState(() => _contacts.removeAt(i)),
                         icon: Icon(
-                          PhosphorIconsFill.minusCircle,
+                          AppIconsFill.minusCircle,
                           size: 22,
                           color: Palette.urgent,
                         ),
@@ -562,11 +562,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionChip(
-              avatar: Icon(
-                PhosphorIconsBold.plus,
-                size: 16,
-                color: Palette.gold,
-              ),
+              avatar: Icon(AppIcons.plus, size: 16, color: Palette.gold),
               label: Text(l.addContact),
               onPressed: () => setState(
                 () => _contacts.add((

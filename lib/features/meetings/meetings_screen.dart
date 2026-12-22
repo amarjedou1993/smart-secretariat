@@ -11,7 +11,7 @@ import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../app/staff.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
@@ -45,10 +45,10 @@ Color responseColor(MeetingResponse r) => switch (r) {
 };
 
 IconData responseIcon(MeetingResponse r) => switch (r) {
-  MeetingResponse.pending => PhosphorIconsBold.hourglass,
-  MeetingResponse.present => PhosphorIconsBold.check,
-  MeetingResponse.absent => PhosphorIconsBold.x,
-  MeetingResponse.represented => PhosphorIconsBold.userSwitch,
+  MeetingResponse.pending => AppIcons.hourglass,
+  MeetingResponse.present => AppIcons.check,
+  MeetingResponse.absent => AppIcons.x,
+  MeetingResponse.represented => AppIcons.userSwitch,
 };
 
 String responseName(AppLocalizations l, MeetingResponse r) => switch (r) {
@@ -130,7 +130,7 @@ class MeetingsScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.newMeeting,
-          icon: const Icon(PhosphorIconsBold.calendarPlus, size: 20),
+          icon: const Icon(AppIcons.calendarPlus, size: 20),
           onPressed: () => showMeetingEditor(context),
         ),
       ],
@@ -154,7 +154,7 @@ class MeetingsScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 150)
                     else if (all.isEmpty)
                       EmptyState(
-                        icon: PhosphorIconsBold.usersThree,
+                        icon: AppIcons.usersThree,
                         message: l.noMeetings,
                         art: EmptyArt.dawn,
                       )
@@ -164,20 +164,20 @@ class MeetingsScreen extends ConsumerWidget {
                           l.liveNow,
                           live,
                           BoxTone.agenda,
-                          PhosphorIconsFill.broadcast,
+                          AppIconsFill.broadcast,
                         ),
                       section(
                         l.upcomingMeetings,
                         upcoming,
                         BoxTone.people,
-                        PhosphorIconsFill.usersThree,
+                        AppIconsFill.usersThree,
                       ),
                       if (past.isNotEmpty)
                         section(
                           l.pastMeetings,
                           past,
                           BoxTone.past,
-                          PhosphorIconsFill.clock,
+                          AppIconsFill.clock,
                         ),
                     ],
                   ],
@@ -222,20 +222,20 @@ class MeetingCard extends ConsumerWidget {
     final state = m.cancelled
         ? Pill(
             label: l.meetingCancelled,
-            icon: PhosphorIconsBold.prohibit,
+            icon: AppIcons.prohibit,
             color: Palette.muted,
           )
         : live
         ? Pill(
             label: l.liveNow,
-            icon: PhosphorIconsFill.circle,
+            icon: AppIconsFill.circle,
             color: _live,
             filled: true,
           )
         : m.closedAt != null
         ? Pill(
             label: l.meetingClosed,
-            icon: PhosphorIconsBold.sealCheck,
+            icon: AppIcons.sealCheck,
             color: Palette.muted,
           )
         : null;
@@ -332,7 +332,7 @@ class MeetingCard extends ConsumerWidget {
                           child: Row(
                             children: [
                               Icon(
-                                PhosphorIconsBold.buildings,
+                                AppIcons.buildings,
                                 size: 14,
                                 color: Palette.muted,
                               ),
@@ -524,7 +524,7 @@ class AnswerBar extends ConsumerWidget {
           context,
           title: l.delegateTitle,
           hint: l.delegateHint,
-          icon: PhosphorIconsBold.userSwitch,
+          icon: AppIcons.userSwitch,
           action: l.responseRepresented,
         );
         if (delegate == null || delegate.trim().isEmpty) return;
@@ -719,14 +719,11 @@ class _MeetingDetails extends ConsumerWidget {
                   : live
                   ? Pill(
                       label: l.liveNow,
-                      icon: PhosphorIconsFill.circle,
+                      icon: AppIconsFill.circle,
                       color: _live,
                       filled: true,
                     )
-                  : Pill(
-                      label: l.meetingClosed,
-                      icon: PhosphorIconsBold.sealCheck,
-                    ),
+                  : Pill(label: l.meetingClosed, icon: AppIcons.sealCheck),
             ),
           const SizedBox(height: Space.s),
           Text(
@@ -925,7 +922,7 @@ class _MeetingDetails extends ConsumerWidget {
               PillButton(
                 label: l.closeMinutes,
                 height: 52,
-                icon: const Icon(PhosphorIconsBold.sealCheck, size: 20),
+                icon: const Icon(AppIcons.sealCheck, size: 20),
                 onPressed: () {
                   HapticFeedback.mediumImpact();
                   service.close(m);
@@ -940,10 +937,7 @@ class _MeetingDetails extends ConsumerWidget {
                       label: l.edit,
                       kind: live || over ? PillKind.outline : PillKind.gold,
                       height: 48,
-                      icon: const Icon(
-                        PhosphorIconsBold.pencilSimple,
-                        size: 18,
-                      ),
+                      icon: const Icon(AppIcons.pencilSimple, size: 18),
                       onPressed: () {
                         closeDetail(context);
                         showMeetingEditor(context, existing: m);
@@ -997,7 +991,7 @@ class _AddRow extends StatelessWidget {
           padding: _line,
           child: Row(
             children: [
-              Icon(PhosphorIconsBold.plus, size: 18, color: Palette.gold),
+              Icon(AppIcons.plus, size: 18, color: Palette.gold),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
@@ -1058,7 +1052,7 @@ class _DecisionRow extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              PhosphorIconsBold.paperPlaneTilt,
+                              AppIcons.paperPlaneTilt,
                               size: 14,
                               color: _live,
                             ),
@@ -1078,11 +1072,7 @@ class _DecisionRow extends ConsumerWidget {
           if (canEdit && d.instructionId == null)
             IconButton(
               tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-              icon: Icon(
-                PhosphorIconsBold.trash,
-                size: 18,
-                color: Palette.muted,
-              ),
+              icon: Icon(AppIcons.trash, size: 18, color: Palette.muted),
               onPressed: () =>
                   ref.read(meetingServiceProvider).removeDecision(meeting, d),
             ),
@@ -1210,12 +1200,12 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
       HapticFeedback.mediumImpact();
       if (!context.mounted) return;
       Navigator.of(context).pop();
-      toast(context, l.meetingSaved, icon: PhosphorIconsBold.paperPlaneTilt);
+      toast(context, l.meetingSaved, icon: AppIcons.paperPlaneTilt);
     }
 
     return FormDialog(
       title: widget.existing == null ? l.newMeeting : l.editMeeting,
-      icon: PhosphorIconsBold.usersThree,
+      icon: AppIcons.usersThree,
       maxWidth: 640,
       actions: [
         PillButton(
@@ -1225,7 +1215,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
         ),
         PillButton(
           label: widget.existing == null ? l.convene : l.save,
-          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
+          icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
           onPressed: _busy ? null : save,
         ),
       ],
@@ -1316,7 +1306,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             controller: _location,
             decoration: InputDecoration(
               labelText: l.locationLabel,
-              prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
+              prefixIcon: const Icon(AppIcons.mapPin, size: 20),
             ),
           ),
           const SizedBox(height: Space.s),
@@ -1453,7 +1443,7 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
 
     return FormDialog(
       title: l.addDecision,
-      icon: PhosphorIconsBold.gavel,
+      icon: AppIcons.gavel,
       maxWidth: 560,
       actions: [
         PillButton(
@@ -1463,7 +1453,7 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
         ),
         PillButton(
           label: l.save,
-          icon: const Icon(PhosphorIconsBold.check, size: 18),
+          icon: const Icon(AppIcons.check, size: 18),
           onPressed: _busy
               ? null
               : () async {
@@ -1554,7 +1544,7 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
                         value: _asInstruction,
                         onChanged: (v) => setState(() => _asInstruction = v),
                         title: l.sendAsInstruction,
-                        icon: PhosphorIconsBold.paperPlaneTilt,
+                        icon: AppIcons.paperPlaneTilt,
                       ),
                     ],
                   ),
@@ -1588,7 +1578,7 @@ class MyMeetings extends ConsumerWidget {
             label: l.myMeetings,
             count: mine.length,
             tone: BoxTone.people,
-            icon: PhosphorIconsFill.usersThree,
+            icon: AppIconsFill.usersThree,
           ),
         ),
         const SizedBox(height: Space.m),

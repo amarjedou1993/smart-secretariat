@@ -9,7 +9,7 @@ import '../../app/providers.dart';
 import '../../app/staff.dart' show staffPeopleProvider;
 import '../../core/device_presence.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show officeName;
 import '../../core/widgets/ui.dart';
@@ -75,11 +75,7 @@ class LineAvatar extends ConsumerWidget {
           color: Palette.surfaceHigh,
           border: Border.all(color: Palette.border),
         ),
-        child: Icon(
-          PhosphorIconsBold.headset,
-          color: Palette.gold,
-          size: size * .45,
-        ),
+        child: Icon(AppIcons.headset, color: Palette.gold, size: size * .45),
       );
     }
     return GoldAvatar(
@@ -187,7 +183,7 @@ class _CallPanel extends ConsumerWidget {
               ),
             )
           else
-            Icon(PhosphorIconsFill.phoneIncoming, size: 16, color: Palette.ok),
+            Icon(AppIconsFill.phoneIncoming, size: 16, color: Palette.ok),
           const SizedBox(width: Space.s),
           Flexible(
             child: Text(
@@ -214,13 +210,13 @@ class _CallPanel extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _RoundAction(
-            icon: PhosphorIconsFill.phoneX,
+            icon: AppIconsFill.phoneX,
             label: l.callDecline,
-            color: Palette.urgent,
+            color: Palette.redFill,
             onTap: c.decline,
           ),
           _RoundAction(
-            icon: PhosphorIconsFill.phone,
+            icon: AppIconsFill.phone,
             label: l.callAnswer,
             color: _answer,
             onTap: c.answer,
@@ -236,8 +232,8 @@ class _CallPanel extends ConsumerWidget {
             children: [
               _RoundAction(
                 icon: s.muted
-                    ? PhosphorIconsFill.microphoneSlash
-                    : PhosphorIconsBold.microphoneSlash,
+                    ? AppIconsFill.microphoneSlash
+                    : AppIcons.microphoneSlash,
                 label: l.callMute,
                 selected: s.muted,
                 size: 60,
@@ -245,15 +241,15 @@ class _CallPanel extends ConsumerWidget {
               ),
               _RoundAction(
                 icon: s.speaker
-                    ? PhosphorIconsFill.speakerHigh
-                    : PhosphorIconsBold.speakerHigh,
+                    ? AppIconsFill.speakerHigh
+                    : AppIcons.speakerHigh,
                 label: l.callSpeaker,
                 selected: s.speaker,
                 size: 60,
                 onTap: c.toggleSpeaker,
               ),
               _RoundAction(
-                icon: PhosphorIconsBold.arrowsIn,
+                icon: AppIcons.arrowsIn,
                 label: l.callMinimize,
                 size: 60,
                 onTap: () => c.minimize(true),
@@ -266,7 +262,7 @@ class _CallPanel extends ConsumerWidget {
             label: l.callHangUp,
             excludeSemantics: true,
             child: Material(
-              color: Palette.urgent,
+              color: Palette.redFill,
               borderRadius: BorderRadius.circular(Radii.button + 2),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -276,7 +272,7 @@ class _CallPanel extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(PhosphorIconsFill.phoneX, color: _onRed, size: 20),
+                      Icon(AppIconsFill.phoneX, color: _onRed, size: 20),
                       const SizedBox(width: Space.s),
                       Text(
                         l.callHangUp,
@@ -402,9 +398,8 @@ class _CallPanel extends ConsumerWidget {
   }
 }
 
-/// Text on the red and green call keys: white by day, ink at night (the
-/// night red and green are light).
-Color get _onRed => Palette.onStatus;
+/// Words on the red key.
+Color get _onRed => Palette.onRed;
 
 /// The call, reduced to a pill at the top while the person works.
 class _CallPill extends ConsumerWidget {
@@ -460,8 +455,8 @@ class _CallPill extends ConsumerWidget {
                   IconButton(
                     onPressed: c.hangUp,
                     icon: Icon(
-                      PhosphorIconsFill.phoneX,
-                      color: Palette.alert,
+                      AppIconsFill.phoneX,
+                      color: Palette.redFill,
                       size: 20,
                     ),
                   ),
@@ -494,7 +489,9 @@ class _RoundAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = color ?? (selected ? Palette.ink : Palette.inner);
-    final fg = color != null
+    final fg = color == Palette.redFill
+        ? Palette.onRed
+        : color != null
         ? Palette.onStatus
         : (selected ? Palette.onInk : Palette.text);
     return Semantics(
@@ -692,7 +689,7 @@ class CallButton extends ConsumerWidget {
     return PillButton(
       label: l.callAction,
       kind: PillKind.outline,
-      icon: Icon(PhosphorIconsBold.phone, size: 20),
+      icon: Icon(AppIcons.phone, size: 20),
       expand: true,
       onPressed: () {
         Navigator.of(context).maybePop();

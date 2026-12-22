@@ -97,6 +97,7 @@ class Scheme {
   /// Meaning only: urgent / refused, done / available, meetings / info.
   final Color urgent;
   final Color urgentSoft;
+  Color get redFill => const Color(0xFFD9342B);
   final Color ok;
   final Color okSoft;
   final Color info;
@@ -168,7 +169,7 @@ class Scheme {
     ink: Color(0xFFF5F5F7),
     inkHover: Color(0xFFD1D1D6),
     onInk: Color(0xFF1C1C1E),
-    tint: Color(0xFF6FB4FF),
+    tint: Color(0xFF7CBBFF),
     tintFill: Color(0xFF1B6CE4),
     tintHover: Color(0xFF3A82F0),
     accent: Color(0xFFE2A93B),

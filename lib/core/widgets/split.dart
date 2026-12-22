@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart';
 
@@ -196,7 +196,7 @@ class _NothingPicked extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: Space.xl),
     child: Icon(
-      PhosphorIconsBold.cursorClick,
+      AppIcons.cursorClick,
       size: 40,
       color: Palette.muted.withValues(alpha: .4),
     ),
