@@ -21,7 +21,10 @@ String deskNameOf(AppLocalizations l, Office o) =>
 /// or the Directeur de Cabinet with one tap, no form. The button then shows
 /// the answer, and takes the call back.
 class BringIn extends ConsumerWidget {
-  const BringIn({super.key});
+  const BringIn({super.key, this.list = false});
+
+  /// One under the other, whatever the width (a narrow box).
+  final bool list;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,8 +35,10 @@ class BringIn extends ConsumerWidget {
         const gap = Space.s;
         // Phones: narrow tiles, up to three in one row, so what waits for a
         // decision stays on the first screen.
-        final tall = box.maxWidth < 220.0 * targets.length;
-        final columns = tall
+        final tall = !list && box.maxWidth < 220.0 * targets.length;
+        final columns = list
+            ? 1
+            : tall
             ? targets.length.clamp(2, (box.maxWidth / 96).floor().clamp(2, 4))
             : targets.length;
         final width = ((box.maxWidth - gap * (columns - 1)) / columns)

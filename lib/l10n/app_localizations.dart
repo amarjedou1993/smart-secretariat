@@ -7438,6 +7438,288 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Année suivante'**
   String get nextYear;
+
+  /// No description provided for @bigScreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grand écran'**
+  String get bigScreen;
+
+  /// No description provided for @bigScreenHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des boîtes que vous placez vous-même'**
+  String get bigScreenHint;
+
+  /// No description provided for @bigScreenLeave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil habituel'**
+  String get bigScreenLeave;
+
+  /// No description provided for @bigScreenLeaveHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le menu sur le côté'**
+  String get bigScreenLeaveHint;
+
+  /// No description provided for @boardEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get boardEdit;
+
+  /// No description provided for @boardEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'écran'**
+  String get boardEditTitle;
+
+  /// No description provided for @boardEditHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Glissez une boîte pour la déplacer. Tirez son coin pour changer sa taille.'**
+  String get boardEditHint;
+
+  /// No description provided for @boardDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get boardDone;
+
+  /// No description provided for @boardAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get boardAdd;
+
+  /// No description provided for @boardAddTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une boîte'**
+  String get boardAddTitle;
+
+  /// No description provided for @boardShown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichée'**
+  String get boardShown;
+
+  /// No description provided for @boardUndo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir en arrière'**
+  String get boardUndo;
+
+  /// No description provided for @boardReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disposition d\'origine'**
+  String get boardReset;
+
+  /// No description provided for @boardMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres actions'**
+  String get boardMore;
+
+  /// No description provided for @boardPages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les pages'**
+  String get boardPages;
+
+  /// No description provided for @boardMenu.
+  ///
+  /// In fr, this message translates to:
+  /// **'Options de la boîte {name}'**
+  String boardMenu(String name);
+
+  /// No description provided for @boardHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer de l\'écran'**
+  String get boardHide;
+
+  /// No description provided for @boardHideNamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name}'**
+  String boardHideNamed(String name);
+
+  /// No description provided for @boardResize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la taille de {name}'**
+  String boardResize(String name);
+
+  /// No description provided for @boardSmall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petite'**
+  String get boardSmall;
+
+  /// No description provided for @boardMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyenne'**
+  String get boardMedium;
+
+  /// No description provided for @boardLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Grande'**
+  String get boardLarge;
+
+  /// No description provided for @boardLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer à gauche'**
+  String get boardLeft;
+
+  /// No description provided for @boardRight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer à droite'**
+  String get boardRight;
+
+  /// No description provided for @boardUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Monter'**
+  String get boardUp;
+
+  /// No description provided for @boardDown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Descendre'**
+  String get boardDown;
+
+  /// No description provided for @boardEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'écran est vide. Ajoutez une première boîte.'**
+  String get boardEmpty;
+
+  /// No description provided for @boardOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir {name}'**
+  String boardOpen(String name);
+
+  /// No description provided for @boxNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get boxNow;
+
+  /// No description provided for @boxNowAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'La personne reçue, le prochain visiteur ou le prochain rendez-vous'**
+  String get boxNowAbout;
+
+  /// No description provided for @boxDecideAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui attend votre signature ou votre réponse'**
+  String get boxDecideAbout;
+
+  /// No description provided for @boxToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme du jour'**
+  String get boxToday;
+
+  /// No description provided for @boxTodayAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les rendez-vous et réunions d\'aujourd\'hui'**
+  String get boxTodayAbout;
+
+  /// No description provided for @boxWaitingAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Qui attend, et depuis quand'**
+  String get boxWaitingAbout;
+
+  /// No description provided for @boxWaitingNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'attend.'**
+  String get boxWaitingNone;
+
+  /// No description provided for @boxPeopleAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler un collaborateur dans votre bureau'**
+  String get boxPeopleAbout;
+
+  /// No description provided for @boxVoiceAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dicter une instruction à voix haute'**
+  String get boxVoiceAbout;
+
+  /// No description provided for @boxClock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horloge'**
+  String get boxClock;
+
+  /// No description provided for @boxClockAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure et la date, lisibles de loin'**
+  String get boxClockAbout;
+
+  /// No description provided for @boxNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jours à venir'**
+  String get boxNext;
+
+  /// No description provided for @boxNextAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce qui vous attend après aujourd\'hui'**
+  String get boxNextAbout;
+
+  /// No description provided for @boxNextNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de prévu pour l\'instant.'**
+  String get boxNextNone;
+
+  /// No description provided for @boxMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois'**
+  String get boxMonth;
+
+  /// No description provided for @boxMonthAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le calendrier du mois, avec les jours chargés'**
+  String get boxMonthAbout;
+
+  /// No description provided for @boxInstructions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instructions en cours'**
+  String get boxInstructions;
+
+  /// No description provided for @boxInstructionsAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où en sont vos instructions, les retards d\'abord'**
+  String get boxInstructionsAbout;
+
+  /// No description provided for @boxInstructionsNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune instruction en cours.'**
+  String get boxInstructionsNone;
 }
 
 class _AppLocalizationsDelegate

@@ -4329,4 +4329,154 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get nextYear => 'السنة التالية';
+
+  @override
+  String get bigScreen => 'الشاشة الكبيرة';
+
+  @override
+  String get bigScreenHint => 'مربعات ترتبها بنفسك';
+
+  @override
+  String get bigScreenLeave => 'الصفحة الرئيسية المعتادة';
+
+  @override
+  String get bigScreenLeaveHint => 'مع القائمة على الجانب';
+
+  @override
+  String get boardEdit => 'تعديل';
+
+  @override
+  String get boardEditTitle => 'تعديل الشاشة';
+
+  @override
+  String get boardEditHint => 'اسحب المربع لنقله، واسحب زاويته لتغيير حجمه.';
+
+  @override
+  String get boardDone => 'تم';
+
+  @override
+  String get boardAdd => 'إضافة';
+
+  @override
+  String get boardAddTitle => 'إضافة مربع';
+
+  @override
+  String get boardShown => 'معروض';
+
+  @override
+  String get boardUndo => 'تراجع';
+
+  @override
+  String get boardReset => 'الترتيب الأصلي';
+
+  @override
+  String get boardMore => 'إجراءات أخرى';
+
+  @override
+  String get boardPages => 'كل الصفحات';
+
+  @override
+  String boardMenu(String name) {
+    return 'خيارات مربع $name';
+  }
+
+  @override
+  String get boardHide => 'إزالة من الشاشة';
+
+  @override
+  String boardHideNamed(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
+  String boardResize(String name) {
+    return 'تغيير حجم $name';
+  }
+
+  @override
+  String get boardSmall => 'صغير';
+
+  @override
+  String get boardMedium => 'متوسط';
+
+  @override
+  String get boardLarge => 'كبير';
+
+  @override
+  String get boardLeft => 'نقل إلى اليسار';
+
+  @override
+  String get boardRight => 'نقل إلى اليمين';
+
+  @override
+  String get boardUp => 'نقل إلى الأعلى';
+
+  @override
+  String get boardDown => 'نقل إلى الأسفل';
+
+  @override
+  String get boardEmpty => 'الشاشة فارغة. أضف المربع الأول.';
+
+  @override
+  String boardOpen(String name) {
+    return 'فتح $name';
+  }
+
+  @override
+  String get boxNow => 'الآن';
+
+  @override
+  String get boxNowAbout =>
+      'من تستقبله الآن، أو الزائر التالي، أو الموعد القادم';
+
+  @override
+  String get boxDecideAbout => 'ما ينتظر توقيعك أو ردك';
+
+  @override
+  String get boxToday => 'برنامج اليوم';
+
+  @override
+  String get boxTodayAbout => 'مواعيد اليوم واجتماعاته';
+
+  @override
+  String get boxWaitingAbout => 'من ينتظر ومنذ متى';
+
+  @override
+  String get boxWaitingNone => 'لا أحد ينتظر.';
+
+  @override
+  String get boxPeopleAbout => 'استدعاء أحد المعاونين إلى مكتبك';
+
+  @override
+  String get boxVoiceAbout => 'إملاء تعليمات بصوتك';
+
+  @override
+  String get boxClock => 'الساعة';
+
+  @override
+  String get boxClockAbout => 'الوقت والتاريخ بخط يُقرأ من بعيد';
+
+  @override
+  String get boxNext => 'الأيام القادمة';
+
+  @override
+  String get boxNextAbout => 'ما ينتظرك بعد اليوم';
+
+  @override
+  String get boxNextNone => 'لا شيء مبرمج حاليًا.';
+
+  @override
+  String get boxMonth => 'الشهر';
+
+  @override
+  String get boxMonthAbout => 'تقويم الشهر مع أيام المواعيد';
+
+  @override
+  String get boxInstructions => 'تعليمات قيد التنفيذ';
+
+  @override
+  String get boxInstructionsAbout => 'تقدم تعليماتك، والمتأخرة أولاً';
+
+  @override
+  String get boxInstructionsNone => 'لا توجد تعليمات قيد التنفيذ.';
 }

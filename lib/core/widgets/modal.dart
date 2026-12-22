@@ -628,7 +628,7 @@ class TapOriginRecorder extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.translucent,
-    onPointerDown: (e) => TapOrigin.record(e.position),
+    onPointerDown: (e) => TapOrigin.record(e.localPosition),
     child: child,
   );
 }

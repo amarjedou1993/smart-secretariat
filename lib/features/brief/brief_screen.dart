@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/office_board.dart' show officeBoardOnProvider;
 import '../../app/protocol.dart';
 import '../protocol/protocol_ui.dart';
 import '../../app/admin.dart'
@@ -1085,7 +1086,9 @@ class _BriefAutoOpenState extends ConsumerState<BriefAutoOpen> {
     if (_checking || !mounted) return;
     _checking = true;
     try {
-      if (ref.read(settingsProvider).has(AppModule.brief) &&
+      // The big screen of the office stays on its boxes.
+      if (!ref.read(officeBoardOnProvider) &&
+          ref.read(settingsProvider).has(AppModule.brief) &&
           await ref.read(briefScheduleProvider).due() &&
           mounted) {
         final router = GoRouter.of(context);

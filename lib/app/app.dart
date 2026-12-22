@@ -11,6 +11,8 @@ import '../core/widgets/relocalize.dart';
 import '../features/calls/call_ui.dart' show CallHost;
 import '../features/reception/alerts.dart';
 import '../l10n/app_localizations.dart';
+import '../core/widgets/big_screen.dart';
+import 'office_board.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'theme_mode.dart';
@@ -70,11 +72,16 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
       themeMode: scheme.isDark ? ThemeMode.dark : ThemeMode.light,
       darkTheme: buildTheme(locale, scheme),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => _PhoneType(
-        child: FrameMeter(
-          child: TapOriginRecorder(
-            child: RelocalizeFormErrors(
-              child: CallHost(child: LiveAlerts(child: child!)),
+      builder: (context, child) => BigScreen(
+        scale: ref.watch(officeBoardOnProvider)
+            ? bigScreenScale(MediaQuery.sizeOf(context))
+            : 1,
+        child: _PhoneType(
+          child: FrameMeter(
+            child: TapOriginRecorder(
+              child: RelocalizeFormErrors(
+                child: CallHost(child: LiveAlerts(child: child!)),
+              ),
             ),
           ),
         ),
