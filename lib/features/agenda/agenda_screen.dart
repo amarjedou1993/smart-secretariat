@@ -1547,12 +1547,16 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                               )
                             : Row(
                                 children: [
-                                  time,
-                                  if (a.urgent) ...[
-                                    const SizedBox(width: 8),
-                                    const _UrgentMark(),
+                                  // Many at once: the name, since the place
+                                  // on the page already tells the hour.
+                                  if (box.maxWidth >= 170) ...[
+                                    time,
+                                    const SizedBox(width: 12),
                                   ],
-                                  const SizedBox(width: 12),
+                                  if (a.urgent) ...[
+                                    const _UrgentMark(),
+                                    const SizedBox(width: 8),
+                                  ],
                                   Expanded(child: name),
                                 ],
                               ),

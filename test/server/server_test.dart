@@ -438,7 +438,21 @@ void main() {
 
       // « Faire venir » his own secretary rings at the desk.
       await minister.read(serverApiProvider).post('/api/summons/call', {});
-      await desk.sees(todaySummonsProvider, (l) => l.first.toPersonId != 's');
+      String me(Post p) => p.read(authRepositoryProvider).currentUser!.personId;
+      final called = (await desk.sees(
+        todaySummonsProvider,
+        (l) => l.any((x) => x.isOpen && x.toPersonId == me(desk)),
+      )).firstWhere((x) => x.isOpen && x.toPersonId == me(desk));
+      // And nowhere else, not even for an account without a person.
+      for (final who in ['admin', 'secretariat.sg', 'sg']) {
+        final other = await Post.as(who);
+        final seen = await other.sees(todaySummonsProvider, (_) => true);
+        expect(
+          seen.any((x) => x.id == called.id && x.toPersonId == me(other)),
+          false,
+          reason: who,
+        );
+      }
 
       await minister.read(staffServiceProvider).setMinisterAvailable(false);
       await desk.sees(presenceProvider, (m) => m['minister'] == Presence.away);

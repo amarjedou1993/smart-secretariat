@@ -321,7 +321,17 @@ class ServerSummonRepository implements SummonRepository {
 
   static const _path = '/api/summons';
 
-  Summon _summon(Json m) => Summon.fromMap(m['id'] as String, m);
+  Summon _summon(Json m) => Summon.fromMap(m['id'] as String, {
+    ...m,
+    // « Faire venir » rings at the secretariat itself, whoever is there.
+    'toPersonId':
+        m['toPersonId'] ??
+        (_api.user?.role.office?.hostId == m['hostId'] &&
+                (_api.user?.role.isDesk ?? false)
+            ? _api.user!.personId
+            // Never someone else's: an account without a person has ''.
+            : 'desk-${m['hostId']}'),
+  });
 
   @override
   Future<List<Summon>> fetchRange(DateTime from, DateTime to) async =>
