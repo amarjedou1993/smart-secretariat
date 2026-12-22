@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/core/widgets/select.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
+import 'package:smart_secretariat/app/structure.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -159,7 +160,7 @@ void main() {
     await tester.enterText(fields.at(0), 'Zeinebou Mint Test');
     await tester.enterText(fields.at(1), 'Conseillère culturelle');
     await tester.enterText(fields.at(2), 'مستشارة ثقافية');
-    await tester.tap(find.byType(AppSelect<String?>).first);
+    await tester.tap(find.byType(AppSelect<String?>).at(1));
     await tester.pumpAndSettle();
     await tester.tap(findText('Conseillers').last);
     await tester.pumpAndSettle();
@@ -169,4 +170,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('Zeinebou Mint Test'), findsOneWidget);
   });
+
+  testWidgets(
+    'naming someone in an official post fills the form and closes the post',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            surfaceProvider.overrideWithValue(Surface.dashboard),
+            authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+            clockProvider.overrideWithValue(
+              () => DateTime(2026, 12, 5, 10, 47),
+            ),
+          ],
+          child: const SmartSecretariatApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).at(0),
+        'secretariat@demo.mr',
+      );
+      await tester.enterText(find.byType(TextField).at(1), 'demo1234');
+      await tester.tap(findText('Se connecter'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(findText("Gérer l'annuaire").first);
+      await tester.pumpAndSettle();
+      await tester.tap(findText("Gérer l'annuaire").first);
+      await tester.pumpAndSettle();
+      expect(find.byType(DirectoryAdminScreen), findsOneWidget);
+
+      await tester.tap(findText('Ajouter une personne'));
+      await tester.pumpAndSettle();
+      final ref = ProviderScope.containerOf(
+        tester.element(find.byType(DirectoryAdminScreen)),
+      );
+      final sub = ref.listen(openPostsProvider, (_, _) {});
+      addTearDown(sub.close);
+      bool open() => sub.read().any((o) => o.post.id == 'culture-head');
+
+      await tester.tap(find.byType(AppSelect<String?>).first);
+      await tester.pumpAndSettle();
+      // The list opens with its search field ready.
+      tester.testTextInput.enterText('Directeur de la Cu');
+      await tester.pumpAndSettle();
+      await tester.tap(findText('Directeur de la Culture').last);
+      await tester.pumpAndSettle();
+      expect(open(), isTrue);
+      expect(findText('Directeurs'), findsWidgets);
+      expect(findText('Direction de la Culture'), findsWidgets);
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'Zeinebou Mint Test',
+      );
+      await tester.tap(findText('Enregistrer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppSelect<String?>), findsNothing);
+      expect(open(), isFalse);
+    },
+  );
 }

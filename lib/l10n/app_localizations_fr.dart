@@ -4225,4 +4225,24 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get postToConfirm => 'À confirmer';
+
+  @override
+  String postsToConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count postes à confirmer',
+      one: '1 poste à confirmer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servicesTitle => 'Services';
+
+  @override
+  String get postLabel => 'Poste officiel';
 }

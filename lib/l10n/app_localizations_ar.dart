@@ -4236,4 +4236,27 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get postToConfirm => 'قيد التأكيد';
+
+  @override
+  String postsToConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منصب قيد التأكيد',
+      many: '$count منصبا قيد التأكيد',
+      few: '$count مناصب قيد التأكيد',
+      two: 'منصبان قيد التأكيد',
+      one: 'منصب واحد قيد التأكيد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get servicesTitle => 'المصالح';
+
+  @override
+  String get postLabel => 'المنصب الرسمي';
 }

@@ -17,6 +17,7 @@ import type {
   MeetingResponse,
   OfficeId,
   Organ,
+  Directorate,
   Person,
   Role,
   SignFolder,
@@ -58,18 +59,18 @@ const person = (
 
 const people: Person[] = [
   person('minister', 'Monsieur le Ministre', 'Ministre de la Culture', 'وزير الثقافة', 'sg', 'minister', 'cabinet', { canBeSummoned: false }),
-  person('p-as', 'Ahmed Salem Ould Mohamed', 'Secrétaire général', 'الأمين العام', 'sg', 'secretaryGeneral', 'cabinet', { office: 'Bureau 201', extension: '1201' }),
+  person('p-as', 'Ahmed Salem Ould Mohamed', 'Secrétaire général', 'الأمين العام', 'sg', 'secretaryGeneral', 'sg', { postId: 'sg-head', office: 'Bureau 201', extension: '1201' }),
   person('p-dc', 'Yahya Ould Cheikh Ahmed', 'Directeur de Cabinet', 'مدير الديوان', 'adviser', 'cabinetDirector', 'cabinet', { office: 'Bureau 203', extension: '1203' }),
-  person('p-sb', 'Sidi Mohamed Ould Brahim', 'Directeur du Patrimoine culturel', 'مدير التراث الثقافي', 'director', 'director', 'heritage', { office: 'Bureau 214', extension: '1214' }),
-  person('p-ma', 'Mariem Mint Ahmed', 'Directrice des Arts et du Spectacle', 'مديرة الفنون والعروض', 'director', 'director', 'arts'),
-  person('p-ca', 'Cheikh Ould Abdallahi', 'Directeur du Livre et de la Lecture', 'مدير الكتاب والمطالعة', 'director', 'director', 'books'),
-  person('p-ac', 'Aïchetou Mint Cheikh', 'Directrice adjointe du Patrimoine', 'مديرة التراث المساعدة', 'deputy', 'deputyDirector', 'heritage'),
-  person('p-ml', 'Mohamed Lemine Ould Babe', 'Directeur adjoint des Arts et du Spectacle', 'المدير المساعد للفنون والعروض', 'deputy', 'deputyDirector', 'arts', { office: 'Bureau 118', extension: '1118' }),
-  person('p-fs', 'Fatimetou Mint Sidi', 'Conseillère juridique', 'المستشارة القانونية', 'adviser', 'adviser', 'cabinet', { attachedTo: 'sg' }),
-  person('p-be', 'Brahim Ould Ely', 'Conseiller chargé de la communication', 'المستشار المكلف بالاتصال', 'adviser', 'adviser', 'cabinet'),
+  person('p-sb', 'Sidi Mohamed Ould Brahim', 'Conservateur national du patrimoine', 'المحافظ الوطني للتراث', 'director', 'director', 'heritage', { postId: 'heritage-head', office: 'Bureau 214', extension: '1214' }),
+  person('p-ma', 'Mariem Mint Ahmed', 'Directrice des Arts', 'مديرة الفنون', 'director', 'director', 'arts', { postId: 'arts-head' }),
+  person('p-ca', 'Cheikh Ould Abdallahi', 'Directeur du Livre et de la Lecture', 'مدير الكتاب والمطالعة', 'director', 'director', 'books', { postId: 'books-head' }),
+  person('p-ac', 'Aïchetou Mint Cheikh', 'Cheffe du département de la promotion et de la valorisation du patrimoine', 'رئيسة قطاع ترقية وتثمين التراث', 'director', 'director', 'heritage', { postId: 'heritage-promotion' }),
+  person('p-ml', 'Mohamed Lemine Ould Babe', 'Directeur adjoint des Arts', 'المدير المساعد للفنون', 'deputy', 'deputyDirector', 'arts', { postId: 'arts-deputy', office: 'Bureau 118', extension: '1118' }),
+  person('p-fs', 'Fatimetou Mint Sidi', 'Conseillère technique chargée des affaires juridiques', 'المستشارة الفنية المكلفة بالشؤون القانونية', 'adviser', 'adviser', 'cabinet', { postId: 'cabinet-ct-legal', attachedTo: 'sg' }),
+  person('p-be', 'Brahim Ould Ely', 'Conseiller technique chargé de la Communication', 'المستشار الفني المكلف بالاتصال', 'adviser', 'adviser', 'cabinet', { postId: 'cabinet-ct-communication' }),
   person('p-km', 'Khadijetou Mint Moctar', 'Chargée de mission', 'مكلفة بمهمة', 'mission', 'chargeDeMission', 'cabinet'),
   person('p-ab', 'Abdallahi Ould Sidi Mahmoud', 'Chargé de mission', 'مكلف بمهمة', 'mission', 'chargeDeMission', 'cabinet'),
-  person('p-em', 'El Moustapha Ould Yahya', 'Chargé de mission', 'مكلف بمهمة', 'mission', 'chargeDeMission', 'books'),
+  person('p-em', 'El Moustapha Ould Yahya', 'Chargé de mission', 'مكلف بمهمة', 'mission', 'chargeDeMission', 'cabinet'),
 ];
 
 const staffCategories = [
@@ -78,13 +79,197 @@ const staffCategories = [
   { id: 'deputy', nameFr: 'Directeurs adjoints', nameAr: 'المديرون المساعدون', order: 2 },
   { id: 'adviser', nameFr: 'Conseillers', nameAr: 'المستشارون', order: 3 },
   { id: 'mission', nameFr: 'Chargés de mission', nameAr: 'المكلفون بمهمة', order: 4 },
+  { id: 'inspection', nameFr: 'Inspection générale interne', nameAr: 'المفتشية العامة الداخلية', order: 5 },
+  { id: 'cabinetStaff', nameFr: 'Attachés et secrétariat du Cabinet', nameAr: 'ملحقو وسكرتاريا الديوان', order: 6 },
 ];
 
-const directorates = [
-  { id: 'cabinet', nameFr: 'Cabinet du Ministre', nameAr: 'ديوان الوزير' },
-  { id: 'heritage', nameFr: 'Direction du Patrimoine culturel', nameAr: 'مديرية التراث الثقافي' },
-  { id: 'arts', nameFr: 'Direction des Arts et du Spectacle', nameAr: 'مديرية الفنون والعروض' },
-  { id: 'books', nameFr: 'Direction du Livre et de la Lecture', nameAr: 'مديرية الكتاب والمطالعة' },
+/**
+ * The ministry's official structure, the same as lib/data/fake/ministry_structure.dart:
+ * décret n° 182-2024 of 30 September 2024. Posts only, never a real name; the
+ * Arabic words are translated and still to be checked by the ministry.
+ */
+const directorates: Directorate[] = [
+  {
+    id: 'cabinet', nameFr: 'Cabinet du Ministre', nameAr: 'ديوان الوزير', order: 0, arToCheck: true,
+    services: [
+      { nameFr: 'Inspection générale interne', nameAr: 'المفتشية العامة الداخلية' },
+    ],
+    posts: [
+      { id: 'cabinet-ct-legal', titleFr: 'Conseiller technique chargé des affaires juridiques', titleAr: 'المستشار الفني المكلف بالشؤون القانونية', categoryId: 'adviser' },
+      { id: 'cabinet-ct-culture', titleFr: 'Conseiller technique chargé de la Culture et du Patrimoine', titleAr: 'المستشار الفني المكلف بالثقافة والتراث', categoryId: 'adviser' },
+      { id: 'cabinet-ct-arts', titleFr: 'Conseiller technique chargé des Arts', titleAr: 'المستشار الفني المكلف بالفنون', categoryId: 'adviser' },
+      { id: 'cabinet-ct-communication', titleFr: 'Conseiller technique chargé de la Communication', titleAr: 'المستشار الفني المكلف بالاتصال', categoryId: 'adviser' },
+      { id: 'cabinet-ct-press', titleFr: 'Conseiller technique chargé des libertés médiatiques et de la professionnalisation de la presse', titleAr: 'المستشار الفني المكلف بالحريات الإعلامية ومهنية الصحافة', categoryId: 'adviser' },
+      { id: 'cabinet-ct-training', titleFr: 'Conseiller technique chargé de la Formation', titleAr: 'المستشار الفني المكلف بالتكوين', categoryId: 'adviser' },
+      { id: 'cabinet-ct-parliament', titleFr: 'Conseiller technique chargé des Relations avec le Parlement', titleAr: 'المستشار الفني المكلف بالعلاقات مع البرلمان', categoryId: 'adviser' },
+      { id: 'cabinet-ct-evaluation', titleFr: "Conseiller technique chargé de l'Évaluation et du Suivi", titleAr: 'المستشار الفني المكلف بالتقييم والمتابعة', categoryId: 'adviser' },
+      { id: 'cabinet-ig', titleFr: 'Inspecteur général', titleAr: 'المفتش العام', categoryId: 'inspection' },
+      { id: 'cabinet-inspector', titleFr: 'Inspecteur', titleAr: 'مفتش', categoryId: 'inspection', seats: 5 },
+      { id: 'cabinet-attache', titleFr: 'Attaché au Cabinet', titleAr: 'ملحق بالديوان', categoryId: 'cabinetStaff', seats: 6 },
+      { id: 'cabinet-ps', titleFr: 'Secrétaire particulier du Ministre', titleAr: 'السكرتير الخاص للوزير', categoryId: 'cabinetStaff' },
+      { id: 'cabinet-security', titleFr: 'Chef de division, sécurité du Ministre', titleAr: 'رئيس قسم أمن الوزير', categoryId: 'cabinetStaff' },
+      { id: 'cabinet-secretariat', titleFr: 'Chef de division, secrétariat du Ministre', titleAr: 'رئيس قسم سكرتاريا الوزير', categoryId: 'cabinetStaff' },
+    ],
+  },
+  {
+    id: 'sg', nameFr: 'Secrétariat général', nameAr: 'الأمانة العامة', order: 1, arToCheck: true,
+    services: [
+      { nameFr: 'Secrétariat central', nameAr: 'السكرتاريا المركزية' },
+      { nameFr: 'Traduction', nameAr: 'الترجمة' },
+      { nameFr: 'Informatique', nameAr: 'المعلوماتية' },
+      { nameFr: 'Accueil et orientation du public', nameAr: 'استقبال وتوجيه الجمهور' },
+      { nameFr: 'Documentation et archives', nameAr: 'التوثيق والأرشيف' },
+    ],
+    posts: [
+      { id: 'sg-head', titleFr: 'Secrétaire général', titleAr: 'الأمين العام', categoryId: 'sg' },
+    ],
+  },
+  {
+    id: 'heritage', nameFr: 'Conservation nationale du patrimoine', nameAr: 'المحافظة الوطنية للتراث', order: 2, arToCheck: true,
+    services: [
+      { nameFr: 'Inventaire et protection juridique', nameAr: 'الجرد والحماية القانونية' },
+      { nameFr: 'Sauvegarde, restauration et infrastructures', nameAr: 'الصون والترميم والبنى التحتية' },
+      { nameFr: 'Manifestations et festivals', nameAr: 'التظاهرات والمهرجانات' },
+      { nameFr: 'Appui à la production culturelle', nameAr: 'دعم الإنتاج الثقافي' },
+    ],
+    posts: [
+      { id: 'heritage-head', titleFr: 'Conservateur national du patrimoine', titleAr: 'المحافظ الوطني للتراث', categoryId: 'director' },
+      { id: 'heritage-safeguard', titleFr: 'Chef du département des infrastructures, de la sauvegarde et de la restauration', titleAr: 'رئيس قطاع البنى التحتية والصون والترميم', categoryId: 'director' },
+      { id: 'heritage-promotion', titleFr: 'Chef du département de la promotion et de la valorisation du patrimoine', titleAr: 'رئيس قطاع ترقية وتثمين التراث', categoryId: 'director' },
+    ],
+  },
+  {
+    id: 'culture', nameFr: 'Direction de la Culture', nameAr: 'مديرية الثقافة', order: 3, arToCheck: true,
+    services: [
+      { nameFr: 'Coordination et organisation', nameAr: 'التنسيق والتنظيم' },
+      { nameFr: 'Soutien à la créativité culturelle', nameAr: 'دعم الإبداع الثقافي' },
+      { nameFr: 'Propriété intellectuelle', nameAr: 'الملكية الفكرية' },
+      { nameFr: 'Promotion et vulgarisation des activités culturelles', nameAr: 'ترقية وتعميم الأنشطة الثقافية' },
+    ],
+    posts: [
+      { id: 'culture-head', titleFr: 'Directeur de la Culture', titleAr: 'مدير الثقافة', categoryId: 'director' },
+      { id: 'culture-deputy', titleFr: 'Directeur adjoint de la Culture', titleAr: 'المدير المساعد للثقافة', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'arts', nameFr: 'Direction des Arts', nameAr: 'مديرية الفنون', order: 4, arToCheck: true,
+    services: [
+      { nameFr: 'Promotion de la créativité artistique et des arts du spectacle', nameAr: 'ترقية الإبداع الفني وفنون العرض' },
+      { nameFr: 'Arts visuels et numériques', nameAr: 'الفنون البصرية والرقمية' },
+    ],
+    posts: [
+      { id: 'arts-head', titleFr: 'Directeur des Arts', titleAr: 'مدير الفنون', categoryId: 'director' },
+      { id: 'arts-deputy', titleFr: 'Directeur adjoint des Arts', titleAr: 'المدير المساعد للفنون', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'books', nameFr: 'Direction du Livre et de la Lecture', nameAr: 'مديرية الكتاب والمطالعة', order: 5, arToCheck: true,
+    services: [
+      { nameFr: 'Soutien à la production intellectuelle', nameAr: 'دعم الإنتاج الفكري' },
+      { nameFr: 'Bibliothèques et promotion de la lecture', nameAr: 'المكتبات وترقية المطالعة' },
+      { nameFr: 'Impression et édition', nameAr: 'الطباعة والنشر' },
+      { nameFr: 'Diffusion', nameAr: 'التوزيع' },
+    ],
+    posts: [
+      { id: 'books-head', titleFr: 'Directeur du Livre et de la Lecture', titleAr: 'مدير الكتاب والمطالعة', categoryId: 'director' },
+      { id: 'books-deputy', titleFr: 'Directeur adjoint du Livre et de la Lecture', titleAr: 'المدير المساعد للكتاب والمطالعة', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'communication', nameFr: 'Direction de la Communication', nameAr: 'مديرية الاتصال', order: 6, arToCheck: true,
+    services: [
+      { nameFr: 'Développement des médias et professionnalisation', nameAr: 'تطوير وسائل الإعلام والمهنية' },
+      { nameFr: 'Accréditations et relations avec la presse', nameAr: 'الاعتمادات والعلاقات مع الصحافة' },
+    ],
+    posts: [
+      { id: 'communication-head', titleFr: 'Directeur de la Communication', titleAr: 'مدير الاتصال', categoryId: 'director' },
+      { id: 'communication-deputy', titleFr: 'Directeur adjoint de la Communication', titleAr: 'المدير المساعد للاتصال', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'audiovisual', nameFr: 'Direction de la Communication audiovisuelle', nameAr: 'مديرية الاتصال السمعي البصري', order: 7, arToCheck: true,
+    services: [
+      { nameFr: 'Régulation', nameAr: 'التنظيم' },
+      { nameFr: 'Suivi', nameAr: 'المتابعة' },
+    ],
+    posts: [
+      { id: 'audiovisual-head', titleFr: 'Directeur de la Communication audiovisuelle', titleAr: 'مدير الاتصال السمعي البصري', categoryId: 'director' },
+      { id: 'audiovisual-deputy', titleFr: 'Directeur adjoint de la Communication audiovisuelle', titleAr: 'المدير المساعد للاتصال السمعي البصري', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'digital', nameFr: 'Direction des Médias électroniques et numériques', nameAr: 'مديرية الإعلام الإلكتروني والرقمي', order: 8, arToCheck: true,
+    services: [
+      { nameFr: 'Veille électronique', nameAr: 'الرصد الإلكتروني' },
+      { nameFr: 'Contenu numérique', nameAr: 'المحتوى الرقمي' },
+    ],
+    posts: [
+      { id: 'digital-head', titleFr: 'Directeur des Médias électroniques et numériques', titleAr: 'مدير الإعلام الإلكتروني والرقمي', categoryId: 'director' },
+      { id: 'digital-deputy', titleFr: 'Directeur adjoint des Médias électroniques et numériques', titleAr: 'المدير المساعد للإعلام الإلكتروني والرقمي', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'parliament', nameFr: 'Direction des Relations avec le Parlement', nameAr: 'مديرية العلاقات مع البرلمان', order: 9, arToCheck: true,
+    services: [
+      { nameFr: 'Coordination', nameAr: 'التنسيق' },
+      { nameFr: 'Études', nameAr: 'الدراسات' },
+      { nameFr: 'Suivi du contrôle parlementaire', nameAr: 'متابعة الرقابة البرلمانية' },
+      { nameFr: 'Archives parlementaires', nameAr: 'الأرشيف البرلماني' },
+    ],
+    posts: [
+      { id: 'parliament-head', titleFr: 'Directeur des Relations avec le Parlement', titleAr: 'مدير العلاقات مع البرلمان', categoryId: 'director' },
+      { id: 'parliament-deputy', titleFr: 'Directeur adjoint des Relations avec le Parlement', titleAr: 'المدير المساعد للعلاقات مع البرلمان', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'studies', nameFr: 'Direction des Études, de la Planification et du Suivi', nameAr: 'مديرية الدراسات والتخطيط والمتابعة', order: 10, arToCheck: true,
+    services: [
+      { nameFr: 'Études', nameAr: 'الدراسات' },
+      { nameFr: 'Planification', nameAr: 'التخطيط' },
+      { nameFr: 'Suivi et évaluation', nameAr: 'المتابعة والتقييم' },
+      { nameFr: 'Documentation', nameAr: 'التوثيق' },
+    ],
+    posts: [
+      { id: 'studies-head', titleFr: 'Directeur des Études, de la Planification et du Suivi', titleAr: 'مدير الدراسات والتخطيط والمتابعة', categoryId: 'director' },
+      { id: 'studies-deputy', titleFr: 'Directeur adjoint des Études, de la Planification et du Suivi', titleAr: 'المدير المساعد للدراسات والتخطيط والمتابعة', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'cooperation', nameFr: 'Direction de la Coopération et des Relations extérieures', nameAr: 'مديرية التعاون والعلاقات الخارجية', order: 11, arToCheck: true,
+    services: [
+      { nameFr: 'Coopération', nameAr: 'التعاون' },
+      { nameFr: 'Relations extérieures', nameAr: 'العلاقات الخارجية' },
+    ],
+    posts: [
+      { id: 'cooperation-head', titleFr: 'Directeur de la Coopération et des Relations extérieures', titleAr: 'مدير التعاون والعلاقات الخارجية', categoryId: 'director' },
+      { id: 'cooperation-deputy', titleFr: 'Directeur adjoint de la Coopération et des Relations extérieures', titleAr: 'المدير المساعد للتعاون والعلاقات الخارجية', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'finance', nameFr: 'Direction des Affaires financières', nameAr: 'مديرية الشؤون المالية', order: 12, arToCheck: true,
+    services: [
+      { nameFr: 'Moyens généraux', nameAr: 'الوسائل العامة' },
+      { nameFr: 'Comptabilité', nameAr: 'المحاسبة' },
+      { nameFr: 'Marchés et achats', nameAr: 'الصفقات والمشتريات' },
+    ],
+    posts: [
+      { id: 'finance-head', titleFr: 'Directeur des Affaires financières', titleAr: 'مدير الشؤون المالية', categoryId: 'director' },
+      { id: 'finance-deputy', titleFr: 'Directeur adjoint des Affaires financières', titleAr: 'المدير المساعد للشؤون المالية', categoryId: 'deputy' },
+    ],
+  },
+  {
+    id: 'administration', nameFr: 'Direction des Affaires administratives', nameAr: 'مديرية الشؤون الإدارية', order: 13, arToCheck: true,
+    services: [
+      { nameFr: 'Personnel', nameAr: 'الأشخاص' },
+      { nameFr: 'Suivi', nameAr: 'المتابعة' },
+      { nameFr: 'Formation', nameAr: 'التكوين' },
+      { nameFr: 'Professionnalisation', nameAr: 'التمهين' },
+    ],
+    posts: [
+      { id: 'administration-head', titleFr: 'Directeur des Affaires administratives', titleAr: 'مدير الشؤون الإدارية', categoryId: 'director' },
+      { id: 'administration-deputy', titleFr: 'Directeur adjoint des Affaires administratives', titleAr: 'المدير المساعد للشؤون الإدارية', categoryId: 'deputy' },
+    ],
+  },
 ];
 
 const visitorCategories: VisitorCategory[] = [
@@ -160,13 +345,13 @@ function appointments(now: Date): Appointment[] {
     a('a5', 0, 15, 30, 'Sidi Ould Ahmed Vall', 'citizen', null, 'Dossier de restauration d’une maison ancienne', 20),
     a('a6', 0, 17, 0, 'Délégation de l’UNESCO', 'vip', 'UNESCO', 'Patrimoine mondial : Ouadane et Oualata', 60, 'minister', 'Salle de réunion'),
     a('a7', -1, 10, 0, 'Fatimetou Mint Ely', 'official', 'Wilaya de l’Adrar', 'Musée régional'),
-    a('a8', 1, 9, 30, 'Cheikh Ould Abdallahi', 'official', 'Direction du Patrimoine culturel', 'Point mensuel'),
+    a('a8', 1, 9, 30, 'Cheikh Ould Abdallahi', 'official', 'Conservation nationale du patrimoine', 'Point mensuel'),
     a('a9', 1, 11, 0, 'S.E. l’Ambassadeur d’Espagne', 'diplomat', 'Ambassade d’Espagne', 'Manuscrits', 45),
     a('a10', 2, 10, 30, 'Ahmedou Ould Mohamed', 'artist', 'Galerie Zeinart', 'Exposition de printemps'),
     a('a11', 3, 16, 0, 'Mariem Mint Ahmed', 'official', 'Direction des Arts', 'Budget des festivals'),
     a('a12', 4, 9, 0, 'Lemrabott Ould Cheikh', 'press', 'Radio Mauritanie', 'Émission spéciale'),
     a('sg-a1', 0, 9, 30, 'Directeur du Budget', 'official', 'Ministère des Finances', 'Crédits du patrimoine 2027', 30, 'sg'),
-    a('sg-a2', 0, 11, 0, 'Mariem Mint Ahmed', 'official', 'Direction des Arts et du Spectacle', 'Calendrier des festivals', 30, 'sg'),
+    a('sg-a2', 0, 11, 0, 'Mariem Mint Ahmed', 'official', 'Direction des Arts', 'Calendrier des festivals', 30, 'sg'),
     a('sg-a3', 0, 15, 0, 'Représentant de l’UNESCO', 'diplomat', 'Bureau de l’UNESCO', 'Inscription des manuscrits', 45, 'sg'),
     a('sg-a4', 1, 10, 0, 'Syndicat des artistes', 'artist', null, 'Statut de l’artiste', 30, 'sg'),
   ];
@@ -467,7 +652,7 @@ function devices(now: Date) {
     d('u-sec-tab', 'Secrétariat (bureau)', 'secretariat', 1, 'Android 13 · Galaxy Tab A8'),
     d('u-wall', 'Écran mural (hall)', 'wallScreen', 2, 'Android TV 12 · 55 pouces', 'ar'),
     d('u-hall-tab', "Tablette de l'accueil", 'reception', 1, 'Android 13 · Galaxy Tab A8'),
-    d('u-dp-tab', 'Direction du Patrimoine', 'director', 2, 'Android 13 · Lenovo Tab M10', 'ar'),
+    d('u-dp-tab', 'Conservation du patrimoine', 'director', 2, 'Android 13 · Lenovo Tab M10', 'ar'),
     d('u-sg-tab', 'Tablette du SG', 'secretaryGeneral', 146, 'Android 14 · Galaxy Tab S9'),
   ];
 }
