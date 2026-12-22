@@ -544,6 +544,164 @@ class AudienceCard extends ConsumerWidget {
   }
 }
 
+/// One's own request: where it stands, what the office answered, and what is
+/// left to answer.
+class MyRequestCard extends ConsumerWidget {
+  const MyRequestCard({super.key, required this.request});
+  final AudienceRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final r = request;
+    final service = ref.read(staffServiceProvider);
+    final people = ref.watch(_peopleByIdProvider);
+    final organs = ref.watch(organMapProvider);
+    final facts = text.bodySmall?.copyWith(
+      fontWeight: FontWeight.w600,
+      color: Palette.text,
+    );
+    return Container(
+      decoration: cardDecoration(context),
+      padding: const EdgeInsets.all(Space.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isolate(r.subject),
+            style: text.titleLarge?.copyWith(
+              height: 1.3,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (r.isMeeting &&
+              (r.organIds.isNotEmpty || r.attendeeIds.isNotEmpty)) ...[
+            const SizedBox(height: Space.sm),
+            Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final id in r.organIds)
+                  if (organs[id] != null) OrganChip(organ: organs[id]!),
+                for (final id in r.attendeeIds)
+                  if (people[id] != null)
+                    GoldAvatar(
+                      initials: people[id]!.initials,
+                      size: 32,
+                      photo: photoProvider(people[id]!.photoUrl),
+                      semanticLabel: people[id]!.fullName,
+                    ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (r.status != AudienceStatus.pending)
+                Pill(
+                  label: audienceStatusName(l, r.status),
+                  color: audienceColor(r.status),
+                ),
+              if (r.urgent)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIconsFill.lightning,
+                      size: 14,
+                      color: Palette.alert,
+                    ),
+                    const SizedBox(width: Space.xs),
+                    Text(
+                      l.audienceUrgent,
+                      style: facts?.copyWith(color: Palette.alert),
+                    ),
+                  ],
+                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(AppIcons.timer, size: 16, color: Palette.muted),
+                  const SizedBox(width: Space.xs),
+                  Text(duration(l, Duration(minutes: r.minutes)), style: facts),
+                ],
+              ),
+            ],
+          ),
+          if (r.scheduledStart != null &&
+              (r.status == AudienceStatus.accepted ||
+                  r.status == AudienceStatus.proposed)) ...[
+            const SizedBox(height: Space.s),
+            _DateLine(
+              r.status == AudienceStatus.accepted
+                  ? l.acceptedFor(when(context, r.scheduledStart!))
+                  : l.proposedFor(when(context, r.scheduledStart!)),
+            ),
+          ] else if (r.status == AudienceStatus.pending)
+            for (final t in r.preferred.take(1)) ...[
+              const SizedBox(height: Space.s),
+              _DateLine(when(context, t)),
+            ],
+          const SizedBox(height: Space.s),
+          Text(
+            '${r.hostId == Office.sg.hostId ? l.officeSg : l.officeMinister} · '
+            '${l.requestedAt(when(context, r.createdAt))}',
+            style: text.bodySmall,
+          ),
+          if (r.note != null) ...[
+            const SizedBox(height: Space.s),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: Palette.inner,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                isolate(r.note!),
+                style: text.bodySmall?.copyWith(color: Palette.text),
+              ),
+            ),
+          ],
+          if (r.status == AudienceStatus.proposed) ...[
+            const SizedBox(height: Space.sm),
+            PillButton(
+              label: l.confirmTime,
+              height: 44,
+              icon: const Icon(AppIcons.check, size: 18),
+              onPressed: () async {
+                await service.confirmProposal(r);
+                if (context.mounted) toast(context, l.audienceAccepted);
+              },
+            ),
+            const SizedBox(height: Space.s),
+            PillButton(
+              label: l.askAnotherTime,
+              kind: PillKind.ghost,
+              height: 44,
+              icon: const Icon(AppIcons.clockCounterClockwise, size: 18),
+              onPressed: () => showAskAnotherTime(context, r),
+            ),
+          ] else if (r.status == AudienceStatus.pending) ...[
+            const SizedBox(height: Space.sm),
+            PillButton(
+              label: l.cancelRequest,
+              kind: PillKind.ghost,
+              height: 44,
+              onPressed: () => service.cancel(r),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// The full audience request in a sheet, kept live so actions update it.
 Future<void> showAudienceSheet(
   BuildContext context,
@@ -933,6 +1091,9 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
         ),
         PillButton(
           label: label,
+          kind: widget.decision == AudienceStatus.declined
+              ? PillKind.danger
+              : PillKind.gold,
           onPressed: _busy || (needsTime && _time == null)
               ? null
               : () async {

@@ -381,15 +381,13 @@ class NotificationList extends ConsumerWidget {
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 Space.m,
-                Space.s,
+                Space.xs,
                 Space.s,
                 0,
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                constraints: const BoxConstraints(minHeight: 40),
+                child: Row(
                   children: [
                     if (!page)
                       Semantics(
@@ -401,6 +399,7 @@ class NotificationList extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    const Spacer(),
                     ?readAll,
                   ],
                 ),

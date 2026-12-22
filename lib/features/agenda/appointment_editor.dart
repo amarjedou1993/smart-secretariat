@@ -623,7 +623,7 @@ class ConflictNote extends ConsumerWidget {
                     fontSize: 13,
                     height: 1.4,
                     color: Palette.text,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),

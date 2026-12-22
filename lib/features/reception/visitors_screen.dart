@@ -638,7 +638,7 @@ Future<void> showVisitSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SheetHeader(title: ''),
+            SheetHeader(title: isolate(v.visitorName)),
             Flexible(
               child: _VisitDetails(visit: v, position: waiting.indexOf(v) + 1),
             ),
@@ -657,7 +657,6 @@ class _VisitDetails extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final v = visit;
     final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
     final now = ref.watch(minuteProvider);
@@ -677,33 +676,16 @@ class _VisitDetails extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              _Position(
-                position: position,
-                highlight: position == 1,
-                photo: v.photo,
+          if (v.photo != null) ...[
+            Center(
+              child: GoldAvatar(
+                initials: '',
+                size: 96,
+                photo: photoProvider(v.photo),
               ),
-              const SizedBox(width: Space.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isolate(v.visitorName),
-                      style: text.headlineSmall?.copyWith(height: 1.2),
-                    ),
-                    if (v.organisation != null)
-                      Text(
-                        isolate(v.organisation!),
-                        style: text.bodyMedium?.copyWith(color: Palette.text),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.m),
+            ),
+            const SizedBox(height: Space.m),
+          ],
           Wrap(
             spacing: Space.s,
             runSpacing: Space.s,
@@ -724,11 +706,22 @@ class _VisitDetails extends ConsumerWidget {
           DetailBox(
             rows: [
               DetailFact(
-                label: _arrival(context, ref, l, v),
+                label: l.arrivedAt(hm(context, v.arrivedAt)),
                 value: duration(l, waited),
                 tint: long ? Palette.alert : null,
               ),
-              DetailFact(label: l.queuePosition(position), value: '$position'),
+              if (_ticket(ref, v) case final n?)
+                DetailFact(label: 'N°', value: '$n')
+              else
+                DetailFact(
+                  label: l.queuePosition(position),
+                  value: '$position',
+                ),
+              if (v.organisation != null)
+                DetailFact(
+                  label: l.organisationLabel,
+                  value: isolate(v.organisation!),
+                ),
               if (v.purpose != null)
                 DetailFact(label: l.subjectLabel, value: isolate(v.purpose!)),
             ],
@@ -738,41 +731,35 @@ class _VisitDetails extends ConsumerWidget {
             DelegationList(members: v.delegation),
           ],
           const SizedBox(height: Space.m),
-          PillButton(
-            label: l.admit,
-            height: 52,
-            icon: const Icon(AppIcons.signIn, size: 20),
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              service.admit(v);
-            },
-          ),
-          const SizedBox(height: Space.s),
-          // Secondary actions stacked full width: long French labels
-          // never wrap inside a half-width button.
-          if (role?.canManageAgenda ?? false) ...[
+          StackedButtons([
             PillButton(
-              label: l.giveAppointment,
-              kind: PillKind.outline,
-              height: 48,
-              icon: const Icon(AppIcons.calendarDots, size: 18),
+              label: l.admit,
+              icon: const Icon(AppIcons.signIn, size: 18),
               onPressed: () {
-                Navigator.of(context).pop();
-                showAppointmentEditor(
-                  context,
-                  fromVisit: v,
-                  start: DateTime(now.year, now.month, now.day + 1, 9),
-                );
+                HapticFeedback.mediumImpact();
+                service.admit(v);
               },
             ),
-            const SizedBox(height: Space.s),
-          ],
-          PillButton(
-            label: l.visitorLeft,
-            kind: PillKind.ghost,
-            height: 48,
-            onPressed: () => service.leave(v),
-          ),
+            if (role?.canManageAgenda ?? false)
+              PillButton(
+                label: l.giveAppointment,
+                kind: PillKind.outline,
+                icon: const Icon(AppIcons.calendarDots, size: 18),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  showAppointmentEditor(
+                    context,
+                    fromVisit: v,
+                    start: DateTime(now.year, now.month, now.day + 1, 9),
+                  );
+                },
+              ),
+            PillButton(
+              label: l.visitorLeft,
+              kind: PillKind.ghost,
+              onPressed: () => service.leave(v),
+            ),
+          ]),
         ],
       ),
     );
@@ -1356,19 +1343,6 @@ class _Expected extends ConsumerWidget {
   }
 }
 
-/// « Arrivé à 11:46 », with the visitor's ticket number when the lobby's
-/// wall screen calls by number.
-String _arrival(
-  BuildContext context,
-  WidgetRef ref,
-  AppLocalizations l,
-  Visit v,
-) {
-  final at = l.arrivedAt(hm(context, v.arrivedAt));
-  final n = _ticket(ref, v);
-  return n == null ? at : '$at · ${l.wallTicket(n)}';
-}
-
 /// The visitor's number of the day, when the wall screen is on.
 int? _ticket(WidgetRef ref, Visit v) =>
     ref.watch(moduleOnProvider(AppModule.wall))
@@ -1386,7 +1360,7 @@ class _NoneYet extends StatelessWidget {
     padding: const EdgeInsets.all(Space.m),
     child: Row(
       children: [
-        IconBadge(icon, size: 40),
+        Icon(icon, size: 22, color: Palette.muted),
         const SizedBox(width: Space.sm),
         Expanded(
           child: Text(

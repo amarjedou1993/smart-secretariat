@@ -81,28 +81,28 @@ class MySpaceScreen extends ConsumerWidget {
               ? const SizedBox.shrink()
               : Reveal(
                   index: 3,
-                  child: DetailBox(
-                    indent: 68,
-                    rows: [
-                      ActionRow(
-                        icon: AppIconsFill.handWaving,
-                        tone: BoxTone.waiting,
+                  child: Column(
+                    children: [
+                      _Ask(
+                        main: true,
+                        icon: AppIcons.handWaving,
                         title: l.requestAudience,
-                        subtitle: l.requestAudienceBody,
+                        body: l.requestAudienceBody,
                         onTap: me == null
                             ? null
                             : () => showAudienceRequestForm(context, me),
                       ),
-                      if (hasMeetings)
-                        ActionRow(
-                          icon: AppIconsFill.usersFour,
-                          tone: BoxTone.people,
+                      if (hasMeetings) ...[
+                        const SizedBox(height: Space.sm),
+                        _Ask(
+                          icon: AppIcons.usersFour,
                           title: l.requestMeeting,
-                          subtitle: l.requestMeetingHint,
+                          body: l.requestMeetingHint,
                           onTap: me == null
                               ? null
                               : () => showMeetingRequestForm(context, me),
                         ),
+                      ],
                     ],
                   ),
                 );
@@ -147,7 +147,7 @@ class MySpaceScreen extends ConsumerWidget {
                 pageSize: 5,
                 builder: (context, r, _) => Padding(
                   padding: const EdgeInsets.only(bottom: Space.m),
-                  child: AudienceCard(request: r, decider: false),
+                  child: MyRequestCard(request: r),
                 ),
               ),
             ],
@@ -609,6 +609,89 @@ class _Calls extends ConsumerWidget {
                     ],
                   ),
                 ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What one can ask the office for: the audience in blue, the meeting in
+/// white.
+class _Ask extends StatelessWidget {
+  const _Ask({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.onTap,
+    this.main = false,
+  });
+  final IconData icon;
+  final String title;
+  final String body;
+  final VoidCallback? onTap;
+  final bool main;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final fg = main ? Palette.onInk : Palette.text;
+    return Pressable(
+      radius: Radii.boxPhone,
+      semanticLabel: title,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(Space.m),
+        decoration: main
+            ? cardDecoration(context)
+                  .copyWith(color: Palette.ink, border: const Border())
+            : cardDecoration(context),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: main
+                    ? Palette.onInk.withValues(alpha: .14)
+                    : Palette.soft(Palette.link),
+              ),
+              child: Icon(icon, size: 24, color: main ? fg : Palette.link),
+            ),
+            const SizedBox(width: Space.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: text.titleLarge?.copyWith(
+                      fontSize: 16,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: text.bodySmall?.copyWith(
+                      height: 1.4,
+                      color: main ? fg : Palette.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Space.sm),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? AppIcons.caretLeft
+                  : AppIcons.caretRight,
+              size: 18,
+              color: fg,
+            ),
           ],
         ),
       ),

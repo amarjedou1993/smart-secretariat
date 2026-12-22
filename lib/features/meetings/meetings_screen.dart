@@ -615,6 +615,7 @@ Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
   if (openDetail(context, initial.id, (_) => meetingPane(initial))) return;
   await showDetailSheet<void>(
     context: context,
+    title: AppLocalizations.of(context).kindMeeting,
     maxWidth: 600,
     child: _LiveMeeting(initial: initial),
   );
@@ -702,9 +703,9 @@ class _MeetingDetails extends ConsumerWidget {
           Text(
             isolate(m.title),
             style: text.headlineSmall?.copyWith(
-              fontSize: 21,
-              height: 1.25,
-              fontWeight: FontWeight.w700,
+              fontSize: 17,
+              height: 1.35,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: Space.m),
@@ -713,7 +714,7 @@ class _MeetingDetails extends ConsumerWidget {
               DetailFact(
                 label: l.meetingWhen,
                 value:
-                    '${shortDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
+                    '${longDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
                     '${hmRange(context, m.start, m.end)}',
               ),
               if (m.location != null)
@@ -722,6 +723,13 @@ class _MeetingDetails extends ConsumerWidget {
                 DetailFact(
                   label: l.meetingChair,
                   value: officeName(l, m.createdBy),
+                ),
+              if ([for (final id in m.organIds) ?organMap[id]] case final asked
+                  when asked.isNotEmpty)
+                DetailFact(
+                  label: l.bodiesLabel,
+                  value: [for (final o in asked) ar ? o.nameAr : o.nameFr]
+                      .join('\n'),
                 ),
             ],
           ),
@@ -747,12 +755,12 @@ class _MeetingDetails extends ConsumerWidget {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Palette.gold.withValues(alpha: .14),
+                            color: Palette.innerHigh,
                           ),
                           child: Text(
                             '${i + 1}',
                             style: text.labelMedium?.copyWith(
-                              color: Palette.gold,
+                              color: Palette.muted,
                             ),
                           ),
                         ),
@@ -793,13 +801,17 @@ class _MeetingDetails extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            NameText(i.name, style: text.titleMedium),
+                            NameText(
+                              i.name,
+                              maxLines: 2,
+                              style: text.titleMedium,
+                            ),
                             Text(
                               i.response == MeetingResponse.represented &&
                                       i.delegate != null
                                   ? l.representedBy(i.delegate!)
                                   : (ar ? i.titleAr : i.titleFr),
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall,
                             ),
@@ -807,34 +819,11 @@ class _MeetingDetails extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: Space.s),
-                      // Phones: the answer as a round badge, so names fit.
-                      if (isPhoneWidth(context))
-                        Tooltip(
-                          message: responseName(l, i.response),
-                          child: Semantics(
-                            label: responseName(l, i.response),
-                            child: Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: responseColor(i.response)
-                                    .withValues(alpha: .14),
-                              ),
-                              child: Icon(
-                                responseIcon(i.response),
-                                size: 16,
-                                color: responseColor(i.response),
-                              ),
-                            ),
-                          ),
-                        )
-                      else
-                        Pill(
-                          label: responseName(l, i.response),
-                          icon: responseIcon(i.response),
-                          color: responseColor(i.response),
-                        ),
+                      Pill(
+                        label: responseName(l, i.response),
+                        icon: responseIcon(i.response),
+                        color: responseColor(i.response),
+                      ),
                     ],
                   ),
                 ),
@@ -891,54 +880,43 @@ class _MeetingDetails extends ConsumerWidget {
           ],
           if (manage && !m.cancelled && m.closedAt == null) ...[
             const SizedBox(height: Space.m),
-            if (live || over)
+            StackedButtons([
+              if (live || over)
+                PillButton(
+                  label: l.closeMinutes,
+                  icon: const Icon(AppIcons.sealCheck, size: 18),
+                  onPressed: () {
+                    HapticFeedback.mediumImpact();
+                    service.close(m);
+                  },
+                ),
+              if (!over)
+                PillButton(
+                  label: l.edit,
+                  kind: PillKind.outline,
+                  icon: const Icon(AppIcons.pencilSimple, size: 18),
+                  onPressed: () {
+                    closeDetail(context);
+                    showMeetingEditor(context, existing: m);
+                  },
+                ),
               PillButton(
-                label: l.closeMinutes,
-                height: 52,
-                icon: const Icon(AppIcons.sealCheck, size: 20),
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  service.close(m);
+                label: l.cancelMeeting,
+                kind: PillKind.danger,
+                onPressed: () async {
+                  final ok = await showAppAlert<bool>(
+                    context: context,
+                    title: l.cancelMeeting,
+                    message: l.cancelMeetingConfirm(m.title),
+                    actions: [
+                      AlertAction(l.cancelMeeting, true, destructive: true),
+                      AlertAction(l.back, false),
+                    ],
+                  );
+                  if (ok ?? false) await service.cancel(m);
                 },
               ),
-            if (live || over) const SizedBox(height: Space.s),
-            Row(
-              children: [
-                if (!over)
-                  Expanded(
-                    child: PillButton(
-                      label: l.edit,
-                      kind: live || over ? PillKind.outline : PillKind.gold,
-                      height: 48,
-                      icon: const Icon(AppIcons.pencilSimple, size: 18),
-                      onPressed: () {
-                        closeDetail(context);
-                        showMeetingEditor(context, existing: m);
-                      },
-                    ),
-                  ),
-                if (!over) const SizedBox(width: Space.s),
-                Expanded(
-                  child: PillButton(
-                    label: l.cancelMeeting,
-                    kind: PillKind.ghost,
-                    height: 48,
-                    onPressed: () async {
-                      final ok = await showAppAlert<bool>(
-                        context: context,
-                        title: l.cancelMeeting,
-                        message: l.cancelMeetingConfirm(m.title),
-                        actions: [
-                          AlertAction(l.cancelMeeting, true, destructive: true),
-                          AlertAction(l.back, false),
-                        ],
-                      );
-                      if (ok ?? false) await service.cancel(m);
-                    },
-                  ),
-                ),
-              ],
-            ),
+            ]),
           ],
         ],
       ),
@@ -1237,11 +1215,36 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           ),
           ProtocolTimeNote(start: _start, minutes: _minutes),
           const SizedBox(height: Space.l),
+          TextField(
+            controller: _location,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(labelText: l.locationLabel),
+          ),
+          const SizedBox(height: Space.s),
+          Wrap(
+            spacing: Space.s,
+            runSpacing: chipLines(context),
+            children: [
+              for (final p in places)
+                Choice(
+                  label: p,
+                  selected: _location.text == p,
+                  onSelected: (_) => setState(() => _location.text = p),
+                ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
+          ),
+          const SizedBox(height: Space.l),
           Row(
             children: [
               FormLabel(l.participants),
               const SizedBox(width: Space.s),
-              Text('${_to.length}', style: text.labelMedium),
+              if (_to.isNotEmpty)
+                Text('${_to.length}', style: text.labelMedium),
             ],
           ),
           const SizedBox(height: Space.s),
@@ -1267,38 +1270,6 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
               organs: organs,
               selected: _organIds,
               onToggle: _toggleOrgan,
-            ),
-          ],
-          const SizedBox(height: Space.l),
-          TextField(
-            controller: _location,
-            decoration: InputDecoration(
-              labelText: l.locationLabel,
-              prefixIcon: const Icon(AppIcons.mapPin, size: 20),
-            ),
-          ),
-          const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: chipLines(context),
-            children: [
-              for (final p in places)
-                ActionChip(
-                  label: Text(p),
-                  onPressed: () => setState(() => _location.text = p),
-                ),
-            ],
-          ),
-          const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
-            onChanged: (v) => setState(() => _urgent = v),
-          ),
-          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-            const SizedBox(height: Space.s),
-            SpeechWantedSwitch(
-              value: _speech,
-              onChanged: (v) => setState(() => _speech = v),
             ),
           ],
           const SizedBox(height: Space.l),
@@ -1348,6 +1319,13 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: Text(l.outsideHint, style: text.bodySmall),
           ),
+          if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+            const SizedBox(height: Space.l),
+            SpeechWantedSwitch(
+              value: _speech,
+              onChanged: (v) => setState(() => _speech = v),
+            ),
+          ],
           const SizedBox(height: Space.l),
           TextField(
             controller: _agenda,

@@ -955,7 +955,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestAudienceBody =>
-      'Demandez à voir le Ministre : il reçoit votre demande et son objet.';
+      'Un entretien au bureau, avec un ou deux horaires souhaités.';
 
   @override
   String get myRequests => 'Mes demandes';
@@ -1908,7 +1908,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestMeetingHint =>
-      'Avec un organisme sous tutelle ou des collègues : le Ministre et le secrétariat la reçoivent.';
+      'Avec des collègues ou des organismes, à une date proposée.';
 
   @override
   String get meetingRequestBadge => 'Demande de réunion';

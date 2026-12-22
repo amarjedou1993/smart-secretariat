@@ -504,3 +504,12 @@ String dayHeading(
   if (d == today.subtract(const Duration(days: 1))) return l.auditYesterday;
   return latinDigits(DateFormat.MMMMEEEEd(_locale(context)).format(d));
 }
+
+/// « Lundi 21 décembre ».
+String longDay(BuildContext context, DateTime d) {
+  final t = latinDigits(
+    DateFormat.MMMMEEEEd(Localizations.localeOf(context).toLanguageTag())
+        .format(d),
+  );
+  return t[0].toUpperCase() + t.substring(1);
+}

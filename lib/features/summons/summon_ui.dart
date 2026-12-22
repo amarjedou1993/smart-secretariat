@@ -141,7 +141,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
           onPressed: () => Navigator.of(context).pop(false),
         ),
         PillButton(
-          label: l.sendSummon,
+          label: l.send,
           height: 46,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
           onPressed: _sending ? null : _send,
@@ -154,19 +154,21 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
             children: [
               GoldAvatar(
                 initials: p.initials,
-                size: 64,
+                size: 44,
                 photo: photoProvider(p.photoUrl),
               ),
-              const SizedBox(width: Space.m),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(isolate(p.fullName), style: text.titleLarge),
                     Text(
-                      ar ? p.titleAr : p.titleFr,
-                      style: text.bodyMedium?.copyWith(color: Palette.muted),
+                      isolate(p.fullName),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
+                    Text(ar ? p.titleAr : p.titleFr, style: text.bodySmall),
                   ],
                 ),
               ),
@@ -183,15 +185,15 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                     ? Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: presenceColor(presence).withValues(alpha: .14),
+                          color: Palette.soft(Palette.accent),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Row(
                           children: [
                             Icon(
-                              presenceIcon(presence),
+                              AppIcons.warning,
                               size: 18,
-                              color: presenceColor(presence),
+                              color: Palette.accent,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -212,9 +214,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
               );
             },
           ),
-          const SizedBox(height: Space.l),
-          FormLabel(l.urgencyLabel),
-          const SizedBox(height: Space.s),
+          const SizedBox(height: Space.m),
           Segmented<SummonUrgency>(
             value: _urgency,
             onChanged: (u) => setState(() => _urgency = u),
@@ -223,10 +223,10 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                 Segment(u, urgencyName(l, u)),
             ],
           ),
-          const SizedBox(height: Space.l),
+          const SizedBox(height: Space.m),
           TextField(
             controller: _note,
-            minLines: 1,
+            minLines: 2,
             maxLines: 3,
             decoration: InputDecoration(labelText: l.summonNote),
           ),

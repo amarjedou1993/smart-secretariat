@@ -19,8 +19,7 @@ import '../../app/admin.dart' show modulesOffProvider;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show showPersonDetails;
-import '../folders/folders_screen.dart'
-    show folderPriorityColor, folderPriorityIcon, showFolderSheet;
+import '../folders/folders_screen.dart' show showFolderSheet;
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
 import '../reception/reception_ui.dart' show dayAndTime, isArabic;
 import '../staff/instructions_screen.dart' show showInstructionSheet;
@@ -162,7 +161,7 @@ class _Hit {
     required this.open,
     this.subtitle,
     this.icon,
-    this._color,
+    required this.tone,
     this.photo,
     this.initials,
     this.terms = '',
@@ -171,8 +170,7 @@ class _Hit {
   final String title;
   final String? subtitle;
   final IconData? icon;
-  final Color? _color;
-  Color get color => _color ?? Palette.gold;
+  final BoxTone tone;
   final String? photo;
   final String? initials;
 
@@ -255,7 +253,8 @@ class _PaletteState extends ConsumerState<_Palette> {
         _Hit(
           group: l.searchGroupPages,
           title: d.label,
-          icon: d.icon,
+          icon: d.selectedIcon,
+          tone: toneOfPage(d.path),
           open: (c) => go(c, d.path),
         ),
       for (final f in folders)
@@ -264,8 +263,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupFolders,
             title: f.subject,
             subtitle: f.fromName(ar),
-            icon: folderPriorityIcon(f.priority),
-            color: folderPriorityColor(f.priority),
+            icon: AppIconsFill.signature,
+            tone: toneOfPage('/folders'),
             terms: '${f.fromNameFr} ${f.fromNameAr}',
             open: (c) => go(c, '/folders', (h) => showFolderSheet(h, f)),
           ),
@@ -275,8 +274,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupAudiences,
             title: r.subject,
             subtitle: r.fromName,
-            icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
-            color: r.urgent ? Palette.alert : Palette.gold,
+            icon: AppIconsFill.handWaving,
+            tone: toneOfPage('/audiences'),
             open: (c) => go(
               c,
               '/audiences',
@@ -290,8 +289,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupMeetings,
             title: m.title,
             subtitle: dayAndTime(context, m.start),
-            icon: AppIcons.usersFour,
-            color: Palette.info,
+            icon: AppIconsFill.usersFour,
+            tone: toneOfPage('/meetings'),
             open: (c) => go(c, '/meetings', (h) => showMeetingSheet(h, m)),
           ),
       for (final i in instructions)
@@ -300,8 +299,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupInstructions,
             title: instructionName(l, i),
             subtitle: i.toName,
-            icon: AppIcons.clipboardText,
-            color: i.isLate(now) ? Palette.alert : Palette.gold,
+            icon: AppIconsFill.clipboardText,
+            tone: toneOfPage('/instructions'),
             open: (c) => go(
               c,
               '/instructions',
@@ -314,6 +313,8 @@ class _PaletteState extends ConsumerState<_Palette> {
             group: l.searchGroupPeople,
             title: p.fullName,
             subtitle: ar ? p.titleAr : p.titleFr,
+            icon: AppIconsFill.usersThree,
+            tone: toneOfPage('/directory'),
             photo: p.photoUrl,
             initials: p.initials,
             terms:
@@ -332,23 +333,7 @@ class _PaletteState extends ConsumerState<_Palette> {
   List<_Hit> _filter(List<_Hit> all, AppLocalizations l) {
     final q = _fold(_query.text.trim());
     if (q.isEmpty) {
-      // Nothing typed: what waits, then the pages.
-      final todo = [
-        for (final h in all)
-          if (h.group == l.searchGroupFolders ||
-              h.group == l.searchGroupAudiences)
-            h,
-      ].take(5);
       return [
-        for (final h in todo)
-          _Hit(
-            group: l.searchToDo,
-            title: h.title,
-            subtitle: h.subtitle,
-            icon: h.icon,
-            color: h.color,
-            open: h.open,
-          ),
         for (final h in all)
           if (h.group == l.searchGroupPages) h,
       ];
@@ -423,149 +408,111 @@ class _PaletteState extends ConsumerState<_Palette> {
     final ar = isArabic(context);
     final hits = _filter(_all(l, ar), l);
     if (_cursor >= hits.length) _cursor = hits.isEmpty ? 0 : hits.length - 1;
-    final height = MediaQuery.sizeOf(context).height;
-    final rows = <Widget>[];
-    String? group;
-    for (var i = 0; i < hits.length; i++) {
-      final h = hits[i];
-      if (h.group != group) {
-        group = h.group;
-        rows.add(
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 8),
-            child: Text(
-              h.group.toUpperCase(),
-              style: TextStyle(
-                fontSize: 11,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w600,
-                color: Palette.placeholder,
-              ),
-            ),
-          ),
-        );
-      }
-      rows.add(
-        _Row(
-          key: _rowKeys.putIfAbsent(i, GlobalKey.new),
-          hit: h,
-          on: i == _cursor,
-          onHover: () => setState(() => _cursor = i),
-          onTap: () => h.open(context),
-        ),
-      );
+    final phone = isPhoneWidth(context);
+    // One white box for each kind of thing found, its name above.
+    final groups = <String, List<int>>{};
+    for (final (i, h) in hits.indexed) {
+      groups.putIfAbsent(h.group, () => []).add(i);
     }
-    // Pinned from the top: the box never jumps while results change.
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          Space.l,
-          (height * .1).clamp(Space.l, 120),
-          Space.l,
-          Space.l,
-        ),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: 640,
-            maxHeight: (height * .7).clamp(320, 640),
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            Space.m,
+            phone ? Space.m : Space.sm,
+            Space.sm,
+            Space.s,
           ),
-          child: Material(
-            color: Palette.surfaceLow,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Radii.card),
-              side: Scheme.current.isDark
-                  ? BorderSide(color: Palette.boxEdge)
-                  : BorderSide.none,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Focus(
+          child: Row(
+            children: [
+              Expanded(
+                child: Focus(
                   onKeyEvent: (n, e) => _onKey(n, e, hits),
-                  child: TextField(
+                  child: SearchField(
                     controller: _query,
+                    hint: l.searchHint,
                     autofocus: true,
+                    width: double.infinity,
                     onChanged: (_) => setState(() => _cursor = 0),
-                    style: const TextStyle(fontSize: 18),
-                    decoration: InputDecoration(
-                      hintText: l.searchHint,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: Space.l,
-                        vertical: Space.l,
-                      ),
-                      prefixIcon: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: Space.l,
-                          end: Space.sm,
-                        ),
-                        child: Icon(
-                          AppIcons.magnifyingGlass,
-                          size: 24,
-                          color: Palette.gold,
-                        ),
-                      ),
-                    ),
                   ),
                 ),
-                Divider(height: 1, color: Palette.stroke),
-                Flexible(
-                  child: hits.isEmpty
-                      ? Padding(
-                          padding: EdgeInsets.all(Space.xl),
-                          child: Text(
-                            l.searchNoResult(_query.text.trim()),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Palette.muted),
-                          ),
-                        )
-                      : ListView(
-                          controller: _scroll,
-                          shrinkWrap: true,
-                          padding: EdgeInsets.fromLTRB(
-                            Space.s,
-                            0,
-                            Space.s,
-                            Space.s,
-                          ),
-                          children: rows,
-                        ),
-                ),
-                if (!isPhoneWidth(context)) ...[
-                  Divider(height: 1, color: Palette.stroke),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: Space.l,
-                      vertical: Space.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        _Key('↑ ↓'),
-                        SizedBox(width: Space.s),
-                        _Hint(l.searchKeysChoose),
-                        SizedBox(width: Space.m),
-                        _Key('↵'),
-                        SizedBox(width: Space.s),
-                        _Hint(l.searchKeysOpen),
-                        SizedBox(width: Space.m),
-                        _Key('Esc'),
-                        const SizedBox(width: Space.s),
-                        _Hint(l.searchKeysClose),
-                      ],
-                    ),
+              ),
+              const SizedBox(width: Space.s),
+              const SheetClose(),
+            ],
+          ),
+        ),
+        Flexible(
+          child: ListView(
+            controller: _scroll,
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+            children: [
+              if (hits.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(Space.xl),
+                  child: Text(
+                    l.searchNoResult(_query.text.trim()),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: Palette.muted),
                   ),
-                ],
+                ),
+              for (final g in groups.entries)
+                DetailBox(
+                  title: g.key,
+                  indent: Space.m + 28 + Space.sm,
+                  rows: [
+                    for (final i in g.value)
+                      _Row(
+                        key: _rowKeys.putIfAbsent(i, GlobalKey.new),
+                        hit: hits[i],
+                        on: i == _cursor,
+                        onHover: () => setState(() => _cursor = i),
+                        onTap: () => hits[i].open(context),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+        if (!phone)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.l,
+              Space.s,
+              Space.l,
+              Space.m,
+            ),
+            child: Row(
+              children: [
+                const _Key('↑ ↓'),
+                const SizedBox(width: Space.s),
+                _Hint(l.searchKeysChoose),
+                const SizedBox(width: Space.m),
+                const _Key('↵'),
+                const SizedBox(width: Space.s),
+                _Hint(l.searchKeysOpen),
+                const SizedBox(width: Space.m),
+                const _Key('Esc'),
+                const SizedBox(width: Space.s),
+                _Hint(l.searchKeysClose),
               ],
             ),
           ),
-        ),
-      ),
+      ],
+    );
+    return SheetFrame(
+      maxWidth: 640,
+      child: phone
+          ? body
+          // One height: the window never jumps while results change.
+          : SizedBox(
+              height: (MediaQuery.sizeOf(context).height * .7).clamp(320, 640),
+              child: body,
+            ),
     );
   }
 }
@@ -595,70 +542,51 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = hit;
+    final text = Theme.of(context).textTheme;
     return MouseRegion(
       onEnter: (_) => onHover(),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 90),
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.sm,
-            vertical: Space.s,
-          ),
-          decoration: BoxDecoration(
-            color: on ? Palette.gold.withValues(alpha: .12) : null,
-            borderRadius: BorderRadius.circular(Radii.field),
-          ),
-          child: Row(
-            children: [
-              if (h.photo != null)
-                GoldAvatar(
-                  initials: h.initials ?? '',
-                  size: 36,
-                  photo: photoProvider(h.photo),
-                )
-              else
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: h.color.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(h.icon, size: 20, color: h.color),
-                ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    NameText(
-                      h.title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (h.subtitle != null && h.subtitle!.isNotEmpty)
-                      Text(
-                        h.subtitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, color: Palette.muted),
-                      ),
-                  ],
-                ),
+      child: Semantics(
+        button: true,
+        selected: on,
+        child: Material(
+          color: on ? Palette.text.withValues(alpha: .05) : Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.m,
+                vertical: Space.s,
               ),
-              if (on)
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? AppIcons.arrowLeft
-                      : AppIcons.arrowRight,
-                  size: 18,
-                  color: Palette.gold,
-                ),
-            ],
+              child: Row(
+                children: [
+                  if (h.photo != null)
+                    GoldAvatar(
+                      initials: h.initials ?? '',
+                      size: 28,
+                      photo: photoProvider(h.photo),
+                    )
+                  else
+                    ToneIcon(h.icon ?? AppIconsFill.usersThree, h.tone),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        NameText(h.title, style: text.bodyLarge),
+                        if (h.subtitle != null && h.subtitle!.isNotEmpty)
+                          Text(
+                            h.subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

@@ -1760,7 +1760,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestAudienceBody.
   ///
   /// In fr, this message translates to:
-  /// **'Demandez à voir le Ministre : il reçoit votre demande et son objet.'**
+  /// **'Un entretien au bureau, avec un ou deux horaires souhaités.'**
   String get requestAudienceBody;
 
   /// No description provided for @myRequests.
@@ -3458,7 +3458,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestMeetingHint.
   ///
   /// In fr, this message translates to:
-  /// **'Avec un organisme sous tutelle ou des collègues : le Ministre et le secrétariat la reçoivent.'**
+  /// **'Avec des collègues ou des organismes, à une date proposée.'**
   String get requestMeetingHint;
 
   /// No description provided for @meetingRequestBadge.

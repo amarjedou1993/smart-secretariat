@@ -97,7 +97,6 @@ class SpeechBox extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DetailBox(
-            title: l.speechTitle,
             indent: 48,
             rows: [
               Padding(
@@ -124,28 +123,38 @@ class SpeechBox extends ConsumerWidget {
               ),
               for (final (i, s) in versions.indexed)
                 _VersionRow(speech: s, current: i == 0),
+              if (current != null || sends)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    Space.m,
+                    versions.isEmpty ? 0 : Space.sm,
+                    Space.m,
+                    Space.m,
+                  ),
+                  child: StackedButtons([
+                    if (current != null)
+                      PillButton(
+                        label: l.speechRead,
+                        height: 48,
+                        icon: const Icon(AppIcons.bookOpenText, size: 18),
+                        onPressed: () => openSpeech(context, current),
+                      ),
+                    if (sends)
+                      PillButton(
+                        label: current == null
+                            ? l.speechSend
+                            : l.speechSendVersion,
+                        kind: current == null
+                            ? PillKind.gold
+                            : PillKind.outline,
+                        height: 48,
+                        icon: const Icon(AppIcons.uploadSimple, size: 18),
+                        onPressed: () => showSpeechUpload(context, event),
+                      ),
+                  ]),
+                ),
             ],
           ),
-          if (current != null || sends) ...[
-            const SizedBox(height: Space.sm),
-            StackedButtons([
-              if (current != null)
-                PillButton(
-                  label: l.speechRead,
-                  height: 48,
-                  icon: const Icon(AppIcons.bookOpenText, size: 18),
-                  onPressed: () => openSpeech(context, current),
-                ),
-              if (sends)
-                PillButton(
-                  label: current == null ? l.speechSend : l.speechSendVersion,
-                  kind: current == null ? PillKind.gold : PillKind.outline,
-                  height: 48,
-                  icon: const Icon(AppIcons.uploadSimple, size: 18),
-                  onPressed: () => showSpeechUpload(context, event),
-                ),
-            ]),
-          ],
         ],
       ),
     );
@@ -670,7 +679,6 @@ class _EventSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final office = Office.fromHost(initial.hostId);
     // Kept live: a new version or a new time shows at once.
     final e =
@@ -683,20 +691,6 @@ class _EventSheet extends ConsumerWidget {
         e.editable &&
         ref.watch(mayAddEventsProvider(office)) &&
         e.kind != EventKind.visit;
-    Widget fact(IconData icon, String value) => Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.m,
-        vertical: Space.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: Palette.muted),
-          const SizedBox(width: Space.sm),
-          Expanded(child: Text(isolate(value), style: text.bodyMedium)),
-        ],
-      ),
-    );
     return FormDialog(
       title: e.title ?? l.programmeBusy,
       icon: eventKindIcon(e.kind),
@@ -729,17 +723,18 @@ class _EventSheet extends ConsumerWidget {
           ),
           const SizedBox(height: Space.m),
           DetailBox(
-            indent: 48,
             rows: [
-              fact(
-                AppIcons.clock,
-                facts([
-                  shortDay(context, e.start),
+              DetailFact(
+                label: l.meetingWhen,
+                value: facts([
+                  longDay(context, e.start),
                   hmRange(context, e.start, e.end),
                 ]),
               ),
-              if (e.location != null) fact(AppIcons.mapPin, e.location!),
-              if (e.notes != null) fact(AppIcons.note, e.notes!),
+              if (e.location != null)
+                DetailFact(label: l.locationLabel, value: isolate(e.location!)),
+              if (e.notes != null)
+                DetailFact(label: l.eventNotes, value: isolate(e.notes!)),
             ],
           ),
           SpeechBox(event: e, top: Space.m),

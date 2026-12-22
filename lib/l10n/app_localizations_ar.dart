@@ -946,7 +946,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestAudience => 'طلب مقابلة';
 
   @override
-  String get requestAudienceBody => 'اطلب مقابلة الوزير: يصله طلبك وموضوعه.';
+  String get requestAudienceBody => 'لقاء في المكتب، مع وقت أو وقتين مفضلين.';
 
   @override
   String get myRequests => 'طلباتي';
@@ -1897,8 +1897,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestMeeting => 'طلب اجتماع';
 
   @override
-  String get requestMeetingHint =>
-      'مع هيئة تحت الوصاية أو مع زملاء: يتلقاه الوزير والأمانة.';
+  String get requestMeetingHint => 'مع زملاء أو هيئات، في تاريخ مقترح.';
 
   @override
   String get meetingRequestBadge => 'طلب اجتماع';

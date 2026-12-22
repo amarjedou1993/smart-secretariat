@@ -1972,7 +1972,12 @@ class _Panel extends StatelessWidget {
   Widget build(BuildContext context) => opaque
       // In a window: straight on its grey ground.
       ? Padding(
-          padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.m),
+          padding: const EdgeInsets.fromLTRB(
+            Space.m,
+            Space.xs,
+            Space.m,
+            Space.m,
+          ),
           child: child,
         )
       : Container(
