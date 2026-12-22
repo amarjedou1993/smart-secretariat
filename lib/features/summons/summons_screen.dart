@@ -145,7 +145,7 @@ class SummonCard extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Palette.line),
+          border: boxEdge(),
           color: Palette.surface,
         ),
         child: Row(
@@ -171,7 +171,7 @@ class SummonCard extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Palette.border),
+        border: boxEdge(),
         color: Palette.card,
         boxShadow: Elevation.card,
       ),
@@ -312,7 +312,7 @@ class SummonAlert extends ConsumerWidget {
         ),
         PillButton(
           label: l.replyDelayed,
-          kind: PillKind.outline,
+          kind: PillKind.ghost,
           height: 56,
           onPressed: () => reply(SummonStatus.delayed, eta: 10),
         ),

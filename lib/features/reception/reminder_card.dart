@@ -100,9 +100,9 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
     final card = Container(
       padding: const EdgeInsets.all(Space.m),
       decoration: BoxDecoration(
-        color: Palette.card,
+        color: Palette.floating,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: color, width: 1.5),
+        border: boxEdge(),
         boxShadow: Elevation.lifted,
       ),
       child: Column(

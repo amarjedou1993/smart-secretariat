@@ -93,6 +93,8 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
             color: on ? Palette.onInk : Palette.muted,
           ),
           label: Text(soundName(l, s)),
+          // Inside a white box, so grey.
+          backgroundColor: Palette.fill,
           selected: on,
           showCheckmark: false,
           onSelected: (_) {

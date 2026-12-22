@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_secretariat/core/widgets/modal.dart' show SheetClose;
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/app/router.dart';
@@ -321,7 +322,7 @@ void main() {
       await _open(tester, 'minister', recorder: rec);
       await _tap(tester, findText('Instruction vocale').first);
       await _tap(tester, mic());
-      await tester.tap(findText('Annuler').last);
+      await tester.tap(find.byType(SheetClose).last);
       await tester.pumpAndSettle();
       expect(rec.cancelled, isTrue);
     });

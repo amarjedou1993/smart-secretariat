@@ -1399,7 +1399,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                   decoration: BoxDecoration(
                     color: Palette.card.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(Radii.card),
-                    border: Border.all(color: Palette.line),
+                    border: boxEdge(),
                   ),
                   child: EmptyState(
                     icon: AppIcons.calendarCheck,
@@ -1951,7 +1951,7 @@ class _Panel extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.cardBorder),
+            border: boxEdge(),
             color: Palette.card,
           ),
           clipBehavior: Clip.antiAlias,
@@ -3087,7 +3087,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: Palette.line),
+        border: boxEdge(),
         color: Palette.surface,
       ),
       clipBehavior: Clip.antiAlias,
@@ -3768,7 +3768,7 @@ class _PrayerBlock extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Palette.border),
+          border: boxEdge(),
           color: Palette.text.withValues(alpha: .05),
         ),
         clipBehavior: Clip.antiAlias,

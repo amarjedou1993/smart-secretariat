@@ -705,7 +705,7 @@ class _SaveBar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Palette.surfaceHigh,
                   borderRadius: BorderRadius.circular(Radii.chip),
-                  border: Border.all(color: Palette.border),
+                  border: boxEdge(),
                   boxShadow: Elevation.lifted,
                 ),
                 child: Row(

@@ -215,7 +215,7 @@ class _DropPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: Palette.card,
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.cardBorder),
+            border: boxEdge(),
             boxShadow: Elevation.lifted,
           ),
           child: NotificationList(onDone: onDone, dense: true),

@@ -73,7 +73,7 @@ class LineAvatar extends ConsumerWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Palette.surfaceHigh,
-          border: Border.all(color: Palette.border),
+          border: boxEdge(),
         ),
         child: Icon(AppIcons.headset, color: Palette.gold, size: size * .45),
       );
@@ -168,7 +168,7 @@ class _CallPanel extends ConsumerWidget {
       decoration: BoxDecoration(
         color: live ? Palette.okSoft : Palette.card,
         borderRadius: BorderRadius.circular(Radii.chip),
-        border: live ? null : Border.all(color: Palette.border),
+        border: live ? null : boxEdge(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -379,7 +379,7 @@ class _CallPanel extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: Palette.card,
                             borderRadius: BorderRadius.circular(Radii.box),
-                            border: Border.all(color: Palette.border),
+                            border: boxEdge(),
                             boxShadow: Elevation.lifted,
                           ),
                           child: actions,

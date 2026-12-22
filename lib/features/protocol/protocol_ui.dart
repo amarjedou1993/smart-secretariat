@@ -284,7 +284,7 @@ class _VipFieldsState extends State<VipFields> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.field),
         color: Palette.inner,
-        border: Border.all(color: Palette.border),
+        border: boxEdge(),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -33,7 +33,9 @@ void main() {
     '/summons',
     '/me',
   ];
-  for (final size in const [Size(390, 844), Size(1280, 800)])
+  // 880 high: a heading cut in two by the floating tab bar measures the bar,
+  // not the heading.
+  for (final size in const [Size(390, 880), Size(1280, 800)])
     for (final look in [LookMode.light, LookMode.night]) {
       for (final who in [
         'minister',

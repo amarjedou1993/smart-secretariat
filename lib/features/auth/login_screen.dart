@@ -54,7 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             onPressed: () => setState(() => _byEmail = !_byEmail),
             style: TextButton.styleFrom(
               minimumSize: const Size(48, 48),
-              foregroundColor: Palette.text,
+              foregroundColor: Palette.link,
             ),
             child: Text(_byEmail ? l.signInWithCode : l.signInWithEmail),
           ),
@@ -158,7 +158,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
 /// The app's name beside its mark.
 class _BrandRow extends StatelessWidget {
-  const _BrandRow();
+  const _BrandRow({this.short = false});
+
+  /// The mark alone on a narrow phone, where the words would shrink past
+  /// reading.
+  final bool short;
 
   @override
   Widget build(BuildContext context) {
@@ -167,30 +171,32 @@ class _BrandRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const AppMonogram(size: 40),
-        const SizedBox(width: Space.sm),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Smart Secretariat',
-              style: TextStyle(
-                fontFamily: Fonts.sans,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: Palette.text,
+        if (!short || MediaQuery.sizeOf(context).width >= 600) ...[
+          const SizedBox(width: Space.sm),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Smart Secretariat',
+                style: TextStyle(
+                  fontFamily: Fonts.sans,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Palette.text,
+                ),
               ),
-            ),
-            Text(
-              l.cabinetOfMinister,
-              style: TextStyle(
-                fontFamily: Fonts.sans,
-                fontSize: 13,
-                color: Palette.muted,
+              Text(
+                l.cabinetOfMinister,
+                style: TextStyle(
+                  fontFamily: Fonts.sans,
+                  fontSize: 13,
+                  color: Palette.muted,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -206,13 +212,13 @@ class _TopBar extends StatelessWidget {
       const Expanded(
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: FittedBox(fit: BoxFit.scaleDown, child: _BrandRow()),
+          child: _BrandRow(short: true),
         ),
       ),
       const SizedBox(width: Space.s),
       const LookButton(),
       const SizedBox(width: Space.s),
-      const SizedBox(width: 150, child: LanguageSwitch()),
+      const SizedBox(width: 192, child: LanguageSwitch()),
     ],
   );
 }
@@ -267,7 +273,7 @@ class _SecureLine extends ConsumerWidget {
           onPressed: () => showServerAddress(context),
           style: TextButton.styleFrom(
             minimumSize: const Size(48, 48),
-            foregroundColor: Palette.text,
+            foregroundColor: Palette.link,
           ),
           child: Text(
             server == null ? l.serverAddress : server.authority,
@@ -292,9 +298,9 @@ class _Showcase extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.all(Space.xl),
       decoration: BoxDecoration(
-        color: Palette.inner,
-        borderRadius: BorderRadius.circular(Radii.box + 4),
-        border: Border.all(color: Palette.border),
+        // A shade away from the page, so the white boxes stand out on it.
+        color: Scheme.current.isDark ? Palette.sheet : Palette.innerHigh,
+        borderRadius: BorderRadius.circular(Radii.sheet),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -369,7 +375,7 @@ class _SampleNow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Palette.card,
         borderRadius: BorderRadius.circular(Radii.box),
-        border: Border.all(color: Palette.border),
+        border: boxEdge(),
         boxShadow: Elevation.lifted,
       ),
       child: Column(
@@ -445,7 +451,7 @@ class _SampleRow extends StatelessWidget {
     decoration: BoxDecoration(
       color: Palette.card,
       borderRadius: BorderRadius.circular(Radii.inner + 2),
-      border: Border.all(color: Palette.border),
+      border: boxEdge(),
       boxShadow: Elevation.card,
     ),
     child: Row(
@@ -737,7 +743,9 @@ class _PinPadState extends ConsumerState<PinPad>
                             ? Palette.ink
                             : Colors.transparent,
                         border: Border.all(
-                          color: i < _pin.length ? Palette.ink : Palette.ghost,
+                          color: i < _pin.length
+                              ? Palette.ink
+                              : Palette.placeholder,
                           width: 1.5,
                         ),
                       ),
@@ -785,10 +793,8 @@ class _PinPadState extends ConsumerState<PinPad>
             },
             child: Text(
               l.notThisPerson,
-              style: text.bodySmall?.copyWith(
-                color: Palette.muted,
-                decoration: TextDecoration.underline,
-              ),
+              textAlign: TextAlign.center,
+              style: text.labelLarge?.copyWith(color: Palette.link),
             ),
           ),
         ],
@@ -818,10 +824,14 @@ class _Key extends StatelessWidget {
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: Container(
-            // Like the iPhone's passcode keys: soft grey discs, no frame.
+            // Like the iPhone's passcode keys: plain discs, no frame.
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDigit ? Palette.inner : null,
+              color: !isDigit
+                  ? null
+                  : Scheme.current.isDark
+                  ? Palette.inner
+                  : Palette.card,
             ),
             alignment: Alignment.center,
             child: isDigit
@@ -990,7 +1000,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
               onPressed: _sending ? null : _forgot,
               style: TextButton.styleFrom(
                 minimumSize: const Size(48, 48),
-                foregroundColor: Palette.text,
+                foregroundColor: Palette.link,
               ),
               child: Text(l.forgotPassword),
             ),

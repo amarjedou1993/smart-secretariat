@@ -44,7 +44,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
         columns: [
           TCol(l.colCategory, flex: 3),
           TCol(l.priorityLabel, flex: 2, minWidth: 520),
-          TCol(l.alertLabel, flex: 2, end: true),
+          TCol(l.alertLabel, flex: 2, end: isPhoneWidth(context)),
           TCol(l.colOptions, flex: 3, minWidth: 820),
         ],
         rowCount: items.length,

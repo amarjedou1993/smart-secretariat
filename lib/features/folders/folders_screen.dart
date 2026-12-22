@@ -1769,7 +1769,13 @@ class MyFolders extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: Space.l),
-        SectionLabel(l.myFoldersTitle),
+        PageHeading(
+          ToneTitle(
+            label: l.myFoldersTitle,
+            tone: BoxTone.folders,
+            icon: AppIconsFill.signature,
+          ),
+        ),
         const SizedBox(height: Space.sm),
         GlassCard(
           padding: const EdgeInsets.symmetric(

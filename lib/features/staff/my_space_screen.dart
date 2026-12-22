@@ -486,52 +486,57 @@ class _Calls extends ConsumerWidget {
       for (final s in ref.watch(todaySummonsProvider).value ?? <Summon>[])
         if (s.toPersonId == personId) s,
     ];
-    return GlassCard(
-      padding: const EdgeInsets.all(Space.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ToneTitle(
-            label: l.myCalls,
-            tone: BoxTone.progress,
-            icon: AppIconsFill.megaphoneSimple,
-          ),
-          SizedBox(height: Space.sm),
-          if (calls.isEmpty)
-            Text(
-              l.noCallsToday,
-              style: text.bodyMedium?.copyWith(color: Palette.muted),
-            )
-          else
-            for (final s in calls.take(4))
-              Padding(
-                padding: EdgeInsets.only(bottom: Space.s),
-                child: Row(
-                  children: [
-                    Icon(
-                      summonStatusIcon(s.status),
-                      size: 18,
-                      color: summonStatusColor(s.status),
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        '${hm(context, s.createdAt)} · ${officeName(l, s.fromName)}',
-                        style: text.bodyMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text(
-                      summonStatusName(l, s),
-                      style: text.bodySmall?.copyWith(
+    return BoxSection(
+      rows: true,
+      heading: ToneTitle(
+        label: l.myCalls,
+        tone: BoxTone.progress,
+        icon: AppIconsFill.megaphoneSimple,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (calls.isEmpty)
+              Text(
+                l.noCallsToday,
+                style: text.bodyMedium?.copyWith(color: Palette.muted),
+              )
+            else
+              for (final s in calls.take(4))
+                Padding(
+                  padding: EdgeInsets.only(bottom: Space.s),
+                  child: Row(
+                    children: [
+                      Icon(
+                        summonStatusIcon(s.status),
+                        size: 18,
                         color: summonStatusColor(s.status),
                       ),
-                    ),
-                  ],
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${hm(context, s.createdAt)} · ${officeName(l, s.fromName)}',
+                          style: text.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        summonStatusName(l, s),
+                        style: text.bodySmall?.copyWith(
+                          color: summonStatusColor(s.status),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     );
   }
