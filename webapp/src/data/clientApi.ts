@@ -19,6 +19,7 @@ import {
   type VisitorCategory,
 } from './models';
 import { adminCommands } from './clientAdmin';
+import { callCommands } from './clientCalls';
 import { staffCommands } from './clientStaff';
 import { rankBetween, rankForNewVisit } from './queue';
 import { deskOf, isPrincipal, principalOf } from './roles';
@@ -180,6 +181,7 @@ export function clientApi(
   return {
     ...adminCommands({ store, clock, list, audit, createIdentity }),
     ...staffCommands({ store, clock, user, list, audit }),
+    ...callCommands({ store, clock, user, list }),
     settings: () => (next, fail) =>
       store.watchDoc(
         'meta',
@@ -213,11 +215,11 @@ export function clientApi(
         },
         (r) => r.filter((a) => a.hostId === host),
       ),
-    visits: (host, day) =>
+    visits: (host, from, days = 1) =>
       list<Visit>(
         {
           collection: 'visits',
-          where: range('arrivedAt', startOfDay(day), addDays(startOfDay(day), 1)),
+          where: range('arrivedAt', startOfDay(from), addDays(startOfDay(from), days)),
         },
         (r) => r.filter((v) => v.hostId === host).sort((a, b) => a.rank - b.rank),
       ),

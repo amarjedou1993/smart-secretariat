@@ -1,0 +1,135 @@
+import { PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon } from '@phosphor-icons/react';
+import { useEffect } from 'react';
+import { useCallEngine } from '../app/calls';
+import { useNow } from '../app/clock';
+import { markCallsSeen, useCalls, useModules, usePeople } from '../app/data';
+import { useUser } from '../app/session';
+import { deskLine, isMissedBy, lineOf } from '../data/lines';
+import type { VoiceCall } from '../data/models';
+import { useI18n } from '../i18n';
+import { addDays, sameDay } from '../lib/time';
+import { Empty, Loaded, Portrait } from '../ui/kit';
+import { PageHeader } from '../ui/tools';
+import { clockOf, useLines } from './calls';
+
+/** The cabinet's lines in one tap, and the calls of the week. */
+export function CallsPage() {
+  const { t } = useI18n();
+  const user = useUser();
+  const on = useModules();
+  const { engine, state } = useCallEngine();
+  const lines = useLines();
+  const people = usePeople().data ?? [];
+  const live = useCalls();
+  const last = live.data?.[0]?.createdAt.getTime() ?? 0;
+  // Opening the page reads the missed calls.
+  useEffect(() => markCallsSeen(user.uid, last), [user.uid, last]);
+  const head = (role: string) => people.find((p) => p.role === role)?.id;
+  const quick = [
+    head('minister'),
+    on('sgOffice') && head('secretaryGeneral'),
+    deskLine('minister'),
+    on('sgOffice') && deskLine('sg'),
+  ].filter((l): l is string => !!l && l !== lineOf(user));
+  return (
+    <>
+      <PageHeader back title={t('navCalls')} subtitle={t('callsSubtitle')} />
+      <section className="box">
+        <div className="box-head">
+          <h2>{t('callsQuick')}</h2>
+        </div>
+        <ul className="call-lines">
+          {quick.map((line) => {
+            const l = lines(line, '');
+            return (
+              <li key={line}>
+                <button
+                  type="button"
+                  className="inner"
+                  aria-label={`${t('callAction')} · ${l.name}`}
+                  aria-disabled={!!state}
+                  onClick={() => void engine.start(line, l.name)}
+                >
+                  <Portrait person={l.person} name={l.name} />
+                  <b dir="auto">{l.name}</b>
+                  <span className="call-word">
+                    <PhoneIcon size={16} weight="fill" aria-hidden />
+                    {t('callAction')}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="muted panel-hint">{t('callsHint')}</p>
+      </section>
+      <section className="box">
+        <div className="box-head">
+          <h2>{t('callsRecent')}</h2>
+          {!!live.data?.length && <span className="count">{live.data.length}</span>}
+        </div>
+        <Loaded live={live}>
+          {(calls) =>
+            calls.length ? (
+              <ul className="inner rows">
+                {calls.map((c) => (
+                  <CallRow key={c.id} call={c} />
+                ))}
+              </ul>
+            ) : (
+              <Empty icon={PhoneIcon}>{t('callsEmpty')}</Empty>
+            )
+          }
+        </Loaded>
+      </section>
+    </>
+  );
+}
+
+function CallRow({ call: c }: { call: VoiceCall }) {
+  const { t, hm, longDay } = useI18n();
+  const user = useUser();
+  const now = useNow();
+  const { engine, state } = useCallEngine();
+  const incoming = c.toLine === lineOf(user);
+  const line = incoming ? c.fromLine : c.toLine;
+  const other = useLines()(line, incoming ? c.fromName : c.toName);
+  const missed = isMissedBy(c, user);
+  const I = missed ? PhoneSlashIcon : incoming ? PhoneIncomingIcon : PhoneOutgoingIcon;
+  const day = sameDay(c.createdAt, now)
+    ? t('today')
+    : sameDay(c.createdAt, addDays(now, -1))
+      ? t('webYesterday')
+      : longDay(c.createdAt);
+  const talked = c.answeredAt && c.endedAt ? clockOf(c.endedAt.getTime() - c.answeredAt.getTime()) : null;
+  return (
+    <li className="call-row">
+      <Portrait person={other.person} name={other.name} />
+      <div>
+        <b dir="auto" className={missed ? 'tone-urgent' : undefined}>
+          {other.name}
+        </b>
+        <small>
+          <I size={15} weight="bold" className={missed ? 'tone-urgent' : undefined} aria-hidden />
+          {[
+            t(missed ? 'callMissedShort' : incoming ? 'callIncomingShort' : 'callOutgoing'),
+            `${day} ${hm(c.createdAt)}`,
+            talked,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </small>
+      </div>
+      <button
+        type="button"
+        className="round call-back"
+        aria-label={`${t('callBack')} · ${other.name}`}
+        title={t('callBack')}
+        aria-disabled={!!state}
+        onClick={() => void engine.start(line, other.name)}
+      >
+        <PhoneIcon size={18} weight="fill" aria-hidden />
+      </button>
+    </li>
+  );
+}

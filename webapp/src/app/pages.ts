@@ -2,6 +2,8 @@ import {
   AddressBookIcon,
   BuildingsIcon,
   CalendarBlankIcon,
+  CalendarStarIcon,
+  ChartBarIcon,
   ClipboardTextIcon,
   CouchIcon,
   DevicesIcon,
@@ -10,10 +12,13 @@ import {
   type Icon,
   IdentificationCardIcon,
   MegaphoneSimpleIcon,
+  PhoneIcon,
   ScrollIcon,
   SignatureIcon,
   SquaresFourIcon,
+  SunHorizonIcon,
   TagIcon,
+  TelevisionIcon,
   TrayIcon,
   UserCircleIcon,
   UsersIcon,
@@ -23,6 +28,7 @@ import type { AppModule, AppUser, Role } from '../data/models';
 import {
   canManageAgenda,
   canManageDirectory,
+  canReceiveVisitors,
   canSummon,
   handlesAudiences,
   isPrincipal,
@@ -30,6 +36,7 @@ import {
   seesDirectory,
   seesVisitors,
 } from '../data/roles';
+import { canPlaceCalls } from '../data/lines';
 import { useModules } from './data';
 import { useUser } from './session';
 
@@ -56,25 +63,33 @@ export function pagesOf(user: AppUser, on: (m: AppModule) => boolean): Page[] {
     icon,
     group: group && `navGroup${group}`,
   });
+  // The television of the hall shows the wall, and nothing else.
+  if (r === 'wallScreen') return [page('/wall', 'navWall', TelevisionIcon)];
   if (onlyMySpace(r)) return [page('/', 'navMySpace', UserCircleIcon)];
   const all = [
     canManageAgenda(r) && page('/', chief ? 'navNow' : 'navHome', SquaresFourIcon),
     chief && page('/decide', 'navDecide', TrayIcon),
     r === 'secretaryGeneral' && page('/me', 'navMySpace', UserCircleIcon),
+    office && on('brief') && page('/brief', 'navBrief', SunHorizonIcon, 'Cabinet'),
     canManageAgenda(r) && page('/agenda', 'navAgenda', CalendarBlankIcon, 'Cabinet'),
     seesVisitors(r) && page('/visitors', 'navVisitors', CouchIcon, 'Cabinet', 'navVisitorsShort'),
     office && on('audiences') && page('/audiences', 'navAudiences', HandWavingIcon, 'Cabinet'),
     canSummon(r) && page('/summons', 'navSummons', MegaphoneSimpleIcon, 'Cabinet'),
+    canPlaceCalls(user) && on('calls') && page('/calls', 'navCalls', PhoneIcon, 'Cabinet'),
     office && on('folders') && page('/folders', 'navFolders', SignatureIcon, 'Follow', 'navFoldersShort'),
+    office && on('performance') && page('/performance', 'navPerformance', ChartBarIcon, 'Follow'),
     office && on('instructions') && page('/instructions', 'navInstructions', ClipboardTextIcon, 'Follow'),
     office && on('meetings') && page('/meetings', 'navMeetings', UsersThreeIcon, 'Follow'),
     seesDirectory(r) && page('/directory', 'navDirectory', AddressBookIcon, 'Resources'),
     canManageDirectory(r) && page('/manage', 'navManageDirectory', IdentificationCardIcon, 'Resources'),
     office && on('organs') && page('/organs', 'navOrgans', BuildingsIcon, 'Resources'),
+    office && !admin && on('protocol') && page('/protocol', 'protocolCalendar', CalendarStarIcon, 'Resources'),
+    canReceiveVisitors(r) && on('wall') && page('/wall', 'navWall', TelevisionIcon, 'Resources'),
     admin && page('/admin/accounts', 'navAccounts', UsersIcon, 'Admin', 'navAccountsShort'),
     admin && page('/admin/devices', 'navDevices', DevicesIcon, 'Admin'),
     admin && page('/admin/audit', 'navAudit', ScrollIcon, 'Admin', 'webLogShort'),
     admin && page('/admin/categories', 'navVisitorCategories', TagIcon, 'Admin'),
+    admin && on('protocol') && page('/admin/protocol', 'protocolCalendar', CalendarStarIcon, 'Admin'),
     admin && page('/admin/settings', 'navSettings', GearSixIcon, 'Admin'),
   ].filter((p): p is Page => !!p);
   // A short menu needs no headings.

@@ -1,3 +1,4 @@
+import { HolidayNote } from '../protocol';
 import { CheckIcon, PlusIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
@@ -113,6 +114,7 @@ export function MeetingEditor({ existing: m, onClose }: { existing?: Meeting; on
             {whenError}
           </p>
         )}
+        <HolidayNote start={start} />
         <Chips
           label={t('durationLabel')}
           value={minutes}

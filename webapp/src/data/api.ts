@@ -6,6 +6,8 @@ import type {
   AppUser,
   AudienceRequest,
   AuditEntry,
+  CallSide,
+  CallStatus,
   Device,
   Directorate,
   Instruction,
@@ -25,6 +27,7 @@ import type {
   SummonUrgency,
   Visit,
   VisitorCategory,
+  VoiceCall,
   FolderPriority,
 } from './models';
 
@@ -149,6 +152,8 @@ export type PersonDraft = Pick<
 export type OrganDraft = Required<Pick<Organ, 'nameFr' | 'nameAr' | 'contacts' | 'active'>> &
   Pick<Organ, 'shortName' | 'headName' | 'headTitle' | 'phone'>;
 
+export type CallDraft = Pick<VoiceCall, 'fromLine' | 'fromName' | 'toLine' | 'toName' | 'offer'>;
+
 export type CategoryDraft = Omit<VisitorCategory, 'id' | 'version'>;
 
 /**
@@ -166,15 +171,16 @@ export interface Api {
   visitorCategories(): Watch<VisitorCategory[]>;
   presence(): Watch<Record<string, Presence>>;
   appointments(host: OfficeId, from: Date, to: Date): Watch<Appointment[]>;
-  visits(host: OfficeId, day: Date): Watch<Visit[]>;
+  /** [days] calendar days from [from]. */
+  visits(host: OfficeId, from: Date, days?: number): Watch<Visit[]>;
   notices(audience: Role): Watch<Notice[]>;
   audiences(host: OfficeId): Watch<AudienceRequest[]>;
   folders(host: OfficeId): Watch<SignFolder[]>;
   instructions(host: OfficeId): Watch<Instruction[]>;
   meetings(host: OfficeId): Watch<Meeting[]>;
   organs(): Watch<Organ[]>;
-  /** Everyone's summons of that day; an office shows its own. */
-  summons(day: Date): Watch<Summon[]>;
+  /** Everyone's summons from that day on; an office shows its own. */
+  summons(from: Date, days?: number): Watch<Summon[]>;
 
   /** What is addressed to one person of the ministry, or comes from them. */
   myAudiences(uid: string): Watch<AudienceRequest[]>;
@@ -272,4 +278,14 @@ export interface Api {
   saveOrgan(draft: OrganDraft, id?: string): Promise<void>;
   delegate(host: OfficeId, title: string, link: string, note: string): Promise<void>;
   markNoticeRead(n: Notice): Promise<void>;
+
+  /** Every call since [from], newest first. */
+  calls(from: Date): Watch<VoiceCall[]>;
+  startCall(draft: CallDraft): Promise<VoiceCall>;
+  /** False: another device took it, or the caller hung up. */
+  answerCall(id: string, answer: RTCSessionDescriptionInit): Promise<boolean>;
+  /** Does nothing if the call is over already. */
+  closeCall(id: string, status: CallStatus): Promise<void>;
+  callCandidates(id: string, side: CallSide): Watch<(RTCIceCandidateInit & { id: string })[]>;
+  sendCandidate(id: string, side: CallSide, c: RTCIceCandidateInit): Promise<void>;
 }

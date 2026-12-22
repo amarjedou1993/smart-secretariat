@@ -7,6 +7,7 @@ import { useI18n } from '../../i18n';
 import { fridayPrayer, sameDay } from '../../lib/time';
 import { CategoryPill, Empty } from '../../ui/kit';
 import { useHijri } from '../../ui/tools';
+import { ProtocolLine } from '../protocol';
 import { freeBetween } from './Timeline';
 
 /** The week as seven buttons, then the day as a list. */
@@ -60,6 +61,7 @@ export function PhoneDay({
         </div>
         <span className="end">{filter}</span>
       </div>
+      <ProtocolLine day={day} />
       {prayer && (
         <p className="note tone-muted" style={{ marginBlockEnd: 10 }}>
           <MosqueIcon size={18} weight="bold" aria-hidden />

@@ -1,5 +1,7 @@
 import { addDays, addMinutes, startOfDay } from '../lib/time';
 import { ApiError, type Auth } from './api';
+import { demoHistory } from './demoHistory';
+import { deskLine } from './lines';
 import { MemoryStore } from './memory';
 import type {
   Account,
@@ -18,6 +20,7 @@ import type {
   Summon,
   Visit,
   VisitorCategory,
+  VoiceCall,
 } from './models';
 import type { Doc } from './store';
 
@@ -119,7 +122,7 @@ function appointments(now: Date): Appointment[] {
     minutes,
     status: 'scheduled',
     createdBy: 'demo',
-    onWall: false,
+    onWall: ['a4', 'a6'].includes(id),
     seriesId: null,
   });
   return [
@@ -339,6 +342,28 @@ function meetings(now: Date): Meeting[] {
   ];
 }
 
+function calls(now: Date): VoiceCall[] {
+  const c = (id: string, ago: number, extra: Partial<VoiceCall>): VoiceCall => ({
+    id,
+    fromUid: 'u-sg',
+    fromLine: 'p-as',
+    fromName: 'Ahmed Salem Ould Mohamed',
+    toLine: 'minister',
+    toName: 'Monsieur le Ministre',
+    createdAt: addMinutes(now, -ago),
+    status: 'ended',
+    answeredAt: addMinutes(now, -ago),
+    endedAt: addMinutes(now, 4.3 - ago),
+    ...extra,
+  });
+  return [
+    c('call-d1', 38, { status: 'missed', answeredAt: null }),
+    c('call-d2', 1500, { fromUid: 'u-minister', fromLine: 'minister', fromName: 'Monsieur le Ministre', toLine: deskLine('minister'), toName: 'Secrétariat du Ministre' }),
+    c('call-d3', 2990, {}),
+    c('call-d4', 55, { toLine: deskLine('minister'), toName: 'Secrétariat du Ministre' }),
+  ];
+}
+
 /** A morning of activity, so the log is not empty. */
 function audit(now: Date) {
   const min = ['u-minister', 'Monsieur le Ministre'];
@@ -391,7 +416,7 @@ function devices(now: Date) {
   ];
 }
 
-/** Everyone who can sign in: the demo's own users, and the hall's screen. */
+/** Everyone who can sign in. */
 function accounts(): (Omit<Account, 'uid'> & { id: string })[] {
   return [
     ...Object.entries(demoUsers).map(([email, { uid, ...u }]) =>
@@ -399,11 +424,11 @@ function accounts(): (Omit<Account, 'uid'> & { id: string })[] {
         ? { ...u, id: uid, email: null, kind: 'device' as const, enrolmentCode: 'DEMO01' }
         : { ...u, id: uid, email, kind: 'dashboard' as const, enrolmentCode: null },
     ),
-    { id: 'u-wall', personId: '', displayName: "Écran d'accueil", initials: 'EA', role: 'wallScreen', email: 'ecran@demo.mr', kind: 'dashboard', enrolmentCode: null },
   ];
 }
 
 export function demoSeed(now: Date): Record<string, Doc[]> {
+  const past = demoHistory(now, people, directorates);
   const seed: Record<string, object[]> = {
     people,
     staffCategories,
@@ -411,12 +436,13 @@ export function demoSeed(now: Date): Record<string, Doc[]> {
     visitorCategories,
     organs,
     appointments: appointments(now),
-    visits: visits(now),
-    audiences: audiences(now),
-    folders: folders(now),
-    instructions: instructions(now),
+    visits: [...past.visits, ...visits(now)],
+    audiences: [...audiences(now), ...past.audiences],
+    folders: [...folders(now), ...past.folders],
+    instructions: [...instructions(now), ...past.instructions],
     meetings: meetings(now),
-    summons: summons(now),
+    summons: [...summons(now), ...past.summons],
+    calls: calls(now),
     photoRequests: [
       { id: 'p-ac', personId: 'p-ac', personName: 'Aïchetou Mint Cheikh', photo: 'asset:assets/demo/p-ac.jpg', requestedAt: addMinutes(now, -70) },
     ],
@@ -434,7 +460,27 @@ export function demoSeed(now: Date): Record<string, Doc[]> {
   return seed as unknown as Record<string, Doc[]>;
 }
 
-export const demoStore = (now = new Date()) => new MemoryStore(demoSeed(now));
+/** [answers]: whoever is called picks up after three rings, to try a call. */
+export function demoStore(now = new Date(), answers = false) {
+  const store = new MemoryStore(demoSeed(now));
+  if (answers) {
+    const seen = new Set<string>();
+    store.watch({ collection: 'calls', where: [['status', '==', 'ringing']] }, (rows) => {
+      for (const { id } of rows) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        setTimeout(() => {
+          void store.change('calls', id, (c) =>
+            c.status === 'ringing'
+              ? { status: 'accepted', answer: { type: 'answer', sdp: 'fake' }, answeredAt: new Date() }
+              : null,
+          );
+        }, 4000);
+      }
+    });
+  }
+  return store;
+}
 
 /** Demo accounts; the Minister's has an e-mail here for review only. */
 export const demoUsers: Record<string, AppUser> = {
@@ -444,6 +490,7 @@ export const demoUsers: Record<string, AppUser> = {
   'secretariat.sg@demo.mr': { uid: 'u-sgsec', personId: 'secretariat-sg', displayName: 'Secrétariat du SG', initials: 'SG', role: 'sgSecretariat' },
   'accueil@demo.mr': { uid: 'u-hall', personId: 'hall', displayName: 'Accueil', initials: 'AC', role: 'reception' },
   'admin@demo.mr': { uid: 'u-admin', personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: 'superAdmin', email: 'admin@demo.mr' },
+  'ecran@demo.mr': { uid: 'u-wall', personId: '', displayName: "Écran d'accueil", initials: 'EA', role: 'wallScreen' },
   'directeur@demo.mr': { uid: 'u-dir', personId: 'p-sb', displayName: 'Sidi Mohamed Ould Brahim', initials: 'SB', role: 'director' },
 };
 export const demoPassword = 'demo1234';

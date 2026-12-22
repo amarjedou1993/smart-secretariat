@@ -118,13 +118,13 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
       list<Person>({ collection: 'people' }, (r) =>
         r.sort((a, b) => a.fullName.localeCompare(b.fullName)),
       ),
-    summons: (day) =>
+    summons: (from, days = 1) =>
       list<Summon>(
         {
           collection: 'summons',
           where: [
-            ['createdAt', '>=', startOfDay(day)],
-            ['createdAt', '<', addDays(startOfDay(day), 1)],
+            ['createdAt', '>=', startOfDay(from)],
+            ['createdAt', '<', addDays(startOfDay(from), days)],
           ],
         },
         newest,

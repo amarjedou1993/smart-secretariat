@@ -1,5 +1,6 @@
-import { MagnifyingGlassIcon, MegaphoneSimpleIcon, UsersIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon, MegaphoneSimpleIcon, PhoneIcon, UsersIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
+import { useCallEngine } from '../app/calls';
 import { useDirectorates, usePeople, usePresence, useStaffCategories } from '../app/data';
 import type { Person } from '../data/models';
 import { useI18n } from '../i18n';
@@ -7,6 +8,7 @@ import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
 import { Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
+import { useMayCall } from './calls';
 import { SummonDialog, useMaySummon } from './summons';
 
 export function DirectoryPage() {
@@ -32,6 +34,8 @@ function People({ all }: { all: Person[] }) {
   const [opened, open] = useOpened();
   const current = all.find((p) => p.id === opened);
   const may = useMaySummon();
+  const mayCall = useMayCall();
+  const { engine } = useCallEngine();
   const [calling, setCalling] = useState<Person | null>(null);
   const sector = (p: Person) => {
     const d = directorates.find((x) => x.id === p.directorateId);
@@ -111,10 +115,26 @@ function People({ all }: { all: Person[] }) {
           title={t('directoryTitle')}
           onClose={() => open(null)}
           foot={
-            may(current) && (
-              <Button wide icon={MegaphoneSimpleIcon} onClick={() => setCalling(current)}>
-                {t('summon')}
-              </Button>
+            (may(current) || mayCall(current)) && (
+              <>
+                {mayCall(current) && (
+                  <Button
+                    kind="ghost"
+                    icon={PhoneIcon}
+                    onClick={() => {
+                      open(null);
+                      void engine.start(current.id, current.fullName);
+                    }}
+                  >
+                    {t('callAction')}
+                  </Button>
+                )}
+                {may(current) && (
+                  <Button icon={MegaphoneSimpleIcon} onClick={() => setCalling(current)}>
+                    {t('summon')}
+                  </Button>
+                )}
+              </>
             )
           }
         >

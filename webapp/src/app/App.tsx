@@ -11,6 +11,8 @@ import { DevicesPage } from '../features/admin/DevicesPage';
 import { ManageDirectory } from '../features/admin/ManageDirectory';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { AgendaPage } from '../features/agenda/AgendaPage';
+import { BriefPage } from '../features/BriefPage';
+import { CallsPage } from '../features/CallsPage';
 import { AudiencesPage } from '../features/AudiencesPage';
 import { DecidePage } from '../features/Decide';
 import { DeskHome } from '../features/DeskHome';
@@ -21,12 +23,17 @@ import { type DemoAccounts, Login } from '../features/Login';
 import { MeetingsPage } from '../features/meetings/MeetingsPage';
 import { MySpace } from '../features/MySpace';
 import { OrgansPage } from '../features/OrgansPage';
+import { PerformancePage } from '../features/PerformancePage';
 import { PrincipalHome } from '../features/PrincipalHome';
+import { ProtocolAdmin, ProtocolPage } from '../features/ProtocolPage';
 import { SummonsPage } from '../features/SummonsPage';
 import { VisitorsPage } from '../features/VisitorsPage';
+import { WallPage } from '../features/WallPage';
 import { I18nProvider, useI18n } from '../i18n';
+import type { OpenMedia } from '../lib/callMedia';
 import { Button, ToastProvider } from '../ui/kit';
 import { LookProvider } from './look';
+import { CallProvider } from './calls';
 import { usePages } from './pages';
 import { SessionProvider, useSession, useUser } from './session';
 import { Shell } from './Shell';
@@ -40,6 +47,10 @@ const elements: Record<string, () => ReactNode> = {
   '/folders': FoldersPage,
   '/directory': DirectoryPage,
   '/me': MySpace,
+  '/brief': BriefPage,
+  '/performance': PerformancePage,
+  '/calls': CallsPage,
+  '/protocol': ProtocolPage,
   '/summons': SummonsPage,
   '/instructions': InstructionsPage,
   '/meetings': MeetingsPage,
@@ -49,6 +60,7 @@ const elements: Record<string, () => ReactNode> = {
   '/admin/devices': DevicesPage,
   '/admin/audit': AuditPage,
   '/admin/categories': CategoriesPage,
+  '/admin/protocol': ProtocolAdmin,
   '/admin/settings': SettingsPage,
 };
 
@@ -62,10 +74,22 @@ function Home() {
 function SignedIn() {
   const pages = usePages();
   const { user } = useSession();
+  const wall = pages.some((p) => p.path === '/wall');
   return (
     <Routes>
+      {/* The hall's screen: nothing around it. */}
+      {wall && (
+        <Route
+          path="/wall"
+          element={
+            <Boundary>
+              <WallPage />
+            </Boundary>
+          }
+        />
+      )}
       <Route element={<Shell />}>
-        {pages.map(({ path }) => {
+        {pages.filter((p) => p.path !== '/wall').map(({ path }) => {
           const Page = elements[path];
           return (
             <Route
@@ -86,7 +110,7 @@ function SignedIn() {
   );
 }
 
-function Gate({ demo }: { demo?: DemoAccounts }) {
+function Gate({ media, demo }: { media: OpenMedia; demo?: DemoAccounts }) {
   const { t } = useI18n();
   const { user } = useSession();
   if (user === undefined) {
@@ -99,7 +123,12 @@ function Gate({ demo }: { demo?: DemoAccounts }) {
       </p>
     );
   }
-  return user ? <SignedIn /> : <Login demo={demo} />;
+  if (!user) return <Login demo={demo} />;
+  return (
+    <CallProvider key={user.uid} media={media}>
+      <SignedIn />
+    </CallProvider>
+  );
 }
 
 function Crash() {
@@ -121,7 +150,17 @@ class Boundary extends Component<{ children: ReactNode }, { broken: boolean }> {
   }
 }
 
-export function App({ auth, store, demo }: { auth: Auth; store: Store; demo?: DemoAccounts }) {
+export function App({
+  auth,
+  store,
+  media,
+  demo,
+}: {
+  auth: Auth;
+  store: Store;
+  media: OpenMedia;
+  demo?: DemoAccounts;
+}) {
   // The review file is opened from disk, where only a # address works.
   const Router = import.meta.env.MODE === 'singlefile' ? HashRouter : BrowserRouter;
   return (
@@ -131,7 +170,7 @@ export function App({ auth, store, demo }: { auth: Auth; store: Store; demo?: De
           <Boundary>
             <SessionProvider auth={auth} store={store}>
               <Router>
-                <Gate demo={demo} />
+                <Gate media={media} demo={demo} />
               </Router>
             </SessionProvider>
           </Boundary>

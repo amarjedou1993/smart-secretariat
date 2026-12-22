@@ -13,13 +13,14 @@ import {
   WarningCircleIcon,
   WarningIcon,
 } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMySummons, usePresence } from '../app/data';
 import { useSession, useUser } from '../app/session';
 import { useOfficeName } from '../app/words';
 import type { Person, Summon, SummonStatus, SummonUrgency } from '../data/models';
 import { canSummon } from '../data/roles';
 import { useI18n } from '../i18n';
+import { play } from '../lib/sounds';
 import { Button, Chips, Dialog, Field, Pill, Portrait, type Tone, useAct, useSubmit } from '../ui/kit';
 
 const urgencies: Record<SummonUrgency, [string, Tone, Icon]> = {
@@ -126,6 +127,11 @@ export function SummonAlert() {
   const officeName = useOfficeName();
   const [later, setLater] = useState<string[]>([]);
   const s = useMySummons().find((x) => x.status === 'sent' && !later.includes(x.id));
+  const id = s?.id;
+  const pressing = !!s && s.urgency !== 'normal';
+  useEffect(() => {
+    if (id) play(pressing ? 'urgent' : 'call');
+  }, [id, pressing]);
   if (!s) return null;
   const head = t(s.hostId === 'sg' ? 'headSg' : 'headMinister');
   const reply = (status: 'coming' | 'delayed' | 'unavailable', eta?: number) =>

@@ -23,6 +23,12 @@
   --ok-soft: #e8f0eb;
   --info: #1d4ed8;
   --violet: #6d28d9;
+  /* The dark band of a hero, in both looks. */
+  --hero: #1c1917;
+  --hero-high: #35302c;
+  --on-hero: #ffffff;
+  --on-hero-soft: #c9c3bd;
+  --hero-accent: #fbbf24;
   --badge: #b91c1c;
   --on-badge: #ffffff;
   --scrim: rgb(28 25 23 / 0.4);
@@ -61,6 +67,8 @@
   --ok-soft: #16301f;
   --info: #8ab2f5;
   --violet: #b79cf5;
+  --hero: #26221e;
+  --hero-high: #403a33;
   --badge: #f2877a;
   --on-badge: #1c1917;
   --scrim: rgb(0 0 0 / 0.6);

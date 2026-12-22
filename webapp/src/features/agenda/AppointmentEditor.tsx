@@ -15,6 +15,7 @@ import {
   timeValue,
 } from '../../lib/time';
 import { Button, categoryIcon, Chips, Dialog, Field, SwitchRow, useSubmit } from '../../ui/kit';
+import { HolidayNote } from '../protocol';
 
 const durations = [15, 30, 45, 60, 90];
 type Every = 'none' | 'daily' | 'weekly';
@@ -135,6 +136,7 @@ export function AppointmentEditor({
             {whenError}
           </p>
         )}
+        <HolidayNote start={start} />
         {other && !whenError && (
           <p className="note tone-accent" role="status">
             <WarningIcon size={18} weight="bold" aria-hidden />

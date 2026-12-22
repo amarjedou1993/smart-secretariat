@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import {
   type AppModule,
   compareFolders,
@@ -8,9 +8,11 @@ import {
   isInstructionOpen,
   isMeetingLive,
   isSummonOpen,
+  type OfficeId,
   type Presence,
   type VisitorCategory,
 } from '../data/models';
+import { isCallMine, isMissedBy } from '../data/lines';
 import { canManageDirectory, deskOf, handlesAudiences, isPrincipal, isStaff, principalOf } from '../data/roles';
 import { addDays, startOfDay } from '../lib/time';
 import { useNow } from './clock';
@@ -191,6 +193,57 @@ export function useVisits() {
   return useLive(useKey(`visits/${office}/${today.getTime()}`), () => api.visits(office, today));
 }
 
+/** The last [days] days before today, and today. */
+export function useVisitsSince(days: number) {
+  const { api, office } = useSession();
+  const from = addDays(useToday(), -days);
+  return useLive(useKey(`visits/${office}/${from.getTime()}/${days}`), () => api.visits(office, from, days + 1));
+}
+export function useSummonsSince(days: number) {
+  const { api, office } = useSession();
+  const from = addDays(useToday(), -days);
+  const live = useLive(useKey(`summons/${from.getTime()}/${days}`), () => api.summons(from, days + 1));
+  return useMemo(() => ({ ...live, data: live.data?.filter((s) => s.hostId === office) }), [live, office]);
+}
+
+/** Today in one office, whichever is on screen: the hall shows both. */
+export function useOfficeDay(host: OfficeId, on = true) {
+  const { api } = useSession();
+  const today = useToday();
+  const visits = useLive(useKey(`visits/${host}/${today.getTime()}`, on), () => api.visits(host, today)).data;
+  const agenda = useLive(useKey(`appointments/${host}/${today.getTime()}/1`, on), () =>
+    api.appointments(host, today, addDays(today, 1)),
+  ).data;
+  return { visits: visits ?? [], agenda: agenda ?? [] };
+}
+
+/** This account's calls of the last 7 days. */
+export function useCalls() {
+  const { api, user } = useSession();
+  const on = useModules()('calls') && user?.role !== 'wallScreen';
+  const from = addDays(useToday(), -7);
+  const live = useLive(useKey(`calls/${from.getTime()}`, on), () => api.calls(from));
+  return useMemo(() => ({ ...live, data: live.data?.filter((c) => isCallMine(c, user!)) }), [live, user]);
+}
+/** Missed since the page « Appels » was last opened. */
+export function useMissedCalls() {
+  const { user } = useSession();
+  const seen = useSyncExternalStore(onSeen, () => callsSeen.get(user?.uid ?? '') ?? 0);
+  return (useCalls().data ?? []).filter((c) => isMissedBy(c, user!) && c.createdAt.getTime() > seen);
+}
+/** By account: two people may share this browser. */
+const callsSeen = new Map<string, number>();
+const seenListeners = new Set<() => void>();
+function onSeen(fn: () => void) {
+  seenListeners.add(fn);
+  return () => seenListeners.delete(fn);
+}
+export function markCallsSeen(uid: string, last: number) {
+  if (last <= (callsSeen.get(uid) ?? 0)) return;
+  callsSeen.set(uid, last);
+  seenListeners.forEach((fn) => fn());
+}
+
 export function useNotices() {
   const { api, office, user } = useSession();
   const audience =
@@ -255,6 +308,7 @@ export function useNavCounts(): Record<string, NavCount> {
   const photos = (usePhotoRequests().data ?? []).length;
   const mine =
     (useMyInstructions().data ?? []).filter(isInstructionOpen).length + useMySummons().filter(isSummonOpen).length;
+  const missed = useMissedCalls().length;
   const waiting = (useVisits().data ?? []).filter((v) => v.status === 'waiting').length;
   return {
     '/decide': {
@@ -272,5 +326,6 @@ export function useNavCounts(): Record<string, NavCount> {
     '/instructions': { count: done, urgent: instructions.some((i) => isInstructionLate(i, now)) },
     '/manage': { count: photos, urgent: false },
     '/me': { count: mine, urgent: false },
+    '/calls': { count: missed, urgent: false },
   };
 }

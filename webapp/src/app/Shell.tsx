@@ -13,6 +13,7 @@ import { Dialog } from '../ui/kit';
 import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
 import { type NavCount, useNavCounts, useSettings } from './data';
 import { Finder } from './Finder';
+import { CallLayer } from '../features/calls';
 import { SummonAlert } from '../features/summons';
 import { type Page, phoneTabs, usePages } from './pages';
 import { useSession, useUser } from './session';
@@ -99,6 +100,11 @@ function Sidebar({ onFind }: { onFind: () => void }) {
   useEffect(() => {
     document.querySelector('.frame')?.classList.toggle('folded', folded);
   }, [folded]);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // A long menu scrolls: the page on screen stays in sight.
+    document.querySelector('.side .nav [aria-current=page]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [pathname]);
   const alone = usePages().length < 2;
   const label = t(folded ? 'sidebarExpand' : 'sidebarCollapse');
   return (
@@ -256,6 +262,7 @@ export function Shell() {
       </main>
       <PhoneTabs onFind={() => setFinding(true)} />
       <SummonAlert />
+      <CallLayer />
       {finding && <Finder onClose={() => setFinding(false)} />}
     </div>
   );

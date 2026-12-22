@@ -4,6 +4,8 @@
  * ministry's server all speak this shape.
  */
 
+import type { ProtocolDay } from './protocol';
+
 export type OfficeId = 'minister' | 'sg';
 
 export type Role =
@@ -374,6 +376,8 @@ export interface AppSettings {
   prayerEnd: number;
   /** Days added to the computed Hijri date (-2 to +2). */
   hijriAdjust: number;
+  /** null: the built-in protocol calendar. */
+  protocolDays?: ProtocolDay[] | null;
 }
 
 export const defaultSettings: AppSettings = {
@@ -426,3 +430,22 @@ export function compareFolders(a: SignFolder, b: SignFolder): number {
   }
   return a.receivedAt.getTime() - b.receivedAt.getTime();
 }
+
+export type CallStatus = 'ringing' | 'accepted' | 'declined' | 'missed' | 'busy' | 'cancelled' | 'ended';
+
+/** An audio call between two lines: a person's id, or a desk's. */
+export interface VoiceCall extends Stored {
+  fromUid: string;
+  fromLine: string;
+  fromName: string;
+  toLine: string;
+  toName: string;
+  createdAt: Date;
+  status: CallStatus;
+  answeredAt?: Date | null;
+  endedAt?: Date | null;
+  /** The connection each side describes ({ type, sdp }). */
+  offer?: RTCSessionDescriptionInit | null;
+  answer?: RTCSessionDescriptionInit | null;
+}
+export type CallSide = 'caller' | 'callee';

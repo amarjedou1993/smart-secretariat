@@ -73,6 +73,11 @@ export const webWords = {
     webPersonHide: "Masquée, la personne disparaît de l'annuaire ; rien n'est supprimé.",
     webPhotosToApprove: 'Photos à valider',
     webRequestAudienceBody: 'Un entretien au bureau, avec un ou deux horaires souhaités.',
+    webRequired: 'À remplir.',
+    webProtocolKinds: 'Genre de date',
+    webPeriod: 'Période',
+    webYesterday: 'Hier',
+    webCallNoMic: "L'appel n'a pas pu partir. Autorisez le micro dans le navigateur, puis réessayez.",
     webRequestMeetingBody: 'Avec des collègues ou des organismes, à une date proposée.',
   },
   ar: {
@@ -148,6 +153,11 @@ export const webWords = {
     webPersonHide: 'عند الإخفاء يختفي الشخص من الدليل ولا يُحذف شيء.',
     webPhotosToApprove: 'صور في انتظار الموافقة',
     webRequestAudienceBody: 'لقاء في المكتب، مع وقت أو وقتين مفضلين.',
+    webRequired: 'حقل مطلوب.',
+    webProtocolKinds: 'نوع التاريخ',
+    webPeriod: 'الفترة',
+    webYesterday: 'أمس',
+    webCallNoMic: 'تعذّر إجراء المكالمة. اسمح باستخدام الميكروفون في المتصفح ثم أعد المحاولة.',
     webRequestMeetingBody: 'مع زملاء أو هيئات، في تاريخ مقترح.',
   },
 } as const;

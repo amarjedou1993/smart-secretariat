@@ -62,13 +62,39 @@ const hijriFormat = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', 
   year: 'numeric',
 });
 
-/** « 12 Rajab 1448 », moved by [adjust] days to follow the announced moon. */
-export function hijriLabel(d: Date, lang: 'fr' | 'ar', adjust = 0): string {
+export const hijriMonthNames = hijriMonths;
+
+export interface HijriDate {
+  year: number;
+  month: number;
+  day: number;
+}
+/** Umm al-Qura tables, moved by [adjust] days to follow the announced moon. */
+export function hijriOf(d: Date, adjust = 0): HijriDate {
   const parts = Object.fromEntries(
-    hijriFormat.formatToParts(addDays(d, adjust)).map((p) => [p.type, p.value]),
+    hijriFormat.formatToParts(addDays(d, adjust)).map((p) => [p.type, +p.value]),
   );
-  const label = `${parts.day} ${hijriMonths[lang][+parts.month - 1]} ${parts.year}`;
-  return lang === 'ar' ? `${label} هـ` : label;
+  return { year: parts.year, month: parts.month, day: parts.day };
+}
+
+/** « 12 Rajab 1448 ». */
+export function hijriLabel(d: Date, lang: 'fr' | 'ar', adjust = 0, withYear = true): string {
+  const { year, month, day } = hijriOf(d, adjust);
+  const label = `${day} ${hijriMonths[lang][month - 1]}`;
+  if (!withYear) return label;
+  return lang === 'ar' ? `${label} ${year} هـ` : `${label} ${year}`;
+}
+
+/** The Gregorian day of a Hijri date; the 30th of a short month is its 29th. */
+export function gregorianOf(year: number, month: number, day: number, adjust = 0): Date {
+  // A first guess from the mean lunar year, then day by day.
+  const epoch = new Date(622, 6, 19);
+  let d = addDays(epoch, Math.round((year - 1) * 354.36707 + (month - 1) * 29.53059 + day - 1) - adjust);
+  const rank = (x: HijriDate) => (x.year * 12 + x.month) * 30 + x.day;
+  const want = rank({ year, month, day });
+  for (let i = 0; i < 12 && rank(hijriOf(d, adjust)) > want; i++) d = addDays(d, -1);
+  for (let i = 0; i < 12 && rank(hijriOf(addDays(d, 1), adjust)) <= want; i++) d = addDays(d, 1);
+  return d;
 }
 
 /** The Friday prayer of that day, or null. */

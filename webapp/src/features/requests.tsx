@@ -6,6 +6,7 @@ import {
   PlusIcon,
   XIcon,
 } from '@phosphor-icons/react';
+import { HolidayNote } from './protocol';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
 import { useModules, useOrgans, useSettings } from '../app/data';
@@ -41,6 +42,7 @@ function useMoment(first: Date, minutes: number) {
           {error}
         </p>
       )}
+      <HolidayNote start={start} />
     </>
   );
   return { start: error ? null : start, fields };

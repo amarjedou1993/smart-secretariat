@@ -9,6 +9,7 @@ import {
   UsersFourIcon,
   XIcon,
 } from '@phosphor-icons/react';
+import { HolidayNote } from './protocol';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
 import { useOrgans, usePeople, usePresence, useSettings } from '../app/data';
@@ -257,6 +258,7 @@ export function TimeDialog({
             {error}
           </p>
         )}
+        <HolidayNote start={start} />
         {start && !clash && (
           <p className="muted" style={{ fontSize: '0.875rem' }}>
             {hm(start)} – {hm(addMinutes(start, r.minutes))}
