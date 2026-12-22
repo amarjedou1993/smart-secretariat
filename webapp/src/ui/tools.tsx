@@ -293,7 +293,8 @@ export function PageHeader({
   action?: { icon: Icon; label: string; onClick: () => void; quiet?: boolean };
 }): ReactNode {
   const { t } = useI18n();
-  const phone = useMedia('(max-width: 599px)');
+  // A phone lying down has no line to spare either.
+  const phone = useMedia('(max-width: 599px), (max-height: 560px) and (max-width: 1023px)');
   const go = useNavigate();
   usePageTitle(home ? t('navHome') : title);
   const { pathname } = useLocation();
