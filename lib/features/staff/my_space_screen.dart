@@ -673,7 +673,6 @@ class _Ask extends StatelessWidget {
                       color: fg,
                     ),
                   ),
-                  const SizedBox(height: 2),
                   Text(
                     body,
                     style: text.bodySmall?.copyWith(

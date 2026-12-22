@@ -144,8 +144,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         PillButton(
-          // The title already says what is saved: a short verb on phones.
-          label: isPhoneWidth(context) ? l.save : l.registerVisitor,
+          label: l.save,
           height: 46,
           onPressed: _saving ? null : _save,
         ),

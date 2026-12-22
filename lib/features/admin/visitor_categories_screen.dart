@@ -133,7 +133,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
                       if (cat.notifySecretariatOnReschedule)
                         Pill(
                           label: l.notifyRescheduleShort,
-                          icon: AppIcons.clockClockwise,
+                          icon: AppIcons.arrowsLeftRight,
                           color: Palette.muted,
                         ),
                     ],

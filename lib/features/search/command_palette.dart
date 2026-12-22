@@ -77,7 +77,7 @@ Future<void> showCommandPalette(BuildContext context) =>
 class SearchLauncher extends StatelessWidget {
   const SearchLauncher({super.key, this.menu = false});
 
-  /// On the phone's menu: a white capsule, and no keyboard shortcut.
+  /// On the phone's menu: no keyboard shortcut.
   final bool menu;
 
   @override
@@ -102,18 +102,18 @@ class SearchLauncher extends StatelessWidget {
           height: 48,
           padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
           decoration: BoxDecoration(
-            color: menu ? Palette.card : Palette.inner,
-            border: menu ? Border.all(color: Palette.edge) : null,
+            color: Palette.card,
+            border: Border.all(color: Palette.edge),
             borderRadius: BorderRadius.circular(Radii.chip),
           ),
           child: Row(
             children: [
               Icon(
                 AppIcons.magnifyingGlass,
-                size: menu ? 18 : 20,
+                size: 18,
                 color: Palette.muted,
               ),
-              SizedBox(width: menu ? Space.sm : Space.s),
+              SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
                   l.searchButton,

@@ -14,8 +14,6 @@ import 'package:smart_secretariat/data/models.dart';
 import 'package:smart_secretariat/features/staff/instructions_screen.dart';
 import 'package:smart_secretariat/features/notifications/notification_center.dart';
 
-import 'package:smart_secretariat/core/widgets/ui.dart';
-
 import 'helpers.dart';
 
 Future<ProviderContainer> _start(
@@ -115,41 +113,6 @@ void main() {
     await tester.fling(findText('Bureau 201'), const Offset(0, 400), 1500);
     await tester.pumpAndSettle();
     expect(findText('Bureau 201'), findsNothing);
-  });
-
-  testWidgets('phone home: tapping a person opens their card directly', (
-    tester,
-  ) async {
-    final auth = FakeAuthRepository();
-    await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
-    final container = await _start(tester, auth, size: const Size(390, 844));
-    await tester.pumpAndSettle();
-    expect(container.read(routerProvider).state.uri.path, '/');
-    await tester.scrollUntilVisible(
-      findText("Dans l'annuaire"),
-      300,
-      scrollable: find
-          .byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-          )
-          .first,
-    );
-    await tester.drag(findText("Dans l'annuaire"), const Offset(0, -300));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find
-          .descendant(
-            of: find.byWidgetPredicate(
-              (w) => w is ListView && w.scrollDirection == Axis.horizontal,
-            ),
-            matching: find.byType(GoldAvatar),
-          )
-          .first,
-    );
-    await tester.pumpAndSettle();
-    // The person sheet, with its summon button, over the home screen.
-    expect(findText('Convoquer'), findsOneWidget);
-    expect(container.read(routerProvider).state.uri.path, '/');
   });
 
   testWidgets('home: tapping an appointment opens that appointment', (
@@ -268,7 +231,9 @@ void main() {
     expect(request, findsNothing);
   });
 
-  testWidgets('phone bell opens the notifications page', (tester) async {
+  testWidgets('phone bell opens the notifications over the page', (
+    tester,
+  ) async {
     final auth = FakeAuthRepository();
     await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
     final container = await _start(tester, auth, size: const Size(390, 844));
@@ -279,10 +244,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(
-      container.read(routerProvider).state.uri.toString(),
-      '/notifications',
-    );
+    expect(container.read(routerProvider).state.uri.toString(), '/');
     expect(
       findText('Ahmed Salem Ould Mohamed demande une audience'),
       findsOneWidget,

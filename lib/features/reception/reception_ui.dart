@@ -284,7 +284,7 @@ class LoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return EmptyState(
-      icon: AppIcons.cloudSlash,
+      icon: AppIcons.warning,
       message: l.loadError,
       action: l.retry,
       onAction: onRetry,

@@ -112,7 +112,7 @@ void main() {
     c.read(routerProvider).go('/admin/devices');
     await tester.pumpAndSettle();
     expect(find.byType(DevicesScreen), findsOneWidget);
-    expect(findText('2 en ligne sur 3'), findsOneWidget);
+    expect(findText('2 sur 3'), findsOneWidget);
     expect(findText('Conservation du patrimoine'), findsOneWidget);
   });
 

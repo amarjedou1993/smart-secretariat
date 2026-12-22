@@ -1316,8 +1316,8 @@ class _FoldButton extends ConsumerWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Points the way the sidebar will move.
     final towardsStart = !collapsed;
-    // A small soft square with the sidebar glyph, as in Apple's apps:
-    // quiet beside the brand, still a full thumb to tap.
+    // The bare sidebar glyph, as in Apple's apps: quiet beside the brand,
+    // still a full thumb to tap.
     return Tooltip(
       message: collapsed ? l.sidebarExpand : l.sidebarCollapse,
       child: Semantics(
@@ -1332,21 +1332,13 @@ class _FoldButton extends ConsumerWidget {
             width: 48,
             height: 48,
             child: Center(
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: Palette.inner,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Transform.flip(
-                  // The panel side of the glyph sits on the sidebar's side.
-                  flipX: (towardsStart == rtl),
-                  child: Icon(
-                    AppIcons.sidebarSimple,
-                    size: 18,
-                    color: Palette.muted,
-                  ),
+              child: Transform.flip(
+                // The panel side of the glyph sits on the sidebar's side.
+                flipX: (towardsStart == rtl),
+                child: Icon(
+                  AppIcons.sidebarSimple,
+                  size: 20,
+                  color: Palette.muted,
                 ),
               ),
             ),
@@ -1557,7 +1549,6 @@ class _UserCard extends ConsumerWidget {
                     maxLines: 1,
                   ),
                 ),
-                if (roleName(l, user.role) != user.displayName)
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
@@ -2257,7 +2248,7 @@ class SearchField extends StatelessWidget {
               size: 18,
             ),
           ),
-          prefixIconConstraints: const BoxConstraints(minHeight: 44),
+          prefixIconConstraints: const BoxConstraints(minHeight: 48),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
@@ -2274,7 +2265,7 @@ class SearchField extends StatelessWidget {
                 ),
           fillColor: onWhite ? Palette.innerHigh : Palette.card,
           hoverColor: Colors.transparent,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(vertical: 13),
           border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
           enabledBorder: _searchEdge(
             onWhite ? Colors.transparent : Palette.edge,

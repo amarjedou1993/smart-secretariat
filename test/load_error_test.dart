@@ -46,13 +46,13 @@ void main() {
       container.read(routerProvider).go('/instructions');
       await tester.pumpAndSettle();
 
-      expect(find.text('Impossible de charger ces données'), findsOneWidget);
+      expect(find.text('Impossible de charger'), findsOneWidget);
       fail = false;
       final before = reads;
       await tester.tap(find.text('Réessayer'));
       await tester.pumpAndSettle();
       expect(reads, greaterThan(before));
-      expect(find.text('Impossible de charger ces données'), findsNothing);
+      expect(find.text('Impossible de charger'), findsNothing);
     },
   );
 }

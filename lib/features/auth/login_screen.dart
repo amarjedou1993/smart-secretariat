@@ -534,7 +534,7 @@ class _Labelled extends StatelessWidget {
                 ),
               ),
             ),
-            ?end,
+            if (end != null) Flexible(flex: 2, child: end!),
           ],
         ),
       ),

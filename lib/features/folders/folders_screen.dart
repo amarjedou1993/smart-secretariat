@@ -1268,12 +1268,7 @@ class _FolderDetail extends ConsumerWidget {
                 _signedColor,
               ),
       if (f.handedBackAt != null)
-        (
-          AppIcons.trayArrowDown,
-          l.folderEvHandedBack,
-          f.handedBackAt!,
-          Palette.muted,
-        ),
+        (AppIcons.check, l.folderEvHandedBack, f.handedBackAt!, Palette.muted),
     ]..sort((a, b) => a.$3.compareTo(b.$3));
     return SingleChildScrollView(
       padding: detailPadding(context),
@@ -1401,7 +1396,7 @@ class _Event extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 18, color: Palette.text),
-          const SizedBox(width: 10),
+          const SizedBox(width: Space.s),
           Expanded(child: Text(label, style: text.bodyMedium)),
           const SizedBox(width: Space.s),
           Text(dayAndTime(context, at), style: text.bodySmall),

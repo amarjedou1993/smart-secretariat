@@ -53,7 +53,7 @@ class AdminOverview extends ConsumerWidget {
         context,
         icon: AppIconsFill.deviceTablet,
         tone: BoxTone.waiting,
-        value: '$online / ${devices.length}',
+        value: '\u2066$online / ${devices.length}\u2069',
         label: l.adminDevicesOnline,
         hint: devices.isEmpty
             ? l.devicesEmpty
@@ -68,7 +68,7 @@ class AdminOverview extends ConsumerWidget {
         context,
         icon: AppIconsFill.toggleRight,
         tone: BoxTone.people,
-        value: '${total - off.length} / $total',
+        value: '\u2066${total - off.length} / $total\u2069',
         label: l.adminModulesOn,
         hint: off.isEmpty
             ? l.adminAllModules
@@ -133,7 +133,7 @@ class AdminOverview extends ConsumerWidget {
             trailing: devices.isEmpty
                 ? null
                 : Text(
-                    '$online / ${devices.length}',
+                    '\u2066$online / ${devices.length}\u2069',
                     textDirection: TextDirection.ltr,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w500,
@@ -181,7 +181,7 @@ class AdminOverview extends ConsumerWidget {
               child: ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
             ),
             const SizedBox(height: Space.m),
-            if (wide)
+            if (box.maxWidth >= 720)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

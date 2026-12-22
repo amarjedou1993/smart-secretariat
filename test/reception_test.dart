@@ -171,24 +171,15 @@ void main() {
     await tester.pumpAndSettle();
     // Today's appointments are offered; the UNESCO delegation is a VIP.
     // The page behind also lists it under « Attendus aujourd'hui »: look
-    // in the dialog's list only.
-    final unesco = find.descendant(
-      of: find.byType(ListView).last,
-      matching: findText('Délégation de l’UNESCO'),
+    // at the window's choices only.
+    final unesco = find.byWidgetPredicate(
+      (w) => w is Choice && w.label.contains('Délégation de l’UNESCO'),
     );
-    await tester.scrollUntilVisible(
-      unesco,
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView).last,
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    await tester.ensureVisible(unesco);
+    await tester.pumpAndSettle();
     await tester.tap(unesco);
     await tester.pumpAndSettle();
-    await tester.tap(findText('Enregistrer un visiteur').last);
+    await tester.tap(find.widgetWithText(PillButton, 'Enregistrer').last);
     await tester.pumpAndSettle();
     // VIP priority puts the delegation first in the queue.
     final first = tester.widget<VisitCard>(find.byType(VisitCard).first);

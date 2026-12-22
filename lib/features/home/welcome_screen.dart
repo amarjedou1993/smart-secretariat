@@ -16,7 +16,6 @@ import '../../app/admin.dart';
 import '../../app/folders.dart';
 import '../../app/protocol.dart';
 import '../../app/providers.dart';
-import '../../app/summons.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
@@ -130,15 +129,6 @@ class WelcomeScreen extends ConsumerWidget {
               .length,
           l.statOpenInstructions,
           '/instructions',
-        ),
-      if (role?.canSummon ?? false)
-        (
-          AppIconsFill.megaphoneSimple,
-          (ref.watch(todaySummonsProvider).value ?? const [])
-              .where((s) => s.isOpen)
-              .length,
-          l.navSummons,
-          '/summons',
         ),
       if (!(role?.handlesAudiences ?? false) || todayCount == null)
         (AppIconsFill.usersThree, people.length, l.statPeople, '/directory'),
@@ -301,7 +291,7 @@ class WelcomeScreen extends ConsumerWidget {
                     children: [
                       for (final row in _statRows(
                         stats.length,
-                        page.maxWidth >= 900 ? stats.length : 3,
+                        page.maxWidth >= 760 ? stats.length : 3,
                       )) ...[
                         if (row.first > 0) SizedBox(height: Space.sm),
                         Row(
@@ -361,14 +351,13 @@ class WelcomeScreen extends ConsumerWidget {
                                   width: phone
                                       ? page.maxWidth * .8
                                       : math.max(
-                                          260,
+                                          220,
                                           (list.maxWidth - 2 * Space.m) / 3,
                                         ),
                                   child: _UpcomingCard(
                                     appointment: upcoming[i],
                                     category: catMap[upcoming[i].categoryId],
                                     now: now,
-                                    first: i == 0,
                                     // That appointment, not the whole agenda.
                                     onTap: () => showAppointmentDetails(
                                       context,
@@ -394,7 +383,7 @@ class WelcomeScreen extends ConsumerWidget {
                       builder: (context, box) {
                         final cols = box.maxWidth >= 1100
                             ? 4
-                            : (box.maxWidth >= 700 ? 3 : 2);
+                            : 2;
                         const gap = 14.0;
                         final w = (box.maxWidth - gap * (cols - 1)) / cols;
                         return Wrap(
@@ -647,8 +636,8 @@ class _StatTile extends StatelessWidget {
                 ),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? AppIcons.arrowLeft
-                      : AppIcons.arrowRight,
+                      ? AppIcons.caretLeft
+                      : AppIcons.caretRight,
                   size: 16,
                   color: Palette.muted,
                 ),
@@ -667,14 +656,12 @@ class _UpcomingCard extends StatelessWidget {
     required this.appointment,
     required this.category,
     required this.now,
-    required this.first,
     required this.onTap,
   });
 
   final Appointment appointment;
   final VisitorCategory? category;
   final DateTime now;
-  final bool first;
   final VoidCallback onTap;
 
   @override
@@ -691,13 +678,8 @@ class _UpcomingCard extends StatelessWidget {
         decoration: boxed(
           context,
           BoxDecoration(
-            // Mockup: the next one white with a thin amber frame, the
-            // later ones soft grey.
             borderRadius: BorderRadius.circular(Radii.card),
-            border: first
-                ? Border.all(color: Palette.accent, width: 1.5)
-                : null,
-            color: first ? Palette.card : Palette.inner,
+            color: Palette.card,
           ),
         ),
         child: Column(
@@ -714,7 +696,7 @@ class _UpcomingCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: -.6,
                     height: 1,
-                    color: first ? Palette.accent : Palette.text,
+                    color: ongoing ? Palette.alert : Palette.text,
                     fontFeatures: const [FontFeature.liningFigures()],
                   ),
                 ),
@@ -882,21 +864,24 @@ class _HeroBanner extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              date[0].toUpperCase() + date.substring(1),
-              style: text.bodyLarge?.copyWith(
-                color: Palette.muted,
-                fontWeight: FontWeight.w500,
+            // The super-admin works for the whole office: no day, no clock.
+            if (subtitle == null) ...[
+              Text(
+                date[0].toUpperCase() + date.substring(1),
+                style: text.bodyLarge?.copyWith(
+                  color: Palette.muted,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-            const SizedBox(height: Space.s),
+              const SizedBox(height: Space.s),
+            ],
             Text(
               greeting,
               style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: Space.sm),
+            SizedBox(height: subtitle == null ? Space.sm : Space.s),
             if (subtitle != null)
               Text(
                 subtitle!,
@@ -917,7 +902,7 @@ class _HeroBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   const HeaderTools(),
-                  if (wide) ...[
+                  if (wide && subtitle == null) ...[
                     const SizedBox(height: Space.sm),
                     Text(hhmm, style: _clock(46)),
                   ],

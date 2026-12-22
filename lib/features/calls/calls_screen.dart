@@ -343,7 +343,6 @@ class _CallRow extends ConsumerWidget {
                     color: missed ? Palette.alert : Palette.text,
                   ),
                 ),
-                const SizedBox(height: 2),
                 Row(
                   children: [
                     Icon(icon, size: 16, color: color),

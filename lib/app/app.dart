@@ -79,7 +79,8 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
             : 1,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: _bars(scheme),
-          child: _PhoneType(
+          child: _DeviceType(
+            board: ref.watch(officeBoardOnProvider),
             child: FrameMeter(
               child: TapOriginRecorder(
                 child: RelocalizeFormErrors(
@@ -109,9 +110,11 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
   }
 }
 
-/// Gives phones their own letter sizes (see [phoneTheme]).
-class _PhoneType extends StatelessWidget {
-  const _PhoneType({required this.child});
+/// Gives phones their own letter sizes (see [phoneTheme]), and big tablets
+/// a size up, as on the web. The office's wall has its own scale.
+class _DeviceType extends StatelessWidget {
+  const _DeviceType({required this.board, required this.child});
+  final bool board;
   final Widget child;
 
   @override
@@ -126,6 +129,8 @@ class _PhoneType extends StatelessWidget {
                 media.size.width,
               ),
             )
+          : !board && media.size.width >= 1000 && media.size.height >= 700
+          ? media.copyWith(textScaler: PhoneTextScaler(media.textScaler, 1.07))
           : media,
       child: Theme(
         data: phone ? phoneTheme(Theme.of(context)) : Theme.of(context),

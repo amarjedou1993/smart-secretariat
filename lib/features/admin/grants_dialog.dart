@@ -67,7 +67,7 @@ class _GrantsDialogState extends ConsumerState<_GrantsDialog> {
 
     return FormDialog(
       title: l.grantsTitle,
-      icon: AppIcons.shieldCheck,
+      icon: AppIcons.key,
       actions: [
         PillButton(
           label: l.cancel,

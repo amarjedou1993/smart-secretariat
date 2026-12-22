@@ -271,7 +271,7 @@ class _AccountMenu extends ConsumerWidget {
         if (person != null && a.role.onlyMySpace)
           AppMenuItem(
             label: l.grantsTitle,
-            icon: AppIcons.shieldCheck,
+            icon: AppIcons.key,
             onTap: () => showGrants(context, person),
           ),
         if (!isMe)

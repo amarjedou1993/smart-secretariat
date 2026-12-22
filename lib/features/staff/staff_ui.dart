@@ -596,7 +596,7 @@ class MyRequestCard extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.sm,
             runSpacing: Space.s,
@@ -1226,7 +1226,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: l.askAnotherTime,
-      icon: AppIcons.clockClockwise,
+      icon: AppIcons.clockCounterClockwise,
       actions: [
         PillButton(
           label: l.cancel,

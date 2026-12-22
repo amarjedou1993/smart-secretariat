@@ -1436,7 +1436,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                     border: boxEdge(),
                   ),
                   child: EmptyState(
-                    icon: AppIcons.calendarCheck,
+                    icon: AppIcons.sunHorizon,
                     message: l.noAppointments,
                   ),
                 ),
@@ -2284,10 +2284,7 @@ class _DayList extends ConsumerWidget {
     if (items.isEmpty) {
       return Align(
         alignment: Alignment.topCenter,
-        child: EmptyState(
-          icon: AppIcons.calendarCheck,
-          message: l.noAppointments,
-        ),
+        child: EmptyState(icon: AppIcons.sunHorizon, message: l.noAppointments),
       );
     }
     final body = <Widget>[

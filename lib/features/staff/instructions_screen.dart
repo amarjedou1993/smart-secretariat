@@ -348,7 +348,7 @@ class InstructionCard extends ConsumerWidget {
         PillButton(
           label: l.validate,
           height: 44,
-          icon: const Icon(AppIcons.check, size: 18),
+          icon: const Icon(AppIcons.sealCheck, size: 18),
           onPressed: () => service.validate(i),
         ),
         PillButton(

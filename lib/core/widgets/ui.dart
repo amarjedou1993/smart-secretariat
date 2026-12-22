@@ -1221,7 +1221,7 @@ class Choice extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 16, color: fg),
-                const SizedBox(width: 6),
+                const SizedBox(width: Space.xs),
                 Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
               ],
             ),

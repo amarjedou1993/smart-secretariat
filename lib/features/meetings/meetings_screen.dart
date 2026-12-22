@@ -153,7 +153,7 @@ class MeetingsScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 150)
                     else if (all.isEmpty)
                       EmptyState(
-                        icon: AppIcons.usersThree,
+                        icon: AppIcons.usersFour,
                         message: l.noMeetings,
                       )
                     else ...[

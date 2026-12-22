@@ -323,7 +323,6 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          const SizedBox(height: 2),
                           Text(l.voiceStartHint, style: text.bodySmall),
                         ],
                       ),

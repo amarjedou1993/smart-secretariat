@@ -657,7 +657,7 @@ class _ProtocolCalendarScreenState
                     Padding(
                       padding: const EdgeInsets.only(top: Space.xl),
                       child: EmptyState(
-                        icon: AppIcons.calendarStar,
+                        icon: AppIcons.calendarDots,
                         message: l.protocolEmpty,
                       ),
                     )

@@ -83,7 +83,7 @@ class AudiencesScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 168)
                     else if (pending.isEmpty)
                       EmptyState(
-                        icon: AppIcons.checkCircle,
+                        icon: AppIcons.handWaving,
                         message: l.noPendingAudiences,
                       ),
                     AnimatedItems(

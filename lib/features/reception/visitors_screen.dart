@@ -52,14 +52,14 @@ class VisitorsScreen extends ConsumerWidget {
       ],
       child: LayoutBuilder(
         builder: (context, box) {
-          if (box.maxWidth >= 980) {
+          if (box.maxWidth >= 760) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Expanded(child: _Queue(header: true)),
                 const SizedBox(width: Space.l),
                 SizedBox(
-                  width: box.maxWidth >= 1250 ? 400 : 320,
+                  width: box.maxWidth >= 1250 ? 400 : 300,
                   child: SingleChildScrollView(
                     // Starts level with the first visitor card, under the
                     // queue's heading row.
@@ -181,7 +181,10 @@ class _Queue extends ConsumerWidget {
           else if (waiting.isEmpty)
             SliverToBoxAdapter(
               child: _Frame(
-                child: EmptyState(icon: AppIcons.couch, message: l.emptyQueue),
+                child: EmptyState(
+                  icon: AppIcons.armchair,
+                  message: l.emptyQueue,
+                ),
               ),
             )
           else

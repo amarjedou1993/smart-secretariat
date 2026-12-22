@@ -137,7 +137,7 @@ class _MonthPickState extends State<MonthPick> {
     );
 
     Widget day(int n) {
-      if (n < 1 || n > days) return const SizedBox(height: 44);
+      if (n < 1 || n > days) return const SizedBox.shrink();
       final d = DateTime(_month.year, _month.month, n);
       final on = DateUtils.isSameDay(d, widget.value);
       final off = d.isBefore(widget.first) || d.isAfter(widget.last);
