@@ -38,6 +38,12 @@ final _settingsStreamProvider = StreamProvider<AppSettings>((ref) {
   return ref.watch(settingsRepositoryProvider).watch();
 });
 
+/// The last backup (super-admin only); null when nobody told.
+final lastBackupProvider = StreamProvider<DateTime?>((ref) {
+  if (ref.watch(_roleProvider) != Role.superAdmin) return Stream.value(null);
+  return ref.watch(settingsRepositoryProvider).watchBackup();
+});
+
 /// Installation settings; defaults until they are loaded.
 final settingsProvider = Provider<AppSettings>(
   (ref) => ref.watch(_settingsStreamProvider).value ?? const AppSettings(),

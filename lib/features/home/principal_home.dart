@@ -20,7 +20,6 @@ import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
@@ -810,21 +809,7 @@ class _DecideNone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return GlassCard(
-      padding: EdgeInsets.all(Space.card),
-      child: Row(
-        children: [
-          IconBadge(AppIcons.sealCheck, color: Palette.muted),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Text(
-              l.homeDecideNone,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ),
-        ],
-      ),
-    );
+    return EmptyState(icon: AppIcons.sealCheck, message: l.homeDecideNone);
   }
 }
 
@@ -904,7 +889,6 @@ class DecideScreen extends ConsumerWidget {
                   ? EmptyState(
                       icon: AppIcons.sealCheck,
                       message: l.homeDecideNone,
-                      art: EmptyArt.night,
                     )
                   : Reveal(child: _DecideList(items: items)),
             ),
@@ -933,7 +917,7 @@ class DecideRow extends ConsumerWidget {
         ? CapsuleButton(label: it.action, onPressed: it.onAction)
         : PillButton(
             label: it.action,
-            kind: PillKind.outline,
+            kind: PillKind.soft,
             height: 40,
             onPressed: it.onAction,
           );
@@ -1067,7 +1051,6 @@ class _TodaySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final now = ref.watch(minuteProvider);
     final entries = todayEntries(context, ref);
 
@@ -1075,10 +1058,7 @@ class _TodaySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (entries.isEmpty)
-          Text(
-            l.homeTodayEmpty,
-            style: text.bodyLarge?.copyWith(color: Palette.muted),
-          )
+          EmptyState(icon: AppIcons.sunHorizon, message: l.homeTodayEmpty)
         else
           for (var i = 0; i < entries.length; i++)
             TimelineRow(

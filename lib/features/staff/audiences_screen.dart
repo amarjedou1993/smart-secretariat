@@ -5,7 +5,6 @@ import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/split.dart';
@@ -84,7 +83,6 @@ class AudiencesScreen extends ConsumerWidget {
                       EmptyState(
                         icon: AppIcons.checkCircle,
                         message: l.noPendingAudiences,
-                        art: EmptyArt.night,
                       ),
                     AnimatedItems(
                       gap: Space.m,
@@ -149,60 +147,68 @@ class PhotoApprovals extends ConsumerWidget {
     if (requests.isEmpty) return SizedBox.shrink();
     final service = ref.read(staffServiceProvider);
     return Padding(
-      padding: EdgeInsets.only(bottom: Space.l),
-      child: GlassCard(
-        highlight: true,
-        padding: EdgeInsets.all(Space.l),
+      padding: const EdgeInsets.only(bottom: Space.l),
+      child: BoxSection(
+        rows: true,
+        heading: SectionHeading(
+          label: l.photosToApprove,
+          count: requests.length,
+          tone: BoxTone.instructions,
+          icon: AppIconsFill.camera,
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                IconBadge(AppIcons.camera, size: 40),
-                const SizedBox(width: Space.m),
-                Expanded(
-                  child: Text(l.photosToApprove, style: text.titleLarge),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.m),
-            for (final r in requests)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.s),
-                child: Row(
-                  children: [
-                    GoldAvatar(
-                      initials: '',
-                      size: 56,
-                      photo: photoProvider(r.photo),
-                    ),
-                    const SizedBox(width: Space.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(r.personName, style: text.titleMedium),
-                          Text(
-                            when(context, r.requestedAt),
-                            style: text.bodySmall,
-                          ),
-                        ],
+            for (final (i, r) in requests.indexed)
+              GroupedItem(
+                index: i,
+                child: Padding(
+                  padding: const EdgeInsets.all(Space.m),
+                  child: Row(
+                    children: [
+                      GoldAvatar(
+                        initials: '',
+                        size: 84,
+                        photo: photoProvider(r.photo),
                       ),
-                    ),
-                    PillButton(
-                      label: l.reject,
-                      kind: PillKind.ghost,
-                      height: 40,
-                      onPressed: () => service.rejectPhoto(r),
-                    ),
-                    const SizedBox(width: Space.s),
-                    PillButton(
-                      label: l.approve,
-                      height: 40,
-                      icon: const Icon(AppIcons.check, size: 16),
-                      onPressed: () => service.approvePhoto(r),
-                    ),
-                  ],
+                      const SizedBox(width: Space.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            NameText(
+                              r.personName,
+                              maxLines: 2,
+                              style: text.titleMedium?.copyWith(fontSize: 15),
+                            ),
+                            Text(
+                              when(context, r.requestedAt),
+                              style: text.bodySmall,
+                            ),
+                            const SizedBox(height: Space.s),
+                            Wrap(
+                              spacing: Space.s,
+                              runSpacing: Space.s,
+                              children: [
+                                PillButton(
+                                  label: l.approve,
+                                  height: 40,
+                                  icon: const Icon(AppIcons.check, size: 16),
+                                  onPressed: () => service.approvePhoto(r),
+                                ),
+                                PillButton(
+                                  label: l.reject,
+                                  kind: PillKind.ghost,
+                                  height: 40,
+                                  icon: const Icon(AppIcons.x, size: 16),
+                                  onPressed: () => service.rejectPhoto(r),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],

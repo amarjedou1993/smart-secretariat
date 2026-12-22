@@ -10,7 +10,6 @@ import '../../app/providers.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -37,11 +36,7 @@ class OrganMonogram extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * .28),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Palette.card, Palette.card],
-        ),
+        color: Palette.inner,
         border: Border.all(color: Palette.border),
       ),
       child: Padding(
@@ -50,11 +45,11 @@ class OrganMonogram extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: Fonts.serif,
+              fontFamily: Fonts.sans,
               color: Palette.text,
-              fontSize: size * .38,
-              fontWeight: FontWeight.w600,
-              letterSpacing: .5,
+              fontSize: size * .27,
+              fontWeight: FontWeight.w700,
+              letterSpacing: .3,
             ),
           ),
         ),
@@ -79,10 +74,10 @@ class OrganCard extends StatelessWidget {
       onTap: onTap ?? () => showOrganSheet(context, o),
       semanticLabel: o.name(ar),
       child: GlassCard(
-        padding: const EdgeInsets.all(Space.card),
+        padding: EdgeInsets.all(isPhoneWidth(context) ? Space.m : Space.card),
         child: Row(
           children: [
-            OrganMonogram(organ: o),
+            OrganMonogram(organ: o, size: 52),
             const SizedBox(width: Space.m),
             Expanded(
               child: Column(
@@ -92,7 +87,10 @@ class OrganCard extends StatelessWidget {
                     o.name(ar),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: text.titleMedium?.copyWith(height: 1.25),
+                    style: text.titleMedium?.copyWith(
+                      fontSize: isPhoneWidth(context) ? 15 : 16,
+                      height: 1.25,
+                    ),
                   ),
                   if (o.headName != null) ...[
                     const SizedBox(height: Space.xs),
@@ -100,8 +98,8 @@ class OrganCard extends StatelessWidget {
                       [
                         isolate(o.headName!),
                         if (o.headTitle != null) isolate(o.headTitle!),
-                      ].join('  ·  '),
-                      maxLines: 1,
+                      ].join(' · '),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(color: Palette.muted),
                     ),
@@ -217,7 +215,7 @@ class GuestRow extends StatelessWidget {
     final second = [
       if (g.title != null && g.title!.isNotEmpty) isolate(g.title!),
       if (organ != null) isolate(organ!.monogram),
-    ].join('  ·  ');
+    ].join(' · ');
     return Row(
       children: [
         GoldAvatar(initials: initials, size: 40),
@@ -348,10 +346,27 @@ class OrgansAdminScreen extends ConsumerWidget {
           if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 4, height: 104)
           else if (organs.isEmpty)
-            EmptyState(
-              icon: AppIcons.buildings,
-              message: l.noOrgans,
-              art: EmptyArt.night,
+            EmptyState(icon: AppIcons.buildings, message: l.noOrgans)
+          else if (isPhoneWidth(context))
+            Container(
+              decoration: cardDecoration(context),
+              clipBehavior: Clip.antiAlias,
+              child: BoxLevel(
+                level: 1,
+                rows: true,
+                child: Column(
+                  children: [
+                    for (final (i, o) in organs.indexed)
+                      GroupedItem(
+                        index: i,
+                        child: OrganCard(
+                          organ: o,
+                          onTap: () => showOrganEditor(context, existing: o),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             )
           else
             LayoutBuilder(

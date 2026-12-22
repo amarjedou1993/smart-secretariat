@@ -15,7 +15,6 @@ import '../../app/reception.dart';
 import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_menu.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -1422,7 +1421,6 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                   child: EmptyState(
                     icon: AppIcons.calendarCheck,
                     message: l.noAppointments,
-                    art: EmptyArt.dawn,
                   ),
                 ),
               ),
@@ -2292,7 +2290,6 @@ class _DayList extends ConsumerWidget {
         child: EmptyState(
           icon: AppIcons.calendarCheck,
           message: l.noAppointments,
-          art: EmptyArt.dawn,
         ),
       );
     }

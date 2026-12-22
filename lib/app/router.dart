@@ -109,6 +109,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       final role = auth.currentUser?.role;
       final path = state.matchedLocation;
+      // The front desk's first page is the waiting room, as on the web.
+      if (role == Role.reception && path == '/') return '/visitors';
       // The lobby's TV account: the wall and nothing else.
       if (role == Role.wallScreen) return path == '/wall' ? null : '/wall';
       if ((path == '/admin/accounts' ||

@@ -191,7 +191,13 @@ class _Titled extends StatelessWidget {
 /// A list in a box: only the lines that fit whole, never one cut in two.
 /// The count in the title says how many there are.
 class _Rows extends StatelessWidget {
-  const _Rows({required this.rows, required this.none, this.lines = true});
+  const _Rows({
+    required this.rows,
+    required this.none,
+    required this.icon,
+    this.lines = true,
+  });
+  final IconData icon;
   final List<Widget> rows;
 
   /// Said when there is nothing.
@@ -204,13 +210,21 @@ class _Rows extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
         child: Center(
-          child: Text(
-            none,
-            textAlign: TextAlign.center,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(color: Palette.muted),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconBadge(icon, size: 48),
+                const SizedBox(height: Space.sm),
+                Text(
+                  none,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: Palette.muted),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -361,6 +375,7 @@ class _Decide extends ConsumerWidget {
       page: '/decide',
       child: LayoutBuilder(
         builder: (context, box) => _Rows(
+          icon: AppIcons.sealCheck,
           none: AppLocalizations.of(context).homeDecideNone,
           rows: [
             for (final i in items)
@@ -397,6 +412,7 @@ class _Today extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.m),
         child: _Rows(
+          icon: AppIcons.sunHorizon,
           none: ahead.isEmpty && all.isNotEmpty
               ? l.homeCalmFree
               : l.homeTodayEmpty,
@@ -507,6 +523,7 @@ class _Waiting extends ConsumerWidget {
       page: '/visitors',
       child: LayoutBuilder(
         builder: (context, box) => _Rows(
+          icon: AppIcons.armchair,
           none: l.boxWaitingNone,
           rows: [
             for (final (i, v) in waiting.indexed)
@@ -774,6 +791,7 @@ class _Next extends ConsumerWidget {
       count: events.length,
       page: '/agenda',
       child: _Rows(
+        icon: AppIcons.calendarBlank,
         none: l.boxNextNone,
         rows: [
           for (final e in events)
@@ -818,6 +836,7 @@ class _Instructions extends ConsumerWidget {
       count: open.length,
       page: '/instructions',
       child: _Rows(
+        icon: AppIcons.clipboardText,
         none: l.boxInstructionsNone,
         rows: [
           for (final i in open)

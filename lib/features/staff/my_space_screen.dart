@@ -11,7 +11,6 @@ import '../../app/summons.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ornaments.dart';
@@ -142,11 +141,7 @@ class MySpaceScreen extends ConsumerWidget {
               ),
               const SizedBox(height: Space.m),
               if (requests.isEmpty)
-                EmptyState(
-                  icon: AppIcons.handWaving,
-                  message: l.noRequests,
-                  art: EmptyArt.night,
-                ),
+                EmptyState(icon: AppIcons.handWaving, message: l.noRequests),
               ShowMore<AudienceRequest>(
                 items: [...open, ...past],
                 pageSize: 5,
@@ -348,24 +343,24 @@ class _ProfileCard extends ConsumerWidget {
                       children: [
                         GoldAvatar(
                           initials: me?.initials ?? '?',
-                          size: 72,
+                          size: 84,
                           photo: photoProvider(pending?.photo ?? me?.photoUrl),
                         ),
                         PositionedDirectional(
                           end: -2,
                           bottom: -2,
                           child: Container(
-                            width: 28,
-                            height: 28,
+                            width: 30,
+                            height: 30,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Palette.card,
-                              border: Border.all(color: Palette.border),
+                              color: Palette.ink,
+                              border: Border.all(color: Palette.card, width: 2),
                             ),
                             child: Icon(
                               AppIcons.camera,
                               size: 14,
-                              color: Palette.text,
+                              color: Palette.onInk,
                             ),
                           ),
                         ),
@@ -384,8 +379,9 @@ class _ProfileCard extends ConsumerWidget {
                       ),
                       NameText(
                         name,
-                        maxLines: 2,
+                        maxLines: 3,
                         style: text.headlineSmall?.copyWith(
+                          fontSize: 21,
                           fontWeight: FontWeight.w600,
                           height: 1.2,
                         ),
@@ -396,7 +392,8 @@ class _ProfileCard extends ConsumerWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium?.copyWith(
-                            color: Palette.accent,
+                            color: Palette.link,
+                            height: 1.35,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -452,20 +449,96 @@ class _ProfileCard extends ConsumerWidget {
                   style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: Space.s),
-                Segmented<Presence?>(
-                  value: presence,
-                  onChanged: (p) {
-                    if (me != null) service.setPresence(p!);
-                  },
-                  segments: [
-                    for (final p in Presence.values)
-                      Segment(p, presenceName(l, p), icon: presenceIcon(p)),
+                Row(
+                  children: [
+                    for (final (i, p) in Presence.values.indexed) ...[
+                      if (i > 0) const SizedBox(width: Space.s),
+                      Expanded(
+                        child: _PresenceTile(
+                          presence: p,
+                          chosen: presence == p,
+                          onTap: me == null
+                              ? null
+                              : () => service.setPresence(p),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// « Au bureau », « En réunion », « Absent »: a lamp over its word, its
+/// colour on the frame once chosen.
+class _PresenceTile extends StatelessWidget {
+  const _PresenceTile({
+    required this.presence,
+    required this.chosen,
+    required this.onTap,
+  });
+  final Presence presence;
+  final bool chosen;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final color = presenceColor(presence);
+    final shape = BorderRadius.circular(12);
+    return Semantics(
+      selected: chosen,
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: shape,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            constraints: const BoxConstraints(minHeight: 68),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.xs,
+              vertical: Space.s,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: shape,
+              color: chosen
+                  ? Color.alphaBlend(color.withValues(alpha: .1), Palette.card)
+                  : Palette.card,
+              border: Border.all(
+                color: chosen ? color : Palette.edge,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: Space.s),
+                Text(
+                  presenceName(l, presence),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -503,9 +576,9 @@ class _Calls extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (calls.isEmpty)
-              Text(
-                l.noCallsToday,
-                style: text.bodyMedium?.copyWith(color: Palette.muted),
+              EmptyState(
+                icon: AppIcons.megaphoneSimple,
+                message: l.noCallsToday,
               )
             else
               for (final s in calls.take(4))

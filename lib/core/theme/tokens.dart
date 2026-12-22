@@ -332,7 +332,7 @@ abstract final class Radii {
   static const menu = 26.0;
 
   /// Boxes on phones.
-  static const boxPhone = 24.0;
+  static const boxPhone = 22.0;
 }
 
 /// Minimum interactive size (accessibility).

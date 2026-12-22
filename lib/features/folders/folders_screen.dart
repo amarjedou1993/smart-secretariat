@@ -15,7 +15,6 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/segmented.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
@@ -29,7 +28,7 @@ import '../staff/instructions_screen.dart' show askNote;
 
 // ---- Shared vocabulary ------------------------------------------------------
 
-Color get _normalColor => Palette.info;
+Color get _normalColor => Palette.muted;
 Color get _urgentColor => Palette.accent;
 Color get _signedColor => Palette.ok;
 
@@ -196,7 +195,6 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               message: role?.isPrincipal ?? false
                   ? l.foldersEmptyMinister
                   : l.foldersEmptyDesk(headOf(l, Office.fromHost(host))),
-              art: EmptyArt.tea,
             )
           else
             // Groups fold away too, when their last folder is signed.
@@ -235,7 +233,6 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
             EmptyState(
               icon: AppIcons.trayArrowDown,
               message: l.foldersEmptyHandBack,
-              art: EmptyArt.night,
             )
           else
             _FolderGrid(
@@ -246,11 +243,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         ],
         _Tab.done => [
           if (done.isEmpty)
-            EmptyState(
-              icon: AppIcons.checks,
-              message: l.foldersEmptyDone,
-              art: EmptyArt.night,
-            )
+            EmptyState(icon: AppIcons.checks, message: l.foldersEmptyDone)
           else
             // One white box, a hairline between the letters.
             Container(

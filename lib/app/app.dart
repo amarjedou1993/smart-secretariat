@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/widgets/modal.dart' show TapOriginRecorder;
@@ -76,16 +77,34 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
         scale: ref.watch(officeBoardOnProvider)
             ? bigScreenScale(MediaQuery.sizeOf(context))
             : 1,
-        child: _PhoneType(
-          child: FrameMeter(
-            child: TapOriginRecorder(
-              child: RelocalizeFormErrors(
-                child: CallHost(child: LiveAlerts(child: child!)),
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _bars(scheme),
+          child: _PhoneType(
+            child: FrameMeter(
+              child: TapOriginRecorder(
+                child: RelocalizeFormErrors(
+                  child: CallHost(child: LiveAlerts(child: child!)),
+                ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// The phone's own bars take the page's colour: no light strip under a
+  /// black page.
+  static SystemUiOverlayStyle _bars(Scheme s) {
+    final icons = s.isDark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarBrightness: s.brightness,
+      statusBarIconBrightness: icons,
+      systemNavigationBarColor: s.page,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarContrastEnforced: false,
     );
   }
 }
@@ -102,7 +121,7 @@ class _PhoneType extends StatelessWidget {
     return MediaQuery(
       data: phone
           ? media.copyWith(
-              textScaler: NarrowTextScaler.of(
+              textScaler: PhoneTextScaler.of(
                 media.textScaler,
                 media.size.width,
               ),

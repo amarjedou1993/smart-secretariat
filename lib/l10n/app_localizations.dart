@@ -248,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @noResults.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune personne ne correspond à cette recherche.'**
+  /// **'Aucun résultat'**
   String get noResults;
 
   /// No description provided for @peopleCount.
@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @noAppointments.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun rendez-vous ce jour.'**
+  /// **'Aucun rendez-vous'**
   String get noAppointments;
 
   /// No description provided for @visitorNameLabel.
@@ -1094,7 +1094,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyQueue.
   ///
   /// In fr, this message translates to:
-  /// **'Personne n\'attend pour le moment.'**
+  /// **'Personne n\'attend'**
   String get emptyQueue;
 
   /// No description provided for @ministerAvailable.
@@ -1580,7 +1580,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSummons.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune convocation aujourd\'hui.'**
+  /// **'Aucune convocation'**
   String get noSummons;
 
   /// No description provided for @openSummons.
@@ -1604,7 +1604,7 @@ abstract class AppLocalizations {
   /// No description provided for @summonFromDirectory.
   ///
   /// In fr, this message translates to:
-  /// **'Pour convoquer quelqu\'un, ouvrez sa fiche dans l\'annuaire.'**
+  /// **'Choisissez une personne dans l\'annuaire.'**
   String get summonFromDirectory;
 
   /// No description provided for @summonReplyTitle.
@@ -1652,7 +1652,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMoreToday.
   ///
   /// In fr, this message translates to:
-  /// **'Plus aucun rendez-vous aujourd\'hui.'**
+  /// **'Plus de rendez-vous'**
   String get noMoreToday;
 
   /// No description provided for @now.
@@ -1748,7 +1748,7 @@ abstract class AppLocalizations {
   /// No description provided for @noCallsToday.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune convocation pour le moment. Vous serez alerté ici, en plein écran.'**
+  /// **'Aucune convocation'**
   String get noCallsToday;
 
   /// No description provided for @requestAudience.
@@ -1772,7 +1772,7 @@ abstract class AppLocalizations {
   /// No description provided for @noRequests.
   ///
   /// In fr, this message translates to:
-  /// **'Vous n\'avez fait aucune demande.'**
+  /// **'Aucune demande'**
   String get noRequests;
 
   /// No description provided for @audienceSubject.
@@ -1976,7 +1976,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPendingAudiences.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune demande en attente.'**
+  /// **'Aucune demande en attente'**
   String get noPendingAudiences;
 
   /// No description provided for @requestedAt.
@@ -2348,7 +2348,7 @@ abstract class AppLocalizations {
   /// No description provided for @noOpenInstructions.
   ///
   /// In fr, this message translates to:
-  /// **'Rien en attente.'**
+  /// **'Rien en attente'**
   String get noOpenInstructions;
 
   /// No description provided for @chooseRecipients.
@@ -2522,7 +2522,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifAllClear.
   ///
   /// In fr, this message translates to:
-  /// **'Tout est à jour.\nLes nouvelles demandes et les changements d\'agenda apparaîtront ici.'**
+  /// **'Tout est à jour'**
   String get notifAllClear;
 
   /// No description provided for @notifOpen.
@@ -2606,7 +2606,7 @@ abstract class AppLocalizations {
   /// No description provided for @noMeetings.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune réunion prévue.\nConvoquez une réunion : chaque participant reçoit l\'invitation et répond.'**
+  /// **'Aucune réunion prévue'**
   String get noMeetings;
 
   /// No description provided for @meetingTitleLabel.
@@ -2780,7 +2780,7 @@ abstract class AppLocalizations {
   /// No description provided for @noDecisions.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune décision notée pour l\'instant.'**
+  /// **'Aucune décision'**
   String get noDecisions;
 
   /// No description provided for @meetingInvitation.
@@ -2936,7 +2936,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune action à afficher.'**
+  /// **'Aucune action'**
   String get auditEmpty;
 
   /// No description provided for @areaAgenda.
@@ -3194,7 +3194,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune tablette n\'a encore été connectée.'**
+  /// **'Aucune tablette connectée'**
   String get devicesEmpty;
 
   /// No description provided for @devicesHint.
@@ -3422,7 +3422,7 @@ abstract class AppLocalizations {
   /// No description provided for @noOrgans.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun organisme pour l\'instant.'**
+  /// **'Aucun organisme'**
   String get noOrgans;
 
   /// No description provided for @outsideGuests.
@@ -3638,7 +3638,7 @@ abstract class AppLocalizations {
   /// No description provided for @briefNoProgramme.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun rendez-vous ni réunion aujourd\'hui.'**
+  /// **'Journée libre'**
   String get briefNoProgramme;
 
   /// No description provided for @briefCalm.
@@ -4256,19 +4256,19 @@ abstract class AppLocalizations {
   /// No description provided for @foldersEmptyMinister.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun parapheur en attente. Le bureau est dégagé.'**
+  /// **'Aucun parapheur en attente'**
   String get foldersEmptyMinister;
 
   /// No description provided for @foldersEmptyHandBack.
   ///
   /// In fr, this message translates to:
-  /// **'Rien à rendre pour le moment.'**
+  /// **'Rien à rendre'**
   String get foldersEmptyHandBack;
 
   /// No description provided for @foldersEmptyDone.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun parapheur rendu ces 30 derniers jours.'**
+  /// **'Aucun parapheur rendu'**
   String get foldersEmptyDone;
 
   /// No description provided for @alertFolderVeryUrgent.
@@ -4484,7 +4484,7 @@ abstract class AppLocalizations {
   /// No description provided for @foldersEmptyDesk.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun parapheur chez le {head}. Enregistrez le prochain à son arrivée.'**
+  /// **'Aucun parapheur chez le {head}'**
   String foldersEmptyDesk(String head);
 
   /// No description provided for @navGroupToday.
@@ -4610,7 +4610,7 @@ abstract class AppLocalizations {
   /// No description provided for @receivedNone.
   ///
   /// In fr, this message translates to:
-  /// **'Personne n\'a encore été reçu aujourd\'hui.'**
+  /// **'Personne pour l\'instant'**
   String get receivedNone;
 
   /// No description provided for @expectedToday.
@@ -4622,7 +4622,7 @@ abstract class AppLocalizations {
   /// No description provided for @expectedNone.
   ///
   /// In fr, this message translates to:
-  /// **'Plus aucun rendez-vous aujourd\'hui.'**
+  /// **'Plus de rendez-vous'**
   String get expectedNone;
 
   /// No description provided for @expectedIn.
@@ -4784,7 +4784,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeCalmFree.
   ///
   /// In fr, this message translates to:
-  /// **'Plus rien au programme aujourd\'hui.'**
+  /// **'Programme terminé'**
   String get homeCalmFree;
 
   /// No description provided for @homeDecide.
@@ -4796,7 +4796,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeDecideNone.
   ///
   /// In fr, this message translates to:
-  /// **'Tout est à jour. Rien n\'attend votre décision.'**
+  /// **'Tout est à jour'**
   String get homeDecideNone;
 
   /// No description provided for @homeDecideMore.
@@ -4814,7 +4814,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeTodayEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun rendez-vous ni réunion aujourd\'hui.'**
+  /// **'Journée libre'**
   String get homeTodayEmpty;
 
   /// No description provided for @homeReply.
@@ -5828,7 +5828,7 @@ abstract class AppLocalizations {
   /// No description provided for @callsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun appel ces 7 derniers jours.'**
+  /// **'Aucun appel récent'**
   String get callsEmpty;
 
   /// No description provided for @callBack.
@@ -5948,7 +5948,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadError.
   ///
   /// In fr, this message translates to:
-  /// **'Impossible de charger ces données\nVérifiez la connexion au serveur, puis réessayez.'**
+  /// **'Impossible de charger\nVérifiez la connexion, puis réessayez.'**
   String get loadError;
 
   /// No description provided for @retry.
@@ -6374,7 +6374,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminPendingCodes.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =0{Tous enrôlés} =1{1 en attente de code} other{{count} en attente de code}}'**
+  /// **'{count, plural, =0{Tous activés} =1{1 tablette en attente de code} other{{count} tablettes en attente de code}}'**
   String adminPendingCodes(int count);
 
   /// No description provided for @adminDevicesOnline.
@@ -6404,7 +6404,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminAllModules.
   ///
   /// In fr, this message translates to:
-  /// **'Tous les modules'**
+  /// **'Tous activés'**
   String get adminAllModules;
 
   /// No description provided for @adminModulesOffCount.
@@ -6413,17 +6413,35 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 désactivé} other{{count} désactivés}}'**
   String adminModulesOffCount(int count);
 
-  /// No description provided for @adminActionsToday.
+  /// No description provided for @adminLastBackup.
   ///
   /// In fr, this message translates to:
-  /// **'Actions aujourd\'hui'**
-  String get adminActionsToday;
+  /// **'Dernière sauvegarde'**
+  String get adminLastBackup;
 
-  /// No description provided for @adminInJournal.
+  /// No description provided for @adminBackupToday.
   ///
   /// In fr, this message translates to:
-  /// **'Inscrites au journal'**
-  String get adminInJournal;
+  /// **'Aujourd\'hui, réussie'**
+  String get adminBackupToday;
+
+  /// No description provided for @adminBackupNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le serveur du ministère'**
+  String get adminBackupNone;
+
+  /// No description provided for @adminOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} hors ligne'**
+  String adminOffline(int count);
+
+  /// No description provided for @adminOneModuleOff.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} désactivé'**
+  String adminOneModuleOff(String name);
 
   /// No description provided for @adminRecentActivity.
   ///
@@ -6437,23 +6455,11 @@ abstract class AppLocalizations {
   /// **'Journal complet'**
   String get adminFullJournal;
 
-  /// No description provided for @adminNoDevices.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aucun appareil enrôlé pour l\'instant.'**
-  String get adminNoDevices;
-
   /// No description provided for @adminCreateAccount.
   ///
   /// In fr, this message translates to:
   /// **'Créer un compte'**
   String get adminCreateAccount;
-
-  /// No description provided for @adminNoActivity.
-  ///
-  /// In fr, this message translates to:
-  /// **'Rien au journal aujourd\'hui.'**
-  String get adminNoActivity;
 
   /// No description provided for @moreActions.
   ///
@@ -6812,7 +6818,7 @@ abstract class AppLocalizations {
   /// No description provided for @speechesNone.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun discours attendu ces trois prochaines semaines'**
+  /// **'Aucun discours attendu'**
   String get speechesNone;
 
   /// No description provided for @speechReady.
@@ -6974,7 +6980,7 @@ abstract class AppLocalizations {
   /// No description provided for @programmeEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Rien de prévu ces trois prochaines semaines'**
+  /// **'Rien de prévu'**
   String get programmeEmpty;
 
   /// No description provided for @voiceInstruction.
@@ -7646,7 +7652,7 @@ abstract class AppLocalizations {
   /// No description provided for @boxWaitingNone.
   ///
   /// In fr, this message translates to:
-  /// **'Personne n\'attend.'**
+  /// **'Personne n\'attend'**
   String get boxWaitingNone;
 
   /// No description provided for @boxPeopleAbout.
@@ -7688,7 +7694,7 @@ abstract class AppLocalizations {
   /// No description provided for @boxNextNone.
   ///
   /// In fr, this message translates to:
-  /// **'Rien de prévu pour l\'instant.'**
+  /// **'Rien de prévu'**
   String get boxNextNone;
 
   /// No description provided for @boxMonth.
@@ -7718,8 +7724,32 @@ abstract class AppLocalizations {
   /// No description provided for @boxInstructionsNone.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune instruction en cours.'**
+  /// **'Aucune instruction en cours'**
   String get boxInstructionsNone;
+
+  /// No description provided for @devicesOfTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{online} sur {total}'**
+  String devicesOfTotal(int online, int total);
+
+  /// No description provided for @accountYou.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous'**
+  String get accountYou;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le code'**
+  String get copyCode;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code copié'**
+  String get codeCopied;
 }
 
 class _AppLocalizationsDelegate

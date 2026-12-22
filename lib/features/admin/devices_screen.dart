@@ -7,8 +7,8 @@ import '../../app/reception.dart' show minuteProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -37,35 +37,45 @@ class DevicesScreen extends ConsumerWidget {
         return a.name.compareTo(b.name);
       });
 
+    final phone = isPhoneWidth(context);
+    final add = PillButton(
+      label: l.addTablet,
+      icon: const Icon(AppIcons.plus, size: 20),
+      onPressed: () => context.go('/admin/accounts'),
+    );
+
     return AppShell(
       location: '/admin/devices',
       title: l.navDevices,
       subtitle: l.devicesSubtitle,
-      actions: [
-        PillButton(
-          label: l.addTablet,
-          icon: const Icon(AppIcons.plus, size: 20),
-          onPressed: () => context.go('/admin/accounts'),
-        ),
-      ],
+      actions: phone ? const [] : [add],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
+          if (phone) PageTools([add]),
           if (failedEmpty(async))
             LoadError(onRetry: () => ref.invalidate(devicesProvider))
           else if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 3, height: 120)
           else if (devices.isEmpty)
-            EmptyState(
-              icon: AppIcons.deviceTablet,
-              message: '${l.devicesEmpty}\n${l.devicesHint}',
-              art: EmptyArt.night,
-            )
+            EmptyState(icon: AppIcons.deviceTablet, message: l.devicesEmpty)
           else ...[
-            Reveal(
-              child: _Summary(online: online, total: devices.length),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              child: SectionHeading(
+                label: l.adminDevicesOnline,
+                tone: BoxTone.waiting,
+                icon: AppIconsFill.deviceTablet,
+                trailing: Text(
+                  l.devicesOfTotal(online, devices.length),
+                  style: text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: Palette.muted,
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: Space.l),
+            const SizedBox(height: Space.m),
             LayoutBuilder(
               builder: (context, box) {
                 final cols = box.maxWidth >= 1100
@@ -103,44 +113,6 @@ class DevicesScreen extends ConsumerWidget {
   }
 }
 
-class _Summary extends StatelessWidget {
-  const _Summary({required this.online, required this.total});
-  final int online;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final all = online == total;
-    final color = all ? _online : Palette.alert;
-    return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
-      child: Row(
-        children: [
-          IconBadge(AppIcons.deviceTablet, color: color, size: 48),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Text(l.devicesOnline(online, total), style: text.titleLarge),
-          ),
-          // One segment per device: green when live.
-          for (var i = 0; i < total; i++)
-            Container(
-              width: 12,
-              height: 12,
-              margin: const EdgeInsetsDirectional.only(start: Space.xs),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i < online ? _online : Palette.stroke,
-                border: Border.all(color: i < online ? _online : Palette.ghost),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _DeviceCard extends StatelessWidget {
   const _DeviceCard({required this.device, required this.now});
   final DeviceStatus device;
@@ -153,6 +125,7 @@ class _DeviceCard extends StatelessWidget {
     final d = device;
     final on = d.isOnline(now);
     final color = on ? _online : Palette.alert;
+    final ago = now.difference(d.lastSeen).inMinutes;
     final since = _since(context, l, d.lastSeen, now);
     return Container(
       padding: const EdgeInsets.all(Space.card),
@@ -162,13 +135,21 @@ class _DeviceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _TabletGlyph(on: on),
-              const SizedBox(width: Space.m),
+              IconBadge(
+                d.role == Role.wallScreen
+                    ? AppIcons.television
+                    : AppIcons.deviceTablet,
+                size: 40,
+              ),
+              const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    NameText(d.name, style: text.titleMedium),
+                    NameText(
+                      d.name,
+                      style: text.titleMedium?.copyWith(fontSize: 15),
+                    ),
                     Text(roleName(l, d.role), style: text.bodySmall),
                   ],
                 ),
@@ -177,7 +158,9 @@ class _DeviceCard extends StatelessWidget {
           ),
           const SizedBox(height: Space.m),
           Pill(
-            label: on ? l.deviceOnline : l.deviceOffline(since),
+            label: on
+                ? '${l.deviceOnline} · ${l.minutesAgo(ago < 1 ? 1 : ago).toLowerCase()}'
+                : l.deviceOffline(since),
             icon: on ? AppIconsFill.circle : AppIcons.wifiSlash,
             color: color,
           ),
@@ -208,44 +191,6 @@ class _DeviceCard extends StatelessWidget {
   ) {
     if (DateUtils.isSameDay(t, now)) return hm(context, t);
     return dayAndTime(context, t);
-  }
-}
-
-/// A small tablet with a status light; the light breathes while online.
-class _TabletGlyph extends StatelessWidget {
-  const _TabletGlyph({required this.on});
-  final bool on;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = on ? _online : Palette.alert;
-    return SizedBox(
-      width: 52,
-      height: 52,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          IconBadge(
-            AppIcons.deviceTablet,
-            color: on ? Palette.gold : Palette.muted,
-            size: 52,
-          ),
-          PositionedDirectional(
-            end: 0,
-            bottom: 2,
-            child: Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color,
-                border: Border.all(color: Palette.night, width: 2),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

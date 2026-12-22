@@ -73,7 +73,7 @@ class LineAvatar extends ConsumerWidget {
           color: Palette.surfaceHigh,
           border: boxEdge(),
         ),
-        child: Icon(AppIcons.headset, color: Palette.gold, size: size * .45),
+        child: Icon(AppIcons.headset, color: Palette.text, size: size * .45),
       );
     }
     return GoldAvatar(

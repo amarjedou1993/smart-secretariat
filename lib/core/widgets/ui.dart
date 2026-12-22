@@ -31,24 +31,15 @@ class GoldAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ivoire & encre: the photo sits in a thin white rim with a hairline
-    // edge (like the mockups); no photo = initials on an ink disc.
-    final rim = size >= 56 ? 3.0 : 2.0;
     // Without a label the portrait is decoration: it adds nothing for a
     // screen reader and must not become its own (tiny) tap target.
     return Semantics(
       label: semanticLabel,
       image: semanticLabel != null,
       excludeSemantics: semanticLabel == null,
-      child: Container(
+      child: SizedBox(
         width: size,
         height: size,
-        padding: EdgeInsets.all(rim),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Palette.card,
-          boxShadow: [BoxShadow(color: Palette.border, spreadRadius: 1)],
-        ),
         child: ClipOval(
           child: photo != null
               ? Image(
@@ -78,7 +69,9 @@ class GoldAvatar extends StatelessWidget {
   }
 }
 
-enum PillKind { gold, ghost, outline }
+/// [gold] is the page's main action, [ghost] and [outline] a second one (soft
+/// blue), [soft] one among many in a list (grey).
+enum PillKind { gold, ghost, outline, soft }
 
 /// The rounded button of the design. Gold = primary action.
 class PillButton extends StatefulWidget {
@@ -139,10 +132,14 @@ class _PillButtonState extends State<PillButton> {
 
   @override
   Widget build(BuildContext context) {
+    // On a phone no button is taller than Apple's 48.
+    final height = isPhoneWidth(context)
+        ? math.min(this.height, 48.0)
+        : this.height;
     final (bg, fg) = switch (kind) {
       PillKind.gold => (Palette.ink, Palette.onInk),
-      // Apple's second button: a soft grey fill, no outline.
-      PillKind.ghost || PillKind.outline => (Palette.fill, Palette.text),
+      PillKind.ghost || PillKind.outline => (Palette.tintSoft, Palette.link),
+      PillKind.soft => (Palette.innerHigh, Palette.text),
     };
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
@@ -172,7 +169,10 @@ class _PillButtonState extends State<PillButton> {
           ),
         ),
       ),
-      textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),
+      textStyle: WidgetStatePropertyAll(
+        Theme.of(context).textTheme.labelLarge
+            ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : 15),
+      ),
       elevation: const WidgetStatePropertyAll(0),
     );
     // A button label never wraps nor ends in « … »: a long one shrinks a
@@ -1023,15 +1023,17 @@ class _LinkButtonState extends State<LinkButton> {
     final still = MediaQuery.disableAnimationsOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     const t = Duration(milliseconds: 180);
-    final style = Theme.of(context).textTheme.labelLarge
-        ?.copyWith(color: Palette.link);
+    final style = Theme.of(context).textTheme.labelLarge?.copyWith(
+      fontSize: isPhoneWidth(context) ? 13 : 15,
+      color: Palette.link,
+    );
     return TextButton(
       onPressed: widget.onPressed,
       onHover: (v) => setState(() => _hover = v),
       style: TextButton.styleFrom(
         foregroundColor: Palette.link,
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        padding: const EdgeInsets.symmetric(horizontal: Space.s),
         overlayColor: Colors.transparent,
       ),
       child: Row(
@@ -1083,7 +1085,7 @@ class CapsuleButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.main = false,
+    this.kind = PillKind.soft,
   });
 
   /// The same action as [b], in the row's shape.
@@ -1091,20 +1093,28 @@ class CapsuleButton extends StatelessWidget {
     label: b.label,
     onPressed: b.onPressed,
     icon: b.kind == PillKind.gold ? b.icon : null,
-    main: b.kind == PillKind.gold,
+    kind: b.kind,
   );
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? icon;
-  final bool main;
+  final PillKind kind;
 
   @override
   Widget build(BuildContext context) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: main ? Palette.ink : Palette.tintSoft,
-      foregroundColor: main ? Palette.onInk : Palette.gold,
+      backgroundColor: switch (kind) {
+        PillKind.gold => Palette.ink,
+        PillKind.soft => Palette.innerHigh,
+        _ => Palette.tintSoft,
+      },
+      foregroundColor: switch (kind) {
+        PillKind.gold => Palette.onInk,
+        PillKind.soft => Palette.text,
+        _ => Palette.link,
+      },
       elevation: 0,
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: Space.m),
@@ -1114,7 +1124,7 @@ class CapsuleButton extends StatelessWidget {
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       textStyle: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -1123,6 +1133,38 @@ class CapsuleButton extends StatelessWidget {
         Flexible(child: Text(label)),
       ],
     ),
+  );
+}
+
+/// The tools of a list page (search, filters, its button). On a phone they
+/// are the first thing in the list and leave with it as it scrolls;
+/// elsewhere the header holds them.
+class PageTools extends StatelessWidget {
+  const PageTools(this.tools, {super.key});
+  final List<Widget> tools;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.m),
+    child: Wrap(
+      spacing: Space.sm,
+      runSpacing: Space.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: tools,
+    ),
+  );
+}
+
+/// Filter chips on as many lines as they need.
+class ChipLines extends StatelessWidget {
+  const ChipLines({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: Space.s,
+    runSpacing: chipLines(context),
+    children: children,
   );
 }
 

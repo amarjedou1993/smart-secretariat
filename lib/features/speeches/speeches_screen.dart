@@ -8,7 +8,6 @@ import '../../core/office_text.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -73,11 +72,7 @@ class SpeechesScreen extends ConsumerWidget {
       child: _Column(
         children: [
           if (offices.isEmpty)
-            EmptyState(
-              icon: AppIcons.microphoneStage,
-              message: l.speechesNone,
-              art: EmptyArt.night,
-            ),
+            EmptyState(icon: AppIcons.microphoneStage, message: l.speechesNone),
           for (final o in offices)
             _OfficeSpeeches(o, named: offices.length > 1),
         ],
@@ -136,11 +131,7 @@ class _OfficeSpeeches extends ConsumerWidget {
         else if (!events.hasValue)
           const SkeletonList(count: 3, height: 112)
         else if (all.isEmpty)
-          EmptyState(
-            icon: AppIcons.microphoneStage,
-            message: l.speechesNone,
-            art: EmptyArt.night,
-          )
+          EmptyState(icon: AppIcons.microphoneStage, message: l.speechesNone)
         else ...[
           LayoutBuilder(
             builder: (context, box) {
@@ -295,11 +286,7 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
           else if (async != null && !async.hasValue)
             const SkeletonList(count: 4, height: 96)
           else if (events.isEmpty)
-            EmptyState(
-              icon: AppIcons.calendarBlank,
-              message: l.programmeEmpty,
-              art: EmptyArt.night,
-            )
+            EmptyState(icon: AppIcons.calendarBlank, message: l.programmeEmpty)
           else
             BoxSection(
               heading: SectionHeading(

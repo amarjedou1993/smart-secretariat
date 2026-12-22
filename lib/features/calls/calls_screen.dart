@@ -8,7 +8,6 @@ import '../../app/staff.dart' show staffPeopleProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -150,11 +149,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                 icon: AppIconsFill.clock,
               ),
               child: calls.isEmpty
-                  ? EmptyState(
-                      icon: AppIcons.phone,
-                      message: l.callsEmpty,
-                      art: EmptyArt.night,
-                    )
+                  ? EmptyState(icon: AppIcons.phone, message: l.callsEmpty)
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

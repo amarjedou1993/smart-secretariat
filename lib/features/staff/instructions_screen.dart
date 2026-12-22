@@ -11,7 +11,6 @@ import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -132,7 +131,6 @@ class InstructionsScreen extends ConsumerWidget {
                     EmptyState(
                       icon: AppIcons.checkCircle,
                       message: l.noOpenInstructions,
-                      art: EmptyArt.night,
                     ),
                   ShowMore<Instruction>(
                     items: items,
@@ -266,21 +264,21 @@ class _Counts extends StatelessWidget {
         label: l.toValidate,
         tone: BoxTone.instructions,
         icon: AppIconsFill.checkCircle,
-        value: toValidate,
+        value: '$toValidate',
       ),
       ToneTile(
         narrow: true,
         label: l.lateSection,
         tone: BoxTone.agenda,
         icon: AppIconsFill.clock,
-        value: late,
+        value: '$late',
       ),
       ToneTile(
         narrow: true,
         label: l.openSection,
         tone: BoxTone.progress,
         icon: AppIconsFill.paperPlaneTilt,
-        value: open,
+        value: '$open',
       ),
     ];
     return ToneTileRow(tiles: tiles, perRow: 3);
@@ -351,7 +349,7 @@ class InstructionCard extends ConsumerWidget {
         ),
         PillButton(
           label: l.sendBack,
-          kind: PillKind.outline,
+          kind: PillKind.soft,
           height: 44,
           icon: const Icon(AppIcons.arrowBendUpLeft, size: 18),
           onPressed: () async {
@@ -663,7 +661,7 @@ class _InstructionRow extends ConsumerWidget {
             person: person,
             child: GoldAvatar(
               initials: person?.initials ?? '?',
-              size: 40,
+              size: 42,
               photo: photoProvider(person?.photoUrl),
             ),
           ),
@@ -704,17 +702,35 @@ class _InstructionRow extends ConsumerWidget {
                     height: 1.25,
                   ),
                 ),
-                if (i.recordings.isNotEmpty) ...[
+                if (i.recordings.isNotEmpty ||
+                    i.priority != InstructionPriority.normal) ...[
                   const SizedBox(height: Space.s),
-                  VoiceList(i.recordings, short: true),
-                ],
-                if (i.priority != InstructionPriority.normal) ...[
-                  const SizedBox(height: Space.s),
-                  Pill(
-                    label: priorityName(l, i.priority),
-                    icon: AppIconsFill.circle,
-                    color: priorityColor(i.priority),
-                    filled: true,
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.xs,
+                    children: [
+                      if (i.priority != InstructionPriority.normal)
+                        Pill(
+                          label: priorityName(l, i.priority),
+                          icon: AppIconsFill.circle,
+                          color: priorityColor(i.priority),
+                        ),
+                      // How long there is to listen to; the player is one
+                      // tap away, in the instruction.
+                      if (i.recordings.isNotEmpty)
+                        Pill(
+                          label: clock(
+                            Duration(
+                              seconds: i.recordings.fold(
+                                0,
+                                (sum, r) => sum + r.seconds,
+                              ),
+                            ),
+                          ),
+                          icon: AppIcons.microphone,
+                          color: Palette.muted,
+                        ),
+                    ],
                   ),
                 ],
                 if (actions.isNotEmpty) ...[

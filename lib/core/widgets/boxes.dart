@@ -200,10 +200,21 @@ class BoxSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          padding: EdgeInsets.fromLTRB(
+            Space.m,
+            tallHeading || !isPhoneWidth(context) ? 0 : Space.xs,
+            Space.m,
+            0,
+          ),
           child: heading,
         ),
-        SizedBox(height: tallHeading ? 0 : Space.sm),
+        SizedBox(
+          height: tallHeading
+              ? 0
+              : isPhoneWidth(context)
+              ? Space.m
+              : Space.sm,
+        ),
         if (rows)
           Container(
             decoration: cardDecoration(context),
@@ -313,15 +324,6 @@ class ToneTitle extends StatelessWidget {
   /// For narrow tiles.
   final bool small;
 
-  /// Narrow tiles shrink a long title a little rather than cut it.
-  Widget _fit(String label, {TextStyle? style}) => small
-      ? FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(label, maxLines: 1, style: style),
-        )
-      : Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
-
   @override
   Widget build(BuildContext context) => Row(
     children: [
@@ -333,10 +335,13 @@ class ToneTitle extends StatelessWidget {
       Expanded(
         child: Semantics(
           header: true,
-          child: _fit(
+          child: Text(
             label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontSize: size ?? boxTitleSize(context, small: small),
+              height: 1.25,
               letterSpacing: Directionality.of(context) == TextDirection.rtl
                   ? 0
                   : -.3,
@@ -350,13 +355,60 @@ class ToneTitle extends StatelessWidget {
         const SizedBox(width: Space.s),
         ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * .4,
+            maxWidth: MediaQuery.sizeOf(context).width * .45,
           ),
           child: trailing,
         ),
       ],
     ],
   );
+}
+
+/// A day as a calendar leaf: its month over its number.
+class DateLeaf extends StatelessWidget {
+  const DateLeaf({
+    super.key,
+    required this.month,
+    required this.day,
+    this.quiet = false,
+  });
+  final String month;
+  final int day;
+
+  /// A day gone by.
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final color = quiet ? Palette.muted : Palette.text;
+    return Container(
+      width: 60,
+      padding: const EdgeInsets.symmetric(vertical: Space.s),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: Palette.inner,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            month.toUpperCase(),
+            maxLines: 1,
+            style: text.labelSmall?.copyWith(color: color),
+          ),
+          Text(
+            '$day',
+            style: text.titleLarge?.copyWith(
+              fontSize: 24,
+              height: 1.15,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Title above a group of boxes on the page: a month, a day, a rank of the
@@ -425,7 +477,7 @@ class ToneTile extends StatelessWidget {
   final String label;
   final BoxTone tone;
   final IconData icon;
-  final int value;
+  final String value;
   final String? unit;
 
   /// Under the figure.
@@ -440,7 +492,7 @@ class ToneTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final figure = Text.rich(
       TextSpan(
-        text: '$value',
+        text: value,
         style: text.displaySmall?.copyWith(
           fontSize: isPhoneWidth(context) ? 30 : 34,
           height: 1.1,

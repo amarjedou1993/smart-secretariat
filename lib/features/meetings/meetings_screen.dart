@@ -14,7 +14,6 @@ import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
@@ -156,7 +155,6 @@ class MeetingsScreen extends ConsumerWidget {
                       EmptyState(
                         icon: AppIcons.usersThree,
                         message: l.noMeetings,
-                        art: EmptyArt.dawn,
                       )
                     else ...[
                       if (live.isNotEmpty)
@@ -211,11 +209,6 @@ class MeetingCard extends ConsumerWidget {
     final m = meeting;
     final live = m.isLive(now);
     final over = m.isOver(now);
-    final accent = m.cancelled
-        ? Palette.muted
-        : live
-        ? _live
-        : Palette.gold;
     final myId = ref.watch(currentUserProvider).value?.personId;
     final me = myId == null ? null : m.inviteeOf(myId);
 
@@ -256,37 +249,17 @@ class MeetingCard extends ConsumerWidget {
       ),
       padding: const EdgeInsets.all(Space.card),
       child: Opacity(
-        opacity: m.cancelled || (over && !live) ? .7 : 1,
+        opacity: m.cancelled ? .7 : 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Date tile: the day in large figures, like a calendar leaf.
-                Container(
-                  width: 64,
-                  padding: const EdgeInsets.symmetric(vertical: Space.s),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Radii.field),
-                    color: Palette.inner,
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        latinDigits(DateFormat.MMM(locale).format(m.start))
-                            .toUpperCase(),
-                        style: text.labelSmall?.copyWith(color: accent),
-                      ),
-                      Text(
-                        '${m.start.day}',
-                        style: text.headlineMedium?.copyWith(
-                          color: accent,
-                          height: 1.1,
-                        ),
-                      ),
-                    ],
-                  ),
+                DateLeaf(
+                  month: latinDigits(DateFormat.MMM(locale).format(m.start)),
+                  day: m.start.day,
+                  quiet: over && !live,
                 ),
                 const SizedBox(width: Space.m),
                 Expanded(
@@ -343,7 +316,7 @@ class MeetingCard extends ConsumerWidget {
                                     for (final id in m.organIds)
                                       if (organMap[id] != null)
                                         organMap[id]!.monogram,
-                                  ].join('  ·  '),
+                                  ].join(' · '),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: text.bodySmall?.copyWith(
@@ -1044,7 +1017,7 @@ class _DecisionRow extends ConsumerWidget {
                           [
                             isolate(d.personName!),
                             if (d.dueAt != null) when(context, d.dueAt!),
-                          ].join('  ·  '),
+                          ].join(' · '),
                           style: text.bodySmall?.copyWith(color: Palette.muted),
                         ),
                       if (d.instructionId != null)

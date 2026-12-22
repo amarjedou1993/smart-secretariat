@@ -214,7 +214,6 @@ class EmptyState extends StatelessWidget {
     super.key,
     required this.icon,
     required this.message,
-    this.art,
     this.action,
     this.onAction,
   });
@@ -225,9 +224,6 @@ class EmptyState extends StatelessWidget {
   final String? action;
   final VoidCallback? onAction;
 
-  /// Adds a meaning badge to the illustration (see empty_art.dart).
-  final EmptyArt? art;
-
   @override
   Widget build(BuildContext context) {
     // First line reads as the title, the rest as a hint.
@@ -236,20 +232,20 @@ class EmptyState extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: Space.l,
-        vertical: Space.xl,
+        horizontal: Space.card,
+        vertical: Space.xl2,
       ),
-      // Inside a box: a soft grey inner area, no second frame.
+      // Inside a box: no second frame.
       decoration: cardDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          EmptySpot(icon: icon, art: art),
-          const SizedBox(height: Space.l),
+          EmptySpot(icon: icon),
+          const SizedBox(height: Space.m),
           Text(
             lines.first,
             textAlign: TextAlign.center,
-            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: text.titleMedium?.copyWith(fontSize: 15),
           ),
           if (lines.length > 1) ...[
             const SizedBox(height: 8),

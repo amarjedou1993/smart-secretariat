@@ -84,7 +84,7 @@ class PresencePill extends StatelessWidget {
 Color audienceColor(AudienceStatus s) => switch (s) {
   AudienceStatus.pending => Palette.gold,
   AudienceStatus.accepted => Palette.ok,
-  AudienceStatus.proposed => Palette.info,
+  AudienceStatus.proposed => Palette.accent,
   AudienceStatus.declined => Palette.alert,
   AudienceStatus.cancelled => Palette.muted,
 };
@@ -108,6 +108,30 @@ String audienceStatusName(AppLocalizations l, AudienceStatus s) => switch (s) {
 /// "Mardi 9 déc. · 10:30", direction-safe.
 String when(BuildContext context, DateTime t) =>
     '\u2068${dayAndTime(context, t)}\u2069';
+
+/// A date said in words after its small calendar, in one text so a long one
+/// wraps instead of overflowing.
+class _DateLine extends StatelessWidget {
+  const _DateLine(this.words);
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: Space.xs),
+            child: Icon(AppIcons.calendarBlank, size: 14, color: Palette.muted),
+          ),
+        ),
+        TextSpan(text: words),
+      ],
+    ),
+    style: Theme.of(context).textTheme.bodySmall,
+  );
+}
 
 /// One audience request. [decider] shows the minister's actions, otherwise
 /// the requester's.
@@ -218,9 +242,7 @@ class AudienceCard extends ConsumerWidget {
     final quietStatus = decider && r.status == AudienceStatus.pending;
     final statusPill = Pill(
       label: audienceStatusName(l, r.status),
-      icon: audienceIcon(r.status),
       color: color,
-      filled: true,
     );
 
     final card = Container(
@@ -275,7 +297,7 @@ class AudienceCard extends ConsumerWidget {
                       Text(
                         ar ? r.fromTitleAr : r.fromTitleFr,
                         style: text.bodySmall?.copyWith(color: Palette.muted),
-                        maxLines: 1,
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
@@ -387,7 +409,7 @@ class AudienceCard extends ConsumerWidget {
               runSpacing: Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                for (final id in compact ? r.organIds.take(1) : r.organIds)
+                for (final id in r.organIds)
                   if (organs[id] != null) OrganChip(organ: organs[id]!),
                 for (final id in r.attendeeIds)
                   if (people[id] != null)
@@ -410,20 +432,10 @@ class AudienceCard extends ConsumerWidget {
             children: [
               if (r.status == AudienceStatus.accepted &&
                   r.scheduledStart != null)
-                Pill(
-                  label: l.acceptedFor(when(context, r.scheduledStart!)),
-                  icon: AppIconsFill.calendarCheck,
-                  color: color,
-                  filled: true,
-                )
+                _DateLine(l.acceptedFor(when(context, r.scheduledStart!)))
               else if (r.status == AudienceStatus.proposed &&
                   r.scheduledStart != null)
-                Pill(
-                  label: l.proposedFor(when(context, r.scheduledStart!)),
-                  icon: AppIcons.clockClockwise,
-                  color: color,
-                  filled: true,
-                )
+                _DateLine(l.proposedFor(when(context, r.scheduledStart!)))
               else if (r.isOpen)
                 for (final t in compact ? r.preferred.take(1) : r.preferred)
                   // Icon and date in one text, so a long date wraps under

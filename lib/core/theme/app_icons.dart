@@ -31,6 +31,7 @@ abstract final class AppIcons {
   static const arrowsVertical = IconData(0xf52a, fontFamily: 'CupertinoIcons');
   static const keypad = IconData(0xf5ed, fontFamily: 'CupertinoIcons');
   static const backspace = IconData(0xf621, fontFamily: 'CupertinoIcons');
+  static const arrowsLeftRight = IconData(0xf50b, fontFamily: 'CupertinoIcons');
   static const bank = IconData(0xe0b4, fontFamily: 'Phosphor');
   static const bell = IconData(0xf3e1, fontFamily: 'CupertinoIcons');
   static const bellRinging = IconData(0xe5e8, fontFamily: 'Phosphor');
@@ -70,6 +71,8 @@ abstract final class AppIcons {
   static const cursorClick = IconData(0xe7c8, fontFamily: 'Phosphor');
   static const desk = IconData(0xed16, fontFamily: 'Phosphor');
   static const deviceMobile = IconData(0xf8cf, fontFamily: 'CupertinoIcons');
+  static const copy = IconData(0xf634, fontFamily: 'CupertinoIcons');
+  static const desktop = IconData(0xf625, fontFamily: 'CupertinoIcons');
   static const deviceTablet = IconData(0xe1e6, fontFamily: 'Phosphor');
   static const devices = IconData(0xf8cd, fontFamily: 'CupertinoIcons');
   static const doorOpen = IconData(0xe7e6, fontFamily: 'Phosphor');
@@ -193,6 +196,7 @@ abstract final class AppIconsFill {
   static const calendarCheck = IconData(0xf8b6, fontFamily: 'CupertinoIcons');
   static const calendarStar = IconData(0xe8b2, fontFamily: 'PhosphorFill');
   static const calendarX = IconData(0xf5b1, fontFamily: 'CupertinoIcons');
+  static const camera = IconData(0xf3f6, fontFamily: 'CupertinoIcons');
   static const chartBar = IconData(0xf5c6, fontFamily: 'CupertinoIcons');
   static const chatsCircle = IconData(0xf8bd, fontFamily: 'CupertinoIcons');
   static const checkCircle = IconData(0xf3ff, fontFamily: 'CupertinoIcons');
@@ -242,6 +246,7 @@ abstract final class AppIconsFill {
   static const tray = IconData(0xf878, fontFamily: 'CupertinoIcons');
   static const userCircle = IconData(0xf74d, fontFamily: 'CupertinoIcons');
   static const userCirclePlus = IconData(0xf74b, fontFamily: 'CupertinoIcons');
+  static const toggleRight = IconData(0xe676, fontFamily: 'PhosphorFill');
   static const usersFour = IconData(0xf47c, fontFamily: 'CupertinoIcons');
   static const usersThree = IconData(0xf741, fontFamily: 'CupertinoIcons');
   static const warningCircle = IconData(0xf659, fontFamily: 'CupertinoIcons');

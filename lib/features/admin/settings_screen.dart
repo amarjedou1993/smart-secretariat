@@ -247,21 +247,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
           ],
         ),
-        const SizedBox(height: Space.m),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(AppIcons.lockSimple, size: 16, color: Palette.muted),
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Text(
-                l.moduleCore,
-                style: text.bodySmall?.copyWith(color: Palette.muted),
-              ),
-            ),
-          ],
-        ),
         const SizedBox(height: Space.s),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(AppIcons.lockSimple, size: 16, color: Palette.muted),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: Text(
+                  l.moduleCore,
+                  style: text.bodySmall?.copyWith(color: Palette.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Space.m),
         DetailBox(
           indent: 56,
           rows: [
@@ -275,8 +278,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   value: !_off.contains(m),
                   onChanged: (v) => _toggle(m, v),
-                  secondary: ToneIcon(icon, _toneOfModule(m)),
-                  title: Text(title, style: text.titleMedium),
+                  secondary: IconBadge(
+                    icon,
+                    color: _toneOfModule(m).ink,
+                    size: 40,
+                  ),
+                  title: Text(
+                    title,
+                    style: text.titleMedium?.copyWith(fontSize: 15),
+                  ),
                   subtitle: Text(body, style: text.bodySmall),
                 ),
               ),

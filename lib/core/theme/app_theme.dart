@@ -31,9 +31,10 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
   final bigWeight = isArabic ? FontWeight.w600 : FontWeight.w500;
   final fallback = isArabic ? const [Fonts.arabic] : null;
 
-  // Lining, tabular figures everywhere: old-style digits
-  // make times and PINs look like letters ("I8:36", "o").
-  const figures = [FontFeature.liningFigures(), FontFeature.tabularFigures()];
+  // Lining figures: old-style digits make times look like letters. Tabular
+  // ones only where a column asks for them: in Inter they also widen every
+  // hyphen, point and bracket (« rendez - vous »).
+  const figures = [FontFeature.liningFigures()];
   TextStyle t(
     String family,
     double size,
@@ -92,6 +93,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     // Tracking tightens as text grows, as in Apple's type tables; without
     // these, Material adds its own looser tracking.
     titleMedium: t(body, 16, FontWeight.w600, spacing: isArabic ? 0 : -.3),
+    titleSmall: t(body, 14, FontWeight.w500, spacing: isArabic ? 0 : -.2),
     bodyLarge: t(
       body,
       16,
@@ -104,7 +106,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       14,
       FontWeight.w400,
       height: 1.5,
-      spacing: isArabic ? 0 : -.15,
+      spacing: isArabic ? 0 : -.2,
     ),
     bodySmall: t(
       body,
@@ -112,15 +114,15 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       FontWeight.w400,
       height: 1.4,
       color: Palette.muted,
-      spacing: isArabic ? 0 : -.05,
+      spacing: isArabic ? 0 : -.18,
     ),
     labelLarge: t(body, 15, FontWeight.w600, spacing: isArabic ? 0 : -.25),
-    labelMedium: t(body, 13, FontWeight.w500, spacing: isArabic ? 0 : -.05),
+    labelMedium: t(body, 13, FontWeight.w500, spacing: isArabic ? 0 : -.18),
     labelSmall: t(
       body,
       11,
       FontWeight.w600,
-      spacing: isArabic ? 0 : 1.4,
+      spacing: isArabic ? 0 : 1.1,
       color: Palette.muted,
     ),
   );
@@ -218,7 +220,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
               s.contains(WidgetState.selected) ? Palette.onInk : Palette.text,
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
     ),
     // Apple's switch: a white knob on a track that turns ink; the track
     // stays dark enough to be seen when off.
@@ -504,31 +506,40 @@ ThemeData phoneTheme(ThemeData base) {
   );
 }
 
-/// Text on phones narrower than an iPhone: one letter size suits 393
-/// points, so at 360 it takes up to 8 % off, never going under 11. The
-/// person's own text size setting still multiplies on top.
-class NarrowTextScaler extends TextScaler {
-  const NarrowTextScaler(this.user, this.factor);
+/// Letters on a phone. One size suits 393 points, so a narrower screen
+/// takes up to 8 % off, never going under 11. The person's own text size
+/// counts from a real step up: phones often come set 10 to 15 % larger,
+/// which only wraps titles; from there it grows to reach the full setting
+/// at 1.3, and follows it exactly beyond.
+class PhoneTextScaler extends TextScaler {
+  const PhoneTextScaler(this.user, this.factor);
   final TextScaler user;
   final double factor;
 
-  static TextScaler of(TextScaler user, double width) => width >= 393
-      ? user
-      : NarrowTextScaler(user, (width / 393).clamp(.92, 1.0));
+  static TextScaler of(TextScaler user, double width) =>
+      PhoneTextScaler(user, (width / 393).clamp(.92, 1.0));
+
+  static double _step(double asked) => asked <= 1 || asked >= 1.3
+      ? asked
+      : asked <= 1.15
+      ? 1
+      : 1 + (asked - 1.15) * 2;
 
   @override
   double scale(double fontSize) {
+    if (fontSize <= 0) return fontSize;
     final fitted = fontSize * factor;
-    return user.scale(fitted < 11 ? (fontSize < 11 ? fontSize : 11) : fitted);
+    final size = fitted < 11 ? (fontSize < 11 ? fontSize : 11.0) : fitted;
+    return size * _step(user.scale(size) / size);
   }
 
   @override
   // ignore: deprecated_member_use
-  double get textScaleFactor => user.textScaleFactor * factor;
+  double get textScaleFactor => _step(user.textScaleFactor) * factor;
 
   @override
   bool operator ==(Object other) =>
-      other is NarrowTextScaler && other.user == user && other.factor == factor;
+      other is PhoneTextScaler && other.user == user && other.factor == factor;
 
   @override
   int get hashCode => Object.hash(user, factor);

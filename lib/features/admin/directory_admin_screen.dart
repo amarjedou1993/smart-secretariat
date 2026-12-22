@@ -19,6 +19,7 @@ import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart' show EmptyState, SectionHeading;
 import '../../core/widgets/modal.dart';
 
 final _allPeopleProvider = StreamProvider<List<Person>>(
@@ -67,61 +68,233 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
     final l = AppLocalizations.of(context);
     final cats =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
+    final phone = isPhoneWidth(context);
+    final tools = [
+      SizedBox(
+        width: phone ? 200 : 300,
+        child: Segmented<int>(
+          segments: [
+            Segment(0, l.peopleTab, icon: phone ? null : AppIcons.usersThree),
+            Segment(
+              1,
+              l.categoriesTab,
+              icon: phone ? null : AppIcons.squaresFour,
+            ),
+          ],
+          value: _tab,
+          onChanged: (v) => setState(() => _tab = v),
+        ),
+      ),
+      if (_tab == 0) ...[
+        SearchField(
+          controller: _search,
+          hint: l.filterSearchPeople,
+          // Beside the switch, on the one line of a phone on its side.
+          width: isLowScreen(context) ? 160 : 340,
+          onChanged: (_) => setState(() {}),
+        ),
+        PillButton(
+          label: l.addPerson,
+          icon: const Icon(AppIcons.userPlus, size: 20),
+          onPressed: () => showPersonEditor(context, ref, null),
+        ),
+      ] else
+        PillButton(
+          label: l.addCategory,
+          icon: const Icon(AppIcons.plus, size: 20),
+          onPressed: () => _showCategoryEditor(
+            context,
+            ref,
+            null,
+            cats.isEmpty ? 0 : cats.last.order + 1,
+          ),
+        ),
+    ];
     return AppShell(
       location: '/admin/directory',
       title: l.navManageDirectory,
       subtitle: l.manageSubtitle,
-      actions: [
-        SizedBox(
-          width: 300,
-          child: Segmented<int>(
-            segments: [
-              Segment(0, l.peopleTab, icon: AppIcons.usersThree),
-              Segment(1, l.categoriesTab, icon: AppIcons.squaresFour),
-            ],
-            value: _tab,
-            onChanged: (v) => setState(() => _tab = v),
-          ),
-        ),
-        if (_tab == 0)
-          SearchField(
-            controller: _search,
-            hint: l.filterSearchPeople,
-            // Beside the switch, on the one line of a phone on its side.
-            width: isLowScreen(context) ? 160 : 340,
-            onChanged: (_) => setState(() {}),
-          ),
-        if (_tab == 0)
-          PillButton(
-            label: l.addPerson,
-            icon: Icon(AppIcons.plus, size: 20),
-            onPressed: () => showPersonEditor(context, ref, null),
-          )
-        else
-          PillButton(
-            label: l.addCategory,
-            icon: Icon(AppIcons.plus, size: 20),
-            onPressed: () => _showCategoryEditor(
-              context,
-              ref,
-              null,
-              cats.isEmpty ? 0 : cats.last.order + 1,
+      actions: phone ? const [] : tools,
+      child: phone
+          ? PageListView(
+              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+              children: [
+                const PhotoApprovals(),
+                PageTools(tools),
+                if (_tab == 0)
+                  _PhonePeople(query: _search.text)
+                else
+                  const _PhoneCategories(),
+              ],
+            )
+          : Padding(
+              padding: const EdgeInsets.only(bottom: Space.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const PhotoApprovals(),
+                  Expanded(
+                    child: _tab == 0
+                        ? _PeopleTable(query: _search.text)
+                        : const _CategoriesTable(),
+                  ),
+                ],
+              ),
             ),
-          ),
-      ],
-      child: Padding(
-        padding: EdgeInsets.only(bottom: Space.l),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PhotoApprovals(),
-            Expanded(
-              child: _tab == 0
-                  ? _PeopleTable(query: _search.text)
-                  : const _CategoriesTable(),
+    );
+  }
+}
+
+/// The directory on a phone: everyone in one box, a tap opens the card.
+class _PhonePeople extends ConsumerWidget {
+  const _PhonePeople({required this.query});
+  final String query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final directorates = {
+      for (final d
+          in ref.watch(_directoratesProvider).value ?? const <Directorate>[])
+        d.id: d,
+    };
+    final people = [
+      for (final p in ref.watch(_allPeopleProvider).value ?? const <Person>[])
+        if (p.role != Role.minister && matchesPerson(p, query, directorates)) p,
+    ];
+    return BoxSection(
+      rows: true,
+      heading: SectionHeading(
+        label: l.peopleTab,
+        count: people.length,
+        tone: BoxTone.people,
+        icon: AppIconsFill.usersThree,
+      ),
+      child: people.isEmpty
+          ? EmptyState(icon: AppIcons.usersThree, message: l.noResults)
+          : ShowMore<Person>(
+              key: ValueKey(query),
+              items: people,
+              pageSize: 12,
+              builder: (context, p, i) => GroupedItem(
+                index: i,
+                child: InkWell(
+                  onTap: () => showPersonEditor(context, ref, p),
+                  child: Opacity(
+                    opacity: p.active ? 1 : .55,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.m,
+                        vertical: Space.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          GoldAvatar(
+                            initials: p.initials,
+                            size: 40,
+                            photo: photoProvider(p.photoUrl),
+                          ),
+                          const SizedBox(width: Space.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                NameText(
+                                  p.fullName,
+                                  maxLines: 2,
+                                  style: text.titleMedium?.copyWith(
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                Text(
+                                  ar ? p.titleAr : p.titleFr,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: Space.sm),
+                          Icon(
+                            AppIcons.pencilSimple,
+                            size: 18,
+                            color: Palette.muted,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ],
-        ),
+    );
+  }
+}
+
+class _PhoneCategories extends ConsumerWidget {
+  const _PhoneCategories();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final cats =
+        ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
+    final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
+    return BoxSection(
+      rows: true,
+      heading: SectionHeading(
+        label: l.categoriesTab,
+        count: cats.length,
+        tone: BoxTone.people,
+        icon: AppIconsFill.squaresFour,
+      ),
+      child: Column(
+        children: [
+          for (final (i, c) in cats.indexed)
+            GroupedItem(
+              index: i,
+              child: InkWell(
+                onTap: () => _showCategoryEditor(context, ref, c, c.order),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    Space.m,
+                    Space.s,
+                    Space.s,
+                    Space.s,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ar ? c.nameAr : c.nameFr,
+                              style: text.titleMedium?.copyWith(fontSize: 15),
+                            ),
+                            Text(
+                              l.peopleCount(
+                                people
+                                    .where((p) => p.categoryId == c.id)
+                                    .length,
+                              ),
+                              style: text.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      _CategoryMenu(cats: cats, index: i),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -160,10 +333,7 @@ class _PeopleTable extends ConsumerWidget {
         TCol(l.colActions, flex: 1, end: true),
       ],
       rowCount: people.length,
-      empty: Text(
-        l.noResults,
-        style: text.bodyMedium?.copyWith(color: Palette.muted),
-      ),
+      empty: EmptyState(icon: AppIcons.usersThree, message: l.noResults),
       onTapRow: (r) => showPersonEditor(context, ref, people[r]),
       cell: (context, r, c) {
         final p = people[r];
@@ -252,27 +422,6 @@ class _CategoriesTable extends ConsumerWidget {
     final cats =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
-    final repo = ref.read(directoryRepositoryProvider);
-
-    Future<void> swap(int i, int j) async {
-      final a = cats[i], b = cats[j];
-      await repo.saveCategory(
-        StaffCategory(
-          id: a.id,
-          nameFr: a.nameFr,
-          nameAr: a.nameAr,
-          order: b.order,
-        ),
-      );
-      await repo.saveCategory(
-        StaffCategory(
-          id: b.id,
-          nameFr: b.nameFr,
-          nameAr: b.nameAr,
-          order: a.order,
-        ),
-      );
-    }
 
     return TableFrame(
       columns: [
@@ -295,50 +444,89 @@ class _CategoriesTable extends ConsumerWidget {
             textDirection: TextDirection.rtl,
           ),
           2 => Text(l.peopleCount(count), style: text.bodySmall),
-          // One « … » for the four actions, as in Apple's lists.
-          _ => AppMenu(
-            width: 240,
-            items: [
-              AppMenuItem(
-                label: l.edit,
-                icon: AppIcons.pencilSimple,
-                onTap: () => _showCategoryEditor(context, ref, c, c.order),
-              ),
-              if (i > 0)
-                AppMenuItem(
-                  label: l.moveUp,
-                  icon: AppIcons.arrowUp,
-                  onTap: () => swap(i, i - 1),
-                ),
-              if (i < cats.length - 1)
-                AppMenuItem(
-                  label: l.moveDown,
-                  icon: AppIcons.arrowDown,
-                  onTap: () => swap(i, i + 1),
-                ),
-              AppMenuItem(
-                label: l.deleteCategory,
-                icon: AppIcons.trash,
-                destructive: true,
-                gapAbove: true,
-                onTap: () {
-                  if (count > 0) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(l.categoryInUse)));
-                  } else {
-                    repo.deleteCategory(c.id);
-                  }
-                },
-              ),
-            ],
-            builder: (context, toggle) => IconButton(
-              tooltip: l.moreActions,
-              onPressed: toggle,
-              icon: Icon(AppIcons.dotsThree, color: Palette.gold),
-            ),
-          ),
+          _ => _CategoryMenu(cats: cats, index: i),
         };
       },
+    );
+  }
+}
+
+/// One « … » for the four actions, as in Apple's lists.
+class _CategoryMenu extends ConsumerWidget {
+  const _CategoryMenu({required this.cats, required this.index});
+  final List<StaffCategory> cats;
+  final int index;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final repo = ref.read(directoryRepositoryProvider);
+    final i = index;
+    final c = cats[i];
+    final count = (ref.watch(_allPeopleProvider).value ?? const <Person>[])
+        .where((p) => p.categoryId == c.id)
+        .length;
+
+    Future<void> swap(int i, int j) async {
+      final a = cats[i], b = cats[j];
+      await repo.saveCategory(
+        StaffCategory(
+          id: a.id,
+          nameFr: a.nameFr,
+          nameAr: a.nameAr,
+          order: b.order,
+        ),
+      );
+      await repo.saveCategory(
+        StaffCategory(
+          id: b.id,
+          nameFr: b.nameFr,
+          nameAr: b.nameAr,
+          order: a.order,
+        ),
+      );
+    }
+
+    return AppMenu(
+      width: 240,
+      items: [
+        AppMenuItem(
+          label: l.edit,
+          icon: AppIcons.pencilSimple,
+          onTap: () => _showCategoryEditor(context, ref, c, c.order),
+        ),
+        if (i > 0)
+          AppMenuItem(
+            label: l.moveUp,
+            icon: AppIcons.arrowUp,
+            onTap: () => swap(i, i - 1),
+          ),
+        if (i < cats.length - 1)
+          AppMenuItem(
+            label: l.moveDown,
+            icon: AppIcons.arrowDown,
+            onTap: () => swap(i, i + 1),
+          ),
+        AppMenuItem(
+          label: l.deleteCategory,
+          icon: AppIcons.trash,
+          destructive: true,
+          gapAbove: true,
+          onTap: () {
+            if (count > 0) {
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(l.categoryInUse)));
+            } else {
+              repo.deleteCategory(c.id);
+            }
+          },
+        ),
+      ],
+      builder: (context, toggle) => IconButton(
+        tooltip: l.moreActions,
+        onPressed: toggle,
+        icon: Icon(AppIcons.dotsThree, color: Palette.text),
+      ),
     );
   }
 }

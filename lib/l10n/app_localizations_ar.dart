@@ -93,7 +93,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get allCategories => 'الكل';
 
   @override
-  String get noResults => 'لا يوجد أي شخص يطابق هذا البحث.';
+  String get noResults => 'لا نتائج';
 
   @override
   String peopleCount(int count) {
@@ -453,7 +453,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editAppointment => 'تعديل الموعد';
 
   @override
-  String get noAppointments => 'لا مواعيد في هذا اليوم.';
+  String get noAppointments => 'لا مواعيد';
 
   @override
   String get visitorNameLabel => 'اسم الزائر';
@@ -539,7 +539,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get giveAppointment => 'منح موعد';
 
   @override
-  String get emptyQueue => 'لا أحد في الانتظار حاليًا.';
+  String get emptyQueue => 'لا أحد في الانتظار';
 
   @override
   String get ministerAvailable => 'متاح';
@@ -844,7 +844,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get withdrawSummon => 'سحب';
 
   @override
-  String get noSummons => 'لا استدعاءات اليوم.';
+  String get noSummons => 'لا استدعاءات';
 
   @override
   String get openSummons => 'جارية';
@@ -858,7 +858,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get summonFromDirectory => 'لاستدعاء شخص، افتح بطاقته في الدليل.';
+  String get summonFromDirectory => 'اختاروا شخصًا من الدليل.';
 
   @override
   String get summonReplyTitle => 'رد على الاستدعاء';
@@ -892,7 +892,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upNext => 'برنامج اليوم';
 
   @override
-  String get noMoreToday => 'لا مواعيد أخرى اليوم.';
+  String get noMoreToday => 'لا مواعيد أخرى';
 
   @override
   String get now => 'الآن';
@@ -940,8 +940,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myCalls => 'الاستدعاءات';
 
   @override
-  String get noCallsToday =>
-      'لا يوجد استدعاء حاليًا. ستصلك التنبيهات هنا بملء الشاشة.';
+  String get noCallsToday => 'لا استدعاءات';
 
   @override
   String get requestAudience => 'طلب مقابلة';
@@ -953,7 +952,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myRequests => 'طلباتي';
 
   @override
-  String get noRequests => 'لم تقدم أي طلب بعد.';
+  String get noRequests => 'لا طلبات';
 
   @override
   String get audienceSubject => 'موضوع المقابلة';
@@ -1064,7 +1063,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get answered => 'تمت معالجتها';
 
   @override
-  String get noPendingAudiences => 'لا توجد طلبات في الانتظار.';
+  String get noPendingAudiences => 'لا طلبات في الانتظار';
 
   @override
   String requestedAt(String when) {
@@ -1272,7 +1271,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get withdrawInstruction => 'سحب التعليمة';
 
   @override
-  String get noOpenInstructions => 'لا شيء في الانتظار.';
+  String get noOpenInstructions => 'لا شيء في الانتظار';
 
   @override
   String get chooseRecipients => 'اختر شخصًا واحدًا على الأقل.';
@@ -1369,8 +1368,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notifAllClear =>
-      'كل شيء محدّث.\nستظهر هنا الطلبات الجديدة وتغييرات الأجندة.';
+  String get notifAllClear => 'كل شيء محدَّث';
 
   @override
   String get notifOpen => 'فتح';
@@ -1430,8 +1428,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get liveNow => 'جارٍ الآن';
 
   @override
-  String get noMeetings =>
-      'لا اجتماعات مقررة.\nادعُ إلى اجتماع: يتلقى كل مشارك الدعوة ويرد عليها.';
+  String get noMeetings => 'لا اجتماعات مقررة';
 
   @override
   String get meetingTitleLabel => 'موضوع الاجتماع';
@@ -1520,7 +1517,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get meetingCancelled => 'ملغى';
 
   @override
-  String get noDecisions => 'لم تُسجَّل أي قرارات بعد.';
+  String get noDecisions => 'لا قرارات';
 
   @override
   String get meetingInvitation => 'دعوة إلى اجتماع';
@@ -1629,7 +1626,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auditSearch => 'البحث في السجل';
 
   @override
-  String get auditEmpty => 'لا توجد إجراءات للعرض.';
+  String get auditEmpty => 'لا إجراءات';
 
   @override
   String get areaAgenda => 'الأجندة';
@@ -1762,7 +1759,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get devicesEmpty => 'لم يتصل أي جهاز لوحي بعد.';
+  String get devicesEmpty => 'لا جهاز لوحي متصل';
 
   @override
   String get devicesHint =>
@@ -1881,7 +1878,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get organSaved => 'تم حفظ الهيئة';
 
   @override
-  String get noOrgans => 'لا توجد هيئات بعد.';
+  String get noOrgans => 'لا توجد هيئات';
 
   @override
   String get outsideGuests => 'مدعوون من خارج الوزارة';
@@ -2046,7 +2043,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get briefFollowUp => 'متابعة التعليمات';
 
   @override
-  String get briefNoProgramme => 'لا مواعيد ولا اجتماعات اليوم.';
+  String get briefNoProgramme => 'يوم بلا مواعيد';
 
   @override
   String get briefCalm => 'لا شيء بانتظار قراركم، ولا تأخير. يومًا موفقًا.';
@@ -2407,14 +2404,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errFolderFrom => 'اختاروا المديرية المرسِلة';
 
   @override
-  String get foldersEmptyMinister => 'لا ملفات بانتظار التوقيع. المكتب خالٍ.';
+  String get foldersEmptyMinister => 'لا ملفات بانتظار التوقيع';
 
   @override
-  String get foldersEmptyHandBack => 'لا شيء للإرجاع حاليًا.';
+  String get foldersEmptyHandBack => 'لا شيء للإرجاع';
 
   @override
-  String get foldersEmptyDone =>
-      'لم يُرجَع أي ملف خلال الثلاثين يومًا الأخيرة.';
+  String get foldersEmptyDone => 'لم يُرجَع أي ملف';
 
   @override
   String get alertFolderVeryUrgent => 'ملف عاجل جدًا للتوقيع';
@@ -2583,7 +2579,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String foldersEmptyDesk(String head) {
-    return 'لا ملفات لدى $head. سجّلوا الملف التالي عند وصوله.';
+    return 'لا ملفات لدى $head';
   }
 
   @override
@@ -2651,13 +2647,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchKeysClose => 'إغلاق';
 
   @override
-  String get receivedNone => 'لم يُستقبل أحد بعد اليوم.';
+  String get receivedNone => 'لا أحد حاليًا';
 
   @override
   String get expectedToday => 'المنتظرون اليوم';
 
   @override
-  String get expectedNone => 'لا مواعيد أخرى اليوم.';
+  String get expectedNone => 'لا مواعيد أخرى';
 
   @override
   String expectedIn(String time) {
@@ -2760,13 +2756,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get homeCalmFree => 'لا شيء آخر في برنامج اليوم.';
+  String get homeCalmFree => 'انتهى برنامج اليوم';
 
   @override
   String get homeDecide => 'بانتظار قراركم';
 
   @override
-  String get homeDecideNone => 'كل شيء محدَّث. لا شيء بانتظار قراركم.';
+  String get homeDecideNone => 'كل شيء محدَّث';
 
   @override
   String homeDecideMore(int count) {
@@ -2777,7 +2773,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeToday => 'اليوم';
 
   @override
-  String get homeTodayEmpty => 'لا مواعيد ولا اجتماعات اليوم.';
+  String get homeTodayEmpty => 'يوم بلا مواعيد';
 
   @override
   String get homeReply => 'الرد';
@@ -3361,7 +3357,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callsRecent => 'الأخيرة';
 
   @override
-  String get callsEmpty => 'لا مكالمات خلال الأيام السبعة الماضية.';
+  String get callsEmpty => 'لا مكالمات حديثة';
 
   @override
   String get callBack => 'معاودة الاتصال';
@@ -3423,8 +3419,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navAccountsShort => 'الحسابات';
 
   @override
-  String get loadError =>
-      'تعذّر تحميل هذه البيانات\nتحقّق من الاتصال بالخادم ثم أعد المحاولة.';
+  String get loadError => 'تعذّر التحميل\nتحقّق من الاتصال ثم أعد المحاولة.';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -3676,9 +3671,9 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count بانتظار الرمز',
-      one: 'حساب واحد بانتظار الرمز',
-      zero: 'الكل مسجَّل',
+      other: '$count أجهزة لوحية في انتظار الرمز',
+      one: 'جهاز لوحي واحد في انتظار الرمز',
+      zero: 'كلها مفعّلة',
     );
     return '$_temp0';
   }
@@ -3698,7 +3693,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminModulesOn => 'الوحدات المفعّلة';
 
   @override
-  String get adminAllModules => 'كل الوحدات';
+  String get adminAllModules => 'كلها مفعّلة';
 
   @override
   String adminModulesOffCount(int count) {
@@ -3712,10 +3707,23 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get adminActionsToday => 'إجراءات اليوم';
+  String get adminLastBackup => 'آخر نسخة احتياطية';
 
   @override
-  String get adminInJournal => 'مسجّلة في السجل';
+  String get adminBackupToday => 'اليوم، بنجاح';
+
+  @override
+  String get adminBackupNone => 'مع خادم الوزارة';
+
+  @override
+  String adminOffline(int count) {
+    return '$count غير متصلة';
+  }
+
+  @override
+  String adminOneModuleOff(String name) {
+    return 'معطّلة: $name';
+  }
 
   @override
   String get adminRecentActivity => 'آخر النشاطات';
@@ -3724,13 +3732,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminFullJournal => 'السجل الكامل';
 
   @override
-  String get adminNoDevices => 'لا يوجد جهاز مسجَّل حالياً.';
-
-  @override
   String get adminCreateAccount => 'إنشاء حساب';
-
-  @override
-  String get adminNoActivity => 'لا شيء في السجل اليوم.';
 
   @override
   String get moreActions => 'إجراءات أخرى';
@@ -3917,7 +3919,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speechesReady => 'جاهزة';
 
   @override
-  String get speechesNone => 'لا خطابات منتظرة في الأسابيع الثلاثة القادمة';
+  String get speechesNone => 'لا خطابات منتظرة';
 
   @override
   String get speechReady => 'جاهز';
@@ -4016,7 +4018,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get programmeBusy => 'مشغول';
 
   @override
-  String get programmeEmpty => 'لا شيء مبرمج في الأسابيع الثلاثة القادمة';
+  String get programmeEmpty => 'لا شيء مبرمج';
 
   @override
   String get voiceInstruction => 'تعليمات صوتية';
@@ -4442,7 +4444,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get boxWaitingAbout => 'من ينتظر ومنذ متى';
 
   @override
-  String get boxWaitingNone => 'لا أحد ينتظر.';
+  String get boxWaitingNone => 'لا أحد في الانتظار';
 
   @override
   String get boxPeopleAbout => 'استدعاء أحد المعاونين إلى مكتبك';
@@ -4463,7 +4465,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get boxNextAbout => 'ما ينتظرك بعد اليوم';
 
   @override
-  String get boxNextNone => 'لا شيء مبرمج حاليًا.';
+  String get boxNextNone => 'لا شيء مبرمج';
 
   @override
   String get boxMonth => 'الشهر';
@@ -4478,5 +4480,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get boxInstructionsAbout => 'تقدم تعليماتك، والمتأخرة أولاً';
 
   @override
-  String get boxInstructionsNone => 'لا توجد تعليمات قيد التنفيذ.';
+  String get boxInstructionsNone => 'لا توجد تعليمات قيد التنفيذ';
+
+  @override
+  String devicesOfTotal(int online, int total) {
+    return '$online من $total';
+  }
+
+  @override
+  String get accountYou => 'أنت';
+
+  @override
+  String get copyCode => 'نسخ الرمز';
+
+  @override
+  String get codeCopied => 'تم نسخ الرمز';
 }

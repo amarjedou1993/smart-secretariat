@@ -95,7 +95,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allCategories => 'Tous';
 
   @override
-  String get noResults => 'Aucune personne ne correspond à cette recherche.';
+  String get noResults => 'Aucun résultat';
 
   @override
   String peopleCount(int count) {
@@ -461,7 +461,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editAppointment => 'Modifier le rendez-vous';
 
   @override
-  String get noAppointments => 'Aucun rendez-vous ce jour.';
+  String get noAppointments => 'Aucun rendez-vous';
 
   @override
   String get visitorNameLabel => 'Nom du visiteur';
@@ -548,7 +548,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get giveAppointment => 'Donner un rendez-vous';
 
   @override
-  String get emptyQueue => 'Personne n\'attend pour le moment.';
+  String get emptyQueue => 'Personne n\'attend';
 
   @override
   String get ministerAvailable => 'Disponible';
@@ -851,7 +851,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get withdrawSummon => 'Retirer';
 
   @override
-  String get noSummons => 'Aucune convocation aujourd\'hui.';
+  String get noSummons => 'Aucune convocation';
 
   @override
   String get openSummons => 'En cours';
@@ -865,8 +865,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get summonFromDirectory =>
-      'Pour convoquer quelqu\'un, ouvrez sa fiche dans l\'annuaire.';
+  String get summonFromDirectory => 'Choisissez une personne dans l\'annuaire.';
 
   @override
   String get summonReplyTitle => 'Réponse à la convocation';
@@ -900,7 +899,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get upNext => 'Programme du jour';
 
   @override
-  String get noMoreToday => 'Plus aucun rendez-vous aujourd\'hui.';
+  String get noMoreToday => 'Plus de rendez-vous';
 
   @override
   String get now => 'Maintenant';
@@ -949,8 +948,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myCalls => 'Convocations';
 
   @override
-  String get noCallsToday =>
-      'Aucune convocation pour le moment. Vous serez alerté ici, en plein écran.';
+  String get noCallsToday => 'Aucune convocation';
 
   @override
   String get requestAudience => 'Demander une audience';
@@ -963,7 +961,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myRequests => 'Mes demandes';
 
   @override
-  String get noRequests => 'Vous n\'avez fait aucune demande.';
+  String get noRequests => 'Aucune demande';
 
   @override
   String get audienceSubject => 'Objet de l\'audience';
@@ -1074,7 +1072,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get answered => 'Traitées';
 
   @override
-  String get noPendingAudiences => 'Aucune demande en attente.';
+  String get noPendingAudiences => 'Aucune demande en attente';
 
   @override
   String requestedAt(String when) {
@@ -1283,7 +1281,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get withdrawInstruction => 'Retirer l\'instruction';
 
   @override
-  String get noOpenInstructions => 'Rien en attente.';
+  String get noOpenInstructions => 'Rien en attente';
 
   @override
   String get chooseRecipients => 'Choisissez au moins une personne.';
@@ -1383,8 +1381,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get notifAllClear =>
-      'Tout est à jour.\nLes nouvelles demandes et les changements d\'agenda apparaîtront ici.';
+  String get notifAllClear => 'Tout est à jour';
 
   @override
   String get notifOpen => 'Ouvrir';
@@ -1442,8 +1439,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get liveNow => 'En cours';
 
   @override
-  String get noMeetings =>
-      'Aucune réunion prévue.\nConvoquez une réunion : chaque participant reçoit l\'invitation et répond.';
+  String get noMeetings => 'Aucune réunion prévue';
 
   @override
   String get meetingTitleLabel => 'Objet de la réunion';
@@ -1534,7 +1530,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meetingCancelled => 'Annulée';
 
   @override
-  String get noDecisions => 'Aucune décision notée pour l\'instant.';
+  String get noDecisions => 'Aucune décision';
 
   @override
   String get meetingInvitation => 'Invitation à une réunion';
@@ -1640,7 +1636,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get auditSearch => 'Rechercher dans le journal';
 
   @override
-  String get auditEmpty => 'Aucune action à afficher.';
+  String get auditEmpty => 'Aucune action';
 
   @override
   String get areaAgenda => 'Agenda';
@@ -1773,7 +1769,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get devicesEmpty => 'Aucune tablette n\'a encore été connectée.';
+  String get devicesEmpty => 'Aucune tablette connectée';
 
   @override
   String get devicesHint =>
@@ -1892,7 +1888,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get organSaved => 'Organisme enregistré';
 
   @override
-  String get noOrgans => 'Aucun organisme pour l\'instant.';
+  String get noOrgans => 'Aucun organisme';
 
   @override
   String get outsideGuests => 'Invités extérieurs';
@@ -2045,7 +2041,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get briefFollowUp => 'Suivi des instructions';
 
   @override
-  String get briefNoProgramme => 'Aucun rendez-vous ni réunion aujourd\'hui.';
+  String get briefNoProgramme => 'Journée libre';
 
   @override
   String get briefCalm =>
@@ -2402,14 +2398,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errFolderFrom => 'Choisissez la direction qui l\'envoie';
 
   @override
-  String get foldersEmptyMinister =>
-      'Aucun parapheur en attente. Le bureau est dégagé.';
+  String get foldersEmptyMinister => 'Aucun parapheur en attente';
 
   @override
-  String get foldersEmptyHandBack => 'Rien à rendre pour le moment.';
+  String get foldersEmptyHandBack => 'Rien à rendre';
 
   @override
-  String get foldersEmptyDone => 'Aucun parapheur rendu ces 30 derniers jours.';
+  String get foldersEmptyDone => 'Aucun parapheur rendu';
 
   @override
   String get alertFolderVeryUrgent => 'Parapheur très urgent';
@@ -2566,7 +2561,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String foldersEmptyDesk(String head) {
-    return 'Aucun parapheur chez le $head. Enregistrez le prochain à son arrivée.';
+    return 'Aucun parapheur chez le $head';
   }
 
   @override
@@ -2634,13 +2629,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchKeysClose => 'fermer';
 
   @override
-  String get receivedNone => 'Personne n\'a encore été reçu aujourd\'hui.';
+  String get receivedNone => 'Personne pour l\'instant';
 
   @override
   String get expectedToday => 'Attendus aujourd\'hui';
 
   @override
-  String get expectedNone => 'Plus aucun rendez-vous aujourd\'hui.';
+  String get expectedNone => 'Plus de rendez-vous';
 
   @override
   String expectedIn(String time) {
@@ -2740,14 +2735,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get homeCalmFree => 'Plus rien au programme aujourd\'hui.';
+  String get homeCalmFree => 'Programme terminé';
 
   @override
   String get homeDecide => 'À décider';
 
   @override
-  String get homeDecideNone =>
-      'Tout est à jour. Rien n\'attend votre décision.';
+  String get homeDecideNone => 'Tout est à jour';
 
   @override
   String homeDecideMore(int count) {
@@ -2758,7 +2752,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeToday => 'Aujourd\'hui';
 
   @override
-  String get homeTodayEmpty => 'Aucun rendez-vous ni réunion aujourd\'hui.';
+  String get homeTodayEmpty => 'Journée libre';
 
   @override
   String get homeReply => 'Répondre';
@@ -3342,7 +3336,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get callsRecent => 'Récents';
 
   @override
-  String get callsEmpty => 'Aucun appel ces 7 derniers jours.';
+  String get callsEmpty => 'Aucun appel récent';
 
   @override
   String get callBack => 'Rappeler';
@@ -3406,7 +3400,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loadError =>
-      'Impossible de charger ces données\nVérifiez la connexion au serveur, puis réessayez.';
+      'Impossible de charger\nVérifiez la connexion, puis réessayez.';
 
   @override
   String get retry => 'Réessayer';
@@ -3662,9 +3656,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count en attente de code',
-      one: '1 en attente de code',
-      zero: 'Tous enrôlés',
+      other: '$count tablettes en attente de code',
+      one: '1 tablette en attente de code',
+      zero: 'Tous activés',
     );
     return '$_temp0';
   }
@@ -3684,7 +3678,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get adminModulesOn => 'Modules activés';
 
   @override
-  String get adminAllModules => 'Tous les modules';
+  String get adminAllModules => 'Tous activés';
 
   @override
   String adminModulesOffCount(int count) {
@@ -3698,10 +3692,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get adminActionsToday => 'Actions aujourd\'hui';
+  String get adminLastBackup => 'Dernière sauvegarde';
 
   @override
-  String get adminInJournal => 'Inscrites au journal';
+  String get adminBackupToday => 'Aujourd\'hui, réussie';
+
+  @override
+  String get adminBackupNone => 'Avec le serveur du ministère';
+
+  @override
+  String adminOffline(int count) {
+    return '$count hors ligne';
+  }
+
+  @override
+  String adminOneModuleOff(String name) {
+    return '$name désactivé';
+  }
 
   @override
   String get adminRecentActivity => 'Activité récente';
@@ -3710,13 +3717,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get adminFullJournal => 'Journal complet';
 
   @override
-  String get adminNoDevices => 'Aucun appareil enrôlé pour l\'instant.';
-
-  @override
   String get adminCreateAccount => 'Créer un compte';
-
-  @override
-  String get adminNoActivity => 'Rien au journal aujourd\'hui.';
 
   @override
   String get moreActions => 'Plus d\'actions';
@@ -3908,8 +3909,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speechesReady => 'Prêts';
 
   @override
-  String get speechesNone =>
-      'Aucun discours attendu ces trois prochaines semaines';
+  String get speechesNone => 'Aucun discours attendu';
 
   @override
   String get speechReady => 'Prêt';
@@ -4008,7 +4008,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get programmeBusy => 'Occupé';
 
   @override
-  String get programmeEmpty => 'Rien de prévu ces trois prochaines semaines';
+  String get programmeEmpty => 'Rien de prévu';
 
   @override
   String get voiceInstruction => 'Instruction vocale';
@@ -4426,7 +4426,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boxWaitingAbout => 'Qui attend, et depuis quand';
 
   @override
-  String get boxWaitingNone => 'Personne n\'attend.';
+  String get boxWaitingNone => 'Personne n\'attend';
 
   @override
   String get boxPeopleAbout => 'Appeler un collaborateur dans votre bureau';
@@ -4447,7 +4447,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get boxNextAbout => 'Ce qui vous attend après aujourd\'hui';
 
   @override
-  String get boxNextNone => 'Rien de prévu pour l\'instant.';
+  String get boxNextNone => 'Rien de prévu';
 
   @override
   String get boxMonth => 'Mois';
@@ -4463,5 +4463,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Où en sont vos instructions, les retards d\'abord';
 
   @override
-  String get boxInstructionsNone => 'Aucune instruction en cours.';
+  String get boxInstructionsNone => 'Aucune instruction en cours';
+
+  @override
+  String devicesOfTotal(int online, int total) {
+    return '$online sur $total';
+  }
+
+  @override
+  String get accountYou => 'Vous';
+
+  @override
+  String get copyCode => 'Copier le code';
+
+  @override
+  String get codeCopied => 'Code copié';
 }

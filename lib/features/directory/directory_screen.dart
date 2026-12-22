@@ -115,15 +115,18 @@ class _OpenPosts extends StatelessWidget {
                   Divider(
                     height: 1,
                     thickness: 1,
-                    indent: _rowIndent,
+                    indent: Space.m,
                     endIndent: Space.m,
                     color: Palette.line,
                   ),
                 _ContactRow(
-                  avatar: Icon(
-                    AppIcons.userCircleDashed,
-                    size: 48,
-                    color: Palette.placeholder,
+                  avatar: SizedBox(
+                    width: 32,
+                    child: Icon(
+                      AppIcons.userCircleDashed,
+                      size: 28,
+                      color: Palette.muted,
+                    ),
                   ),
                   title: ar ? o.post.titleAr : o.post.titleFr,
                   detail: ar ? o.directorate.nameAr : o.directorate.nameFr,
@@ -195,7 +198,7 @@ class _ContactRow extends StatelessWidget {
                       children: [
                         Text(
                           isolate(title),
-                          maxLines: 2,
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: text.titleMedium?.copyWith(
                             fontSize: 15,
@@ -206,7 +209,7 @@ class _ContactRow extends StatelessWidget {
                         if (detail != null)
                           Text(
                             detail!,
-                            maxLines: 2,
+                            maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(height: 1.35),
                           ),
@@ -539,7 +542,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                     detail: [
                       if (o.headName != null) isolate(o.headName!),
                       l.organPeople(o.people.length),
-                    ].join('  ·  '),
+                    ].join(' · '),
                     trailing: const _Chevron(),
                     semanticLabel: o.name(ar),
                     onTap: () => showOrganSheet(context, o),
@@ -587,30 +590,53 @@ class _Chip extends StatelessWidget {
                   duration: const Duration(milliseconds: 180),
                   height: 40,
                   alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                  padding: const EdgeInsetsDirectional.only(
+                    start: Space.m,
+                    end: Space.s,
+                  ),
                   decoration: BoxDecoration(
                     color: selected ? Palette.ink : Palette.card,
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: Text.rich(
-                    TextSpan(
-                      text: label,
-                      children: [
-                        TextSpan(
-                          text: '  $count',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: selected ? Palette.onInk : Palette.text,
+                          fontSize: 14,
+                          height: 1.2,
+                          letterSpacing:
+                              Directionality.of(context) == TextDirection.rtl
+                              ? 0
+                              : -.2,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(width: Space.s),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 24),
+                        height: 24,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(99),
+                          color: selected
+                              ? Color.lerp(Palette.ink, Palette.hero, .34)
+                              : Palette.inner,
+                        ),
+                        child: Text(
+                          '$count',
                           style: TextStyle(
-                            fontWeight: FontWeight.w500,
-                            color: selected ? Palette.onInk : Palette.muted,
+                            color: selected ? Palette.onInk : Palette.text,
+                            fontSize: 13,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                    style: TextStyle(
-                      color: selected ? Palette.onInk : Palette.text,
-                      fontSize: 14,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

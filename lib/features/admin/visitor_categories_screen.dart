@@ -28,93 +28,120 @@ class VisitorCategoriesScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final items = ref.watch(visitorCategoriesProvider).value ?? const [];
 
+    final phone = isPhoneWidth(context);
+    final add = PillButton(
+      label: l.addVisitorCategory,
+      icon: const Icon(AppIcons.plus, size: 20),
+      onPressed: () => _edit(context, null),
+    );
     return AppShell(
       location: '/admin/visitor-categories',
       title: l.visitorCategoriesTitle,
       subtitle: l.visitorCategoriesSubtitle,
-      actions: [
-        PillButton(
-          label: l.addVisitorCategory,
-          icon: const Icon(AppIcons.plus, size: 20),
-          height: 44,
-          onPressed: () => _edit(context, null),
-        ),
-      ],
-      child: TableFrame(
-        columns: [
-          TCol(l.colCategory, flex: 3),
-          TCol(l.priorityLabel, flex: 2, minWidth: 520),
-          TCol(l.alertLabel, flex: 2, end: isPhoneWidth(context)),
-          TCol(l.colOptions, flex: 3, minWidth: 820),
-        ],
-        rowCount: items.length,
-        onTapRow: (r) => _edit(context, items[r]),
-        cell: (context, r, c) {
-          final cat = items[r];
-          return switch (c) {
-            0 => Row(
+      actions: phone ? const [] : [add],
+      child: phone
+          ? PageListView(
+              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: categoryColor(cat).withValues(alpha: .14),
-                    border: Border.all(
-                      color: categoryColor(cat).withValues(alpha: .6),
-                    ),
+                PageTools([add]),
+                BoxSection(
+                  rows: true,
+                  heading: SectionHeading(
+                    label: l.categoriesTab,
+                    count: items.length,
+                    tone: BoxTone.waiting,
+                    icon: AppIconsFill.identificationBadge,
                   ),
-                  child: Icon(
-                    categoryIcon(cat),
-                    size: 20,
-                    color: categoryColor(cat),
-                  ),
-                ),
-                const SizedBox(width: Space.m),
-                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(cat.nameFr, style: text.titleMedium),
-                      Text(
-                        cat.nameAr,
-                        style: text.bodySmall?.copyWith(
-                          fontFamily: Fonts.arabic,
+                      for (final (i, c) in items.indexed)
+                        GroupedItem(
+                          index: i,
+                          child: _PhoneCategory(
+                            category: c,
+                            onTap: () => _edit(context, c),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
               ],
-            ),
-            1 => PriorityDots(value: cat.priority),
-            2 => Pill(
-              label: alertName(l, cat.alert),
-              color: categoryColor(cat),
-              filled: cat.alert == AlertStyle.special,
-            ),
-            _ => Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (cat.bypassDoNotDisturb)
-                  Pill(
-                    label: l.bypassDndShort,
-                    icon: AppIcons.bellSimpleSlash,
-                    color: Palette.muted,
-                  ),
-                if (cat.notifySecretariatOnReschedule)
-                  Pill(
-                    label: l.notifyRescheduleShort,
-                    icon: AppIcons.clockClockwise,
-                    color: Palette.muted,
-                  ),
+            )
+          : TableFrame(
+              columns: [
+                TCol(l.colCategory, flex: 3),
+                TCol(l.priorityLabel, flex: 2, minWidth: 520),
+                TCol(l.alertLabel, flex: 2),
+                TCol(l.colOptions, flex: 3, minWidth: 820),
               ],
+              rowCount: items.length,
+              onTapRow: (r) => _edit(context, items[r]),
+              cell: (context, r, c) {
+                final cat = items[r];
+                return switch (c) {
+                  0 => Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: categoryColor(cat).withValues(alpha: .14),
+                          border: Border.all(
+                            color: categoryColor(cat).withValues(alpha: .6),
+                          ),
+                        ),
+                        child: Icon(
+                          categoryIcon(cat),
+                          size: 20,
+                          color: categoryColor(cat),
+                        ),
+                      ),
+                      const SizedBox(width: Space.m),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(cat.nameFr, style: text.titleMedium),
+                            Text(
+                              cat.nameAr,
+                              style: text.bodySmall?.copyWith(
+                                fontFamily: Fonts.arabic,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  1 => PriorityDots(value: cat.priority),
+                  2 => Pill(
+                    label: alertName(l, cat.alert),
+                    color: categoryColor(cat),
+                    filled: cat.alert == AlertStyle.special,
+                  ),
+                  _ => Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      if (cat.bypassDoNotDisturb)
+                        Pill(
+                          label: l.bypassDndShort,
+                          icon: AppIcons.bellSimpleSlash,
+                          color: Palette.muted,
+                        ),
+                      if (cat.notifySecretariatOnReschedule)
+                        Pill(
+                          label: l.notifyRescheduleShort,
+                          icon: AppIcons.clockClockwise,
+                          color: Palette.muted,
+                        ),
+                    ],
+                  ),
+                };
+              },
             ),
-          };
-        },
-      ),
     );
   }
 
@@ -122,6 +149,67 @@ class VisitorCategoriesScreen extends ConsumerWidget {
     context: context,
     builder: (_) => _Editor(existing: c),
   );
+}
+
+class _PhoneCategory extends StatelessWidget {
+  const _PhoneCategory({required this.category, required this.onTap});
+  final VisitorCategory category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final c = category;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                IconBadge(categoryIcon(c), color: categoryColor(c), size: 40),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isArabic(context) ? c.nameAr : c.nameFr,
+                        style: text.titleMedium?.copyWith(fontSize: 15),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      PriorityDots(value: c.priority),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.s),
+                Pill(label: alertName(l, c.alert), color: categoryColor(c)),
+              ],
+            ),
+            if (c.notifySecretariatOnReschedule) ...[
+              const SizedBox(height: Space.sm),
+              Row(
+                children: [
+                  Icon(
+                    AppIcons.arrowsLeftRight,
+                    size: 16,
+                    color: Palette.muted,
+                  ),
+                  const SizedBox(width: Space.s),
+                  Expanded(
+                    child: Text(l.notifyRescheduleShort, style: text.bodySmall),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 String alertName(AppLocalizations l, AlertStyle a) => switch (a) {
@@ -143,15 +231,12 @@ class PriorityDots extends StatelessWidget {
       children: [
         for (var i = 1; i <= 5; i++)
           Container(
-            width: 10,
-            height: 10,
+            width: 8,
+            height: 8,
             margin: const EdgeInsetsDirectional.only(end: 5),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: i <= value ? Palette.gold : Colors.transparent,
-              border: Border.all(
-                color: i <= value ? Palette.gold : Palette.line,
-              ),
+              color: i <= value ? Palette.ink : Palette.border,
             ),
           ),
       ],

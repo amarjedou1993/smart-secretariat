@@ -11,7 +11,6 @@ import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_menu.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
@@ -182,11 +181,7 @@ class _Queue extends ConsumerWidget {
           else if (waiting.isEmpty)
             SliverToBoxAdapter(
               child: _Frame(
-                child: EmptyState(
-                  icon: AppIcons.couch,
-                  message: l.emptyQueue,
-                  art: EmptyArt.tea,
-                ),
+                child: EmptyState(icon: AppIcons.couch, message: l.emptyQueue),
               ),
             )
           else
@@ -225,7 +220,7 @@ class _Queue extends ConsumerWidget {
                     child: VisitCard(
                       visit: v,
                       position: i + 1,
-                      dragHandle: canReorder && !touch && waiting.length > 1
+                      dragHandle: canReorder && waiting.length > 1
                           ? ReorderableDragStartListener(
                               index: i,
                               child: MouseRegion(
@@ -532,7 +527,7 @@ class VisitCard extends ConsumerWidget {
                                               category,
                                               detail: v.categoryDetail,
                                             ),
-                                          ].join('  ·  '),
+                                          ].join(' · '),
                                           // Two lines: a long organisation
                                           // would otherwise be cut mid-word.
                                           maxLines: 2,
@@ -568,7 +563,7 @@ class VisitCard extends ConsumerWidget {
                                       ),
                                     ],
                                   ),
-                                  ?dragHandle,
+                                  dragHandle ?? const SizedBox(width: Space.s),
                                 ],
                               ),
                               if (first) ...[
@@ -1174,23 +1169,7 @@ class _Received extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (visits.isEmpty)
-            _Frame(
-              child: Padding(
-                padding: const EdgeInsets.all(Space.m),
-                child: Row(
-                  children: [
-                    Icon(AppIcons.coffee, size: 20, color: Palette.muted),
-                    const SizedBox(width: Space.sm),
-                    Expanded(
-                      child: Text(
-                        l.receivedNone,
-                        style: text.bodyMedium?.copyWith(color: Palette.muted),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
+            _Frame(child: _NoneYet(AppIcons.coffee, l.receivedNone))
           else
             _Frame(
               child: ShowMore<Visit>(
@@ -1302,13 +1281,7 @@ class _Expected extends ConsumerWidget {
         children: [
           _Frame(
             child: next.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.all(Space.m),
-                    child: Text(
-                      l.expectedNone,
-                      style: text.bodyMedium?.copyWith(color: Palette.muted),
-                    ),
-                  )
+                ? _NoneYet(AppIcons.sunHorizon, l.expectedNone)
                 : Column(
                     children: [
                       for (var i = 0; i < next.length && i < 6; i++) ...[
@@ -1329,21 +1302,22 @@ class _Expected extends ConsumerWidget {
                               Text(
                                 hm(context, next[i].start),
                                 style: text.titleSmall?.copyWith(
-                                  color: i == 0 ? Palette.text : Palette.text,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: Space.sm),
+                              const SizedBox(width: Space.m),
                               Icon(
                                 categoryIcon(categories[next[i].categoryId]),
-                                size: 16,
+                                size: 18,
                                 color: categoryColor(
                                   categories[next[i].categoryId],
                                 ),
                               ),
-                              const SizedBox(width: Space.s),
+                              const SizedBox(width: Space.sm),
                               // The countdown sits under the name, so a
                               // long name is never cut for it.
                               Expanded(
@@ -1352,7 +1326,10 @@ class _Expected extends ConsumerWidget {
                                   children: [
                                     NameText(
                                       next[i].visitorName,
-                                      style: text.bodyMedium,
+                                      style: text.bodyMedium?.copyWith(
+                                        fontSize: 15,
+                                        height: 1.4,
+                                      ),
                                     ),
                                     if (i == 0)
                                       Text(
@@ -1360,7 +1337,7 @@ class _Expected extends ConsumerWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: text.bodySmall?.copyWith(
-                                          color: Palette.gold,
+                                          color: Palette.text,
                                         ),
                                       ),
                                   ],
@@ -1397,3 +1374,28 @@ int? _ticket(WidgetRef ref, Visit v) =>
     ref.watch(moduleOnProvider(AppModule.wall))
     ? ref.watch(ticketsProvider)[v.id]
     : null;
+
+/// One quiet line where a short list has nothing yet.
+class _NoneYet extends StatelessWidget {
+  const _NoneYet(this.icon, this.words);
+  final IconData icon;
+  final String words;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(Space.m),
+    child: Row(
+      children: [
+        IconBadge(icon, size: 40),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: Text(
+            words,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Palette.muted),
+          ),
+        ),
+      ],
+    ),
+  );
+}

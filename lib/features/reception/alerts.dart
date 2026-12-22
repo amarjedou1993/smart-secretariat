@@ -582,7 +582,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
       }
       final body =
           '${m.title}\n\u2068${dayAndTime(context, m.start)}\u2069'
-          '${m.location == null ? '' : '  ·  ${m.location}'}';
+          '${m.location == null ? '' : ' · ${m.location}'}';
       HapticFeedback.heavyImpact();
       _sounds.ring(m.urgent ? AlertType.urgent : AlertType.update);
       ref.read(devicePresenceProvider).notify(title, body);

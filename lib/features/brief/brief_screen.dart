@@ -167,10 +167,16 @@ class _MastheadState extends ConsumerState<_Masthead> {
         AppIcons.calendarBlank,
         b.appointments.length,
         l.briefFactAppointments,
-        Palette.gold,
+        Palette.muted,
         '/agenda',
       ),
-      _Fact(AppIcons.crown, b.vip.length, l.briefFactVip, _vipGold, '/agenda'),
+      _Fact(
+        AppIcons.crown,
+        b.vip.length,
+        l.briefFactVip,
+        Palette.muted,
+        '/agenda',
+      ),
       _Fact(
         AppIcons.usersFour,
         b.meetings.length,
@@ -215,7 +221,6 @@ class _MastheadState extends ConsumerState<_Masthead> {
         color: Palette.hero,
         borderRadius: BorderRadius.circular(Radii.box),
         border: Scheme.current.isDark ? Border.all(color: Palette.edge) : null,
-        boxShadow: Elevation.lifted,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,17 +413,17 @@ class _RibbonPainter extends CustomPainter {
       final isVip = vipTimes.contains(t);
       canvas.drawCircle(
         Offset(_x(t, w), y),
-        isVip ? 7 : 5,
+        isVip ? 8 : 6,
         Paint()..color = isVip ? accent : onInk,
       );
       if (isVip) {
         canvas.drawCircle(
           Offset(_x(t, w), y),
-          10,
+          10.5,
           Paint()
-            ..color = accent.withValues(alpha: .35)
+            ..color = accent
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 2,
+            ..strokeWidth = 1.5,
         );
       }
     }
@@ -547,8 +552,12 @@ class _Panel extends StatelessWidget {
     required this.title,
     required this.children,
     this.route,
+    this.count,
     required this.tone,
   });
+
+  /// Beside the title when no page holds the rest.
+  final int? count;
 
   final IconData icon;
   final String title;
@@ -568,22 +577,34 @@ class _Panel extends StatelessWidget {
             tone: tone,
             icon: icon,
             trailing: route == null
-                ? null
+                ? (count == null || count == 0
+                      ? null
+                      : Text(
+                          '$count',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: Palette.muted),
+                        ))
                 : LinkButton(
                     label: l.seeAll,
                     onPressed: () => context.go(route!),
                   ),
           ),
         ),
-        const SizedBox(height: Space.s),
+        SizedBox(height: route == null ? Space.sm : Space.xs),
         GlassCard(
           padding: EdgeInsets.symmetric(
             horizontal: isPhoneWidth(context) ? Space.m : Space.card,
-            vertical: Space.sm,
+            vertical: Space.xs,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+            children: [
+              for (final (i, c) in children.indexed) ...[
+                if (i > 0 && c is _LineRow)
+                  Divider(height: 1, thickness: 1, color: Palette.line),
+                c,
+              ],
+            ],
           ),
         ),
       ],
@@ -610,7 +631,7 @@ class _ProgrammeCard extends ConsumerWidget {
       route: '/agenda',
       children: [
         if (items.isEmpty)
-          _Quiet(l.briefNoProgramme)
+          EmptyState(icon: AppIcons.sunHorizon, message: l.briefNoProgramme)
         else
           for (var i = 0; i < items.length; i++)
             _ProgrammeRow(
@@ -787,14 +808,14 @@ class _DecideCard extends StatelessWidget {
     final rows = <Widget>[
       for (final r in b.requests.take(4))
         _LineRow(
-          icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
-          color: r.urgent ? _late : Palette.accent,
+          icon: AppIcons.handWaving,
+          color: r.urgent ? _late : Palette.info,
+          kicker: r.isMeeting ? l.homeKindMeetingRequest : l.homeKindAudience,
           title: r.subject,
           detail: [
             r.fromName,
-            if (r.isMeeting) l.meetingRequestBadge,
+            waitedFor(l, b.now.difference(r.createdAt)),
           ].map(isolate).join(' · '),
-          tag: r.urgent ? l.audienceUrgent : null,
           onTap: () => context.go('/audiences'),
         ),
       for (final i in b.toValidate.take(3))
@@ -802,15 +823,17 @@ class _DecideCard extends StatelessWidget {
           icon: AppIcons.sealCheck,
           color: _calm,
           title: instructionName(l, i),
-          detail: '${l.briefToValidate} · ${i.toName}',
+          kicker: l.briefToValidate,
+          detail: i.toName,
           onTap: () => context.go('/instructions'),
         ),
       for (final d in b.decisions.take(3))
         _LineRow(
-          icon: AppIcons.gavel,
-          color: Palette.gold,
+          icon: AppIcons.usersFour,
+          color: Palette.accent,
+          kicker: l.briefDecisionToAssign,
           title: d.decision.text,
-          detail: '${l.briefDecisionToAssign} · ${d.meeting.title}',
+          detail: d.meeting.title,
           onTap: () => context.go('/meetings'),
         ),
     ];
@@ -818,7 +841,7 @@ class _DecideCard extends StatelessWidget {
       icon: AppIconsFill.scales,
       title: l.briefToDecide,
       tone: BoxTone.instructions,
-      route: b.requests.isEmpty ? null : '/audiences',
+      count: b.toDecide,
       children: rows.isEmpty ? [_Quiet(l.briefDecideCount(0))] : rows,
     );
   }
@@ -837,8 +860,12 @@ class _SignCard extends StatelessWidget {
     final rows = <Widget>[
       for (final f in b.folders.take(4))
         _LineRow(
-          icon: folderPriorityIcon(f.priority),
-          color: folderPriorityColor(f.priority),
+          icon: f.priority == FolderPriority.normal
+              ? AppIcons.signature
+              : folderPriorityIcon(f.priority),
+          color: f.priority == FolderPriority.normal
+              ? Palette.muted
+              : folderPriorityColor(f.priority),
           title: f.subject,
           // How long it waits first: the directorate is the long part.
           detail:
@@ -873,19 +900,22 @@ class _FollowCard extends StatelessWidget {
     final rows = <Widget>[
       for (final i in b.late.take(4))
         _LineRow(
-          icon: AppIcons.hourglassMedium,
+          icon: AppIcons.clipboardText,
           color: _late,
+          kicker: l.briefLateBy(
+            today.difference(DateUtils.dateOnly(i.dueAt!)).inDays,
+          ),
           title: instructionName(l, i),
-          detail:
-              '${i.toName} · ${l.briefLateBy(today.difference(DateTime(i.dueAt!.year, i.dueAt!.month, i.dueAt!.day)).inDays)}',
+          detail: i.toName,
           onTap: () => context.go('/instructions'),
         ),
       for (final i in b.dueToday.take(3))
         _LineRow(
-          icon: AppIcons.clock,
-          color: Palette.gold,
+          icon: AppIcons.clipboardText,
+          color: Palette.accent,
+          kicker: l.briefDueAt(hm(context, i.dueAt!)),
           title: instructionName(l, i),
-          detail: '${i.toName} · ${l.briefDueAt(hm(context, i.dueAt!))}',
+          detail: i.toName,
           onTap: () => context.go('/instructions'),
         ),
     ];
@@ -971,7 +1001,11 @@ class _LineRow extends StatelessWidget {
     required this.detail,
     required this.onTap,
     this.tag,
+    this.kicker,
   });
+
+  /// What it is, over the title (« Réunion demandée »).
+  final String? kicker;
 
   final IconData icon;
   final Color color;
@@ -988,16 +1022,33 @@ class _LineRow extends StatelessWidget {
       onTap: onTap,
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.s),
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
         child: Row(
           children: [
-            IconBadge(icon, color: color, size: 36),
-            const SizedBox(width: Space.s),
+            IconBadge(icon, color: color, size: 40),
+            const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  NameText(title, style: text.titleSmall, maxLines: 2),
+                  if (kicker != null)
+                    Text(
+                      kicker!.toUpperCase(),
+                      style: text.labelSmall?.copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: isArabic(context) ? 0 : 1,
+                      ),
+                    ),
+                  NameText(
+                    title,
+                    style: text.titleSmall?.copyWith(
+                      fontSize: 15,
+                      height: 1.35,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                  ),
                   // Phones: the urgency opens the second line, so the title
                   // keeps the whole width.
                   Text.rich(
@@ -1030,7 +1081,7 @@ class _LineRow extends StatelessWidget {
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft
                   : AppIcons.caretRight,
-              size: 16,
+              size: 18,
               color: Palette.muted,
             ),
           ],

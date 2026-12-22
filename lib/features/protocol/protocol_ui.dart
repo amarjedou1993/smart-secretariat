@@ -15,7 +15,6 @@ import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
@@ -35,9 +34,9 @@ IconData protocolIcon(ProtocolKind k) => switch (k) {
 };
 
 Color protocolColor(ProtocolKind k) => switch (k) {
-  ProtocolKind.holiday => Palette.gold,
-  ProtocolKind.nationalDay => Palette.text,
-  ProtocolKind.observance => Palette.muted,
+  ProtocolKind.holiday => Palette.accent,
+  ProtocolKind.nationalDay => Palette.info,
+  ProtocolKind.observance => Palette.violet,
 };
 
 String protocolKindName(AppLocalizations l, ProtocolKind k) => switch (k) {
@@ -585,7 +584,7 @@ class _ProtocolCalendarScreenState
             index: i.clamp(0, 6),
             child: BoxSection(
               rows: true,
-              heading: GroupTitle(e.key, count: e.value.length),
+              heading: GroupTitle(e.key),
               child: Column(
                 children: [
                   for (final (k, d) in e.value.indexed)
@@ -605,18 +604,19 @@ class _ProtocolCalendarScreenState
         ),
     ];
 
+    final phone = isPhoneWidth(context);
+    final add = widget.readOnly
+        ? null
+        : PillButton(
+            label: l.protocolAdd,
+            icon: const Icon(AppIcons.plus, size: 20),
+            onPressed: () => _edit(all),
+          );
     return AppShell(
       location: widget.readOnly ? '/protocol' : '/admin/protocol',
       title: l.protocolCalendar,
       subtitle: l.protocolCalendarSubtitle,
-      actions: [
-        if (!widget.readOnly)
-          PillButton(
-            label: l.protocolAdd,
-            icon: const Icon(AppIcons.plus, size: 20),
-            onPressed: () => _edit(all),
-          ),
-      ],
+      actions: [if (!phone) ?add],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
@@ -632,33 +632,35 @@ class _ProtocolCalendarScreenState
                     width: double.infinity,
                     onChanged: (_) => setState(() {}),
                   ),
-                  const SizedBox(height: Space.m),
-                  FadingRow(
+                  const SizedBox(height: Space.sm),
+                  if (phone && add != null) ...[
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: add,
+                    ),
+                    const SizedBox(height: Space.sm),
+                  ],
+                  ChipLines(
                     children: [
                       for (final k in [null, ...ProtocolKind.values])
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: Space.s,
+                        ChoiceChip(
+                          avatar: k == null
+                              ? null
+                              : Icon(
+                                  protocolIcon(k),
+                                  size: 16,
+                                  color: _kind == k
+                                      ? Palette.onInk
+                                      : Palette.text,
+                                ),
+                          label: Text(
+                            k == null
+                                ? '${l.allCategories} · ${all.length}'
+                                : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
                           ),
-                          child: ChoiceChip(
-                            avatar: k == null
-                                ? null
-                                : Icon(
-                                    protocolIcon(k),
-                                    size: 16,
-                                    color: _kind == k
-                                        ? Palette.onInk
-                                        : protocolColor(k),
-                                  ),
-                            label: Text(
-                              k == null
-                                  ? '${l.allCategories} · ${all.length}'
-                                  : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
-                            ),
-                            selected: _kind == k,
-                            showCheckmark: false,
-                            onSelected: (_) => setState(() => _kind = k),
-                          ),
+                          selected: _kind == k,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() => _kind = k),
                         ),
                     ],
                   ),
@@ -668,7 +670,6 @@ class _ProtocolCalendarScreenState
                       child: EmptyState(
                         icon: AppIcons.calendarStar,
                         message: l.protocolEmpty,
-                        art: EmptyArt.night,
                       ),
                     )
                   else
@@ -715,7 +716,6 @@ class _ProtocolRow extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final ar = isArabic(context);
-    final color = protocolColor(day.kind);
     final soon = date.difference(today).inDays <= 7;
     final adjust = ref.watch(settingsProvider.select((s) => s.hijriAdjust));
     final when = day.hijri
@@ -733,15 +733,13 @@ class _ProtocolRow extends ConsumerWidget {
               vertical: Space.sm,
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: color.withValues(alpha: .12),
+                DateLeaf(
+                  month: latinDigits(
+                    DateFormat.MMM(ar ? 'ar' : 'fr').format(date),
                   ),
-                  child: Icon(protocolIcon(day.kind), color: color, size: 20),
+                  day: date.day,
                 ),
                 const SizedBox(width: Space.m),
                 Expanded(
@@ -749,7 +747,8 @@ class _ProtocolRow extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       NameText(
-                        protocolTitle(l, day, ar),
+                        // The pill says it is a national day.
+                        day.name(ar),
                         maxLines: 2,
                         style: text.titleMedium?.copyWith(
                           fontSize: 15,
@@ -757,13 +756,26 @@ class _ProtocolRow extends ConsumerWidget {
                         ),
                       ),
                       Text(when, style: text.bodySmall),
+                      const SizedBox(height: Space.s),
+                      Wrap(
+                        spacing: Space.s,
+                        runSpacing: Space.xs,
+                        children: [
+                          Pill(
+                            label: protocolKindName(l, day.kind),
+                            icon: protocolIcon(day.kind),
+                            color: protocolColor(day.kind),
+                          ),
+                          if (soon)
+                            Pill(
+                              label: protocolWhen(l, date, today),
+                              color: Palette.accent,
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
-                if (soon) ...[
-                  const SizedBox(width: Space.s),
-                  Pill(label: protocolWhen(l, date, today)),
-                ],
               ],
             ),
           ),
@@ -874,7 +886,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                   avatar: Icon(
                     protocolIcon(k),
                     size: 16,
-                    color: _kind == k ? Palette.onInk : protocolColor(k),
+                    color: _kind == k ? Palette.onInk : Palette.text,
                   ),
                   label: Text(protocolKindName(l, k)),
                   selected: _kind == k,
@@ -959,7 +971,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
 
 String _dayDate(BuildContext context, DateTime d) {
   final s = latinDigits(
-    DateFormat.MMMMEEEEd(isArabic(context) ? 'ar' : 'fr').format(d),
+    DateFormat.yMMMMEEEEd(isArabic(context) ? 'ar' : 'fr').format(d),
   );
   return s[0].toUpperCase() + s.substring(1);
 }

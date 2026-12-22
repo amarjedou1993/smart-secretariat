@@ -477,6 +477,7 @@ class EventRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final e = event;
     final hours = text.titleMedium?.copyWith(
+      fontSize: 17,
       fontFamily: Fonts.serif,
       fontFeatures: serifFeatures,
     );
@@ -645,7 +646,11 @@ class EventDay extends ConsumerWidget {
       ),
       child: Text(
         DateUtils.isSameDay(day, now) ? facts([l.today, date]) : date,
-        style: Theme.of(context).textTheme.labelMedium,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: Palette.muted,
+        ),
       ),
     );
   }

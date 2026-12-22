@@ -116,11 +116,10 @@ class _TargetState extends ConsumerState<_Target> {
         ? (widget.tall || isLowScreen(context) ? l.bringInShort : l.bringInHint)
         : summonStatusName(l, open);
     final face = p == null
-        ? IconBadge(AppIcons.desk, size: widget.tall ? 40 : 44)
+        ? IconBadge(AppIcons.desk, size: widget.tall ? 36 : 44)
         : GoldAvatar(
             initials: p.initials,
-            // Its ring adds 4 on each side.
-            size: widget.tall ? 32 : 44,
+            size: widget.tall ? 36 : 44,
             photo: photoProvider(p.photoUrl),
           );
     final words = Column(
@@ -132,7 +131,7 @@ class _TargetState extends ConsumerState<_Target> {
           widget.tall ? '$title\n' : title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: text.titleSmall,
+          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         // Narrow tiles: the bell says « call », words come with an answer.
         if (!widget.tall || open != null)

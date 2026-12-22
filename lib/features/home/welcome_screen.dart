@@ -16,6 +16,7 @@ import '../../app/admin.dart';
 import '../../app/folders.dart';
 import '../../app/protocol.dart';
 import '../../app/providers.dart';
+import '../../app/summons.dart';
 import '../../app/reception.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
@@ -130,6 +131,15 @@ class WelcomeScreen extends ConsumerWidget {
           l.statOpenInstructions,
           '/instructions',
         ),
+      if (role?.canSummon ?? false)
+        (
+          AppIconsFill.megaphoneSimple,
+          (ref.watch(todaySummonsProvider).value ?? const [])
+              .where((s) => s.isOpen)
+              .length,
+          l.navSummons,
+          '/summons',
+        ),
       if (!(role?.handlesAudiences ?? false) || todayCount == null)
         (AppIconsFill.usersThree, people.length, l.statPeople, '/directory'),
       if (todayCount == null)
@@ -229,6 +239,7 @@ class WelcomeScreen extends ConsumerWidget {
                     name: firstName,
                     now: now,
                     initials: user?.initials ?? '',
+                    plain: isAdmin,
                   ),
                 ),
                 const SizedBox(height: Space.m),
@@ -326,20 +337,9 @@ class WelcomeScreen extends ConsumerWidget {
                       onAction: () => context.go('/agenda'),
                     ),
                     child: upcoming.isEmpty
-                        ? GlassCard(
-                            padding: EdgeInsets.all(Space.l),
-                            child: Row(
-                              children: [
-                                IconBadge(AppIcons.coffee),
-                                const SizedBox(width: Space.m),
-                                Expanded(
-                                  child: Text(
-                                    l.noMoreToday,
-                                    style: text.bodyLarge,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        ? EmptyState(
+                            icon: AppIcons.sunHorizon,
+                            message: l.noMoreToday,
                           )
                         : LayoutBuilder(
                             builder: (context, list) => SizedBox(
@@ -422,76 +422,78 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: phone ? Space.sm : Space.xl),
-                BoxSection(
-                  heading: _SectionTitle(
-                    tone: BoxTone.people,
-                    icon: AppIconsFill.usersThree,
-                    title: l.recentlyAdded,
-                    action: l.seeAll,
-                    onAction: () => context.go('/directory'),
-                  ),
-                  child: SizedBox(
-                    height: MediaQuery.textScalerOf(context).scale(56) + 80,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: people.length,
-                      itemBuilder: (context, i) {
-                        final p = people[i];
-                        final ar =
-                            Localizations.localeOf(context).languageCode ==
-                            'ar';
-                        return SizedBox(
-                          width: 104,
-                          child: Pressable(
-                            radius: Radii.inner,
-                            semanticLabel: p.fullName,
-                            // Straight to this person's card, not the list.
-                            onTap: () => showPersonDetails(
-                              context,
-                              p,
-                              directorates[p.directorateId],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Space.xs,
+                if (!phone) ...[
+                  SizedBox(height: Space.xl),
+                  BoxSection(
+                    heading: _SectionTitle(
+                      tone: BoxTone.people,
+                      icon: AppIconsFill.usersThree,
+                      title: l.recentlyAdded,
+                      action: l.seeAll,
+                      onAction: () => context.go('/directory'),
+                    ),
+                    child: SizedBox(
+                      height: MediaQuery.textScalerOf(context).scale(56) + 80,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: people.length,
+                        itemBuilder: (context, i) {
+                          final p = people[i];
+                          final ar =
+                              Localizations.localeOf(context).languageCode ==
+                              'ar';
+                          return SizedBox(
+                            width: 104,
+                            child: Pressable(
+                              radius: Radii.inner,
+                              semanticLabel: p.fullName,
+                              // Straight to this person's card, not the list.
+                              onTap: () => showPersonDetails(
+                                context,
+                                p,
+                                directorates[p.directorateId],
                               ),
-                              child: Column(
-                                children: [
-                                  GoldAvatar(
-                                    initials: p.initials,
-                                    photo: photoProvider(p.photoUrl),
-                                    size: 64,
-                                  ),
-                                  const SizedBox(height: Space.s),
-                                  Text(
-                                    isolate(p.fullName),
-                                    maxLines: 2,
-                                    textAlign: TextAlign.center,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.titleSmall?.copyWith(
-                                      height: 1.25,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: Space.xs,
+                                ),
+                                child: Column(
+                                  children: [
+                                    GoldAvatar(
+                                      initials: p.initials,
+                                      photo: photoProvider(p.photoUrl),
+                                      size: 64,
                                     ),
-                                  ),
-                                  Text(
-                                    ar ? p.titleAr : p.titleFr,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.bodySmall?.copyWith(
-                                      fontSize: 11,
+                                    const SizedBox(height: Space.s),
+                                    Text(
+                                      isolate(p.fullName),
+                                      maxLines: 2,
+                                      textAlign: TextAlign.center,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleSmall?.copyWith(
+                                        height: 1.25,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    Text(
+                                      ar ? p.titleAr : p.titleFr,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.bodySmall?.copyWith(
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ],
           );
@@ -512,7 +514,7 @@ class _SectionTitle extends StatelessWidget {
     this.quiet = false,
   });
 
-  /// The link is a plain grey figure, as « 6 rendez-vous ».
+  /// The link is a plain figure without an arrow, as « 6 rendez-vous ».
   final bool quiet;
   final BoxTone? tone;
   final IconData? icon;
@@ -534,7 +536,7 @@ class _SectionTitle extends StatelessWidget {
             ? TextButton(
                 onPressed: onAction,
                 style: TextButton.styleFrom(
-                  foregroundColor: Palette.muted,
+                  foregroundColor: Palette.link,
                   minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(horizontal: Space.xs),
                   textStyle: Theme.of(context).textTheme.bodySmall,
@@ -952,8 +954,12 @@ class PhoneHomeTop extends ConsumerWidget {
     required this.name,
     required this.now,
     required this.initials,
+    this.plain = false,
   });
 
+  /// The super-admin works for the whole office: no day, no presence, no
+  /// portrait above the greeting.
+  final bool plain;
   final String greeting;
   final String name;
   final DateTime now;
@@ -973,23 +979,24 @@ class PhoneHomeTop extends ConsumerWidget {
       fontSize: 26,
       height: 1.15,
       fontWeight: FontWeight.w700,
-      letterSpacing: rtl ? null : -.6,
+      letterSpacing: rtl ? null : -.35,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            const Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: MinisterAvailability(),
-              ),
+            Expanded(
+              child: plain
+                  ? const SizedBox.shrink()
+                  : const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: MinisterAvailability(),
+                    ),
             ),
             const SizedBox(width: Space.s),
             const HeaderTools(),
-            const SizedBox(width: Space.s),
-            GoldAvatar(initials: initials, size: 44),
+            if (!plain) ...[const SizedBox(width: Space.xs), const UserDot()],
           ],
         ),
         Padding(
@@ -997,14 +1004,15 @@ class PhoneHomeTop extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                date,
-                style: text.labelMedium?.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Palette.muted,
+              if (!plain)
+                Text(
+                  date,
+                  style: text.labelMedium?.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.muted,
+                  ),
                 ),
-              ),
               // One line whenever it fits.
               Text(
                 name.isEmpty
@@ -1049,7 +1057,7 @@ Widget _phoneTile(
         label: l.navVisitorsShort,
         tone: BoxTone.waiting,
         icon: icon,
-        value: value,
+        value: '$value',
         unit: l.homeVisitors(value),
         detail: waiting.isEmpty ? null : _Faces(waiting.take(4).toList()),
         onTap: open,
@@ -1063,7 +1071,7 @@ Widget _phoneTile(
         label: l.navFoldersShort,
         tone: BoxTone.folders,
         icon: icon,
-        value: value,
+        value: '$value',
         // The ring is the share of urgent folders.
         side: _Ring(
           part: value == 0 ? 0 : urgent / value,
@@ -1072,13 +1080,37 @@ Widget _phoneTile(
         detail: Text(l.homeUrgentOf(urgent), style: small),
         onTap: open,
       );
+    case '/audiences':
+      final urgent = ref
+          .watch(pendingAudiencesProvider)
+          .where((r) => r.urgent)
+          .length;
+      return ToneTile(
+        label: l.navAudiences,
+        tone: BoxTone.people,
+        icon: icon,
+        value: '$value',
+        detail: Text(
+          urgent > 0 ? l.homeUrgentOf(urgent) : l.statPendingAudiences,
+          style: small,
+        ),
+        onTap: open,
+      );
+    case '/summons':
+      return ToneTile(
+        label: label,
+        tone: BoxTone.progress,
+        icon: icon,
+        value: '$value',
+        detail: Text(l.openSummons, style: small),
+        onTap: open,
+      );
     default:
       return ToneTile(
-        label: path == '/audiences' ? l.navAudiences : label,
-        tone: path == '/audiences' ? BoxTone.people : BoxTone.progress,
+        label: label,
+        tone: BoxTone.progress,
         icon: icon,
-        value: value,
-        detail: path == '/audiences' ? Text(l.statWaiting, style: small) : null,
+        value: '$value',
         onTap: open,
       );
   }
@@ -1094,15 +1126,15 @@ class _Faces extends StatelessWidget {
     label: visits.map((v) => v.visitorName).join(', '),
     excludeSemantics: true,
     child: SizedBox(
-      height: 28,
+      height: 32,
       child: Stack(
         children: [
           for (final (i, v) in visits.indexed)
             PositionedDirectional(
-              start: i * 24.0,
+              start: i * 28.0,
               child: GoldAvatar(
                 initials: initialsOf(v.visitorName),
-                size: 28,
+                size: 32,
                 photo: photoProvider(v.photo),
               ),
             ),
@@ -1120,12 +1152,12 @@ class _Ring extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
-      dimension: 56,
+      dimension: 48,
       child: Padding(
         padding: const EdgeInsets.all(Space.xs),
         child: CircularProgressIndicator(
           value: part,
-          strokeWidth: 8,
+          strokeWidth: 7,
           strokeCap: StrokeCap.round,
           color: color,
           backgroundColor: color.withValues(alpha: .18),
@@ -1149,7 +1181,6 @@ class _ProgrammeBox extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final cats = ref.watch(visitorCategoryMapProvider);
     final shown = items.take(3).toList();
     return BoxSection(
@@ -1167,18 +1198,7 @@ class _ProgrammeBox extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (shown.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.m,
-                Space.s,
-                Space.m,
-                Space.m,
-              ),
-              child: Text(
-                l.noMoreToday,
-                style: text.bodyLarge?.copyWith(color: Palette.muted),
-              ),
-            ),
+            EmptyState(icon: AppIcons.sunHorizon, message: l.noMoreToday),
           for (final (i, a) in shown.indexed)
             GroupedItem(
               index: i,

@@ -317,6 +317,12 @@ class FakeSettingsRepository implements SettingsRepository {
     _settings = settings;
     _bus.ping();
   }
+
+  @override
+  Stream<DateTime?> watchBackup() {
+    final now = DateTime.now();
+    return Stream.value(DateTime(now.year, now.month, now.day, 2));
+  }
 }
 
 class FakeOrganRepository implements OrganRepository {

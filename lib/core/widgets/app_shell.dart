@@ -147,7 +147,8 @@ List<NavDest> _navAll(
 ) => [
   if (role?.onlyMySpace ?? false)
     NavDest('/', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace)
-  else
+  // The front desk lives in the waiting room.
+  else if (role != Role.reception)
     NavDest('/', AppIcons.squaresFour, AppIconsFill.squaresFour, l.navHome),
   if (role == Role.secretaryGeneral)
     NavDest('/me', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace),
@@ -412,6 +413,7 @@ class AppShell extends ConsumerWidget {
               subtitle: subtitle,
               actions: actions,
               showHeader: showHeader,
+              person: location == '/',
               // A landscape phone or a short window: the title folds away
               // on scroll so the content keeps the height.
               compact: MediaQuery.sizeOf(context).height < 520,
@@ -441,6 +443,7 @@ class AppShell extends ConsumerWidget {
                 subtitle: subtitle,
                 actions: actions,
                 showHeader: showHeader,
+                person: location == '/',
                 compact: box.maxWidth < 700 || box.maxHeight < 520,
                 child: child,
               );
@@ -743,8 +746,12 @@ class _PhoneHeader extends StatelessWidget {
     required this.folded,
     required this.action,
     this.low = false,
+    this.person = false,
     this.tools = const [],
   });
+
+  /// The page is the whole app of the person: their initials close the line.
+  final bool person;
 
   /// A phone on its side: one line for good. The page's own bar, when it
   /// has one, takes the title's place (the tab says where one is).
@@ -767,7 +774,7 @@ class _PhoneHeader extends StatelessWidget {
         fontSize: size,
         height: 1.15,
         fontWeight: FontWeight.w700,
-        letterSpacing: rtl ? null : -.6,
+        letterSpacing: rtl ? null : -.35,
       ),
     );
     return Column(
@@ -804,6 +811,7 @@ class _PhoneHeader extends StatelessWidget {
               ),
             if (low) const SizedBox(width: Space.s),
             const HeaderTools(),
+            if (person) ...[const SizedBox(width: Space.s), const UserDot()],
             if (action != null) ...[
               const SizedBox(width: Space.s),
               Semantics(
@@ -871,7 +879,11 @@ class _Page extends StatefulWidget {
     required this.showHeader,
     required this.compact,
     required this.child,
+    this.person = false,
   });
+
+  /// See [_PhoneHeader.person].
+  final bool person;
 
   /// Phones: the small line above the title (« SUIVI »).
   final String? kicker;
@@ -948,12 +960,18 @@ class _PageState extends State<_Page> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showHeader && phone)
-            _PhoneHeader(title: widget.title, folded: folded, action: round)
+            _PhoneHeader(
+              title: widget.title,
+              folded: folded,
+              action: round,
+              person: widget.person,
+            )
           else if (widget.showHeader && low)
             _PhoneHeader(
               title: widget.title,
               folded: true,
               low: true,
+              person: widget.person,
               action: round,
               tools: actions,
             )
@@ -1953,6 +1971,37 @@ class HeaderTools extends StatelessWidget {
   );
 }
 
+/// Who is signed in, as initials at the end of the first line; a tap offers
+/// the way out.
+class UserDot extends ConsumerWidget {
+  const UserDot({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final user = ref.watch(currentUserProvider).value;
+    if (user == null) return const SizedBox.shrink();
+    return AppMenu(
+      items: [
+        AppMenuItem(
+          label: l.signOut,
+          icon: AppIcons.signOut,
+          onTap: () => ref.read(authRepositoryProvider).signOut(),
+        ),
+      ],
+      builder: (context, toggle) => Pressable(
+        radius: 999,
+        semanticLabel: user.displayName,
+        onTap: toggle,
+        child: Padding(
+          padding: const EdgeInsets.all(2),
+          child: GoldAvatar(initials: user.initials, size: 44),
+        ),
+      ),
+    );
+  }
+}
+
 /// Round header button showing the current look (sun, moon, half or
 /// device). A tap opens a small menu of the four choices.
 class LookButton extends ConsumerWidget {
@@ -2112,7 +2161,11 @@ class Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: color),
+            if (icon == AppIconsFill.circle)
+              // A lamp: its colour is the message, the word says the rest.
+              Icon(icon, size: 8, color: color)
+            else
+              Icon(icon, size: 14, color: color),
             const SizedBox(width: 8),
           ],
           Flexible(
@@ -2188,11 +2241,18 @@ class SearchField extends StatelessWidget {
           isDense: true,
           hintText: hint,
           hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
-          prefixIcon: Icon(
-            AppIcons.magnifyingGlass,
-            color: Palette.text,
-            size: 18,
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: Space.m,
+              end: Space.sm,
+            ),
+            child: Icon(
+              AppIcons.magnifyingGlass,
+              color: Palette.muted,
+              size: 18,
+            ),
           ),
+          prefixIconConstraints: const BoxConstraints(minHeight: 44),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
@@ -2559,15 +2619,18 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
           for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
         if (rest > 0)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.s),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.m,
+              vertical: Space.s,
+            ),
             child: Center(
               child: PillButton(
+                expand: isPhoneWidth(context),
                 label: l.showMore(
                   rest < widget.pageSize ? rest : widget.pageSize,
                 ),
                 kind: PillKind.outline,
                 height: 44,
-                icon: const Icon(AppIcons.caretDown, size: 18),
                 onPressed: () => setState(() => _shown += widget.pageSize),
               ),
             ),
