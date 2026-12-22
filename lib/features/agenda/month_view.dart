@@ -6,7 +6,7 @@ import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../../core/widgets/ui.dart' show isolate;
+import '../../core/widgets/ui.dart' show BoxTone, cardDecoration, isolate;
 import '../../core/widgets/urgency.dart' show appointmentColor;
 import '../reception/reception_ui.dart';
 
@@ -52,15 +52,18 @@ class MonthGrid extends ConsumerWidget {
     }
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Palette.card,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: Palette.border),
-        boxShadow: Elevation.card,
-      ),
+      decoration: cardDecoration(context),
       child: LayoutBuilder(
         builder: (context, box) {
           final compact = box.maxWidth < 600;
+          // Phones: only the weeks this month needs, in a page that scrolls.
+          final weeks = !compact
+              ? 6
+              : ((DateTime(month.year, month.month + 1, 0).day +
+                            DateTime(month.year, month.month).weekday -
+                            1) /
+                        7)
+                    .ceil();
           return Column(
             children: [
               // Weekday initials.
@@ -71,9 +74,10 @@ class MonthGrid extends ConsumerWidget {
                     for (var i = 0; i < 7; i++)
                       Expanded(
                         child: Text(
-                          DateFormat.E(locale)
-                              .format(start.add(Duration(days: i)))
-                              .toUpperCase(),
+                          DateFormat(
+                            compact ? 'ccccc' : 'E',
+                            locale,
+                          ).format(start.add(Duration(days: i))).toUpperCase(),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           style: TextStyle(
@@ -87,11 +91,13 @@ class MonthGrid extends ConsumerWidget {
                   ],
                 ),
               ),
-              Divider(height: 1, color: Palette.line),
-              Expanded(
+              if (!compact) Divider(height: 1, color: Palette.line),
+              _MonthRows(
+                compact: compact,
+                height: weeks * 52,
                 child: Column(
                   children: [
-                    for (var w = 0; w < 6; w++)
+                    for (var w = 0; w < weeks; w++)
                       Expanded(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,7 +125,7 @@ class MonthGrid extends ConsumerWidget {
                                   categories: categories,
                                   compact: compact,
                                   lastColumn: d == 6,
-                                  lastRow: w == 5,
+                                  lastRow: w == weeks - 1,
                                   onTap: () => onOpenDay(
                                     start.add(Duration(days: w * 7 + d)),
                                   ),
@@ -137,6 +143,24 @@ class MonthGrid extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The weeks fill the window on wide screens and have their own height on
+/// phones, where the chosen day follows below.
+class _MonthRows extends StatelessWidget {
+  const _MonthRows({
+    required this.compact,
+    required this.height,
+    required this.child,
+  });
+  final bool compact;
+  final double height;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => compact
+      ? SizedBox(height: height + Space.s, child: child)
+      : Expanded(child: child);
 }
 
 class _DayCell extends StatelessWidget {
@@ -176,21 +200,22 @@ class _DayCell extends StatelessWidget {
           '${l.appointmentsCount(items.length)}',
       excludeSemantics: true,
       child: Material(
-        color: isSelected ? Palette.inner : Colors.transparent,
+        color: isSelected && !compact ? Palette.inner : Colors.transparent,
         child: InkWell(
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
+              // Phones: Apple's bare grid, no lines.
               border: BorderDirectional(
-                end: lastColumn
+                end: lastColumn || compact
                     ? BorderSide.none
                     : BorderSide(color: Palette.line),
-                bottom: lastRow
+                bottom: lastRow || compact
                     ? BorderSide.none
                     : BorderSide(color: Palette.line),
               ),
             ),
-            padding: EdgeInsets.all(compact ? Space.xs : Space.s),
+            padding: EdgeInsets.all(compact ? 4 : Space.s),
             child: LayoutBuilder(
               builder: (context, box) {
                 // How many chips fit under the day number.
@@ -209,10 +234,16 @@ class _DayCell extends StatelessWidget {
                       : CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width: 26,
-                      height: 26,
+                      width: compact ? 34 : 28,
+                      height: compact ? 34 : 28,
                       alignment: Alignment.center,
-                      decoration: isToday
+                      // The chosen day in a disc; today in Apple's red.
+                      decoration: isToday && (isSelected || !compact)
+                          ? BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: BoxTone.agenda.ink,
+                            )
+                          : isSelected && compact
                           ? BoxDecoration(
                               shape: BoxShape.circle,
                               color: Palette.ink,
@@ -221,19 +252,22 @@ class _DayCell extends StatelessWidget {
                       child: Text(
                         '${day.day}',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: compact ? 16 : 13,
                           fontWeight: isToday || isSelected
                               ? FontWeight.w700
                               : FontWeight.w500,
-                          color: isToday
+                          color:
+                              (isToday && !compact) || (isSelected && compact)
                               ? Palette.onInk
+                              : isToday
+                              ? BoxTone.agenda.ink
                               : (inMonth ? Palette.text : Palette.placeholder),
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
                     if (compact && items.isNotEmpty) ...[
-                      const SizedBox(height: Space.xs),
+                      const SizedBox(height: 2),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

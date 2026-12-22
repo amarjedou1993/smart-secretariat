@@ -14,6 +14,8 @@ class Scheme {
     required this.page,
     required this.pageDeep,
     required this.card,
+    required this.sheet,
+    required this.edge,
     required this.inner,
     required this.innerHigh,
     required this.border,
@@ -58,6 +60,12 @@ class Scheme {
   /// Box edges.
   final Color border;
 
+  /// Ground of a sheet or window, under its boxes.
+  final Color sheet;
+
+  /// The fine line round a box: strong enough for a modest phone screen.
+  final Color edge;
+
   /// Hairlines between rows.
   final Color line;
 
@@ -101,6 +109,8 @@ class Scheme {
     page: Color(0xFFF2F2F7),
     pageDeep: Color(0xFFF2F2F7),
     card: Color(0xFFFFFFFF),
+    sheet: Color(0xFFF2F2F7),
+    edge: Color(0xFFDCDCE3),
     inner: Color(0xFFF2F2F7),
     innerHigh: Color(0xFFE5E5EA),
     border: Color(0xFFE5E5EA),
@@ -124,20 +134,24 @@ class Scheme {
     scrim: Color(0x661C1C1E),
   );
 
-  /// By night: Apple's black page, 1C1C1E boxes and 2C2C2E inner boxes, the same amber made a touch brighter to hold on dark.
+  /// By night: Apple's black page with boxes one step lighter than iOS'
+  /// own 1C1C1E, which melted into the black on Amar's phone (22 Dec), and
+  /// the same amber made a touch brighter to hold on dark.
   static const nuit = Scheme(
     name: 'nuit',
     brightness: Brightness.dark,
     page: Color(0xFF000000),
     pageDeep: Color(0xFF000000),
-    card: Color(0xFF1C1C1E),
-    inner: Color(0xFF2C2C2E),
-    innerHigh: Color(0xFF3A3A3C),
-    border: Color(0xFF38383A),
-    line: Color(0xFF38383A),
+    card: Color(0xFF26262A),
+    sheet: Color(0xFF17171A),
+    edge: Color(0xFF505056),
+    inner: Color(0xFF36363B),
+    innerHigh: Color(0xFF45454B),
+    border: Color(0xFF4A4A50),
+    line: Color(0xFF404045),
     text: Color(0xFFF5F5F7),
-    muted: Color(0xFFAEAEB2),
-    placeholder: Color(0xFF98989D),
+    muted: Color(0xFFBABAC0),
+    placeholder: Color(0xFFA6A6AC),
     ink: Color(0xFFF5F5F7),
     inkHover: Color(0xFFD1D1D6),
     onInk: Color(0xFF1C1C1E),

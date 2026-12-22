@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/calls.dart' show callControllerProvider;
 import '../calls/call_ui.dart' show CallButton;
 import '../../app/structure.dart';
 import '../../core/theme/phosphor.dart';
@@ -8,7 +9,6 @@ import '../../core/theme/phosphor.dart';
 import '../../app/providers.dart';
 import '../../core/photo.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -94,65 +94,129 @@ class _OpenPosts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.s),
+      padding: const EdgeInsets.only(top: Space.m, bottom: Space.xs),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ToneTitle(
-            label: l.postsToConfirm(_seats(posts)),
-            tone: BoxTone.past,
-            icon: PhosphorIconsFill.userCirclePlus,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: ToneTitle(
+              label: l.postsToConfirm(_seats(posts)),
+              tone: BoxTone.past,
+              icon: PhosphorIconsFill.userCirclePlus,
+            ),
           ),
           const SizedBox(height: Space.xs),
           ShowMore<OpenPost>(
             items: posts,
             pageSize: 4,
-            builder: (context, o, i) => MergeSemantics(
-              child: Column(
+            builder: (context, o, i) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    indent: _rowIndent,
+                    color: Palette.line,
+                  ),
+                _ContactRow(
+                  avatar: Icon(
+                    PhosphorIconsBold.userCircleDashed,
+                    size: 48,
+                    color: Palette.placeholder,
+                  ),
+                  title: ar ? o.post.titleAr : o.post.titleFr,
+                  detail: ar ? o.directorate.nameAr : o.directorate.nameFr,
+                  trailing: o.seats > 1
+                      ? Text(
+                          '× ${o.seats}',
+                          textDirection: TextDirection.ltr,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(color: Palette.muted),
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where a row's hairline starts: under the name, past the portrait.
+const _rowIndent = Space.m + 48 + Space.sm;
+
+/// One line of the directory, as in Apple Contacts: a round portrait, the
+/// name, the function, and what can be done at the end.
+class _ContactRow extends StatelessWidget {
+  const _ContactRow({
+    required this.avatar,
+    required this.title,
+    this.detail,
+    this.status,
+    this.trailing,
+    this.onTap,
+    this.semanticLabel,
+  });
+  final Widget avatar;
+  final String title;
+  final String? detail;
+  final Widget? status;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final row = Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Space.m,
+        Space.sm,
+        Space.sm,
+        Space.sm,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            // The button at the end speaks for itself.
+            child: ExcludeSemantics(
+              excluding: semanticLabel != null,
+              child: Row(
                 children: [
-                  if (i > 0) Divider(height: 1, color: Palette.line),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Space.sm),
-                    child: Row(
+                  avatar,
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          PhosphorIconsBold.userCircleDashed,
-                          size: 32,
-                          color: Palette.muted,
-                        ),
-                        const SizedBox(width: Space.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ar ? o.post.titleAr : o.post.titleFr,
-                                style: text.titleMedium,
-                              ),
-                              Text(
-                                ar
-                                    ? o.directorate.nameAr
-                                    : o.directorate.nameFr,
-                                style: text.bodySmall?.copyWith(
-                                  color: Palette.muted,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          isolate(title),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.titleMedium?.copyWith(
+                            fontSize: 15,
+                            height: 1.25,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (o.seats > 1) ...[
-                          const SizedBox(width: Space.s),
+                        if (detail != null)
                           Text(
-                            '× ${o.seats}',
-                            textDirection: TextDirection.ltr,
-                            style: text.titleSmall?.copyWith(
-                              color: Palette.muted,
-                            ),
+                            detail!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(height: 1.35),
                           ),
+                        if (status != null) ...[
+                          const SizedBox(height: 4),
+                          status!,
                         ],
                       ],
                     ),
@@ -161,10 +225,117 @@ class _OpenPosts extends StatelessWidget {
               ),
             ),
           ),
+          if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
         ],
       ),
     );
+    if (onTap == null) return MergeSemantics(child: row);
+    return Semantics(
+      button: true,
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: InkWell(onTap: onTap, child: row),
+    );
   }
+}
+
+/// A rank's colour and icon, from the subjects the app already uses.
+(BoxTone, IconData) _rankTone(String id) => switch (id) {
+  'sg' => (BoxTone.folders, PhosphorIconsFill.sealCheck),
+  'director' => (BoxTone.people, PhosphorIconsFill.usersThree),
+  'deputy' => (BoxTone.progress, PhosphorIconsFill.usersFour),
+  'adviser' => (BoxTone.instructions, PhosphorIconsFill.chatsCircle),
+  'mission' => (BoxTone.agenda, PhosphorIconsFill.airplaneTilt),
+  'inspection' => (BoxTone.waiting, PhosphorIconsFill.shieldCheck),
+  _ => (BoxTone.people, PhosphorIconsFill.briefcase),
+};
+
+/// A rank of the directory: its box with its title, then one line per
+/// person. Built as slivers, so a long ministry scrolls smoothly. Wide
+/// screens set the lines in two or three columns.
+class _RankBox extends StatelessWidget {
+  const _RankBox({
+    required this.title,
+    required this.tone,
+    required this.icon,
+    required this.count,
+    required this.length,
+    required this.itemBuilder,
+  });
+  final String title;
+  final BoxTone tone;
+  final IconData icon;
+  final int count;
+  final int length;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(
+    builder: (context, box) {
+      final w = box.crossAxisExtent;
+      final cols = w >= 1100 ? 3 : (w >= 640 ? 2 : 1);
+      final rows = (length / cols).ceil();
+      Widget cell(int i) =>
+          i < length ? itemBuilder(context, i) : const SizedBox.shrink();
+      return DecoratedSliver(
+        decoration: cardDecoration(context),
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.m,
+                  Space.m,
+                  Space.m,
+                  Space.xs,
+                ),
+                child: ToneTitle(
+                  label: title,
+                  tone: tone,
+                  icon: icon,
+                  trailing: Text(
+                    '$count',
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(color: Palette.muted),
+                  ),
+                ),
+              ),
+            ),
+            SliverList.builder(
+              itemCount: rows,
+              itemBuilder: (context, r) => Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (r > 0)
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        indent: cols == 1 ? _rowIndent : Space.m,
+                        endIndent: cols == 1 ? 0 : Space.m,
+                        color: Palette.line,
+                      ),
+                    if (cols == 1)
+                      cell(r)
+                    else
+                      Row(
+                        children: [
+                          for (var c = 0; c < cols; c++)
+                            Expanded(child: cell(r * cols + c)),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: Space.xs)),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// The staff directory: categorized, searchable photo cards.
@@ -326,81 +497,62 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ),
             ),
           for (final (cat, members, open) in groups) ...[
-            SliverPadding(
-              padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
-              sliver: SliverToBoxAdapter(
-                child: GroupTitle(
-                  ar ? cat.nameAr : cat.nameFr,
+            if (members.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.only(top: Space.m),
+                sliver: _RankBox(
+                  title: ar ? cat.nameAr : cat.nameFr,
+                  tone: _rankTone(cat.id).$1,
+                  icon: _rankTone(cat.id).$2,
                   count: members.length + _seats(open),
+                  length: members.length,
+                  itemBuilder: (context, i) => PersonCard(
+                    person: members[i],
+                    directorate: directorates[members[i].directorateId],
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.only(top: Space.l),
+                sliver: SliverToBoxAdapter(
+                  child: GroupTitle(
+                    ar ? cat.nameAr : cat.nameFr,
+                    count: _seats(open),
+                  ),
                 ),
               ),
-            ),
-            SliverLayoutBuilder(
-              builder: (context, box) {
-                final w = box.crossAxisExtent;
-                final gap = w < 600 ? 14.0 : 22.0;
-                final cols = (w / 270).ceil().clamp(2, 6);
-                final cell = (w - gap * (cols - 1)) / cols;
-                return SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    // The text rows grow with the system text size.
-                    mainAxisExtent:
-                        cell * 1.08 +
-                        MediaQuery.textScalerOf(context)
-                            .scale(w < 600 ? 78 : 92),
-                    mainAxisSpacing: Space.l,
-                    crossAxisSpacing: gap,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) => Reveal(
-                      index: i,
-                      child: PersonCard(
-                        person: members[i],
-                        directorate: directorates[members[i].directorateId],
-                      ),
-                    ),
-                    childCount: members.length,
-                  ),
-                );
-              },
-            ),
             if (open.isNotEmpty)
               SliverPadding(
-                padding: EdgeInsets.only(top: members.isEmpty ? 0 : Space.m),
+                padding: const EdgeInsets.only(top: Space.sm),
                 sliver: SliverToBoxAdapter(child: _OpenPosts(posts: open)),
               ),
           ],
-          if (showOrgans && !loading) ...[
+          if (showOrgans && !loading)
             SliverPadding(
-              padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
-              sliver: SliverToBoxAdapter(child: GroupTitle(l.organsTitle)),
+              padding: const EdgeInsets.only(top: Space.m),
+              sliver: _RankBox(
+                title: l.organsTitle,
+                tone: BoxTone.waiting,
+                icon: PhosphorIconsFill.buildings,
+                count: organs.length,
+                length: organs.length,
+                itemBuilder: (context, i) {
+                  final o = organs[i];
+                  return _ContactRow(
+                    avatar: OrganMonogram(organ: o, size: 48),
+                    title: o.name(ar),
+                    detail: [
+                      if (o.headName != null) isolate(o.headName!),
+                      l.organPeople(o.people.length),
+                    ].join('  ·  '),
+                    trailing: const _Chevron(),
+                    semanticLabel: o.name(ar),
+                    onTap: () => showOrganSheet(context, o),
+                  );
+                },
+              ),
             ),
-            SliverLayoutBuilder(
-              builder: (context, box) {
-                final w = box.crossAxisExtent;
-                final cols = w >= 1100 ? 3 : (w >= 680 ? 2 : 1);
-                return SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    mainAxisExtent:
-                        48 + MediaQuery.textScalerOf(context).scale(80),
-                    mainAxisSpacing: Space.m,
-                    crossAxisSpacing: Space.m,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) => Reveal(
-                      index: i,
-                      child: OrganCard(organ: organs[i]),
-                    ),
-                    childCount: organs.length,
-                  ),
-                );
-              },
-            ),
-          ],
-          SliverToBoxAdapter(child: SizedBox(height: pageEndPadding(context))),
-          // Room for the floating phone bar.
           SliverToBoxAdapter(child: SizedBox(height: pageEndPadding(context))),
         ],
       ),
@@ -433,64 +585,43 @@ class _Chip extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(99),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+            child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: kMinTouch),
-              padding: const EdgeInsetsDirectional.only(start: 18, end: 8),
-              decoration: BoxDecoration(
-                gradient: selected
-                    ? LinearGradient(colors: [Palette.gold, Palette.gold])
-                    : null,
-                color: selected ? null : Palette.surface,
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(
-                  color: selected ? Colors.transparent : Palette.stroke,
-                ),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: Palette.gold.withValues(alpha: .3),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
+              child: Center(
+                heightFactor: 1,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  height: 36,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: selected ? Palette.ink : Palette.card,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(
+                      color: selected ? Palette.ink : Palette.edge,
+                    ),
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      text: label,
+                      children: [
+                        TextSpan(
+                          text: '  $count',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            color: selected ? Palette.onInk : Palette.muted,
+                          ),
                         ),
-                      ]
-                    : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
+                      ],
+                    ),
                     style: TextStyle(
-                      color: selected ? Palette.night : Palette.text,
+                      color: selected ? Palette.onInk : Palette.text,
                       fontSize: 14,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 26),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(99),
-                      color: selected
-                          ? Colors.black.withValues(alpha: 0.2)
-                          : Palette.selected,
-                    ),
-                    child: Text(
-                      '$count',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: selected ? Palette.night : Palette.gold,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -500,8 +631,21 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// One person, like a listing: a large portrait, then name, function and
-/// directorate underneath. No frame: the portrait carries the card.
+class _Chevron extends StatelessWidget {
+  const _Chevron();
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Directionality.of(context) == TextDirection.rtl
+        ? PhosphorIconsBold.caretLeft
+        : PhosphorIconsBold.caretRight,
+    size: 16,
+    color: Palette.placeholder,
+  );
+}
+
+/// One person in their rank's box: portrait, name, function, whether they
+/// are there, and a call button for those who may call.
 class PersonCard extends ConsumerWidget {
   const PersonCard({super.key, required this.person, this.directorate});
 
@@ -510,345 +654,263 @@ class PersonCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
     final presence = ref.watch(
       presenceProvider.select((m) => m.value?[person.id]),
     );
-    final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final phone = MediaQuery.sizeOf(context).width < 600;
-    return Pressable(
-      radius: 22,
-      semanticLabel:
-          '${person.fullName}, ${ar ? person.titleAr : person.titleFr}',
-      onTap: () => showPersonDetails(context, person, directorate),
-      child: ExcludeSemantics(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: Elevation.card,
-                ),
-                child: personHero(
-                  person,
-                  child: PersonPortrait(
-                    name: person.fullName,
-                    initials: person.initials,
-                    photo: photoProvider(person.photoUrl),
-                    child: Stack(
-                      children: [
-                        if (person.extension != null)
-                          PositionedDirectional(
-                            top: 10,
-                            end: 10,
-                            child: _ExtensionTag(person.extension!),
-                          ),
-                        if (presence != null)
-                          PositionedDirectional(
-                            start: 10,
-                            bottom: 10,
-                            child: _OnPhoto(PresencePill(presence)),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: Space.sm),
-            // One line, so every portrait of a row has the same height; the
-            // sheet shows a long name in full.
-            NameText(
-              person.fullName,
-              maxLines: 1,
-              style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
-                fontWeight: phone ? FontWeight.w600 : null,
-                fontSize: phone ? 14 : null,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              ar ? person.titleAr : person.titleFr,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.bodyMedium?.copyWith(
-                color: Palette.gold,
-                fontWeight: FontWeight.w500,
-                fontSize: phone ? 13 : 14,
-              ),
-            ),
-            if (directorate != null)
-              Text(
-                ar ? directorate!.nameAr : directorate!.nameFr,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodySmall,
-              ),
-          ],
-        ),
+    final title = ar ? person.titleAr : person.titleFr;
+    final call = CallButton.shows(ref, person);
+    return _ContactRow(
+      avatar: GoldAvatar(
+        initials: person.initials,
+        photo: photoProvider(person.photoUrl),
+        size: 48,
       ),
+      title: person.fullName,
+      detail: title,
+      status: presence == null ? null : _PresenceLine(presence),
+      trailing: call
+          ? IconButton(
+              tooltip: '${l.callAction} ${person.fullName}',
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              padding: EdgeInsets.zero,
+              onPressed: () => _call(ref, person),
+              icon: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Palette.okSoft,
+                ),
+                child: Icon(
+                  PhosphorIconsFill.phone,
+                  size: 18,
+                  color: Palette.ok,
+                ),
+              ),
+            )
+          : const _Chevron(),
+      semanticLabel: [
+        person.fullName,
+        title,
+        if (presence != null) presenceName(l, presence),
+      ].join(', '),
+      onTap: () => showPersonDetails(context, person, directorate),
     );
   }
 }
 
-/// Dark backing so a translucent pill stays readable on a light photo.
-class _OnPhoto extends StatelessWidget {
-  const _OnPhoto(this.child);
-  final Widget child;
+void _call(WidgetRef ref, Person p) => ref
+    .read(callControllerProvider.notifier)
+    .call(line: p.id, name: p.fullName);
+
+/// « ● Au bureau » under a name: a dot and a word, no pill.
+class _PresenceLine extends StatelessWidget {
+  const _PresenceLine(this.presence);
+  final Presence presence;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Palette.night.withValues(alpha: .82),
-      borderRadius: BorderRadius.circular(99),
-    ),
-    child: child,
-  );
-}
-
-/// Phone extension on a frosted tag over the portrait.
-class _ExtensionTag extends StatelessWidget {
-  const _ExtensionTag(this.extension);
-  final String extension;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: Palette.text.withValues(alpha: 0.9),
-      borderRadius: BorderRadius.circular(99),
-      boxShadow: [
-        BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 8),
-      ],
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(PhosphorIconsFill.phone, size: 13, color: Palette.night),
-        const SizedBox(width: 4),
-        Text(
-          extension,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: Palette.night,
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: presenceColor(presence),
+        ),
+      ),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          presenceName(AppLocalizations.of(context), presence),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: presenceColor(presence),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 
+/// The person's card, as in Apple Contacts: a large round portrait, the
+/// name, the round actions, then the facts in white boxes.
 Future<void> showPersonDetails(
   BuildContext context,
   Person person,
   Directorate? directorate,
-) {
-  final l = AppLocalizations.of(context);
-  final text = Theme.of(context).textTheme;
-  final ar = Localizations.localeOf(context).languageCode == 'ar';
-  final photo = photoProvider(person.photoUrl);
-  // On phones the card rises from the bottom like a native sheet; on wider
-  // screens it stays a centred card.
-  final phone = MediaQuery.sizeOf(context).width < 600;
-  // During the opening, the header's texts and the facts arrive once the
-  // photo has landed (phone sheet only; the wide dialog has no animation).
-  Widget fadeIn(Animation<double>? a, Widget w) => a == null
-      ? w
-      : FadeTransition(
-          opacity: CurvedAnimation(
-            parent: a,
-            curve: const Interval(.55, 1, curve: Curves.easeOut),
+) => showDetailSheet<void>(
+  context: context,
+  maxWidth: 460,
+  child: _PersonDetails(person: person, directorate: directorate),
+);
+
+class _PersonDetails extends ConsumerWidget {
+  const _PersonDetails({required this.person, this.directorate});
+  final Person person;
+  final Directorate? directorate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    // Availability, live: worth knowing before summoning.
+    final presence = ref.watch(presenceProvider).value?[person.id];
+    final d = directorate;
+    final summon = SummonButton.shows(ref, person);
+    final call = CallButton.shows(ref, person);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: GoldAvatar(
+              initials: person.initials,
+              photo: photoProvider(person.photoUrl),
+              size: 112,
+              semanticLabel: person.fullName,
+            ),
           ),
-          child: w,
-        );
-  Widget rise(Animation<double>? a, Widget w) {
-    if (a == null) return w;
-    final c = CurvedAnimation(
-      parent: a,
-      curve: const Interval(.35, 1, curve: Curves.easeOutCubic),
-    );
-    return FadeTransition(
-      opacity: c,
-      child: SlideTransition(
-        position: Tween(
-          begin: const Offset(0, .12),
-          end: Offset.zero,
-        ).animate(c),
-        child: w,
+          const SizedBox(height: Space.sm),
+          Text(
+            isolate(person.fullName),
+            textAlign: TextAlign.center,
+            style: text.headlineMedium?.copyWith(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: Space.xs),
+          Text(
+            ar ? person.titleAr : person.titleFr,
+            textAlign: TextAlign.center,
+            style: text.bodyLarge?.copyWith(fontSize: 15, color: Palette.muted),
+          ),
+          if (presence != null) ...[
+            const SizedBox(height: Space.sm),
+            Center(child: PresencePill(presence)),
+          ],
+          if (summon || call) ...[
+            const SizedBox(height: Space.m),
+            Row(
+              children: [
+                if (call)
+                  Expanded(
+                    child: _ActionTile(
+                      icon: PhosphorIconsFill.phone,
+                      label: l.callAction,
+                      tone: BoxTone.done,
+                      onTap: () {
+                        Navigator.of(context).maybePop();
+                        _call(ref, person);
+                      },
+                    ),
+                  ),
+                if (call && summon) const SizedBox(width: Space.sm),
+                if (summon)
+                  Expanded(
+                    child: _ActionTile(
+                      icon: PhosphorIconsFill.megaphoneSimple,
+                      label: l.summon,
+                      tone: BoxTone.instructions,
+                      onTap: () async {
+                        final sent = await showSummonDialog(context, person);
+                        if (sent && context.mounted) {
+                          Navigator.of(context).maybePop();
+                        }
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (d != null ||
+              person.office != null ||
+              person.extension != null) ...[
+            const SizedBox(height: Space.sm),
+            DetailBox(
+              rows: [
+                if (d != null)
+                  DetailFact(
+                    label: l.directorateLabel,
+                    value: ar ? d.nameAr : d.nameFr,
+                  ),
+                if (person.office != null)
+                  DetailFact(label: l.officeLabel, value: person.office!),
+                if (person.extension != null)
+                  DetailFact(label: l.extensionLabel, value: person.extension!),
+              ],
+            ),
+          ],
+          if (d != null && d.services.isNotEmpty) ...[
+            const SizedBox(height: Space.sm),
+            DetailBox(
+              title: l.servicesTitle,
+              count: d.services.length,
+              rows: [
+                for (final s in d.services)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.m,
+                      vertical: Space.sm,
+                    ),
+                    child: Text(
+                      ar ? s.nameAr : s.nameFr,
+                      style: text.bodyLarge?.copyWith(
+                        fontSize: 15,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
+}
 
-  Widget content(
-    BuildContext context, [
-    Animation<double>? a,
-  ]) => SingleChildScrollView(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: double.infinity,
-          height: photo != null ? 420 : 340,
-          child: personHero(
-            person,
-            enabled: a != null,
-            child: PersonPortrait(
-              name: person.fullName,
-              initials: person.initials,
-              photo: photo,
-              radius: 0,
-              initialsAlignment: const Alignment(0, -.62),
-              child: fadeIn(
-                a,
-                Stack(
-                  children: [
-                    // The photo melts into the sheet, so the name sits on calm
-                    // dark ground under the face, never over it.
-                    if (photo != null)
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              stops: [0, .5, .78, 1],
-                              colors: [
-                                Colors.black.withValues(alpha: 0.0),
-                                Colors.black.withValues(alpha: 0.0),
-                                Palette.card.withValues(alpha: 0.85),
-                                Palette.surfaceLow,
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    PositionedDirectional(
-                      top: Space.s,
-                      end: Space.s,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          tooltip: l.close,
-                          icon: const Icon(PhosphorIconsBold.x, size: 18),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      start: Space.l,
-                      end: Space.l,
-                      bottom: Space.l,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isolate(person.fullName),
-                            style: text.headlineMedium?.copyWith(
-                              shadows: [
-                                Shadow(
-                                  color: Colors.black.withValues(alpha: 0.6),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            ar ? person.titleAr : person.titleFr,
-                            style: text.bodyLarge?.copyWith(
-                              color: Palette.goldLight,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          // Availability, live: worth knowing before summoning.
-                          Consumer(
-                            builder: (context, ref, _) {
-                              final p = ref
-                                  .watch(presenceProvider)
-                                  .value?[person.id];
-                              if (p == null) return const SizedBox.shrink();
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 10),
-                                child: _OnPhoto(PresencePill(p)),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+/// A white tile with a coloured icon over its word.
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.tone,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final BoxTone tone;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    radius: Radii.inner,
+    onTap: onTap,
+    semanticLabel: label,
+    child: ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        decoration: cardDecoration(context)
+            .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+        child: Column(
+          children: [
+            Icon(icon, size: 24, color: tone.ink),
+            const SizedBox(height: Space.xs),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600, color: tone.ink),
             ),
-          ),
-        ),
-        rise(
-          a,
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.l,
-              Space.m,
-              Space.l,
-              Space.l,
-            ),
-            child: Column(
-              children: [
-                if (directorate != null)
-                  _Fact(
-                    icon: PhosphorIconsBold.bank,
-                    label: l.directorateLabel,
-                    value: ar ? directorate.nameAr : directorate.nameFr,
-                  ),
-                if (person.office != null)
-                  _Fact(
-                    icon: PhosphorIconsBold.door,
-                    label: l.officeLabel,
-                    value: person.office!,
-                  ),
-                if (person.extension != null)
-                  _Fact(
-                    icon: PhosphorIconsBold.phone,
-                    label: l.extensionLabel,
-                    value: person.extension!,
-                  ),
-                _PersonActions(person: person),
-              ],
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-  if (phone) {
-    // The card's photo grows into the sheet's header (shared element).
-    return showHeroSheet<void>(
-      context: context,
-      builder: (context, a) =>
-          _PersonSheet(animation: a, child: content(context, a)),
-    );
-  }
-  return showAppDialog<void>(
-    context: context,
-    builder: (context) => Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(Space.m),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Palette.surfaceLow,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Palette.stroke),
-            boxShadow: Elevation.lifted,
-          ),
-          child: content(context),
+          ],
         ),
       ),
     ),
@@ -892,167 +954,6 @@ class PersonTap extends ConsumerWidget {
             child: Center(widthFactor: 1, heightFactor: 1, child: child),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Hero around a person's portrait, so the directory card can grow into
-/// the person sheet. The flying photo keeps its rounded corners on the way.
-Widget personHero(Person person, {required Widget child, bool enabled = true}) {
-  if (!enabled) return child;
-  return Hero(
-    tag: 'person-${person.id}',
-    flightShuttleBuilder: (context, animation, direction, from, to) =>
-        AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) {
-            final t = Curves.easeInOut.transform(animation.value);
-            return ClipRRect(
-              borderRadius: BorderRadius.lerp(
-                BorderRadius.circular(22),
-                const BorderRadius.vertical(top: Radius.circular(28)),
-                t,
-              )!,
-              child: PersonPortrait(
-                name: person.fullName,
-                initials: person.initials,
-                photo: photoProvider(person.photoUrl),
-                radius: 0,
-              ),
-            );
-          },
-        ),
-    child: child,
-  );
-}
-
-/// The phone sheet around the person details: its ground fades in under
-/// the flying photo, a handle shows it can be pulled down, and a downward
-/// fling closes it.
-class _PersonSheet extends StatelessWidget {
-  const _PersonSheet({required this.animation, required this.child});
-
-  final Animation<double> animation;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final ground = CurvedAnimation(
-      parent: animation,
-      curve: const Interval(0, .5, curve: Curves.easeOut),
-    );
-    const radius = BorderRadius.vertical(top: Radius.circular(28));
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: GestureDetector(
-        onVerticalDragEnd: (d) {
-          if ((d.primaryVelocity ?? 0) > 400) Navigator.of(context).pop();
-        },
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * .92,
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: FadeTransition(
-                  opacity: ground,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Palette.surfaceLow,
-                      borderRadius: radius,
-                      boxShadow: Elevation.lifted,
-                    ),
-                  ),
-                ),
-              ),
-              ClipRRect(
-                borderRadius: radius,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: SafeArea(top: false, child: child),
-                ),
-              ),
-              Positioned(
-                top: 10,
-                left: 0,
-                right: 0,
-                child: FadeTransition(
-                  opacity: ground,
-                  child: Center(
-                    child: Container(
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.label, required this.value});
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Palette.stroke)),
-      ),
-      child: Row(
-        children: [
-          IconBadge(icon, size: 42),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: text.bodySmall),
-                const SizedBox(height: 4),
-                Text(value, style: text.titleMedium),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// « Convoquer » and « Appeler » side by side (both short words), or the
-/// one the reader may use, full width.
-class _PersonActions extends ConsumerWidget {
-  const _PersonActions({required this.person});
-  final Person person;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final summon = SummonButton.shows(ref, person);
-    final call = CallButton.shows(ref, person);
-    if (!summon && !call) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.l),
-      child: Row(
-        children: [
-          if (summon) Expanded(child: SummonButton(person: person)),
-          if (summon && call) const SizedBox(width: Space.s),
-          if (call) Expanded(child: CallButton(person: person)),
-        ],
       ),
     );
   }

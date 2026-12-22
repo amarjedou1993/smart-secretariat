@@ -230,9 +230,9 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                   constraints: BoxConstraints(maxHeight: maxHeight),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    color: Palette.card,
-                    borderRadius: BorderRadius.circular(Radii.field + 2),
-                    border: Border.all(color: Palette.cardBorder),
+                    color: Scheme.current.isDark ? Palette.inner : Palette.card,
+                    borderRadius: BorderRadius.circular(Radii.menu),
+                    border: Border.all(color: Palette.edge),
                     boxShadow: Elevation.lifted,
                   ),
                   child: _OptionList<T>(
@@ -311,22 +311,13 @@ class _OptionListState<T> extends State<_OptionList<T>> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (sheet)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.card,
-              Space.xl2,
-              Space.card,
-              Space.s,
-            ),
-            child: Text(widget.title!, style: text.headlineSmall),
-          ),
+        if (sheet) SheetHeader(title: widget.title!),
         if (searchable)
           Padding(
             padding: EdgeInsets.fromLTRB(
-              sheet ? Space.card : Space.s,
-              sheet ? Space.s : Space.s,
-              sheet ? Space.card : Space.s,
+              sheet ? Space.m : Space.s,
+              Space.s,
+              sheet ? Space.m : Space.s,
               Space.xs,
             ),
             child: TextField(
@@ -347,77 +338,83 @@ class _OptionListState<T> extends State<_OptionList<T>> {
             ),
           ),
         Flexible(
-          child: ListView.builder(
-            shrinkWrap: true,
-            padding: EdgeInsets.symmetric(
-              vertical: Space.s,
-              horizontal: sheet ? Space.sm : Space.s,
-            ),
-            itemCount: shown.length,
-            itemBuilder: (context, i) {
-              final o = shown[i];
-              final on = o.value == widget.selected;
-              return Pressable(
-                radius: 12,
-                onTap: () => widget.onPick(o.value),
-                semanticLabel: o.label,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Space.sm,
-                    vertical: sheet ? Space.sm + 2 : Space.sm - 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: on ? Palette.selected : null,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      if (o.leading != null) ...[
-                        o.leading!,
-                        const SizedBox(width: Space.sm),
-                      ],
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isolate(o.label),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyLarge?.copyWith(
-                                height: 1.3,
-                                color: on ? Palette.goldLight : null,
-                                fontWeight: on ? FontWeight.w600 : null,
-                              ),
-                            ),
-                            if (o.subtitle != null)
-                              Text(
-                                isolate(o.subtitle!),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall,
-                              ),
-                          ],
-                        ),
-                      ),
-                      AnimatedOpacity(
-                        opacity: on ? 1 : 0,
-                        duration: const Duration(milliseconds: 160),
-                        child: Icon(
-                          PhosphorIconsBold.check,
-                          size: 18,
-                          color: Palette.gold,
-                        ),
-                      ),
-                    ],
-                  ),
+          child: Padding(
+            padding: sheet
+                ? const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m)
+                : EdgeInsets.zero,
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: sheet ? cardDecoration(context) : null,
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: shown.length,
+                separatorBuilder: (_, _) => Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: Space.m,
+                  color: Palette.line,
                 ),
-              );
-            },
+                itemBuilder: (context, i) => _line(text, shown[i]),
+              ),
+            ),
           ),
         ),
       ],
+    );
+  }
+
+  /// One choice: its picture, its name, and a tick when it is the one.
+  Widget _line(TextTheme text, SelectOption<T> o) {
+    final on = o.value == widget.selected;
+    return Semantics(
+      selected: on,
+      child: Pressable(
+        radius: 0,
+        onTap: () => widget.onPick(o.value),
+        semanticLabel: o.label,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          color: Colors.transparent,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: 10,
+          ),
+          child: Row(
+            children: [
+              if (o.leading != null) ...[
+                o.leading!,
+                const SizedBox(width: Space.sm),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isolate(o.label),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyLarge?.copyWith(
+                        height: 1.3,
+                        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                    if (o.subtitle != null)
+                      Text(
+                        isolate(o.subtitle!),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              if (on)
+                Icon(PhosphorIconsBold.check, size: 18, color: Palette.accent),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

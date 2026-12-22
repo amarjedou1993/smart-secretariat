@@ -9,6 +9,7 @@ import '../../app/protocol.dart';
 import '../../app/reception.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/pickers.dart' show pickTime;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
@@ -292,9 +293,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _pickTime(bool start) async {
     final m = start ? _prayerStart : _prayerEnd;
-    final t = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+    final t = await pickTime(
+      context,
+      initial: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+      title: start
+          ? AppLocalizations.of(context).prayerFrom
+          : AppLocalizations.of(context).prayerTo,
     );
     if (t == null) return;
     final v = t.hour * 60 + t.minute;

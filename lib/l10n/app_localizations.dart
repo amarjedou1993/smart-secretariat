@@ -365,6 +365,12 @@ abstract class AppLocalizations {
   /// **'Enregistrer'**
   String get save;
 
+  /// No description provided for @choose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get choose;
+
   /// No description provided for @cancel.
   ///
   /// In fr, this message translates to:
@@ -2818,6 +2824,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réponses'**
   String get meetingAnswers;
+
+  /// No description provided for @meetingChair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Convoquée par'**
+  String get meetingChair;
 
   /// No description provided for @chairedBy.
   ///
@@ -5848,6 +5860,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'SG'**
   String get officeSgShort;
+
+  /// No description provided for @agendaViewList.
+  ///
+  /// In fr, this message translates to:
+  /// **'Liste'**
+  String get agendaViewList;
+
+  /// No description provided for @agendaView.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage'**
+  String get agendaView;
 
   /// No description provided for @agendaViewDay.
   ///

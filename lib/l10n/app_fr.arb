@@ -73,6 +73,7 @@
   "choosePhoto": "Choisir une photo",
   "removePhoto": "Retirer la photo",
   "save": "Enregistrer",
+  "choose": "Choisir",
   "cancel": "Annuler",
   "edit": "Modifier",
   "activeLabel": "Visible dans l'annuaire",
@@ -827,6 +828,7 @@
     }
   },
   "meetingAnswers": "Réponses",
+  "meetingChair": "Convoquée par",
   "chairedBy": "Convoquée par {name}",
   "@chairedBy": {
     "placeholders": {
@@ -1879,6 +1881,8 @@
   "sidebarCollapse": "Replier le menu",
   "sidebarExpand": "Déplier le menu",
   "officeSgShort": "SG",
+  "agendaViewList": "Liste",
+  "agendaView": "Affichage",
   "agendaViewDay": "Jour",
   "agendaViewWeek": "Semaine",
   "agendaFree": "Libre · {duration}",

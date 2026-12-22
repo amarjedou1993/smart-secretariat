@@ -87,8 +87,14 @@ abstract final class Palette {
   /// The fine line round a box: a step darker than [border] by day, so a
   /// white box still shows on a modest phone screen, where F2F2F7 and
   /// white look alike.
-  static Color get edge =>
-      Scheme.current.isDark ? const Color(0xFF3E3E42) : const Color(0xFFDCDCE3);
+  static Color get edge => _s.edge;
+
+  /// Ground of a sheet or window.
+  static Color get sheet => _s.sheet;
+
+  /// Apple's grey fill of a second button; it darkens whatever it sits on.
+  static Color get fill =>
+      const Color(0xFF767680).withValues(alpha: _s.isDark ? .36 : .16);
   static Color get badge => _s.muted;
   static Color get link => _s.text;
   static Color get counter => _s.muted;
@@ -265,6 +271,10 @@ abstract final class Radii {
   /// minus the box padding, so the corners stay concentric).
   static const box = 24.0;
   static const inner = 16.0;
+
+  /// Sheets and windows, and the small menus.
+  static const sheet = 28.0;
+  static const menu = 16.0;
 
   /// Boxes on phones.
   static const boxPhone = 22.0;

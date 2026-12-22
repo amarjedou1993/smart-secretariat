@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_menu.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
@@ -297,43 +298,29 @@ class VisitCard extends ConsumerWidget {
     final first = position == 1;
     final service = ref.read(receptionProvider);
 
-    final menu = PopupMenuButton<String>(
-      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-      icon: Icon(PhosphorIconsBold.dotsThree, color: Palette.muted),
-      onSelected: (value) {
-        switch (value) {
-          case 'appointment':
-            showAppointmentEditor(
+    final menu = AppMenu(
+      items: [
+        if (role?.canManageAgenda ?? false)
+          AppMenuItem(
+            label: l.giveAppointment,
+            icon: PhosphorIconsBold.calendarDots,
+            onTap: () => showAppointmentEditor(
               context,
               fromVisit: v,
               start: DateTime(now.year, now.month, now.day + 1, 9),
-            );
-          case 'left':
-            service.leave(v);
-        }
-      },
-      itemBuilder: (context) => [
-        if (role?.canManageAgenda ?? false)
-          PopupMenuItem(
-            value: 'appointment',
-            child: ListTile(
-              leading: Icon(
-                PhosphorIconsBold.calendarDots,
-                color: Palette.gold,
-              ),
-              title: Text(l.giveAppointment),
-              contentPadding: EdgeInsets.zero,
             ),
           ),
-        PopupMenuItem(
-          value: 'left',
-          child: ListTile(
-            leading: Icon(PhosphorIconsBold.signOut, color: Palette.muted),
-            title: Text(l.visitorLeft),
-            contentPadding: EdgeInsets.zero,
-          ),
+        AppMenuItem(
+          label: l.visitorLeft,
+          icon: PhosphorIconsBold.signOut,
+          onTap: () => service.leave(v),
         ),
       ],
+      builder: (context, toggle) => IconButton(
+        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+        icon: Icon(PhosphorIconsBold.dotsThree, color: Palette.muted),
+        onPressed: toggle,
+      ),
     );
 
     final admit = PillButton(
@@ -383,13 +370,10 @@ class VisitCard extends ConsumerWidget {
     // with everything (purpose, appointment, every action).
     Widget openable(Widget card) => !isPhoneWidth(context)
         ? card
-        : cardHero(
-            tag: 'visit-${v.id}',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => showVisitSheet(context, v, position),
-              child: card,
-            ),
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => showVisitSheet(context, v, position),
+            child: card,
           );
 
     // Swipe towards the reading end to admit, like archiving a mail. The
@@ -649,11 +633,9 @@ Future<void> showVisitSheet(
   BuildContext context,
   Visit initial,
   int position,
-) => showCardSheet<void>(
+) => showAppDialog<void>(
   context: context,
-  tag: 'visit-${initial.id}',
-  builder: (context, tag) => SheetFrame(
-    heroTag: tag,
+  builder: (_) => SheetFrame(
     maxWidth: 480,
     child: Consumer(
       builder: (context, ref, _) {
@@ -666,7 +648,16 @@ Future<void> showVisitSheet(
           });
           return const SizedBox(height: 120);
         }
-        return _VisitDetails(visit: v, position: waiting.indexOf(v) + 1);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SheetHeader(title: ''),
+            Flexible(
+              child: _VisitDetails(visit: v, position: waiting.indexOf(v) + 1),
+            ),
+          ],
+        );
       },
     ),
   ),
@@ -683,8 +674,6 @@ class _VisitDetails extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final v = visit;
     final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
-    final color = categoryColor(category);
-
     final now = ref.watch(minuteProvider);
     final role = ref.watch(currentUserProvider).value?.role;
     final service = ref.read(receptionProvider);
@@ -696,35 +685,8 @@ class _VisitDetails extends ConsumerWidget {
     final waited = now.difference(v.arrivedAt);
     final long = waited.inMinutes >= 30;
 
-    Widget fact(IconData icon, String label, String value, {Color? tint}) =>
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(Space.sm),
-            decoration: BoxDecoration(
-              color: Palette.text.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(Radii.field),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 18, color: tint ?? Palette.gold),
-                const SizedBox(height: Space.s),
-                Text(
-                  value,
-                  style: text.titleMedium?.copyWith(
-                    color: tint ?? Palette.text,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                Text(label, style: text.bodySmall),
-              ],
-            ),
-          ),
-        );
-
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.card, 32, Space.card, Space.m),
+      padding: detailPadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -773,32 +735,23 @@ class _VisitDetails extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Space.m),
-          Row(
-            children: [
-              fact(
-                PhosphorIconsBold.clock,
-                _arrival(context, ref, l, v),
-                duration(l, waited),
+          DetailBox(
+            rows: [
+              DetailFact(
+                label: _arrival(context, ref, l, v),
+                value: duration(l, waited),
                 tint: long ? Palette.alert : null,
               ),
-              const SizedBox(width: Space.s),
-              fact(
-                PhosphorIconsBold.usersThree,
-                l.queuePosition(position),
-                '$position',
-                tint: color,
-              ),
+              DetailFact(label: l.queuePosition(position), value: '$position'),
+              if (v.purpose != null)
+                DetailFact(label: l.subjectLabel, value: isolate(v.purpose!)),
             ],
           ),
-          if (v.purpose != null) ...[
-            const SizedBox(height: Space.m),
-            Text(isolate(v.purpose!), style: text.bodyLarge),
-          ],
           if (v.delegation.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             DelegationList(members: v.delegation),
           ],
-          const SizedBox(height: Space.l),
+          const SizedBox(height: Space.m),
           PillButton(
             label: l.admit,
             height: 52,

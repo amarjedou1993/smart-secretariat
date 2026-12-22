@@ -47,6 +47,18 @@ String soundName(AppLocalizations l, String s) => switch (s) {
 
 /// « Sons des alertes »: one line per kind of alert. A tap opens its
 /// sounds; each one plays as it is chosen.
+/// Each kind of alert in its subject's colour.
+BoxTone _tone(AlertType t) => switch (t) {
+  AlertType.vip => BoxTone.people,
+  AlertType.urgent => BoxTone.agenda,
+  AlertType.meeting => BoxTone.progress,
+  AlertType.protocol => BoxTone.waiting,
+  AlertType.summons => BoxTone.instructions,
+  AlertType.call => BoxTone.done,
+  AlertType.folder => BoxTone.folders,
+  AlertType.update => BoxTone.past,
+};
+
 Future<void> showSoundSettings(BuildContext context) => showAppDialog<void>(
   context: context,
   builder: (_) => const _SoundSettings(),
@@ -106,16 +118,12 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
         children: [
           Text(l.soundsSubtitle, style: text.bodyMedium),
           const SizedBox(height: Space.m),
-          for (final t in AlertType.values)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: Material(
-                type: MaterialType.transparency,
-                child: Ink(
-                  decoration: BoxDecoration(
-                    color: Palette.inner,
-                    borderRadius: BorderRadius.circular(Radii.inner),
-                  ),
+          DetailBox(
+            indent: Space.m + 32 + Space.sm,
+            rows: [
+              for (final t in AlertType.values)
+                Material(
+                  type: MaterialType.transparency,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -123,14 +131,16 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                         button: true,
                         expanded: _open == t,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(Radii.inner),
                           onTap: () =>
                               setState(() => _open = _open == t ? null : t),
                           child: Padding(
-                            padding: const EdgeInsets.all(Space.sm),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.m,
+                              vertical: Space.sm,
+                            ),
                             child: Row(
                               children: [
-                                IconBadge(alertTypeIcon(t), size: 40),
+                                ToneIcon(alertTypeIcon(t), _tone(t), size: 32),
                                 const SizedBox(width: Space.sm),
                                 Expanded(
                                   child: Column(
@@ -172,10 +182,10 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                             ? const SizedBox(width: double.infinity)
                             : Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                  Space.sm,
+                                  Space.m,
                                   0,
-                                  Space.sm,
-                                  Space.sm,
+                                  Space.m,
+                                  Space.m,
                                 ),
                                 child: Wrap(
                                   spacing: Space.s,
@@ -193,8 +203,8 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                     ],
                   ),
                 ),
-              ),
-            ),
+            ],
+          ),
         ],
       ),
     );

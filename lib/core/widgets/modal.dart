@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
 
 /// Every modal in the app opens over a frosted, dimmed backdrop so the eye
@@ -45,27 +47,21 @@ bool isPhoneWidth(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600;
 
 /// The frame of every window: a centred card on wide screens; on phones a
-/// sheet that rises from the bottom, takes the full width, shows a handle
-/// and closes with a downward fling, the way native apps do.
+/// sheet that rises from the bottom, takes the full width, follows the
+/// finger down and closes when it is let go low or fast, as on iPhone.
+///
+/// Its ground is Apple's grouped grey ([Palette.sheet]), so the white
+/// fields and boxes inside stand out.
 class SheetFrame extends StatelessWidget {
   const SheetFrame({
     super.key,
     required this.child,
     this.maxWidth = 560,
-    this.decorate = true,
     this.onClose,
-    this.heroTag,
   });
 
   final Widget child;
   final double maxWidth;
-
-  /// On phones, the tapped card (wrapped in [cardHero] with the same tag)
-  /// grows into this sheet. Open it with [showCardSheet].
-  final Object? heroTag;
-
-  /// False when [child] draws its own card (it is then only placed).
-  final bool decorate;
   final VoidCallback? onClose;
 
   @override
@@ -82,77 +78,68 @@ class SheetFrame extends StatelessWidget {
           behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
-            child: decorate
-                ? Container(
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: Palette.card,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: Palette.text.withValues(alpha: 0.08),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          blurRadius: 40,
-                          offset: Offset(0, 18),
-                        ),
-                      ],
-                    ),
-                    child: child,
-                  )
-                : child,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.sheet),
+                boxShadow: Elevation.lifted,
+              ),
+              child: Material(
+                color: Palette.sheet,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.circular(Radii.sheet),
+                  side: BorderSide(color: Palette.edge),
+                ),
+                child: child,
+              ),
+            ),
           ),
         ),
       );
     }
-    const radius = BorderRadius.vertical(top: Radius.circular(28));
     final media = MediaQuery.of(context);
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Padding(
-        // Rides above the keyboard.
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: (media.size.height - media.viewInsets.bottom) * .94,
-          ),
-          child: _maybeHero(
-            heroTag,
-            Material(
-              color: Palette.card,
-              shape: const RoundedRectangleBorder(borderRadius: radius),
+    return _PullSheet(
+      onClose: onClose,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          // Rides above the keyboard.
+          padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: (media.size.height - media.viewInsets.bottom) * .94,
+            ),
+            child: Material(
+              color: Palette.sheet,
+              shape: RoundedSuperellipseBorder(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(Radii.sheet),
+                ),
+                // By night the sheet needs its own rim over the dimmed page.
+                side: Scheme.current.isDark
+                    ? BorderSide(color: Palette.edge)
+                    : BorderSide.none,
+              ),
               clipBehavior: Clip.antiAlias,
-              elevation: 0,
               child: Stack(
                 children: [
                   MediaQuery.removePadding(
                     context: context,
                     removeTop: true,
-                    child: SafeArea(
-                      top: false,
-                      child: heroTag == null ? child : _LateFade(child: child),
-                    ),
+                    child: SafeArea(top: false, child: child),
                   ),
                   // Handle: shows the sheet can be pulled down.
                   Positioned(
-                    top: 0,
+                    top: 6,
                     left: 0,
                     right: 0,
-                    height: 28,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onVerticalDragEnd: (d) {
-                        if ((d.primaryVelocity ?? 0) > 300) {
-                          (onClose ?? () => Navigator.of(context).maybePop())();
-                        }
-                      },
+                    child: IgnorePointer(
                       child: Center(
                         child: Container(
-                          width: 40,
+                          width: 36,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: Palette.text.withValues(alpha: 0.35),
+                            color: Palette.placeholder.withValues(alpha: .6),
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -169,131 +156,336 @@ class SheetFrame extends StatelessWidget {
   }
 }
 
-Color get _sheetColor => Palette.card;
-const _sheetTop = BorderRadius.vertical(top: Radius.circular(28));
-
-Widget _maybeHero(Object? tag, Widget child) => tag == null
-    ? child
-    : Hero(tag: tag, flightShuttleBuilder: _surfaceShuttle(null), child: child);
-
-/// While a card flies into its sheet (or back), only its surface travels:
-/// a night-green panel whose corners morph between card and sheet, like
-/// the container transform of native apps. The content fades in after.
-HeroFlightShuttleBuilder _surfaceShuttle(double? cardRadius) =>
-    (context, animation, direction, from, to) {
-      final card = (direction == HeroFlightDirection.push ? from : to).widget;
-      final r =
-          cardRadius ??
-          (card is Hero && card.child is _CardRadius
-              ? (card.child as _CardRadius).radius
-              : 24.0);
-      return AnimatedBuilder(
-        animation: animation,
-        builder: (context, _) {
-          final t = Curves.easeInOutCubic.transform(animation.value);
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              color: Color.lerp(Palette.innerHigh, _sheetColor, t),
-              borderRadius: BorderRadius.lerp(
-                BorderRadius.circular(r),
-                _sheetTop,
-                t,
-              ),
-              border: Border.all(color: Palette.text.withValues(alpha: 0.14)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  blurRadius: 40,
-                  offset: Offset(0, 18),
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    };
-
-/// Marks a list card as the start of a card-to-sheet transition.
-Widget cardHero({
-  required Object tag,
-  required Widget child,
-  double radius = 24,
-}) => Hero(
-  tag: tag,
-  flightShuttleBuilder: _surfaceShuttle(radius),
-  // Keeps the card visually in place while the route above is built.
-  child: _CardRadius(
-    radius,
-    child: Material(type: MaterialType.transparency, child: child),
-  ),
-);
-
-class _CardRadius extends StatelessWidget {
-  const _CardRadius(this.radius, {required this.child});
-  final double radius;
+/// Lets a sheet follow the finger: by its header or any still part, and by
+/// its list once that list is at the top.
+class _PullSheet extends StatefulWidget {
+  const _PullSheet({required this.child, this.onClose});
   final Widget child;
+  final VoidCallback? onClose;
 
   @override
-  Widget build(BuildContext context) => child;
+  State<_PullSheet> createState() => _PullSheetState();
 }
 
-/// Opens [builder] in a [SheetFrame]. On phones the card wrapped in
-/// [cardHero] with [tag] grows into the sheet; elsewhere a centred window.
-Future<T?> showCardSheet<T>({
-  required BuildContext context,
-  required Object tag,
-  required Widget Function(BuildContext context, Object? heroTag) builder,
-}) {
-  if (!isPhoneWidth(context)) {
-    return showAppDialog<T>(
-      context: context,
-      builder: (context) => builder(context, null),
+class _PullSheetState extends State<_PullSheet>
+    with SingleTickerProviderStateMixin {
+  late final _down = AnimationController.unbounded(vsync: this, value: 0);
+  bool _closing = false;
+
+  @override
+  void dispose() {
+    _down.dispose();
+    super.dispose();
+  }
+
+  void _pull(double dy) {
+    if (_closing) return;
+    _down.value = math.max(0, _down.value + dy);
+  }
+
+  Future<void> _release(double velocity) async {
+    if (_closing || _down.value == 0) return;
+    if (velocity > 700 || (_down.value > 140 && velocity > -200)) {
+      _closing = true;
+      final close = widget.onClose;
+      if (close != null) {
+        close();
+      } else {
+        await Navigator.of(context).maybePop();
+      }
+      if (!mounted) return;
+      // Refused (unsaved text, say): the sheet comes back up.
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      _closing = false;
+    }
+    _down.animateTo(
+      0,
+      duration: const Duration(milliseconds: 280),
+      curve: Motion.sheet,
     );
   }
-  return showHeroSheet<T>(
-    context: context,
-    builder: (context, _) => builder(context, tag),
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.metrics.axis != Axis.vertical) return false;
+    switch (n) {
+      case OverscrollNotification(:final dragDetails?, :final overscroll)
+          when overscroll < 0:
+        if (dragDetails.primaryDelta != null) _pull(-overscroll);
+      case ScrollUpdateNotification(:final dragDetails?, :final scrollDelta?)
+          when dragDetails.primaryDelta != null:
+        if (_down.value > 0) {
+          _pull(-scrollDelta);
+        } else if (n.metrics.pixels < -100) {
+          // Lists that bounce (iPhone): a long pull closes the sheet.
+          _down.value = 141;
+          _release(0);
+        }
+      case ScrollEndNotification(:final dragDetails):
+        _release(dragDetails?.primaryVelocity ?? 0);
+      default:
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: ScrollConfiguration(
+          // The sheet itself moves at the top edge: no stretch on top of it.
+          behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+          child: AnimatedBuilder(
+            animation: _down,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, _down.value),
+              child: child,
+            ),
+            child: GestureDetector(
+              excludeFromSemantics: true,
+              onVerticalDragUpdate: (d) => _pull(d.delta.dy),
+              onVerticalDragEnd: (d) => _release(d.primaryVelocity ?? 0),
+              child: widget.child,
+            ),
+          ),
+        ),
+      );
+}
+
+/// The round grey ✕ of every window.
+class SheetClose extends StatelessWidget {
+  const SheetClose({super.key, this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    padding: EdgeInsets.zero,
+    onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+    icon: Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Palette.innerHigh,
+      ),
+      child: Icon(PhosphorIconsBold.x, size: 16, color: Palette.muted),
+    ),
   );
 }
 
-/// A detail in a sheet: grown from its list card when [heroTag] names a
-/// [cardHero] on screen (phones), else a plain sheet or centred window.
+/// Top of a window: its title and the round ✕, always in view.
+class SheetHeader extends StatelessWidget {
+  const SheetHeader({
+    super.key,
+    required this.title,
+    this.leading,
+    this.onClose,
+  });
+
+  /// Empty when the content opens with its own title.
+  final String title;
+  final Widget? leading;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = isPhoneWidth(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        phone ? Space.m : Space.l,
+        phone ? 16 : Space.sm,
+        phone ? Space.xs : Space.sm,
+        Space.xs,
+      ),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading!, const SizedBox(width: Space.sm)],
+          Expanded(
+            child: Semantics(
+              header: title.isNotEmpty,
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontSize: 21,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: Directionality.of(context) == TextDirection.rtl
+                      ? 0
+                      : -.4,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: Space.s),
+          SheetClose(onPressed: onClose),
+        ],
+      ),
+    );
+  }
+}
+
+/// A detail in a sheet (phones) or a centred window: the round ✕ stays in
+/// view over [child], which scrolls.
 Future<T?> showDetailSheet<T>({
   required BuildContext context,
   required Widget child,
-  Object? heroTag,
   double maxWidth = 560,
+  String title = '',
+}) => showAppDialog<T>(
+  context: context,
+  builder: (_) => SheetFrame(
+    maxWidth: maxWidth,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetHeader(title: title),
+        Flexible(child: child),
+      ],
+    ),
+  ),
+);
+
+/// One answer of an [showAppAlert].
+class AlertAction<T> {
+  const AlertAction(
+    this.label,
+    this.value, {
+    this.main = false,
+    this.destructive = false,
+  });
+  final String label;
+  final T? value;
+  final bool main;
+  final bool destructive;
+}
+
+/// A question that must be answered: Apple's small centred alert, on every
+/// screen. The safe answer comes last.
+Future<T?> showAppAlert<T>({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required List<AlertAction<T>> actions,
 }) {
-  if (heroTag == null) {
-    return showAppDialog<T>(
+  final nav = Navigator.of(context, rootNavigator: true);
+  return nav.push<T>(
+    _FrostedDialogRoute<T>(
       context: context,
-      builder: (_) => SheetFrame(maxWidth: maxWidth, child: child),
-    );
-  }
-  return showCardSheet<T>(
-    context: context,
-    tag: heroTag,
-    builder: (_, tag) =>
-        SheetFrame(heroTag: tag, maxWidth: maxWidth, child: child),
+      alert: true,
+      barrierDismissible: true,
+      barrierColor: Modal.scrim,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      themes: InheritedTheme.capture(from: context, to: nav.context),
+      builder: (_) =>
+          _AppAlert<T>(title: title, message: message, actions: actions),
+    ),
   );
 }
 
-/// Content of a hero sheet: appears once the surface has landed.
-class _LateFade extends StatelessWidget {
-  const _LateFade({required this.child});
-  final Widget child;
+class _AppAlert<T> extends StatelessWidget {
+  const _AppAlert({
+    required this.title,
+    required this.message,
+    required this.actions,
+  });
+  final String title;
+  final String message;
+  final List<AlertAction<T>> actions;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: const Duration(milliseconds: 620),
-    curve: const Interval(.62, 1, curve: Curves.easeOut),
-    builder: (context, v, child) => Opacity(
-      opacity: v,
-      child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: child),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(Space.l),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.sheet),
+            boxShadow: Elevation.lifted,
+          ),
+          child: Material(
+            color: Palette.card,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedSuperellipseBorder(
+              borderRadius: BorderRadius.circular(Radii.sheet),
+              side: BorderSide(color: Palette.edge),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                Space.m,
+                Space.l,
+                Space.m,
+                Space.m,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: text.titleLarge?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: Space.s),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      color: Palette.muted,
+                    ),
+                  ),
+                  const SizedBox(height: Space.l),
+                  for (final (i, a) in actions.indexed) ...[
+                    if (i > 0) const SizedBox(height: Space.s),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        backgroundColor: a.destructive
+                            ? Palette.urgentSoft
+                            : a.main
+                            ? Palette.ink
+                            : Palette.fill,
+                        foregroundColor: a.destructive
+                            ? Palette.urgent
+                            : a.main
+                            ? Palette.onInk
+                            : Palette.text,
+                        textStyle: text.labelLarge?.copyWith(
+                          fontSize: 15,
+                          fontWeight: a.main || a.destructive
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(Radii.button),
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(a.value),
+                      child: Text(a.label, textAlign: TextAlign.center),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// [showDialog] with the frosted backdrop and a gentle rise.
@@ -317,28 +509,6 @@ Future<T?> showAppDialog<T>({
   );
 }
 
-/// [showModalBottomSheet] with the frosted backdrop.
-Future<T?> showAppSheet<T>({
-  required BuildContext context,
-  required WidgetBuilder builder,
-  Color? backgroundColor,
-  ShapeBorder? shape,
-  bool isScrollControlled = false,
-}) {
-  final nav = Navigator.of(context, rootNavigator: true);
-  return nav.push<T>(
-    _FrostedSheetRoute<T>(
-      builder: builder,
-      capturedThemes: InheritedTheme.capture(from: context, to: nav.context),
-      barrierLabel: MaterialLocalizations.of(context).scrimLabel,
-      backgroundColor: backgroundColor,
-      shape: shape,
-      modalBarrierColor: Modal.scrim,
-      isScrollControlled: isScrollControlled,
-    ),
-  );
-}
-
 class _FrostedDialogRoute<T> extends DialogRoute<T> {
   _FrostedDialogRoute({
     required super.context,
@@ -347,13 +517,27 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
     super.barrierColor,
     super.barrierLabel,
     super.themes,
+    this.alert = false,
   });
 
-  @override
-  Duration get transitionDuration => const Duration(milliseconds: 420);
+  /// A small centred question ([showAppAlert]) rather than a window.
+  final bool alert;
+
+  bool get _sheet => !alert && isPhoneWidth(navigator!.context);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 240);
+  Duration get transitionDuration => Duration(
+    milliseconds: alert
+        ? 260
+        : _sheet
+        ? 460
+        : 380,
+  );
+
+  /// Leaving is quicker than arriving.
+  @override
+  Duration get reverseTransitionDuration =>
+      Duration(milliseconds: _sheet ? 300 : 200);
 
   @override
   Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());
@@ -373,15 +557,27 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
     if (MediaQuery.disableAnimationsOf(context)) {
       return FadeTransition(opacity: curved, child: child);
     }
-    // Phones: the window is a sheet, so it rises from the bottom edge, on
-    // a soft spring.
+    // Alerts settle from a touch larger, as on iPhone.
+    if (alert) {
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: animation.status == AnimationStatus.reverse
+              ? const AlwaysStoppedAnimation(1)
+              : Tween(begin: 1.12, end: 1.0).animate(curved),
+          child: child,
+        ),
+      );
+    }
+    // Phones: the window is a sheet, so it rises from the bottom edge on
+    // Apple's sheet curve: fast, then a long soft landing, no bounce.
     if (isPhoneWidth(context)) {
       return SlideTransition(
         position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
           CurvedAnimation(
             parent: animation,
-            curve: Motion.spring,
-            reverseCurve: Curves.easeInCubic,
+            curve: Motion.sheet,
+            reverseCurve: Motion.sheet.flipped,
           ),
         ),
         child: child,
@@ -415,21 +611,6 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
       ),
     );
   }
-}
-
-class _FrostedSheetRoute<T> extends ModalBottomSheetRoute<T> {
-  _FrostedSheetRoute({
-    required super.builder,
-    super.capturedThemes,
-    super.barrierLabel,
-    super.backgroundColor,
-    super.shape,
-    super.modalBarrierColor,
-    required super.isScrollControlled,
-  });
-
-  @override
-  Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());
 }
 
 Widget _frosted(Animation<double> animation, Widget barrier) => Stack(
@@ -475,70 +656,14 @@ class _Blur extends AnimatedWidget {
   }
 }
 
-/// A sheet that a [Hero] can fly into: the tapped photo card grows into the
-/// sheet's header while the page behind frosts over. (Popup routes such as
-/// [showAppSheet] cannot host heroes, page routes can.)
-Future<T?> showHeroSheet<T>({
-  required BuildContext context,
-  required Widget Function(BuildContext context, Animation<double> animation)
-  builder,
-}) => Navigator.of(context).push<T>(
-  _HeroSheetRoute<T>(
-    builder: builder,
-    barrierLabel: MaterialLocalizations.of(context).scrimLabel,
-  ),
-);
-
-class _HeroSheetRoute<T> extends PageRoute<T> {
-  _HeroSheetRoute({required this.builder, required this.barrierLabel});
-
-  final Widget Function(BuildContext, Animation<double>) builder;
-
-  @override
-  final String barrierLabel;
-
-  @override
-  bool get opaque => false;
-
-  @override
-  bool get barrierDismissible => true;
-
-  @override
-  Color get barrierColor => Modal.scrim;
-
-  @override
-  bool get maintainState => true;
-
-  @override
-  Duration get transitionDuration => Duration(milliseconds: 480);
-
-  @override
-  Duration get reverseTransitionDuration => Duration(milliseconds: 360);
-
-  @override
-  Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) => builder(context, animation);
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) => child;
-}
-
 /// Motion tokens shared by sheets, dialogs and cards.
 abstract final class Motion {
   /// A soft spring: quick out, a hair of overshoot, settles (≈ iOS
   /// default spring, damping 0.85).
   static const Curve spring = Cubic(.2, .9, .25, 1.04);
+
+  /// iPhone's sheet: quick start, long soft landing, never past the end.
+  static const Curve sheet = Cubic(.32, .72, 0, 1);
 }
 
 /// Where the last tap landed, so a window can grow out of the card that

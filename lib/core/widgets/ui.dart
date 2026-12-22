@@ -146,12 +146,10 @@ class _PillButtonState extends State<PillButton> {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, border) = switch (kind) {
-      PillKind.gold => (Palette.gold, Palette.night, null),
-      PillKind.ghost => (Colors.transparent, Palette.text, Palette.ghost),
-      // Ivoire & encre: a secondary action is drawn in ink, like the
-      // mockups' « Marquer signé ».
-      PillKind.outline => (Colors.transparent, Palette.text, Palette.text),
+    final (bg, fg) = switch (kind) {
+      PillKind.gold => (Palette.gold, Palette.night),
+      // Apple's second button: a soft grey fill, no outline.
+      PillKind.ghost || PillKind.outline => (Palette.fill, Palette.text),
     };
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
@@ -162,7 +160,7 @@ class _PillButtonState extends State<PillButton> {
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled)
-            ? bg.withValues(alpha: .4)
+            ? bg.withValues(alpha: bg.a * .4)
             : (s.contains(WidgetState.pressed) && kind == PillKind.gold
                   ? Palette.goldLight
                   : bg),
@@ -175,7 +173,6 @@ class _PillButtonState extends State<PillButton> {
           borderRadius: BorderRadius.circular(
             height >= 48 ? Radii.button : Radii.button - 2,
           ),
-          side: border == null ? BorderSide.none : BorderSide(color: border),
         ),
       ),
       textStyle: WidgetStatePropertyAll(Theme.of(context).textTheme.labelLarge),

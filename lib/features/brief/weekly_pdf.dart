@@ -865,17 +865,29 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
       child: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(Space.l, Space.l, Space.s, Space.s),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              phone ? Space.m : Space.l,
+              phone ? 16 : Space.sm,
+              phone ? Space.xs : Space.sm,
+              Space.s,
+            ),
             child: Row(
               children: [
                 if (!phone) ...[
-                  IconBadge(PhosphorIconsBold.newspaper, size: 40),
+                  const ToneIcon(
+                    PhosphorIconsBold.newspaper,
+                    BoxTone.progress,
+                    size: 32,
+                  ),
                   const SizedBox(width: Space.sm),
                 ],
                 Expanded(
                   child: Text(
                     phone ? widget.shortTitle(l) : widget.title(l),
-                    style: text.titleLarge,
+                    style: text.titleLarge?.copyWith(
+                      fontSize: phone ? 18 : 21,
+                      fontWeight: FontWeight.w700,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -911,11 +923,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                     onPressed: () => _print(fileName),
                   ),
                 const SizedBox(width: Space.s),
-                IconButton(
-                  tooltip: MaterialLocalizations.of(context).closeButtonLabel,
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(PhosphorIconsBold.x, size: 20),
-                ),
+                const SheetClose(),
               ],
             ),
           ),

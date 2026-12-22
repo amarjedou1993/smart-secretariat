@@ -614,18 +614,9 @@ class InstructionCard extends ConsumerWidget {
       );
     }
     // The card grows into its sheet.
-    return cardHero(
-      tag: 'instruction-${i.id}',
-      radius: Radii.card,
-      child: Pressable(
-        onTap: () => showInstructionSheet(
-          context,
-          i,
-          decider: decider,
-          heroTag: 'instruction-${i.id}',
-        ),
-        child: card,
-      ),
+    return Pressable(
+      onTap: () => showInstructionSheet(context, i, decider: decider),
+      child: card,
     );
   }
 }
@@ -756,7 +747,6 @@ Future<void> showInstructionSheet(
   BuildContext context,
   Instruction initial, {
   required bool decider,
-  Object? heroTag,
 }) async {
   // Wide windows: in the detail pane beside the list.
   if (openDetail(
@@ -768,9 +758,8 @@ Future<void> showInstructionSheet(
   }
   await showDetailSheet<void>(
     context: context,
-    heroTag: heroTag,
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.m),
       child: _LiveInstruction(initial: initial, decider: decider),
     ),
   );

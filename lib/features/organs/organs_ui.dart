@@ -124,9 +124,10 @@ class OrganCard extends StatelessWidget {
 }
 
 Future<void> showOrganSheet(BuildContext context, Organ organ) =>
-    showAppSheet<void>(
+    showDetailSheet<void>(
       context: context,
-      builder: (_) => SheetFrame(child: _OrganDetails(organ: organ)),
+      maxWidth: 460,
+      child: _OrganDetails(organ: organ),
     );
 
 class _OrganDetails extends StatelessWidget {
@@ -139,37 +140,52 @@ class _OrganDetails extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final o = organ;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            OrganMonogram(organ: o, size: 64),
-            const SizedBox(width: Space.m),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(o.name(ar), style: text.headlineSmall),
-                  Text(o.name(!ar), style: text.bodySmall),
-                ],
-              ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Center(child: OrganMonogram(organ: o, size: 88)),
+          const SizedBox(height: Space.sm),
+          Text(
+            o.name(ar),
+            textAlign: TextAlign.center,
+            style: text.headlineSmall?.copyWith(
+              fontSize: 21,
+              height: 1.25,
+              fontWeight: FontWeight.w700,
             ),
-          ],
-        ),
-        const SizedBox(height: Space.l),
-        SectionLabel(l.organsTitle, color: Palette.gold),
-        const SizedBox(height: Space.sm),
-        if (o.people.isEmpty)
-          Text(l.organPeople(0), style: text.bodySmall)
-        else
-          for (final g in o.people)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.sm),
-              child: GuestRow(guest: g, organ: null),
+          ),
+          const SizedBox(height: Space.xs),
+          Text(
+            o.name(!ar),
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: Palette.muted),
+          ),
+          const SizedBox(height: Space.m),
+          if (o.people.isEmpty)
+            Text(
+              l.organPeople(0),
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: Palette.muted),
+            )
+          else
+            DetailBox(
+              indent: Space.m + 40 + Space.sm,
+              rows: [
+                for (final g in o.people)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.m,
+                      vertical: Space.sm,
+                    ),
+                    child: GuestRow(guest: g, organ: null),
+                  ),
+              ],
             ),
-      ],
+        ],
+      ),
     );
   }
 }

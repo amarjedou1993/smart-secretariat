@@ -551,156 +551,152 @@ class FolderCard extends ConsumerWidget {
           late ? Palette.alert : Palette.muted,
         ),
     ];
-    return cardHero(
-      tag: 'folder-${f.id}',
-      radius: Radii.card,
-      child: Pressable(
-        onTap: () => showFolderSheet(context, f, heroTag: 'folder-${f.id}'),
-        semanticLabel: f.subject,
-        child: Container(
-          // A calm white card like the mockup: the priority speaks in the
-          // pill and the kicker above the group, never as a stripe or tint.
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            color: Palette.card,
-            border: Border.all(
-              color: late ? Palette.alert : Palette.edge,
-              width: late ? 1.5 : 1,
-            ),
-            boxShadow: Elevation.card,
+    return Pressable(
+      onTap: () => showFolderSheet(context, f),
+      semanticLabel: f.subject,
+      child: Container(
+        // A calm white card like the mockup: the priority speaks in the
+        // pill and the kicker above the group, never as a stripe or tint.
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(Radii.card),
+          color: Palette.card,
+          border: Border.all(
+            color: late ? Palette.alert : Palette.edge,
+            width: late ? 1.5 : 1,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.all(phone ? Space.m : Space.card),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            PagePhoto(
-                              photo: f.photo,
-                              width: phone ? 56 : 72,
-                              onTap: f.photo == null
-                                  ? null
-                                  : () => showPagePhoto(context, f.photo!),
-                            ),
-                            SizedBox(width: phone ? Space.sm : Space.m),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Wrap(
-                                    spacing: Space.s,
-                                    runSpacing: Space.xs,
-                                    children: [
-                                      // Under a « Très urgent » kicker the
-                                      // card does not say it again.
-                                      if (f.isWaiting && showPriority)
-                                        Pill(
-                                          label: folderPriorityName(
-                                            l,
-                                            f.priority,
-                                          ),
-                                          color: color,
-                                          icon: folderPriorityIcon(f.priority),
+          boxShadow: Elevation.card,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(phone ? Space.m : Space.card),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PagePhoto(
+                            photo: f.photo,
+                            width: phone ? 56 : 72,
+                            onTap: f.photo == null
+                                ? null
+                                : () => showPagePhoto(context, f.photo!),
+                          ),
+                          SizedBox(width: phone ? Space.sm : Space.m),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Wrap(
+                                  spacing: Space.s,
+                                  runSpacing: Space.xs,
+                                  children: [
+                                    // Under a « Très urgent » kicker the
+                                    // card does not say it again.
+                                    if (f.isWaiting && showPriority)
+                                      Pill(
+                                        label: folderPriorityName(
+                                          l,
+                                          f.priority,
                                         ),
-                                      if (f.isWanted)
-                                        Pill(
-                                          label: l.folderWanted(
-                                            headOfHost(l, f.hostId),
-                                          ),
-                                          color: Palette.gold,
-                                          icon: PhosphorIconsBold.handGrabbing,
-                                          filled: true,
+                                        color: color,
+                                        icon: folderPriorityIcon(f.priority),
+                                      ),
+                                    if (f.isWanted)
+                                      Pill(
+                                        label: l.folderWanted(
+                                          headOfHost(l, f.hostId),
                                         ),
-                                    ],
+                                        color: Palette.gold,
+                                        icon: PhosphorIconsBold.handGrabbing,
+                                        filled: true,
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: Space.s),
+                                // Its own direction: a French subject on an
+                                // Arabic screen ends with "…" on the right.
+                                NameText(
+                                  f.subject,
+                                  style: text.titleMedium?.copyWith(
+                                    height: 1.3,
                                   ),
-                                  const SizedBox(height: Space.s),
-                                  // Its own direction: a French subject on an
-                                  // Arabic screen ends with "…" on the right.
-                                  NameText(
-                                    f.subject,
-                                    style: text.titleMedium?.copyWith(
-                                      height: 1.3,
-                                    ),
-                                    maxLines: 2,
-                                  ),
-                                  const SizedBox(height: Space.xs),
-                                  Text(
-                                    f.fromName(ar),
-                                    style: text.bodySmall,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: Space.s),
-                                  Wrap(
-                                    spacing: Space.m,
-                                    runSpacing: Space.xs,
-                                    children: [
-                                      for (final (icon, label, c) in meta)
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(icon, size: 16, color: c),
-                                            const SizedBox(width: Space.xs),
-                                            Flexible(
-                                              child: Text(
-                                                label,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: text.bodySmall?.copyWith(
-                                                  color: c,
-                                                  fontWeight: c == Palette.muted
-                                                      ? null
-                                                      : FontWeight.w600,
-                                                ),
+                                  maxLines: 2,
+                                ),
+                                const SizedBox(height: Space.xs),
+                                Text(
+                                  f.fromName(ar),
+                                  style: text.bodySmall,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: Space.s),
+                                Wrap(
+                                  spacing: Space.m,
+                                  runSpacing: Space.xs,
+                                  children: [
+                                    for (final (icon, label, c) in meta)
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(icon, size: 16, color: c),
+                                          const SizedBox(width: Space.xs),
+                                          Flexible(
+                                            child: Text(
+                                              label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: text.bodySmall?.copyWith(
+                                                color: c,
+                                                fontWeight: c == Palette.muted
+                                                    ? null
+                                                    : FontWeight.w600,
                                               ),
                                             ),
-                                          ],
-                                        ),
-                                    ],
-                                  ),
-                                  if (f.status == FolderStatus.returned &&
-                                      f.remark != null) ...[
-                                    const SizedBox(height: Space.s),
-                                    _Quote(text: f.remark!),
+                                          ),
+                                        ],
+                                      ),
                                   ],
-                                  if (f.isWaiting &&
-                                      f.note != null &&
-                                      !phone) ...[
-                                    const SizedBox(height: Space.s),
-                                    _Quote(text: f.note!),
-                                  ],
+                                ),
+                                if (f.status == FolderStatus.returned &&
+                                    f.remark != null) ...[
+                                  const SizedBox(height: Space.s),
+                                  _Quote(text: f.remark!),
                                 ],
+                                if (f.isWaiting &&
+                                    f.note != null &&
+                                    !phone) ...[
+                                  const SizedBox(height: Space.s),
+                                  _Quote(text: f.note!),
+                                ],
+                              ],
+                            ),
+                          ),
+                          if (phone)
+                            Padding(
+                              padding: const EdgeInsets.only(top: Space.xs),
+                              child: Icon(
+                                ar
+                                    ? PhosphorIconsBold.caretLeft
+                                    : PhosphorIconsBold.caretRight,
+                                size: 16,
+                                color: Palette.muted,
                               ),
                             ),
-                            if (phone)
-                              Padding(
-                                padding: const EdgeInsets.only(top: Space.xs),
-                                child: Icon(
-                                  ar
-                                      ? PhosphorIconsBold.caretLeft
-                                      : PhosphorIconsBold.caretRight,
-                                  size: 16,
-                                  color: Palette.muted,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: Space.m),
-                        FolderActions(folder: f, role: role, compact: phone),
-                      ],
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: Space.m),
+                      FolderActions(folder: f, role: role, compact: phone),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1177,16 +1173,11 @@ class _DoneRow extends StatelessWidget {
 
 // ---- Detail sheet ---------------------------------------------------------
 
-Future<void> showFolderSheet(
-  BuildContext context,
-  SignFolder initial, {
-  Object? heroTag,
-}) async {
+Future<void> showFolderSheet(BuildContext context, SignFolder initial) async {
   // Wide windows: in the detail pane beside the list.
   if (openDetail(context, initial.id, (_) => folderPane(initial))) return;
   await showDetailSheet<void>(
     context: context,
-    heroTag: heroTag,
     maxWidth: 620,
     child: _LiveFolder(initial: initial),
   );
@@ -1289,7 +1280,7 @@ class _FolderDetail extends ConsumerWidget {
         ),
     ]..sort((a, b) => a.$3.compareTo(b.$3));
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.l, Space.xl2, Space.l, Space.l),
+      padding: detailPadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1330,7 +1321,14 @@ class _FolderDetail extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: Space.sm),
-                    Text(f.subject, style: text.headlineSmall),
+                    Text(
+                      f.subject,
+                      style: text.headlineSmall?.copyWith(
+                        fontSize: 18,
+                        height: 1.25,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: Space.xs),
                     Text(
                       f.fromName(ar),
@@ -1365,29 +1363,37 @@ class _FolderDetail extends ConsumerWidget {
             ],
           ),
           if (f.note != null) ...[
-            const SizedBox(height: Space.l),
-            SectionLabel(l.folderNoteFrom),
-            const SizedBox(height: Space.s),
-            _Quote(text: f.note!),
+            const SizedBox(height: Space.m),
+            DetailBox(
+              rows: [DetailFact(label: l.folderNoteFrom, value: f.note!)],
+            ),
           ],
           if (f.remark != null) ...[
-            const SizedBox(height: Space.l),
-            SectionLabel(l.folderRemark(head), color: _urgentColor),
-            const SizedBox(height: Space.s),
-            _Quote(text: f.remark!),
-          ],
-          const SizedBox(height: Space.l),
-          SectionLabel(l.folderHistory),
-          const SizedBox(height: Space.sm),
-          for (var i = 0; i < events.length; i++)
-            _Event(
-              icon: events[i].$1,
-              label: events[i].$2,
-              at: events[i].$3,
-              color: events[i].$4,
-              last: i == events.length - 1,
+            const SizedBox(height: Space.sm),
+            DetailBox(
+              rows: [DetailFact(label: l.folderRemark(head), value: f.remark!)],
             ),
-          const SizedBox(height: Space.l),
+          ],
+          const SizedBox(height: Space.sm),
+          DetailBox(
+            title: l.folderHistory,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
+              child: Column(
+                children: [
+                  for (var i = 0; i < events.length; i++)
+                    _Event(
+                      icon: events[i].$1,
+                      label: events[i].$2,
+                      at: events[i].$3,
+                      color: events[i].$4,
+                      last: i == events.length - 1,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: Space.m),
           FolderActions(folder: f, role: role, inSheet: true),
         ],
       ),
@@ -1436,9 +1442,16 @@ class _Event extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: Space.m),
-              child: Row(
+              // The date under the words: both keep their room on a phone.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(label, style: text.bodyMedium)),
+                  Text(
+                    label,
+                    style: text.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                   Text(dayAndTime(context, at), style: text.bodySmall),
                 ],
               ),

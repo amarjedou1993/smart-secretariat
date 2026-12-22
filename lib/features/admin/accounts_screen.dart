@@ -6,6 +6,7 @@ import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
 import '../../app/providers.dart';
+import '../../core/widgets/app_menu.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/validation.dart';
@@ -216,50 +217,38 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   return const SizedBox.square(dimension: kMinTouch);
                 }
                 final person = _personOf(ref, a);
-                return MenuAnchor(
-                  menuChildren: [
+                return AppMenu(
+                  items: [
                     if (keys)
-                      MenuItemButton(
-                        leadingIcon: const Icon(
-                          PhosphorIconsBold.key,
-                          size: 18,
-                        ),
-                        onPressed: () => showAppDialog<void>(
+                      AppMenuItem(
+                        label: l.accountKeys,
+                        icon: PhosphorIconsBold.key,
+                        onTap: () => showAppDialog<void>(
                           context: context,
                           builder: (_) => _KeysDialog(account: a),
                         ),
-                        child: Text(l.accountKeys),
                       ),
                     if (person != null && a.role.onlyMySpace)
-                      MenuItemButton(
-                        leadingIcon: const Icon(
-                          PhosphorIconsBold.shieldCheck,
-                          size: 18,
-                        ),
-                        onPressed: () => showGrants(context, person),
-                        child: Text(l.grantsTitle),
+                      AppMenuItem(
+                        label: l.grantsTitle,
+                        icon: PhosphorIconsBold.shieldCheck,
+                        onTap: () => showGrants(context, person),
                       ),
                     if (!isMe)
-                      MenuItemButton(
-                        leadingIcon: Icon(
-                          PhosphorIconsBold.userMinus,
-                          size: 18,
-                          color: Palette.urgent,
-                        ),
-                        onPressed: () => _confirmRevoke(context, ref, a),
-                        child: Text(
-                          l.revoke,
-                          style: TextStyle(color: Palette.urgent),
-                        ),
+                      AppMenuItem(
+                        label: l.revoke,
+                        icon: PhosphorIconsBold.userMinus,
+                        destructive: true,
+                        onTap: () => _confirmRevoke(context, ref, a),
                       ),
                   ],
-                  builder: (context, menu, _) => IconButton(
+                  builder: (context, toggle) => IconButton(
                     tooltip: l.moreActions,
                     icon: Icon(
                       PhosphorIconsBold.dotsThree,
                       color: Palette.muted,
                     ),
-                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+                    onPressed: toggle,
                   ),
                 );
             }
@@ -282,29 +271,14 @@ Future<void> _confirmRevoke(
   Account a,
 ) async {
   final l = AppLocalizations.of(context);
-  final ok = await showAppDialog<bool>(
+  final ok = await showAppAlert<bool>(
     context: context,
-    barrierColor: Palette.scrim,
-    builder: (context) => FormDialog(
-      title: l.revoke,
-      icon: PhosphorIconsBold.userMinus,
-      maxWidth: 460,
-      actions: [
-        PillButton(
-          label: l.cancel,
-          kind: PillKind.ghost,
-          onPressed: () => Navigator.of(context).pop(false),
-        ),
-        PillButton(
-          label: l.revoke,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
-      child: Text(
-        l.revokeConfirm(a.displayName),
-        style: Theme.of(context).textTheme.bodyLarge,
-      ),
-    ),
+    title: l.revoke,
+    message: l.revokeConfirm(a.displayName),
+    actions: [
+      AlertAction(l.revoke, true, destructive: true),
+      AlertAction(l.cancel, false),
+    ],
   );
   if (ok ?? false) {
     await ref.read(accountRepositoryProvider).revoke(a.uid);

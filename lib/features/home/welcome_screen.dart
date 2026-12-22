@@ -27,10 +27,8 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_home.dart';
 import '../reception/reception_ui.dart';
-import '../../core/widgets/modal.dart';
-import '../agenda/agenda_screen.dart'
-    show appointmentHeroTag, showAppointmentDetails;
-import '../directory/directory_screen.dart' show showPersonDetails, personHero;
+import '../agenda/agenda_screen.dart' show showAppointmentDetails;
+import '../directory/directory_screen.dart' show showPersonDetails;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
 import '../reception/availability.dart';
@@ -386,7 +384,6 @@ class WelcomeScreen extends ConsumerWidget {
                                       context,
                                       upcoming[i],
                                       canEdit: role?.canManageAgenda ?? false,
-                                      fromCard: true,
                                     ),
                                   ),
                                 ),
@@ -445,22 +442,19 @@ class WelcomeScreen extends ConsumerWidget {
                     onAction: () => context.go('/directory'),
                   ),
                   child: SizedBox(
-                    height: phone ? 236 : 262,
-                    child: ListView.separated(
+                    height: MediaQuery.textScalerOf(context).scale(56) + 80,
+                    child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      clipBehavior: lookBoxed ? Clip.hardEdge : Clip.none,
                       itemCount: people.length,
-                      separatorBuilder: (_, _) =>
-                          const SizedBox(width: Space.m),
                       itemBuilder: (context, i) {
                         final p = people[i];
                         final ar =
                             Localizations.localeOf(context).languageCode ==
                             'ar';
                         return SizedBox(
-                          width: phone ? 150 : 170,
+                          width: 104,
                           child: Pressable(
-                            radius: 22,
+                            radius: Radii.inner,
                             semanticLabel: p.fullName,
                             // Straight to this person's card, not the list.
                             onTap: () => showPersonDetails(
@@ -468,39 +462,39 @@ class WelcomeScreen extends ConsumerWidget {
                               p,
                               directorates[p.directorateId],
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(22),
-                                      boxShadow: Elevation.card,
-                                    ),
-                                    child: personHero(
-                                      p,
-                                      child: PersonPortrait(
-                                        name: p.fullName,
-                                        initials: p.initials,
-                                        photo: photoProvider(p.photoUrl),
-                                      ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Space.xs,
+                              ),
+                              child: Column(
+                                children: [
+                                  GoldAvatar(
+                                    initials: p.initials,
+                                    photo: photoProvider(p.photoUrl),
+                                    size: 64,
+                                  ),
+                                  const SizedBox(height: Space.s),
+                                  Text(
+                                    isolate(p.fullName),
+                                    maxLines: 2,
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.titleSmall?.copyWith(
+                                      height: 1.25,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                ),
-                                SizedBox(height: 12),
-                                NameText(
-                                  p.fullName,
-                                  style: text.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
+                                  Text(
+                                    ar ? p.titleAr : p.titleFr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodySmall?.copyWith(
+                                      fontSize: 11,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  ar ? p.titleAr : p.titleFr,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -697,96 +691,90 @@ class _UpcomingCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final a = appointment;
     final ongoing = !a.start.isAfter(now);
-    return cardHero(
-      tag: appointmentHeroTag(a),
-      child: Pressable(
-        onTap: onTap,
-        semanticLabel: a.visitorName,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: boxed(
-            context,
-            BoxDecoration(
-              // Mockup: the next one white with a thin amber frame, the
-              // later ones soft grey.
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: first
-                  ? Border.all(color: Palette.accent, width: 1.5)
-                  : null,
-              color: first ? Palette.card : Palette.inner,
-            ),
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: a.visitorName,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: boxed(
+          context,
+          BoxDecoration(
+            // Mockup: the next one white with a thin amber frame, the
+            // later ones soft grey.
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: first
+                ? Border.all(color: Palette.accent, width: 1.5)
+                : null,
+            color: first ? Palette.card : Palette.inner,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    hm(context, a.start),
-                    textDirection: TextDirection.ltr,
-                    style: TextStyle(
-                      fontFamily: Fonts.sans,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -.6,
-                      height: 1,
-                      color: first ? Palette.accent : Palette.text,
-                      fontFeatures: const [FontFeature.liningFigures()],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  hm(context, a.start),
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontFamily: Fonts.sans,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -.6,
+                    height: 1,
+                    color: first ? Palette.accent : Palette.text,
+                    fontFeatures: const [FontFeature.liningFigures()],
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                // While it runs, the live pill takes the length's place:
+                // it never shares the row, so it never gets cut.
+                if (ongoing)
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Pill(
+                        label: l.now,
+                        color: Palette.alert,
+                        filled: true,
+                      ),
+                    ),
+                  )
+                else ...[
+                  Expanded(
+                    child: Text(
+                      '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall,
                     ),
                   ),
-                  const SizedBox(width: Space.sm),
-                  // While it runs, the live pill takes the length's place:
-                  // it never shares the row, so it never gets cut.
-                  if (ongoing)
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Pill(
-                          label: l.now,
-                          color: Palette.alert,
-                          filled: true,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    Expanded(
-                      child: Text(
-                        '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
-              const Spacer(),
-              NameText(a.visitorName, style: text.titleLarge),
-              const SizedBox(height: 4),
-              Text(
-                a.organisation ?? a.subject ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  if (category != null || !a.kind.isVisit)
-                    Flexible(
-                      child: AppointmentPill(
-                        appointment: a,
-                        category: category,
-                      ),
-                    ),
-                  if (a.urgent) ...[
-                    const SizedBox(width: Space.s),
-                    const UrgentPill(),
-                  ],
+              ],
+            ),
+            const Spacer(),
+            NameText(a.visitorName, style: text.titleLarge),
+            const SizedBox(height: 4),
+            Text(
+              a.organisation ?? a.subject ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                if (category != null || !a.kind.isVisit)
+                  Flexible(
+                    child: AppointmentPill(appointment: a, category: category),
+                  ),
+                if (a.urgent) ...[
+                  const SizedBox(width: Space.s),
+                  const UrgentPill(),
                 ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
       ),
     );

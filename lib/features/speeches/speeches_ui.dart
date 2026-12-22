@@ -160,25 +160,14 @@ class _VersionRow extends ConsumerWidget {
         (ref.watch(currentUserProvider).value?.role.isDesk ?? false);
 
     Future<void> remove() async {
-      final ok = await showAppDialog<bool>(
+      final ok = await showAppAlert<bool>(
         context: context,
-        builder: (context) => FormDialog(
-          title: l.speechRemove,
-          icon: PhosphorIconsBold.trash,
-          maxWidth: 460,
-          actions: [
-            PillButton(
-              label: l.cancel,
-              kind: PillKind.ghost,
-              onPressed: () => Navigator.of(context).pop(false),
-            ),
-            PillButton(
-              label: l.speechRemove,
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-          ],
-          child: Text(l.speechRemoveConfirm(isolate(s.name))),
-        ),
+        title: l.speechRemove,
+        message: l.speechRemoveConfirm(isolate(s.name)),
+        actions: [
+          AlertAction(l.speechRemove, true, destructive: true),
+          AlertAction(l.cancel, false),
+        ],
       );
       if (ok != true) return;
       await ref.read(speechServiceProvider).remove(s);

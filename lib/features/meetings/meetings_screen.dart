@@ -376,13 +376,10 @@ class MeetingCard extends ConsumerWidget {
       ),
     );
 
-    return cardHero(
-      tag: meetingHeroTag(m),
-      child: Pressable(
-        onTap: () => showMeetingSheet(context, m),
-        semanticLabel: m.title,
-        child: card,
-      ),
+    return Pressable(
+      onTap: () => showMeetingSheet(context, m),
+      semanticLabel: m.title,
+      child: card,
     );
   }
 }
@@ -641,14 +638,10 @@ class _AnswerButton extends StatelessWidget {
 /// sheet grown from its card otherwise. Live.
 Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
   if (openDetail(context, initial.id, (_) => meetingPane(initial))) return;
-  await showCardSheet<void>(
+  await showDetailSheet<void>(
     context: context,
-    tag: meetingHeroTag(initial),
-    builder: (context, tag) => SheetFrame(
-      heroTag: tag,
-      maxWidth: 600,
-      child: _LiveMeeting(initial: initial),
-    ),
+    maxWidth: 600,
+    child: _LiveMeeting(initial: initial),
   );
 }
 
@@ -676,6 +669,9 @@ class _LiveMeeting extends ConsumerWidget {
   }
 }
 
+/// A line of a meeting's boxes.
+const _line = EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.sm);
+
 class _MeetingDetails extends ConsumerWidget {
   const _MeetingDetails({required this.meeting});
   final Meeting meeting;
@@ -701,24 +697,8 @@ class _MeetingDetails extends ConsumerWidget {
         if (p.trim().isNotEmpty) p.trim(),
     ];
 
-    Widget heading(String label, {int? count}) => Padding(
-      padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
-      child: Row(
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: text.labelSmall?.copyWith(color: Palette.gold),
-          ),
-          if (count != null) ...[
-            const SizedBox(width: Space.s),
-            Text('$count', style: text.labelSmall),
-          ],
-        ],
-      ),
-    );
-
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.l, Space.xl2, Space.l, Space.l),
+      padding: detailPadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -747,158 +727,213 @@ class _MeetingDetails extends ConsumerWidget {
                     ),
             ),
           const SizedBox(height: Space.s),
-          Text(isolate(m.title), style: text.headlineSmall),
-          const SizedBox(height: Space.sm),
-          _Line(
-            icon: PhosphorIconsBold.clock,
-            text:
-                '${shortDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
-                '${hmRange(context, m.start, m.end)}',
-          ),
-          if (m.location != null)
-            _Line(icon: PhosphorIconsBold.mapPin, text: isolate(m.location!)),
-          if (m.createdBy.isNotEmpty)
-            _Line(
-              icon: PhosphorIconsBold.presentation,
-              text: l.chairedBy(officeName(l, m.createdBy)),
+          Text(
+            isolate(m.title),
+            style: text.headlineSmall?.copyWith(
+              fontSize: 21,
+              height: 1.25,
+              fontWeight: FontWeight.w700,
             ),
+          ),
+          const SizedBox(height: Space.m),
+          DetailBox(
+            rows: [
+              DetailFact(
+                label: l.meetingWhen,
+                value:
+                    '${shortDay(context, m.start)}${l.localeName == 'ar' ? '، ' : ', '}'
+                    '${hmRange(context, m.start, m.end)}',
+              ),
+              if (m.location != null)
+                DetailFact(label: l.locationLabel, value: isolate(m.location!)),
+              if (m.createdBy.isNotEmpty)
+                DetailFact(
+                  label: l.meetingChair,
+                  value: officeName(l, m.createdBy),
+                ),
+            ],
+          ),
           if (me != null && !over && !m.cancelled) ...[
             const SizedBox(height: Space.m),
             AnswerBar(meeting: m, me: me),
           ],
-          SpeechBox(event: SharedEvent.ofMeeting(m), top: Space.l),
+          SpeechBox(event: SharedEvent.ofMeeting(m), top: Space.sm),
           if (points.isNotEmpty) ...[
-            heading(l.agendaSection),
-            for (var i = 0; i < points.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.s),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 24,
-                      height: 24,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Palette.gold.withValues(alpha: .14),
-                      ),
-                      child: Text(
-                        '${i + 1}',
-                        style: text.labelMedium?.copyWith(color: Palette.gold),
-                      ),
-                    ),
-                    const SizedBox(width: Space.sm),
-                    Expanded(
-                      child: Text(isolate(points[i]), style: text.bodyMedium),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-          heading(l.participants, count: m.invitees.length),
-          for (final i in m.invitees)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.sm),
-              child: Row(
-                children: [
-                  PersonTap(
-                    person: people[i.personId],
-                    child: _Face(
-                      invitee: i,
-                      person: people[i.personId],
-                      size: 44,
-                    ),
-                  ),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Column(
+            const SizedBox(height: Space.sm),
+            DetailBox(
+              title: l.agendaSection,
+              rows: [
+                for (var i = 0; i < points.length; i++)
+                  Padding(
+                    padding: _line,
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        NameText(i.name, style: text.titleMedium),
-                        Text(
-                          i.response == MeetingResponse.represented &&
-                                  i.delegate != null
-                              ? l.representedBy(i.delegate!)
-                              : (ar ? i.titleAr : i.titleFr),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodySmall,
+                        Container(
+                          width: 24,
+                          height: 24,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Palette.gold.withValues(alpha: .14),
+                          ),
+                          child: Text(
+                            '${i + 1}',
+                            style: text.labelMedium?.copyWith(
+                              color: Palette.gold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Text(
+                            isolate(points[i]),
+                            style: text.bodyMedium,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: Space.s),
-                  // Phones: the answer as a round badge, so names fit.
-                  if (isPhoneWidth(context))
-                    Tooltip(
-                      message: responseName(l, i.response),
-                      child: Semantics(
-                        label: responseName(l, i.response),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: responseColor(i.response)
-                                .withValues(alpha: .14),
-                          ),
-                          child: Icon(
-                            responseIcon(i.response),
-                            size: 16,
-                            color: responseColor(i.response),
-                          ),
+              ],
+            ),
+          ],
+          const SizedBox(height: Space.sm),
+          DetailBox(
+            title: l.participants,
+            count: m.invitees.length,
+            indent: Space.m + 48 + Space.sm,
+            rows: [
+              for (final i in m.invitees)
+                Padding(
+                  padding: _line,
+                  child: Row(
+                    children: [
+                      PersonTap(
+                        person: people[i.personId],
+                        child: _Face(
+                          invitee: i,
+                          person: people[i.personId],
+                          size: 44,
                         ),
                       ),
-                    )
-                  else
-                    Pill(
-                      label: responseName(l, i.response),
-                      icon: responseIcon(i.response),
-                      color: responseColor(i.response),
-                    ),
-                ],
-              ),
-            ),
+                      const SizedBox(width: Space.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            NameText(i.name, style: text.titleMedium),
+                            Text(
+                              i.response == MeetingResponse.represented &&
+                                      i.delegate != null
+                                  ? l.representedBy(i.delegate!)
+                                  : (ar ? i.titleAr : i.titleFr),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: Space.s),
+                      // Phones: the answer as a round badge, so names fit.
+                      if (isPhoneWidth(context))
+                        Tooltip(
+                          message: responseName(l, i.response),
+                          child: Semantics(
+                            label: responseName(l, i.response),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: responseColor(i.response)
+                                    .withValues(alpha: .14),
+                              ),
+                              child: Icon(
+                                responseIcon(i.response),
+                                size: 16,
+                                color: responseColor(i.response),
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        Pill(
+                          label: responseName(l, i.response),
+                          icon: responseIcon(i.response),
+                          color: responseColor(i.response),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
           if (m.guests.isNotEmpty) ...[
-            heading(l.outsideGuests, count: m.guests.length),
-            if (manage)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.sm),
-                child: Text(l.outsideHint, style: text.bodySmall),
-              ),
-            for (final g in m.guests)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.sm),
-                child: GuestRow(guest: g, organ: organMap[g.organId]),
-              ),
+            const SizedBox(height: Space.sm),
+            DetailBox(
+              title: l.outsideGuests,
+              count: m.guests.length,
+              rows: [
+                if (manage)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.m,
+                      0,
+                      Space.m,
+                      Space.sm,
+                    ),
+                    child: Text(l.outsideHint, style: text.bodySmall),
+                  ),
+                for (final g in m.guests)
+                  Padding(
+                    padding: _line,
+                    child: GuestRow(guest: g, organ: organMap[g.organId]),
+                  ),
+              ],
+            ),
           ],
           if (!m.cancelled && (manage || m.decisions.isNotEmpty)) ...[
-            heading(l.decisions, count: m.decisions.length),
-            if (m.decisions.isEmpty) Text(l.noDecisions, style: text.bodySmall),
-            for (final d in m.decisions)
-              _DecisionRow(
-                meeting: m,
-                decision: d,
-                canEdit: manage && m.closedAt == null,
-              ),
-            if (manage && m.closedAt == null) ...[
-              const SizedBox(height: Space.s),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: PillButton(
-                  label: l.addDecision,
-                  kind: PillKind.outline,
-                  height: 44,
-                  icon: const Icon(PhosphorIconsBold.gavel, size: 18),
-                  onPressed: () => showDecisionForm(context, m),
+            const SizedBox(height: Space.sm),
+            DetailBox(
+              title: l.decisions,
+              count: m.decisions.length,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.m,
+                  Space.xs,
+                  Space.m,
+                  Space.m,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (m.decisions.isEmpty)
+                      Text(l.noDecisions, style: text.bodySmall),
+                    for (final d in m.decisions)
+                      _DecisionRow(
+                        meeting: m,
+                        decision: d,
+                        canEdit: manage && m.closedAt == null,
+                      ),
+                    if (manage && m.closedAt == null) ...[
+                      const SizedBox(height: Space.s),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: PillButton(
+                          label: l.addDecision,
+                          kind: PillKind.outline,
+                          height: 44,
+                          icon: const Icon(PhosphorIconsBold.gavel, size: 18),
+                          onPressed: () => showDecisionForm(context, m),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ],
+            ),
           ],
           if (manage && !m.cancelled && m.closedAt == null) ...[
-            const SizedBox(height: Space.l),
-            Divider(height: 1, color: Palette.stroke),
             const SizedBox(height: Space.m),
             if (live || over)
               PillButton(
@@ -936,28 +971,14 @@ class _MeetingDetails extends ConsumerWidget {
                     kind: PillKind.ghost,
                     height: 48,
                     onPressed: () async {
-                      final ok = await showAppDialog<bool>(
+                      final ok = await showAppAlert<bool>(
                         context: context,
-                        builder: (c) => FormDialog(
-                          title: l.cancelMeeting,
-                          icon: PhosphorIconsBold.prohibit,
-                          maxWidth: 460,
-                          actions: [
-                            PillButton(
-                              label: l.cancel,
-                              kind: PillKind.ghost,
-                              onPressed: () => Navigator.of(c).pop(false),
-                            ),
-                            PillButton(
-                              label: l.cancelMeeting,
-                              onPressed: () => Navigator.of(c).pop(true),
-                            ),
-                          ],
-                          child: Text(
-                            l.cancelMeetingConfirm(m.title),
-                            style: text.bodyLarge,
-                          ),
-                        ),
+                        title: l.cancelMeeting,
+                        message: l.cancelMeetingConfirm(m.title),
+                        actions: [
+                          AlertAction(l.cancelMeeting, true, destructive: true),
+                          AlertAction(l.back, false),
+                        ],
                       );
                       if (ok ?? false) await service.cancel(m);
                     },
@@ -970,26 +991,6 @@ class _MeetingDetails extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Space.xs),
-    child: Row(
-      children: [
-        Icon(icon, size: 16, color: Palette.gold),
-        const SizedBox(width: Space.s),
-        Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
-        ),
-      ],
-    ),
-  );
 }
 
 class _DecisionRow extends ConsumerWidget {

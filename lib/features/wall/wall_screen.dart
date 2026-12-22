@@ -18,8 +18,8 @@ import '../../core/photo.dart';
 import '../../core/theme/daylight.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/app_shell.dart' show FormDialog, latinDigits;
-import '../../core/widgets/modal.dart' show showAppDialog;
+import '../../core/widgets/app_shell.dart' show latinDigits;
+import '../../core/widgets/modal.dart' show AlertAction, showAppAlert;
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -119,25 +119,14 @@ class _WallScreenState extends ConsumerState<WallScreen> {
   /// nothing, and the corner button signs out after a confirmation.
   Future<void> _signOut() async {
     final l = AppLocalizations.of(context);
-    final yes = await showAppDialog<bool>(
+    final yes = await showAppAlert<bool>(
       context: context,
-      builder: (dialogContext) => FormDialog(
-        title: l.wallSignOutTitle,
-        icon: PhosphorIconsBold.signOut,
-        maxWidth: 460,
-        actions: [
-          PillButton(
-            label: l.cancel,
-            kind: PillKind.ghost,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-          ),
-          PillButton(
-            label: l.signOut,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ],
-        child: Text(l.wallSignOutBody),
-      ),
+      title: l.wallSignOutTitle,
+      message: l.wallSignOutBody,
+      actions: [
+        AlertAction(l.signOut, true, main: true),
+        AlertAction(l.cancel, false),
+      ],
     );
     if (yes ?? false) await ref.read(authRepositoryProvider).signOut();
   }

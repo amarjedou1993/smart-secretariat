@@ -1,3 +1,5 @@
+export '../../core/widgets/pickers.dart' show pickDateTime;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -379,43 +381,58 @@ class SectionHeading extends StatelessWidget {
   }
 }
 
-/// Picks a date then a time. Returns null when cancelled.
-Future<DateTime?> pickDateTime(
-  BuildContext context, {
-  required DateTime initial,
-  DateTime? first,
-}) async {
-  final date = await showDatePicker(
-    context: context,
-    initialDate: initial,
-    firstDate: first ?? DateTime(initial.year - 1),
-    lastDate: DateTime(initial.year + 2),
-  );
-  if (date == null || !context.mounted) return null;
-  final time = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.fromDateTime(initial),
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-      child: child!,
-    ),
-  );
-  if (time == null) return null;
-  return DateTime(date.year, date.month, date.day, time.hour, time.minute);
-}
-
+/// A short word that something was done: a white capsule above the tabs,
+/// as Apple's.
 void toast(BuildContext context, String message, {IconData? icon}) {
+  final width = MediaQuery.sizeOf(context).width;
+  final phone = width < 600;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        width: (MediaQuery.sizeOf(context).width - 32).clamp(200, 440),
-        content: Row(
-          children: [
-            Icon(icon ?? PhosphorIconsBold.checkCircle, color: Palette.gold),
-            const SizedBox(width: Space.m),
-            Expanded(child: Text(message)),
-          ],
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        padding: EdgeInsets.zero,
+        margin: EdgeInsets.fromLTRB(
+          phone ? 16 : (width - 440) / 2,
+          0,
+          phone ? 16 : (width - 440) / 2,
+          Space.m,
+        ),
+        content: Center(
+          heightFactor: 1,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 18, 10),
+            decoration: BoxDecoration(
+              color: Scheme.current.isDark ? Palette.inner : Palette.card,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Palette.edge),
+              boxShadow: Elevation.lifted,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon ?? PhosphorIconsFill.checkCircle,
+                  size: 22,
+                  color: Palette.accent,
+                ),
+                const SizedBox(width: Space.sm),
+                Flexible(
+                  child: Text(
+                    message,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Palette.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -457,8 +474,8 @@ void showActionToast(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            color: Palette.card,
-            border: Border.all(color: color.withValues(alpha: .45)),
+            color: Scheme.current.isDark ? Palette.inner : Palette.card,
+            border: Border.all(color: Palette.edge),
             boxShadow: Elevation.lifted,
           ),
           child: Row(

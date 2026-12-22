@@ -165,6 +165,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get save => 'حفظ';
 
   @override
+  String get choose => 'اختيار';
+
+  @override
   String get cancel => 'إلغاء';
 
   @override
@@ -1545,6 +1548,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get meetingAnswers => 'الردود';
+
+  @override
+  String get meetingChair => 'دعا إليه';
 
   @override
   String chairedBy(String name) {
@@ -3371,6 +3377,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get officeSgShort => 'الأمين العام';
+
+  @override
+  String get agendaViewList => 'قائمة';
+
+  @override
+  String get agendaView => 'طريقة العرض';
 
   @override
   String get agendaViewDay => 'يوم';

@@ -35,6 +35,7 @@ import '../theme/daylight.dart';
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
 import 'animated_items.dart';
+import 'app_menu.dart';
 import 'modal.dart';
 import 'office_switch.dart';
 import 'ornaments.dart';
@@ -1705,15 +1706,8 @@ class _BottomNav extends ConsumerWidget {
     BuildContext context,
     Set<String> shownPaths,
     String here,
-  ) => showAppSheet<void>(
+  ) => showAppDialog<void>(
     context: context,
-    // The page's shade, so the white boxes stand out as they do there.
-    backgroundColor: Palette.pageDeep,
-    isScrollControlled: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-      side: BorderSide(color: Palette.stroke),
-    ),
     // Built from the live language and role, so switching the language in
     // the sheet relabels its links at once.
     builder: (context) => Consumer(
@@ -1734,110 +1728,68 @@ class _BottomNav extends ConsumerWidget {
         };
         final overflow = all.where((d) => !tabs.contains(d.path)).toList();
         void close() => Navigator.of(context).pop();
-        return SafeArea(
-          // Pulling down at the top closes the menu, like any sheet: the
-          // list would otherwise swallow the drag.
+        return SheetFrame(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Always in view, however far the list is scrolled.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.m,
-                  Space.s,
-                  Space.m,
-                  Space.s,
-                ),
-                child: SizedBox(
-                  height: 48,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Palette.placeholder.withValues(alpha: .5),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: RoundIconButton(
-                          icon: PhosphorIconsBold.x,
-                          tooltip: MaterialLocalizations.of(context)
-                              .closeButtonTooltip,
-                          onPressed: close,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              SheetHeader(
+                title: AppLocalizations.of(context).menu,
+                onClose: close,
               ),
               Flexible(
-                child: NotificationListener<OverscrollNotification>(
-                  onNotification: (n) {
-                    if (n.dragDetails != null &&
-                        n.overscroll < -6 &&
-                        n.metrics.pixels <= n.metrics.minScrollExtent) {
-                      close();
-                      return true;
-                    }
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    physics: const ClampingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(
-                      Space.m,
-                      Space.xs,
-                      Space.m,
-                      Space.l,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _UserCard(),
-                        // Simple / full mode first: no scrolling to find it. The
-                        // menu stays open and its pages change in place.
-                        const _ModeSegments(),
-                        SizedBox(height: Space.sm),
-                        OfficeSwitch(),
-                        if (overflow.isNotEmpty) ...[
-                          SizedBox(height: Space.m),
-                          // Shortcut tiles, two per row, like an app's home grid.
-                          // Boxed look: one box per group of pages.
-                          if (lookBoxed) ...[
-                            for (final g in NavGroup.values)
-                              if (overflow.any((d) => d.group == g))
-                                Padding(
-                                  padding: EdgeInsets.only(bottom: Space.sm),
-                                  child: BoxSection(
-                                    heading: GroupTitle(
-                                      navGroupName(
-                                        AppLocalizations.of(context),
-                                        g,
-                                      ),
-                                    ),
-                                    child: _menuGrid(
-                                      [
-                                        for (final d in overflow)
-                                          if (d.group == g) d,
-                                      ],
-                                      overflow,
-                                      here,
+                child: SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    Space.m,
+                    Space.xs,
+                    Space.m,
+                    Space.l,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _UserCard(),
+                      // Simple / full mode first: no scrolling to find it. The
+                      // menu stays open and its pages change in place.
+                      const _ModeSegments(),
+                      SizedBox(height: Space.sm),
+                      OfficeSwitch(),
+                      if (overflow.isNotEmpty) ...[
+                        SizedBox(height: Space.m),
+                        // Shortcut tiles, two per row, like an app's home grid.
+                        // Boxed look: one box per group of pages.
+                        if (lookBoxed) ...[
+                          for (final g in NavGroup.values)
+                            if (overflow.any((d) => d.group == g))
+                              Padding(
+                                padding: EdgeInsets.only(bottom: Space.sm),
+                                child: BoxSection(
+                                  heading: GroupTitle(
+                                    navGroupName(
+                                      AppLocalizations.of(context),
+                                      g,
                                     ),
                                   ),
+                                  child: _menuGrid(
+                                    [
+                                      for (final d in overflow)
+                                        if (d.group == g) d,
+                                    ],
+                                    overflow,
+                                    here,
+                                  ),
                                 ),
-                          ] else
-                            _menuGrid(overflow, overflow, here),
-                        ],
-                        SizedBox(height: Space.s),
-                        const _LookToggle(),
-                        const SizedBox(height: Space.m),
-                        const _LanguageToggle(),
-                        const BuildTag(),
+                              ),
+                        ] else
+                          _menuGrid(overflow, overflow, here),
                       ],
-                    ),
+                      SizedBox(height: Space.s),
+                      const _LookToggle(),
+                      const SizedBox(height: Space.m),
+                      const _LanguageToggle(),
+                      const BuildTag(),
+                    ],
                   ),
                 ),
               ),
@@ -1941,64 +1893,22 @@ class LookButton extends ConsumerWidget {
       LookMode.light => l.lookLightHint,
       LookMode.night => l.lookNightHint,
     };
-    return MenuAnchor(
-      alignmentOffset: const Offset(0, Space.s),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(Palette.card),
-        side: WidgetStatePropertyAll(BorderSide(color: Palette.border)),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Radii.inner),
-          ),
-        ),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.xs)),
-      ),
-      menuChildren: [
+    return AppMenu(
+      width: 280,
+      items: [
         for (final m in LookMode.values)
-          MenuItemButton(
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              ref.read(lookModeProvider.notifier).set(m);
-            },
-            leadingIcon: Icon(iconOf(m), size: 20, color: Palette.text),
-            trailingIcon: m == mode
-                ? Icon(PhosphorIconsBold.check, size: 18, color: Palette.accent)
-                : const SizedBox(width: Space.m),
-            style: ButtonStyle(
-              minimumSize: const WidgetStatePropertyAll(Size(260, 52)),
-              shape: WidgetStatePropertyAll(
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name(m),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: m == mode ? FontWeight.w600 : FontWeight.w500,
-                    color: Palette.text,
-                  ),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 220),
-                  child: Text(
-                    hint(m),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: Palette.muted),
-                  ),
-                ),
-              ],
-            ),
+          AppMenuItem(
+            label: name(m),
+            hint: hint(m),
+            icon: iconOf(m),
+            checked: m == mode,
+            onTap: () => ref.read(lookModeProvider.notifier).set(m),
           ),
       ],
-      builder: (context, menu, _) => RoundIconButton(
+      builder: (context, toggle) => RoundIconButton(
         icon: iconOf(mode),
         tooltip: '${l.lookTitle} · ${name(mode)}',
-        onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        onPressed: toggle,
       ),
     );
   }
@@ -2145,50 +2055,51 @@ class SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: Elevation.card,
-        ),
-        child: TextField(
-          controller: controller,
-          onChanged: onChanged,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: hint,
-            prefixIcon: Padding(
-              padding: EdgeInsetsDirectional.only(start: 8, end: 4),
-              child: Icon(
-                PhosphorIconsBold.magnifyingGlass,
-                color: Palette.gold,
-                size: 20,
-              ),
-            ),
-            suffixIcon: controller.text.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(PhosphorIconsBold.x, size: 18),
-                    onPressed: () {
-                      controller.clear();
-                      onChanged('');
-                    },
-                  ),
-            fillColor: Palette.surfaceHigh,
-            contentPadding: const EdgeInsets.symmetric(vertical: 18),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
-              borderSide: BorderSide(color: Palette.stroke),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(30),
-              borderSide: BorderSide(color: Palette.gold, width: 1.6),
-            ),
+      // Apple's search field: a soft grey well, no edge and no shadow.
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: hint,
+          hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
+          prefixIcon: Icon(
+            PhosphorIconsBold.magnifyingGlass,
+            color: Palette.muted,
+            size: 18,
           ),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                  icon: Icon(
+                    PhosphorIconsFill.xCircle,
+                    size: 20,
+                    color: Palette.muted,
+                  ),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged('');
+                  },
+                ),
+          fillColor: Palette.innerHigh,
+          hoverColor: Colors.transparent,
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: _searchEdge(Colors.transparent),
+          enabledBorder: _searchEdge(Colors.transparent),
+          focusedBorder: _searchEdge(Palette.ink, 1.6),
         ),
       ),
     );
   }
+
+  static OutlineInputBorder _searchEdge(Color c, [double w = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.field),
+        borderSide: BorderSide(color: c, width: w),
+      );
 }
 
 /// One column of [TableFrame]: header label and relative width.
@@ -2543,7 +2454,33 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
   }
 }
 
-/// Standard dialog: icon badge, title, ornament, body, actions.
+/// The colour of a window's icon: its subject's, as on the pages.
+BoxTone _toneOf(IconData icon) => switch (icon) {
+  PhosphorIconsBold.calendarDots ||
+  PhosphorIconsBold.calendarPlus ||
+  PhosphorIconsBold.calendarBlank ||
+  PhosphorIconsBold.calendarCheck ||
+  PhosphorIconsBold.calendarX ||
+  PhosphorIconsBold.clock ||
+  PhosphorIconsBold.clockClockwise => BoxTone.agenda,
+  PhosphorIconsBold.signature ||
+  PhosphorIconsBold.arrowUUpLeft => BoxTone.folders,
+  PhosphorIconsBold.clipboardText ||
+  PhosphorIconsBold.microphone ||
+  PhosphorIconsBold.megaphoneSimple ||
+  PhosphorIconsBold.speakerHigh => BoxTone.instructions,
+  PhosphorIconsBold.userPlus => BoxTone.waiting,
+  PhosphorIconsBold.usersFour ||
+  PhosphorIconsBold.usersThree ||
+  PhosphorIconsBold.user ||
+  PhosphorIconsBold.buildings ||
+  PhosphorIconsBold.bank => BoxTone.people,
+  PhosphorIconsBold.check || PhosphorIconsBold.sealCheck => BoxTone.done,
+  _ => BoxTone.progress,
+};
+
+/// A window with a form: its title and ✕ on top, the fields in white on
+/// Apple's grouped grey, and the buttons always in reach below.
 class FormDialog extends StatelessWidget {
   const FormDialog({
     super.key,
@@ -2552,6 +2489,7 @@ class FormDialog extends StatelessWidget {
     required this.child,
     this.actions = const [],
     this.maxWidth = 560,
+    this.tone,
   });
 
   final String title;
@@ -2560,78 +2498,36 @@ class FormDialog extends StatelessWidget {
   final List<Widget> actions;
   final double maxWidth;
 
+  /// Colour of the icon; by default its subject's.
+  final BoxTone? tone;
+
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final phone = isPhoneWidth(context);
+    final side = phone ? Space.m : Space.l;
     return SheetFrame(
       maxWidth: maxWidth,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Stack(
-            children: [
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment(-.9, -1.4),
-                      radius: 1.6,
-                      colors: [
-                        Palette.accent.withValues(alpha: 0.2),
-                        Palette.accent.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  phone ? 20 : Space.l,
-                  phone ? 26 : Space.l,
-                  Space.s,
-                  phone ? 12 : Space.m,
-                ),
-                child: Row(
-                  children: [
-                    IconBadge(icon, size: phone ? 40 : 48),
-                    const SizedBox(width: Space.m),
-                    Expanded(
-                      child: Text(
-                        title,
-                        style: phone
-                            ? text.titleLarge?.copyWith(fontSize: 21)
-                            : text.headlineSmall,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: MaterialLocalizations.of(context)
-                          .closeButtonTooltip,
-                      icon: Icon(PhosphorIconsBold.x, color: Palette.muted),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          SheetHeader(
+            title: title,
+            leading: ToneIcon(icon, tone ?? _toneOf(icon), size: 32),
           ),
-          Divider(height: 1, color: Palette.stroke),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(phone ? 20 : Space.l),
+              padding: EdgeInsets.fromLTRB(side, Space.s, side, Space.m),
               child: child,
             ),
           ),
           if (actions.isNotEmpty)
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: phone ? 20 : Space.l,
-                vertical: Space.m,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.1),
-                border: Border(top: BorderSide(color: Palette.stroke)),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                Space.s,
+                side,
+                phone ? Space.sm : Space.m,
               ),
               // Phones: the buttons share the width and stay in reach of
               // the thumb, always visible under the scrolling form.

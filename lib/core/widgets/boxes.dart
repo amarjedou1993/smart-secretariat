@@ -568,6 +568,130 @@ class ToneTileRow extends StatelessWidget {
   }
 }
 
+/// Room round the content of a detail: under the ✕ of a window, or inside
+/// the pane beside a list.
+EdgeInsets detailPadding(BuildContext context) => isInnerBox(context)
+    ? const EdgeInsets.all(Space.l)
+    : EdgeInsets.fromLTRB(
+        isPhoneWidth(context) ? Space.m : Space.l,
+        0,
+        isPhoneWidth(context) ? Space.m : Space.l,
+        Space.m,
+      );
+
+/// A box of a window: a title when it has one, then rows split by hairlines
+/// (Apple's grouped list). White on the grey of a sheet; a small inner box
+/// in the pane beside a list.
+class DetailBox extends StatelessWidget {
+  const DetailBox({
+    super.key,
+    this.title,
+    this.count,
+    this.rows = const [],
+    this.child,
+    this.indent = Space.m,
+  });
+  final String? title;
+  final int? count;
+  final List<Widget> rows;
+  final Widget? child;
+
+  /// Where the hairlines start (after the portrait of a contact).
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty && child == null) return const SizedBox.shrink();
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: cardDecoration(context),
+      child: BoxLevel(
+        level: BoxLevel.of(context) + 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.m,
+                  Space.m,
+                  Space.m,
+                  Space.xs,
+                ),
+                child: GroupTitle(title!, count: count),
+              ),
+            for (final (i, r) in rows.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: indent,
+                  color: Palette.line,
+                ),
+              r,
+            ],
+            ?child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One fact of a [DetailBox]: a small grey name over its value, as on an
+/// Apple contact card.
+class DetailFact extends StatelessWidget {
+  const DetailFact({
+    super.key,
+    required this.label,
+    required this.value,
+    this.tint,
+    this.trailing,
+  });
+  final String label;
+  final String value;
+  final Color? tint;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: text.bodySmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: text.bodyLarge?.copyWith(
+                      fontSize: 15,
+                      height: 1.35,
+                      color: tint ?? Palette.text,
+                      fontWeight: tint == null
+                          ? FontWeight.w500
+                          : FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: Space.sm),
+              trailing!,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Clips a scrolling page above and below only: the boxes' shadows may run
 /// into the page's side margins. A plain list cuts them at its own edge,
 /// which flattens every box.
