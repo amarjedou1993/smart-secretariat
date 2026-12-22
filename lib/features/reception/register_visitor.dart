@@ -12,6 +12,7 @@ import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../app/protocol.dart';
@@ -40,6 +41,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
   final _org = TextEditingController();
   final _purpose = TextEditingController();
   String? _category;
+  final _detail = TextEditingController();
   String? _appointmentId;
   bool _categoryError = false;
   bool _saving = false;
@@ -57,6 +59,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     _name.dispose();
     _org.dispose();
     _purpose.dispose();
+    _detail.dispose();
     super.dispose();
   }
 
@@ -66,7 +69,8 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
       _name.text = a.visitorName;
       _org.text = a.organisation ?? '';
       _purpose.text = a.subject ?? '';
-      _category = a.categoryId;
+      _category = a.categoryId.isEmpty ? null : a.categoryId;
+      _detail.text = a.categoryDetail ?? '';
       _categoryError = false;
     }
   });
@@ -83,7 +87,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     // The next number of the day, told to the visitor for the wall screen.
     final ticket = (ref.read(todayVisitsProvider).value?.length ?? 0) + 1;
     final wall = ref.read(moduleOnProvider(AppModule.wall));
-    await ref
+    final v = await ref
         .read(receptionProvider)
         .registerVisit(
           visitorName: _name.text,
@@ -93,13 +97,19 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
           appointmentId: _appointmentId,
           photo: _vip ? _photo : null,
           delegation: _vip ? _delegation : const [],
-        );
+          categoryDetail: _detail.text,
+        )
+        .whenRefused(() {
+          if (mounted) setState(() => _saving = false);
+        });
     if (!mounted) return;
     final l = AppLocalizations.of(context);
     Navigator.of(context).pop();
     toast(
       context,
-      wall ? l.visitorRegisteredTicket(ticket) : l.visitorRegistered,
+      wall
+          ? l.visitorRegisteredTicket(v.ticket ?? ticket)
+          : l.visitorRegistered,
       icon: PhosphorIconsBold.userCheck,
     );
   }
@@ -194,6 +204,9 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                 _categoryError = false;
               }),
             ),
+            if (ref.watch(visitorCategoryMapProvider)[_category]?.needsDetail ??
+                false)
+              CategoryDetailField(controller: _detail),
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,

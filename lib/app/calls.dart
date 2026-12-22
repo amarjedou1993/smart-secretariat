@@ -41,9 +41,11 @@ const _demoIceServers = [
 ];
 
 final callMediaFactoryProvider = Provider<CallMedia Function()>(
-  (ref) => ref.watch(backendProvider) == Backend.firebase
-      ? () => WebRtcMedia(iceServers: _demoIceServers)
-      : FakeCallMedia.new,
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => () => WebRtcMedia(iceServers: _demoIceServers),
+    Backend.server => WebRtcMedia.new,
+    Backend.fake => FakeCallMedia.new,
+  },
 );
 
 final _callsOnProvider = Provider<bool>(

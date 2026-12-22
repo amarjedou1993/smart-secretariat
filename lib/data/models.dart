@@ -34,7 +34,10 @@ enum Role {
   sgSecretariat,
 
   /// The lobby's TV: signs in, shows the wall screen, and nothing else.
-  wallScreen;
+  wallScreen,
+
+  /// « Directeur de Cabinet »: coordinates the Minister's office.
+  cabinetDirector;
 
   /// Heads an office: decides requests, signs folders, gives instructions.
   bool get isPrincipal => this == minister || this == secretaryGeneral;
@@ -72,7 +75,8 @@ enum Role {
       this == director ||
       this == deputyDirector ||
       this == adviser ||
-      this == chargeDeMission;
+      this == chargeDeMission ||
+      this == cabinetDirector;
 
   /// Staff whose whole app is "Mon espace". The secretary general also has
   /// an office of his own, so he gets the full app plus "Mon espace".
@@ -151,9 +155,14 @@ class Person {
     this.extension,
     this.canBeSummoned = true,
     this.active = true,
+    this.version,
   });
 
   final String id;
+
+  /// Which state of the record this is, when the server counts them: an edit
+  /// made on an old one is refused instead of undoing someone else's.
+  final int? version;
   final String fullName;
   final String titleFr;
   final String titleAr;
@@ -200,6 +209,7 @@ class Person {
     extension: extension,
     canBeSummoned: canBeSummoned,
     active: active ?? this.active,
+    version: version,
   );
 
   Map<String, Object?> toMap() => {
@@ -229,6 +239,7 @@ class Person {
     extension: m['extension'] as String?,
     canBeSummoned: (m['canBeSummoned'] as bool?) ?? true,
     active: (m['active'] as bool?) ?? true,
+    version: (m['version'] as num?)?.toInt(),
   );
 }
 
@@ -248,6 +259,7 @@ class VisitorCategory {
     this.sound = 'standard',
     this.bypassDoNotDisturb = false,
     this.notifySecretariatOnReschedule = false,
+    this.needsDetail = false,
   });
 
   final String id;
@@ -261,6 +273,9 @@ class VisitorCategory {
   final bool bypassDoNotDisturb;
   final bool notifySecretariatOnReschedule;
 
+  /// The secretary types who the visitor is (« Autre »).
+  final bool needsDetail;
+
   Map<String, Object?> toMap() => {
     'nameFr': nameFr,
     'nameAr': nameAr,
@@ -269,6 +284,7 @@ class VisitorCategory {
     'sound': sound,
     'bypassDoNotDisturb': bypassDoNotDisturb,
     'notifySecretariatOnReschedule': notifySecretariatOnReschedule,
+    if (needsDetail) 'needsDetail': true,
   };
 
   factory VisitorCategory.fromMap(String id, Map<String, Object?> m) =>
@@ -282,6 +298,7 @@ class VisitorCategory {
         bypassDoNotDisturb: (m['bypassDoNotDisturb'] as bool?) ?? false,
         notifySecretariatOnReschedule:
             (m['notifySecretariatOnReschedule'] as bool?) ?? false,
+        needsDetail: (m['needsDetail'] as bool?) ?? false,
       );
 }
 
@@ -369,7 +386,8 @@ DateTime? _date(Object? v) => switch (v) {
   null => null,
   DateTime d => d,
   int ms => DateTime.fromMillisecondsSinceEpoch(ms),
-  String s => DateTime.tryParse(s),
+  // The server writes UTC; the screens show the time of the ministry.
+  String s => DateTime.tryParse(s)?.toLocal(),
   // Firestore Timestamp, without importing Firestore here.
   _ => (v as dynamic).toDate() as DateTime,
 };
@@ -396,9 +414,18 @@ class Appointment {
     this.audienceId,
     this.onWall = false,
     this.seriesId,
+    this.version,
+    this.categoryDetail,
   });
 
   final String id;
+
+  /// Which state of the record this is, when the server counts them: an edit
+  /// made on an old one is refused instead of undoing someone else's.
+  final int? version;
+
+  /// Who the visitor is, typed when the category asks for it (« Autre »).
+  final String? categoryDetail;
 
   /// Shared by every appointment of a repeated series, so the series can
   /// be changed or cancelled at once.
@@ -430,6 +457,7 @@ class Appointment {
   bool get isActive => status == AppointmentStatus.scheduled;
 
   Appointment copyWith({
+    String? categoryDetail,
     String? id,
     String? visitorName,
     String? organisation,
@@ -458,6 +486,8 @@ class Appointment {
     createdBy: createdBy,
     audienceId: audienceId,
     onWall: onWall ?? this.onWall,
+    version: version,
+    categoryDetail: categoryDetail ?? this.categoryDetail,
   );
 
   Map<String, Object?> toMap() => {
@@ -466,6 +496,7 @@ class Appointment {
     if (onWall) 'onWall': true,
     'organisation': organisation,
     'categoryId': categoryId,
+    'categoryDetail': ?categoryDetail,
     'subject': subject,
     'location': location,
     'start': start,
@@ -495,6 +526,8 @@ class Appointment {
     audienceId: m['audienceId'] as String?,
     onWall: m['onWall'] == true,
     seriesId: m['seriesId'] as String?,
+    version: (m['version'] as num?)?.toInt(),
+    categoryDetail: m['categoryDetail'] as String?,
   );
 }
 
@@ -518,11 +551,19 @@ class Visit {
     this.registeredBy,
     this.photo,
     this.delegation = const [],
+    this.categoryDetail,
+    this.ticket,
   });
 
   final String id;
   final String hostId;
   final String visitorName;
+
+  /// Who the visitor is, typed when the category asks for it (« Autre »).
+  final String? categoryDetail;
+
+  /// The visitor's number of the day, when the server gives it.
+  final int? ticket;
 
   /// Portrait taken at the desk (VIPs and diplomats), as a data URI.
   final String? photo;
@@ -560,6 +601,8 @@ class Visit {
         registeredBy: registeredBy,
         photo: photo,
         delegation: delegation,
+        categoryDetail: categoryDetail,
+        ticket: ticket,
       );
 
   Map<String, Object?> toMap() => {
@@ -570,6 +613,7 @@ class Visit {
       'delegation': [for (final d in delegation) d.toMap()],
     'organisation': organisation,
     'categoryId': categoryId,
+    'categoryDetail': ?categoryDetail,
     'purpose': purpose,
     'appointmentId': appointmentId,
     'arrivedAt': arrivedAt,
@@ -593,6 +637,8 @@ class Visit {
     rank: (m['rank'] as num).toDouble(),
     registeredBy: m['registeredBy'] as String?,
     photo: m['photo'] as String?,
+    categoryDetail: m['categoryDetail'] as String?,
+    ticket: (m['ticket'] as num?)?.toInt(),
     delegation: [
       for (final d in (m['delegation'] as List?) ?? const [])
         DelegationMember.fromMap(Map<String, Object?>.from(d as Map)),
@@ -1184,9 +1230,14 @@ class SignFolder {
     this.handedBackAt,
     this.visaAt,
     this.visaBy,
+    this.version,
   });
 
   final String id;
+
+  /// Which state of the record this is, when the server counts them: an edit
+  /// made on an old one is refused instead of undoing someone else's.
+  final int? version;
 
   /// Whose office it belongs to: 'minister' or 'sg'.
   final String hostId;
@@ -1280,6 +1331,7 @@ class SignFolder {
     handedBackAt: handedBackAt ?? this.handedBackAt,
     visaAt: visaAt ?? this.visaAt,
     visaBy: visaBy ?? this.visaBy,
+    version: version,
   );
 
   Map<String, Object?> toMap() => {
@@ -1327,6 +1379,7 @@ class SignFolder {
     handedBackAt: _date(m['handedBackAt']),
     visaAt: _date(m['visaAt']),
     visaBy: m['visaBy'] as String?,
+    version: (m['version'] as num?)?.toInt(),
   );
 }
 
@@ -1474,9 +1527,14 @@ class Meeting {
     this.organIds = const [],
     this.guests = const [],
     this.requestId,
+    this.version,
   });
 
   final String id;
+
+  /// Which state of the record this is, when the server counts them: an edit
+  /// made on an old one is refused instead of undoing someone else's.
+  final int? version;
 
   /// Whose office it belongs to: 'minister' or 'sg'.
   final String hostId;
@@ -1549,6 +1607,7 @@ class Meeting {
     decisions: decisions ?? this.decisions,
     cancelled: cancelled ?? this.cancelled,
     closedAt: closedAt ?? this.closedAt,
+    version: version,
   );
 
   Map<String, Object?> toMap() => {
@@ -1596,6 +1655,7 @@ class Meeting {
         MeetingGuest.fromMap(Map<String, Object?>.from(g as Map)),
     ],
     requestId: m['requestId'] as String?,
+    version: (m['version'] as num?)?.toInt(),
   );
 }
 
@@ -1644,9 +1704,14 @@ class Organ {
     this.phone,
     this.contacts = const [],
     this.active = true,
+    this.version,
   });
 
   final String id;
+
+  /// Which state of the record this is, when the server counts them: an edit
+  /// made on an old one is refused instead of undoing someone else's.
+  final int? version;
   final String nameFr;
   final String nameAr;
 
@@ -1707,6 +1772,7 @@ class Organ {
         MeetingGuest.fromMap(Map<String, Object?>.from(c as Map)),
     ],
     active: (m['active'] as bool?) ?? true,
+    version: (m['version'] as num?)?.toInt(),
   );
 }
 
@@ -1718,9 +1784,12 @@ enum AuditAction {
   appointmentSaved(AuditArea.agenda),
   appointmentMoved(AuditArea.agenda),
   appointmentCancelled(AuditArea.agenda),
+  appointmentRestored(AuditArea.agenda),
   visitorRegistered(AuditArea.reception),
   visitorAdmitted(AuditArea.reception),
   queueReordered(AuditArea.reception),
+  speechAdded(AuditArea.agenda),
+  speechRemoved(AuditArea.agenda),
   summonSent(AuditArea.summons),
   summonWithdrawn(AuditArea.summons),
   audienceRequested(AuditArea.audiences),
@@ -1736,12 +1805,16 @@ enum AuditAction {
   meetingCancelled(AuditArea.meetings),
   meetingClosed(AuditArea.meetings),
   decisionRecorded(AuditArea.meetings),
+  decisionRemoved(AuditArea.meetings),
   meetingRequested(AuditArea.meetings),
   folderLogged(AuditArea.folders),
+  folderEdited(AuditArea.folders),
   folderSigned(AuditArea.folders),
   folderVisaed(AuditArea.folders),
   folderReturned(AuditArea.folders),
+  folderReopened(AuditArea.folders),
   folderWanted(AuditArea.folders),
+  folderBrought(AuditArea.folders),
   folderHandedBack(AuditArea.folders),
   personSaved(AuditArea.directory),
   personArchived(AuditArea.directory),
@@ -1750,7 +1823,13 @@ enum AuditAction {
   photoRejected(AuditArea.directory),
   accountCreated(AuditArea.accounts),
   roleChanged(AuditArea.accounts),
+  permissionsChanged(AuditArea.accounts),
   accountRevoked(AuditArea.accounts),
+  secretChanged(AuditArea.accounts),
+  secretReset(AuditArea.accounts),
+  enrolmentCodeCreated(AuditArea.accounts),
+  deviceEnrolled(AuditArea.accounts),
+  deviceRemoved(AuditArea.accounts),
   categorySaved(AuditArea.settings),
   settingsChanged(AuditArea.settings);
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
+import '../data/repositories.dart';
 import 'admin.dart';
 import 'providers.dart';
 
@@ -102,14 +103,15 @@ final todayVisitsProvider = StreamProvider<List<Visit>>((ref) {
 /// that office. Reception tells it to the visitor; the lobby's wall screen
 /// calls by number, never by name.
 int ticketOf(Visit v, Iterable<Visit> day) =>
+    v.ticket ??
     1 +
-    day
-        .where(
-          (o) =>
-              o.arrivedAt.isBefore(v.arrivedAt) ||
-              (o.arrivedAt == v.arrivedAt && o.id.compareTo(v.id) < 0),
-        )
-        .length;
+        day
+            .where(
+              (o) =>
+                  o.arrivedAt.isBefore(v.arrivedAt) ||
+                  (o.arrivedAt == v.arrivedAt && o.id.compareTo(v.id) < 0),
+            )
+            .length;
 
 /// Ticket numbers of today's visitors in this office, by visit id.
 final ticketsProvider = Provider<Map<String, int>>((ref) {
@@ -265,6 +267,7 @@ class ReceptionService {
     String? appointmentId,
     String? photo,
     List<DelegationMember> delegation = const [],
+    String? categoryDetail,
   }) async {
     final categories = _ref.read(visitorCategoryMapProvider);
     final waiting = _ref.read(waitingVisitsProvider);
@@ -290,6 +293,7 @@ class ReceptionService {
             registeredBy: _user?.uid,
             photo: photo,
             delegation: delegation,
+            categoryDetail: _blank(categoryDetail),
           ),
         );
   }
@@ -352,11 +356,28 @@ class ReceptionService {
                   createdBy: _user?.uid,
                   onWall: a.onWall,
                   seriesId: a.seriesId,
+                  categoryDetail: _blank(a.categoryDetail),
                 )
               : a,
         );
     if (a.id.isEmpty) await _tellPrincipal(saved, NoticeKind.added);
     return saved;
+  }
+
+  /// The same appointment at each of [starts], as one series. Returns the
+  /// first one.
+  Future<Appointment> saveSeries(Appointment a, List<DateTime> starts) async {
+    final repo = _ref.read(agendaRepositoryProvider);
+    if (repo case final SeriesAgenda s) return s.saveSeries(a, starts);
+    final shared = a.copyWith(
+      seriesId: 's${DateTime.now().microsecondsSinceEpoch}',
+    );
+    Appointment? first;
+    for (final start in starts) {
+      final saved = await saveAppointment(shared.copyWith(start: start));
+      first ??= saved;
+    }
+    return first!;
   }
 
   /// Moves an appointment. When the minister moves a diplomat or VIP
@@ -398,6 +419,8 @@ class ReceptionService {
     Appointment a,
     List<Appointment> series,
   ) async {
+    final repo = _ref.read(agendaRepositoryProvider);
+    if (repo case final SeriesAgenda s) return s.cancelLater(a);
     final later = [
       for (final s in series)
         if (s.isActive && !s.start.isBefore(a.start)) s,
@@ -419,6 +442,8 @@ class ReceptionService {
     Appointment edited,
     List<Appointment> series,
   ) async {
+    final repo = _ref.read(agendaRepositoryProvider);
+    if (repo case final SeriesAgenda s) return s.saveLater(edited);
     for (final s in series) {
       if (s.id == edited.id || !s.isActive || s.start.isBefore(edited.start)) {
         continue;

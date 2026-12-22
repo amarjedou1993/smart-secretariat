@@ -14,6 +14,7 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
@@ -729,7 +730,10 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                         details: _details.text,
                         priority: _priority,
                         dueAt: _due,
-                      );
+                      )
+                      .whenRefused(() {
+                        if (mounted) setState(() => _busy = false);
+                      });
                   HapticFeedback.mediumImpact();
                   if (!context.mounted) return;
                   Navigator.of(context).pop();

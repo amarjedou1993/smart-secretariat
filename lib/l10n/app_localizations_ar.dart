@@ -3713,4 +3713,119 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreActions => 'إجراءات أخرى';
+
+  @override
+  String get roleCabinetDirector => 'مدير الديوان';
+
+  @override
+  String get auditAppointmentRestored => 'استعاد موعدًا';
+
+  @override
+  String get auditSpeechAdded => 'أضاف خطابًا';
+
+  @override
+  String get auditSpeechRemoved => 'حذف خطابًا';
+
+  @override
+  String get auditDecisionRemoved => 'حذف قرارًا';
+
+  @override
+  String get auditFolderEdited => 'عدّل ملفًا';
+
+  @override
+  String get auditFolderReopened => 'أعاد ملفًا إلى التوقيع';
+
+  @override
+  String get auditFolderBrought => 'أحضر ملفًا';
+
+  @override
+  String get auditPermissionsChanged => 'غيّر صلاحيات';
+
+  @override
+  String get auditSecretChanged => 'غيّر رمزه أو كلمة مروره';
+
+  @override
+  String get auditSecretReset => 'أعطى رمزًا أو كلمة مرور جديدة';
+
+  @override
+  String get auditEnrolmentCodeCreated => 'أنشأ رمز جهاز لوحي';
+
+  @override
+  String get auditDeviceEnrolled => 'فعّل جهازًا لوحيًا';
+
+  @override
+  String get auditDeviceRemoved => 'أزال جهازًا لوحيًا';
+
+  @override
+  String get categoryDetailLabel => 'حدّد الفئة';
+
+  @override
+  String get categoryDetailHint => 'مثال: مقاول، جار…';
+
+  @override
+  String get resetAskAdmin => 'اطلب كلمة مرور جديدة من المشرف العام.';
+
+  @override
+  String get refusedStale =>
+      'قام شخص آخر بتعديل هذا العنصر للتو. هذه هي النسخة الحالية، أعد المحاولة.';
+
+  @override
+  String get refusedState => 'لم يعد هذا الإجراء ممكنًا: لقد تغيّر العنصر.';
+
+  @override
+  String get refusedRights => 'حسابك لا يسمح بهذا الإجراء.';
+
+  @override
+  String get refusedOther => 'رفض الخادم هذا الإجراء. لم يُحفظ شيء.';
+
+  @override
+  String get certificateError =>
+      'شهادة هذا الخادم غير معروفة. أبلغ قسم المعلوماتية.';
+
+  @override
+  String get serverAddress => 'عنوان الخادم';
+
+  @override
+  String get serverAddressHelp =>
+      'يقدمه قسم المعلوماتية في الوزارة. فارغ: العرض التجريبي على الإنترنت.';
+
+  @override
+  String get serverAddressHint => 'secretariat.culture.lan';
+
+  @override
+  String get serverNotFound => 'لا يوجد خادم Smart Secretariat في هذا العنوان.';
+
+  @override
+  String get serverNotPrivate =>
+      'العنوان خارج شبكة الوزارة يجب أن يبدأ بـ https.';
+
+  @override
+  String get serverUnencrypted => 'اتصال غير مشفّر: للتجربة فقط.';
+
+  @override
+  String get serverConnect => 'الاتصال بهذا الخادم';
+
+  @override
+  String get newEnrolmentCode => 'رمز جديد للجهاز اللوحي';
+
+  @override
+  String get newPassword => 'كلمة مرور جديدة';
+
+  @override
+  String get newPin => 'رمز PIN جديد';
+
+  @override
+  String get secretReset => 'تم حفظ الرمز الجديد. سلّمه للشخص المعني.';
+
+  @override
+  String get weakPin => 'رمز بسيط جدًا. تجنب 1234 أو 0000.';
+
+  @override
+  String get signInWithEmail => 'الدخول بالبريد الإلكتروني';
+
+  @override
+  String get signInWithCode => 'استخدام رمز الجهاز اللوحي';
+
+  @override
+  String get accountKeys => 'الرموز وكلمة المرور';
 }

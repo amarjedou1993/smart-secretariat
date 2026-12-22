@@ -12,6 +12,7 @@ import '../directory/directory_screen.dart' show matchesPerson;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/modal.dart';
@@ -404,8 +405,13 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       extension: opt(_extension),
       canBeSummoned: old?.canBeSummoned ?? true,
       active: old?.active ?? true,
+      version: old?.version,
     );
-    await ref.read(directoryRepositoryProvider).savePerson(person);
+    await ref.read(directoryRepositoryProvider).savePerson(person).whenRefused(
+      () {
+        if (mounted) setState(() => _busy = false);
+      },
+    );
     ref.read(auditProvider).record(AuditAction.personSaved, person.fullName);
     if (mounted) Navigator.of(context).pop();
   }

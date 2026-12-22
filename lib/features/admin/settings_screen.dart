@@ -12,6 +12,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../meetings/meetings_screen.dart' show defaultRooms;
@@ -121,7 +122,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     setState(() => _busy = true);
     final s = _apply(ref.read(settingsProvider));
-    await ref.read(settingsServiceProvider).save(s);
+    await ref.read(settingsServiceProvider).save(s).whenRefused(() {
+      if (mounted) setState(() => _busy = false);
+    });
     if (!mounted) return;
     HapticFeedback.mediumImpact();
     setState(() {

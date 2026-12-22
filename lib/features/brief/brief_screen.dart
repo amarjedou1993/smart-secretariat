@@ -657,7 +657,7 @@ class _ProgrammeRow extends StatelessWidget {
     final title = appt?.visitorName ?? meeting!.title;
     final detail = appt != null
         ? [
-            categoryName(context, category),
+            categoryName(context, category, detail: appt.categoryDetail),
             if (appt.subject != null) appt.subject!,
           ].where((s) => s.isNotEmpty).map(isolate).join(' · ')
         : [

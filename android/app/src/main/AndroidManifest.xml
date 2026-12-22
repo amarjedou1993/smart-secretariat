@@ -17,7 +17,11 @@
          needed, and the TV launcher lists it with its banner. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <!-- No backup: the session is sealed with a key that never leaves the
+         device, and the cabinet's data must not go to a personal account. -->
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:label="Smart Secretariat"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
