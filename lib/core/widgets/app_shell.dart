@@ -1094,7 +1094,7 @@ class _PullToRefresh extends ConsumerWidget {
   );
 }
 
-/// Live time (updates every second), full date and the sun arc.
+/// Live time (updates every second), and full date.
 class HeaderClock extends ConsumerWidget {
   const HeaderClock({super.key, this.showDate = true});
 
@@ -1103,7 +1103,6 @@ class HeaderClock extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final now = ref.watch(minuteProvider);
     final hhmm = latinDigits(DateFormat.Hm(locale).format(now));
@@ -1111,8 +1110,6 @@ class HeaderClock extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SunArc(time: now, semanticLabel: l.sunArcLabel(hhmm), width: 84),
-        const SizedBox(width: Space.m),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [

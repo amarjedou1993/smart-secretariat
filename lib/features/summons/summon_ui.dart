@@ -215,18 +215,12 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
           const SizedBox(height: Space.l),
           FormLabel(l.urgencyLabel),
           const SizedBox(height: Space.s),
-          Row(
-            children: [
-              for (final u in SummonUrgency.values) ...[
-                if (u != SummonUrgency.normal) const SizedBox(width: Space.s),
-                Expanded(
-                  child: _UrgencyTile(
-                    urgency: u,
-                    selected: u == _urgency,
-                    onTap: () => setState(() => _urgency = u),
-                  ),
-                ),
-              ],
+          Segmented<SummonUrgency>(
+            value: _urgency,
+            onChanged: (u) => setState(() => _urgency = u),
+            segments: [
+              for (final u in SummonUrgency.values)
+                Segment(u, urgencyName(l, u)),
             ],
           ),
           const SizedBox(height: Space.l),
@@ -237,61 +231,6 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
             decoration: InputDecoration(labelText: l.summonNote),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _UrgencyTile extends StatelessWidget {
-  const _UrgencyTile({
-    required this.urgency,
-    required this.selected,
-    required this.onTap,
-  });
-  final SummonUrgency urgency;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final c = urgencyColor(urgency);
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          height: 72,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: selected ? c.withValues(alpha: .16) : Palette.surface,
-            border: selected ? Border.all(color: c, width: 1.5) : boxEdge(),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                switch (urgency) {
-                  SummonUrgency.normal => AppIcons.bell,
-                  SummonUrgency.urgent => AppIcons.bellRinging,
-                  SummonUrgency.immediate => AppIcons.warningCircle,
-                },
-                color: c,
-                size: 22,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                urgencyName(l, urgency),
-                style: TextStyle(
-                  color: selected ? c : Palette.text,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

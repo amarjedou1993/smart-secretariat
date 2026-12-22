@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
-import '../theme/daylight.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
@@ -561,59 +560,6 @@ class _MarkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MarkPainter old) =>
       old.color != color || old.crest != crest;
-}
-
-/// The small arc in the header showing where the sun is in the day.
-class SunArc extends StatelessWidget {
-  const SunArc({
-    super.key,
-    required this.time,
-    required this.semanticLabel,
-    this.width = 96,
-  });
-
-  final DateTime time;
-  final String semanticLabel;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    child: CustomPaint(
-      size: Size(width, width * .3),
-      painter: _SunArcPainter(sunProgress(time)),
-    ),
-  );
-}
-
-class _SunArcPainter extends CustomPainter {
-  _SunArcPainter(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 120, size.height / 36);
-    const p0 = Offset(4, 32), c = Offset(60, -12), p2 = Offset(116, 32);
-    Offset at(double u) =>
-        p0 * ((1 - u) * (1 - u)) + c * (2 * (1 - u) * u) + p2 * (u * u);
-    final dash = Paint()
-      ..color = Palette.gold.withValues(alpha: .45)
-      ..strokeWidth = 1;
-    for (var u = 0.0; u < 1; u += .04) {
-      canvas.drawLine(at(u), at((u + .015).clamp(0, 1)), dash);
-    }
-    final sun = at(t);
-    canvas
-      ..drawCircle(
-        sun,
-        10,
-        Paint()..color = Palette.gold.withValues(alpha: .25),
-      )
-      ..drawCircle(sun, 5, Paint()..color = Palette.gold);
-  }
-
-  @override
-  bool shouldRepaint(_SunArcPainter old) => old.t != t;
 }
 
 /// Large rounded portrait, like a listing photo. Until a real photo exists it
