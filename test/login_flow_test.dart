@@ -112,4 +112,36 @@ void main() {
     expect(find.textContaining('Adresse e-mail incomplète'), findsOneWidget);
     expect(find.text('secretariat'), findsOneWidget);
   });
+
+  testWidgets('dashboard: forgot password asks for the e-mail, then sends', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository();
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          surfaceProvider.overrideWithValue(Surface.dashboard),
+          authRepositoryProvider.overrideWithValue(auth),
+        ],
+        child: const SmartSecretariatApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(findText('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Saisissez d\'abord votre e-mail'),
+      findsOneWidget,
+    );
+    expect(auth.resetsSent, isEmpty);
+
+    await tester.enterText(find.byType(TextField).first, 'Amar@Demo.mr');
+    await tester.tap(findText('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
+    expect(auth.resetsSent, ['amar@demo.mr']);
+    expect(find.textContaining('Si un compte existe pour'), findsOneWidget);
+  });
 }

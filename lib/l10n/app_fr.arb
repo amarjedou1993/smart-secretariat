@@ -2082,5 +2082,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "forgotPassword": "Mot de passe oublié ?",
+  "resetSent": "Si un compte existe pour {email}, un lien pour choisir un nouveau mot de passe vient d'y être envoyé.",
+  "@resetSent": {"placeholders": {"email": {"type": "String"}}},
+  "resetNeedsEmail": "Saisissez d'abord votre e-mail, puis touchez « Mot de passe oublié ? ».",
+  "tooManyTries": "Trop d'essais. Réessayez dans quelques minutes."
 }

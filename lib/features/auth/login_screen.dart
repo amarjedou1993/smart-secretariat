@@ -487,6 +487,38 @@ class _ErrorBox extends StatelessWidget {
   );
 }
 
+/// Calm confirmation, same shape as [_ErrorBox].
+class _NoteBox extends StatelessWidget {
+  const _NoteBox(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Container(
+      padding: const EdgeInsets.all(Space.sm),
+      decoration: BoxDecoration(
+        color: Palette.okSoft,
+        borderRadius: BorderRadius.circular(Radii.field),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(PhosphorIconsBold.envelopeSimple, size: 18, color: Palette.ok),
+          const SizedBox(width: Space.s),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Palette.text),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Français | العربية.
 class LanguageSwitch extends ConsumerWidget {
   const LanguageSwitch({super.key});
@@ -772,6 +804,42 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
   String Function(AppLocalizations)? _error;
   bool _busy = false;
   bool _hidden = true;
+  bool _sending = false;
+
+  /// Set once a reset link went out: the address it went to.
+  String? _resetTo;
+
+  Future<void> _forgot() async {
+    final l0 = AppLocalizations.of(context);
+    final email = _email.text.trim();
+    if (email.isEmpty || emailError(l0, email) != null) {
+      setState(() {
+        _resetTo = null;
+        _error = (l) => l.resetNeedsEmail;
+      });
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .sendPasswordReset(email, languageCode: l0.localeName);
+      if (mounted) setState(() => _resetTo = email);
+    } on AuthFailure catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = e.code == 'too-many'
+              ? (l) => l.tooManyTries
+              : (l) => l.networkError,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -861,11 +929,26 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
               ),
             ),
           ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: _sending ? null : _forgot,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: Palette.text,
+              ),
+              child: Text(l.forgotPassword),
+            ),
+          ),
+          if (_resetTo != null && _error == null) ...[
+            const SizedBox(height: Space.xs),
+            _NoteBox(l.resetSent(_resetTo!)),
+          ],
           if (_error != null) ...[
-            const SizedBox(height: Space.m),
+            const SizedBox(height: Space.xs),
             _ErrorBox(_error!(l)),
           ],
-          const SizedBox(height: Space.l),
+          const SizedBox(height: Space.m),
           PillButton(
             label: l.signInButton,
             onPressed: _busy ? null : _submit,

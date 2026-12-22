@@ -224,6 +224,27 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> sendPasswordReset(
+    String email, {
+    String languageCode = 'fr',
+  }) async {
+    try {
+      await _auth.setLanguageCode(languageCode);
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'network-request-failed':
+          throw const AuthFailure('network');
+        case 'too-many-requests':
+          throw const AuthFailure('too-many');
+        default:
+          // user-not-found, invalid-email…: same answer as a success.
+          return;
+      }
+    }
+  }
+
+  @override
   Future<AppUser> signInWithEmail(String email, String password) async {
     try {
       final cred = await _auth.signInWithEmailAndPassword(

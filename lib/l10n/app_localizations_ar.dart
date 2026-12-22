@@ -3628,4 +3628,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seriesBadge => 'سلسلة';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String resetSent(String email) {
+    return 'إذا كان هناك حساب باسم $email، فقد أُرسل إليه رابط لاختيار كلمة مرور جديدة.';
+  }
+
+  @override
+  String get resetNeedsEmail =>
+      'أدخل بريدك الإلكتروني أولاً، ثم اضغط «نسيت كلمة المرور؟».';
+
+  @override
+  String get tooManyTries => 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.';
 }
