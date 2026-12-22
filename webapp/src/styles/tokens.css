@@ -20,7 +20,7 @@
   --tint: #0062d6;
   --tint-fill: #0062d6;
   --tint-hover: #0053b5;
-  --tint-soft: rgb(0 98 214 / 0.1);
+  --tint-soft: #e2edfb;
   --accent: #9a5b06;
   --accent-soft: #fef3c7;
   --urgent: #b91c1c;
@@ -35,6 +35,14 @@
   --on-hero: #ffffff;
   --on-hero-soft: #c7c7cc;
   --hero-accent: #fbbf24;
+  /* The call screen: the same warm dusk by day and by night, as on an iPhone. */
+  --call-1: #5f5142;
+  --call-2: #6a3826;
+  --call-3: #3a3934;
+  --call-words: #ffffff;
+  --call-soft: #dcd4cd;
+  --call-key: rgb(255 255 255 / 0.17);
+  --call-edge: rgb(255 255 255 / 0.3);
   /* The one red of counters, of today and of hanging up. */
   --badge: #d9342b;
   --on-badge: #ffffff;

@@ -79,3 +79,6 @@
 /* Words of help stand on the page, under the box. */
 .part > .panel-hint { padding: 10px 16px 0; margin: 0; }
 .centre + .facts-part { margin-block-start: 20px; }
+
+/* An open menu may leave its box. */
+:is(.box, .facts-box, .rows, .queue, ul, ol, table):has(.pop > [aria-expanded='true']) { overflow: visible; }

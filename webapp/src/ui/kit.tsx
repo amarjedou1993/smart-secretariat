@@ -536,7 +536,7 @@ function keepOnScreen(root: HTMLElement) {
   if (moved) panel.style.translate = `${moved}px`;
   // Above its button when there is no room below.
   const bar = document.querySelector<HTMLElement>('.tabs');
-  const below = innerHeight - edge - (bar?.offsetHeight ?? 0) - at.bottom - 8;
+  const below = (bar?.offsetHeight ? bar.getBoundingClientRect().top : innerHeight) - edge - at.bottom - 8;
   const above = at.top - 8 - edge;
   const up = panel.offsetHeight > below && above > below;
   panel.classList.toggle('up', up);

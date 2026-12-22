@@ -51,7 +51,8 @@ describe.each([
   ['ivoire', ':root {'],
   ['nuit', ":root[data-look='nuit'] {"],
 ])('%s', (_, selector) => {
-  const c = block(selector);
+  // The night keeps the day's value of what it does not set.
+  const c = { ...block(':root {'), ...block(selector) };
   const pairs = [
     ...['text', 'muted', 'accent', 'urgent', 'ok', 'info', 'violet'].flatMap((x) => [
       [x, 'card'],
@@ -62,6 +63,11 @@ describe.each([
     ['on-ink', 'ink'],
     ['on-ink', 'ink-hover'],
     ['on-badge', 'badge'],
+    ['on-fill', 'tint-fill'],
+    ['tint', 'card'],
+    ['tint', 'page'],
+    ['text', 'quiet'],
+    ['muted', 'sheet'],
     ['accent', 'accent-soft'],
     ['urgent', 'urgent-soft'],
     ['ok', 'ok-soft'],

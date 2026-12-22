@@ -381,6 +381,8 @@ dialog[open].leaving { position: fixed; inset: 0; z-index: 71; animation: shrink
   .dlg-foot { padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); }
 }
 .toasts { position: fixed; z-index: 60; inset-block: auto 28px; inset-inline: 16px; display: grid; justify-items: center; gap: 8px; pointer-events: none; margin: 0; padding: 0; border: 0; background: none; width: auto; height: auto; }
+/* The toast is dark by day and light by night: its link follows. */
+.toast .link { color: color-mix(in srgb, var(--on-ink) 55%, var(--tint)); }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--on-ink); border-radius: 14px; padding: 12px 18px; box-shadow: var(--shadow-lift); max-width: 520px; font-weight: 500; animation: rise 0.3s var(--spring); }
 @media (max-width: 1023px) { .toasts { inset-block: auto calc(92px + env(safe-area-inset-bottom)); } }
 
@@ -441,12 +443,14 @@ html[dir='rtl'] .with-icon .input { padding-right: 44px; }
 /* A day or a time: its name, then its value on a grey pill. */
 .fcell.dated > .input { display: flex; align-items: center; min-height: 56px; padding: 9px 12px 9px 16px; }
 .fcell.dated > .input::before { content: ''; flex: 1; }
-.fcell.dated > label:not(.sr) { inset-block: 0; display: flex; align-items: center; font-size: 1rem; font-weight: 400; color: var(--text); transform: none; max-width: 45%; white-space: normal; line-height: 1.25; }
-.fcell.dated .value { flex: none; max-width: 58%; padding: 7px 13px; border-radius: var(--r-button); background: var(--quiet); font-size: 1rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.fcell.dated > label:not(.sr) { inset-block: 0; display: flex; align-items: center; font-size: 1rem; font-weight: 400; color: var(--text); transform: none; max-width: 36%; white-space: normal; line-height: 1.25; }
+.fcell.dated .value { flex: none; max-width: 68%; padding: 7px 13px; border-radius: var(--r-button); background: var(--quiet); font-size: 1rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .fcell.dated .value.none { color: var(--tint); }
 .fcell.dated > .clear { position: static; display: none; }
 .fcell.dated:has(> .clear) > .input { padding-inline-end: 48px; }
 .fcell.dated > .clear { position: absolute; display: grid; }
+
+@media (max-width: 599px) { .fcell.dated .value { padding-inline: 11px; font-size: 0.9375rem; } }
 
 /* The choices of a field: a sheet on a phone, a menu under it elsewhere. */
 .under { position: fixed; inset: auto; margin: 0; padding: 0; color: inherit; background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-menu); box-shadow: var(--shadow-menu); overflow: hidden; transform-origin: 50% 0; }
@@ -662,7 +666,9 @@ a.figure-tile:active { transform: scale(0.985); }
 .day-row b { font-weight: 600; font-size: 1rem; display: block; }
 .day-row small { font-size: 0.8125rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .more {  display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; color: var(--tint); font-weight: 600; width: 100%; }
-@media (max-width: 1199px) { .decide { flex-wrap: wrap; align-items: flex-start; } .decide .acts { width: 100%; padding-inline-start: 54px; } .decide-text { flex-basis: calc(100% - 60px); } }
+/* A narrow box: what to do goes under the words. */
+:is(ul, ol):has(> .decide) { container-type: inline-size; }
+@container (max-width: 519px) { .decide { flex-wrap: wrap; align-items: flex-start; } .decide .acts { width: 100%; padding-inline-start: 54px; } .decide-text { flex-basis: calc(100% - 60px); } }
 @media (max-width: 699px), (max-width: 1099px) and (pointer: coarse) { .cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 599px) {
   .now { flex-wrap: wrap; gap: 14px; }
@@ -1205,7 +1211,7 @@ span.call-round { pointer-events: none; }
 .ask-card b { display: block; font-size: 1.0625rem; line-height: 1.35; }
 .ask-card small { display: block; color: var(--muted); font-size: 0.875rem; line-height: 1.4; margin-block-start: 3px; }
 .ask-card.ink { background: var(--tint-fill); color: var(--on-fill); border-color: var(--tint-fill); }
-.ask-card.ink small { color: color-mix(in srgb, var(--on-fill) 78%, var(--tint-fill)); }
+.ask-card.ink small { color: color-mix(in srgb, var(--on-fill) 92%, var(--tint-fill)); }
 .ask-card.ink .tile { background: color-mix(in srgb, var(--on-fill) 14%, transparent); color: var(--on-fill); }
 .my-folder { display: flex; gap: 12px; padding: 13px 14px; }
 .my-folder > svg { margin-block-start: 3px; flex: none; }
@@ -1323,7 +1329,6 @@ span.call-round { pointer-events: none; }
 }
 .drag-hint { font-size: 0.875rem; }
 [dir] [dir='auto'] > button { text-align: inherit; }
-@media (max-width: 359px) { .main { padding-inline: 14px; } }
 
 @media (max-height: 700px) { .login-form { padding-block: 16px; } .login-form > p { margin-block: 4px 16px; } .show { padding: 28px; } .show h2 { font-size: 1.75rem; } }
 @media (max-height: 560px) { .show .sample .line { display: none; } }

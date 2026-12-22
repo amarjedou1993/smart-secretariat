@@ -1,5 +1,5 @@
 import type { Icon } from '../ui/glyph';
-import { ArrowsInSimpleIcon, MicrophoneIcon, MicrophoneSlashIcon, PhoneDisconnectIcon, PhoneIcon } from '../ui/icons';
+import { ArrowsInSimpleIcon, MicrophoneSlashIcon, PhoneDisconnectIcon, PhoneIcon } from '../ui/icons';
 import { useEffect, useState } from 'react';
 import { type CallState, useCallEngine } from '../app/calls';
 import { useModules, usePeople } from '../app/data';
@@ -7,7 +7,7 @@ import { useUser } from '../app/session';
 import { canPlaceCalls, deskLine } from '../data/lines';
 import type { CallStatus, Person } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, Dialog, Portrait } from '../ui/kit';
+import { Dialog, Portrait } from '../ui/kit';
 
 /** « 4:07 »: how long they have been talking. */
 export const clockOf = (ms: number) => {
@@ -68,7 +68,6 @@ function CallWindow({ state: s }: { state: CallState }) {
   const other = useLines()(s.otherLine, s.otherName);
   const talk = useTalkTime(s);
   const over = s.phase === 'ended';
-  const kicker = over ? null : s.phase === 'live' ? t('callLive') : t(s.outgoing ? 'callOutgoing' : 'callIncoming');
   const status = over
     ? t(s.failed ? 'webCallNoMic' : (endWords[s.endedAs!] ?? 'callEnded'))
     : s.phase === 'live'
@@ -83,16 +82,17 @@ function CallWindow({ state: s }: { state: CallState }) {
   const aside = () => !over && s.phase !== 'incoming' && engine.minimize(true);
   return (
     <Dialog bare narrow title={label} onClose={aside}>
-      <div className="call-in calling">
+      <div className="calling">
+        <div className="call-who">
+          <p className={`call-status ${s.phase === 'live' ? 'talk' : ''}`} role={s.phase === 'live' ? 'timer' : 'status'}>
+            {status}
+          </p>
+          <h2 dir="auto">{other.name}</h2>
+          {other.title && <p className="call-title">{other.title}</p>}
+        </div>
         <span className={`halo ${s.phase === 'incoming' || s.phase === 'dialing' ? 'ringing' : ''}`}>
           <Portrait person={other.person} name={other.name} />
         </span>
-        {kicker && <p className="kicker tone-accent">{kicker}</p>}
-        <h2 dir="auto">{other.name}</h2>
-        {other.title && <p className="muted">{other.title}</p>}
-        <p className={`call-status ${s.phase === 'live' ? 'talk' : ''}`} role={s.phase === 'live' ? 'timer' : 'status'}>
-          {status}
-        </p>
         {!over && (
           <div className="call-keys">
             {s.phase === 'incoming' ? (
@@ -102,16 +102,9 @@ function CallWindow({ state: s }: { state: CallState }) {
               </>
             ) : (
               <>
-                <CallKey
-                  icon={s.muted ? MicrophoneSlashIcon : MicrophoneIcon}
-                  label={t('callMute')}
-                  pressed={s.muted}
-                  onClick={() => engine.toggleMute()}
-                />
+                <CallKey icon={MicrophoneSlashIcon} label={t('callMute')} pressed={s.muted} onClick={() => engine.toggleMute()} />
+                <CallKey tone="hang" icon={PhoneDisconnectIcon} label={t('callHangUp')} onClick={() => engine.hangUp()} />
                 <CallKey icon={ArrowsInSimpleIcon} label={t('callMinimize')} onClick={() => engine.minimize(true)} />
-                <Button tall wide className="end-call" icon={PhoneDisconnectIcon} onClick={() => engine.hangUp()}>
-                  {t('callHangUp')}
-                </Button>
               </>
             )}
           </div>
@@ -138,7 +131,7 @@ function CallKey({
   return (
     <button type="button" className={`call-key ${tone}`} aria-pressed={pressed} onClick={onClick}>
       <span aria-hidden>
-        <I size={26} weight="fill" />
+        <I size={30} weight="fill" />
       </span>
       {label}
     </button>
