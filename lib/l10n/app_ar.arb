@@ -1141,6 +1141,7 @@
   "programmeBusy": "مشغول",
   "programmeEmpty": "لا شيء مبرمج في الأسابيع الثلاثة القادمة",
   "voiceInstruction": "تعليمات صوتية",
+  "voiceInstructionHint": "اضغط، تكلّم، ثم أرسل.",
   "voiceStart": "إملاء التعليمات",
   "voiceStartHint": "المس وتحدّث ثم المس مجددًا. ثلاث دقائق كحد أقصى.",
   "voiceStop": "إيقاف التسجيل",

@@ -4001,6 +4001,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceInstruction => 'تعليمات صوتية';
 
   @override
+  String get voiceInstructionHint => 'اضغط، تكلّم، ثم أرسل.';
+
+  @override
   String get voiceStart => 'إملاء التعليمات';
 
   @override

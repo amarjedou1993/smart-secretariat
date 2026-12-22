@@ -6941,6 +6941,12 @@ abstract class AppLocalizations {
   /// **'Instruction vocale'**
   String get voiceInstruction;
 
+  /// No description provided for @voiceInstructionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appuyez, parlez, envoyez.'**
+  String get voiceInstructionHint;
+
   /// No description provided for @voiceStart.
   ///
   /// In fr, this message translates to:

@@ -1,4 +1,6 @@
 import 'welcome_screen.dart' show PhoneHomeTop;
+import '../../app/speeches.dart' show callTargetsProvider;
+import '../voice/voice_ui.dart';
 import '../../core/greeting.dart';
 
 import 'package:flutter/services.dart';
@@ -424,7 +426,7 @@ class _NowCard extends ConsumerWidget {
 
 // ---- « Faire venir » ----------------------------------------------------------
 
-/// The people one tap away, and the spoken instruction beside them.
+/// The spoken instruction, then the people one tap away.
 class _Calling extends ConsumerWidget {
   const _Calling();
 
@@ -434,44 +436,27 @@ class _Calling extends ConsumerWidget {
     final spoken = !ref
         .watch(modulesOffProvider)
         .contains(AppModule.instructions);
-    return BoxSection(
-      // The link goes under the title when large letters leave no room.
-      heading: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (tonedTitles(context))
-            // Sized to its text: the link sits beside it.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ToneIcon(
-                  PhosphorIconsFill.bellRinging,
-                  BoxTone.people,
-                  size: isPhoneWidth(context) ? 24 : 32,
-                ),
-                const SizedBox(width: Space.s),
-                Text(
-                  l.bringIn,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontSize: boxTitleSize(context),
-                    fontWeight: FontWeight.w700,
-                    color: BoxTone.people.ink,
-                  ),
-                ),
-              ],
-            )
-          else
-            Text(l.bringIn, style: boxTitleStyle(context)),
-          if (spoken)
-            LinkButton(
-              label: l.voiceInstruction,
-              icon: PhosphorIconsBold.microphone,
-              onPressed: () => showNewInstruction(context, spoken: true),
+    final calls = ref.watch(callTargetsProvider).isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // First and full width: the fastest way to give an instruction.
+        if (spoken)
+          VoiceInstructionCard(
+            onTap: () => showNewInstruction(context, spoken: true),
+          ),
+        if (spoken && calls)
+          SizedBox(height: isPhoneWidth(context) ? Space.sm : Space.l),
+        if (calls)
+          BoxSection(
+            heading: ToneTitle(
+              label: l.bringIn,
+              tone: BoxTone.people,
+              icon: PhosphorIconsFill.bellRinging,
             ),
-        ],
-      ),
-      child: const BringIn(),
+            child: const BringIn(),
+          ),
+      ],
     );
   }
 }

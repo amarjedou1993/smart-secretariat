@@ -179,6 +179,17 @@ class InstructionsScreen extends ConsumerWidget {
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 860),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Space.sm),
+                  child: VoiceInstructionCard(
+                    onTap: () => showNewInstruction(context, spoken: true),
+                  ),
+                ),
+              ),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
