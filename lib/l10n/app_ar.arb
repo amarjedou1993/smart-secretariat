@@ -1200,5 +1200,9 @@
   "homeDoneOf": "من {total} منجزة",
   "homeInsDetail": "{late} متأخرة · {validate} للمصادقة",
   "homeDueWeek": "مواعيد هذا الأسبوع",
-  "homeAppointments": "{count, plural, =0{الأجندة} one{موعد واحد} two{موعدان} few{{count} مواعيد} other{{count} موعدًا}}"
+  "homeAppointments": "{count, plural, =0{الأجندة} one{موعد واحد} two{موعدان} few{{count} مواعيد} other{{count} موعدًا}}",
+  "postToConfirm": "قيد التأكيد",
+  "postsToConfirm": "{count, plural, one{منصب واحد قيد التأكيد} two{منصبان قيد التأكيد} few{{count} مناصب قيد التأكيد} many{{count} منصبا قيد التأكيد} other{{count} منصب قيد التأكيد}}",
+  "servicesTitle": "المصالح",
+  "postLabel": "المنصب الرسمي"
 }

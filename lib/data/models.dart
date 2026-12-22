@@ -125,17 +125,99 @@ class Directorate {
     required this.id,
     required this.nameFr,
     required this.nameAr,
+    this.order = 0,
+    this.services = const [],
+    this.posts = const [],
+    this.arToCheck = false,
   });
 
   final String id;
   final String nameFr;
   final String nameAr;
 
-  Map<String, Object?> toMap() => {'nameFr': nameFr, 'nameAr': nameAr};
+  /// Place in the official organigramme.
+  final int order;
+  final List<Service> services;
+
+  /// The posts the official text gives this part of the ministry.
+  final List<Post> posts;
+
+  /// The Arabic words here are a translation the ministry has not checked.
+  final bool arToCheck;
+
+  Map<String, Object?> toMap() => {
+    'nameFr': nameFr,
+    'nameAr': nameAr,
+    'order': order,
+    'services': [for (final s in services) s.toMap()],
+    'posts': [for (final p in posts) p.toMap()],
+    'arToCheck': arToCheck,
+  };
+
+  /// Records written before the official structure have only the names.
   factory Directorate.fromMap(String id, Map<String, Object?> m) => Directorate(
     id: id,
     nameFr: m['nameFr'] as String,
     nameAr: m['nameAr'] as String,
+    order: (m['order'] as num?)?.toInt() ?? 0,
+    services: [
+      for (final s in (m['services'] as List?) ?? const [])
+        Service.fromMap((s as Map).cast<String, Object?>()),
+    ],
+    posts: [
+      for (final p in (m['posts'] as List?) ?? const [])
+        Post.fromMap((p as Map).cast<String, Object?>()),
+    ],
+    arToCheck: (m['arToCheck'] as bool?) ?? false,
+  );
+}
+
+/// A service of a directorate.
+@immutable
+class Service {
+  const Service(this.nameFr, this.nameAr);
+
+  final String nameFr;
+  final String nameAr;
+
+  Map<String, Object?> toMap() => {'nameFr': nameFr, 'nameAr': nameAr};
+  factory Service.fromMap(Map<String, Object?> m) =>
+      Service(m['nameFr'] as String, m['nameAr'] as String);
+}
+
+/// A post of the official organigramme, whoever holds it. A [Person] holds it
+/// through [Person.postId]; until then it is to be confirmed.
+@immutable
+class Post {
+  const Post({
+    required this.id,
+    required this.titleFr,
+    required this.titleAr,
+    required this.categoryId,
+    this.seats = 1,
+  });
+
+  final String id;
+  final String titleFr;
+  final String titleAr;
+  final String categoryId;
+
+  /// How many people the official text gives this post.
+  final int seats;
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'titleFr': titleFr,
+    'titleAr': titleAr,
+    'categoryId': categoryId,
+    'seats': seats,
+  };
+  factory Post.fromMap(Map<String, Object?> m) => Post(
+    id: m['id'] as String,
+    titleFr: m['titleFr'] as String,
+    titleAr: m['titleAr'] as String,
+    categoryId: m['categoryId'] as String,
+    seats: (m['seats'] as num?)?.toInt() ?? 1,
   );
 }
 
@@ -150,6 +232,7 @@ class Person {
     required this.categoryId,
     required this.role,
     this.directorateId,
+    this.postId,
     this.attachedTo,
     this.photoUrl,
     this.office,
@@ -170,6 +253,9 @@ class Person {
   final String categoryId;
   final Role role;
   final String? directorateId;
+
+  /// The post of the official organigramme this person holds, if any.
+  final String? postId;
 
   /// The office an adviser works for ('minister' or 'sg').
   final String? attachedTo;
@@ -199,6 +285,7 @@ class Person {
     categoryId: categoryId ?? this.categoryId,
     role: role,
     directorateId: directorateId ?? this.directorateId,
+    postId: postId,
     attachedTo: attachedTo ?? this.attachedTo,
     photoUrl: photoUrl ?? this.photoUrl,
     office: office,
@@ -215,6 +302,7 @@ class Person {
     'categoryId': categoryId,
     'role': role.name,
     'directorateId': directorateId,
+    'postId': ?postId,
     'attachedTo': ?attachedTo,
     'photoUrl': photoUrl,
     'office': office,
@@ -231,6 +319,7 @@ class Person {
     categoryId: m['categoryId'] as String,
     role: Role.values.byName(m['role'] as String),
     directorateId: m['directorateId'] as String?,
+    postId: m['postId'] as String?,
     attachedTo: m['attachedTo'] as String?,
     photoUrl: m['photoUrl'] as String?,
     office: m['office'] as String?,

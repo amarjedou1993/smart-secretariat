@@ -101,6 +101,56 @@ export interface StaffCategory extends Stored {
 export interface Directorate extends Stored {
   nameFr: string;
   nameAr: string;
+  /** Place in the official organigramme. */
+  order?: number;
+  services?: Service[];
+  /** The posts the official text gives this part of the ministry. */
+  posts?: Post[];
+  /** The Arabic words are a translation the ministry has not checked. */
+  arToCheck?: boolean;
+}
+
+/** A service of a directorate. */
+export interface Service {
+  nameFr: string;
+  nameAr: string;
+}
+
+/**
+ * A post of the official organigramme, whoever holds it. A person holds it
+ * through `postId`; until then it is to be confirmed.
+ */
+export interface Post {
+  id: string;
+  titleFr: string;
+  titleAr: string;
+  categoryId: string;
+  /** How many people the official text gives this post; one when absent. */
+  seats?: number;
+}
+
+export interface OpenPost {
+  post: Post;
+  directorate: Directorate;
+  seats: number;
+}
+
+/** The posts nobody active holds, in the order of the organigramme. */
+export function openPosts(directorates: Directorate[], people: Person[]): OpenPost[] {
+  const held = new Map<string, number>();
+  for (const p of people) {
+    if (p.active !== false && p.postId) held.set(p.postId, (held.get(p.postId) ?? 0) + 1);
+  }
+  return [...directorates]
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .flatMap((directorate) =>
+      (directorate.posts ?? []).map((post) => ({
+        post,
+        directorate,
+        seats: (post.seats ?? 1) - (held.get(post.id) ?? 0),
+      })),
+    )
+    .filter((o) => o.seats > 0);
 }
 
 export interface Person extends Stored {
@@ -110,6 +160,8 @@ export interface Person extends Stored {
   categoryId: string;
   role: Role;
   directorateId?: string | null;
+  /** The post of the official organigramme this person holds, if any. */
+  postId?: string | null;
   photoUrl?: string | null;
   office?: string | null;
   extension?: string | null;

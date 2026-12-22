@@ -113,7 +113,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(DevicesScreen), findsOneWidget);
     expect(findText('2 en ligne sur 3'), findsOneWidget);
-    expect(findText('Direction du Patrimoine'), findsOneWidget);
+    expect(findText('Conservation du patrimoine'), findsOneWidget);
   });
 
   testWidgets('a tablet reports itself when signed in', (tester) async {

@@ -197,7 +197,7 @@ abstract final class DemoReception {
         30,
         'Cheikh Ould Abdallahi',
         'official',
-        org: 'Direction du Patrimoine culturel',
+        org: 'Conservation nationale du patrimoine',
         subject: 'Point mensuel',
       ),
       a(
@@ -260,7 +260,7 @@ abstract final class DemoReception {
         0,
         'Mariem Mint Ahmed',
         'official',
-        org: 'Direction des Arts et du Spectacle',
+        org: 'Direction des Arts',
         subject: 'Calendrier des festivals',
         hostId: 'sg',
       ),
