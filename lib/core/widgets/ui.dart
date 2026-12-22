@@ -1045,12 +1045,12 @@ class _LinkButtonState extends State<LinkButton> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     const t = Duration(milliseconds: 180);
     final style = Theme.of(context).textTheme.labelLarge
-        ?.copyWith(color: Palette.text);
+        ?.copyWith(color: Palette.link);
     return TextButton(
       onPressed: widget.onPressed,
       onHover: (v) => setState(() => _hover = v),
       style: TextButton.styleFrom(
-        foregroundColor: Palette.text,
+        foregroundColor: Palette.link,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: Space.sm),
         overlayColor: Colors.transparent,
@@ -1069,7 +1069,7 @@ class _LinkButtonState extends State<LinkButton> {
               style: style!.copyWith(
                 decoration: TextDecoration.underline,
                 decorationThickness: 1.5,
-                decorationColor: Palette.text.withValues(alpha: _hover ? 1 : 0),
+                decorationColor: Palette.link.withValues(alpha: _hover ? 1 : 0),
               ),
               child: Text(
                 widget.label,
@@ -1079,14 +1079,14 @@ class _LinkButtonState extends State<LinkButton> {
             ),
           ),
           if (widget.icon == null) ...[
-            const SizedBox(width: Space.s),
+            const SizedBox(width: Space.xs),
             AnimatedSlide(
               duration: still ? Duration.zero : t,
               curve: Curves.easeOutCubic,
               offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
               child: Icon(
-                rtl ? AppIcons.arrowLeft : AppIcons.arrowRight,
-                size: 16,
+                rtl ? AppIcons.caretLeft : AppIcons.caretRight,
+                size: 14,
               ),
             ),
           ],

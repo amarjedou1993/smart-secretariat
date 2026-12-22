@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -407,7 +405,7 @@ class _Board extends ConsumerWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Radii.field),
                       color: Palette.surface,
-                      border: Border.all(color: Palette.border),
+                      border: boxEdge(),
                     ),
                     child: Row(
                       children: [
@@ -643,7 +641,7 @@ class _CallCard extends ConsumerWidget {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                _ArchPortrait(person: heads[o]!, width: 128),
+                                _HeadPortrait(person: heads[o]!, width: 128),
                                 const SizedBox(height: Space.s),
                                 _HeadCaption(person: heads[o]!, center: true),
                               ],
@@ -655,7 +653,7 @@ class _CallCard extends ConsumerWidget {
             : Row(
                 children: [
                   if (head != null) ...[
-                    _ArchPortrait(person: head, width: 152),
+                    _HeadPortrait(person: head, width: 152),
                     const SizedBox(width: Space.l),
                   ],
                   Expanded(
@@ -928,7 +926,7 @@ class _Next extends ConsumerWidget {
                               horizontal: Space.m,
                               vertical: Space.xs,
                             ),
-                            // The next one in ink: the number to watch.
+                            // The next one in blue: the number to watch.
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(Radii.field),
                               color: i == 0 ? Palette.brand : Palette.inner,
@@ -939,7 +937,7 @@ class _Next extends ConsumerWidget {
                               align: TextAlign.center,
                               size: 30,
                               weight: FontWeight.w600,
-                              color: i == 0 ? Palette.onBrand : Palette.text,
+                              color: i == 0 ? Palette.onInk : Palette.text,
                             ),
                           ),
                       ],
@@ -993,64 +991,9 @@ final _headsProvider = Provider<Map<Office, Person>>((ref) {
   return heads;
 });
 
-/// A round-topped arch, like the doorways of the old ksour.
-Path _archPath(Size s) {
-  final r = s.width / 2;
-  return Path()
-    ..moveTo(0, s.height)
-    ..lineTo(0, r)
-    ..arcTo(Rect.fromLTWH(0, 0, s.width, s.width), math.pi, math.pi, false)
-    ..lineTo(s.width, s.height)
-    ..close();
-}
-
-class _ArchClip extends CustomClipper<Path> {
-  const _ArchClip();
-  @override
-  Path getClip(Size size) => _archPath(size);
-  @override
-  bool shouldReclip(_ArchClip oldClipper) => false;
-}
-
-/// Gold double hairline around the arch, brighter at the top.
-class _ArchFrame extends CustomPainter {
-  const _ArchFrame();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final gold = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Palette.brand,
-          Palette.brand,
-          Palette.accent.withValues(alpha: 0.4),
-        ],
-      ).createShader(rect);
-    canvas.drawPath(_archPath(size), gold);
-    const inset = 7.0;
-    canvas.save();
-    canvas.translate(inset, inset);
-    canvas.drawPath(
-      _archPath(Size(size.width - 2 * inset, size.height - 2 * inset)),
-      gold
-        ..strokeWidth = 1
-        ..color = Palette.brand.withValues(alpha: .45),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_ArchFrame oldDelegate) => false;
-}
-
-/// The head's portrait in a gold arch, with a soft glow behind it.
-class _ArchPortrait extends StatelessWidget {
-  const _ArchPortrait({required this.person, required this.width});
+/// The head's portrait: a tall photo with soft corners, no frame.
+class _HeadPortrait extends StatelessWidget {
+  const _HeadPortrait({required this.person, required this.width});
   final Person person;
   final double width;
 
@@ -1058,63 +1001,29 @@ class _ArchPortrait extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = width * 1.3;
     final photo = photoProvider(person.photoUrl);
-    return SizedBox(
-      width: width,
-      height: height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(width / 2)),
-          boxShadow: Elevation.card,
-        ),
-        child: CustomPaint(
-          foregroundPainter: const _ArchFrame(),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.xs),
-            child: ClipPath(
-              clipper: const _ArchClip(),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (photo != null)
-                    Image(
-                      image: photo,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -.5),
-                      gaplessPlayback: true,
-                    )
-                  else
-                    PersonPortrait(
-                      name: person.fullName,
-                      initials: person.initials,
-                      radius: 0,
-                    ),
-                  // A warm light from above and a deep base, so any photo
-                  // sits in the night-green of the board.
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0, .55, 1],
-                        colors: [
-                          Palette.accent.withValues(alpha: 0.08),
-                          Colors.black.withValues(alpha: 0.0),
-                          Palette.page.withValues(alpha: 0.6),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(Radii.card),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: photo != null
+            ? Image(
+                image: photo,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -.5),
+                gaplessPlayback: true,
+              )
+            : PersonPortrait(
+                name: person.fullName,
+                initials: person.initials,
+                radius: 0,
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
 }
 
-/// The head's name and title under or beside the arch, in FR and AR.
+/// The head's name and title under or beside the portrait, in FR and AR.
 class _HeadCaption extends StatelessWidget {
   const _HeadCaption({required this.person, this.center = false});
   final Person person;

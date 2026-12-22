@@ -91,9 +91,8 @@ class SearchLauncher extends StatelessWidget {
           height: 48,
           padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
           decoration: BoxDecoration(
-            color: Palette.surface.withValues(alpha: .7),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Palette.stroke),
+            color: Palette.inner,
+            borderRadius: BorderRadius.circular(Radii.chip),
           ),
           child: Row(
             children: [
@@ -459,7 +458,9 @@ class _PaletteState extends ConsumerState<_Palette> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(Radii.card),
-              side: BorderSide(color: Palette.cardBorder),
+              side: Scheme.current.isDark
+                  ? BorderSide(color: Palette.boxEdge)
+                  : BorderSide.none,
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(

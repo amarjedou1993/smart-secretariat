@@ -16,8 +16,6 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
-Color get _answer => Palette.ok;
-
 /// The person behind a line (null for a secretariat's desk line).
 final linePersonProvider = Provider.family<Person?, String>((ref, line) {
   final people = ref.watch(staffPeopleProvider).value ?? const <Person>[];
@@ -73,7 +71,7 @@ class LineAvatar extends ConsumerWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Palette.surfaceHigh,
-          border: Border.all(color: Palette.border),
+          border: boxEdge(),
         ),
         child: Icon(AppIcons.headset, color: Palette.gold, size: size * .45),
       );
@@ -159,238 +157,185 @@ class _CallPanel extends ConsumerWidget {
 
     final live = s.phase == CallPhase.live;
 
-    // Ivoire call screen (mockup « Appel entrant » / « En communication »):
-    // a plain page, the portrait in soft rings, the actions grouped in one
-    // white box at the bottom, within thumb reach. No blur: it re-filters
-    // the page on every frame on phones.
-    final top = Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 6),
-      decoration: BoxDecoration(
-        color: live ? Palette.okSoft : Palette.card,
-        borderRadius: BorderRadius.circular(Radii.chip),
-        border: live ? null : Border.all(color: Palette.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (live)
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: Palette.ok,
-                shape: BoxShape.circle,
-              ),
-            )
-          else
-            Icon(AppIconsFill.phoneIncoming, size: 16, color: Palette.ok),
-          const SizedBox(width: Space.s),
-          Flexible(
-            child: Text(
-              // Who is on the line, said at once at the top (Amar, 21 Dec).
-              live
-                  ? l.callLiveWith(name)
-                  : (s.outgoing ? l.callTo(name) : l.callFrom(name)),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: Fonts.sans,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: live ? Palette.ok : Palette.text,
-              ),
-            ),
-          ),
-        ],
+    // As on an iPhone: a dark, warm, blurred page of its own; what happens
+    // and who it is at the top, the round glass keys within the thumb's
+    // reach. The blur is painted once, not filtered on every frame.
+    Widget key(
+      IconData icon,
+      String label,
+      VoidCallback onTap, {
+      Color? color,
+      bool selected = false,
+    }) => Expanded(
+      child: _RoundAction(
+        icon: icon,
+        label: label,
+        color: color,
+        selected: selected,
+        onTap: onTap,
       ),
     );
 
     final Widget? actions = switch (s.phase) {
       CallPhase.incoming => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _RoundAction(
-            icon: AppIconsFill.phoneX,
-            label: l.callDecline,
+          key(
+            AppIconsFill.phoneX,
+            l.callDecline,
+            c.decline,
             color: Palette.redFill,
-            onTap: c.decline,
           ),
-          _RoundAction(
-            icon: AppIconsFill.phone,
-            label: l.callAnswer,
-            color: _answer,
-            onTap: c.answer,
+          const Expanded(child: SizedBox.shrink()),
+          key(
+            AppIconsFill.phone,
+            l.callAnswer,
+            c.answer,
+            color: Palette.callGreen,
           ),
         ],
       ),
       CallPhase.ended => null,
       _ => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _RoundAction(
-                icon: s.muted
-                    ? AppIconsFill.microphoneSlash
-                    : AppIcons.microphoneSlash,
-                label: l.callMute,
-                selected: s.muted,
-                size: 60,
-                onTap: c.toggleMute,
-              ),
-              _RoundAction(
-                icon: s.speaker
-                    ? AppIconsFill.speakerHigh
-                    : AppIcons.speakerHigh,
-                label: l.callSpeaker,
+              key(
+                AppIconsFill.speakerHigh,
+                l.callSpeaker,
+                c.toggleSpeaker,
                 selected: s.speaker,
-                size: 60,
-                onTap: c.toggleSpeaker,
               ),
-              _RoundAction(
-                icon: AppIcons.arrowsIn,
-                label: l.callMinimize,
-                size: 60,
-                onTap: () => c.minimize(true),
+              key(AppIcons.arrowsIn, l.callMinimize, () => c.minimize(true)),
+              key(
+                AppIconsFill.microphoneSlash,
+                l.callMute,
+                c.toggleMute,
+                selected: s.muted,
               ),
             ],
           ),
-          const SizedBox(height: Space.card),
-          Semantics(
-            button: true,
-            label: l.callHangUp,
-            excludeSemantics: true,
-            child: Material(
-              color: Palette.redFill,
-              borderRadius: BorderRadius.circular(Radii.button + 2),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: c.hangUp,
-                child: SizedBox(
-                  height: 56,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(AppIconsFill.phoneX, color: _onRed, size: 20),
-                      const SizedBox(width: Space.s),
-                      Text(
-                        l.callHangUp,
-                        style: TextStyle(
-                          fontFamily: Fonts.sans,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: _onRed,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          const SizedBox(height: Space.m),
+          Row(
+            children: [
+              const Expanded(child: SizedBox.shrink()),
+              key(
+                AppIconsFill.phoneX,
+                l.callHangUp,
+                c.hangUp,
+                color: Palette.redFill,
               ),
-            ),
+              const Expanded(child: SizedBox.shrink()),
+            ],
           ),
         ],
       ),
     };
 
-    return Material(
-      color: Palette.page,
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.l,
-                  Space.l,
-                  Space.l,
-                  Space.l,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      children: [
-                        top,
-                        const SizedBox(height: Space.xl),
-                        _Pulse(
-                          on: ringing,
-                          child: LineAvatar(
-                            line: s.otherLine,
-                            name: name,
-                            size: 140,
-                          ),
-                        ),
-                        const SizedBox(height: Space.l),
-                        NameText(
-                          name,
-                          maxLines: 2,
-                          center: true,
-                          style: TextStyle(
-                            fontFamily: Fonts.sans,
-                            fontSize: 30,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -.5,
-                            color: Palette.text,
-                            height: 1.2,
-                          ),
-                        ),
-                        if (role != null && role.isNotEmpty) ...[
-                          const SizedBox(height: Space.xs),
-                          Text(
-                            role,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: Fonts.sans,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Palette.accent,
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: Space.s),
-                        if (status != null)
-                          Text(
-                            status,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: Fonts.sans,
-                              fontSize: 16,
-                              color: Palette.muted,
-                            ),
-                          )
-                        else
-                          _Elapsed(
-                            since: s.liveSince!,
-                            size: 21,
-                            color: Palette.accent,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: Space.xl),
-                    if (actions != null)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: Container(
-                          padding: const EdgeInsets.all(Space.card),
-                          decoration: BoxDecoration(
-                            color: Palette.card,
-                            borderRadius: BorderRadius.circular(Radii.box),
-                            border: Border.all(color: Palette.border),
-                            boxShadow: Elevation.lifted,
-                          ),
-                          child: actions,
-                        ),
-                      )
-                    else
-                      const SizedBox(height: 96),
-                  ],
-                ),
-              ),
+    const soft = TextStyle(
+      fontFamily: Fonts.sans,
+      fontSize: 18,
+      fontWeight: FontWeight.w500,
+      color: Palette.callSoft,
+    );
+
+    Widget who({required bool low}) => Semantics(
+      liveRegion: true,
+      label: live ? l.callLiveWith(name) : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (status != null)
+            Text(status, textAlign: TextAlign.center, style: soft)
+          else
+            _Elapsed(since: s.liveSince!, size: 18, color: Palette.callSoft),
+          const SizedBox(height: Space.xs),
+          NameText(
+            name,
+            maxLines: 2,
+            center: true,
+            style: TextStyle(
+              fontFamily: Fonts.sans,
+              fontSize: low ? 26 : 34,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.5,
+              color: Palette.callText,
+              height: 1.15,
             ),
+          ),
+          if (role != null && role.isNotEmpty) ...[
+            const SizedBox(height: Space.s),
+            Text(
+              role,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: soft.copyWith(fontSize: 16),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    Widget portrait(double size) => _Pulse(
+      on: ringing,
+      size: size,
+      child: LineAvatar(line: s.otherLine, name: name, size: size),
+    );
+
+    return Material(
+      color: Palette.callBottom.first,
+      child: CustomPaint(
+        painter: const _CallBackdrop(),
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // A phone on its side: who on one half, the keys on the other.
+              final low = box.maxHeight < 500 && box.maxWidth > 560;
+              final keys = ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: actions ?? const SizedBox(height: 96),
+              );
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Space.l,
+                      vertical: low ? Space.m : Space.xl,
+                    ),
+                    child: low
+                        ? Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [portrait(96), who(low: true)],
+                                ),
+                              ),
+                              const SizedBox(width: Space.l),
+                              Expanded(child: Center(child: keys)),
+                            ],
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              who(low: false),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: Space.l,
+                                ),
+                                child: portrait(144),
+                              ),
+                              keys,
+                            ],
+                          ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -398,8 +343,45 @@ class _CallPanel extends ConsumerWidget {
   }
 }
 
-/// Words on the red key.
-Color get _onRed => Palette.onRed;
+/// The blurred page behind a call: warm browns melting into each other.
+class _CallBackdrop extends CustomPainter {
+  const _CallBackdrop();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    void wash(Gradient g) =>
+        canvas.drawRect(r, Paint()..shader = g.createShader(r));
+    wash(const LinearGradient(colors: Palette.callTop));
+    wash(
+      LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Palette.callBottom.first.withValues(alpha: 0),
+          Palette.callBottom.first,
+        ],
+        stops: const [.35, 1],
+      ),
+    );
+    void glow(Alignment at, double radius, Color c, double a) => wash(
+      RadialGradient(
+        center: at,
+        radius: radius,
+        colors: [
+          c.withValues(alpha: a),
+          c.withValues(alpha: 0),
+        ],
+      ),
+    );
+    glow(const Alignment(.1, -.15), 1.1, Palette.callGlow, .9);
+    glow(const Alignment(1, -.55), .9, Palette.callLight, .7);
+    glow(const Alignment(1, .55), 1, Palette.callBottom.last, .9);
+  }
+
+  @override
+  bool shouldRepaint(_CallBackdrop old) => false;
+}
 
 /// The call, reduced to a pill at the top while the person works.
 class _CallPill extends ConsumerWidget {
@@ -415,11 +397,8 @@ class _CallPill extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Space.s),
       child: Material(
-        color: Palette.surfaceTop,
-        elevation: 0,
-        shape: StadiumBorder(
-          side: BorderSide(color: _answer.withValues(alpha: .8)),
-        ),
+        color: Palette.island,
+        shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => c.minimize(false),
@@ -440,16 +419,27 @@ class _CallPill extends ConsumerWidget {
                   Flexible(
                     child: NameText(
                       name,
-                      style: TextStyle(fontSize: 15, color: Palette.text),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: Palette.callText,
+                      ),
                     ),
                   ),
                   const SizedBox(width: Space.s),
                   if (s.liveSince != null)
-                    _Elapsed(since: s.liveSince!, size: 15, color: _answer)
+                    _Elapsed(
+                      since: s.liveSince!,
+                      size: 15,
+                      color: Palette.islandGreen,
+                    )
                   else
                     Text(
                       l.callConnecting,
-                      style: TextStyle(fontSize: 13, color: Palette.muted),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Palette.callSoft,
+                      ),
                     ),
                   const SizedBox(width: Space.xs),
                   IconButton(
@@ -477,25 +467,22 @@ class _RoundAction extends StatelessWidget {
     required this.onTap,
     this.color,
     this.selected = false,
-    this.size = 68,
   });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final Color? color;
   final bool selected;
-  final double size;
+
+  static const size = 76.0;
 
   @override
   Widget build(BuildContext context) {
-    final bg = color ?? (selected ? Palette.ink : Palette.inner);
-    final fg = color == Palette.redFill
-        ? Palette.onRed
-        : color != null
-        ? Palette.onStatus
-        : (selected ? Palette.onInk : Palette.text);
+    final bg = color ?? (selected ? Palette.callKeyOn : Palette.callKey);
+    final fg = color == null && selected ? Palette.callOnKey : Palette.callText;
     return Semantics(
       button: true,
+      toggled: color == null && selected ? true : null,
       label: label,
       excludeSemantics: true,
       child: Column(
@@ -503,7 +490,11 @@ class _RoundAction extends StatelessWidget {
         children: [
           Material(
             color: bg,
-            shape: const CircleBorder(),
+            shape: CircleBorder(
+              side: color == null && !selected
+                  ? const BorderSide(color: Palette.callRim)
+                  : BorderSide.none,
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onTap,
@@ -518,11 +509,12 @@ class _RoundAction extends StatelessWidget {
             const SizedBox(height: Space.s),
             Text(
               label,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: Fonts.sans,
                 fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Palette.text,
+                height: 1.2,
+                color: Palette.callText,
               ),
             ),
           ],
@@ -532,9 +524,10 @@ class _RoundAction extends StatelessWidget {
   }
 }
 
-/// Soft gold rings that grow out of the portrait while a call rings.
+/// Soft white rings that grow out of the portrait while a call rings.
 class _Pulse extends StatefulWidget {
-  const _Pulse({required this.on, required this.child});
+  const _Pulse({required this.on, required this.child, required this.size});
+  final double size;
   final bool on;
   final Widget child;
 
@@ -569,12 +562,12 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 232,
-    height: 232,
+    width: widget.size + 64,
+    height: widget.size + 64,
     child: AnimatedBuilder(
       animation: _c,
       builder: (context, child) => CustomPaint(
-        painter: widget.on ? _Rings(_c.value) : const _StillRings(),
+        painter: widget.on ? _Rings(_c.value) : null,
         child: child,
       ),
       child: Center(child: widget.child),
@@ -593,40 +586,17 @@ class _Rings extends CustomPainter {
       final v = (t + k) % 1;
       canvas.drawCircle(
         c,
-        76 + 40 * v,
+        size.width / 2 - 32 + 32 * v,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = Palette.accent.withValues(alpha: .35 * (1 - v)),
+          ..color = Palette.callText.withValues(alpha: .35 * (1 - v)),
       );
     }
   }
 
   @override
   bool shouldRepaint(_Rings old) => old.t != t;
-}
-
-/// Two faint, still rings around the portrait once the call is live.
-class _StillRings extends CustomPainter {
-  const _StillRings();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    for (final (r, a) in [(88.0, .30), (108.0, .16)]) {
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..color = Palette.accent.withValues(alpha: a),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StillRings old) => false;
 }
 
 /// mm:ss since the call was answered, ticking every second.

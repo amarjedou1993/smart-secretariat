@@ -1,7 +1,7 @@
 import '../../core/office_text.dart';
 
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +28,6 @@ import '../folders/folders_screen.dart'
     show folderPriorityColor, folderPriorityIcon;
 import '../../core/device_presence.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -1313,9 +1312,9 @@ class _BannerCardState extends State<_BannerCard>
           ).animate(curve),
           child: Container(
             decoration: BoxDecoration(
-              color: Palette.card.withValues(alpha: 0.98),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: b.color.withValues(alpha: .7)),
+              color: Palette.floating,
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: boxEdge(),
               boxShadow: Elevation.lifted,
             ),
             padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 14),
@@ -1327,8 +1326,7 @@ class _BannerCardState extends State<_BannerCard>
                   height: 40,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: b.color.withValues(alpha: .16),
-                    border: Border.all(color: b.color.withValues(alpha: .6)),
+                    color: b.color.withValues(alpha: .14),
                   ),
                   child: Icon(b.icon, color: b.color, size: 20),
                 ),
@@ -1338,8 +1336,11 @@ class _BannerCardState extends State<_BannerCard>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        b.title.toUpperCase(),
-                        style: text.labelSmall?.copyWith(color: b.color),
+                        b.title,
+                        style: text.titleSmall?.copyWith(
+                          color: b.color,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(b.body, style: text.bodyMedium),
@@ -1496,129 +1497,137 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
     final color = widget.color;
     final curve = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
 
+    // Like an incoming call on an iPhone: the whole screen is given to it,
+    // who it is in the middle, the answers within the thumb's reach.
+    final who = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _pulse,
+            builder: (context, child) => CustomPaint(
+              painter: _PulsePainter(_pulse.value, color),
+              child: child,
+            ),
+            child: Container(
+              width: 120,
+              height: 120,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color.alphaBlend(
+                  color.withValues(alpha: .14),
+                  Palette.card,
+                ),
+                image: widget.image == null
+                    ? null
+                    : DecorationImage(image: widget.image!, fit: BoxFit.cover),
+              ),
+              child: widget.image != null
+                  ? null
+                  : Icon(widget.icon, color: color, size: 52),
+            ),
+          ),
+        ),
+        const SizedBox(height: Space.xl),
+        Text(
+          widget.kicker,
+          textAlign: TextAlign.center,
+          style: text.titleSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: Space.s),
+        Text(
+          widget.title,
+          textAlign: TextAlign.center,
+          style: widget.titleStyle ?? text.headlineLarge,
+        ),
+        if (widget.subtitle != null) ...[
+          const SizedBox(height: Space.xs),
+          Text(
+            widget.subtitle!,
+            textAlign: TextAlign.center,
+            style: text.bodyLarge?.copyWith(color: Palette.muted),
+          ),
+        ],
+        if (widget.body != null) ...[
+          const SizedBox(height: Space.l),
+          DecoratedBox(
+            decoration: cardDecoration(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Space.card,
+                vertical: Space.m,
+              ),
+              child: Text(
+                widget.body!,
+                textAlign: TextAlign.center,
+                style: text.bodyLarge,
+              ),
+            ),
+          ),
+        ],
+        if (widget.footer != null) ...[
+          const SizedBox(height: Space.l),
+          widget.footer!,
+        ],
+      ],
+    );
+
     return Material(
       type: MaterialType.transparency,
       child: FadeTransition(
         opacity: curve,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            color: Palette.scrim,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: StarLattice(
-                    cell: 48,
-                    color: Palette.accent.withValues(alpha: 0.06),
+        child: ColoredBox(
+          color: Palette.page,
+          child: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                padding: const EdgeInsets.all(Space.l),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, box.maxHeight - 2 * Space.l),
                   ),
-                ),
-                Center(
-                  child: ScaleTransition(
-                    scale: Tween(begin: .94, end: 1.0).animate(curve),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(Space.l),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 620),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              RepaintBoundary(
-                                child: AnimatedBuilder(
-                                  animation: _pulse,
-                                  builder: (context, child) => CustomPaint(
-                                    painter: _PulsePainter(_pulse.value, color),
-                                    child: child,
-                                  ),
-                                  child: Container(
-                                    width: 132,
-                                    height: 132,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          color.withValues(alpha: .28),
-                                          Palette.card,
-                                        ],
-                                      ),
-                                      border: Border.all(
-                                        color: color,
-                                        width: 2,
-                                      ),
-                                      image: widget.image == null
-                                          ? null
-                                          : DecorationImage(
-                                              image: widget.image!,
-                                              fit: BoxFit.cover,
-                                            ),
-                                    ),
-                                    child: widget.image != null
-                                        ? null
-                                        : Icon(
-                                            widget.icon,
-                                            color: color,
-                                            size: 54,
-                                          ),
-                                  ),
-                                ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: Space.xl2,
                               ),
-                              SizedBox(height: Space.xl),
-                              Text(
-                                widget.kicker.toUpperCase(),
-                                textAlign: TextAlign.center,
-                                style: text.labelSmall?.copyWith(
-                                  color: color,
-                                  fontSize: 13,
-                                ),
+                              child: ScaleTransition(
+                                scale: Tween(
+                                  begin: .94,
+                                  end: 1.0,
+                                ).animate(curve),
+                                child: who,
                               ),
-                              SizedBox(height: Space.m),
-                              Text(
-                                widget.title,
-                                textAlign: TextAlign.center,
-                                style: widget.titleStyle ?? text.displayMedium,
-                              ),
-                              if (widget.subtitle != null) ...[
-                                SizedBox(height: Space.s),
-                                Text(
-                                  widget.subtitle!,
-                                  textAlign: TextAlign.center,
-                                  style: text.titleLarge?.copyWith(
-                                    color: color,
-                                  ),
-                                ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final (i, a)
+                                    in widget.actions.indexed) ...[
+                                  if (i > 0) const SizedBox(height: Space.sm),
+                                  a,
+                                ],
                               ],
-                              SizedBox(height: Space.l),
-                              OrnamentDivider(width: 160),
-                              if (widget.body != null) ...[
-                                const SizedBox(height: Space.l),
-                                Text(
-                                  widget.body!,
-                                  textAlign: TextAlign.center,
-                                  style: text.bodyLarge?.copyWith(
-                                    color: Palette.muted,
-                                  ),
-                                ),
-                              ],
-                              if (widget.footer != null) ...[
-                                const SizedBox(height: Space.l),
-                                widget.footer!,
-                              ],
-                              const SizedBox(height: Space.xl),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: Space.m,
-                                runSpacing: Space.m,
-                                children: widget.actions,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -1640,7 +1649,7 @@ class _PulsePainter extends CustomPainter {
       final p = (t + phase) % 1;
       canvas.drawCircle(
         c,
-        r + 8 + 46 * p,
+        r + 4 + 28 * p,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5

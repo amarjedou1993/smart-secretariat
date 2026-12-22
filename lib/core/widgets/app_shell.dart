@@ -1965,16 +1965,25 @@ class _LookToggle extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.lookTitle, style: Theme.of(context).textTheme.titleMedium),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Text(
+            l.lookTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
         const SizedBox(height: Space.s),
         toggle,
         const SizedBox(height: Space.s),
-        Text(switch (mode) {
-          LookMode.auto => l.lookAutoHint,
-          LookMode.device => l.lookDeviceHint,
-          LookMode.light => l.lookLightHint,
-          LookMode.night => l.lookNightHint,
-        }, style: Theme.of(context).textTheme.bodySmall),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Text(switch (mode) {
+            LookMode.auto => l.lookAutoHint,
+            LookMode.device => l.lookDeviceHint,
+            LookMode.light => l.lookLightHint,
+            LookMode.night => l.lookNightHint,
+          }, style: Theme.of(context).textTheme.bodySmall),
+        ),
       ],
     );
   }

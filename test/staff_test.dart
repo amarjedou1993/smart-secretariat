@@ -102,7 +102,7 @@ void main() {
         );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(findText('Réponse à votre demande'.toUpperCase()), findsOneWidget);
+    expect(findText('Réponse à votre demande'), findsOneWidget);
     expect(announcer.chimes, greaterThan(0));
     await tester.pump(const Duration(seconds: 21));
     await tester.pumpAndSettle();

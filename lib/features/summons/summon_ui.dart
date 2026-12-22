@@ -267,10 +267,7 @@ class _UrgencyTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color: selected ? c.withValues(alpha: .16) : Palette.surface,
-            border: Border.all(
-              color: selected ? c : Palette.line,
-              width: selected ? 1.5 : 1,
-            ),
+            border: selected ? Border.all(color: c, width: 1.5) : boxEdge(),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

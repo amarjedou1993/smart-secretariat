@@ -6,6 +6,7 @@ import 'package:smart_secretariat/core/announcer.dart';
 import 'package:smart_secretariat/data/fake/fake_reception.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
+import 'package:smart_secretariat/features/calls/keypad.dart';
 
 /// Two devices (two signed-in accounts) sharing one call store, like two
 /// tablets on the ministry's server.
@@ -49,6 +50,31 @@ Future<void> _settle(WidgetTester tester, [int ms = 100]) async {
 }
 
 void main() {
+  test('keypad: by extension, by its first digits, by a name', () {
+    Person who(String id, String name, [String? ext]) => Person(
+      id: id,
+      fullName: name,
+      titleFr: '',
+      titleAr: '',
+      categoryId: 'c',
+      role: Role.director,
+      extension: ext,
+    );
+    final people = [
+      who('a', 'Ahmed Salem', '1201'),
+      who('b', 'Aïchetou Cheikh', '1203'),
+      who('c', 'Mariem Ahmed'),
+      who('d', 'Sidi Brahim', '120'),
+    ];
+    List<String> ids(String t) => [for (final p in padMatches(people, t)) p.id];
+    expect(ids(''), isEmpty);
+    expect(ids('120'), ['d', 'a', 'b'], reason: 'the exact one leads');
+    expect(ids('1203'), ['b']);
+    expect(ids('24633'), ['a', 'c'], reason: 'Ahmed');
+    expect(ids('242438'), ['b'], reason: 'the ï reads as an i');
+    expect(ids('9999'), isEmpty);
+  });
+
   test('lines: a person answers on their id, a secretary on the desk', () {
     const minister = AppUser(
       uid: 'u',

@@ -3286,7 +3286,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get callHangUp => 'Raccrocher';
 
   @override
-  String get callMute => 'Muet';
+  String get callKeypad => 'Clavier';
+
+  @override
+  String get callKeypadHint => 'Poste ou nom';
+
+  @override
+  String get callKeypadNone => 'Aucun poste à ce numéro';
+
+  @override
+  String get callMute => 'Couper le micro';
 
   @override
   String get callSpeaker => 'Haut-parleur';

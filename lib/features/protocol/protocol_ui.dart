@@ -279,17 +279,13 @@ class _VipFieldsState extends State<VipFields> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final image = photoProvider(widget.photo);
-    return Container(
-      padding: const EdgeInsets.all(Space.m),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.field),
-        color: Palette.inner,
-        border: Border.all(color: Palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(Space.m),
+          decoration: cardDecoration(context),
+          child: Row(
             children: [
               Semantics(
                 button: true,
@@ -302,8 +298,7 @@ class _VipFieldsState extends State<VipFields> {
                     height: 72,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Palette.surfaceHigh,
-                      border: Border.all(color: Palette.gold, width: 1.4),
+                      color: Palette.fill,
                       image: image == null
                           ? null
                           : DecorationImage(image: image, fit: BoxFit.cover),
@@ -358,72 +353,70 @@ class _VipFieldsState extends State<VipFields> {
               ),
             ],
           ),
-          const SizedBox(height: Space.m),
-          FormLabel(l.delegation),
-          Text(l.delegationHint, style: text.bodySmall),
-          const SizedBox(height: Space.s),
-          for (var i = 0; i < _rows.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: _rows[i].$1,
-                      onChanged: (_) => _emit(),
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: l.delegateName,
-                        isDense: true,
-                      ),
+        ),
+        const SizedBox(height: Space.l),
+        FormLabel(l.delegation),
+        PageHeading(Text(l.delegationHint, style: text.bodySmall)),
+        const SizedBox(height: Space.s),
+        for (var i = 0; i < _rows.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.s),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    controller: _rows[i].$1,
+                    onChanged: (_) => _emit(),
+                    textInputAction: TextInputAction.next,
+                    decoration: InputDecoration(
+                      labelText: l.delegateName,
+                      isDense: true,
                     ),
                   ),
-                  const SizedBox(width: Space.s),
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      controller: _rows[i].$2,
-                      onChanged: (_) => _emit(),
-                      decoration: InputDecoration(
-                        labelText: l.delegateTitle,
-                        isDense: true,
-                      ),
+                ),
+                const SizedBox(width: Space.s),
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: _rows[i].$2,
+                    onChanged: (_) => _emit(),
+                    decoration: InputDecoration(
+                      labelText: l.delegateTitle,
+                      isDense: true,
                     ),
                   ),
-                  IconButton(
-                    tooltip: l.delegateRemove(
-                      _rows[i].$1.text.trim().isEmpty
-                          ? '${i + 1}'
-                          : _rows[i].$1.text.trim(),
-                    ),
-                    onPressed: () {
-                      final (a, b) = _rows.removeAt(i);
-                      a.dispose();
-                      b.dispose();
-                      setState(() {});
-                      _emit();
-                    },
-                    icon: Icon(AppIcons.x, size: 18, color: Palette.muted),
+                ),
+                IconButton(
+                  tooltip: l.delegateRemove(
+                    _rows[i].$1.text.trim().isEmpty
+                        ? '${i + 1}'
+                        : _rows[i].$1.text.trim(),
                   ),
-                ],
-              ),
-            ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ActionChip(
-              avatar: Icon(AppIcons.userPlus, size: 16, color: Palette.gold),
-              label: Text(l.delegationAdd),
-              onPressed: () => setState(
-                () => _rows.add((
-                  TextEditingController(),
-                  TextEditingController(),
-                )),
-              ),
+                  onPressed: () {
+                    final (a, b) = _rows.removeAt(i);
+                    a.dispose();
+                    b.dispose();
+                    setState(() {});
+                    _emit();
+                  },
+                  icon: Icon(AppIcons.x, size: 18, color: Palette.muted),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ActionChip(
+            avatar: Icon(AppIcons.userPlus, size: 16, color: Palette.gold),
+            label: Text(l.delegationAdd),
+            onPressed: () => setState(
+              () =>
+                  _rows.add((TextEditingController(), TextEditingController())),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
