@@ -1,0 +1,149 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { App } from '../src/app/App';
+import { demoAuth, demoPassword, demoStore } from '../src/data/demo';
+
+async function enter(mail: string, path = '/', lang?: 'fr' | 'ar') {
+  if (lang) localStorage.setItem('ss.lang', lang);
+  history.replaceState(null, '', path);
+  const auth = demoAuth();
+  render(<App auth={auth} store={demoStore()} />);
+  await act(async () => auth.signIn(`${mail}@demo.mr`, demoPassword));
+  await act(async () => {});
+}
+const nav = () =>
+  within(screen.getAllByRole('navigation', { name: 'Navigation principale' })[0])
+    .getAllByRole('link')
+    .map((a) => a.getAttribute('href'));
+
+describe('sign-in', () => {
+  it('names what is missing, then refuses a wrong password', async () => {
+    render(<App auth={demoAuth()} store={demoStore()} />);
+    const go = await screen.findByRole('button', { name: 'Se connecter' });
+    fireEvent.click(go);
+    expect(screen.getByText("Saisissez l'adresse e-mail.")).toBeTruthy();
+    expect(screen.getByText('Saisissez le mot de passe.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Adresse e-mail'), { target: { value: 'secretariat@demo.mr' } });
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'nope' } });
+    await act(async () => fireEvent.click(go));
+    expect(screen.getByText('E-mail ou mot de passe incorrect')).toBeTruthy();
+    // Without the review build's accounts, no shortcut is offered.
+    expect(screen.queryByText(/Démo/)).toBeNull();
+  });
+});
+
+describe('forgotten password', () => {
+  it('asks for the address first, then answers the same for everyone', async () => {
+    render(<App auth={demoAuth()} store={demoStore()} />);
+    const link = await screen.findByRole('button', { name: 'Mot de passe oublié ?' });
+    fireEvent.click(link);
+    expect(screen.getByText(/Saisissez d'abord votre e-mail/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Adresse e-mail'), { target: { value: 'personne@demo.mr' } });
+    await act(async () => fireEvent.click(link));
+    expect(screen.getByText(/Si un compte existe pour personne@demo.mr/)).toBeTruthy();
+  });
+});
+
+describe('who sees what', () => {
+  it('minister', async () => {
+    await enter('ministre');
+    expect(nav()).toEqual(['/', '/decide', '/agenda', '/visitors', '/audiences', '/folders', '/directory']);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Monsieur le Ministre');
+  });
+  it('reception sees neither agenda nor folders, even by address', async () => {
+    await enter('accueil', '/folders');
+    expect(nav()).toEqual(['/visitors', '/directory']);
+    expect(location.pathname).toBe('/visitors');
+  });
+  it('a director is told his space is not here yet', async () => {
+    await enter('directeur');
+    expect(screen.getByText(/pas encore dans la nouvelle version/)).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+  it('nobody but the super-admin reaches the administration', async () => {
+    await enter('secretariat', '/admin/accounts');
+    expect(location.pathname).toBe('/');
+    expect(nav().some((p) => p?.startsWith('/admin'))).toBe(false);
+  });
+  it('only the head of the office changes the availability', async () => {
+    await enter('secretariat', '/visitors');
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+});
+
+describe('screens', () => {
+  it.each(['/', '/agenda?v=day', '/agenda?v=month', '/visitors', '/audiences', '/folders', '/directory'])(
+    '%s opens in both languages with no missing word',
+    async (path) => {
+      for (const lang of ['fr', 'ar'] as const) {
+        document.body.innerHTML = '';
+        await enter('secretariat', path, lang);
+        expect(document.documentElement.dir).toBe(lang === 'ar' ? 'rtl' : 'ltr');
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        expect(document.body.textContent).not.toMatch(/\{\w+\}|undefined|NaN|Invalid Date/);
+      }
+    },
+  );
+  it('lets the next visitor in', async () => {
+    await enter('secretariat', '/visitors');
+    const first = screen.getAllByRole('listitem').find((li) => li.className.includes('focus-card'))!;
+    const name = within(first).getByRole('heading').textContent!;
+    await act(async () => fireEvent.click(within(first).getByRole('button', { name: 'Faire entrer' })));
+    expect(screen.getByRole('button', { name: "Terminer l'audience" })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name })).toBeNull();
+  });
+  it('signs a folder and offers to undo', async () => {
+    await enter('ministre', '/folders');
+    const before = document.querySelectorAll('.item-card').length;
+    await act(async () => fireEvent.click(document.querySelector('.item-card .acts button')!));
+    expect(document.querySelectorAll('.item-card')).toHaveLength(before - 1);
+    await act(async () => fireEvent.click(screen.getByText('Rétablir')));
+    expect(document.querySelectorAll('.item-card')).toHaveLength(before);
+  });
+  it('shows a hostile name as plain text', async () => {
+    await enter('secretariat', '/visitors');
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer un visiteur' }));
+    fireEvent.change(screen.getByLabelText('Nom du visiteur'), { target: { value: '<img src=x onerror=alert(1)>' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Citoyen' }));
+    await act(async () => fireEvent.click(screen.getByText('Enregistrer')));
+    expect(screen.getByRole('heading', { name: '<img src=x onerror=alert(1)>' })).toBeTruthy();
+    expect(document.querySelector('img[src="x"]')).toBeNull();
+  });
+});
+
+describe('super-admin', () => {
+  const pages = ['/', '/admin/accounts', '/admin/devices', '/admin/audit', '/admin/categories', '/admin/settings'];
+  it.each(pages)('%s opens in both languages with no missing word', async (path) => {
+    for (const lang of ['fr', 'ar'] as const) {
+      const lost = vi.spyOn(console, 'error');
+      await enter('admin', path, lang);
+      expect(location.pathname).toBe(path);
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+      expect(lost.mock.calls).toEqual([]);
+      lost.mockRestore();
+      cleanup();
+    }
+  });
+  it('cannot change or remove his own account', async () => {
+    await enter('admin', '/admin/accounts', 'fr');
+    expect(screen.getByLabelText(/Rôle · Secrétariat du SG/)).toBeTruthy();
+    expect(screen.queryByLabelText(/Rôle · Super-administrateur/)).toBeNull();
+    expect(screen.queryByLabelText(/Plus d'actions · Super-administrateur/)).toBeNull();
+  });
+  it('names what is missing before creating a tablet account', async () => {
+    await enter('admin', '/admin/accounts', 'fr');
+    fireEvent.click(screen.getByRole('button', { name: 'Créer un compte' }));
+    fireEvent.change(screen.getByLabelText('Code PIN (4 chiffres)'), { target: { value: '1234' } });
+    await act(async () => fireEvent.submit(document.querySelector('#new-account')!));
+    expect(screen.getByText('Choisissez la personne qui utilisera cette tablette.')).toBeTruthy();
+    expect(screen.getByText(/trop facile à deviner/)).toBeTruthy();
+  });
+  it('waits for « Enregistrer » before switching a module off', async () => {
+    await enter('admin', '/admin/settings', 'fr');
+    const link = () => nav().includes('/audiences');
+    fireEvent.click(screen.getByRole('switch', { name: /Audiences/ }));
+    expect(link()).toBe(true);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' })));
+    expect(link()).toBe(false);
+  });
+});
