@@ -471,7 +471,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   }
 }
 
-/// Visitor categories as coloured chips, highest priority first.
+/// Visitor categories as chips with coloured icons, highest priority first.
 class CategoryChoice extends StatelessWidget {
   const CategoryChoice({
     super.key,
@@ -502,25 +502,19 @@ class CategoryChoice extends StatelessWidget {
                   final on = c.id == selected;
                   final color = categoryColor(c);
                   return ChoiceChip(
-                    avatar: Icon(categoryIcon(c), size: 16, color: color),
+                    avatar: Icon(
+                      categoryIcon(c),
+                      size: 16,
+                      color: on ? Palette.onInk : color,
+                    ),
                     label: Text(categoryName(context, c)),
                     selected: on,
                     onSelected: (_) => onSelected(c.id),
                     showCheckmark: false,
-                    selectedColor: color.withValues(alpha: .18),
-                    backgroundColor: Palette.surface,
-                    side: BorderSide(
-                      color: on
-                          ? color
-                          : error
-                          ? Palette.alert
-                          : Colors.transparent,
-                      width: 1.5,
-                    ),
-                    labelStyle: TextStyle(
-                      color: on ? color : Palette.text,
-                      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                    ),
+                    // Blue when chosen, like every other choice.
+                    side: error
+                        ? BorderSide(color: Palette.alert, width: 1.5)
+                        : null,
                   );
                 },
               ),

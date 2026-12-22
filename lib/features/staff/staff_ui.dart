@@ -577,7 +577,7 @@ class _Quote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: t.labelSmall?.copyWith(color: Palette.muted)),
+          Text(label, style: t.bodySmall?.copyWith(color: Palette.muted)),
           const SizedBox(height: 4),
           Text(isolate(text), style: t.bodyMedium),
         ],
