@@ -1,14 +1,5 @@
-import type { Icon } from "./glyph";
-import {
-  CheckIcon,
-  CrownIcon,
-  FlagIcon,
-  StarFourIcon,
-  UserIcon,
-  UsersIcon,
-  WarningIcon,
-  XIcon,
-} from "./icons";
+import type { Icon } from './glyph';
+import { CheckIcon, CrownIcon, FlagIcon, StarFourIcon, UserIcon, UsersIcon, WarningIcon, XIcon } from './icons';
 import {
   type ButtonHTMLAttributes,
   createContext,
@@ -21,33 +12,33 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
-import type { Live } from "../app/live";
-import type { Person, Presence, VisitorCategory } from "../data/models";
-import { useI18n } from "../i18n";
-import { initialsOf } from "../lib/names";
-import { photoUrl } from "./photos";
-import { refusalOf } from "./refusals";
+} from 'react';
+import type { Live } from '../app/live';
+import type { Person, Presence, VisitorCategory } from '../data/models';
+import { useI18n } from '../i18n';
+import { initialsOf } from '../lib/names';
+import { photoUrl } from './photos';
+import { refusalOf } from './refusals';
 
 /** What it means, or, for the last six, the subject of a page and its boxes. */
 export type Tone =
-  | "accent"
-  | "urgent"
-  | "info"
-  | "ok"
-  | "violet"
-  | "muted"
-  | "agenda"
-  | "waiting"
-  | "folders"
-  | "instructions"
-  | "progress"
-  | "people";
+  | 'accent'
+  | 'urgent'
+  | 'info'
+  | 'ok'
+  | 'violet'
+  | 'muted'
+  | 'agenda'
+  | 'waiting'
+  | 'folders'
+  | 'instructions'
+  | 'progress'
+  | 'people';
 
 // ---- Buttons -----------------------------------------------------------------
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  kind?: "primary" | "outline" | "ghost" | "soft" | "danger";
+  kind?: 'primary' | 'outline' | 'ghost' | 'soft' | 'danger';
   icon?: Icon;
   flip?: boolean;
   wide?: boolean;
@@ -56,28 +47,28 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   busy?: boolean;
 };
 export function Button({
-  kind = "primary",
+  kind = 'primary',
   icon: I,
   flip,
   wide,
   tall,
   busy,
-  className = "",
+  className = '',
   children,
   onClick,
-  type = "button",
+  type = 'button',
   ...rest
 }: ButtonProps) {
   return (
     <button
       type={type}
-      className={`btn ${kind} ${wide ? "wide" : ""} ${tall ? "tall" : ""} ${className}`}
+      className={`btn ${kind} ${wide ? 'wide' : ''} ${tall ? 'tall' : ''} ${className}`}
       aria-disabled={busy || undefined}
       aria-busy={busy || undefined}
       onClick={(e) => (busy ? e.preventDefault() : onClick?.(e))}
       {...rest}
     >
-      {I && <I size={18} className={flip ? "flip" : undefined} aria-hidden />}
+      {I && <I size={18} className={flip ? 'flip' : undefined} aria-hidden />}
       {children}
     </button>
   );
@@ -100,14 +91,8 @@ export function RoundButton({
   badge?: number;
 }) {
   return (
-    <button
-      type="button"
-      className={`round ${solid ? "solid" : ""}`}
-      aria-label={label}
-      title={label}
-      {...rest}
-    >
-      <I size={20} className={flip ? "flip" : undefined} aria-hidden />
+    <button type="button" className={`round ${solid ? 'solid' : ''}`} aria-label={label} title={label} {...rest}>
+      <I size={20} className={flip ? 'flip' : undefined} aria-hidden />
       {!!badge && (
         <span className="dot-badge" aria-hidden>
           {badge}
@@ -121,19 +106,9 @@ export function RoundButton({
 // ---- Small parts -------------------------------------------------------------
 
 export const categoryIcon = (c?: VisitorCategory): Icon =>
-  c?.alert === "special"
-    ? CrownIcon
-    : c?.alert === "priority"
-      ? FlagIcon
-      : c?.id === "citizen"
-        ? UserIcon
-        : UsersIcon;
+  c?.alert === 'special' ? CrownIcon : c?.alert === 'priority' ? FlagIcon : c?.id === 'citizen' ? UserIcon : UsersIcon;
 export const categoryTone = (c?: VisitorCategory): Tone =>
-  c?.alert === "special"
-    ? "violet"
-    : c?.alert === "priority"
-      ? "accent"
-      : "muted";
+  c?.alert === 'special' ? 'violet' : c?.alert === 'priority' ? 'accent' : 'muted';
 
 export function CategoryPill({
   category,
@@ -168,9 +143,9 @@ export function Pill({
   children: ReactNode;
 }) {
   return (
-    <span className={`pill ${tone ? `soft tone-${tone}` : "grey"}`}>
+    <span className={`pill ${tone ? `soft tone-${tone}` : 'grey'}`}>
       {dot && <i className="pill-dot" aria-hidden />}
-      {I && <I size={14} weight={filled ? "fill" : undefined} aria-hidden />}
+      {I && <I size={14} weight={filled ? 'fill' : undefined} aria-hidden />}
       {children}
     </span>
   );
@@ -190,31 +165,18 @@ export function Fact({
   children: ReactNode;
 }) {
   return (
-    <span className={tone ? `strong tone-${tone}` : dark ? "dark" : undefined}>
-      <I size={15} weight={filled ? "fill" : undefined} aria-hidden />
+    <span className={tone ? `strong tone-${tone}` : dark ? 'dark' : undefined}>
+      <I size={15} weight={filled ? 'fill' : undefined} aria-hidden />
       {children}
     </span>
   );
 }
 
 /** An icon on its soft colour; [filled]: white on the full colour. */
-export function Tile({
-  icon: I,
-  tone = "muted",
-  big,
-  filled,
-}: {
-  icon: Icon;
-  tone?: Tone;
-  big?: boolean;
-  filled?: boolean;
-}) {
+export function Tile({ icon: I, tone = 'muted', big, filled }: { icon: Icon; tone?: Tone; big?: boolean; filled?: boolean }) {
   return (
-    <span
-      className={`tile tone-${tone} ${big ? "big" : ""} ${filled ? "filled" : ""}`}
-      aria-hidden
-    >
-      <I size={big ? 26 : 20} weight={filled ? "fill" : undefined} />
+    <span className={`tile tone-${tone} ${big ? 'big' : ''} ${filled ? 'filled' : ''}`} aria-hidden>
+      <I size={big ? 26 : 20} weight={filled ? 'fill' : undefined} />
     </span>
   );
 }
@@ -227,15 +189,7 @@ export const Square = ({ icon: I, tone }: { icon: Icon; tone: Tone }) => (
 );
 
 /** The title of a box, in its subject's colour. */
-export function BoxTitle({
-  icon,
-  tone,
-  children,
-}: {
-  icon: Icon;
-  tone: Tone;
-  children: ReactNode;
-}) {
+export function BoxTitle({ icon, tone, children }: { icon: Icon; tone: Tone; children: ReactNode }) {
   return (
     <h2 className={`box-title tone-${tone}`}>
       <Square icon={icon} tone={tone} />
@@ -245,12 +199,11 @@ export function BoxTitle({
 }
 
 const presenceWords: Record<Presence, string> = {
-  office: "presenceOffice",
-  meeting: "presenceMeeting",
-  away: "presenceAway",
+  office: 'presenceOffice',
+  meeting: 'presenceMeeting',
+  away: 'presenceAway',
 };
-export const presenceKey = (p?: Presence) =>
-  p ? presenceWords[p] : "presenceUnknown";
+export const presenceKey = (p?: Presence) => (p ? presenceWords[p] : 'presenceUnknown');
 
 /** A white box of a window, under its title when it has one: facts (a small grey name
  *  over each value) and lists, a hairline between the lines. */
@@ -271,8 +224,7 @@ export function FactBox({
     <section className="facts-part">
       {title && (
         <h4>
-          {title}{" "}
-          {count !== undefined && <span className="count">{count}</span>}
+          {title} {count !== undefined && <span className="count">{count}</span>}
         </h4>
       )}
       <div className="facts-box">
@@ -320,27 +272,13 @@ export function Portrait({
           {initialsOf(name)}
         </span>
       )}
-      {presence && (
-        <i
-          className={presence}
-          role="img"
-          aria-label={t(presenceKey(presence))}
-        />
-      )}
+      {presence && <i className={presence} role="img" aria-label={t(presenceKey(presence))} />}
     </span>
   );
 }
 
 /** Two cards fanned out behind the page's own icon, then what is missing. */
-export function Empty({
-  icon: I,
-  hint,
-  children,
-}: {
-  icon: Icon;
-  hint?: ReactNode;
-  children: ReactNode;
-}) {
+export function Empty({ icon: I, hint, children }: { icon: Icon; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="empty">
       <div className="spot" aria-hidden>
@@ -360,21 +298,15 @@ export function Empty({
 }
 
 /** Waits for a live list, then shows it; says so if the server refused it. */
-export function Loaded<T>({
-  live,
-  children,
-}: {
-  live: Live<T>;
-  children: (data: T) => ReactNode;
-}) {
+export function Loaded<T>({ live, children }: { live: Live<T>; children: (data: T) => ReactNode }) {
   const { t } = useI18n();
   if (live.data === undefined && live.error) {
-    return <Empty icon={WarningIcon}>{t("loadError")}</Empty>;
+    return <Empty icon={WarningIcon}>{t('loadError')}</Empty>;
   }
   if (live.data === undefined) {
     return (
       <div role="status" className="card-list">
-        <span className="sr">{t("webLoading")}</span>
+        <span className="sr">{t('webLoading')}</span>
         <div className="skeleton" />
         <div className="skeleton" />
       </div>
@@ -385,7 +317,7 @@ export function Loaded<T>({
       {!!live.error && (
         <p className="note warn-page tone-urgent" role="alert">
           <WarningIcon size={18} aria-hidden />
-          {t("networkError")}
+          {t('networkError')}
         </p>
       )}
       {children(live.data)}
@@ -397,18 +329,13 @@ export function Loaded<T>({
 
 /** Arrow keys move inside a group of radios or tabs, as in a native one. */
 function arrows(e: React.KeyboardEvent<HTMLElement>, role: string) {
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
-    e.key
-  ];
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (!step) return;
   e.preventDefault();
-  const items = [
-    ...e.currentTarget.querySelectorAll<HTMLElement>(`[role=${role}]`),
-  ];
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>(`[role=${role}]`)];
   const at = items.indexOf(document.activeElement as HTMLElement);
-  const horizontal = e.key === "ArrowRight" || e.key === "ArrowLeft";
-  const dir =
-    horizontal && document.documentElement.dir === "rtl" ? -step : step;
+  const horizontal = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+  const dir = horizontal && document.documentElement.dir === 'rtl' ? -step : step;
   const next = items[(at + dir + items.length) % items.length];
   next.focus();
   next.click();
@@ -434,12 +361,7 @@ export function Segmented<T extends string>({
   wide?: boolean;
 }) {
   return (
-    <div
-      className={`seg ${wide ? "wide" : ""}`}
-      role="radiogroup"
-      aria-label={label}
-      onKeyDown={(e) => arrows(e, "radio")}
-    >
+    <div className={`seg ${wide ? 'wide' : ''}`} role="radiogroup" aria-label={label} onKeyDown={(e) => arrows(e, 'radio')}>
       {options.map(({ value: v, label: l, icon: I, lang }) => (
         <button
           key={v}
@@ -452,11 +374,7 @@ export function Segmented<T extends string>({
         >
           {I && <I size={16} aria-hidden />}
           {/* « e-mail » stays whole when a label takes two lines. */}
-          {typeof l === "string" ? (
-            <span>{l.replace(/(\w)-(\w)/g, "$1\u2011$2")}</span>
-          ) : (
-            l
-          )}
+          {typeof l === 'string' ? <span>{l.replace(/(\w)-(\w)/g, '$1\u2011$2')}</span> : l}
         </button>
       ))}
     </div>
@@ -482,7 +400,7 @@ export function Chips<T extends string | number>({
   const none = !options.some((o) => o.value === value);
   return (
     <div className="field">
-      <span id={id} className={hideLabel ? "sr" : "label"}>
+      <span id={id} className={hideLabel ? 'sr' : 'label'}>
         {label}
       </span>
       <div
@@ -490,14 +408,14 @@ export function Chips<T extends string | number>({
         role="radiogroup"
         aria-labelledby={id}
         aria-describedby={error ? `${id}-e` : undefined}
-        onKeyDown={(e) => arrows(e, "radio")}
+        onKeyDown={(e) => arrows(e, 'radio')}
       >
         {options.map(({ value: v, label: l, icon: I }, i) => (
           <button
             key={v}
             type="button"
             role="radio"
-            className={`chip ${error ? "err-edge" : ""}`}
+            className={`chip ${error ? 'err-edge' : ''}`}
             aria-checked={v === value}
             tabIndex={v === value || (none && i === 0) ? 0 : -1}
             onClick={() => onChange(v)}
@@ -518,7 +436,7 @@ export function Chips<T extends string | number>({
 
 export function SwitchRow({
   icon,
-  tone = "muted",
+  tone = 'muted',
   label,
   hint,
   on,
@@ -532,13 +450,7 @@ export function SwitchRow({
   onChange: (on: boolean) => void;
 }) {
   return (
-    <button
-      type="button"
-      className="switch-row"
-      role="switch"
-      aria-checked={on}
-      onClick={() => onChange(!on)}
-    >
+    <button type="button" className="switch-row" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
       {icon && <Tile icon={icon} tone={tone} />}
       <span>
         <b>{label}</b>
@@ -558,48 +470,29 @@ type FieldProps = {
   icon?: Icon;
   /** The label over the field (the sign-in page). */
   above?: boolean;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>;
 /** One of Apple's cells: the label sits inside, small above what is written. */
-export function Field({
-  label,
-  value,
-  onChange,
-  error,
-  multiline,
-  icon: I,
-  placeholder,
-  above,
-  ...rest
-}: FieldProps) {
+export function Field({ label, value, onChange, error, multiline, icon: I, placeholder, above, ...rest }: FieldProps) {
   const id = useId();
   const shared = {
     id,
-    className: "input",
+    className: 'input',
     value,
-    dir: "auto" as const,
+    dir: 'auto' as const,
     // Never empty: the style tells by it whether something is written.
-    placeholder: placeholder ?? " ",
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? `${id}-e` : undefined,
+    placeholder: placeholder ?? ' ',
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? `${id}-e` : undefined,
   };
   return (
     <div className="field">
       {above && <label htmlFor={id}>{label}</label>}
-      <div className={`${above ? "with-icon" : "fcell"} ${I ? "iconed" : ""}`}>
+      <div className={`${above ? 'with-icon' : 'fcell'} ${I ? 'iconed' : ''}`}>
         {I && <I size={20} className="lead" aria-hidden />}
         {multiline ? (
-          <textarea
-            {...shared}
-            rows={3}
-            maxLength={rest.maxLength}
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <textarea {...shared} rows={3} maxLength={rest.maxLength} onChange={(e) => onChange(e.target.value)} />
         ) : (
-          <input
-            {...shared}
-            {...rest}
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <input {...shared} {...rest} onChange={(e) => onChange(e.target.value)} />
         )}
         {!above && <label htmlFor={id}>{label}</label>}
       </div>
@@ -613,9 +506,7 @@ export function Field({
 }
 
 /** Fields that belong together, in one white box with a hairline between them. */
-export const FieldGroup = ({ children }: { children: ReactNode }) => (
-  <div className="field-group">{children}</div>
-);
+export const FieldGroup = ({ children }: { children: ReactNode }) => <div className="field-group">{children}</div>;
 
 // ---- Menu --------------------------------------------------------------------
 
@@ -634,7 +525,7 @@ export interface MenuItem {
 
 /** A panel opens towards the start of the line, wherever its button is: it is moved to stay whole. */
 function keepOnScreen(root: HTMLElement) {
-  const panel = root.querySelector<HTMLElement>(":scope > .pop-panel");
+  const panel = root.querySelector<HTMLElement>(':scope > .pop-panel');
   // On a phone, some are placed on the screen itself.
   if (!panel || panel.offsetParent !== root) return;
   const edge = 12;
@@ -644,11 +535,11 @@ function keepOnScreen(root: HTMLElement) {
   const moved = Math.max(edge, Math.min(start, last)) - start;
   if (moved) panel.style.translate = `${moved}px`;
   // Above its button when there is no room below.
-  const bar = document.querySelector<HTMLElement>(".tabs");
+  const bar = document.querySelector<HTMLElement>('.tabs');
   const below = innerHeight - edge - (bar?.offsetHeight ?? 0) - at.bottom - 8;
   const above = at.top - 8 - edge;
   const up = panel.offsetHeight > below && above > below;
-  panel.classList.toggle("up", up);
+  panel.classList.toggle('up', up);
   // A phone held sideways: what does not fit scrolls inside.
   const room = Math.max(up ? above : below, 140);
   if (panel.offsetHeight > room) panel.style.maxHeight = `${room}px`;
@@ -660,13 +551,9 @@ export function Popover({
   panel,
   role,
 }: {
-  button: (p: {
-    onClick: () => void;
-    "aria-expanded": boolean;
-    "aria-haspopup": "menu" | "dialog";
-  }) => ReactNode;
+  button: (p: { onClick: () => void; 'aria-expanded': boolean; 'aria-haspopup': 'menu' | 'dialog' }) => ReactNode;
   panel: (close: () => void) => ReactNode;
-  role: "menu" | "dialog";
+  role: 'menu' | 'dialog';
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -676,9 +563,9 @@ export function Popover({
     const out = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     };
-    document.addEventListener("pointerdown", out);
-    root.current?.querySelector<HTMLElement>("[data-first]")?.focus();
-    return () => document.removeEventListener("pointerdown", out);
+    document.addEventListener('pointerdown', out);
+    root.current?.querySelector<HTMLElement>('[data-first]')?.focus();
+    return () => document.removeEventListener('pointerdown', out);
   }, [open]);
   useLayoutEffect(() => {
     if (open && root.current) keepOnScreen(root.current);
@@ -688,22 +575,21 @@ export function Popover({
       className="pop"
       ref={root}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
+        if (e.key === 'Escape' && open) {
           e.preventDefault();
           e.stopPropagation();
           setOpen(false);
-          root.current?.querySelector("button")?.focus();
+          root.current?.querySelector('button')?.focus();
         }
       }}
       onBlur={(e) => {
-        if (e.relatedTarget && !root.current?.contains(e.relatedTarget))
-          setOpen(false);
+        if (e.relatedTarget && !root.current?.contains(e.relatedTarget)) setOpen(false);
       }}
     >
       {button({
         onClick: () => setOpen(!open),
-        "aria-expanded": open,
-        "aria-haspopup": role,
+        'aria-expanded': open,
+        'aria-haspopup': role,
       })}
       {open && panel(close)}
     </div>
@@ -717,7 +603,7 @@ export function Menu({
 }: {
   label: string;
   items: MenuItem[];
-  button: Parameters<typeof Popover>[0]["button"];
+  button: Parameters<typeof Popover>[0]['button'];
 }) {
   // The tick stands first, in a column of its own.
   const ticks = items.some((i) => i.checked !== undefined);
@@ -725,7 +611,7 @@ export function Menu({
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
-    const all = [...e.currentTarget.querySelectorAll<HTMLElement>("button")];
+    const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button')];
     const at = all.indexOf(document.activeElement as HTMLElement);
     all[(at + step + all.length) % all.length].focus();
   };
@@ -734,67 +620,42 @@ export function Menu({
       role="menu"
       button={button}
       panel={(close) => (
-        <div
-          className="pop-panel"
-          role="menu"
-          aria-label={label}
-          onKeyDown={move}
-        >
-          {items.map(
-            (
-              {
-                label: l,
-                hint,
-                icon: I,
-                dot,
-                checked,
-                danger,
-                keepOpen,
-                apart,
-                onPick,
-              },
-              i,
-            ) => (
-              <button
-                key={l}
-                data-apart={apart || undefined}
-                type="button"
-                className={`item ${danger ? "danger" : ""}`}
-                role={checked === undefined ? "menuitem" : "menuitemcheckbox"}
-                aria-checked={checked}
-                data-first={i === 0 || undefined}
-                onClick={() => {
-                  if (!keepOpen) close();
-                  onPick();
-                }}
-              >
-                {ticks && (
-                  <CheckIcon
-                    size={16}
-                    className="tick-at"
-                    aria-hidden
-                    style={{ visibility: checked ? undefined : "hidden" }}
-                  />
-                )}
-                {I && <I size={20} aria-hidden />}
-                {dot && (
-                  <i
-                    className={`tone-${dot}`}
-                    style={{
-                      width: 9,
-                      height: 9,
-                      borderRadius: 9,
-                      background: "var(--tone)",
-                    }}
-                  />
-                )}
-                <span>
-                  {l}
-                  {hint && <small>{hint}</small>}
-                </span>
-              </button>
-            ),
-          )}
+        <div className="pop-panel" role="menu" aria-label={label} onKeyDown={move}>
+          {items.map(({ label: l, hint, icon: I, dot, checked, danger, keepOpen, apart, onPick }, i) => (
+            <button
+              key={l}
+              data-apart={apart || undefined}
+              type="button"
+              className={`item ${danger ? 'danger' : ''}`}
+              role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+              aria-checked={checked}
+              data-first={i === 0 || undefined}
+              onClick={() => {
+                if (!keepOpen) close();
+                onPick();
+              }}
+            >
+              {ticks && (
+                <CheckIcon size={16} className="tick-at" aria-hidden style={{ visibility: checked ? undefined : 'hidden' }} />
+              )}
+              {I && <I size={20} aria-hidden />}
+              {dot && (
+                <i
+                  className={`tone-${dot}`}
+                  style={{
+                    width: 9,
+                    height: 9,
+                    borderRadius: 9,
+                    background: 'var(--tone)',
+                  }}
+                />
+              )}
+              <span>
+                {l}
+                {hint && <small>{hint}</small>}
+              </span>
+            </button>
+          ))}
         </div>
       )}
     />
@@ -805,37 +666,24 @@ export function Menu({
 
 /** Where the last tap landed: on a wide screen a window grows out of it. */
 let tap = { x: 0, y: 0, at: -1e9 };
-if (typeof document !== "undefined")
-  document.addEventListener(
-    "pointerdown",
-    (e) => (tap = { x: e.clientX, y: e.clientY, at: e.timeStamp }),
-    true,
-  );
+if (typeof document !== 'undefined')
+  document.addEventListener('pointerdown', (e) => (tap = { x: e.clientX, y: e.clientY, at: e.timeStamp }), true);
 
 /** Under this width a window is a sheet that rises from the bottom edge. */
-export const onPhone = () => matchMedia("(max-width: 599px)").matches;
+export const onPhone = () => matchMedia('(max-width: 599px)').matches;
 
 /** The window as it was, leaving the screen: React has already let it go. */
-function leave(
-  d: HTMLDialogElement,
-  copy: HTMLDialogElement,
-  scrolled: number,
-) {
-  if (
-    d.isConnected ||
-    !copy.animate ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
-  const shade = document.createElement("div");
-  shade.className = "leaving-shade";
-  copy.classList.add("leaving");
+function leave(d: HTMLDialogElement, copy: HTMLDialogElement, scrolled: number) {
+  if (d.isConnected || !copy.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const shade = document.createElement('div');
+  shade.className = 'leaving-shade';
+  copy.classList.add('leaving');
   for (const e of [shade, copy]) {
     e.inert = true;
-    e.ariaHidden = "true";
+    e.ariaHidden = 'true';
     document.body.append(e);
   }
-  const body = copy.querySelector(".dlg-body");
+  const body = copy.querySelector('.dlg-body');
   if (body) body.scrollTop = scrolled;
   setTimeout(() => {
     shade.remove();
@@ -844,35 +692,31 @@ function leave(
 }
 
 /** A sheet follows the finger down by its top, and closes when let go low or fast. */
-function usePull(
-  ref: React.RefObject<HTMLDialogElement | null>,
-  onClose: () => void,
-) {
+function usePull(ref: React.RefObject<HTMLDialogElement | null>, onClose: () => void) {
   const from = useRef<{ y: number; at: number } | null>(null);
   const move = (dy: number) => {
-    ref.current!.style.translate = dy > 0 ? `0 ${dy}px` : "";
+    ref.current!.style.translate = dy > 0 ? `0 ${dy}px` : '';
   };
   return {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (!onPhone() || (e.target as HTMLElement).closest("button")) return;
+      if (!onPhone() || (e.target as HTMLElement).closest('button')) return;
       from.current = { y: e.clientY, at: e.timeStamp };
       e.currentTarget.setPointerCapture?.(e.pointerId);
-      ref.current!.style.transition = "none";
+      ref.current!.style.transition = 'none';
     },
-    onPointerMove: (e: React.PointerEvent) =>
-      from.current && move(e.clientY - from.current.y),
+    onPointerMove: (e: React.PointerEvent) => from.current && move(e.clientY - from.current.y),
     onPointerUp: (e: React.PointerEvent) => {
       if (!from.current) return;
       const dy = e.clientY - from.current.y;
       const speed = dy / Math.max(1, e.timeStamp - from.current.at);
       from.current = null;
-      ref.current!.style.transition = "";
+      ref.current!.style.transition = '';
       if (dy > 140 || (dy > 30 && speed > 0.7)) onClose();
       else move(0);
     },
     onPointerCancel: () => {
       from.current = null;
-      ref.current!.style.transition = "";
+      ref.current!.style.transition = '';
       move(0);
     },
   };
@@ -910,20 +754,19 @@ export function Dialog({
     // showModal keeps the focus inside, and gives it back when closed.
     const d = ref.current!;
     d.showModal();
+    d.querySelector<HTMLElement>('[data-first]')?.focus();
     if (performance.now() - tap.at < 600) {
       const r = d.getBoundingClientRect();
       d.style.transformOrigin = `${tap.x - r.left}px ${tap.y - r.top}px`;
-      d.style.setProperty("--from", "0.82");
+      d.style.setProperty('--from', '0.82');
     }
     return () => {
       const copy = d.cloneNode(true) as HTMLDialogElement;
-      const scrolled = d.querySelector(".dlg-body")?.scrollTop ?? 0;
-      const written = d.querySelectorAll<HTMLInputElement>("input, textarea");
-      copy
-        .querySelectorAll<HTMLInputElement>("input, textarea")
-        .forEach((f, i) => {
-          if (f.type !== "file") f.value = written[i].value;
-        });
+      const scrolled = d.querySelector('.dlg-body')?.scrollTop ?? 0;
+      const written = d.querySelectorAll<HTMLInputElement>('input, textarea');
+      copy.querySelectorAll<HTMLInputElement>('input, textarea').forEach((f, i) => {
+        if (f.type !== 'file') f.value = written[i].value;
+      });
       d.close();
       queueMicrotask(() => leave(d, copy, scrolled));
     };
@@ -931,7 +774,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={small ? "small" : narrow ? "narrow" : wide ? "wide" : ""}
+      className={small ? 'small' : narrow ? 'narrow' : wide ? 'wide' : ''}
       aria-labelledby={bare ? undefined : id}
       aria-label={bare ? title : undefined}
       onCancel={(e) => {
@@ -947,16 +790,11 @@ export function Dialog({
       ) : (
         <>
           <div className="dlg-head" {...pull}>
-            <button
-              type="button"
-              className="round"
-              aria-label={t("close")}
-              onClick={onClose}
-            >
+            <button type="button" className="round" aria-label={t('close')} onClick={onClose}>
               <XIcon size={18} aria-hidden />
             </button>
             <h2 id={id}>
-              <span className={untitled ? "sr" : undefined}>{title}</span>
+              <span className={untitled ? 'sr' : undefined}>{title}</span>
             </h2>
           </div>
           <div className="dlg-body" tabIndex={wide ? 0 : undefined}>
@@ -976,11 +814,7 @@ interface Toast {
   text: string;
   undo?: () => Promise<void>;
 }
-type Act = (
-  work: () => Promise<void>,
-  done?: string,
-  undo?: () => Promise<void>,
-) => Promise<boolean>;
+type Act = (work: () => Promise<void>, done?: string, undo?: () => Promise<void>) => Promise<boolean>;
 
 const ToastContext = createContext<Act>(async () => false);
 
@@ -997,19 +831,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // Shown again for each message, so it sits above any open window.
     const el = layer.current;
     if (!el?.showPopover) return;
-    if (el.matches(":popover-open")) el.hidePopover();
+    if (el.matches(':popover-open')) el.hidePopover();
     if (last) el.showPopover();
   }, [last]);
 
   const act = useMemo<Act>(() => {
     let next = 0;
-    const say = (text: string, undo?: Toast["undo"]) => {
+    const say = (text: string, undo?: Toast['undo']) => {
       const id = ++next;
       setToasts((all) => [...all.slice(-1), { id, text, undo }]);
-      setTimeout(
-        () => setToasts((all) => all.filter((x) => x.id !== id)),
-        undo ? 7000 : 4500,
-      );
+      setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), undo ? 7000 : 4500);
     };
     const run: Act = async (work, done, undo) => {
       try {
@@ -1028,13 +859,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={act}>
       {children}
-      <div
-        ref={layer}
-        className="toasts"
-        popover="manual"
-        role="status"
-        aria-live="polite"
-      >
+      <div ref={layer} className="toasts" popover="manual" role="status" aria-live="polite">
         {toasts.map((x) => (
           <div key={x.id} className="toast">
             <span>{x.text}</span>
@@ -1047,7 +872,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   void act(x.undo!);
                 }}
               >
-                {t("undo")}
+                {t('undo')}
               </button>
             )}
           </div>

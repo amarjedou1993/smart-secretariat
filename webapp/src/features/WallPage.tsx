@@ -1,59 +1,52 @@
-import type { Icon } from "../ui/glyph";
-import {
-  BellRingingIcon,
-  CalendarBlankIcon,
-  ArmchairIcon,
-  SignOutIcon,
-  TicketIcon,
-  XIcon,
-} from "../ui/icons";
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import { useNow } from "../app/clock";
-import { useModules, useOfficeDay, usePeople, useSettings } from "../app/data";
-import { useSession, useUser } from "../app/session";
-import type { OfficeId, Person } from "../data/models";
-import { protocolOn } from "../data/protocol";
-import { wallBoard } from "../data/wall";
-import { translate, useI18n } from "../i18n";
-import { play } from "../lib/sounds";
-import { hijriLabel, timeValue } from "../lib/time";
-import { Button, Dialog, Portrait, Square, type Tone } from "../ui/kit";
-import { usePageTitle } from "../ui/tools";
-import { protocolIcon } from "./protocol";
+import type { Icon } from '../ui/glyph';
+import { BellRingingIcon, CalendarBlankIcon, ArmchairIcon, SignOutIcon, TicketIcon, XIcon } from '../ui/icons';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useNow } from '../app/clock';
+import { useModules, useOfficeDay, usePeople, useSettings } from '../app/data';
+import { useSession, useUser } from '../app/session';
+import type { OfficeId, Person } from '../data/models';
+import { protocolOn } from '../data/protocol';
+import { wallBoard } from '../data/wall';
+import { translate, useI18n } from '../i18n';
+import { play } from '../lib/sounds';
+import { hijriLabel, timeValue } from '../lib/time';
+import { Button, Dialog, Portrait, Square, type Tone } from '../ui/kit';
+import { usePageTitle } from '../ui/tools';
+import { protocolIcon } from './protocol';
 
 const officeKey: Record<OfficeId, string> = {
-  minister: "wallOfficeMinister",
-  sg: "wallOfficeSg",
+  minister: 'wallOfficeMinister',
+  sg: 'wallOfficeSg',
 };
 
 /** The hall speaks both languages at once, French first. */
 function Both({
   k,
   args,
-  as: Tag = "p",
-  className = "",
+  as: Tag = 'p',
+  className = '',
 }: {
   k: string;
   args?: Record<string, string>;
-  as?: "p" | "h1" | "h2";
+  as?: 'p' | 'h1' | 'h2';
   className?: string;
 }) {
   return (
     <Tag className={`both ${className}`}>
-      <span lang="fr">{translate("fr", k, args)}</span>
+      <span lang="fr">{translate('fr', k, args)}</span>
       <span lang="ar" dir="rtl">
-        {translate("ar", k, args)}
+        {translate('ar', k, args)}
       </span>
     </Tag>
   );
 }
 const longDate = (d: Date, locale: string) => {
   const s = new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
   }).format(d);
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
@@ -64,19 +57,16 @@ export function WallPage() {
   const now = useNow();
   const on = useModules();
   const s = useSettings();
-  const sg = on("sgOffice");
-  const minister = useOfficeDay("minister");
-  const second = useOfficeDay("sg", sg);
-  const board = wallBoard(now, [
-    { office: "minister", ...minister },
-    ...(sg ? [{ office: "sg" as const, ...second }] : []),
-  ]);
+  const sg = on('sgOffice');
+  const minister = useOfficeDay('minister');
+  const second = useOfficeDay('sg', sg);
+  const board = wallBoard(now, [{ office: 'minister', ...minister }, ...(sg ? [{ office: 'sg' as const, ...second }] : [])]);
   const people = usePeople().data ?? [];
   const heads: Record<OfficeId, Person | undefined> = {
-    minister: people.find((p) => p.role === "minister"),
-    sg: sg ? people.find((p) => p.role === "secretaryGeneral") : undefined,
+    minister: people.find((p) => p.role === 'minister'),
+    sg: sg ? people.find((p) => p.role === 'secretaryGeneral') : undefined,
   };
-  usePageTitle(t("navWall"));
+  usePageTitle(t('navWall'));
   useWakeLock();
 
   // A new number: one chime, as in a bank. Not for one called long ago.
@@ -85,12 +75,12 @@ export function WallPage() {
   useEffect(() => {
     if (!call || call.id === last.current) return;
     last.current = call.id;
-    if (Date.now() - call.at.getTime() < 60_000) play("call");
+    if (Date.now() - call.at.getTime() < 60_000) play('call');
   }, [call]);
 
   const event = protocolOn(now, s).at(0)?.day;
   const EventIcon = event && protocolIcon[event.kind];
-  const hijri = on("protocol");
+  const hijri = on('protocol');
   return (
     <main className="wall" dir="ltr">
       <div className="wall-side">
@@ -108,31 +98,31 @@ export function WallPage() {
         <div>
           <time className="wall-clock">{timeValue(now)}</time>
           <p className="both wall-date">
-            <span lang="fr">{longDate(now, "fr-FR")}</span>
+            <span lang="fr">{longDate(now, 'fr-FR')}</span>
             <span lang="ar" dir="rtl">
-              {longDate(now, "ar-u-nu-latn-ca-gregory")}
+              {longDate(now, 'ar-u-nu-latn-ca-gregory')}
             </span>
           </p>
           {hijri && (
             <p className="both wall-hijri">
-              <span lang="fr">{hijriLabel(now, "fr", s.hijriAdjust)}</span>
+              <span lang="fr">{hijriLabel(now, 'fr', s.hijriAdjust)}</span>
               <span lang="ar" dir="rtl">
-                {hijriLabel(now, "ar", s.hijriAdjust)}
+                {hijriLabel(now, 'ar', s.hijriAdjust)}
               </span>
             </p>
           )}
           {event && EventIcon && (
             <div className="wall-event">
               <EventIcon size="1.5em" aria-hidden />
-              {event.kind === "nationalDay" ? (
+              {event.kind === 'nationalDay' ? (
                 <p className="both">
                   <span lang="fr">
-                    {translate("fr", "protocolNationalDay", {
+                    {translate('fr', 'protocolNationalDay', {
                       country: event.nameFr,
                     })}
                   </span>
                   <span lang="ar" dir="rtl">
-                    {translate("ar", "protocolNationalDay", {
+                    {translate('ar', 'protocolNationalDay', {
                       country: event.nameAr,
                     })}
                   </span>
@@ -152,16 +142,10 @@ export function WallPage() {
       </div>
 
       <div className="wall-main">
-        <section
-          key={call?.id ?? "none"}
-          className={`wall-call ${call ? "on" : ""}`}
-          aria-live="polite"
-        >
+        <section key={call?.id ?? 'none'} className={`wall-call ${call ? 'on' : ''}`} aria-live="polite">
           {call ? (
             <>
-              {heads[call.office] && (
-                <WallPortrait person={heads[call.office]!} />
-              )}
+              {heads[call.office] && <WallPortrait person={heads[call.office]!} />}
               <div>
                 <div className="wall-now">
                   <BellRingingIcon size="1.4em" aria-hidden />
@@ -183,7 +167,7 @@ export function WallPage() {
                 </span>
                 <Both k="wallPatience" className="wall-patience" />
               </div>
-              {(["minister", "sg"] as const).map(
+              {(['minister', 'sg'] as const).map(
                 (o) =>
                   heads[o] && (
                     <figure key={o}>
@@ -210,9 +194,7 @@ export function WallPage() {
                   <time>{timeValue(a.start)}</time>
                   <div>
                     <b dir="auto">{a.visitorName}</b>
-                    {(a.subject ?? a.organisation) && (
-                      <span dir="auto">{a.subject ?? a.organisation}</span>
-                    )}
+                    {(a.subject ?? a.organisation) && <span dir="auto">{a.subject ?? a.organisation}</span>}
                   </div>
                 </li>
               ))}
@@ -248,15 +230,7 @@ export function WallPage() {
   );
 }
 
-const WallTitle = ({
-  icon,
-  tone,
-  k,
-}: {
-  icon: Icon;
-  tone: Tone;
-  k: string;
-}) => (
+const WallTitle = ({ icon, tone, k }: { icon: Icon; tone: Tone; k: string }) => (
   <div className={`wall-title tone-${tone}`}>
     <Square icon={icon} tone={tone} />
     <Both k={k} as="h2" />
@@ -274,9 +248,9 @@ function Corner() {
   const { t } = useI18n();
   const go = useNavigate();
   const { auth } = useSession();
-  const alone = useUser().role === "wallScreen";
+  const alone = useUser().role === 'wallScreen';
   const [asking, setAsking] = useState(false);
-  const label = t(alone ? "wallSignOut" : "wallExit");
+  const label = t(alone ? 'wallSignOut' : 'wallExit');
   const I = alone ? SignOutIcon : XIcon;
   return (
     <div className="wall-corner" dir={document.documentElement.dir}>
@@ -285,20 +259,18 @@ function Corner() {
         className="round"
         aria-label={label}
         title={label}
-        onClick={() => (alone ? setAsking(true) : void go("/"))}
+        onClick={() => (alone ? setAsking(true) : void go('/'))}
       >
         <I size={15} aria-hidden />
       </button>
       {asking && (
         <Dialog
           narrow
-          title={t("wallSignOutTitle")}
+          title={t('wallSignOutTitle')}
           onClose={() => setAsking(false)}
-          foot={
-            <Button onClick={() => void auth.signOut()}>{t("signOut")}</Button>
-          }
+          foot={<Button onClick={() => void auth.signOut()}>{t('signOut')}</Button>}
         >
-          <p>{t("wallSignOutBody")}</p>
+          <p>{t('wallSignOutBody')}</p>
         </Dialog>
       )}
     </div>
@@ -311,20 +283,19 @@ function useWakeLock() {
     let lock: WakeLockSentinel | undefined;
     let left = false;
     const ask = async () => {
-      if (document.visibilityState !== "visible" || !("wakeLock" in navigator))
-        return;
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
       try {
-        lock = await navigator.wakeLock.request("screen");
+        lock = await navigator.wakeLock.request('screen');
         if (left) await lock.release();
       } catch {
         // Refused, on a low battery for example.
       }
     };
     void ask();
-    document.addEventListener("visibilitychange", ask);
+    document.addEventListener('visibilitychange', ask);
     return () => {
       left = true;
-      document.removeEventListener("visibilitychange", ask);
+      document.removeEventListener('visibilitychange', ask);
       void lock?.release().catch(() => {});
     };
   }, []);

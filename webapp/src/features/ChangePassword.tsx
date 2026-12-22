@@ -1,24 +1,18 @@
-import { useState } from "react";
-import { useSession } from "../app/session";
-import { useI18n } from "../i18n";
-import { Button, Dialog, Field, FieldGroup, useAct } from "../ui/kit";
-import { refusalOf } from "../ui/refusals";
+import { useState } from 'react';
+import { useSession } from '../app/session';
+import { useI18n } from '../i18n';
+import { Button, Dialog, Field, FieldGroup, useAct } from '../ui/kit';
+import { refusalOf } from '../ui/refusals';
 
 /**
  * One's own password, on the ministry's server. Offered by itself while the
  * password is the one the super-admin chose.
  */
-export function ChangePassword({
-  first,
-  onClose,
-}: {
-  first?: boolean;
-  onClose: () => void;
-}) {
+export function ChangePassword({ first, onClose }: { first?: boolean; onClose: () => void }) {
   const { t } = useI18n();
   const { auth, api } = useSession();
   const act = useAct();
-  const [text, setText] = useState({ current: "", next: "", again: "" });
+  const [text, setText] = useState({ current: '', next: '', again: '' });
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,14 +21,14 @@ export function ChangePassword({
     setRefused(null);
   };
   const errors = {
-    current: text.current ? undefined : t("errPasswordEmpty"),
+    current: text.current ? undefined : t('errPasswordEmpty'),
     next:
       text.next.length < api.minPassword
-        ? t("webPasswordMin", { n: api.minPassword })
+        ? t('webPasswordMin', { n: api.minPassword })
         : text.next === text.current
-          ? t("webPasswordSame")
+          ? t('webPasswordSame')
           : undefined,
-    again: text.again === text.next ? undefined : t("webPasswordDiffers"),
+    again: text.again === text.next ? undefined : t('webPasswordDiffers'),
   };
   const save = async () => {
     setTried(true);
@@ -42,17 +36,11 @@ export function ChangePassword({
     setBusy(true);
     try {
       await auth.changeSecret!(text.current, text.next);
-      void act(async () => {}, t("webPasswordChanged"));
+      void act(async () => {}, t('webPasswordChanged'));
       onClose();
     } catch (e) {
       const code = (e as { code?: string }).code;
-      setRefused(
-        code === "wrong-credentials"
-          ? "webPasswordWrong"
-          : code === "locked"
-            ? "webLocked"
-            : refusalOf(e),
-      );
+      setRefused(code === 'wrong-credentials' ? 'webPasswordWrong' : code === 'locked' ? 'webLocked' : refusalOf(e));
     } finally {
       setBusy(false);
     }
@@ -61,15 +49,15 @@ export function ChangePassword({
   return (
     <Dialog
       narrow
-      title={t("webChangePassword")}
+      title={t('webChangePassword')}
       onClose={onClose}
       foot={
         <>
           <Button kind="ghost" onClick={onClose}>
-            {t(first ? "later" : "cancel")}
+            {t(first ? 'later' : 'cancel')}
           </Button>
           <Button busy={busy} type="submit" form="change-password">
-            {t("save")}
+            {t('save')}
           </Button>
         </>
       }
@@ -83,34 +71,34 @@ export function ChangePassword({
           void save();
         }}
       >
-        {first && <p className="muted">{t("webPasswordFirst")}</p>}
+        {first && <p className="muted">{t('webPasswordFirst')}</p>}
         <FieldGroup>
           <Field
-            label={t("webPasswordNow")}
+            label={t('webPasswordNow')}
             type="password"
             autoComplete="current-password"
             maxLength={200}
             value={text.current}
-            error={shown("current")}
-            onChange={type("current")}
+            error={shown('current')}
+            onChange={type('current')}
           />
           <Field
-            label={t("newPassword")}
+            label={t('newPassword')}
             type="password"
             autoComplete="new-password"
             maxLength={200}
             value={text.next}
-            error={shown("next")}
-            onChange={type("next")}
+            error={shown('next')}
+            onChange={type('next')}
           />
           <Field
-            label={t("webPasswordAgain")}
+            label={t('webPasswordAgain')}
             type="password"
             autoComplete="new-password"
             maxLength={200}
             value={text.again}
-            error={shown("again")}
-            onChange={type("again")}
+            error={shown('again')}
+            onChange={type('again')}
           />
         </FieldGroup>
         {refused && (

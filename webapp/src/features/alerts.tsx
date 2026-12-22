@@ -1,4 +1,4 @@
-import type { Icon } from "../ui/glyph";
+import type { Icon } from '../ui/glyph';
 import {
   ArrowRightIcon,
   BellRingingIcon,
@@ -11,10 +11,10 @@ import {
   SignInIcon,
   UsersFourIcon,
   XIcon,
-} from "../ui/icons";
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import { useNow } from "../app/clock";
+} from '../ui/icons';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useNow } from '../app/clock';
 import {
   useAudiences,
   useAvailable,
@@ -29,16 +29,11 @@ import {
   useToday,
   useVisitorCategories,
   useVisits,
-} from "../app/data";
-import {
-  useRights,
-  useRing,
-  useSpeechEvents,
-  useVersions,
-} from "../app/entrusted";
-import { useSession, useUser } from "../app/session";
-import { instructionName, noticeText } from "../app/words";
-import { isVisit, sharedAppointment, sharedMeeting } from "../data/events";
+} from '../app/data';
+import { useRights, useRing, useSpeechEvents, useVersions } from '../app/entrusted';
+import { useSession, useUser } from '../app/session';
+import { instructionName, noticeText } from '../app/words';
+import { isVisit, sharedAppointment, sharedMeeting } from '../data/events';
 import {
   type AlertType,
   type Appointment,
@@ -47,15 +42,15 @@ import {
   type OfficeId,
   type SharedEvent,
   type Speech,
-} from "../data/models";
-import { canManageAgenda, isDesk, isPrincipal } from "../data/roles";
-import { useI18n } from "../i18n";
-import { hush } from "../lib/sounds";
-import { minute } from "../lib/time";
-import { Button, CategoryPill, Pill, Tile, type Tone, useAct } from "../ui/kit";
-import { KindPill, UrgentPill } from "./events";
-import { SpeechReader } from "./speeches/speech";
-import { summonState } from "./summons";
+} from '../data/models';
+import { canManageAgenda, isDesk, isPrincipal } from '../data/roles';
+import { useI18n } from '../i18n';
+import { hush } from '../lib/sounds';
+import { minute } from '../lib/time';
+import { Button, CategoryPill, Pill, Tile, type Tone, useAct } from '../ui/kit';
+import { KindPill, UrgentPill } from './events';
+import { SpeechReader } from './speeches/speech';
+import { summonState } from './summons';
 
 /** Begun and not answered: it leaves by itself after this. */
 const lingers = 5;
@@ -95,10 +90,7 @@ function useChanges<T extends { id: string }>(
     const known = seen.current?.scope === scope ? seen.current.items : null;
     seen.current = {
       scope,
-      items: new Map([
-        ...(known ?? []),
-        ...list.map((x) => [x.id, x] as const),
-      ]),
+      items: new Map([...(known ?? []), ...list.map((x) => [x.id, x] as const)]),
     };
     if (known) for (const x of list) latest.current(x, known.get(x.id));
   }, [list, scope]);
@@ -111,36 +103,24 @@ function useChanges<T extends { id: string }>(
 export function Alerts() {
   const { t } = useI18n();
   const [banners, setBanners] = useState<Banner[]>([]);
-  const show = (b: Banner) =>
-    setBanners((all) => [...all.filter((x) => x.id !== b.id), b].slice(-3));
-  const close = (id: string) =>
-    setBanners((all) => all.filter((x) => x.id !== id));
+  const show = (b: Banner) => setBanners((all) => [...all.filter((x) => x.id !== b.id), b].slice(-3));
+  const close = (id: string) => setBanners((all) => all.filter((x) => x.id !== id));
   useNews(show);
   const reminders = useReminders();
   const [reading, setReading] = useState<Speech | null>(null);
   const any = reminders.due.length + banners.length > 0;
   const layer = useRef<HTMLDivElement>(null);
-  const top = [
-    ...reminders.due.map((r) => r.key),
-    ...banners.map((b) => b.id),
-  ].join();
+  const top = [...reminders.due.map((r) => r.key), ...banners.map((b) => b.id)].join();
   useEffect(() => {
     // On top of an open window too; shown again, it comes to the front.
     const el = layer.current;
     if (!el?.showPopover) return;
-    if (el.matches(":popover-open")) el.hidePopover();
+    if (el.matches(':popover-open')) el.hidePopover();
     if (top) el.showPopover();
   }, [top]);
   return (
     <>
-      <div
-        ref={layer}
-        popover="manual"
-        className="alerts"
-        role="region"
-        aria-label={t("notices")}
-        hidden={!any}
-      >
+      <div ref={layer} popover="manual" className="alerts" role="region" aria-label={t('notices')} hidden={!any}>
         {reminders.due.map((r) => (
           <ReminderCard
             key={r.key}
@@ -155,20 +135,12 @@ export function Alerts() {
           <BannerCard key={b.id} banner={b} onClose={() => close(b.id)} />
         ))}
       </div>
-      {reading && (
-        <SpeechReader speech={reading} onClose={() => setReading(null)} />
-      )}
+      {reading && <SpeechReader speech={reading} onClose={() => setReading(null)} />}
     </>
   );
 }
 
-function BannerCard({
-  banner: b,
-  onClose,
-}: {
-  banner: Banner;
-  onClose: () => void;
-}) {
+function BannerCard({ banner: b, onClose }: { banner: Banner; onClose: () => void }) {
   const { t } = useI18n();
   const go = useNavigate();
   const [held, setHeld] = useState(false);
@@ -207,7 +179,7 @@ function BannerCard({
               else void go(b.to!);
             }}
           >
-            {b.act?.label ?? t("notifOpen")}
+            {b.act?.label ?? t('notifOpen')}
             {b.act ? (
               <b.act.icon size={16} className="flip" aria-hidden />
             ) : (
@@ -216,12 +188,7 @@ function BannerCard({
           </button>
         )}
       </div>
-      <button
-        type="button"
-        className="dots"
-        aria-label={t("close")}
-        onClick={onClose}
-      >
+      <button type="button" className="dots" aria-label={t('close')} onClick={onClose}>
         <XIcon size={18} aria-hidden />
       </button>
     </article>
@@ -236,8 +203,7 @@ function useReminders() {
   const ring = useRing();
   const lead = useSettings().reminderMinutes;
   const cats = useVisitorCategories().byId;
-  const agenda =
-    useAppointments(useToday(), 1, canManageAgenda(user.role)).data ?? [];
+  const agenda = useAppointments(useToday(), 1, canManageAgenda(user.role)).data ?? [];
   const mine = useMyMeetings().data ?? [];
   const office = useMeetings().data ?? [];
   /** Answered for good, or until a time. */
@@ -245,41 +211,26 @@ function useReminders() {
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
 
   const all: Reminder[] = [
-    ...[
-      ...new Map(
-        [...mine, ...(isPrincipal(user.role) ? office : [])].map((m) => [
-          m.id,
-          m,
-        ]),
-      ).values(),
-    ]
+    ...[...new Map([...mine, ...(isPrincipal(user.role) ? office : [])].map((m) => [m.id, m])).values()]
       .filter((m) => {
-        const me = m.invitees.find(
-          (i) => i.personId === user.personId,
-        )?.response;
+        const me = m.invitees.find((i) => i.personId === user.personId)?.response;
         // Whoever is not going is left in peace.
-        return !m.cancelled && me !== "absent" && me !== "represented";
+        return !m.cancelled && me !== 'absent' && me !== 'represented';
       })
       .map(
         (m): Reminder => ({
           key: `${m.id}@${m.start.getTime()}`,
           event: sharedMeeting(m),
-          alert: m.urgent ? "urgent" : "meeting",
+          alert: m.urgent ? 'urgent' : 'meeting',
         }),
       ),
     ...(canManageAgenda(user.role) ? agenda : [])
-      .filter((a) => a.status === "scheduled")
+      .filter((a) => a.status === 'scheduled')
       .map(
         (a): Reminder => ({
           key: `${a.id}@${a.start.getTime()}`,
           event: sharedAppointment(a),
-          alert: a.urgent
-            ? "urgent"
-            : !isVisit(a)
-              ? "protocol"
-              : cats.get(a.categoryId)?.alert === "special"
-                ? "vip"
-                : "meeting",
+          alert: a.urgent ? 'urgent' : !isVisit(a) ? 'protocol' : cats.get(a.categoryId)?.alert === 'special' ? 'vip' : 'meeting',
           visit: isVisit(a) ? a : undefined,
         }),
       ),
@@ -288,11 +239,7 @@ function useReminders() {
     .filter(({ key, event: { start } }) => {
       const left = (start.getTime() - now.getTime()) / minute;
       // One that had begun before this page was opened is no news.
-      return (
-        left <= lead &&
-        (left >= 0 || (left > -lingers && shown.has(key))) &&
-        (quiet[key] ?? 0) <= now.getTime()
-      );
+      return left <= lead && (left >= 0 || (left > -lingers && shown.has(key))) && (quiet[key] ?? 0) <= now.getTime();
     })
     .sort((a, b) => a.event.start.getTime() - b.event.start.getTime());
 
@@ -302,12 +249,12 @@ function useReminders() {
   useEffect(() => {
     latest.current = ring;
   });
-  const strongest = fresh.find((r) => r.alert === "urgent") ?? fresh[0];
+  const strongest = fresh.find((r) => r.alert === 'urgent') ?? fresh[0];
   const alert = strongest?.alert;
   useEffect(() => {
     if (!freshKeys || !alert) return;
     latest.current(alert);
-    setShown((s) => new Set([...s, ...freshKeys.split(",")]));
+    setShown((s) => new Set([...s, ...freshKeys.split(',')]));
   }, [freshKeys, alert]);
 
   const put = (r: Reminder, until: number) => {
@@ -350,24 +297,18 @@ function ReminderCard({
     return () => clearInterval(timer);
   }, []);
   const left = Math.max(0, Math.round((e.start.getTime() - at) / 1000));
-  const tone: Tone = e.urgent ? "urgent" : "accent";
+  const tone: Tone = e.urgent ? 'urgent' : 'accent';
   return (
     <article className={`alert remind tone-${tone}`} aria-label={e.title}>
       <div className="remind-top">
         <span className="countdown" aria-hidden>
           <svg viewBox="0 0 64 64">
             <circle cx="32" cy="32" r="29" pathLength="1" />
-            <circle
-              cx="32"
-              cy="32"
-              r="29"
-              pathLength="1"
-              strokeDasharray={`${Math.min(1, left / (lead * 60))} 1`}
-            />
+            <circle cx="32" cy="32" r="29" pathLength="1" strokeDasharray={`${Math.min(1, left / (lead * 60))} 1`} />
           </svg>
           {left ? (
             <b dir="ltr">
-              {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+              {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
             </b>
           ) : (
             <BellRingingIcon size={24} weight="fill" />
@@ -375,45 +316,38 @@ function ReminderCard({
         </span>
         <div>
           <p className={`kicker tone-${tone}`} role="status">
-            {left
-              ? t("reminderIn", { n: Math.ceil(left / 60) })
-              : t("reminderNow")}
+            {left ? t('reminderIn', { n: Math.ceil(left / 60) }) : t('reminderNow')}
           </p>
           <h2 dir="auto">{e.title}</h2>
-          <p className="muted small">
-            {[range(e.start, endOf(e)), e.location].filter(Boolean).join(" · ")}
-          </p>
+          <p className="muted small">{[range(e.start, endOf(e)), e.location].filter(Boolean).join(' · ')}</p>
         </div>
       </div>
       <p className="chips">
         {visit ? (
-          <CategoryPill
-            category={cats.get(visit.categoryId)}
-            detail={visit.categoryDetail}
-          />
+          <CategoryPill category={cats.get(visit.categoryId)} detail={visit.categoryDetail} />
         ) : (
           <KindPill kind={e.meeting ? undefined : e.kind} />
         )}
         {e.urgent && <UrgentPill />}
         {missing && (
           <Pill tone="urgent" icon={FileDashedIcon}>
-            {t("speechMissing")}
+            {t('speechMissing')}
           </Pill>
         )}
       </p>
       {speech && (
         <Button wide icon={BookOpenTextIcon} onClick={() => onRead(speech)}>
-          {t("speechRead")}
+          {t('speechRead')}
         </Button>
       )}
       <div className="remind-acts">
         {left > 5 * 60 && (
           <Button kind="ghost" onClick={onSnooze}>
-            {t("reminderSnooze")}
+            {t('reminderSnooze')}
           </Button>
         )}
-        <Button kind={speech ? "outline" : "primary"} onClick={onDone}>
-          {t("reminderOk")}
+        <Button kind={speech ? 'outline' : 'primary'} onClick={onDone}>
+          {t('reminderOk')}
         </Button>
       </div>
     </article>
@@ -435,24 +369,24 @@ function useNews(show: (b: Banner) => void) {
   const scope = `${user.uid}/${office}`;
 
   useChanges(useVisits().data, scope, (v, before) => {
-    if (before || !chief || v.status !== "waiting") return;
+    if (before || !chief || v.status !== 'waiting') return;
     const c = cats.get(v.categoryId);
-    const special = c?.alert === "special";
+    const special = c?.alert === 'special';
     // Unavailable: only VIP and urgent arrivals come through.
     if (!special && !v.urgent && !available) return;
-    if (special) ring("vip");
-    else if (v.urgent) ring("urgent");
+    if (special) ring('vip');
+    else if (v.urgent) ring('urgent');
     show({
       id: v.id,
       icon: SignInIcon,
-      tone: v.urgent ? "urgent" : special ? "violet" : "accent",
-      title: t("arrivalTitle", {
-        category: v.categoryDetail || (c ? pick(c.nameFr, c.nameAr) : ""),
+      tone: v.urgent ? 'urgent' : special ? 'violet' : 'accent',
+      title: t('arrivalTitle', {
+        category: v.categoryDetail || (c ? pick(c.nameFr, c.nameAr) : ''),
       }),
-      body: [v.visitorName, v.organisation].filter(Boolean).join(" · "),
+      body: [v.visitorName, v.organisation].filter(Boolean).join(' · '),
       seconds: special || v.urgent ? 60 : 10,
       act: {
-        label: t("admit"),
+        label: t('admit'),
         icon: SignInIcon,
         run: () => void act(() => api.admit(v)),
       },
@@ -461,40 +395,31 @@ function useNews(show: (b: Banner) => void) {
 
   useChanges(useNotices().data, scope, (n, before) => {
     if (before || n.read) return;
-    const speech = n.kind === "speechAdded" || n.kind === "speechMissing";
+    const speech = n.kind === 'speechAdded' || n.kind === 'speechMissing';
     // The rest of what changed waits in the bell.
     if (!speech && !n.urgent) return;
-    const missing = n.kind === "speechMissing";
-    if (missing || n.urgent) ring("urgent");
-    else if (!chief) ring("update");
+    const missing = n.kind === 'speechMissing';
+    if (missing || n.urgent) ring('urgent');
+    else if (!chief) ring('update');
     show({
       id: missing ? `speech-${n.appointmentId}` : n.id,
       icon: missing ? FileDashedIcon : speech ? FilePdfIcon : CalendarBlankIcon,
-      tone: missing || n.urgent ? "urgent" : "ok",
-      title: t(
-        missing ? "speechMissing" : speech ? "navSpeeches" : "navAgenda",
-      ),
+      tone: missing || n.urgent ? 'urgent' : 'ok',
+      title: t(missing ? 'speechMissing' : speech ? 'navSpeeches' : 'navAgenda'),
       body: noticeText(n, i18n),
       seconds: missing || n.urgent ? 40 : 12,
-      to: speech ? "/speeches" : "/agenda",
+      to: speech ? '/speeches' : '/agenda',
     });
   });
 
   useChanges(useFolders().data, scope, (f, before) => {
-    if (
-      before ||
-      !chief ||
-      f.status !== "waiting" ||
-      f.hostId !== office ||
-      f.priority !== "veryUrgent"
-    )
-      return;
-    ring("urgent");
+    if (before || !chief || f.status !== 'waiting' || f.hostId !== office || f.priority !== 'veryUrgent') return;
+    ring('urgent');
     show({
       id: f.id,
       icon: SignatureIcon,
-      tone: "urgent",
-      title: t("alertFolderVeryUrgent"),
+      tone: 'urgent',
+      title: t('alertFolderVeryUrgent'),
       body: `${f.subject} · ${pick(f.fromNameFr, f.fromNameAr)}`,
       seconds: 40,
       to: `/folders?id=${f.id}`,
@@ -502,14 +427,13 @@ function useNews(show: (b: Banner) => void) {
   });
 
   useChanges(useAudiences().data, scope, (r, before) => {
-    if (before || r.status !== "pending" || r.kind !== "meeting" || !r.urgent)
-      return;
-    ring("urgent");
+    if (before || r.status !== 'pending' || r.kind !== 'meeting' || !r.urgent) return;
+    ring('urgent');
     show({
       id: r.id,
       icon: UsersFourIcon,
-      tone: "urgent",
-      title: t("urgentMeetingRequest"),
+      tone: 'urgent',
+      title: t('urgentMeetingRequest'),
       body: `${r.fromName} · ${r.subject}`,
       seconds: 40,
       to: `/audiences?id=${r.id}`,
@@ -518,23 +442,17 @@ function useNews(show: (b: Banner) => void) {
 
   // The person called in answers.
   useChanges(useSummons().data, scope, (s, before) => {
-    if (!before || before.status === s.status || (!chief && !isDesk(user.role)))
-      return;
+    if (!before || before.status === s.status || (!chief && !isDesk(user.role))) return;
     if (s.toDesk ? !chief : s.toPersonId === user.personId) return;
-    if (
-      s.status !== "coming" &&
-      s.status !== "delayed" &&
-      s.status !== "unavailable"
-    )
-      return;
+    if (s.status !== 'coming' && s.status !== 'delayed' && s.status !== 'unavailable') return;
     const [word, tone, icon] = summonState(s);
-    ring("update");
+    ring('update');
     show({
       id: `${s.id}-${s.status}`,
       icon,
       tone,
-      title: t("summonReplyTitle"),
-      body: t("summonReplyBody", {
+      title: t('summonReplyTitle'),
+      body: t('summonReplyBody', {
         name: s.toName,
         status: t(word, { minutes: s.etaMinutes ?? 10 }),
       }),
@@ -543,61 +461,54 @@ function useNews(show: (b: Banner) => void) {
   });
 
   useChanges(useMyInstructions().data, user.uid, (i, before) => {
-    const back = before?.status === "done" && i.status === "inProgress";
-    if (!back && (before || i.status !== "sent")) return;
-    const urgent = i.priority === "urgent";
-    ring(urgent ? "urgent" : "update");
+    const back = before?.status === 'done' && i.status === 'inProgress';
+    if (!back && (before || i.status !== 'sent')) return;
+    const urgent = i.priority === 'urgent';
+    ring(urgent ? 'urgent' : 'update');
     show({
       id: `${i.id}-${i.status}`,
       icon: ClipboardTextIcon,
-      tone: urgent ? "urgent" : "accent",
+      tone: urgent ? 'urgent' : 'accent',
       title: back
-        ? t("instructionUpdateAlert")
-        : t("newInstructionAlert", {
-            head: t(i.hostId === "sg" ? "headSg" : "headMinister"),
+        ? t('instructionUpdateAlert')
+        : t('newInstructionAlert', {
+            head: t(i.hostId === 'sg' ? 'headSg' : 'headMinister'),
           }),
-      body: [
-        instructionName(i, i18n),
-        back && i.reviewNote && t("sentBackLabel", { note: i.reviewNote }),
-      ]
+      body: [instructionName(i, i18n), back && i.reviewNote && t('sentBackLabel', { note: i.reviewNote })]
         .filter(Boolean)
-        .join(" · "),
+        .join(' · '),
       seconds: 20,
-      to: chief ? "/me" : "/",
+      to: chief ? '/me' : '/',
     });
   });
 
   const now = useNow();
   useChanges(useMyMeetings().data, user.uid, (m, before) => {
     if (endOf(m) <= now || isMeetingLive(m, now)) return;
-    const moved =
-      before &&
-      !m.cancelled &&
-      (before.start.getTime() !== m.start.getTime() ||
-        before.minutes !== m.minutes);
+    const moved = before && !m.cancelled && (before.start.getTime() !== m.start.getTime() || before.minutes !== m.minutes);
     const title =
       !before && !m.cancelled
-        ? "meetingInvitation"
+        ? 'meetingInvitation'
         : before && !before.cancelled && m.cancelled
-          ? "meetingCancelledAlert"
+          ? 'meetingCancelledAlert'
           : moved
-            ? "meetingMovedAlert"
+            ? 'meetingMovedAlert'
             : null;
     if (!title) return;
-    ring(m.urgent ? "urgent" : "update");
+    ring(m.urgent ? 'urgent' : 'update');
     show({
       id: `${m.id}-${title}-${m.start.getTime()}`,
       icon: UsersFourIcon,
-      tone: m.cancelled || m.urgent ? "urgent" : "accent",
+      tone: m.cancelled || m.urgent ? 'urgent' : 'accent',
       title: t(title),
-      body: [m.title, dayTime(m.start), m.location].filter(Boolean).join(" · "),
+      body: [m.title, dayTime(m.start), m.location].filter(Boolean).join(' · '),
       seconds: 20,
-      to: chief ? "/me" : "/",
+      to: chief ? '/me' : '/',
     });
   });
 
-  useMissing("minister", show);
-  useMissing("sg", show);
+  useMissing('minister', show);
+  useMissing('sg', show);
 }
 
 /** Half an hour before, the speech has not come: the desk and its writers. */
@@ -621,18 +532,18 @@ function useMissing(office: OfficeId, show: (b: Banner) => void) {
     latest.current = () => {
       if (!late) return;
       setTold((s) => new Set([...s, late.id]));
-      ring("urgent");
+      ring('urgent');
       show({
         id: `speech-${late.id}`,
         icon: FileDashedIcon,
-        tone: "urgent",
-        title: t("speechMissing"),
-        body: t("noticeSpeechMissing", {
-          event: late.title ?? "",
+        tone: 'urgent',
+        title: t('speechMissing'),
+        body: t('noticeSpeechMissing', {
+          event: late.title ?? '',
           when: dayTime(late.start),
         }),
         seconds: 60,
-        to: "/speeches",
+        to: '/speeches',
       });
     };
   });

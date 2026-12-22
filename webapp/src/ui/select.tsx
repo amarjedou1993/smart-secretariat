@@ -1,17 +1,10 @@
-import type { Icon } from "./glyph";
-import { CaretUpDownIcon, CheckIcon, MagnifyingGlassIcon } from "./icons";
-import {
-  type ReactNode,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { createPortal } from "react-dom";
-import { useI18n } from "../i18n";
-import { matches } from "../lib/search";
-import { Dialog, onPhone } from "./kit";
+import type { Icon } from './glyph';
+import { CaretUpDownIcon, CheckIcon, MagnifyingGlassIcon } from './icons';
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useI18n } from '../i18n';
+import { matches } from '../lib/search';
+import { Dialog, onPhone } from './kit';
 
 export interface Choice<T extends string> {
   value: T;
@@ -41,7 +34,7 @@ export function Select<T extends string>({
   icon?: Icon;
 }) {
   const id = useId();
-  const [open, setOpen] = useState<"sheet" | "menu" | null>(null);
+  const [open, setOpen] = useState<'sheet' | 'menu' | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const now = options.find((o) => o.value === value);
   const close = () => {
@@ -53,7 +46,7 @@ export function Select<T extends string>({
       label={label}
       value={value}
       options={options}
-      typing={open === "menu"}
+      typing={open === 'menu'}
       onPick={(v) => {
         close();
         if (v !== value) onChange(v);
@@ -62,13 +55,9 @@ export function Select<T extends string>({
   );
   return (
     <div className="field">
-      <div className={`fcell ${I ? "iconed" : ""} ${hideLabel ? "bare" : ""}`}>
+      <div className={`fcell ${I ? 'iconed' : ''} ${hideLabel ? 'bare' : ''}`}>
         {I && <I size={20} className="lead" aria-hidden />}
-        <label
-          id={`${id}-l`}
-          htmlFor={id}
-          className={hideLabel ? "sr" : now ? undefined : "unset"}
-        >
+        <label id={`${id}-l`} htmlFor={id} className={hideLabel ? 'sr' : now ? undefined : 'unset'}>
           {label}
         </label>
         <button
@@ -77,19 +66,19 @@ export function Select<T extends string>({
           type="button"
           className="input"
           aria-labelledby={`${id}-l ${id}-v`}
-          aria-haspopup={open === "sheet" ? "dialog" : "listbox"}
+          aria-haspopup={open === 'sheet' ? 'dialog' : 'listbox'}
           aria-expanded={!!open}
           aria-describedby={error ? `${id}-e` : undefined}
           data-invalid={error ? true : undefined}
-          onClick={() => setOpen(open ? null : onPhone() ? "sheet" : "menu")}
+          onClick={() => setOpen(open ? null : onPhone() ? 'sheet' : 'menu')}
           onKeyDown={(e) => {
-            if (open || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+            if (open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
             e.preventDefault();
-            setOpen(onPhone() ? "sheet" : "menu");
+            setOpen(onPhone() ? 'sheet' : 'menu');
           }}
         >
           <span id={`${id}-v`} dir="auto">
-            {now?.label ?? "\u00a0"}
+            {now?.label ?? '\u00a0'}
           </span>
         </button>
         <CaretUpDownIcon size={18} className="end" aria-hidden />
@@ -99,14 +88,14 @@ export function Select<T extends string>({
           {error}
         </p>
       )}
-      {open === "sheet" &&
+      {open === 'sheet' &&
         createPortal(
           <Dialog title={label} onClose={close}>
             {list}
           </Dialog>,
           document.body,
         )}
-      {open === "menu" && (
+      {open === 'menu' && (
         <Under anchor={button} onClose={close} onLeave={() => setOpen(null)}>
           {list}
         </Under>
@@ -129,20 +118,17 @@ function Under({
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
-  const [host] = useState(
-    () => anchor.current?.closest("dialog") ?? document.body,
-  );
+  const [host] = useState(() => anchor.current?.closest('dialog') ?? document.body);
   const leave = useRef(onLeave);
   useEffect(() => {
     leave.current = onLeave;
   });
   useLayoutEffect(() => {
     const p = panel.current!;
-    const field = anchor.current!.closest(".fcell")!.getBoundingClientRect();
+    const field = anchor.current!.closest('.fcell')!.getBoundingClientRect();
     p.showPopover?.();
     const width = Math.min(Math.max(field.width, 240), innerWidth - 24);
-    const start =
-      document.documentElement.dir === "rtl" ? field.right - width : field.left;
+    const start = document.documentElement.dir === 'rtl' ? field.right - width : field.left;
     const below = innerHeight - field.bottom - 20;
     const above = field.top - 20;
     const up = below < 260 && above > below;
@@ -150,35 +136,29 @@ function Under({
       width: `${width}px`,
       left: `${Math.max(12, Math.min(start, innerWidth - 12 - width))}px`,
       maxHeight: `${Math.min(380, Math.max(160, up ? above : below))}px`,
-      ...(up
-        ? { bottom: `${innerHeight - field.top + 8}px` }
-        : { top: `${field.bottom + 8}px` }),
+      ...(up ? { bottom: `${innerHeight - field.top + 8}px` } : { top: `${field.bottom + 8}px` }),
     });
-    p.classList.toggle("up", up);
+    p.classList.toggle('up', up);
   }, [anchor]);
   useEffect(() => {
     const p = panel.current!;
-    const start =
-      p.querySelector<HTMLElement>('input, [aria-selected="true"]') ??
-      p.querySelector<HTMLElement>("button");
+    const start = p.querySelector<HTMLElement>('input, [aria-selected="true"]') ?? p.querySelector<HTMLElement>('button');
     start?.focus({ preventScroll: true });
     p.querySelector('[aria-selected="true"]')?.scrollIntoView?.({
-      block: "nearest",
+      block: 'nearest',
     });
-    const inside = (e: Event) =>
-      p.contains(e.target as Node) ||
-      anchor.current?.closest(".fcell")?.contains(e.target as Node);
+    const inside = (e: Event) => p.contains(e.target as Node) || anchor.current?.closest('.fcell')?.contains(e.target as Node);
     const out = (e: Event) => {
       if (!inside(e)) leave.current();
     };
     const gone = () => leave.current();
-    document.addEventListener("pointerdown", out);
-    document.addEventListener("scroll", out, true);
-    addEventListener("resize", gone);
+    document.addEventListener('pointerdown', out);
+    document.addEventListener('scroll', out, true);
+    addEventListener('resize', gone);
     return () => {
-      document.removeEventListener("pointerdown", out);
-      document.removeEventListener("scroll", out, true);
-      removeEventListener("resize", gone);
+      document.removeEventListener('pointerdown', out);
+      document.removeEventListener('scroll', out, true);
+      removeEventListener('resize', gone);
     };
   }, [anchor]);
   return createPortal(
@@ -187,8 +167,8 @@ function Under({
       popover="manual"
       className="under"
       onKeyDown={(e) => {
-        if (e.key === "Tab") onLeave();
-        if (e.key !== "Escape") return;
+        if (e.key === 'Tab') onLeave();
+        if (e.key !== 'Escape') return;
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -214,7 +194,7 @@ function Options<T extends string>({
   onPick: (v: T) => void;
 }) {
   const { t } = useI18n();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const shown = options.filter((o) => matches(query.trim(), o.label, o.hint));
   const start = shown.some((o) => o.value === value) ? value : shown[0]?.value;
@@ -222,35 +202,26 @@ function Options<T extends string>({
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
-    const all = [
-      ...box.current!.querySelectorAll<HTMLElement>('[role="option"]'),
-    ];
+    const all = [...box.current!.querySelectorAll<HTMLElement>('[role="option"]')];
     const at = all.indexOf(document.activeElement as HTMLElement);
-    all[
-      at < 0
-        ? step > 0
-          ? 0
-          : all.length - 1
-        : (at + step + all.length) % all.length
-    ]?.focus();
+    all[at < 0 ? (step > 0 ? 0 : all.length - 1) : (at + step + all.length) % all.length]?.focus();
   };
   return (
     <div className="options" ref={box} onKeyDown={move}>
       {options.length > 7 && (
         <label className="search">
-          <span className="sr">{t("searchButton")}</span>
+          <span className="sr">{t('searchButton')}</span>
           <MagnifyingGlassIcon size={18} aria-hidden />
           <input
             className="input"
             type="search"
             enterKeyHint="done"
             maxLength={80}
-            placeholder={t("searchButton")}
+            placeholder={t('searchButton')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && typing && query.trim() && shown[0])
-                onPick(shown[0].value);
+              if (e.key === 'Enter' && typing && query.trim() && shown[0]) onPick(shown[0].value);
             }}
           />
         </label>
@@ -276,9 +247,7 @@ function Options<T extends string>({
           ))}
         </div>
       ) : (
-        <p className="muted none">
-          {t("searchNoResult", { query: query.trim() })}
-        </p>
+        <p className="muted none">{t('searchNoResult', { query: query.trim() })}</p>
       )}
     </div>
   );

@@ -13,23 +13,18 @@ import {
   CoffeeIcon,
   DotsSixVerticalIcon,
   CheckCircleIcon,
-} from "../ui/icons";
-import { type ReactNode, useRef, useState } from "react";
-import { Link } from "react-router";
-import { useNow } from "../app/clock";
-import {
-  useAvailable,
-  useTodayAppointments,
-  useVisitorCategories,
-  useVisits,
-} from "../app/data";
-import { useSession, useUser } from "../app/session";
-import { useHead } from "../app/words";
-import type { Visit } from "../data/models";
-import { ticketOf } from "../data/queue";
-import { canManageAgenda, canReceiveVisitors } from "../data/roles";
-import { useI18n } from "../i18n";
-import { useMedia } from "../lib/media";
+} from '../ui/icons';
+import { type ReactNode, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { useNow } from '../app/clock';
+import { useAvailable, useTodayAppointments, useVisitorCategories, useVisits } from '../app/data';
+import { useSession, useUser } from '../app/session';
+import { useHead } from '../app/words';
+import type { Visit } from '../data/models';
+import { ticketOf } from '../data/queue';
+import { canManageAgenda, canReceiveVisitors } from '../data/roles';
+import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import {
   BoxTitle,
   Button,
@@ -43,12 +38,12 @@ import {
   Pill,
   useAct,
   FactBox,
-} from "../ui/kit";
-import { PageHeader } from "../ui/tools";
-import { AppointmentEditor } from "./agenda/AppointmentEditor";
-import { UrgentPill } from "./events";
-import { Availability } from "./home";
-import { VisitDialog } from "./VisitDialog";
+} from '../ui/kit';
+import { PageHeader } from '../ui/tools';
+import { AppointmentEditor } from './agenda/AppointmentEditor';
+import { UrgentPill } from './events';
+import { Availability } from './home';
+import { VisitDialog } from './VisitDialog';
 
 /** Waiting longer than this is shown in red. */
 const longWait = 30 * 60_000;
@@ -61,13 +56,13 @@ export function VisitorsPage() {
   return (
     <>
       <PageHeader
-        title={t("visitorsTitle")}
-        subtitle={t("visitorsSubtitle")}
+        title={t('visitorsTitle')}
+        subtitle={t('visitorsSubtitle')}
         action={
           canReceiveVisitors(user.role)
             ? {
                 icon: UserPlusIcon,
-                label: t("registerVisitor"),
+                label: t('registerVisitor'),
                 onClick: () => setAdding(true),
               }
             : undefined
@@ -76,18 +71,16 @@ export function VisitorsPage() {
       <Loaded live={live}>
         {(day) => (
           <div className="hall">
-            <WithHost inside={day.filter((v) => v.status === "withHost")} />
+            <WithHost inside={day.filter((v) => v.status === 'withHost')} />
             <Queue day={day} />
             <div className="hall-side">
-              <Received done={day.filter((v) => v.status === "done")} />
+              <Received done={day.filter((v) => v.status === 'done')} />
               {canManageAgenda(user.role) && <Expected day={day} />}
             </div>
           </div>
         )}
       </Loaded>
-      {adding && (
-        <VisitDialog day={live.data ?? []} onClose={() => setAdding(false)} />
-      )}
+      {adding && <VisitDialog day={live.data ?? []} onClose={() => setAdding(false)} />}
     </>
   );
 }
@@ -99,13 +92,13 @@ function WithHost({ inside }: { inside: Visit[] }) {
   const now = useNow();
   const head = useHead();
   const on = useAvailable();
-  const phone = useMedia("(max-width: 599px)");
+  const phone = useMedia('(max-width: 599px)');
   return (
-    <section className={`box with-host ${inside.length ? "busy" : ""}`}>
+    <section className={`box with-host ${inside.length ? 'busy' : ''}`}>
       <div className="with-top">
         <h2 className="group-title">
           <i aria-hidden />
-          {t("withMinister", { head })}
+          {t('withMinister', { head })}
         </h2>
         <Availability />
       </div>
@@ -114,22 +107,18 @@ function WithHost({ inside }: { inside: Visit[] }) {
             <div key={v.id} className="with-one">
               <b dir="auto">{v.visitorName}</b>
               <span className="muted">
-                {t("homeInAudienceSince", {
+                {t('homeInAudienceSince', {
                   time: waited(v.admittedAt ?? now, now),
                 })}
               </span>
-              <Button
-                kind="outline"
-                icon={CheckIcon}
-                onClick={() => void act(() => api.finish(v))}
-              >
-                {t("finishVisit")}
+              <Button kind="outline" icon={CheckIcon} onClick={() => void act(() => api.finish(v))}>
+                {t('finishVisit')}
               </Button>
             </div>
           ))
         : !(phone && on) && (
             <b className="nobody">
-              {t(on ? "nobodyWithMinister" : "ministerUnavailableLine", {
+              {t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', {
                 head,
               })}
             </b>
@@ -155,10 +144,9 @@ function Queue({ day }: { day: Visit[] }) {
   /** The order just dropped, until the server confirms it. */
   const [order, setOrder] = useState<string[] | null>(null);
   const list = useRef<HTMLOListElement>(null);
-  const waiting = day.filter((v) => v.status === "waiting");
+  const waiting = day.filter((v) => v.status === 'waiting');
   const shown =
-    order?.length === waiting.length &&
-    waiting.every((v) => order.includes(v.id))
+    order?.length === waiting.length && waiting.every((v) => order.includes(v.id))
       ? order.map((id) => waiting.find((v) => v.id === id)!)
       : waiting;
 
@@ -166,18 +154,13 @@ function Queue({ day }: { day: Visit[] }) {
     const ids = shown.map((x) => x.id).filter((id) => id !== v.id);
     ids.splice(to, 0, v.id);
     setOrder(ids);
-    await act(
-      () => api.moveVisit(shown, v, to),
-      t("webMoved", { name: v.visitorName, n: to + 1 }),
-    );
+    await act(() => api.moveVisit(shown, v, to), t('webMoved', { name: v.visitorName, n: to + 1 }));
     setOrder(null);
   }
 
   function lift(e: React.PointerEvent<HTMLElement>, v: Visit, from: number) {
     if (e.button !== 0 || shown.length < 2) return;
-    const boxes = [...list.current!.children].map((li) =>
-      li.getBoundingClientRect(),
-    );
+    const boxes = [...list.current!.children].map((li) => li.getBoundingClientRect());
     const handle = e.currentTarget;
     handle.setPointerCapture(e.pointerId);
     const startY = e.clientY;
@@ -190,34 +173,29 @@ function Queue({ day }: { day: Visit[] }) {
       if (!moved && Math.abs(dy) < 5) return;
       moved = true;
       const middle = boxes[from].top + boxes[from].height / 2 + dy;
-      to = boxes.filter(
-        (b, i) => i !== from && b.top + b.height / 2 < middle,
-      ).length;
+      to = boxes.filter((b, i) => i !== from && b.top + b.height / 2 < middle).length;
       setDrag({ id: v.id, from, to, dy, size });
     };
     const end = (drop: boolean) => () => {
-      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener('pointermove', onMove);
       setDrag(null);
       if (moved) {
         const quiet = (c: MouseEvent) => c.stopPropagation();
-        window.addEventListener("click", quiet, { capture: true, once: true });
-        setTimeout(
-          () => window.removeEventListener("click", quiet, { capture: true }),
-          50,
-        );
+        window.addEventListener('click', quiet, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener('click', quiet, { capture: true }), 50);
       }
       if (drop && to !== from) void move(v, to);
     };
     const up = end(true);
     const cancel = end(false);
-    handle.addEventListener("pointermove", onMove);
-    handle.addEventListener("pointerup", up, { once: true });
-    handle.addEventListener("pointercancel", cancel, { once: true });
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', up, { once: true });
+    handle.addEventListener('pointercancel', cancel, { once: true });
     handle.addEventListener(
-      "lostpointercapture",
+      'lostpointercapture',
       () => {
-        handle.removeEventListener("pointerup", up);
-        handle.removeEventListener("pointercancel", cancel);
+        handle.removeEventListener('pointerup', up);
+        handle.removeEventListener('pointercancel', cancel);
       },
       { once: true },
     );
@@ -226,23 +204,21 @@ function Queue({ day }: { day: Visit[] }) {
   const shift = (i: number, v: Visit): React.CSSProperties | undefined => {
     if (!drag) return;
     if (v.id === drag.id) return { transform: `translateY(${drag.dy}px)` };
-    if (i > drag.from && i <= drag.to)
-      return { transform: `translateY(${-drag.size}px)` };
-    if (i < drag.from && i >= drag.to)
-      return { transform: `translateY(${drag.size}px)` };
-    return { transform: "none" };
+    if (i > drag.from && i <= drag.to) return { transform: `translateY(${-drag.size}px)` };
+    if (i < drag.from && i >= drag.to) return { transform: `translateY(${drag.size}px)` };
+    return { transform: 'none' };
   };
 
   return (
     <section className="part">
       <div className="box-head">
         <BoxTitle icon={ArmchairIcon} tone="waiting">
-          {t("waitingNow")}
+          {t('waitingNow')}
         </BoxTitle>
         {shown.length > 1 && (
           <span className="muted end drag-hint">
             <ArrowsDownUpIcon size={16} aria-hidden />
-            {t("dragToReorder")}
+            {t('dragToReorder')}
           </span>
         )}
         <span className="count">{shown.length}</span>
@@ -254,9 +230,7 @@ function Queue({ day }: { day: Visit[] }) {
               <li
                 key={v.id}
                 style={shift(i, v)}
-                className={`visitor ${i === 0 ? "focus-card" : "inner"} ${
-                  drag ? (drag.id === v.id ? "dragging" : "shift") : ""
-                }`}
+                className={`visitor ${i === 0 ? 'focus-card' : 'inner'} ${drag ? (drag.id === v.id ? 'dragging' : 'shift') : ''}`}
               >
                 <VisitorRow
                   visit={v}
@@ -270,7 +244,7 @@ function Queue({ day }: { day: Visit[] }) {
             ))}
           </ol>
         ) : (
-          <Empty icon={ArmchairIcon}>{t("emptyQueue")}</Empty>
+          <Empty icon={ArmchairIcon}>{t('emptyQueue')}</Empty>
         )}
       </div>
     </section>
@@ -300,14 +274,10 @@ function VisitorRow({
   const category = useVisitorCategories().byId.get(v.categoryId);
   const [giving, setGiving] = useState(false);
   const first = index === 0;
-  const kind =
-    v.categoryDetail || (category && pick(category.nameFr, category.nameAr));
+  const kind = v.categoryDetail || (category && pick(category.nameFr, category.nameAr));
   const [shown, setShown] = useState(false);
   // Its dots also lift the row; a press that did not move opens the menu.
-  const menu = (
-    icon: ReactNode,
-    lift?: (e: React.PointerEvent<HTMLElement>) => void,
-  ) => (
+  const menu = (icon: ReactNode, lift?: (e: React.PointerEvent<HTMLElement>) => void) => (
     <Menu
       label={v.visitorName}
       items={[
@@ -315,7 +285,7 @@ function VisitorRow({
           ? []
           : [
               {
-                label: t("admit"),
+                label: t('admit'),
                 icon: SignInIcon,
                 onPick: () => void act(() => api.admit(v)),
               },
@@ -324,7 +294,7 @@ function VisitorRow({
           ? []
           : [
               {
-                label: t("moveUp"),
+                label: t('moveUp'),
                 icon: ArrowUpIcon,
                 onPick: () => onMove(index - 1),
               },
@@ -333,7 +303,7 @@ function VisitorRow({
           ? []
           : [
               {
-                label: t("moveDown"),
+                label: t('moveDown'),
                 icon: ArrowDownIcon,
                 onPick: () => onMove(index + 1),
               },
@@ -341,14 +311,14 @@ function VisitorRow({
         ...(canManageAgenda(user.role)
           ? [
               {
-                label: t("giveAppointment"),
+                label: t('giveAppointment'),
                 icon: CalendarPlusIcon,
                 onPick: () => setGiving(true),
               },
             ]
           : []),
         {
-          label: t("visitorLeft"),
+          label: t('visitorLeft'),
           icon: SignOutIcon,
           danger: true,
           onPick: () => void act(() => api.leave(v)),
@@ -357,8 +327,8 @@ function VisitorRow({
       button={(p) => (
         <button
           type="button"
-          className={`dots ${lift ? "grip" : ""}`}
-          aria-label={`${t("webMore")} · ${v.visitorName}`}
+          className={`dots ${lift ? 'grip' : ''}`}
+          aria-label={`${t('webMore')} · ${v.visitorName}`}
           onPointerDown={lift}
           {...p}
         >
@@ -372,12 +342,12 @@ function VisitorRow({
       <button
         type="button"
         className="rank"
-        aria-label={t("queuePosition", { n: index + 1 })}
-        title={t("dragToReorder")}
+        aria-label={t('queuePosition', { n: index + 1 })}
+        title={t('dragToReorder')}
         onPointerDown={onLift}
         onKeyDown={(e) => {
-          if (e.key === "ArrowUp" && !first) onMove(index - 1);
-          else if (e.key === "ArrowDown" && !last) onMove(index + 1);
+          if (e.key === 'ArrowUp' && !first) onMove(index - 1);
+          else if (e.key === 'ArrowDown' && !last) onMove(index + 1);
           else return;
           e.preventDefault();
         }}
@@ -391,39 +361,22 @@ function VisitorRow({
           </button>
         </h3>
         <p className="org" dir="auto">
-          {[v.organisation, kind].filter(Boolean).join("  ·  ")}
+          {[v.organisation, kind].filter(Boolean).join('  ·  ')}
           {v.urgent && <UrgentPill />}
         </p>
       </div>
       <div className="wait">
-        <b
-          className={
-            now.getTime() - v.arrivedAt.getTime() >= longWait ? "long" : ""
-          }
-        >
-          {waited(v.arrivedAt, now)}
-        </b>
+        <b className={now.getTime() - v.arrivedAt.getTime() >= longWait ? 'long' : ''}>{waited(v.arrivedAt, now)}</b>
         <time dateTime={v.arrivedAt.toISOString()}>{hm(v.arrivedAt)}</time>
       </div>
       {first ? (
         <>
-          <button
-            type="button"
-            className="dots grip"
-            tabIndex={-1}
-            aria-hidden
-            title={t("dragToReorder")}
-            onPointerDown={onLift}
-          >
+          <button type="button" className="dots grip" tabIndex={-1} aria-hidden title={t('dragToReorder')} onPointerDown={onLift}>
             <DotsSixVerticalIcon size={22} />
           </button>
           <div className="acts">
-            <Button
-              icon={SignInIcon}
-              flip
-              onClick={() => void act(() => api.admit(v))}
-            >
-              {t("admit")}
+            <Button icon={SignInIcon} flip onClick={() => void act(() => api.admit(v))}>
+              {t('admit')}
             </Button>
             {menu(<DotsThreeIcon size={24} aria-hidden />)}
           </div>
@@ -444,24 +397,21 @@ function VisitorRow({
                 void act(() => api.admit(v));
               }}
             >
-              {t("admit")}
+              {t('admit')}
             </Button>
           }
         >
           <p className="chips">
             <CategoryPill category={category} detail={v.categoryDetail} />
             {v.urgent && <UrgentPill />}
-            {!v.appointmentId && <Pill>{t("withoutAppointment")}</Pill>}
+            {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
           </p>
           <FactBox
             facts={[
-              [
-                t("arrivedAt", { time: hm(v.arrivedAt) }),
-                waited(v.arrivedAt, now),
-              ],
-              ["N°", ticketOf(v, day)],
-              [t("organisationLabel"), v.organisation],
-              [t("subjectLabel"), v.purpose],
+              [t('arrivedAt', { time: hm(v.arrivedAt) }), waited(v.arrivedAt, now)],
+              ['N°', ticketOf(v, day)],
+              [t('organisationLabel'), v.organisation],
+              [t('subjectLabel'), v.purpose],
             ]}
           />
         </Dialog>
@@ -470,10 +420,10 @@ function VisitorRow({
         <AppointmentEditor
           preset={{
             visitorName: v.visitorName,
-            organisation: v.organisation ?? "",
+            organisation: v.organisation ?? '',
             categoryId: v.categoryId,
-            subject: v.purpose ?? "",
-            categoryDetail: v.categoryDetail ?? "",
+            subject: v.purpose ?? '',
+            categoryDetail: v.categoryDetail ?? '',
             urgent: !!v.urgent,
           }}
           onClose={() => setGiving(false)}
@@ -490,7 +440,7 @@ function Received({ done }: { done: Visit[] }) {
     <section className="part">
       <div className="box-head">
         <BoxTitle icon={CheckCircleIcon} tone="ok">
-          {t("receivedToday")}
+          {t('receivedToday')}
         </BoxTitle>
         <span className="count">{done.length}</span>
       </div>
@@ -503,14 +453,9 @@ function Received({ done }: { done: Visit[] }) {
                 <li key={v.id} className="received">
                   <CheckIcon size={18} aria-hidden />
                   <span>
-                    <b dir="auto">{v.visitorName}</b>{" "}
+                    <b dir="auto">{v.visitorName}</b>{' '}
                     <span className="muted">
-                      {[
-                        v.categoryDetail || (c && pick(c.nameFr, c.nameAr)),
-                        v.organisation,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                      {[v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <time className="end">{hm(v.admittedAt ?? v.arrivedAt)}</time>
@@ -521,7 +466,7 @@ function Received({ done }: { done: Visit[] }) {
         ) : (
           <p className="inner received muted">
             <CoffeeIcon size={20} aria-hidden />
-            {t("receivedNone")}
+            {t('receivedNone')}
           </p>
         )}
       </div>
@@ -536,17 +481,13 @@ function Expected({ day }: { day: Visit[] }) {
   const cats = useVisitorCategories().byId;
   const here = new Set(day.map((v) => v.appointmentId).filter(Boolean));
   const next = (useTodayAppointments().data ?? []).filter(
-    (a) =>
-      a.status === "scheduled" &&
-      a.start > now &&
-      (a.kind ?? "visit") === "visit" &&
-      !here.has(a.id),
+    (a) => a.status === 'scheduled' && a.start > now && (a.kind ?? 'visit') === 'visit' && !here.has(a.id),
   );
   return (
     <section className="part">
       <div className="box-head">
         <BoxTitle icon={CalendarBlankIcon} tone="agenda">
-          {t("expectedToday")}
+          {t('expectedToday')}
         </BoxTitle>
         <span className="count">{next.length}</span>
       </div>
@@ -560,21 +501,15 @@ function Expected({ day }: { day: Visit[] }) {
                 <li key={a.id}>
                   <Link to={`/agenda?id=${a.id}`}>
                     <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
-                    <I
-                      size={17}
-                      className={`tone-${categoryTone(c)}`}
-                      aria-hidden
-                    />
+                    <I size={17} className={`tone-${categoryTone(c)}`} aria-hidden />
                     <span>
                       <span className="clip" dir="auto">
                         {a.visitorName}
                       </span>
                       {i === 0 && (
                         <small>
-                          {t("expectedIn", {
-                            time: duration(
-                              (a.start.getTime() - now.getTime()) / 60_000,
-                            ),
+                          {t('expectedIn', {
+                            time: duration((a.start.getTime() - now.getTime()) / 60_000),
                           })}
                         </small>
                       )}
@@ -585,7 +520,7 @@ function Expected({ day }: { day: Visit[] }) {
             })}
           </ul>
         ) : (
-          <p className="inner received muted">{t("expectedNone")}</p>
+          <p className="inner received muted">{t('expectedNone')}</p>
         )}
       </div>
     </section>

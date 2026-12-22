@@ -1,37 +1,15 @@
-import {
-  ArrowCounterClockwiseIcon,
-  CalendarDotsIcon,
-  MagnifyingGlassIcon,
-  PlusIcon,
-  TrashIcon,
-} from "../ui/icons";
-import { useState } from "react";
-import { useSettings, useToday } from "../app/data";
-import { useSession } from "../app/session";
-import {
-  nextDate,
-  protocolCalendar,
-  type ProtocolDay,
-  type ProtocolKind,
-  protocolKinds,
-} from "../data/protocol";
-import { useI18n } from "../i18n";
-import { matches } from "../lib/search";
-import { hijriMonthNames, hijriOf } from "../lib/time";
-import {
-  Button,
-  Chips,
-  Dialog,
-  Empty,
-  Field,
-  Pill,
-  Segmented,
-  useAct,
-  useSubmit,
-} from "../ui/kit";
-import { PageHeader } from "../ui/tools";
-import { protocolIcon, protocolKindKey, protocolTone } from "./protocol";
-import { Select } from "../ui/select";
+import { ArrowCounterClockwiseIcon, CalendarDotsIcon, MagnifyingGlassIcon, PlusIcon, TrashIcon } from '../ui/icons';
+import { useState } from 'react';
+import { useSettings, useToday } from '../app/data';
+import { useSession } from '../app/session';
+import { nextDate, protocolCalendar, type ProtocolDay, type ProtocolKind, protocolKinds } from '../data/protocol';
+import { useI18n } from '../i18n';
+import { matches } from '../lib/search';
+import { hijriMonthNames, hijriOf } from '../lib/time';
+import { Button, Chips, Dialog, Empty, Field, Pill, Segmented, useAct, useSubmit } from '../ui/kit';
+import { PageHeader } from '../ui/tools';
+import { protocolIcon, protocolKindKey, protocolTone } from './protocol';
+import { Select } from '../ui/select';
 
 const soonDays = 7;
 
@@ -44,36 +22,28 @@ function Calendar({ editable }: { editable?: boolean }) {
   const act = useAct();
   const s = useSettings();
   const today = useToday();
-  const [q, setQ] = useState("");
-  const [kind, setKind] = useState<ProtocolKind | "all">("all");
-  const [editing, setEditing] = useState<ProtocolDay | "new" | null>(null);
+  const [q, setQ] = useState('');
+  const [kind, setKind] = useState<ProtocolKind | 'all'>('all');
+  const [editing, setEditing] = useState<ProtocolDay | 'new' | null>(null);
   const all = protocolCalendar(s);
   const rows = all
-    .filter(
-      (d) =>
-        (kind === "all" || d.kind === kind) && matches(q, d.nameFr, d.nameAr),
-    )
+    .filter((d) => (kind === 'all' || d.kind === kind) && matches(q, d.nameFr, d.nameAr))
     .map((d) => ({ day: d, date: nextDate(d, today, s.hijriAdjust) }))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
   const months = [...new Set(rows.map((r) => month(r.date)))];
-  const save = (days: ProtocolDay[] | null) =>
-    api.saveSettings({ protocolDays: days });
+  const save = (days: ProtocolDay[] | null) => api.saveSettings({ protocolDays: days });
   return (
     <>
-      <PageHeader
-        back
-        title={t("protocolCalendar")}
-        subtitle={t("protocolCalendarSubtitle")}
-      />
+      <PageHeader back title={t('protocolCalendar')} subtitle={t('protocolCalendarSubtitle')} />
       <div className="toolbar">
         <label className="search grow">
-          <span className="sr">{t("protocolSearch")}</span>
+          <span className="sr">{t('protocolSearch')}</span>
           <MagnifyingGlassIcon size={19} aria-hidden />
           <input
             className="input"
             type="search"
             value={q}
-            placeholder={t("protocolSearch")}
+            placeholder={t('protocolSearch')}
             onChange={(e) => setQ(e.target.value)}
           />
         </label>
@@ -85,30 +55,30 @@ function Calendar({ editable }: { editable?: boolean }) {
               const before = s.protocolDays!;
               void act(
                 () => save(null),
-                t("protocolRestored"),
+                t('protocolRestored'),
                 () => save(before),
               );
             }}
           >
-            {t("protocolRestore")}
+            {t('protocolRestore')}
           </Button>
         )}
         {editable && (
-          <Button icon={PlusIcon} onClick={() => setEditing("new")}>
-            {t("protocolAdd")}
+          <Button icon={PlusIcon} onClick={() => setEditing('new')}>
+            {t('protocolAdd')}
           </Button>
         )}
       </div>
       <div className="filter-row">
         <Chips
           hideLabel
-          label={t("webProtocolKinds")}
+          label={t('webProtocolKinds')}
           value={kind}
           onChange={setKind}
           options={[
             {
-              value: "all" as const,
-              label: `${t("auditAll")} · ${all.length}`,
+              value: 'all' as const,
+              label: `${t('auditAll')} · ${all.length}`,
             },
             ...protocolKinds.map((k) => ({
               value: k,
@@ -120,7 +90,7 @@ function Calendar({ editable }: { editable?: boolean }) {
       </div>
       {!rows.length && (
         <div className="box">
-          <Empty icon={CalendarDotsIcon}>{t("protocolEmpty")}</Empty>
+          <Empty icon={CalendarDotsIcon}>{t('protocolEmpty')}</Empty>
         </div>
       )}
       <div className="stack">
@@ -135,10 +105,7 @@ function Calendar({ editable }: { editable?: boolean }) {
                   .filter((r) => month(r.date) === m)
                   .map((r) => (
                     <li key={r.day.id}>
-                      <DayCard
-                        {...r}
-                        onEdit={editable ? () => setEditing(r.day) : undefined}
-                      />
+                      <DayCard {...r} onEdit={editable ? () => setEditing(r.day) : undefined} />
                     </li>
                   ))}
               </ul>
@@ -148,7 +115,7 @@ function Calendar({ editable }: { editable?: boolean }) {
       </div>
       {editing && (
         <Editor
-          day={editing === "new" ? undefined : editing}
+          day={editing === 'new' ? undefined : editing}
           onSave={(d) => save([...all.filter((x) => x.id !== d.id), d])}
           onDelete={(d) => save(all.filter((x) => x.id !== d.id))}
           onClose={() => setEditing(null)}
@@ -165,31 +132,20 @@ export function useDaysAway() {
     const n = Math.round((date.getTime() - today.getTime()) / 86_400_000);
     return {
       n,
-      label: t(
-        n === 0 ? "today" : n === 1 ? "protocolTomorrow" : "protocolInDays",
-        { count: n },
-      ),
+      label: t(n === 0 ? 'today' : n === 1 ? 'protocolTomorrow' : 'protocolInDays', { count: n }),
     };
   };
 }
 
-function DayCard({
-  day: d,
-  date,
-  onEdit,
-}: {
-  day: ProtocolDay;
-  date: Date;
-  onEdit?: () => void;
-}) {
+function DayCard({ day: d, date, onEdit }: { day: ProtocolDay; date: Date; onEdit?: () => void }) {
   const { t, lang, pick, fullDay, shortDay } = useI18n();
   const away = useDaysAway()(date);
   const soon = away.n <= soonDays;
   const I = protocolIcon[d.kind];
   const body = (
     <>
-      <span className={`leaf ${soon ? "on" : ""}`} aria-hidden>
-        <small>{shortDay(date).split(" ").at(-1)}</small>
+      <span className={`leaf ${soon ? 'on' : ''}`} aria-hidden>
+        <small>{shortDay(date).split(' ').at(-1)}</small>
         <b>{date.getDate()}</b>
       </span>
       <span className="about">
@@ -208,12 +164,7 @@ function DayCard({
     </>
   );
   return onEdit ? (
-    <button
-      type="button"
-      className="inner protocol-day"
-      title={t("protocolEdit")}
-      onClick={onEdit}
-    >
+    <button type="button" className="inner protocol-day" title={t('protocolEdit')} onClick={onEdit}>
       {body}
     </button>
   ) : (
@@ -240,9 +191,9 @@ function Editor({
     () =>
       day ?? {
         id: `p-${crypto.randomUUID()}`,
-        kind: "observance",
-        nameFr: "",
-        nameAr: "",
+        kind: 'observance',
+        nameFr: '',
+        nameAr: '',
         month: today.getMonth() + 1,
         day: today.getDate(),
         hijri: false,
@@ -253,23 +204,18 @@ function Editor({
     const next = { ...d, ...p };
     setD({ ...next, day: Math.min(next.day, daysIn(next)) });
   };
-  const country = d.kind === "nationalDay";
-  const missing = (v: string) =>
-    tried && !v.trim() ? t("webRequired") : undefined;
+  const country = d.kind === 'nationalDay';
+  const missing = (v: string) => (tried && !v.trim() ? t('webRequired') : undefined);
   const switchCalendar = (hijri: boolean) => {
     if (hijri === d.hijri) return;
     // The same day, said in the other calendar.
     const next = nextDate(d, today, hijriAdjust);
     const h = hijriOf(next, hijriAdjust);
-    patch(
-      hijri
-        ? { hijri, month: h.month, day: h.day }
-        : { hijri, month: next.getMonth() + 1, day: next.getDate() },
-    );
+    patch(hijri ? { hijri, month: h.month, day: h.day } : { hijri, month: next.getMonth() + 1, day: next.getDate() });
   };
   return (
     <Dialog
-      title={t(day ? "protocolEdit" : "protocolAdd")}
+      title={t(day ? 'protocolEdit' : 'protocolAdd')}
       onClose={onClose}
       foot={
         <>
@@ -278,12 +224,10 @@ function Editor({
               kind="danger"
               icon={TrashIcon}
               busy={busy}
-              style={{ marginInlineEnd: "auto" }}
-              onClick={() =>
-                void submit(() => onDelete(day), t("protocolDeleted"))
-              }
+              style={{ marginInlineEnd: 'auto' }}
+              onClick={() => void submit(() => onDelete(day), t('protocolDeleted'))}
             >
-              {t("protocolDelete")}
+              {t('protocolDelete')}
             </Button>
           )}
           <Button
@@ -296,10 +240,10 @@ function Editor({
                 nameFr: d.nameFr.trim(),
                 nameAr: d.nameAr.trim(),
               };
-              void submit(() => onSave(clean), t("protocolSaved"));
+              void submit(() => onSave(clean), t('protocolSaved'));
             }}
           >
-            {t("save")}
+            {t('save')}
           </Button>
         </>
       }
@@ -307,7 +251,7 @@ function Editor({
       <div className="form">
         <Chips
           hideLabel
-          label={t("webProtocolKinds")}
+          label={t('webProtocolKinds')}
           value={d.kind}
           onChange={(kind) => patch({ kind })}
           options={protocolKinds.map((k) => ({
@@ -317,14 +261,14 @@ function Editor({
           }))}
         />
         <Field
-          label={t(country ? "protocolCountryFr" : "protocolNameFr")}
+          label={t(country ? 'protocolCountryFr' : 'protocolNameFr')}
           value={d.nameFr}
           maxLength={80}
           error={missing(d.nameFr)}
           onChange={(nameFr) => patch({ nameFr })}
         />
         <Field
-          label={t(country ? "protocolCountryAr" : "protocolNameAr")}
+          label={t(country ? 'protocolCountryAr' : 'protocolNameAr')}
           lang="ar"
           value={d.nameAr}
           maxLength={80}
@@ -333,17 +277,17 @@ function Editor({
         />
         <Segmented
           wide
-          label={t("protocolCalendar")}
-          value={d.hijri ? "hijri" : "gregorian"}
-          onChange={(v) => switchCalendar(v === "hijri")}
+          label={t('protocolCalendar')}
+          value={d.hijri ? 'hijri' : 'gregorian'}
+          onChange={(v) => switchCalendar(v === 'hijri')}
           options={[
-            { value: "gregorian", label: t("protocolGregorian") },
-            { value: "hijri", label: t("protocolHijri") },
+            { value: 'gregorian', label: t('protocolGregorian') },
+            { value: 'hijri', label: t('protocolHijri') },
           ]}
         />
         <div className="two">
           <Select
-            label={t("protocolDay")}
+            label={t('protocolDay')}
             value={String(d.day)}
             onChange={(v) => patch({ day: +v })}
             options={Array.from({ length: daysIn(d) }, (_, i) => ({
@@ -352,19 +296,17 @@ function Editor({
             }))}
           />
           <Select
-            label={t("protocolMonth")}
+            label={t('protocolMonth')}
             value={String(d.month)}
             onChange={(v) => patch({ month: +v })}
             options={Array.from({ length: 12 }, (_, i) => ({
               value: String(i + 1),
-              label: d.hijri
-                ? hijriMonthNames[lang][i]
-                : monthName(new Date(2024, i, 1)).replace(/\s*\d+$/, ""),
+              label: d.hijri ? hijriMonthNames[lang][i] : monthName(new Date(2024, i, 1)).replace(/\s*\d+$/, ''),
             }))}
           />
         </div>
         <p className="muted">
-          {t("protocolNextOn", {
+          {t('protocolNextOn', {
             date: fullDay(nextDate(d, today, hijriAdjust)),
           })}
         </p>
@@ -374,5 +316,4 @@ function Editor({
 }
 
 /** 29 February exists every four years: it stays allowed. */
-const daysIn = (d: Pick<ProtocolDay, "hijri" | "month">) =>
-  d.hijri ? 30 : new Date(2024, d.month, 0).getDate();
+const daysIn = (d: Pick<ProtocolDay, 'hijri' | 'month'>) => (d.hijri ? 30 : new Date(2024, d.month, 0).getDate());

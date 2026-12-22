@@ -1,31 +1,18 @@
-import {
-  CaretRightIcon,
-  CoffeeIcon,
-  MosqueIcon,
-  SunHorizonIcon,
-} from "../../ui/icons";
-import { Fragment, type ReactNode } from "react";
-import { useNow } from "../../app/clock";
-import { useSettings, useVisitorCategories } from "../../app/data";
-import { type Appointment, endOf } from "../../data/models";
-import { useI18n } from "../../i18n";
-import { fridayPrayer, mondayOf, sameDay } from "../../lib/time";
-import { Empty } from "../../ui/kit";
-import { AppointmentPill, lookOf } from "../events";
-import { HijriLine, useHijri } from "../../ui/tools";
-import { ProtocolLine } from "../protocol";
-import { freeBetween, weekOf } from "./Timeline";
+import { CaretRightIcon, CoffeeIcon, MosqueIcon, SunHorizonIcon } from '../../ui/icons';
+import { Fragment, type ReactNode } from 'react';
+import { useNow } from '../../app/clock';
+import { useSettings, useVisitorCategories } from '../../app/data';
+import { type Appointment, endOf } from '../../data/models';
+import { useI18n } from '../../i18n';
+import { fridayPrayer, mondayOf, sameDay } from '../../lib/time';
+import { Empty } from '../../ui/kit';
+import { AppointmentPill, lookOf } from '../events';
+import { HijriLine, useHijri } from '../../ui/tools';
+import { ProtocolLine } from '../protocol';
+import { freeBetween, weekOf } from './Timeline';
 
 /** The week as seven days: today in red, the chosen day in a disc. */
-export function WeekStrip({
-  day,
-  on,
-  onDay,
-}: {
-  day: Date;
-  on: (d: Date) => Appointment[];
-  onDay: (d: Date) => void;
-}) {
+export function WeekStrip({ day, on, onDay }: { day: Date; on: (d: Date) => Appointment[]; onDay: (d: Date) => void }) {
   const { t, dayMark, longDay } = useI18n();
   const now = useNow();
   return (
@@ -36,14 +23,14 @@ export function WeekStrip({
           <button
             key={d.getTime()}
             type="button"
-            className={sameDay(d, now) ? "today" : undefined}
+            className={sameDay(d, now) ? 'today' : undefined}
             aria-pressed={sameDay(d, day)}
-            aria-label={`${longDay(d)} · ${t("appointmentsCount", { count: n })}`}
+            aria-label={`${longDay(d)} · ${t('appointmentsCount', { count: n })}`}
             onClick={() => onDay(d)}
           >
             <span>{dayMark(d)}</span>
             <b>{d.getDate()}</b>
-            <i>{n > 0 && "•"}</i>
+            <i>{n > 0 && '•'}</i>
           </button>
         );
       })}
@@ -79,62 +66,45 @@ export function PhoneDay({
       {hijriShown && hijri && <HijriLine date={hijri} />}
       <div className="day-title">
         <h2 className="group-title">{longDay(day)}</h2>
-        <span className="muted">
-          {t("appointmentsCount", { count: items.length })}
-        </span>
+        <span className="muted">{t('appointmentsCount', { count: items.length })}</span>
         {filter}
       </div>
       <ProtocolLine day={day} />
       {!children && prayer && (
         <p className="note tone-muted" style={{ marginBlockEnd: 10 }}>
           <MosqueIcon size={18} aria-hidden />
-          {t("fridayPrayer")} · {range(prayer.start, prayer.end)}
+          {t('fridayPrayer')} · {range(prayer.start, prayer.end)}
         </p>
       )}
       {children ||
         (items.length ? (
           <div className="phone-day">
             {items.map((a, i) => {
-              const live =
-                a.status === "scheduled" && a.start <= now && now < endOf(a);
+              const live = a.status === 'scheduled' && a.start <= now && now < endOf(a);
               const free = i > 0 ? freeBetween(items[i - 1], a) : 0;
               return (
                 <Fragment key={a.id}>
                   {free >= 30 && (
                     <p className="free">
                       <CoffeeIcon size={16} aria-hidden />
-                      {t("agendaFree", { duration: duration(free) })}
+                      {t('agendaFree', { duration: duration(free) })}
                     </p>
                   )}
-                  <button
-                    type="button"
-                    className={`phone-ev ${live ? "live" : ""}`}
-                    onClick={() => onOpen(a)}
-                  >
+                  <button type="button" className={`phone-ev ${live ? 'live' : ''}`} onClick={() => onOpen(a)}>
                     <span>
                       <time>{hm(a.start)}</time>
                       <small>{hm(endOf(a))}</small>
                     </span>
-                    <i
-                      className={`tone-${lookOf(a, cats.get(a.categoryId), i18n).tone}`}
-                      aria-hidden
-                    />
+                    <i className={`tone-${lookOf(a, cats.get(a.categoryId), i18n).tone}`} aria-hidden />
                     <span style={{ minWidth: 0 }}>
                       <b dir="auto">{a.visitorName}</b>
                       <small dir="auto">{a.organisation || a.location}</small>
                       <span className="chips">
-                        <AppointmentPill
-                          appointment={a}
-                          category={cats.get(a.categoryId)}
-                        />
-                        {live && <em>{t("statusNow")}</em>}
+                        <AppointmentPill appointment={a} category={cats.get(a.categoryId)} />
+                        {live && <em>{t('statusNow')}</em>}
                       </span>
                     </span>
-                    <CaretRightIcon
-                      size={18}
-                      className="flip muted"
-                      aria-hidden
-                    />
+                    <CaretRightIcon size={18} className="flip muted" aria-hidden />
                   </button>
                 </Fragment>
               );
@@ -142,7 +112,7 @@ export function PhoneDay({
           </div>
         ) : (
           <div className="box">
-            <Empty icon={SunHorizonIcon}>{t("noAppointments")}</Empty>
+            <Empty icon={SunHorizonIcon}>{t('noAppointments')}</Empty>
           </div>
         ))}
     </>

@@ -161,10 +161,24 @@ button.protocol-day:hover { background: var(--inner); }
 .call-in h2 { text-align: center !important; }
 .call-status { color: var(--muted); min-height: 1.5em; }
 .call-status.talk { font-size: 1.5rem; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.call-keys { display: grid; gap: 10px; width: 100%; margin-block-start: 20px; }
-.two-keys { grid-template-columns: 1fr 1fr; }
+.call-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 10px; width: 100%; margin-block-start: 20px; padding: 20px; background: var(--card); border: 1px solid var(--box-edge); border-radius: var(--r-box); }
+.call-keys > .btn { grid-column: 1 / -1; }
+.call-key { display: grid; justify-items: center; gap: 9px; font-size: 0.875rem; font-weight: 500; }
+.call-key span { width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; background: var(--quiet); transition: transform 0.15s, background 0.2s; }
+.call-key:hover span { background: color-mix(in srgb, var(--text) 6%, var(--quiet)); }
+.call-key:active span { transform: scale(0.94); }
+.call-key[aria-pressed='true'] span { background: var(--tint-fill); color: var(--on-fill); }
+.call-key.hang span, .call-key.hang:hover span { background: var(--badge); color: var(--on-badge); }
+.call-key.take span, .call-key.take:hover span { background: var(--done-fill); color: var(--on-fill); }
+/* On a phone the call takes the whole screen, its keys within thumb's reach. */
+@media (max-width: 599px) and (min-height: 561px) {
+  dialog:has(> .calling) { height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .calling { flex: 1; grid-template-rows: 1fr repeat(6, auto); padding: 12vh 20px calc(20px + env(safe-area-inset-bottom)); }
+  .calling .halo, .calling .portrait { width: 136px; height: 136px; }
+  .calling .halo { align-self: center; }
+  .calling > .call-keys { margin-block-start: 9vh; }
+}
 .btn[aria-pressed='true'] { background: var(--tint-fill); color: var(--on-fill); border-color: var(--tint-fill); }
-.btn.primary.go-call, .btn.primary.go-call:hover { background: var(--ok); color: var(--card); }
 .btn.primary.end-call, .btn.primary.end-call:hover { background: var(--badge); color: var(--on-badge); }
 .call-pill { position: fixed; z-index: 20; inset-block-start: 14px; inset-inline-start: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px); padding: 4px; border-radius: 99px; background: var(--hero); color: var(--on-hero); box-shadow: var(--shadow-lift); animation: pop 0.3s var(--spring); }
 [dir='rtl'] .call-pill { translate: 50% 0; }
@@ -250,7 +264,7 @@ button.protocol-day:hover { background: var(--inner); }
   .wall-side { gap: 2.5em; }
   .wall-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
   .wall .wall-call { min-height: 18em; flex-wrap: wrap; justify-content: center; }
-  .wall-call > div { flex-basis: 18em; }
+  .wall-call > div { flex-basis: 100%; }
 }
 
 @media (max-width: 599px) {
@@ -274,5 +288,6 @@ button.protocol-day:hover { background: var(--inner); }
   .halo { margin-block: 6px 8px; }
   .calling h2 { font-size: 1.25rem; }
   .call-status.talk { font-size: 1.125rem; }
-  .calling .call-keys { margin-block-start: 6px; }
+  .calling .call-keys { margin-block-start: 6px; padding: 10px; gap: 10px; }
+  .call-key span { width: 48px; height: 48px; }
 }

@@ -1,11 +1,11 @@
-import { LockKeyIcon, SignOutIcon, TranslateIcon } from "../ui/icons";
-import { useState } from "react";
-import { usePages } from "../app/pages";
-import { useSession, useUser } from "../app/session";
-import { useSignOut } from "../app/Shell";
-import { useI18n } from "../i18n";
-import { Menu } from "../ui/kit";
-import { ChangePassword } from "./ChangePassword";
+import { LockKeyIcon, SignOutIcon, TranslateIcon } from '../ui/icons';
+import { useState } from 'react';
+import { usePages } from '../app/pages';
+import { useSession, useUser } from '../app/session';
+import { useSignOut } from '../app/Shell';
+import { useI18n } from '../i18n';
+import { Menu } from '../ui/kit';
+import { ChangePassword } from './ChangePassword';
 
 /** The round initials at the top of a phone or tablet home. */
 export function UserMenu() {
@@ -24,30 +24,25 @@ export function UserMenu() {
           ...(alone
             ? [
                 {
-                  label: ar ? "Français" : "العربية",
+                  label: ar ? 'Français' : 'العربية',
                   icon: TranslateIcon,
-                  onPick: () => setLang(ar ? "fr" : "ar"),
+                  onPick: () => setLang(ar ? 'fr' : 'ar'),
                 },
               ]
             : []),
           ...(auth.changeSecret
             ? [
                 {
-                  label: t("webChangePassword"),
+                  label: t('webChangePassword'),
                   icon: LockKeyIcon,
                   onPick: () => setChanging(true),
                 },
               ]
             : []),
-          { label: t("signOut"), icon: SignOutIcon, onPick: signOut },
+          { label: t('signOut'), icon: SignOutIcon, onPick: signOut },
         ]}
         button={(p) => (
-          <button
-            type="button"
-            className="avatar"
-            aria-label={user.displayName}
-            {...p}
-          >
+          <button type="button" className="avatar" aria-label={user.displayName} {...p}>
             {user.initials}
           </button>
         )}

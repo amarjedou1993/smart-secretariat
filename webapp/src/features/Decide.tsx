@@ -1,4 +1,4 @@
-import type { Icon } from "../ui/glyph";
+import type { Icon } from '../ui/glyph';
 import {
   ArrowBendUpRightIcon,
   ArrowRightIcon,
@@ -7,32 +7,24 @@ import {
   SealCheckIcon,
   SignatureIcon,
   UsersFourIcon,
-} from "../ui/icons";
-import { useState } from "react";
-import { Link } from "react-router";
-import { useNow } from "../app/clock";
-import { useAudiences, useInstructions, useWaitingFolders } from "../app/data";
-import { useSession } from "../app/session";
-import {
-  type AudienceRequest,
-  type Instruction,
-  isFolderLate,
-  type SignFolder,
-} from "../data/models";
-import { useI18n } from "../i18n";
-import { useMedia } from "../lib/media";
-import { Button, Dialog, Empty, Tile, type Tone, useAct } from "../ui/kit";
-import { NoteDialog } from "../ui/NoteDialog";
-import { PageHeader } from "../ui/tools";
-import { RequestDetail } from "./audience";
-import { FolderDetail, priorityTone, useDecideFolder } from "./folders/folder";
-import { instructionName } from "../app/words";
-import { InstructionVoice } from "./voice";
+} from '../ui/icons';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useNow } from '../app/clock';
+import { useAudiences, useInstructions, useWaitingFolders } from '../app/data';
+import { useSession } from '../app/session';
+import { type AudienceRequest, type Instruction, isFolderLate, type SignFolder } from '../data/models';
+import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
+import { Button, Dialog, Empty, Tile, type Tone, useAct } from '../ui/kit';
+import { NoteDialog } from '../ui/NoteDialog';
+import { PageHeader } from '../ui/tools';
+import { RequestDetail } from './audience';
+import { FolderDetail, priorityTone, useDecideFolder } from './folders/folder';
+import { instructionName } from '../app/words';
+import { InstructionVoice } from './voice';
 
-type Subject =
-  | { folder: SignFolder }
-  | { request: AudienceRequest }
-  | { instruction: Instruction };
+type Subject = { folder: SignFolder } | { request: AudienceRequest } | { instruction: Instruction };
 
 interface Item {
   id: string;
@@ -67,12 +59,10 @@ export function useDecideItems(): Item[] {
       const late = isFolderLate(f, now);
       return {
         id: `f-${f.id}`,
-        rank: { veryUrgent: 0, urgent: late ? 1 : 3, normal: late ? 2 : 6 }[
-          f.priority
-        ],
+        rank: { veryUrgent: 0, urgent: late ? 1 : 3, normal: late ? 2 : 6 }[f.priority],
         icon: SignatureIcon,
         tone: priorityTone[f.priority],
-        kind: t("homeKindFolder"),
+        kind: t('homeKindFolder'),
         title: f.subject,
         meta: `${pick(f.fromNameFr, f.fromNameAr)} · ${waited(f.receivedAt, now)}`,
         action: decide.label,
@@ -82,37 +72,36 @@ export function useDecideItems(): Item[] {
       };
     }),
     ...requests
-      .filter((r) => r.status === "pending")
+      .filter((r) => r.status === 'pending')
       .map((r): Item => {
-        const meeting = r.kind === "meeting";
+        const meeting = r.kind === 'meeting';
         return {
           id: `a-${r.id}`,
           rank: r.urgent ? 1 : 4,
           icon: meeting ? UsersFourIcon : HandWavingIcon,
-          tone: r.urgent ? "urgent" : "info",
-          kind: t(meeting ? "homeKindMeetingRequest" : "homeKindAudience"),
+          tone: r.urgent ? 'urgent' : 'info',
+          kind: t(meeting ? 'homeKindMeetingRequest' : 'homeKindAudience'),
           title: r.subject,
           meta: `${r.fromName} · ${waited(r.createdAt, now)}`,
-          action: t("homeReply"),
+          action: t('homeReply'),
           link: `/audiences?id=${r.id}`,
           subject: { request: r },
         };
       }),
     ...instructions
-      .filter((i) => i.status === "done")
+      .filter((i) => i.status === 'done')
       .map(
         (i): Item => ({
           id: `i-${i.id}`,
           rank: 5,
           icon: ClipboardTextIcon,
-          tone: "muted",
-          kind: t("homeKindInstruction"),
+          tone: 'muted',
+          kind: t('homeKindInstruction'),
           title: instructionName(i, i18n),
           meta: i.toName,
-          action: t("validate"),
-          run: () =>
-            void act(() => api.validateInstruction(i), t("insValidated")),
-          link: "/",
+          action: t('validate'),
+          run: () => void act(() => api.validateInstruction(i), t('insValidated')),
+          link: '/',
           subject: { instruction: i },
         }),
       ),
@@ -122,14 +111,13 @@ export function useDecideItems(): Item[] {
 export function DecideList({ items }: { items: Item[] }) {
   const { t } = useI18n();
   const { api, office } = useSession();
-  const phone = useMedia("(max-width: 599px)");
+  const phone = useMedia('(max-width: 599px)');
   const [opened, setOpened] = useState<string | null>(null);
   const [handing, setHanding] = useState<Item | null>(null);
   const [handed, setHanded] = useState<ReadonlySet<string>>(new Set());
   const current = items.find((i) => i.id === opened);
   const close = () => setOpened(null);
-  if (!items.length)
-    return <Empty icon={SealCheckIcon}>{t("homeDecideNone")}</Empty>;
+  if (!items.length) return <Empty icon={SealCheckIcon}>{t('homeDecideNone')}</Empty>;
   return (
     <>
       <ul className="inner rows">
@@ -146,17 +134,14 @@ export function DecideList({ items }: { items: Item[] }) {
               <p className="meta">{it.meta}</p>
             </div>
             <div className="acts">
-              <Button
-                kind={phone ? "soft" : "outline"}
-                onClick={it.run ?? (() => setOpened(it.id))}
-              >
+              <Button kind={phone ? 'soft' : 'outline'} onClick={it.run ?? (() => setOpened(it.id))}>
                 {it.action}
               </Button>
               <button
                 type="button"
                 className="dots"
-                aria-label={`${t("delegateToDesk")} · ${it.title}`}
-                title={t("delegateToDesk")}
+                aria-label={`${t('delegateToDesk')} · ${it.title}`}
+                title={t('delegateToDesk')}
                 disabled={handed.has(it.id)}
                 onClick={() => setHanding(it)}
               >
@@ -168,28 +153,21 @@ export function DecideList({ items }: { items: Item[] }) {
       </ul>
       {current && (
         <Dialog title={current.kind} onClose={close}>
-          {"folder" in current.subject && (
-            <FolderDetail folder={current.subject.folder} onDone={close} />
-          )}
-          {"request" in current.subject && (
-            <RequestDetail request={current.subject.request} onDone={close} />
-          )}
-          {"instruction" in current.subject && (
-            <InstructionDetail
-              instruction={current.subject.instruction}
-              onValidate={current.run!}
-            />
+          {'folder' in current.subject && <FolderDetail folder={current.subject.folder} onDone={close} />}
+          {'request' in current.subject && <RequestDetail request={current.subject.request} onDone={close} />}
+          {'instruction' in current.subject && (
+            <InstructionDetail instruction={current.subject.instruction} onValidate={current.run!} />
           )}
         </Dialog>
       )}
       {handing && (
         <NoteDialog
-          title={t("delegateToDesk")}
+          title={t('delegateToDesk')}
           label={handing.title}
-          hint={t("delegateNoteHint")}
-          action={t("send")}
+          hint={t('delegateNoteHint')}
+          action={t('send')}
           icon={ArrowBendUpRightIcon}
-          done={t("delegateDone")}
+          done={t('delegateDone')}
           onSend={async (note) => {
             await api.delegate(office, handing.title, handing.link, note);
             setHanded(new Set([...handed, handing.id]));
@@ -201,18 +179,12 @@ export function DecideList({ items }: { items: Item[] }) {
   );
 }
 
-function InstructionDetail({
-  instruction: i,
-  onValidate,
-}: {
-  instruction: Instruction;
-  onValidate: () => void;
-}) {
+function InstructionDetail({ instruction: i, onValidate }: { instruction: Instruction; onValidate: () => void }) {
   const i18n = useI18n();
   const { t } = i18n;
   return (
     <div>
-      <h3 dir="auto" style={{ fontSize: "1.25rem" }}>
+      <h3 dir="auto" style={{ fontSize: '1.25rem' }}>
         {instructionName(i, i18n)}
       </h3>
       <p className="muted">{i.toName}</p>
@@ -224,7 +196,7 @@ function InstructionDetail({
       )}
       {i.progressNote && (
         <section className="sect">
-          <h4 className="kicker">{t("noteFrom", { name: i.toName })}</h4>
+          <h4 className="kicker">{t('noteFrom', { name: i.toName })}</h4>
           <p className="quote" dir="auto">
             {i.progressNote}
           </p>
@@ -232,7 +204,7 @@ function InstructionDetail({
       )}
       <div className="detail-acts">
         <Button icon={SealCheckIcon} wide onClick={onValidate}>
-          {t("validate")}
+          {t('validate')}
         </Button>
       </div>
     </div>
@@ -244,9 +216,9 @@ export function DecidePage() {
   const items = useDecideItems();
   return (
     <>
-      <PageHeader title={t("navDecide")} subtitle={t("decideSubtitle")} />
+      <PageHeader title={t('navDecide')} subtitle={t('decideSubtitle')} />
       <section className="box decide-page">
-        <h2 className="sr">{t("homeDecide")}</h2>
+        <h2 className="sr">{t('homeDecide')}</h2>
         <DecideList items={items} />
       </section>
     </>
@@ -257,7 +229,7 @@ export function DecideMore({ count }: { count: number }) {
   const { t } = useI18n();
   return (
     <Link className="more" to="/decide">
-      {t("homeDecideMore", { count })}
+      {t('homeDecideMore', { count })}
       <ArrowRightIcon size={16} className="flip" aria-hidden />
     </Link>
   );

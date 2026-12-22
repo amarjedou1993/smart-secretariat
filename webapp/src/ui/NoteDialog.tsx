@@ -1,6 +1,6 @@
-import type { Icon } from "./glyph";
-import { useState } from "react";
-import { Button, Dialog, Field, useSubmit } from "./kit";
+import type { Icon } from './glyph';
+import { useState } from 'react';
+import { Button, Dialog, Field, useSubmit } from './kit';
 
 /** An optional word, then the action. */
 export function NoteDialog({
@@ -27,7 +27,7 @@ export function NoteDialog({
   onSend: (note: string) => Promise<void>;
   onClose: () => void;
 }) {
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
   const missing = required && !note.trim() ? required : undefined;
   const { busy, submit } = useSubmit(onClose);
@@ -38,7 +38,7 @@ export function NoteDialog({
       onClose={onClose}
       foot={
         <Button
-          kind={danger ? "danger" : "primary"}
+          kind={danger ? 'danger' : 'primary'}
           icon={icon}
           busy={busy}
           onClick={() => {
