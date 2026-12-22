@@ -1,0 +1,80 @@
+/* « Ivoire & encre »: the colours of lib/core/theme/scheme.dart, and the
+   sizes measured on the approved mockups (design/palettes-11dec). No other
+   file may write a raw colour (test/tokens.test.ts). */
+:root {
+  color-scheme: light;
+  --page: #fafaf9;
+  --card: #ffffff;
+  --inner: #f5f5f4;
+  --inner-high: #edebe9;
+  --border: #e7e5e4;
+  --line: #e7e5e4;
+  --text: #1c1917;
+  --muted: #57534e;
+  --placeholder: #78716c;
+  --ink: #1c1917;
+  --ink-hover: #44403c;
+  --on-ink: #ffffff;
+  --accent: #9a5b06;
+  --accent-soft: #fef3c7;
+  --urgent: #b91c1c;
+  --urgent-soft: #fee2e2;
+  --ok: #166534;
+  --ok-soft: #e8f0eb;
+  --info: #1d4ed8;
+  --violet: #6d28d9;
+  --badge: #b91c1c;
+  --on-badge: #ffffff;
+  --scrim: rgb(28 25 23 / 0.4);
+  --chip: #ffffff;
+  /* The boards' own box shadow, to the pixel. */
+  --shadow-card: 0 6px 20px rgb(0 0 0 / 0.06);
+  --shadow-lift: 0 2px 6px rgb(28 25 23 / 0.06), 0 18px 40px rgb(28 25 23 / 0.14);
+  --shadow-button: 0 1px 2px rgb(28 25 23 / 0.08), 0 6px 14px rgb(28 25 23 / 0.1);
+  --shadow-thumb: 0 1px 2px rgb(28 25 23 / 0.08), 0 2px 6px rgb(28 25 23 / 0.08);
+
+  --r-box: 24px;
+  --r-inner: 14px;
+  --r-button: 12px;
+  --gap: 20px;
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-look='nuit'] {
+  color-scheme: dark;
+  --page: #121110;
+  --card: #1c1b19;
+  --inner: #262422;
+  --inner-high: #2f2c29;
+  --border: #33302c;
+  --line: #35322e;
+  --text: #f5f3ef;
+  --muted: #ada7a1;
+  --placeholder: #9a948e;
+  --ink: #f5f3ef;
+  --ink-hover: #d6d3d1;
+  --on-ink: #1c1917;
+  --accent: #e2a93b;
+  --accent-soft: #3a2d14;
+  --urgent: #f2877a;
+  --urgent-soft: #3d1c19;
+  --ok: #63c98f;
+  --ok-soft: #16301f;
+  --info: #8ab2f5;
+  --violet: #b79cf5;
+  --badge: #f2877a;
+  --on-badge: #1c1917;
+  --scrim: rgb(0 0 0 / 0.6);
+  --chip: #35322e;
+  --shadow-card: 0 8px 20px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 20px 40px rgb(0 0 0 / 0.5);
+  --shadow-button: 0 6px 14px rgb(0 0 0 / 0.3);
+  --shadow-thumb: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+@media (prefers-contrast: more) {
+  :root {
+    --border: var(--muted);
+    --line: var(--muted);
+    --muted: var(--text);
+    --placeholder: var(--text);
+  }
+}

@@ -1,0 +1,9 @@
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 300; font-display: swap; src: url('../assets/fonts/PlusJakartaSans-300.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 400; font-display: swap; src: url('../assets/fonts/PlusJakartaSans-400.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 500; font-display: swap; src: url('../assets/fonts/PlusJakartaSans-500.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 600; font-display: swap; src: url('../assets/fonts/PlusJakartaSans-600.woff2') format('woff2'); }
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 700; font-display: swap; src: url('../assets/fonts/PlusJakartaSans-700.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Kufi Arabic'; font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; src: url('../assets/fonts/NotoKufiArabic-400.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Kufi Arabic'; font-weight: 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; src: url('../assets/fonts/NotoKufiArabic-500.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Kufi Arabic'; font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; src: url('../assets/fonts/NotoKufiArabic-600.woff2') format('woff2'); }
+@font-face { font-family: 'Noto Kufi Arabic'; font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF; src: url('../assets/fonts/NotoKufiArabic-700.woff2') format('woff2'); }

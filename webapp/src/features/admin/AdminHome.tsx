@@ -1,0 +1,183 @@
+import {
+  ArrowRightIcon,
+  ClipboardTextIcon,
+  DevicesIcon,
+  type Icon,
+  PlusIcon,
+  ShieldIcon,
+  ToggleRightIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { useNow } from '../../app/clock';
+import { useAccounts, useAudit, useDevices, useLastBackup, useSettings } from '../../app/data';
+import { useUser } from '../../app/session';
+import { appModules, type Device, isOnline } from '../../data/models';
+import { useI18n } from '../../i18n';
+import { sameDay } from '../../lib/time';
+import { Button, Empty, Loaded } from '../../ui/kit';
+import { PageHeader } from '../../ui/tools';
+import { greeting } from '../home';
+import { CreateAccount } from './CreateAccount';
+import { useSeen } from './DevicesPage';
+import { LogRow } from './log';
+import { moduleName } from './modules';
+
+/** The super-admin's first look: is everything running, and who did what. */
+export function AdminHome() {
+  const i18n = useI18n();
+  const { t, ar, hm, shortDay } = i18n;
+  const now = useNow();
+  const user = useUser();
+  const accounts = useAccounts().data;
+  const deviceList = useDevices();
+  const devices = deviceList.data;
+  const log = useAudit();
+  const backup = useLastBackup();
+  const off = useSettings().modulesOff;
+  const [creating, setCreating] = useState(false);
+
+  const waiting = accounts?.filter(
+    (a) => a.kind === 'device' && a.enrolmentCode && !devices?.some((d) => d.id === a.uid),
+  ).length;
+  const quiet = devices?.filter((d) => !isOnline(d, now)) ?? [];
+  const online = (devices?.length ?? 0) - quiet.length;
+  const names = off.map((m) => t(moduleName[m])).join(', ');
+  return (
+    <>
+      <PageHeader
+        home
+        title={`${greeting(i18n, now)}${ar ? '،' : ','} ${user.displayName}`}
+        subtitle={t('webAdminSubtitle')}
+      />
+      <section className="box stats sys" aria-label={t('today')}>
+        <Stat
+          to="/admin/accounts"
+          icon={UsersIcon}
+          n={accounts?.length ?? '–'}
+          label={t('webActiveAccounts')}
+          hint={waiting ? t('webAwaitingCode', { count: waiting }) : t('webAllActive')}
+        />
+        <Stat
+          to="/admin/devices"
+          icon={DevicesIcon}
+          n={devices ? `${online} / ${devices.length}` : '–'}
+          label={t('webDevicesOnline')}
+          hint={
+            !devices?.length
+              ? t('webNoDevice')
+              : !quiet.length
+                ? t('webAllOnline')
+                : quiet.length === 1
+                  ? t('webOffline', { names: quiet[0].name })
+                  : t('webOfflineCount', { count: quiet.length })
+          }
+        />
+        <Stat
+          to="/admin/settings"
+          icon={ToggleRightIcon}
+          n={`${appModules.length - off.length} / ${appModules.length}`}
+          label={t('webModulesOn')}
+          hint={
+            !off.length
+              ? t('webAllActive')
+              : off.length > 2
+                ? t('webModulesOffCount', { count: off.length })
+                : t(off.length > 1 ? 'webModulesOff' : 'webModuleOff', { names })
+          }
+        />
+        <Stat
+          icon={ShieldIcon}
+          n={backup ? hm(backup) : '–'}
+          label={t('webLastBackup')}
+          hint={backup ? (sameDay(backup, now) ? t('webBackupToday') : shortDay(backup)) : t('webBackupNone')}
+        />
+      </section>
+      <div className="admin-cols">
+        <section className="box">
+          <div className="box-head">
+            <h2>{t('webActivity')}</h2>
+            <Link className="link end" to="/admin/audit">
+              {t('webFullLog')}
+              <ArrowRightIcon size={15} weight="bold" className="flip" aria-hidden />
+            </Link>
+          </div>
+          <Loaded live={log}>
+            {(all) =>
+              all.length ? (
+                <ul className="inner rows log">
+                  {all.slice(0, 6).map((e) => (
+                    <LogRow key={e.id} entry={e} />
+                  ))}
+                </ul>
+              ) : (
+                <Empty icon={ClipboardTextIcon}>{t('auditEmpty')}</Empty>
+              )
+            }
+          </Loaded>
+        </section>
+        <section className="box">
+          <div className="box-head">
+            <h2>{t('navDevices')}</h2>
+            {!!devices?.length && (
+              <span className="count end" dir="ltr">
+                {online} / {devices.length}
+              </span>
+            )}
+          </div>
+          <Loaded live={deviceList}>
+            {(all) =>
+              all.length ? (
+                <ul className="inner rows posts">
+                  {[...all.filter((d) => isOnline(d, now)), ...quiet].slice(-5).map((d) => (
+                    <Post key={d.id} device={d} />
+                  ))}
+                </ul>
+              ) : (
+                <Empty icon={DevicesIcon}>{t('devicesEmpty')}</Empty>
+              )
+            }
+          </Loaded>
+          <Button wide icon={PlusIcon} onClick={() => setCreating(true)}>
+            {t('addAccount')}
+          </Button>
+        </section>
+      </div>
+      {creating && <CreateAccount onClose={() => setCreating(false)} />}
+    </>
+  );
+}
+
+function Post({ device: d }: { device: Device }) {
+  const seen = useSeen()(d);
+  return (
+    <li>
+      <span className={`lamp ${seen.on ? '' : 'off'}`} aria-hidden />
+      <span>
+        <b>
+          <bdi>{d.name}</bdi>
+        </b>
+        <small>{seen.text}</small>
+      </span>
+    </li>
+  );
+}
+
+function Stat({ icon: I, n, label, hint, to }: { icon: Icon; n: number | string; label: string; hint: string; to?: string }) {
+  const inside = (
+    <>
+      <I size={22} weight="bold" aria-hidden />
+      <strong dir="ltr">{n}</strong>
+      <span>{label}</span>
+      <small>{hint}</small>
+    </>
+  );
+  return to ? (
+    <Link className="inner stat" to={to}>
+      {inside}
+    </Link>
+  ) : (
+    <div className="inner stat">{inside}</div>
+  );
+}

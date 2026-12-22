@@ -1,0 +1,255 @@
+import {
+  ListIcon,
+  MagnifyingGlassIcon,
+  SidebarSimpleIcon,
+  SignOutIcon,
+} from '@phosphor-icons/react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
+import { roleKey } from '../data/roles';
+import { useI18n } from '../i18n';
+import { readPref, writePref } from '../lib/prefs';
+import { Dialog } from '../ui/kit';
+import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
+import { type NavCount, useNavCounts, useSettings } from './data';
+import { Finder } from './Finder';
+import { type Page, phoneTabs, usePages } from './pages';
+import { useSession, useUser } from './session';
+
+function Count({ count }: { count?: NavCount }) {
+  const { t } = useI18n();
+  if (!count?.count) return null;
+  return (
+    <span className="count">
+      <span aria-hidden>{count.count}</span>
+      <span className="sr">{t('navCountHint', { count: count.count })}</span>
+    </span>
+  );
+}
+
+function NavItem({ page, count, iconOnly, onGo }: { page: Page; count?: NavCount; iconOnly?: boolean; onGo?: () => void }) {
+  const { t } = useI18n();
+  return (
+    <li>
+      <NavLink to={page.path} end title={iconOnly ? t(page.label) : undefined} onClick={onGo}>
+        {({ isActive }) => (
+          <>
+            <page.icon size={20} weight={isActive ? 'fill' : 'bold'} aria-hidden />
+            <span className={iconOnly ? 'sr' : ''}>{t(page.label)}</span>
+            <Count count={count} />
+          </>
+        )}
+      </NavLink>
+    </li>
+  );
+}
+
+/** The menu; the super-admin's longer one is cut in named groups. */
+function Pages({ iconOnly, onGo }: { iconOnly?: boolean; onGo?: () => void }) {
+  const { t } = useI18n();
+  const pages = usePages();
+  const counts = useNavCounts();
+  const groups = [...new Set(pages.map((p) => p.group))];
+  return groups.map((g) => (
+    <Fragment key={g ?? ''}>
+      {g && (iconOnly ? <hr /> : <h2 className="kicker" id={`nav-${g}`}>{t(g)}</h2>)}
+      <ul aria-labelledby={g && !iconOnly ? `nav-${g}` : undefined}>
+        {pages
+          .filter((p) => p.group === g)
+          .map((p) => (
+            <NavItem key={p.path} page={p} count={counts[p.path]} iconOnly={iconOnly} onGo={onGo} />
+          ))}
+      </ul>
+    </Fragment>
+  ));
+}
+
+export function useSignOut() {
+  const { auth } = useSession();
+  return () => void auth.signOut();
+}
+
+function Me({ folded }: { folded?: boolean }) {
+  const { t } = useI18n();
+  const user = useUser();
+  const signOut = useSignOut();
+  return (
+    <div className="me">
+      <span className="avatar" aria-hidden>
+        {user.initials}
+      </span>
+      {!folded && (
+        <div>
+          <b className="clip" dir="auto">{user.displayName}</b>
+          <small className="clip">{user.role === 'superAdmin' && user.email ? user.email : t(roleKey[user.role])}</small>
+        </div>
+      )}
+      <button type="button" className="dots" aria-label={t('signOut')} title={t('signOut')} onClick={signOut}>
+        <SignOutIcon size={20} weight="bold" className="flip" aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+function Sidebar({ onFind }: { onFind: () => void }) {
+  const { t, pick } = useI18n();
+  const s = useSettings();
+  const [folded, setFolded] = useState(() => readPref('folded') === '1');
+  useEffect(() => {
+    document.querySelector('.frame')?.classList.toggle('folded', folded);
+  }, [folded]);
+  const label = t(folded ? 'sidebarExpand' : 'sidebarCollapse');
+  return (
+    <header className="side">
+      <div className="brand">
+        <span className="mono" aria-hidden>
+          S
+        </span>
+        {!folded && (
+          <div>
+            <b className="clip" dir="auto">Smart Secretariat</b>
+            <small className="clip">{pick(s.ministryFr, s.ministryAr)}</small>
+          </div>
+        )}
+        <button
+          type="button"
+          className="fold"
+          aria-label={label}
+          title={label}
+          aria-expanded={!folded}
+          onClick={() => {
+            writePref('folded', folded ? '0' : '1');
+            setFolded(!folded);
+          }}
+        >
+          <SidebarSimpleIcon size={19} weight="bold" className="flip" aria-hidden />
+        </button>
+      </div>
+      <button type="button" className="find" aria-label={t('searchButton')} onClick={onFind}>
+        <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+        {!folded && (
+          <>
+            {t('searchButton')}
+            <kbd>Ctrl K</kbd>
+          </>
+        )}
+      </button>
+      {!folded && <OfficeSwitch />}
+      <nav className="nav" aria-label={t('webMainNav')} style={folded ? undefined : { marginBlockStart: 4 }}>
+        <Pages iconOnly={folded} />
+      </nav>
+      <div className="side-foot">
+        {!folded && <LanguageSwitch wide />}
+        <Me folded={folded} />
+      </div>
+    </header>
+  );
+}
+
+function PhoneTabs({ onFind }: { onFind: () => void }) {
+  const { t } = useI18n();
+  const user = useUser();
+  const pages = usePages();
+  const counts = useNavCounts();
+  const { pathname } = useLocation();
+  const [menu, setMenu] = useState(false);
+  const tabs = phoneTabs(pages, user.role);
+  const away = !tabs.some((p) => p.path === pathname);
+  return (
+    <>
+      <nav className="tabs" aria-label={t('webMainNav')}>
+        {tabs.map((p) => (
+          <NavLink key={p.path} to={p.path} end>
+            {({ isActive }) => (
+              <>
+                <span className="ico">
+                  <p.icon size={24} weight={isActive ? 'fill' : 'bold'} aria-hidden />
+                  {!!counts[p.path]?.count && (
+                    <span className="dot-badge" aria-hidden>
+                      {counts[p.path].count}
+                    </span>
+                  )}
+                </span>
+                {t(p.short)}
+              </>
+            )}
+          </NavLink>
+        ))}
+        <button type="button" aria-haspopup="dialog" aria-current={away ? 'page' : undefined} onClick={() => setMenu(true)}>
+          <ListIcon size={24} weight="bold" aria-hidden />
+          {t('menu')}
+        </button>
+      </nav>
+      {menu && (
+        <Dialog title={t('menu')} onClose={() => setMenu(false)}>
+          <button
+            type="button"
+            className="find"
+            onClick={() => {
+              setMenu(false);
+              onFind();
+            }}
+          >
+            <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+            {t('searchButton')}
+          </button>
+          <OfficeSwitch />
+          <nav className="nav" aria-label={t('webMenuAll')} style={{ marginBlock: 10 }}>
+            <Pages onGo={() => setMenu(false)} />
+          </nav>
+          <div className="side-foot">
+            <LanguageSwitch wide />
+            <Me />
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+export function Shell() {
+  const { t } = useI18n();
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+  const [finding, setFinding] = useState(false);
+  useEffect(() => {
+    // A new page starts at its top, and keyboards and readers start in it.
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    main.current?.focus({ preventScroll: true });
+  }, [pathname]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (!document.querySelector('dialog[open]')) setFinding(true);
+      }
+    };
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, []);
+  return (
+    <div className="frame">
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        {t('webSkip')}
+      </a>
+      <Sidebar onFind={() => setFinding(true)} />
+      <main className="main" id="main" ref={main} tabIndex={-1}>
+        <Outlet />
+      </main>
+      <PhoneTabs onFind={() => setFinding(true)} />
+      {finding && <Finder onClose={() => setFinding(false)} />}
+    </div>
+  );
+}
