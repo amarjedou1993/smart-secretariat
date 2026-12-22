@@ -201,7 +201,7 @@ class SummonCard extends ConsumerWidget {
                     if (person != null)
                       Text(
                         ar ? person.titleAr : person.titleFr,
-                        style: text.bodyMedium?.copyWith(color: Palette.gold),
+                        style: text.bodyMedium?.copyWith(color: Palette.muted),
                       ),
                     const SizedBox(height: Space.s),
                     Wrap(

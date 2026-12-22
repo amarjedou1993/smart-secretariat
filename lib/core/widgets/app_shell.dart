@@ -497,7 +497,7 @@ class AppShell extends ConsumerWidget {
                         padding: MediaQuery.paddingOf(context).copyWith(
                           bottom:
                               MediaQuery.paddingOf(context).bottom +
-                              _BottomNav._barHeight +
+                              _BottomNav.space +
                               8,
                         ),
                       ),
@@ -744,7 +744,7 @@ double pageEndPadding(BuildContext context) {
   final phoneBar =
       !inside && MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
   return MediaQuery.paddingOf(context).bottom +
-      (phoneBar ? _BottomNav._barHeight + 8 : 0) +
+      (phoneBar ? _BottomNav.space + 8 : 0) +
       Space.xl;
 }
 
@@ -823,8 +823,10 @@ class _PhoneHeader extends StatelessWidget {
                 onTap: action!.onPressed,
                 child: Tooltip(
                   message: action!.label,
-                  child: SizedBox.square(
-                    dimension: 48,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    padding: const EdgeInsets.all(2),
                     child: Material(
                       color: Palette.ink,
                       shape: const CircleBorder(),
@@ -1532,7 +1534,7 @@ class _UserCard extends ConsumerWidget {
                     roleName(l, user.role).replaceAll('-', '\u2011'),
                     style: text.bodySmall?.copyWith(
                       fontSize: 13,
-                      color: Palette.gold,
+                      color: Palette.muted,
                     ),
                     maxLines: 1,
                   ),
@@ -1567,7 +1569,11 @@ class _BottomNav extends ConsumerWidget {
   final List<NavDest> dests;
   final int selected;
 
-  static const _barHeight = 64.0;
+  /// Apple's floating tab bar: a capsule with air on every side.
+  static const _barHeight = 62.0;
+
+  /// The bar and the air under it.
+  static const space = _barHeight + Space.sm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1612,52 +1618,63 @@ class _BottomNav extends ConsumerWidget {
             HapticFeedback.selectionClick();
             onTap();
           },
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Mockup: the active tab is the filled icon in ink, no bar.
-              AnimatedScale(
-                duration: const Duration(milliseconds: 360),
-                curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
-                scale: on ? 1.08 : 1,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    leading ??
-                        Icon(
-                          on ? selectedIcon : icon,
-                          size: 25,
-                          color: on ? Palette.gold : Palette.muted,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              // From see-through grey, so nothing flashes black.
+              color: on
+                  ? Palette.innerHigh
+                  : Palette.innerHigh.withValues(alpha: 0),
+              borderRadius: BorderRadius.circular(Radii.chip),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // The active tab: filled icon and name in blue, on grey.
+                AnimatedScale(
+                  duration: const Duration(milliseconds: 360),
+                  curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
+                  scale: on ? 1.04 : 1,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      leading ??
+                          Icon(
+                            on ? selectedIcon : icon,
+                            size: 24,
+                            color: on ? Palette.gold : Palette.text,
+                          ),
+                      if (count != null && count.count > 0)
+                        PositionedDirectional(
+                          top: -6,
+                          end: -12,
+                          child: NavBadge(count: count, compact: true),
+                        )
+                      else if (dot)
+                        const PositionedDirectional(
+                          top: -1,
+                          end: -1,
+                          child: _Dot(),
                         ),
-                    if (count != null && count.count > 0)
-                      PositionedDirectional(
-                        top: -6,
-                        end: -12,
-                        child: NavBadge(count: count, compact: true),
-                      )
-                    else if (dot)
-                      const PositionedDirectional(
-                        top: -1,
-                        end: -1,
-                        child: _Dot(),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 4),
-              ExcludeSemantics(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                    color: on ? Palette.gold : Palette.muted,
+                    ],
                   ),
                 ),
-              ),
-            ],
+                const Padding(padding: EdgeInsets.only(top: 2)),
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: on ? Palette.gold : Palette.text,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1666,35 +1683,55 @@ class _BottomNav extends ConsumerWidget {
     // Solid, not frosted: a blur under the bar re-filters the page on every
     // scroll frame, and at 90 % opacity it barely showed anyway.
     return RepaintBoundary(
-      child: DecoratedBox(
+      child: Container(
+        // The page melts away under the bar instead of showing through.
         decoration: BoxDecoration(
-          color: Palette.card,
-          border: Border(top: BorderSide(color: Palette.stroke)),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0, .6],
+            colors: [
+              _pageColor(context).withValues(alpha: 0),
+              _pageColor(context),
+            ],
+          ),
         ),
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: _barHeight,
-            child: Row(
-              children: [
-                for (var i = 0; i < shown.length; i++)
+          child: Align(
+            heightFactor: 1,
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 560),
+              height: _barHeight,
+              margin: const EdgeInsets.fromLTRB(
+                Space.m,
+                Space.sm,
+                Space.m,
+                Space.sm,
+              ),
+              padding: const EdgeInsets.all(3),
+              decoration: floatDecoration(shadow: Elevation.bar),
+              child: Row(
+                children: [
+                  for (var i = 0; i < shown.length; i++)
+                    item(
+                      icon: shown[i].icon,
+                      selectedIcon: shown[i].selectedIcon,
+                      label: shown[i].short ?? shown[i].label,
+                      on: shown[i].path == here,
+                      count: counts[shown[i].path],
+                      onTap: () => context.go(shown[i].path),
+                    ),
                   item(
-                    icon: shown[i].icon,
-                    selectedIcon: shown[i].selectedIcon,
-                    label: shown[i].short ?? shown[i].label,
-                    on: shown[i].path == here,
-                    count: counts[shown[i].path],
-                    onTap: () => context.go(shown[i].path),
+                    icon: PhosphorIconsBold.list,
+                    selectedIcon: PhosphorIconsBold.list,
+                    label: l.menu,
+                    on: overflowSelected,
+                    dot: menuWaits,
+                    onTap: () => _openAccountSheet(context, shownPaths, here),
                   ),
-                item(
-                  icon: PhosphorIconsBold.list,
-                  selectedIcon: PhosphorIconsFill.list,
-                  label: l.menu,
-                  on: overflowSelected,
-                  dot: menuWaits,
-                  onTap: () => _openAccountSheet(context, shownPaths, here),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1858,12 +1895,18 @@ class HeaderTools extends StatelessWidget {
   const HeaderTools({super.key});
 
   @override
-  Widget build(BuildContext context) => const Row(
-    mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Stack(
     children: [
-      LookButton(),
-      SizedBox(width: Space.s),
-      NoticeBell(),
+      // One capsule for both, as Apple groups the buttons of a bar.
+      Positioned.fill(
+        top: 2,
+        bottom: 2,
+        child: DecoratedBox(decoration: floatDecoration()),
+      ),
+      const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [LookButton(bare: true), NoticeBell(bare: true)],
+      ),
     ],
   );
 }
@@ -1871,7 +1914,10 @@ class HeaderTools extends StatelessWidget {
 /// Round header button showing the current look (sun, moon, half or
 /// device). A tap opens a small menu of the four choices.
 class LookButton extends ConsumerWidget {
-  const LookButton({super.key});
+  const LookButton({super.key, this.bare = false});
+
+  /// Inside a capsule that already draws the white ground.
+  final bool bare;
 
   static IconData iconOf(LookMode m) => switch (m) {
     LookMode.auto => PhosphorIconsBold.circleHalf,
@@ -1910,6 +1956,7 @@ class LookButton extends ConsumerWidget {
       ],
       builder: (context, toggle) => RoundIconButton(
         icon: iconOf(mode),
+        bare: bare,
         tooltip: '${l.lookTitle} · ${name(mode)}',
         onPressed: toggle,
       ),
@@ -2039,6 +2086,20 @@ class Pill extends StatelessWidget {
   }
 }
 
+/// A list under a bar that stays in place (tabs, sections): the page title
+/// keeps its size while it scrolls, so it never fades over that bar.
+class UnderBar extends StatelessWidget {
+  const UnderBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: (_) => true,
+        child: child,
+      );
+}
+
 /// Rounded search field used above lists.
 class SearchField extends StatelessWidget {
   const SearchField({
@@ -2048,8 +2109,11 @@ class SearchField extends StatelessWidget {
     required this.onChanged,
     this.width = 380,
     this.autofocus = false,
+    this.onWhite = false,
   });
 
+  /// Inside a white box or sheet: the field is grey instead of white.
+  final bool onWhite;
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String> onChanged;
@@ -2060,7 +2124,8 @@ class SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
-      // Apple's search field: a soft grey well, no edge and no shadow.
+      // Apple's search field: a capsule 44 high, white with a hairline on
+      // the grey page, grey on a white sheet, never a shadow.
       child: TextField(
         controller: controller,
         autofocus: autofocus,
@@ -2073,7 +2138,7 @@ class SearchField extends StatelessWidget {
           hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
           prefixIcon: Icon(
             PhosphorIconsBold.magnifyingGlass,
-            color: Palette.muted,
+            color: Palette.text,
             size: 18,
           ),
           suffixIcon: controller.text.isEmpty
@@ -2090,11 +2155,13 @@ class SearchField extends StatelessWidget {
                     onChanged('');
                   },
                 ),
-          fillColor: Palette.innerHigh,
+          fillColor: onWhite ? Palette.innerHigh : Palette.card,
           hoverColor: Colors.transparent,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          border: _searchEdge(Colors.transparent),
-          enabledBorder: _searchEdge(Colors.transparent),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
+          enabledBorder: _searchEdge(
+            onWhite ? Colors.transparent : Palette.edge,
+          ),
           focusedBorder: _searchEdge(Palette.ink, 1.6),
         ),
       ),
@@ -2103,7 +2170,7 @@ class SearchField extends StatelessWidget {
 
   static OutlineInputBorder _searchEdge(Color c, [double w = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
+        borderRadius: BorderRadius.circular(Radii.chip),
         borderSide: BorderSide(color: c, width: w),
       );
 }
@@ -2238,7 +2305,11 @@ class _TableFrameState extends State<TableFrame> {
                               padding: const EdgeInsetsDirectional.only(
                                 start: Space.m,
                               ),
-                              child: Divider(height: 1, color: Palette.line),
+                              child: Divider(
+                                height: 1,
+                                color: Palette.line,
+                                endIndent: Space.m,
+                              ),
                             ),
                             itemBuilder: (context, i) => InkWell(
                               onTap: onTapRow == null
@@ -2356,12 +2427,12 @@ class Pager extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: i == page ? Palette.gold : Colors.transparent,
+                    color: i == page ? Palette.ink : Colors.transparent,
                   ),
                   child: Text(
                     '${i + 1}',
                     style: text.labelLarge?.copyWith(
-                      color: i == page ? Palette.night : Palette.text,
+                      color: i == page ? Palette.onInk : Palette.text,
                     ),
                   ),
                 ),
@@ -2445,34 +2516,15 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
   }
 }
 
-/// The colour of a window's icon: its subject's, as on the pages.
-BoxTone _toneOf(IconData icon) => switch (icon) {
-  PhosphorIconsBold.calendarDots ||
-  PhosphorIconsBold.calendarPlus ||
-  PhosphorIconsBold.calendarBlank ||
-  PhosphorIconsBold.calendarCheck ||
-  PhosphorIconsBold.calendarX ||
-  PhosphorIconsBold.clock ||
-  PhosphorIconsBold.clockClockwise => BoxTone.agenda,
-  PhosphorIconsBold.signature ||
-  PhosphorIconsBold.arrowUUpLeft => BoxTone.folders,
-  PhosphorIconsBold.clipboardText ||
-  PhosphorIconsBold.microphone ||
-  PhosphorIconsBold.megaphoneSimple ||
-  PhosphorIconsBold.speakerHigh => BoxTone.instructions,
-  PhosphorIconsBold.userPlus => BoxTone.waiting,
-  PhosphorIconsBold.usersFour ||
-  PhosphorIconsBold.usersThree ||
-  PhosphorIconsBold.user ||
-  PhosphorIconsBold.buildings ||
-  PhosphorIconsBold.bank => BoxTone.people,
-  PhosphorIconsBold.check || PhosphorIconsBold.sealCheck => BoxTone.done,
-  _ => BoxTone.progress,
-};
-
 /// A window with a form: its title and ✕ on top, the fields in white on
 /// Apple's grouped grey, and the buttons always in reach below.
 class FormDialog extends StatelessWidget {
+  /// The main button of a window carries its word alone, as on Apple's
+  /// sheets.
+  static Widget _plain(Widget a) => a is PillButton && a.kind == PillKind.gold
+      ? PillButton(label: a.label, onPressed: a.onPressed, expand: a.expand)
+      : a;
+
   const FormDialog({
     super.key,
     required this.title,
@@ -2480,7 +2532,6 @@ class FormDialog extends StatelessWidget {
     required this.child,
     this.actions = const [],
     this.maxWidth = 560,
-    this.tone,
   });
 
   final String title;
@@ -2489,23 +2540,27 @@ class FormDialog extends StatelessWidget {
   final List<Widget> actions;
   final double maxWidth;
 
-  /// Colour of the icon; by default its subject's.
-  final BoxTone? tone;
-
   @override
   Widget build(BuildContext context) {
     final phone = isPhoneWidth(context);
     final side = phone ? Space.m : Space.l;
+    // The ✕ is the way out: no « Annuler » nor « Fermer » below.
+    final l = AppLocalizations.of(context);
+    final actions = [
+      for (final a in this.actions.map(_plain))
+        if (!(a is PillButton &&
+            a.kind != PillKind.gold &&
+            (a.label == l.close ||
+                (a.label == l.cancel && this.actions.length > 1))))
+          a,
+    ];
     return SheetFrame(
       maxWidth: maxWidth,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeader(
-            title: title,
-            leading: ToneIcon(icon, tone ?? _toneOf(icon), size: 32),
-          ),
+          SheetHeader(title: title),
           Flexible(
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(side, Space.s, side, Space.m),
@@ -2806,24 +2861,20 @@ class _BackArrow extends StatelessWidget {
       if (!navHistory.canGoBack) return const SizedBox.shrink();
       final rtl = Localizations.localeOf(context).languageCode == 'ar';
       return Padding(
-        padding: const EdgeInsetsDirectional.only(end: 14, top: 2),
+        padding: const EdgeInsetsDirectional.only(end: Space.sm),
         child: Pressable(
           radius: 999,
           semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
           onTap: navHistory.back,
           child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Palette.card,
-              border: Border.all(color: Palette.stroke),
-              boxShadow: Elevation.card,
-            ),
+            width: 44,
+            height: 44,
+            margin: const EdgeInsets.all(2),
+            decoration: floatDecoration(),
             child: Icon(
-              rtl ? PhosphorIconsBold.arrowRight : PhosphorIconsBold.arrowLeft,
+              rtl ? PhosphorIconsBold.caretRight : PhosphorIconsBold.caretLeft,
               size: 20,
-              color: Palette.gold,
+              color: Palette.text,
             ),
           ),
         ),
@@ -3005,7 +3056,7 @@ class NavBadge extends StatelessWidget {
         ? Palette.urgent
         : (count.urgent ? Palette.urgentSoft : Palette.innerHigh);
     final ink = compact
-        ? Palette.onInk
+        ? Palette.onStatus
         : (count.urgent ? Palette.urgent : Palette.muted);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),

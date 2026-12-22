@@ -15,7 +15,7 @@ class Frieze extends StatelessWidget {
 
   final double height;
   final Color? _color;
-  Color get color => _color ?? Palette.gold;
+  Color get color => _color ?? Palette.brand;
   final double opacity;
 
   /// Ivoire & encre (21 December 2026) has no ornament: the frieze keeps
@@ -84,7 +84,7 @@ class OrnamentDivider extends StatelessWidget {
 
   final double width;
   final Color? _color;
-  Color get color => _color ?? Palette.gold;
+  Color get color => _color ?? Palette.brand;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(

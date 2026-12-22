@@ -95,6 +95,7 @@ class _PeoplePickState extends State<PeoplePick> {
                         thickness: 1,
                         color: Palette.line,
                         indent: Space.m + 40 + Space.sm,
+                        endIndent: Space.m,
                       ),
                     _PickLine(
                       leading: GoldAvatar(
@@ -218,6 +219,7 @@ class OrgansPick extends StatelessWidget {
                   thickness: 1,
                   color: Palette.line,
                   indent: Space.m + 40 + Space.sm,
+                  endIndent: Space.m,
                 ),
               _PickLine(
                 leading: OrganMonogram(organ: o, size: 40),

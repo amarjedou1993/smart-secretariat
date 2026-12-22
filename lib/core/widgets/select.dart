@@ -129,7 +129,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
         suffixIcon: AnimatedRotation(
           turns: open ? .5 : 0,
           duration: const Duration(milliseconds: 200),
-          child: const Icon(PhosphorIconsBold.caretDown, size: 18),
+          child: const Icon(PhosphorIconsBold.caretUpDown, size: 18),
         ),
         contentPadding: widget.dense
             ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
@@ -237,7 +237,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                     color: Scheme.current.isDark ? Palette.inner : Palette.card,
                     borderRadius: BorderRadius.circular(Radii.menu),
                     border: Border.all(color: Palette.edge),
-                    boxShadow: Elevation.lifted,
+                    boxShadow: Elevation.menu,
                   ),
                   child: _OptionList<T>(
                     options: widget.options,
@@ -334,6 +334,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
             child: SearchField(
               controller: _search,
               autofocus: !sheet,
+              onWhite: !sheet,
               width: double.infinity,
               hint:
                   widget.searchHint ??
@@ -359,6 +360,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                   height: 1,
                   thickness: 1,
                   indent: Space.m,
+                  endIndent: Space.m,
                   color: Palette.line,
                 ),
                 itemBuilder: (context, i) => _line(text, shown[i]),
@@ -416,7 +418,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                 ),
               ),
               if (on)
-                Icon(PhosphorIconsBold.check, size: 18, color: Palette.accent),
+                Icon(PhosphorIconsBold.check, size: 18, color: Palette.gold),
             ],
           ),
         ),

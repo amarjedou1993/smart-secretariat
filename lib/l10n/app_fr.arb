@@ -2308,5 +2308,10 @@
   "postsToConfirm": "{count, plural, one{1 poste à confirmer} other{{count} postes à confirmer}}",
   "@postsToConfirm": {"placeholders":{"count":{"type":"int"}}},
   "servicesTitle": "Services",
-  "postLabel": "Poste officiel"
+  "postLabel": "Poste officiel",
+  "speechTitle": "Discours",
+  "removeContact": "Retirer ce contact",
+  "agendaViewYear": "Année",
+  "previousYear": "Année précédente",
+  "nextYear": "Année suivante"
 }

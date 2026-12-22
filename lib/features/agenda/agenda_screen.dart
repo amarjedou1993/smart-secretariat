@@ -78,12 +78,16 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   bool get _week => _view == 'week';
   bool get _month => _view == 'month';
 
+  /// Twelve small months, as when Apple's Calendar steps back.
+  bool get _year => _view == 'year';
+
   /// +1 when the day moved forward, -1 back: the phone list slides that way.
   int _direction = 0;
 
   void _setView(String v) {
     HapticFeedback.selectionClick();
-    AgendaPref.set(v);
+    // The year is a way to jump, not a page to come back to.
+    if (v != 'year') AgendaPref.set(v);
     setState(() {
       _view = v;
       _selectedId = null;
@@ -94,7 +98,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     _direction = days.sign;
     final d = _day ?? _today;
     // The month view turns whole months.
-    _day = _month
+    _day = _year
+        ? DateTime(d.year + days.sign, d.month, 1)
+        : _month
         ? DateTime(d.year, d.month + days.sign, 1)
         : d.add(Duration(days: days));
     _selectedId = null;
@@ -246,6 +252,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             builder: (context, box) {
               final byDay =
                   !_month &&
+                  !_year &&
                   box.maxWidth >= 920 &&
                   !(_week && box.maxWidth >= _weekMin);
               final step = byDay ? 1 : 7;
@@ -255,7 +262,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   monthName[0].toUpperCase() + monthName.substring(1);
               if (box.maxWidth < 600) {
                 return _PhoneBar(
-                  title: latinDigits(monthTitle),
+                  title: _year ? '${day.year}' : latinDigits(monthTitle),
+                  onTitle: _year ? null : () => _setView('year'),
                   view: _view == 'week' ? 'day' : _view,
                   onView: _setView,
                   onPrevious: () => _step(-7),
@@ -271,10 +279,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     child: _WeekNavigator(
                       weekStart: weekStart,
                       day: byDay ? day : null,
-                      monthLabel: _month
+                      year: _year,
+                      monthLabel: _year
+                          ? '${day.year}'
+                          : _month
                           ? monthName[0].toUpperCase() + monthName.substring(1)
                           : null,
-                      isCurrentWeek: _month
+                      isCurrentWeek: _year
+                          ? day.year == today.year
+                          : _month
                           ? day.year == today.year && day.month == today.month
                           : byDay
                           ? day == today
@@ -331,312 +344,335 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           ),
         ),
       ],
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final wide = box.maxWidth >= 920;
-          final phone = box.maxWidth < 600;
-          if (_month && phone) {
-            return PageListView(
-              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-              children: [
-                GestureDetector(
-                  onHorizontalDragEnd: (e) {
-                    final v = e.primaryVelocity ?? 0;
-                    if (v.abs() < 300) return;
-                    final rtl = Directionality.of(context) == TextDirection.rtl;
-                    _step((v < 0) != rtl ? 1 : -1);
-                  },
-                  child: MonthGrid(
-                    key: ValueKey(gridStart),
-                    month: day,
-                    today: today,
-                    selected: day,
-                    items: monthItems,
-                    onOpenDay: _select,
-                  ),
-                ),
-                const SizedBox(height: Space.m),
-                _DayHeading(day: day, items: dayItems, trailing: filter),
-                const SizedBox(height: Space.sm),
-                _DayList(
-                  flat: true,
-                  prayer: ref.watch(prayerOfDayProvider(day)),
-                  items: dayItems,
-                  isToday: day == today,
-                  onOpen: (a) => _openDetails(context, a, canEdit),
-                  loading: loading,
-                ),
-              ],
-            );
-          }
-          if (_month) {
-            return Padding(
-              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-              child: MonthGrid(
-                key: ValueKey(gridStart),
-                month: day,
-                today: today,
-                selected: day,
-                items: monthItems,
-                onOpenDay: (d) {
-                  _select(d);
-                  _setView('day');
-                },
-              ),
-            );
-          }
-          if (_week && box.maxWidth >= _weekMin) {
-            return Padding(
-              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-              child: _WeekGrid(
-                key: ValueKey(weekStart),
-                weekStart: weekStart,
-                today: today,
-                items: [
-                  for (final a in week)
-                    if (a.status != AppointmentStatus.cancelled) a,
-                ],
-                onOpenDay: (d) {
-                  _select(d);
-                  _setView('day');
-                },
-                onOpen: (a) => showAppointmentDetails(
-                  context,
-                  a,
-                  canEdit: canEdit,
-                  onMoved: (d) => _select(_dateOf(d)),
-                ),
-                onMove: canEdit ? moveTo : null,
-                onResize: canEdit ? resizeTo : null,
-              ),
-            );
-          }
-          final strip = _WeekStrip(
-            weekStart: weekStart,
-            selected: day,
-            today: today,
-            items: week,
-            onSelect: _select,
-          );
-          final short = MediaQuery.sizeOf(context).height < 520;
-          final dayBody = GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onHorizontalDragEnd: (e) {
-              final v = e.primaryVelocity ?? 0;
-              if (v.abs() < 300) return;
-              final rtl = Directionality.of(context) == TextDirection.rtl;
-              _step((v < 0) != rtl ? 1 : -1);
-            },
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              switchInCurve: Curves.easeOutCubic,
-              switchOutCurve: Curves.easeInCubic,
-              layoutBuilder: (current, previous) => Stack(
-                alignment: Alignment.topCenter,
-                children: [...previous, ?current],
-              ),
-              transitionBuilder: (child, a) {
-                final incoming = child.key == ValueKey(day);
-                final dx = .08 * _direction * (incoming ? 1 : -1);
-                return FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(
-                    textDirection: Directionality.of(context),
-                    position: Tween(
-                      begin: Offset(dx, 0),
-                      end: Offset.zero,
-                    ).animate(a),
-                    child: child,
-                  ),
-                );
+      child: _TodayOver(
+        label: l.today,
+        onTap: day == today && !_year
+            ? null
+            : () {
+                if (_year) _setView('month');
+                _select(today);
               },
-              child:
-                  phone &&
-                      _view != 'list' &&
-                      !short &&
-                      !loading &&
-                      !failedEmpty(weekAsync)
-                  ? Padding(
-                      key: ValueKey(day),
-                      padding: const EdgeInsets.only(bottom: Space.m),
-                      child: _DayTimeline(
-                        day: day,
-                        isToday: day == today,
-                        items: dayItems,
-                        selectedId: null,
-                        onSelect: (a) => _openDetails(context, a, canEdit),
-                        onMove: canEdit ? moveTo : null,
-                        onCreateAt: canEdit
-                            ? (t) => showAppointmentEditor(context, start: t)
-                            : null,
-                      ),
-                    )
-                  : _DayList(
-                      key: ValueKey(day),
-                      prayer: ref.watch(prayerOfDayProvider(day)),
-                      items: dayItems,
-                      isToday: day == today,
-                      onOpen: (a) => _openDetails(context, a, canEdit),
-                      cancelledCount: cancelledCount,
-                      loading: loading,
-                      onRetry: failedEmpty(weekAsync)
-                          ? () => ref.invalidate(weekAgendaProvider(weekStart))
-                          : null,
-                      showCancelled: _showCancelled,
-                      onToggleCancelled: () =>
-                          setState(() => _showCancelled = !_showCancelled),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final wide = box.maxWidth >= 920;
+            final phone = box.maxWidth < 600;
+            if (_year) {
+              return YearGrid(
+                year: day.year,
+                today: today,
+                onOpenMonth: (m) {
+                  _select(
+                    m.year == today.year && m.month == today.month ? today : m,
+                  );
+                  _setView('month');
+                },
+              );
+            }
+            if (_month && phone) {
+              return PageListView(
+                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                children: [
+                  GestureDetector(
+                    onHorizontalDragEnd: (e) {
+                      final v = e.primaryVelocity ?? 0;
+                      if (v.abs() < 300) return;
+                      final rtl =
+                          Directionality.of(context) == TextDirection.rtl;
+                      _step((v < 0) != rtl ? 1 : -1);
+                    },
+                    child: MonthGrid(
+                      key: ValueKey(gridStart),
+                      month: day,
+                      today: today,
+                      selected: day,
+                      items: monthItems,
+                      onOpenDay: _select,
                     ),
-            ),
-          );
-          if (!wide && short) {
-            // A phone on its side: the days scroll away with the list, so
-            // the appointments get the whole height.
-            return NestedScrollView(
-              headerSliverBuilder: (context, _) => [
-                SliverToBoxAdapter(
-                  child: Column(
+                  ),
+                  const SizedBox(height: Space.m),
+                  _DayHeading(day: day, items: dayItems, trailing: filter),
+                  const SizedBox(height: Space.sm),
+                  _DayList(
+                    flat: true,
+                    prayer: ref.watch(prayerOfDayProvider(day)),
+                    items: dayItems,
+                    isToday: day == today,
+                    onOpen: (a) => _openDetails(context, a, canEdit),
+                    loading: loading,
+                  ),
+                ],
+              );
+            }
+            if (_month) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                child: MonthGrid(
+                  key: ValueKey(gridStart),
+                  month: day,
+                  today: today,
+                  selected: day,
+                  items: monthItems,
+                  onOpenDay: (d) {
+                    _select(d);
+                    _setView('day');
+                  },
+                ),
+              );
+            }
+            if (_week && box.maxWidth >= _weekMin) {
+              return Padding(
+                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                child: _WeekGrid(
+                  key: ValueKey(weekStart),
+                  weekStart: weekStart,
+                  today: today,
+                  items: [
+                    for (final a in week)
+                      if (a.status != AppointmentStatus.cancelled) a,
+                  ],
+                  onOpenDay: (d) {
+                    _select(d);
+                    _setView('day');
+                  },
+                  onOpen: (a) => showAppointmentDetails(
+                    context,
+                    a,
+                    canEdit: canEdit,
+                    onMoved: (d) => _select(_dateOf(d)),
+                  ),
+                  onMove: canEdit ? moveTo : null,
+                  onResize: canEdit ? resizeTo : null,
+                ),
+              );
+            }
+            final strip = _WeekStrip(
+              weekStart: weekStart,
+              selected: day,
+              today: today,
+              items: week,
+              onSelect: _select,
+            );
+            final short = MediaQuery.sizeOf(context).height < 520;
+            final dayBody = GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (e) {
+                final v = e.primaryVelocity ?? 0;
+                if (v.abs() < 300) return;
+                final rtl = Directionality.of(context) == TextDirection.rtl;
+                _step((v < 0) != rtl ? 1 : -1);
+              },
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, ?current],
+                ),
+                transitionBuilder: (child, a) {
+                  final incoming = child.key == ValueKey(day);
+                  final dx = .08 * _direction * (incoming ? 1 : -1);
+                  return FadeTransition(
+                    opacity: a,
+                    child: SlideTransition(
+                      textDirection: Directionality.of(context),
+                      position: Tween(
+                        begin: Offset(dx, 0),
+                        end: Offset.zero,
+                      ).animate(a),
+                      child: child,
+                    ),
+                  );
+                },
+                child:
+                    phone &&
+                        _view != 'list' &&
+                        !short &&
+                        !loading &&
+                        !failedEmpty(weekAsync)
+                    ? Padding(
+                        key: ValueKey(day),
+                        padding: const EdgeInsets.only(bottom: Space.m),
+                        child: _DayTimeline(
+                          day: day,
+                          isToday: day == today,
+                          items: dayItems,
+                          selectedId: null,
+                          onSelect: (a) => _openDetails(context, a, canEdit),
+                          onMove: canEdit ? moveTo : null,
+                          onCreateAt: canEdit
+                              ? (t) => showAppointmentEditor(context, start: t)
+                              : null,
+                        ),
+                      )
+                    : _DayList(
+                        key: ValueKey(day),
+                        prayer: ref.watch(prayerOfDayProvider(day)),
+                        items: dayItems,
+                        isToday: day == today,
+                        onOpen: (a) => _openDetails(context, a, canEdit),
+                        cancelledCount: cancelledCount,
+                        loading: loading,
+                        onRetry: failedEmpty(weekAsync)
+                            ? () =>
+                                  ref.invalidate(weekAgendaProvider(weekStart))
+                            : null,
+                        showCancelled: _showCancelled,
+                        onToggleCancelled: () =>
+                            setState(() => _showCancelled = !_showCancelled),
+                      ),
+              ),
+            );
+            if (!wide && short) {
+              // A phone on its side: the days scroll away with the list, so
+              // the appointments get the whole height.
+              return NestedScrollView(
+                headerSliverBuilder: (context, _) => [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        strip,
+                        const SizedBox(height: Space.s),
+                        _ProtocolLine(day: day),
+                      ],
+                    ),
+                  ),
+                ],
+                body: dayBody,
+              );
+            }
+            if (!wide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  strip,
+                  SizedBox(
+                    height: MediaQuery.sizeOf(context).height < 520
+                        ? Space.s
+                        : Space.m,
+                  ),
+                  _ProtocolLine(day: day),
+                  // Phones turned sideways keep the room for the list.
+                  if (MediaQuery.sizeOf(context).height >= 560) ...[
+                    _DayHeading(
+                      day: day,
+                      items: dayItems,
+                      // Only where the header has no filter of its own.
+                      trailing: MediaQuery.sizeOf(context).width < 600
+                          ? filter
+                          : null,
+                    ),
+                    const SizedBox(height: Space.sm),
+                  ],
+                  Expanded(child: dayBody),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ProtocolLine(day: day),
+                Expanded(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      strip,
-                      const SizedBox(height: Space.s),
-                      _ProtocolLine(day: day),
+                      Expanded(
+                        // The card ends above the window's edge (or the tab
+                        // bar), never cut by it.
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: pageEndPadding(context),
+                          ),
+                          child: _DayTimeline(
+                            key: ValueKey(day),
+                            day: day,
+                            isToday: day == today,
+                            items: dayItems,
+                            selectedId: _selectedId,
+                            onSelect: (a) => setState(() => _selectedId = a.id),
+                            onMove: canEdit ? moveTo : null,
+                            onResize: canEdit ? resizeTo : null,
+                            onCreateAt: canEdit
+                                ? (t) async {
+                                    final a = await showAppointmentEditor(
+                                      context,
+                                      start: t,
+                                    );
+                                    if (a != null) {
+                                      setState(() => _selectedId = a.id);
+                                    }
+                                  }
+                                : null,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: Space.l),
+                      SizedBox(
+                        width: box.maxWidth >= 1200 ? 380 : 320,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 260),
+                          switchInCurve: Curves.easeOutCubic,
+                          layoutBuilder: (current, previous) => Stack(
+                            alignment: Alignment.topCenter,
+                            children: [...previous, ?current],
+                          ),
+                          child: selected == null
+                              ? SingleChildScrollView(
+                                  key: const ValueKey('summary'),
+                                  padding: EdgeInsets.only(
+                                    bottom: pageEndPadding(context),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      _Panel(
+                                        padding: Space.card,
+                                        child: _MiniMonth(
+                                          selected: day,
+                                          today: today,
+                                          busy: {
+                                            for (final a in week)
+                                              if (a.status !=
+                                                  AppointmentStatus.cancelled)
+                                                _dateOf(a.start),
+                                          },
+                                          onSelect: _select,
+                                        ),
+                                      ),
+                                      const SizedBox(height: Space.m),
+                                      _DaySummary(
+                                        day: day,
+                                        items: dayItems,
+                                        onSelect: (a) =>
+                                            setState(() => _selectedId = a.id),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : SingleChildScrollView(
+                                  key: ValueKey(selected.id),
+                                  padding: EdgeInsets.only(
+                                    bottom: pageEndPadding(context),
+                                  ),
+                                  child: AppointmentDetails(
+                                    appointment: selected,
+                                    canEdit: canEdit,
+                                    onClose: () =>
+                                        setState(() => _selectedId = null),
+                                    onMoved: (a) => setState(() {
+                                      _day = _dateOf(a);
+                                    }),
+                                  ),
+                                ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ],
-              body: dayBody,
             );
-          }
-          if (!wide) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                strip,
-                SizedBox(
-                  height: MediaQuery.sizeOf(context).height < 520
-                      ? Space.s
-                      : Space.m,
-                ),
-                _ProtocolLine(day: day),
-                // Phones turned sideways keep the room for the list.
-                if (MediaQuery.sizeOf(context).height >= 560) ...[
-                  _DayHeading(
-                    day: day,
-                    items: dayItems,
-                    // Only where the header has no filter of its own.
-                    trailing: MediaQuery.sizeOf(context).width < 600
-                        ? filter
-                        : null,
-                  ),
-                  const SizedBox(height: Space.sm),
-                ],
-                Expanded(child: dayBody),
-              ],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _ProtocolLine(day: day),
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      // The card ends above the window's edge (or the tab
-                      // bar), never cut by it.
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          bottom: pageEndPadding(context),
-                        ),
-                        child: _DayTimeline(
-                          key: ValueKey(day),
-                          day: day,
-                          isToday: day == today,
-                          items: dayItems,
-                          selectedId: _selectedId,
-                          onSelect: (a) => setState(() => _selectedId = a.id),
-                          onMove: canEdit ? moveTo : null,
-                          onResize: canEdit ? resizeTo : null,
-                          onCreateAt: canEdit
-                              ? (t) async {
-                                  final a = await showAppointmentEditor(
-                                    context,
-                                    start: t,
-                                  );
-                                  if (a != null) {
-                                    setState(() => _selectedId = a.id);
-                                  }
-                                }
-                              : null,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: Space.l),
-                    SizedBox(
-                      width: box.maxWidth >= 1200 ? 380 : 320,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 260),
-                        switchInCurve: Curves.easeOutCubic,
-                        layoutBuilder: (current, previous) => Stack(
-                          alignment: Alignment.topCenter,
-                          children: [...previous, ?current],
-                        ),
-                        child: selected == null
-                            ? SingleChildScrollView(
-                                key: const ValueKey('summary'),
-                                padding: EdgeInsets.only(
-                                  bottom: pageEndPadding(context),
-                                ),
-                                child: Column(
-                                  children: [
-                                    _Panel(
-                                      padding: Space.card,
-                                      child: _MiniMonth(
-                                        selected: day,
-                                        today: today,
-                                        busy: {
-                                          for (final a in week)
-                                            if (a.status !=
-                                                AppointmentStatus.cancelled)
-                                              _dateOf(a.start),
-                                        },
-                                        onSelect: _select,
-                                      ),
-                                    ),
-                                    const SizedBox(height: Space.m),
-                                    _DaySummary(
-                                      day: day,
-                                      items: dayItems,
-                                      onSelect: (a) =>
-                                          setState(() => _selectedId = a.id),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : SingleChildScrollView(
-                                key: ValueKey(selected.id),
-                                padding: EdgeInsets.only(
-                                  bottom: pageEndPadding(context),
-                                ),
-                                child: AppointmentDetails(
-                                  appointment: selected,
-                                  canEdit: canEdit,
-                                  onClose: () =>
-                                      setState(() => _selectedId = null),
-                                  onMoved: (a) => setState(() {
-                                    _day = _dateOf(a);
-                                  }),
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
+          },
+        ),
       ),
     );
   }
@@ -686,6 +722,7 @@ class _WeekNavigator extends StatelessWidget {
     required this.weekStart,
     this.day,
     this.monthLabel,
+    this.year = false,
     required this.isCurrentWeek,
     required this.onPrevious,
     required this.onNext,
@@ -699,6 +736,9 @@ class _WeekNavigator extends StatelessWidget {
 
   /// Set in the month view: « Décembre 2026 ».
   final String? monthLabel;
+
+  /// The arrows turn years.
+  final bool year;
   final bool isCurrentWeek;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
@@ -740,7 +780,9 @@ class _WeekNavigator extends StatelessWidget {
             icon: rtl
                 ? PhosphorIconsBold.caretRight
                 : PhosphorIconsBold.caretLeft,
-            tooltip: monthLabel != null
+            tooltip: year
+                ? l.previousYear
+                : monthLabel != null
                 ? l.previousMonth
                 : (day != null ? l.previousDay : l.previousWeek),
             onPressed: onPrevious,
@@ -750,7 +792,9 @@ class _WeekNavigator extends StatelessWidget {
             icon: rtl
                 ? PhosphorIconsBold.caretLeft
                 : PhosphorIconsBold.caretRight,
-            tooltip: monthLabel != null
+            tooltip: year
+                ? l.nextYear
+                : monthLabel != null
                 ? l.nextMonth
                 : (day != null ? l.nextDay : l.nextWeek),
             onPressed: onNext,
@@ -877,7 +921,7 @@ class _WeekStrip extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSel
-                            ? Palette.onInk
+                            ? (isToday ? Palette.onStatus : Palette.onInk)
                             : isToday
                             ? _now
                             : Palette.text,
@@ -1473,7 +1517,7 @@ class _NowLine extends ConsumerWidget {
                   fontSize: 13,
                   height: 1.2,
                   fontWeight: FontWeight.w700,
-                  color: Palette.onInk,
+                  color: Palette.onStatus,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -1732,7 +1776,7 @@ class _DaySummary extends ConsumerWidget {
         children: [
           Text(
             date[0].toUpperCase() + date.substring(1),
-            style: text.labelSmall?.copyWith(color: Palette.gold),
+            style: text.labelSmall?.copyWith(color: Palette.muted),
           ),
           SizedBox(height: Space.s),
           Text(l.appointmentsCount(active.length), style: text.headlineMedium),
@@ -2624,7 +2668,11 @@ class _PhoneBar extends StatelessWidget {
     required this.onNext,
     required this.onPrint,
     this.onCreate,
+    this.onTitle,
   });
+
+  /// Steps back to the year.
+  final VoidCallback? onTitle;
   final String title;
   final String view;
   final bool month;
@@ -2637,6 +2685,7 @@ class _PhoneBar extends StatelessWidget {
   static IconData _icon(String v) => switch (v) {
     'list' => PhosphorIconsBold.listBullets,
     'month' => PhosphorIconsBold.calendarDots,
+    'year' => PhosphorIconsBold.gridNine,
     _ => PhosphorIconsBold.rows,
   };
 
@@ -2648,8 +2697,16 @@ class _PhoneBar extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: 48, height: 48),
       padding: EdgeInsets.zero,
       tooltip: back
-          ? (month ? l.previousMonth : l.previousWeek)
-          : (month ? l.nextMonth : l.nextWeek),
+          ? (view == 'year'
+                ? l.previousYear
+                : month
+                ? l.previousMonth
+                : l.previousWeek)
+          : (view == 'year'
+                ? l.nextYear
+                : month
+                ? l.nextMonth
+                : l.nextWeek),
       onPressed: back ? onPrevious : onNext,
       icon: Icon(
         back != rtl
@@ -2662,15 +2719,25 @@ class _PhoneBar extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              title,
-              maxLines: 1,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: boxTitleSize(context),
-                fontWeight: FontWeight.w700,
+          child: Semantics(
+            button: onTitle != null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTitle,
+              child: SizedBox(
+                height: 48,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: boxTitleSize(context),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -2684,6 +2751,7 @@ class _PhoneBar extends StatelessWidget {
               ('day', l.agendaViewDay),
               ('list', l.agendaViewList),
               ('month', l.agendaViewMonth),
+              ('year', l.agendaViewYear),
             ])
               AppMenuItem(
                 label: name,
@@ -2737,10 +2805,10 @@ class _ViewSwitch extends StatelessWidget {
     final value = view == 'list' || (!withWeek && view == 'week')
         ? 'day'
         : view;
-    final n = withWeek ? 3 : 2;
+    final n = withWeek ? 4 : 3;
     // Segmented fills its width: give it one.
     return SizedBox(
-      width: n * (iconsOnly ? 52.0 : 112.0),
+      width: n * (iconsOnly ? 52.0 : 104.0),
       child: Segmented<String>(
         value: value,
         iconsOnly: iconsOnly,
@@ -2754,6 +2822,7 @@ class _ViewSwitch extends StatelessWidget {
             l.agendaViewMonth,
             icon: PhosphorIconsBold.calendarDots,
           ),
+          Segment('year', l.agendaViewYear, icon: PhosphorIconsBold.gridNine),
         ],
       ),
     );
@@ -2918,7 +2987,7 @@ class _MiniMonthState extends State<_MiniMonth> {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: sel
-                        ? Palette.night
+                        ? (today ? Palette.onStatus : Palette.onInk)
                         : (outside
                               ? Palette.placeholder
                               : (today ? _now : Palette.text)),
@@ -3173,12 +3242,6 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: _now,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: _now.withValues(alpha: 0.6),
-                                            blurRadius: 10,
-                                          ),
-                                        ],
                                       ),
                                     ),
                                     Expanded(
@@ -3486,7 +3549,7 @@ class _WeekHead extends StatelessWidget {
                   fontFamily: Fonts.serif,
                   fontSize: 21,
                   height: 1,
-                  color: today ? Palette.night : Palette.text,
+                  color: today ? Palette.onStatus : Palette.text,
                   fontFeatures: const [FontFeature.liningFigures()],
                 ),
               ),
@@ -3724,7 +3787,7 @@ class _PrayerBlock extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Palette.border),
-          color: Palette.gold.withValues(alpha: .05),
+          color: Palette.text.withValues(alpha: .05),
         ),
         clipBehavior: Clip.antiAlias,
         child: CustomPaint(
@@ -3737,7 +3800,7 @@ class _PrayerBlock extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(PhosphorIconsBold.mosque, size: 18, color: Palette.gold),
+                Icon(PhosphorIconsBold.mosque, size: 18, color: Palette.muted),
                 const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(
@@ -3746,7 +3809,7 @@ class _PrayerBlock extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
-                      color: Palette.gold,
+                      color: Palette.muted,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -3766,7 +3829,7 @@ class _HatchPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Palette.gold.withValues(alpha: .07)
+      ..color = Palette.text.withValues(alpha: .07)
       ..strokeWidth = 1;
     for (var x = -size.height; x < size.width; x += 12) {
       canvas.drawLine(
@@ -3837,6 +3900,51 @@ class _CategoryFilter extends ConsumerWidget {
         badge: hidden.length,
         onPressed: toggle,
       ),
+    );
+  }
+}
+
+/// Apple's floating « Aujourd'hui »: on phones, the way back to today
+/// stands over the page as soon as another day is open.
+class _TodayOver extends StatelessWidget {
+  const _TodayOver({required this.label, required this.child, this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isPhoneWidth(context)) return child;
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        if (onTap != null)
+          PositionedDirectional(
+            start: 0,
+            bottom: pageEndPadding(context),
+            child: Semantics(
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: Container(
+                  constraints: const BoxConstraints(
+                    minHeight: 48,
+                    minWidth: 48,
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                  alignment: Alignment.center,
+                  decoration: floatDecoration(),
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(color: Palette.gold),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

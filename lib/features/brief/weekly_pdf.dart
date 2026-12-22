@@ -20,6 +20,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show latinDigits;
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
+import '../reception/reception_ui.dart' show RoundIconButton;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -866,26 +867,21 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
         children: [
           Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
-              phone ? Space.m : Space.l,
+              Space.sm,
               phone ? 16 : Space.sm,
-              phone ? Space.xs : Space.sm,
+              Space.sm,
               Space.s,
             ),
             child: Row(
               children: [
-                if (!phone) ...[
-                  const ToneIcon(
-                    PhosphorIconsBold.newspaper,
-                    BoxTone.progress,
-                    size: 32,
-                  ),
-                  const SizedBox(width: Space.sm),
-                ],
+                const SheetClose(),
+                const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(
                     phone ? widget.shortTitle(l) : widget.title(l),
+                    textAlign: phone ? TextAlign.center : TextAlign.start,
                     style: text.titleLarge?.copyWith(
-                      fontSize: 21,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,
@@ -906,14 +902,10 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                   const SizedBox(width: Space.s),
                 ],
                 if (phone)
-                  IconButton.filled(
+                  RoundIconButton(
+                    icon: PhosphorIconsBold.printer,
                     tooltip: l.reportPrint,
-                    style: IconButton.styleFrom(
-                      backgroundColor: Palette.gold,
-                      foregroundColor: Palette.night,
-                    ),
                     onPressed: () => _print(fileName),
-                    icon: const Icon(PhosphorIconsBold.printer, size: 20),
                   )
                 else
                   PillButton(
@@ -922,8 +914,6 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                     icon: const Icon(PhosphorIconsBold.printer, size: 20),
                     onPressed: () => _print(fileName),
                   ),
-                const SizedBox(width: Space.s),
-                const SheetClose(),
               ],
             ),
           ),
@@ -957,7 +947,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(color: Palette.gold),
+                    CircularProgressIndicator(color: Palette.brand),
                     const SizedBox(height: Space.m),
                     Text(l.reportPreparing, style: text.bodyMedium),
                   ],

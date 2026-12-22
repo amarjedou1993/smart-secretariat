@@ -118,8 +118,7 @@ class _GrantsDialogState extends ConsumerState<_GrantsDialog> {
                     ])
                       Material(
                         type: MaterialType.transparency,
-                        child: SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
+                        child: SwitchRow(
                           secondary: Icon(icon, color: Palette.text),
                           title: Text(title, style: text.titleSmall),
                           subtitle: Text(hint, style: text.bodySmall),

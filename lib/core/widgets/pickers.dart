@@ -356,38 +356,54 @@ class DateTimeField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final v = value;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.field),
-        child: InputDecorator(
-          isEmpty: v == null,
-          decoration: InputDecoration(
-            labelText: label ?? '${l.dateLabel} · ${l.timeLabel}',
-            prefixIcon: const Icon(PhosphorIconsBold.calendarBlank, size: 20),
-            suffixIcon: v != null && onClear != null
-                ? IconButton(
-                    tooltip: l.clearDate,
-                    onPressed: onClear,
-                    icon: Icon(
-                      PhosphorIconsBold.x,
-                      size: 16,
-                      color: Palette.muted,
+    // Apple's Calendar: the name at the start, the date in a grey pill.
+    return Container(
+      decoration: cardDecoration(context),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsetsDirectional.only(
+                start: Space.m,
+                end: Space.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label ?? '${l.dateLabel} · ${l.timeLabel}',
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
-                  )
-                : Icon(
-                    PhosphorIconsBold.caretDown,
-                    size: 18,
-                    color: Palette.muted,
                   ),
+                  const SizedBox(width: Space.s),
+                  if (v == null)
+                    Icon(
+                      PhosphorIconsBold.calendarBlank,
+                      size: 20,
+                      color: Palette.gold,
+                    )
+                  else
+                    ValuePill(dayAndTime(context, v)),
+                  if (v == null) const SizedBox(width: Space.xs),
+                  if (v != null && onClear != null)
+                    IconButton(
+                      tooltip: l.clearDate,
+                      onPressed: onClear,
+                      icon: Icon(
+                        PhosphorIconsFill.xCircle,
+                        size: 20,
+                        color: Palette.muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-          child: v == null
-              ? const SizedBox(height: 24)
-              : Text(
-                  dayAndTime(context, v),
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
         ),
       ),
     );

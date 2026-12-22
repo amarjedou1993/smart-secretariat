@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
 
@@ -93,7 +94,7 @@ class GroupedItem extends StatelessWidget {
       children: [
         if (index > 0)
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: Space.m),
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: Divider(height: 1, thickness: 1, color: Palette.line),
           ),
         child,
@@ -125,11 +126,9 @@ BoxDecoration cardDecoration(
     return BoxDecoration(
       color: Palette.boxOuter,
       borderRadius: BorderRadius.circular(cardRadius(context)),
-      // A fine line and a soft shade together, so every box stands out.
-      border: Border.all(
-        color: borderColor ?? Palette.edge,
-        width: borderWidth,
-      ),
+      // By day the white alone sets it apart, as on Apple's screens; by
+      // night a hairline helps on the black page.
+      border: boxEdge(borderColor, borderWidth),
       boxShadow: shadow ? Elevation.card : null,
     );
   }
@@ -143,6 +142,11 @@ BoxDecoration cardDecoration(
     boxShadow: shadow ? Elevation.card : null,
   );
 }
+
+Border? boxEdge([Color? color, double width = 1]) =>
+    color == null && !Scheme.current.isDark
+    ? null
+    : Border.all(color: color ?? Palette.boxEdge, width: width);
 
 /// A titled section. In the boxed look the title sits inside a box that
 /// holds the section; otherwise the heading stands above its content as
@@ -185,47 +189,46 @@ class BoxSection extends StatelessWidget {
         ],
       );
     }
-    if (!rows) {
-      // Tiles: their title sits on the page and they are its boxes.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-            child: heading,
-          ),
-          const SizedBox(height: Space.sm),
+    // The title always stands on the page, over its white box, as in
+    // Apple's Reminders; the box holds only its rows.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: heading,
+        ),
+        SizedBox(height: tallHeading ? 0 : Space.sm),
+        if (rows)
+          Container(
+            decoration: cardDecoration(context),
+            clipBehavior: Clip.antiAlias,
+            child: BoxLevel(
+              level: BoxLevel.of(context) + 1,
+              rows: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [child, ?footer],
+              ),
+            ),
+          )
+        else ...[
           child,
           ?footer,
         ],
-      );
-    }
-    return Container(
-      decoration: cardDecoration(context),
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.only(
-        top: tallHeading ? Space.xs : Space.m,
-        bottom: Space.xs,
-      ),
-      child: BoxLevel(
-        level: BoxLevel.of(context) + 1,
-        rows: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              child: heading,
-            ),
-            SizedBox(height: tallHeading ? 0 : Space.xs),
-            child,
-            ?footer,
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
+
+/// What floats over the page (round buttons, their capsules, the tab bar):
+/// white, a hairline, a small shade.
+BoxDecoration floatDecoration({List<BoxShadow>? shadow}) => BoxDecoration(
+  color: Palette.floating,
+  borderRadius: BorderRadius.circular(Radii.chip),
+  border: Border.all(color: Palette.edge),
+  boxShadow: shadow ?? Elevation.floating,
+);
 
 /// Adapts an existing card decoration to the boxed look: concentric
 /// corners, and a card inside a box becomes a flat, lighter inner box
@@ -239,7 +242,7 @@ BoxDecoration boxed(BuildContext context, BoxDecoration d) {
   final plainFill = d.gradient == null || d.gradient == Elevation.fill;
   return BoxDecoration(
     borderRadius: BorderRadius.circular(cardRadius(context)),
-    border: plainEdge ? Border.all(color: Palette.edge) : d.border,
+    border: plainEdge ? boxEdge() : d.border,
     color: plainFill ? Palette.boxOuter : null,
     gradient: plainFill ? null : d.gradient,
     boxShadow: d.boxShadow,
@@ -573,7 +576,7 @@ class DetailBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty && child == null) return const SizedBox.shrink();
-    return Container(
+    final box = Container(
       clipBehavior: Clip.antiAlias,
       decoration: cardDecoration(context),
       child: BoxLevel(
@@ -581,22 +584,13 @@ class DetailBox extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (title != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.m,
-                  Space.m,
-                  Space.m,
-                  Space.xs,
-                ),
-                child: GroupTitle(title!, count: count),
-              ),
             for (final (i, r) in rows.indexed) ...[
               if (i > 0)
                 Divider(
                   height: 1,
                   thickness: 1,
                   indent: indent,
+                  endIndent: Space.m,
                   color: Palette.line,
                 ),
               r,
@@ -606,7 +600,46 @@ class DetailBox extends StatelessWidget {
         ),
       ),
     );
+    if (title == null) return box;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.m,
+            Space.s,
+            Space.m,
+            Space.s,
+          ),
+          child: BoxLabel(title!, count: count),
+        ),
+        box,
+      ],
+    );
   }
+}
+
+/// The quiet grey name over a box of a window or of the settings.
+class BoxLabel extends StatelessWidget {
+  const BoxLabel(this.label, {super.key, this.count});
+  final String label;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Text(
+      count == null ? label : '$label  $count',
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontSize: 17,
+        height: 1.25,
+        fontWeight: FontWeight.w600,
+        color: Palette.muted,
+      ),
+    ),
+  );
 }
 
 /// One fact of a [DetailBox]: a small grey name over its value, as on an
@@ -716,8 +749,7 @@ class FieldGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      decoration: cardDecoration(context)
-          .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+      decoration: cardDecoration(context),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: theme.copyWith(
@@ -744,7 +776,8 @@ class FieldGroup extends StatelessWidget {
                   height: 1,
                   thickness: 1,
                   color: Palette.line,
-                  indent: 20, // where the fields' text starts
+                  indent: Space.m, // where the fields' text starts
+                  endIndent: Space.m,
                 ),
               c,
             ],
@@ -775,15 +808,14 @@ class SwitchBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Container(
-      decoration: cardDecoration(context)
-          .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+      decoration: cardDecoration(context),
       clipBehavior: Clip.antiAlias,
       child: Material(
         type: MaterialType.transparency,
-        child: SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(
+        child: SwitchRow(
+          padding: const EdgeInsets.symmetric(
             horizontal: Space.m,
-            vertical: Space.xs,
+            vertical: Space.sm,
           ),
           value: value,
           onChanged: onChanged,
@@ -796,4 +828,244 @@ class SwitchBox extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A line with Apple's switch at its end; the whole line turns it.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.title,
+    this.subtitle,
+    this.secondary,
+    this.padding = const EdgeInsets.symmetric(vertical: Space.sm),
+  });
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? secondary;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      toggled: value,
+      enabled: onChanged != null,
+      child: InkWell(
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: padding,
+            child: Row(
+              children: [
+                if (secondary != null) ...[
+                  secondary!,
+                  const SizedBox(width: Space.sm),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      title,
+                      if (subtitle != null) ...[
+                        const SizedBox(height: Space.xs),
+                        subtitle!,
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.sm),
+                AppSwitch(value: value, enabled: onChanged != null),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Apple's switch: a wide white knob in a green capsule. The green and the
+/// grey are deeper than Apple's, so both states show at 3:1.
+class AppSwitch extends StatelessWidget {
+  const AppSwitch({super.key, required this.value, this.enabled = true});
+  final bool value;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final time = still ? Duration.zero : const Duration(milliseconds: 240);
+    return Opacity(
+      opacity: enabled ? 1 : .45,
+      child: AnimatedContainer(
+        duration: time,
+        width: 56,
+        height: 28,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: value ? Palette.switchOn : Palette.switchOff,
+          borderRadius: BorderRadius.circular(Radii.chip),
+        ),
+        child: AnimatedAlign(
+          duration: time,
+          curve: Curves.easeOutCubic,
+          alignment: value
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: Container(
+            width: 34,
+            height: 24,
+            decoration: BoxDecoration(
+              color: BoxTone.onFill,
+              borderRadius: BorderRadius.circular(Radii.chip),
+              boxShadow: Elevation.floating,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A line of a box that opens something: a coloured icon, its name, a word
+/// of help or its current [value], and the chevron.
+class ActionRow extends StatelessWidget {
+  const ActionRow({
+    super.key,
+    required this.title,
+    required this.onTap,
+    this.icon,
+    this.tone,
+    this.subtitle,
+    this.value,
+  });
+  final String title;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final BoxTone? tone;
+  final String? subtitle;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.m,
+                  vertical: Space.sm,
+                ),
+                child: Row(
+                  children: [
+                    if (icon != null) ...[
+                      ToneIcon(
+                        icon!,
+                        tone ?? BoxTone.progress,
+                        size: subtitle == null ? 28 : 40,
+                      ),
+                      const SizedBox(width: Space.sm),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: text.titleMedium?.copyWith(
+                              fontWeight: subtitle == null
+                                  ? FontWeight.w500
+                                  : FontWeight.w600,
+                            ),
+                          ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: Space.xs),
+                            Text(subtitle!, style: text.bodySmall),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (value != null) ...[
+                      const SizedBox(width: Space.sm),
+                      ValuePill(value!),
+                    ],
+                    if (value == null) ...[
+                      const SizedBox(width: Space.sm),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? PhosphorIconsBold.caretLeft
+                            : PhosphorIconsBold.caretRight,
+                        size: 16,
+                        color: Palette.placeholder,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A date or a time one can change, in its grey pill (Apple's Calendar).
+class ValuePill extends StatelessWidget {
+  const ValuePill(this.value, {super.key});
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 36,
+    alignment: Alignment.center,
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+    decoration: BoxDecoration(
+      color: Palette.fill,
+      borderRadius: BorderRadius.circular(Radii.chip),
+    ),
+    child: Text(
+      value,
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w500,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
+}
+
+/// The name over a field or a row of choices of a form, set in like the
+/// words inside the box below it.
+class FormLabel extends StatelessWidget {
+  const FormLabel(this.label, {super.key});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.m),
+    child: BoxLabel(label),
+  );
+}
+
+/// A heading that stands on the page over its boxes.
+class PageHeading extends StatelessWidget {
+  const PageHeading(this.child, {super.key});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.m),
+    child: child,
+  );
 }

@@ -53,16 +53,16 @@ class Segmented<T> extends StatelessWidget {
     final still = MediaQuery.disableAnimationsOf(context);
     return Container(
       decoration: BoxDecoration(
-        // Apple's segmented control: a grey track one step off the page,
-        // and a thumb lighter than it by day and by night.
-        color: Scheme.current.isDark ? Palette.inner : Palette.innerHigh,
-        borderRadius: BorderRadius.circular(Radii.button + 1),
-        border: Border.all(color: Palette.border),
+        // Apple's segmented control: a white capsule with a hairline, and a
+        // grey capsule under the chosen word.
+        color: Palette.floating,
+        borderRadius: BorderRadius.circular(Radii.chip),
+        border: Border.all(color: Palette.edge),
       ),
       child: LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth / segments.length;
-          final size = _fontSize(context, w);
+          final (size, icons) = _fit(context, w);
           return Stack(
             children: [
               if (index >= 0 && box.maxWidth.isFinite)
@@ -77,11 +77,10 @@ class Segmented<T> extends StatelessWidget {
                   height: height - 6,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Radii.button - 2),
+                      borderRadius: BorderRadius.circular(Radii.chip),
                       color: Scheme.current.isDark
                           ? Palette.thumb
-                          : Palette.card,
-                      boxShadow: Elevation.card,
+                          : Palette.innerHigh,
                     ),
                   ),
                 ),
@@ -89,7 +88,13 @@ class Segmented<T> extends StatelessWidget {
                 children: [
                   for (final s in segments)
                     Expanded(
-                      child: _segment(context, s, s.value == value, size),
+                      child: _segment(
+                        context,
+                        s,
+                        s.value == value,
+                        size,
+                        icons,
+                      ),
                     ),
                 ],
               ),
@@ -101,12 +106,18 @@ class Segmented<T> extends StatelessWidget {
   }
 
   /// One size for the whole control: a long label makes them all a little
-  /// smaller, and wraps on two lines rather than shrink out of step.
-  double _fontSize(BuildContext context, double width) {
-    if (iconsOnly || !width.isFinite) return 14;
+  /// smaller, then drops every icon, and only then wraps on two lines. The
+  /// icons stay or go together.
+  (double, bool) _fit(BuildContext context, double width) {
+    if (iconsOnly || !width.isFinite) return (14, true);
     final scale = MediaQuery.textScalerOf(context);
     final room = width - 6 - 2 * Space.s;
-    for (final size in const [14.0, 13.0]) {
+    for (final (size, icons) in const [
+      (14.0, true),
+      (13.0, true),
+      (14.0, false),
+      (13.0, false),
+    ]) {
       var fits = true;
       for (final s in segments) {
         final p = TextPainter(
@@ -122,15 +133,22 @@ class Segmented<T> extends StatelessWidget {
           textScaler: scale,
           maxLines: 1,
         )..layout();
-        if (p.width + (s.icon == null ? 0 : 16 + Space.xs) > room) fits = false;
+        if (p.width + (s.icon == null || !icons ? 0 : 16 + Space.xs) > room)
+          fits = false;
         p.dispose();
       }
-      if (fits) return size;
+      if (fits) return (size, icons);
     }
-    return 13;
+    return (13, false);
   }
 
-  Widget _segment(BuildContext context, Segment<T> s, bool on, double size) {
+  Widget _segment(
+    BuildContext context,
+    Segment<T> s,
+    bool on,
+    double size,
+    bool icons,
+  ) {
     final color = on ? Palette.text : Palette.muted;
     return Semantics(
       button: true,
@@ -160,8 +178,9 @@ class Segmented<T> extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      if (s.icon != null) Icon(s.icon, size: 16, color: color),
-                      if (s.icon != null && !iconsOnly)
+                      if (s.icon != null && icons)
+                        Icon(s.icon, size: 16, color: color),
+                      if (s.icon != null && icons && !iconsOnly)
                         const SizedBox(width: Space.xs),
                       if (!iconsOnly || s.icon == null)
                         _Grow(

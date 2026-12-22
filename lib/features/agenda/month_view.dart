@@ -6,7 +6,9 @@ import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../../core/widgets/ui.dart' show BoxTone, cardDecoration, isolate;
+import '../../core/widgets/app_shell.dart' show pageEndPadding;
+import '../../core/widgets/ui.dart'
+    show BoxTone, PageListView, cardDecoration, isolate;
 import '../../core/widgets/urgency.dart' show appointmentColor;
 import '../reception/reception_ui.dart';
 
@@ -17,7 +19,7 @@ DateTime monthGridStart(DateTime month) {
 }
 
 /// The month at a glance, like Apple Calendar: six rows of seven days, a
-/// few appointments per day as soft chips (dots on phones), « + n » for the
+/// few appointments per day as soft chips (short bars on phones), « + n » for the
 /// rest. A tap opens that day.
 class MonthGrid extends ConsumerWidget {
   const MonthGrid({
@@ -94,7 +96,7 @@ class MonthGrid extends ConsumerWidget {
               if (!compact) Divider(height: 1, color: Palette.line),
               _MonthRows(
                 compact: compact,
-                height: weeks * 52,
+                height: weeks * 56,
                 child: Column(
                   children: [
                     for (var w = 0; w < weeks; w++)
@@ -205,12 +207,13 @@ class _DayCell extends StatelessWidget {
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
-              // Phones: Apple's bare grid, no lines.
+              // Phones: only a hairline between the weeks, as in Apple's
+              // Calendar.
               border: BorderDirectional(
                 end: lastColumn || compact
                     ? BorderSide.none
                     : BorderSide(color: Palette.line),
-                bottom: lastRow || compact
+                bottom: lastRow
                     ? BorderSide.none
                     : BorderSide(color: Palette.line),
               ),
@@ -258,7 +261,7 @@ class _DayCell extends StatelessWidget {
                               : FontWeight.w500,
                           color:
                               (isToday && !compact) || (isSelected && compact)
-                              ? Palette.onInk
+                              ? (isToday ? Palette.onStatus : Palette.onInk)
                               : isToday
                               ? BoxTone.agenda.ink
                               : (inMonth ? Palette.text : Palette.placeholder),
@@ -273,11 +276,11 @@ class _DayCell extends StatelessWidget {
                         children: [
                           for (final a in items.take(3))
                             Container(
-                              width: 5,
+                              width: 10,
                               height: 5,
                               margin: const EdgeInsets.symmetric(horizontal: 1),
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(3),
                                 color: appointmentColor(
                                   a,
                                   categories[a.categoryId],
@@ -355,4 +358,148 @@ class _Chip extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The year: twelve small months, the current one in red. A tap opens the
+/// month.
+class YearGrid extends StatelessWidget {
+  const YearGrid({
+    super.key,
+    required this.year,
+    required this.today,
+    required this.onOpenMonth,
+  });
+  final int year;
+  final DateTime today;
+  final ValueChanged<DateTime> onOpenMonth;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final cols = box.maxWidth >= 1000
+          ? 4
+          : box.maxWidth >= 480
+          ? 3
+          : 2;
+      return PageListView(
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+        children: [
+          for (var r = 0; r < 12; r += cols) ...[
+            if (r > 0) const SizedBox(height: Space.sm),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var c = 0; c < cols; c++) ...[
+                  if (c > 0) const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: _SmallMonth(
+                      month: DateTime(year, r + c + 1),
+                      today: today,
+                      onTap: () => onOpenMonth(DateTime(year, r + c + 1)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+class _SmallMonth extends StatelessWidget {
+  const _SmallMonth({
+    required this.month,
+    required this.today,
+    required this.onTap,
+  });
+  final DateTime month;
+  final DateTime today;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final name = DateFormat.MMMM(locale).format(month);
+    final current = month.year == today.year && month.month == today.month;
+    final start = monthGridStart(month);
+    final red = BoxTone.agenda.ink;
+    return Semantics(
+      button: true,
+      label: DateFormat.yMMMM(locale).format(month),
+      excludeSemantics: true,
+      child: Container(
+        decoration: cardDecoration(context),
+        clipBehavior: Clip.antiAlias,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(Space.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name[0].toUpperCase() + name.substring(1),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: current ? red : Palette.text,
+                    ),
+                  ),
+                  const SizedBox(height: Space.xs),
+                  for (var w = 0; w < 6; w++)
+                    Row(
+                      children: [
+                        for (var d = 0; d < 7; d++)
+                          Expanded(
+                            child: _day(
+                              DateTime(
+                                start.year,
+                                start.month,
+                                start.day + w * 7 + d,
+                              ),
+                              red,
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _day(DateTime d, Color red) {
+    final here = d.month == month.month;
+    final isToday = here && DateUtils.isSameDay(d, today);
+    return Container(
+      height: 20,
+      alignment: Alignment.center,
+      decoration: isToday
+          ? BoxDecoration(shape: BoxShape.circle, color: red)
+          : null,
+      child: here
+          ? Text(
+              '${d.day}',
+              maxLines: 1,
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                color: isToday
+                    ? Palette.onStatus
+                    : d.weekday >= DateTime.saturday
+                    ? Palette.muted
+                    : Palette.text,
+              ),
+            )
+          : null,
+    );
+  }
 }

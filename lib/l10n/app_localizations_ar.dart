@@ -4305,4 +4305,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get postLabel => 'المنصب الرسمي';
+
+  @override
+  String get speechTitle => 'الخطاب';
+
+  @override
+  String get removeContact => 'إزالة جهة الاتصال';
+
+  @override
+  String get agendaViewYear => 'سنة';
+
+  @override
+  String get previousYear => 'السنة السابقة';
+
+  @override
+  String get nextYear => 'السنة التالية';
 }

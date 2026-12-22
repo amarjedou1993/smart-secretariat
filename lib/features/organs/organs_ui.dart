@@ -51,7 +51,7 @@ class OrganMonogram extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: Fonts.serif,
-              color: Palette.goldLight,
+              color: Palette.text,
               fontSize: size * .38,
               fontWeight: FontWeight.w600,
               letterSpacing: .5,
@@ -103,7 +103,7 @@ class OrganCard extends StatelessWidget {
                       ].join('  ·  '),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(color: Palette.gold),
+                      style: text.bodySmall?.copyWith(color: Palette.muted),
                     ),
                   ],
                   const SizedBox(height: Space.xs),
@@ -237,7 +237,7 @@ class GuestRow extends StatelessWidget {
               if (g.phone != null && g.phone!.isNotEmpty)
                 Text(
                   '\u2066${g.phone!}\u2069',
-                  style: text.labelMedium?.copyWith(color: Palette.gold),
+                  style: text.labelMedium?.copyWith(color: Palette.muted),
                 ),
             ],
           ),
@@ -277,9 +277,9 @@ class OrganChip extends StatelessWidget {
         Space.xs,
       ),
       decoration: BoxDecoration(
-        color: selected ? Palette.gold : Palette.surfaceHigh,
+        color: selected ? Palette.ink : Palette.surfaceHigh,
         borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: selected ? Palette.gold : Palette.stroke),
+        border: Border.all(color: selected ? Palette.ink : Palette.stroke),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -292,14 +292,14 @@ class OrganChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.labelLarge?.copyWith(
-                color: selected ? Palette.night : Palette.text,
+                color: selected ? Palette.onInk : Palette.text,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
           if (selected) ...[
             const SizedBox(width: Space.xs),
-            Icon(PhosphorIconsBold.check, size: 14, color: Palette.night),
+            Icon(PhosphorIconsBold.check, size: 14, color: Palette.onInk),
           ],
         ],
       ),
@@ -468,7 +468,6 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return FormDialog(
       title: widget.existing == null ? l.addOrgan : l.editOrgan,
       icon: PhosphorIconsBold.buildings,
@@ -528,35 +527,34 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.organContacts, style: text.labelMedium),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: BoxLabel(l.organContacts),
+          ),
           const SizedBox(height: Space.s),
           for (var i = 0; i < _contacts.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: Row(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: FieldGroup(
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _contacts[i].$1,
-                      decoration: InputDecoration(
-                        labelText: l.contactName,
-                        isDense: true,
+                  TextField(
+                    controller: _contacts[i].$1,
+                    decoration: InputDecoration(
+                      labelText: l.contactName,
+                      suffixIcon: IconButton(
+                        tooltip: l.removeContact,
+                        onPressed: () => setState(() => _contacts.removeAt(i)),
+                        icon: Icon(
+                          PhosphorIconsFill.minusCircle,
+                          size: 22,
+                          color: Palette.urgent,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: Space.s),
-                  Expanded(
-                    child: TextField(
-                      controller: _contacts[i].$2,
-                      decoration: InputDecoration(
-                        labelText: l.contactTitle,
-                        isDense: true,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => setState(() => _contacts.removeAt(i)),
-                    icon: const Icon(PhosphorIconsBold.x, size: 16),
+                  TextField(
+                    controller: _contacts[i].$2,
+                    decoration: InputDecoration(labelText: l.contactTitle),
                   ),
                 ],
               ),

@@ -82,12 +82,12 @@ class ProtocolDayStrip extends ConsumerWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(PhosphorIconsBold.moonStars, size: 16, color: Palette.gold),
+            Icon(PhosphorIconsBold.moonStars, size: 16, color: Palette.muted),
             const SizedBox(width: Space.s),
             Flexible(
               child: Text(
                 hijriLabel(h, ar: ar),
-                style: text.bodySmall?.copyWith(color: Palette.gold),
+                style: text.bodySmall?.copyWith(color: Palette.muted),
               ),
             ),
           ],
@@ -359,7 +359,7 @@ class _VipFieldsState extends State<VipFields> {
             ],
           ),
           const SizedBox(height: Space.m),
-          Text(l.delegation, style: text.labelMedium),
+          FormLabel(l.delegation),
           Text(l.delegationHint, style: text.bodySmall),
           const SizedBox(height: Space.s),
           for (var i = 0; i < _rows.length; i++)
@@ -455,12 +455,12 @@ class DelegationList extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(PhosphorIconsBold.usersThree, size: 18, color: Palette.gold),
+            Icon(PhosphorIconsBold.usersThree, size: 18, color: Palette.muted),
             const SizedBox(width: Space.s),
             Flexible(
               child: Text(
                 l.delegationCount(members.length),
-                style: text.labelLarge?.copyWith(color: Palette.gold),
+                style: text.labelLarge?.copyWith(color: Palette.muted),
               ),
             ),
           ],
@@ -882,7 +882,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
         children: [
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final k in ProtocolKind.values)
                 ChoiceChip(

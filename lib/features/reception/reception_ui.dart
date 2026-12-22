@@ -129,8 +129,11 @@ class RoundIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.badge,
+    this.bare = false,
   });
 
+  /// Inside a capsule that already draws the white ground.
+  final bool bare;
   final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
@@ -157,13 +160,10 @@ class RoundIconButton extends StatelessWidget {
             onTap: onPressed,
             customBorder: const CircleBorder(),
             child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Palette.border),
-                color: Palette.card,
-              ),
+              width: 44,
+              height: 44,
+              margin: const EdgeInsets.all(2),
+              decoration: bare ? null : floatDecoration(),
               child: Icon(
                 icon,
                 size: 22,
@@ -197,7 +197,7 @@ class RoundIconButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Palette.onInk,
+                color: Palette.onStatus,
                 height: 1,
               ),
             ),

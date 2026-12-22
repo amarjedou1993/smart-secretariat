@@ -44,7 +44,7 @@ class VisitorCategoriesScreen extends ConsumerWidget {
         columns: [
           TCol(l.colCategory, flex: 3),
           TCol(l.priorityLabel, flex: 2, minWidth: 520),
-          TCol(l.alertLabel, flex: 2),
+          TCol(l.alertLabel, flex: 2, end: true),
           TCol(l.colOptions, flex: 3, minWidth: 820),
         ],
         rowCount: items.length,
@@ -223,7 +223,6 @@ class _EditorState extends ConsumerState<_Editor> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     // Each field says what it is missing.
     String? Function(String?) need(String message) =>
         (v) => (v == null || v.trim().isEmpty) ? message : null;
@@ -261,31 +260,27 @@ class _EditorState extends ConsumerState<_Editor> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            FieldGroup(
               children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _fr,
-                    decoration: InputDecoration(labelText: l.nameFrLabel),
-                    validator: need(l.errNameFr),
-                    onChanged: (_) => setState(() {}),
-                  ),
+                TextFormField(
+                  controller: _fr,
+                  decoration: InputDecoration(labelText: l.nameFrLabel),
+                  validator: need(l.errNameFr),
+                  onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(width: Space.m),
-                Expanded(
-                  child: TextFormField(
-                    controller: _ar,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: l.nameArLabel),
-                    validator: need(l.errNameAr),
-                  ),
+                TextFormField(
+                  controller: _ar,
+                  textDirection: TextDirection.rtl,
+                  decoration: InputDecoration(labelText: l.nameArLabel),
+                  validator: need(l.errNameAr),
+                  onChanged: (_) => setState(() {}),
                 ),
               ],
             ),
             const SizedBox(height: Space.l),
             Row(
               children: [
-                Text(l.priorityLabel, style: text.labelMedium),
+                FormLabel(l.priorityLabel),
                 const Spacer(),
                 PriorityDots(value: _priority),
               ],
@@ -299,17 +294,21 @@ class _EditorState extends ConsumerState<_Editor> {
               onChanged: (v) => setState(() => _priority = v.round()),
             ),
             const SizedBox(height: Space.m),
-            Text(l.alertLabel, style: text.labelMedium),
+            FormLabel(l.alertLabel),
             const SizedBox(height: Space.s),
             Container(
-              decoration: cardDecoration(context)
-                  .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+              decoration: cardDecoration(context),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
                   for (final a in AlertStyle.values) ...[
                     if (a.index > 0)
-                      Divider(height: 1, color: Palette.line, indent: Space.m),
+                      Divider(
+                        height: 1,
+                        color: Palette.line,
+                        indent: Space.m,
+                        endIndent: Space.m,
+                      ),
                     _AlertOption(
                       style: a,
                       selected: _alert == a,
@@ -337,11 +336,14 @@ class _EditorState extends ConsumerState<_Editor> {
               onChanged: (v) => setState(() => _notify = v),
               title: l.notifyRescheduleLabel,
             ),
-            const SizedBox(height: Space.m),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CategoryPill(category: preview),
-            ),
+            // What the badge will look like, once it has a name.
+            if (categoryName(context, preview).trim().isNotEmpty) ...[
+              const SizedBox(height: Space.m),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CategoryPill(category: preview),
+              ),
+            ],
           ],
         ),
       ),

@@ -224,7 +224,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                             ),
                             selectedIcon: Icon(
                               PhosphorIconsFill.pushPin,
-                              color: Palette.gold,
+                              color: Palette.brand,
                             ),
                           ),
                           IconButton(
@@ -371,7 +371,7 @@ class _Board extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _Fr(s.ministryFr, size: 21, serif: true, maxLines: 1),
-                          _Ar(s.ministryAr, size: 16, color: Palette.gold),
+                          _Ar(s.ministryAr, size: 16, color: Palette.brand),
                         ],
                       ),
                     ),
@@ -398,12 +398,12 @@ class _Board extends ConsumerWidget {
                   _Fr(
                     hijriLabel(hijri, ar: false),
                     size: 16,
-                    color: Palette.gold,
+                    color: Palette.brand,
                   ),
                   _Ar(
                     hijriLabel(hijri, ar: true),
                     size: 16,
-                    color: Palette.gold,
+                    color: Palette.brand,
                   ),
                 ],
                 for (final e in events.take(1)) ...[
@@ -422,7 +422,7 @@ class _Board extends ConsumerWidget {
                       children: [
                         Icon(
                           protocolIcon(e.day.kind),
-                          color: Palette.gold,
+                          color: Palette.brand,
                           size: 24,
                         ),
                         const SizedBox(width: Space.sm),
@@ -462,7 +462,7 @@ class _Board extends ConsumerWidget {
                       child: _Ar(
                         _ar.wallWelcome,
                         size: 24,
-                        color: Palette.gold,
+                        color: Palette.brand,
                       ),
                     ),
                   ],
@@ -517,7 +517,7 @@ class _Heading extends StatelessWidget {
         if (tone != null)
           ToneIcon(icon!, tone!, size: 48)
         else
-          Icon(icon, size: 24, color: color ?? Palette.gold),
+          Icon(icon, size: 24, color: color ?? Palette.brand),
         const SizedBox(width: Space.sm),
       ],
       if (tone != null)
@@ -547,7 +547,7 @@ class _Heading extends StatelessWidget {
                 child: _Fr(
                   fr.toUpperCase(),
                   size: 14,
-                  color: color ?? Palette.gold,
+                  color: color ?? Palette.brand,
                   weight: FontWeight.w600,
                   maxLines: 1,
                 ),
@@ -558,7 +558,7 @@ class _Heading extends StatelessWidget {
                 child: _Ar(
                   ar,
                   size: 15,
-                  color: color ?? Palette.gold,
+                  color: color ?? Palette.brand,
                   maxLines: 1,
                 ),
               ),
@@ -693,26 +693,26 @@ class _CallCard extends ConsumerWidget {
                                 _officeFr(c.office),
                                 size: 34,
                                 weight: FontWeight.w600,
-                                color: Palette.onInk,
+                                color: Palette.onBrand,
                                 maxLines: 2,
                               ),
                               _Ar(
                                 _officeAr(c.office),
                                 size: 30,
-                                color: Palette.onInk,
+                                color: Palette.onBrand,
                                 maxLines: 1,
                               ),
                               const SizedBox(height: Space.m),
                               _Fr(
                                 _fr.wallProceed,
                                 size: 24,
-                                color: Palette.onInk.withValues(alpha: .78),
+                                color: Palette.onBrand.withValues(alpha: .78),
                                 maxLines: 1,
                               ),
                               _Ar(
                                 _ar.wallProceed,
                                 size: 21,
-                                color: Palette.onInk.withValues(alpha: .78),
+                                color: Palette.onBrand.withValues(alpha: .78),
                                 maxLines: 1,
                               ),
                             ],
@@ -944,7 +944,7 @@ class _Next extends ConsumerWidget {
                             // The next one in ink: the number to watch.
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(Radii.field),
-                              color: i == 0 ? Palette.ink : Palette.inner,
+                              color: i == 0 ? Palette.brand : Palette.inner,
                             ),
                             constraints: const BoxConstraints(minWidth: 80),
                             child: _Fr(
@@ -952,7 +952,7 @@ class _Next extends ConsumerWidget {
                               align: TextAlign.center,
                               size: 30,
                               weight: FontWeight.w600,
-                              color: i == 0 ? Palette.onInk : Palette.text,
+                              color: i == 0 ? Palette.onBrand : Palette.text,
                             ),
                           ),
                       ],
@@ -1039,8 +1039,8 @@ class _ArchFrame extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Palette.gold,
-          Palette.gold,
+          Palette.brand,
+          Palette.brand,
           Palette.accent.withValues(alpha: 0.4),
         ],
       ).createShader(rect);
@@ -1052,7 +1052,7 @@ class _ArchFrame extends CustomPainter {
       _archPath(Size(size.width - 2 * inset, size.height - 2 * inset)),
       gold
         ..strokeWidth = 1
-        ..color = Palette.gold.withValues(alpha: .45),
+        ..color = Palette.brand.withValues(alpha: .45),
     );
     canvas.restore();
   }
@@ -1150,7 +1150,7 @@ class _HeadCaption extends StatelessWidget {
         _Ar(
           person.titleAr,
           size: 14,
-          color: Palette.gold,
+          color: Palette.brand,
           maxLines: 1,
           align: align,
         ),
@@ -1172,7 +1172,7 @@ class _CallFrame extends StatelessWidget {
       ? Container(
           padding: const EdgeInsets.all(Space.xl),
           decoration: BoxDecoration(
-            color: Palette.ink,
+            color: Palette.brand,
             borderRadius: BorderRadius.circular(Radii.box),
             boxShadow: Elevation.lifted,
           ),

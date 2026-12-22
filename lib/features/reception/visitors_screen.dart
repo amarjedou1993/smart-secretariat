@@ -132,48 +132,43 @@ class _Queue extends ConsumerWidget {
       slivers: [
         for (final w in leading) SliverToBoxAdapter(child: w),
         // Boxed look: the queue sits in one box, its cards inside it.
-        _queueBox(context, [
-          if (header)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.m,
-                  0,
-                  Space.m,
-                  Space.xs,
-                ),
-                child: SectionHeading(
-                  tone: BoxTone.waiting,
-                  icon: PhosphorIconsFill.armchair,
-                  label: l.waitingNow,
-                  count: waiting.length,
-                  trailing:
-                      canReorder &&
-                          waiting.length > 1 &&
-                          MediaQuery.sizeOf(context).width >= 600
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              PhosphorIconsBold.arrowsDownUp,
-                              size: 16,
-                              color: Palette.muted,
+        if (header)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.sm),
+              child: SectionHeading(
+                tone: BoxTone.waiting,
+                icon: PhosphorIconsFill.armchair,
+                label: l.waitingNow,
+                count: waiting.length,
+                trailing:
+                    canReorder &&
+                        waiting.length > 1 &&
+                        MediaQuery.sizeOf(context).width >= 600
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            PhosphorIconsBold.arrowsDownUp,
+                            size: 16,
+                            color: Palette.muted,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              l.dragToReorder,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                l.dragToReorder,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                          ],
-                        )
-                      : null,
-                ),
+                          ),
+                        ],
+                      )
+                    : null,
               ),
             ),
+          ),
+        _queueBox(context, [
           if (failedEmpty(visitsAsync))
             SliverToBoxAdapter(
               child: _Frame(
@@ -366,7 +361,7 @@ class VisitCard extends ConsumerWidget {
         if (_ticket(ref, v) case final n?)
           Text(
             l.wallTicket(n),
-            style: text.labelMedium?.copyWith(color: Palette.gold),
+            style: text.labelMedium?.copyWith(color: Palette.text),
           ),
       ],
     );
@@ -399,17 +394,17 @@ class VisitCard extends ConsumerWidget {
           padding: const EdgeInsetsDirectional.only(start: 24),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Radii.card),
-            gradient: LinearGradient(colors: [Palette.gold, Palette.gold]),
+            gradient: LinearGradient(colors: [Palette.ink, Palette.ink]),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(PhosphorIconsBold.signIn, color: Palette.night),
+              Icon(PhosphorIconsBold.signIn, color: Palette.onInk),
               const SizedBox(width: 12),
               Text(
                 l.admit,
                 style: TextStyle(
-                  color: Palette.night,
+                  color: Palette.onInk,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),
@@ -706,7 +701,7 @@ class _VisitDetails extends ConsumerWidget {
                     if (v.organisation != null)
                       Text(
                         isolate(v.organisation!),
-                        style: text.bodyMedium?.copyWith(color: Palette.gold),
+                        style: text.bodyMedium?.copyWith(color: Palette.text),
                       ),
                   ],
                 ),
@@ -854,7 +849,7 @@ class _Position extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: highlight ? Palette.gold : Palette.surfaceHigh,
+                color: highlight ? Palette.ink : Palette.surfaceHigh,
                 border: Border.all(color: Palette.night, width: 2),
               ),
               child: Text(
@@ -863,7 +858,7 @@ class _Position extends StatelessWidget {
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   height: 1,
-                  color: highlight ? Palette.night : Palette.gold,
+                  color: highlight ? Palette.onInk : Palette.gold,
                 ),
               ),
             ),
@@ -879,7 +874,7 @@ Widget _queueBox(BuildContext context, List<Widget> slivers) {
   return DecoratedSliver(
     decoration: cardDecoration(context),
     sliver: SliverPadding(
-      padding: const EdgeInsets.only(top: Space.m, bottom: Space.xs),
+      padding: const EdgeInsets.symmetric(vertical: Space.xs),
       sliver: BoxLevel(
         level: BoxLevel.of(context) + 1,
         rows: true,
@@ -1065,7 +1060,7 @@ class _Inside extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               isolate(visit.organisation!),
-              style: text.bodyMedium?.copyWith(color: Palette.gold),
+              style: text.bodyMedium?.copyWith(color: Palette.text),
             ),
           ),
         const SizedBox(height: Space.s + 4),
@@ -1151,18 +1146,7 @@ class _LiveDotState extends State<_LiveDot>
         builder: (context, _) => Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
-            boxShadow: widget.active
-                ? [
-                    BoxShadow(
-                      color: color.withValues(alpha: .35 + .4 * _c.value),
-                      blurRadius: 4 + 8 * _c.value,
-                    ),
-                  ]
-                : null,
-          ),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
       ),
     );
@@ -1232,7 +1216,12 @@ class _Received extends ConsumerWidget {
                 builder: (context, _, i) => Column(
                   children: [
                     if (i > 0)
-                      Divider(height: 1, color: Palette.line, indent: Space.m),
+                      Divider(
+                        height: 1,
+                        color: Palette.line,
+                        indent: Space.m,
+                        endIndent: Space.m,
+                      ),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Space.m,
@@ -1346,6 +1335,7 @@ class _Expected extends ConsumerWidget {
                             height: 1,
                             color: Palette.line,
                             indent: Space.m,
+                            endIndent: Space.m,
                           ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
@@ -1357,7 +1347,7 @@ class _Expected extends ConsumerWidget {
                               Text(
                                 hm(context, next[i].start),
                                 style: text.titleSmall?.copyWith(
-                                  color: i == 0 ? Palette.gold : Palette.text,
+                                  color: i == 0 ? Palette.text : Palette.text,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],

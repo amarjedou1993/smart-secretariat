@@ -127,7 +127,7 @@ void main() {
       );
       expect(findText('Rendez-vous annulé'), findsOneWidget);
       // Cancelled ones are kept at the end of the « Liste » view.
-      await tester.tap(find.byTooltip('Affichage').first);
+      await tester.tap(find.byIcon(PhosphorIconsBold.rows).first);
       await tester.pumpAndSettle();
       await tester.tap(findText('Liste'));
       await tester.pumpAndSettle();

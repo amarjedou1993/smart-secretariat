@@ -1324,13 +1324,7 @@ class _BannerCardState extends State<_BannerCard>
               color: Palette.card.withValues(alpha: 0.98),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: b.color.withValues(alpha: .7)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  blurRadius: 30,
-                  offset: Offset(0, 12),
-                ),
-              ],
+              boxShadow: Elevation.lifted,
             ),
             padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 14),
             child: Row(

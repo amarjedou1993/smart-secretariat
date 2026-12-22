@@ -100,7 +100,8 @@ bool hasNotifications(Role? role) => role != null && role != Role.wallScreen;
 /// Bell in the page header. Wide: toggles the drop-down panel. Phone:
 /// opens the notifications page.
 class NoticeBell extends ConsumerStatefulWidget {
-  const NoticeBell({super.key});
+  const NoticeBell({super.key, this.bare = false});
+  final bool bare;
 
   @override
   ConsumerState<NoticeBell> createState() => _NoticeBellState();
@@ -170,6 +171,7 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
         child: TapRegion(
           groupId: _group,
           child: RoundIconButton(
+            bare: widget.bare,
             icon: count > 0
                 ? PhosphorIconsBold.bellRinging
                 : PhosphorIconsBold.bell,
@@ -286,7 +288,6 @@ class NotificationList extends ConsumerWidget {
       if (dense) return Column(children: rows);
       return Container(
         margin: const EdgeInsets.only(bottom: Space.s),
-        padding: const EdgeInsets.symmetric(vertical: Space.xs),
         decoration: cardDecoration(context),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -295,7 +296,10 @@ class NotificationList extends ConsumerWidget {
             for (final (k, r) in rows.indexed) ...[
               if (k > 0)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 80),
+                  padding: const EdgeInsetsDirectional.only(
+                    start: 80,
+                    end: Space.m,
+                  ),
                   child: Divider(
                     height: 1,
                     thickness: 1,

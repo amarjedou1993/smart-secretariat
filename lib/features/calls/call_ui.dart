@@ -404,7 +404,7 @@ class _CallPanel extends ConsumerWidget {
 
 /// Text on the red and green call keys: white by day, ink at night (the
 /// night red and green are light).
-Color get _onRed => Palette.onInk;
+Color get _onRed => Palette.onStatus;
 
 /// The call, reduced to a pill at the top while the person works.
 class _CallPill extends ConsumerWidget {
@@ -495,7 +495,7 @@ class _RoundAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = color ?? (selected ? Palette.ink : Palette.inner);
     final fg = color != null
-        ? Palette.onInk
+        ? Palette.onStatus
         : (selected ? Palette.onInk : Palette.text);
     return Semantics(
       button: true,

@@ -49,7 +49,7 @@ class OfficeSwitch extends ConsumerWidget {
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: Space.s),
               decoration: BoxDecoration(
-                color: on ? Palette.gold : Colors.transparent,
+                color: on ? Palette.ink : Colors.transparent,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
@@ -58,7 +58,7 @@ class OfficeSwitch extends ConsumerWidget {
                   Icon(
                     icon,
                     size: 16,
-                    color: on ? Palette.night : Palette.muted,
+                    color: on ? Palette.onInk : Palette.muted,
                   ),
                   const SizedBox(width: Space.xs),
                   Flexible(
@@ -69,7 +69,7 @@ class OfficeSwitch extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: on ? Palette.night : Palette.text,
+                        color: on ? Palette.onInk : Palette.text,
                       ),
                     ),
                   ),

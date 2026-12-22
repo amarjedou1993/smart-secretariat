@@ -95,21 +95,16 @@ class _OpenPosts extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    return Container(
-      padding: const EdgeInsets.only(top: Space.m, bottom: Space.xs),
-      decoration: cardDecoration(context),
+    return BoxSection(
+      rows: true,
+      heading: ToneTitle(
+        label: l.postsToConfirm(_seats(posts)),
+        tone: BoxTone.past,
+        icon: PhosphorIconsFill.userCirclePlus,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: ToneTitle(
-              label: l.postsToConfirm(_seats(posts)),
-              tone: BoxTone.past,
-              icon: PhosphorIconsFill.userCirclePlus,
-            ),
-          ),
-          const SizedBox(height: Space.xs),
           ShowMore<OpenPost>(
             items: posts,
             pageSize: 4,
@@ -121,6 +116,7 @@ class _OpenPosts extends StatelessWidget {
                     height: 1,
                     thickness: 1,
                     indent: _rowIndent,
+                    endIndent: Space.m,
                     color: Palette.line,
                   ),
                 _ContactRow(
@@ -277,31 +273,31 @@ class _RankBox extends StatelessWidget {
       final rows = (length / cols).ceil();
       Widget cell(int i) =>
           i < length ? itemBuilder(context, i) : const SizedBox.shrink();
-      return DecoratedSliver(
-        decoration: cardDecoration(context),
-        sliver: SliverMainAxisGroup(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.m,
-                  Space.m,
-                  Space.m,
-                  Space.xs,
-                ),
-                child: ToneTitle(
-                  label: title,
-                  tone: tone,
-                  icon: icon,
-                  trailing: Text(
-                    '$count',
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(color: Palette.muted),
-                  ),
+      return SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.m,
+                Space.s,
+                Space.m,
+                Space.sm,
+              ),
+              child: ToneTitle(
+                label: title,
+                tone: tone,
+                icon: icon,
+                trailing: Text(
+                  '$count',
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: Palette.muted),
                 ),
               ),
             ),
-            SliverList.builder(
+          ),
+          DecoratedSliver(
+            decoration: cardDecoration(context),
+            sliver: SliverList.builder(
               itemCount: rows,
               itemBuilder: (context, r) => Material(
                 type: MaterialType.transparency,
@@ -313,7 +309,7 @@ class _RankBox extends StatelessWidget {
                         height: 1,
                         thickness: 1,
                         indent: cols == 1 ? _rowIndent : Space.m,
-                        endIndent: cols == 1 ? 0 : Space.m,
+                        endIndent: Space.m,
                         color: Palette.line,
                       ),
                     if (cols == 1)
@@ -329,9 +325,8 @@ class _RankBox extends StatelessWidget {
                 ),
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: Space.xs)),
-          ],
-        ),
+          ),
+        ],
       );
     },
   );
@@ -585,20 +580,17 @@ class _Chip extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(99),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: kMinTouch),
+              constraints: const BoxConstraints(minHeight: 48),
               child: Center(
                 heightFactor: 1,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  height: 36,
+                  height: 40,
                   alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
                   decoration: BoxDecoration(
                     color: selected ? Palette.ink : Palette.card,
                     borderRadius: BorderRadius.circular(99),
-                    border: Border.all(
-                      color: selected ? Palette.ink : Palette.edge,
-                    ),
                   ),
                   child: Text.rich(
                     TextSpan(
@@ -765,7 +757,7 @@ class _PersonDetails extends ConsumerWidget {
     final summon = SummonButton.shows(ref, person);
     final call = CallButton.shows(ref, person);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

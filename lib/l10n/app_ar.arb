@@ -1215,5 +1215,10 @@
   "postToConfirm": "قيد التأكيد",
   "postsToConfirm": "{count, plural, one{منصب واحد قيد التأكيد} two{منصبان قيد التأكيد} few{{count} مناصب قيد التأكيد} many{{count} منصبا قيد التأكيد} other{{count} منصب قيد التأكيد}}",
   "servicesTitle": "المصالح",
-  "postLabel": "المنصب الرسمي"
+  "postLabel": "المنصب الرسمي",
+  "speechTitle": "الخطاب",
+  "removeContact": "إزالة جهة الاتصال",
+  "agendaViewYear": "سنة",
+  "previousYear": "السنة السابقة",
+  "nextYear": "السنة التالية"
 }

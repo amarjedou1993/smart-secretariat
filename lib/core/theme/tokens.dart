@@ -11,6 +11,10 @@ export 'scheme.dart';
 /// look in review builds.
 const lookQuiet = bool.fromEnvironment('LOOK_QUIET', defaultValue: true);
 
+/// Apple's blue for buttons, links and what is chosen, from the screens Amar
+/// sent on 22 December 2026; `false` keeps them ink.
+const lookBlue = bool.fromEnvironment('LOOK_BLUE', defaultValue: true);
+
 /// Colour tokens. Every getter reads the current [Scheme] (ivory by day,
 /// ink by night), so nothing here is `const`: screens rebuild when the
 /// scheme changes (lib/app/theme_mode.dart).
@@ -33,8 +37,8 @@ abstract final class Palette {
 
   /// The one bold band of a page: ink by day, a box like the others at
   /// night, where a white band would dazzle.
-  static Color get hero => Scheme.current.isDark ? card : ink;
-  static Color get onHero => Scheme.current.isDark ? text : onInk;
+  static Color get hero => Scheme.current.isDark ? card : brand;
+  static Color get onHero => Scheme.current.isDark ? text : onBrand;
   static Color get accentOnHero => Scheme.current.isDark ? accent : accentOnInk;
 
   /// Amber readable on an ink surface (the other look's amber).
@@ -43,8 +47,23 @@ abstract final class Palette {
   static Color get inner => _s.inner;
   static Color get innerHigh => _s.innerHigh;
   static Color get border => _s.border;
-  static Color get ink => _s.ink;
-  static Color get onInk => _s.onInk;
+
+  /// The « S » and the wall screens: black by day, white by night.
+  static Color get brand => _s.ink;
+  static Color get onBrand => _s.onInk;
+
+  /// A portrait without a photo: Apple's grey disc, white letters.
+  static const portrait = Color(0xFF6E6E73);
+
+  /// What one presses or has chosen, with [onInk] on it: Apple's blue, or
+  /// ink with `--dart-define=LOOK_BLUE=false`.
+  /// On the red, green and amber fills, which are light at night.
+  static Color get onStatus => _s.onInk;
+  static Color get ink => lookBlue ? _s.tintFill : _s.ink;
+  static Color get onInk => lookBlue ? const Color(0xFFFFFFFF) : _s.onInk;
+
+  /// Apple's soft second button: a wash of the blue under blue words.
+  static Color get tintSoft => gold.withValues(alpha: _s.isDark ? .22 : .10);
   static Color get accent => _s.accent;
   static Color get accentSoft => _s.accentSoft;
   static Color get urgent => _s.urgent;
@@ -70,9 +89,9 @@ abstract final class Palette {
   static Color get text => _s.text;
   static Color get muted => _s.muted;
 
-  /// Main action and active state: ink by day, ivory by night.
-  static Color get gold => _s.ink;
-  static Color get goldLight => _s.inkHover;
+  /// Words and icons one can press, and the active state.
+  static Color get gold => lookBlue ? _s.tint : _s.ink;
+  static Color get goldLight => lookBlue ? _s.tintHover : _s.inkHover;
 
   /// Overdue, refusal and urgent states only.
   static Color get alert => _s.urgent;
@@ -95,6 +114,20 @@ abstract final class Palette {
   /// white look alike.
   static Color get edge => _s.edge;
 
+  /// Round a box: by night only, one quiet step over its fill.
+  static Color get boxEdge => _s.border.withValues(alpha: .55);
+
+  /// Round a field that stands alone: none by day, as on Apple's forms.
+  static Color get fieldEdge => _s.isDark ? boxEdge : const Color(0x00FFFFFF);
+
+  /// Round buttons and the tab bar.
+  static Color get floating => _s.isDark ? _s.inner : _s.card;
+
+  static Color get switchOn =>
+      _s.isDark ? const Color(0xFF2E9E50) : const Color(0xFF248A3D);
+  static Color get switchOff =>
+      _s.isDark ? const Color(0xFF77777D) : const Color(0xFF8E8E93);
+
   /// Ground of a sheet or window.
   static Color get fieldFocus =>
       Color.alphaBlend(fill.withValues(alpha: fill.a * .5), card);
@@ -104,7 +137,7 @@ abstract final class Palette {
   static Color get fill =>
       const Color(0xFF767680).withValues(alpha: _s.isDark ? .36 : .16);
   static Color get badge => _s.muted;
-  static Color get link => _s.text;
+  static Color get link => gold;
   static Color get counter => _s.muted;
   static Color get boxOuter => _s.card;
   static Color get boxInner => _s.inner;
@@ -116,54 +149,41 @@ abstract final class Palette {
 abstract final class Elevation {
   static bool get _dark => Scheme.current.isDark;
 
-  static List<BoxShadow> get card => _dark
-      ? const [
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 20,
-            offset: Offset(0, 8),
-          ),
-        ]
-      // Apple-style: a crisp contact line under the edge and one soft,
-      // tight shade (no wide grey halo, which smudged on phones; Amar,
-      // 22 Dec).
-      : const [
-          BoxShadow(
-            color: Color(0x1A1C1C1E),
-            blurRadius: 3,
-            offset: Offset(0, 1),
-          ),
-          BoxShadow(
-            color: Color(0x241C1C1E),
-            blurRadius: 20,
-            offset: Offset(0, 8),
-            spreadRadius: -6,
-          ),
-        ];
+  /// Boxes carry no shadow at all, by day or by night: measured on Apple's
+  /// own screens (Amar, 22 Dec), a white box stands out by its fill on the
+  /// grey page. Only what floats above the page has a shade.
+  static List<BoxShadow> get card => const [];
 
-  /// A box inside a box: its own small shade, so it reads as a card and
-  /// not as a grey patch.
-  static List<BoxShadow> get inner => _dark
+  /// A box inside a box: no shade either.
+  static List<BoxShadow> get inner => const [];
+
+  /// A round button, the thumb of a segmented control, the knob of a
+  /// switch: a small shade that stays under the shape.
+  static List<BoxShadow> get floating => _dark
       ? const [
           BoxShadow(
             color: Color(0x40000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
+            blurRadius: 4,
+            offset: Offset(0, 1),
           ),
         ]
       : const [
           BoxShadow(
             color: Color(0x141C1C1E),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-          BoxShadow(
-            color: Color(0x261C1C1E),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-            spreadRadius: -4,
+            blurRadius: 6,
+            offset: Offset(0, 2),
           ),
         ];
+
+  /// A menu over the page: wide and faint, it fades out all round.
+  static List<BoxShadow> get menu => [
+    BoxShadow(
+      color: Color(_dark ? 0x99000000 : 0x1F000000),
+      blurRadius: 48,
+      offset: const Offset(0, 8),
+    ),
+  ];
+
   static List<BoxShadow> get lifted => _dark
       ? const [
           BoxShadow(
@@ -213,7 +233,7 @@ abstract final class Elevation {
 /// title, 24, 30 headline and big numbers, 38, 46, 72 display.
 /// test/scale_test.dart fails on any other fontSize.
 const typeScale = <double>[
-  11, 13, 14, 15, 16, 18, 21, 24, 30, //
+  11, 13, 14, 15, 16, 17, 18, 21, 24, 30, //
   26, 34, // phone titles, figures of the coloured boxes
   38, 46, 72,
 ];
@@ -268,24 +288,24 @@ abstract final class Space {
 }
 
 abstract final class Radii {
-  static const card = 24.0;
+  static const card = 26.0;
   static const chip = 999.0;
-  static const field = 12.0;
+  static const field = 20.0;
 
-  /// Buttons: rounded rectangles, as in the Ivoire & encre mockups.
-  static const button = 12.0;
+  /// Buttons are capsules, whatever their height.
+  static const button = 999.0;
 
   /// Boxed look: the outer box, and the boxes inside it (outer radius
   /// minus the box padding, so the corners stay concentric).
-  static const box = 24.0;
+  static const box = 26.0;
   static const inner = 16.0;
 
   /// Sheets and windows, and the small menus.
-  static const sheet = 28.0;
-  static const menu = 16.0;
+  static const sheet = 34.0;
+  static const menu = 26.0;
 
   /// Boxes on phones.
-  static const boxPhone = 22.0;
+  static const boxPhone = 24.0;
 }
 
 /// Minimum interactive size (accessibility).

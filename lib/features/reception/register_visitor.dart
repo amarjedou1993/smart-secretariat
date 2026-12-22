@@ -123,7 +123,6 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final categories = ref.watch(visitorCategoriesProvider).value ?? const [];
     final visits = ref.watch(todayVisitsProvider).value ?? const <Visit>[];
     final arrived = {for (final v in visits) ?v.appointmentId};
@@ -171,7 +170,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
               const SizedBox(height: Space.l),
             ],
             if (expected.isNotEmpty) ...[
-              Text(l.linkAppointment, style: text.labelMedium),
+              FormLabel(l.linkAppointment),
               const SizedBox(height: Space.s),
               SizedBox(
                 height: 112,
@@ -203,7 +202,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                   (v == null || v.trim().isEmpty) ? l.errVisitorName : null,
             ),
             const SizedBox(height: Space.l),
-            Text(l.visitorCategoryLabel, style: text.labelMedium),
+            FormLabel(l.visitorCategoryLabel),
             const SizedBox(height: Space.s),
             CategoryChoice(
               categories: categories,
@@ -313,7 +312,7 @@ class _MoreToggle extends StatelessWidget {
               child: Icon(
                 PhosphorIconsBold.caretDown,
                 size: 18,
-                color: Palette.gold,
+                color: Palette.text,
               ),
             ),
             const SizedBox(width: Space.s),
@@ -321,7 +320,7 @@ class _MoreToggle extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: Palette.gold),
+                    ?.copyWith(color: Palette.text),
               ),
             ),
           ],
@@ -361,10 +360,14 @@ class _AppointmentTile extends ConsumerWidget {
           width: a == null ? 140 : 210,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(Radii.boxPhone),
             color: Palette.card,
             border: Border.all(
-              color: selected ? Palette.ink : Palette.edge,
+              color: selected
+                  ? Palette.ink
+                  : Palette.boxEdge.withValues(
+                      alpha: Scheme.current.isDark ? .55 : 0,
+                    ),
               width: selected ? 2 : 1,
             ),
             boxShadow: Elevation.inner,
