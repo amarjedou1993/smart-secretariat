@@ -637,7 +637,7 @@ class DetailFact extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: text.bodySmall),
-                  const SizedBox(height: 2),
+                  const Padding(padding: EdgeInsets.only(top: 2)),
                   Text(
                     value,
                     style: text.bodyLarge?.copyWith(

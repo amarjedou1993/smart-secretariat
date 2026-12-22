@@ -174,7 +174,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
               Text(l.linkAppointment, style: text.labelMedium),
               const SizedBox(height: Space.s),
               SizedBox(
-                height: 104,
+                height: 112,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   // The row runs under the edge of the window, never cut

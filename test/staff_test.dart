@@ -79,7 +79,7 @@ void main() {
       find.byType(TextField).first,
       'Programme du festival des villes anciennes',
     );
-    await tester.tap(findText('Urgent'));
+    await tester.tap(findText('Urgente'));
     await tester.pump();
     await tester.tap(findText('Envoyer la demande'));
     await tester.pumpAndSettle();

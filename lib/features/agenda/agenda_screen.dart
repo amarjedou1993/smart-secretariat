@@ -997,6 +997,12 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
   double get _hourHeight =>
       MediaQuery.sizeOf(context).width < 600 ? _hourShort : _hourTall;
 
+  /// How tall an appointment is drawn: its length, and at least one line.
+  double _drawn(Appointment a) => math.max(
+    (a.id == _sizeId ? _sizedMinutes(a) : a.minutes) * _hourHeight / 60 - 4,
+    32,
+  );
+
   /// The drag snapped to quarter hours.
   int get _dragMinutes => ((_dragDy / _hourHeight * 60) / 15).round() * 15;
 
@@ -1083,9 +1089,12 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
             child: SingleChildScrollView(
               controller: _scroll,
               // The last hour's label sits on its line: room below it.
-              padding: const EdgeInsets.only(
+              // On phones it also clears the floating tab bar.
+              padding: EdgeInsets.only(
                 top: Space.m,
-                bottom: Space.xl + Space.s,
+                bottom: phone
+                    ? pageEndPadding(context) + Space.m
+                    : Space.xl + Space.s,
               ),
               child: SizedBox(
                 height: total + 1,
@@ -1207,15 +1216,9 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                   (a.id == _dragId
                                       ? _dragMinutes * _hourHeight / 60
                                       : 0),
-                              height: math.max(
-                                (a.id == _sizeId
-                                            ? _sizedMinutes(a)
-                                            : a.minutes) *
-                                        _hourHeight /
-                                        60 -
-                                    4,
-                                40,
-                              ),
+                              // A short one is drawn at its true length, but its
+                              // touch area never goes under 48.
+                              height: math.max(_drawn(a), phone ? 48 : 40),
                               start:
                                   _gutter +
                                   width * lanes[a.id]!.$1 / lanes[a.id]!.$2,
@@ -1272,6 +1275,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                               a.id == widget.selectedId ||
                                               a.id == _dragId,
                                           past: a.end.isBefore(now),
+                                          height: phone ? _drawn(a) : null,
                                           onTap: () => widget.onSelect(a),
                                         ),
                                       ),
@@ -1489,12 +1493,16 @@ class _AppointmentBlock extends StatefulWidget {
     required this.selected,
     required this.onTap,
     this.past = false,
+    this.height,
   });
 
   final Appointment appointment;
   final VisitorCategory? category;
   final bool selected;
   final bool past;
+
+  /// The drawn height, when the touch area is taller; null fills it.
+  final double? height;
   final VoidCallback onTap;
 
   @override
@@ -1519,140 +1527,158 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: Color.alphaBlend(
-                color.withValues(alpha: active ? .22 : .14),
-                Palette.card,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: AnimatedContainer(
+              height: widget.height ?? double.infinity,
+              width: double.infinity,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: Color.alphaBlend(
+                  color.withValues(alpha: active ? .22 : .14),
+                  Palette.card,
+                ),
+                border: widget.selected
+                    ? Border.all(color: color, width: 1.5)
+                    : null,
+                boxShadow: widget.selected ? Elevation.card : null,
               ),
-              border: widget.selected
-                  ? Border.all(color: color, width: 1.5)
-                  : null,
-              boxShadow: widget.selected ? Elevation.card : null,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final tall = box.maxHeight >= 44;
-                final airy = box.maxHeight >= 60;
-                final roomy = box.maxWidth >= 360;
-                final name = NameText(
-                  a.visitorName,
-                  style: TextStyle(
-                    fontFamily: isArabic(context) ? Fonts.arabic : Fonts.serif,
-                    fontSize: roomy && airy ? 16 : 15,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
-                    color: Palette.text,
-                    decoration: cancelled ? TextDecoration.lineThrough : null,
-                    decorationColor: Palette.muted,
-                  ),
-                );
-                final time = Text(
-                  tall
-                      ? hmRange(context, a.start, a.end)
-                      : hm(context, a.start),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.2,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                );
-                return Row(
-                  children: [
-                    // A rounded bar just inside the block, as Apple's.
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 0, 4),
-                      child: Container(
-                        width: 4,
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
+              clipBehavior: Clip.antiAlias,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // Larger text needs a taller block for its second line.
+                  final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+                  final tall = box.maxHeight >= 44 * scale;
+                  final airy = box.maxHeight >= 60 * scale;
+                  final roomy = box.maxWidth >= 360;
+                  final name = NameText(
+                    a.visitorName,
+                    style: TextStyle(
+                      fontFamily: isArabic(context)
+                          ? Fonts.arabic
+                          : Fonts.serif,
+                      fontSize: roomy && airy ? 16 : 15,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: Palette.text,
+                      decoration: cancelled ? TextDecoration.lineThrough : null,
+                      decorationColor: Palette.muted,
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: Space.s,
-                          vertical: airy ? Space.s : Space.xs,
-                        ),
-                        child: tall
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  name,
-                                  const SizedBox(height: 2),
-                                  Row(
-                                    children: [
-                                      time,
-                                      if (a.urgent) ...[
-                                        const SizedBox(width: 8),
-                                        const _UrgentMark(),
-                                      ],
-                                      if (a.rescheduledFrom != null) ...[
-                                        const SizedBox(width: 8),
-                                        Icon(
-                                          PhosphorIconsBold.clockClockwise,
-                                          size: 14,
-                                          color: color,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  if (a.organisation != null &&
-                                      box.maxHeight >= 84)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: NameText(
-                                        a.organisation!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
-                                      ),
-                                    ),
-                                ],
-                              )
-                            : Row(
-                                children: [
-                                  if (a.urgent) ...[
-                                    const _UrgentMark(),
-                                    const SizedBox(width: Space.xs),
-                                  ],
-                                  Expanded(child: name),
-                                  // Many at once: the name alone, since the place on the page already tells the hour.
-                                  if (box.maxWidth >= 170) ...[
-                                    const SizedBox(width: Space.s),
-                                    time,
-                                  ],
-                                ],
-                              ),
-                      ),
+                  );
+                  final time = Text(
+                    tall
+                        ? hmRange(context, a.start, a.end)
+                        : hm(context, a.start),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                    if (roomy && tall)
+                  );
+                  return Row(
+                    children: [
+                      // A rounded bar just inside the block, as Apple's.
                       Padding(
-                        padding: EdgeInsetsDirectional.only(end: 12),
-                        child: done
-                            ? Icon(
-                                PhosphorIconsFill.checkCircle,
-                                color: Palette.ok,
-                                size: 20,
-                              )
-                            : AppointmentPill(
-                                appointment: a,
-                                category: widget.category,
-                              ),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          4,
+                          4,
+                          0,
+                          4,
+                        ),
+                        child: Container(
+                          width: 4,
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
                       ),
-                  ],
-                );
-              },
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: Space.s,
+                            vertical: airy ? Space.s : Space.xs,
+                          ),
+                          child: tall
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    name,
+                                    // A hair of room between the two lines.
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 2),
+                                    ),
+                                    Row(
+                                      children: [
+                                        time,
+                                        if (a.urgent) ...[
+                                          const SizedBox(width: 8),
+                                          const _UrgentMark(),
+                                        ],
+                                        if (a.rescheduledFrom != null) ...[
+                                          const SizedBox(width: 8),
+                                          Icon(
+                                            PhosphorIconsBold.clockClockwise,
+                                            size: 14,
+                                            color: color,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    if (a.organisation != null &&
+                                        box.maxHeight >= 84 * scale)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 2),
+                                        child: NameText(
+                                          a.organisation!,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
+                                        ),
+                                      ),
+                                  ],
+                                )
+                              : Row(
+                                  children: [
+                                    if (a.urgent) ...[
+                                      const _UrgentMark(),
+                                      const SizedBox(width: Space.xs),
+                                    ],
+                                    Expanded(child: name),
+                                    // Many at once: the name alone, since the place on the page already tells the hour.
+                                    if (box.maxWidth >= 170) ...[
+                                      const SizedBox(width: Space.s),
+                                      time,
+                                    ],
+                                  ],
+                                ),
+                        ),
+                      ),
+                      if (roomy && tall)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(end: 12),
+                          child: done
+                              ? Icon(
+                                  PhosphorIconsFill.checkCircle,
+                                  color: Palette.ok,
+                                  size: 20,
+                                )
+                              : AppointmentPill(
+                                  appointment: a,
+                                  category: widget.category,
+                                ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -2198,7 +2224,12 @@ class _DayList extends ConsumerWidget {
         child: LoadError(onRetry: retry),
       );
     }
-    if (loading) return const SkeletonList(count: 5, height: 88);
+    if (loading) {
+      return const SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        child: SkeletonList(count: 5, height: 88),
+      );
+    }
     if (items.isEmpty) {
       return Align(
         alignment: Alignment.topCenter,

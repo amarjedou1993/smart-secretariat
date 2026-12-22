@@ -233,7 +233,6 @@ class _ContactRow extends StatelessWidget {
     return Semantics(
       button: true,
       container: true,
-      explicitChildNodes: true,
       label: semanticLabel,
       child: InkWell(onTap: onTap, child: row),
     );
@@ -722,7 +721,7 @@ class _PresenceLine extends StatelessWidget {
           color: presenceColor(presence),
         ),
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: Space.s),
       Flexible(
         child: Text(
           presenceName(AppLocalizations.of(context), presence),

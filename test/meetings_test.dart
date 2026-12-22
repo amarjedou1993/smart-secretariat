@@ -266,9 +266,9 @@ void main() {
     final (container, _) = await _pump(tester, _minister);
     container.read(routerProvider).go('/directory');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(findText('Organismes sous tutelle').first);
+    await tester.ensureVisible(findFilter('Organismes sous tutelle'));
     await tester.pumpAndSettle();
-    await tester.tap(findText('Organismes sous tutelle').first);
+    await tester.tap(findFilter('Organismes sous tutelle'));
     await tester.pumpAndSettle();
     expect(findText('Agence nationale de presse'), findsOneWidget);
     await tester.tap(findText('Agence nationale de presse'));

@@ -273,7 +273,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
                   child: Column(
                     children: [
                       Text(l.voiceStart, style: text.titleMedium),
-                      const SizedBox(height: 2),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       Text(
                         l.voiceStartHint,
                         textAlign: TextAlign.center,

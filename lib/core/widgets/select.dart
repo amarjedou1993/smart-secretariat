@@ -344,7 +344,9 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                 : EdgeInsets.zero,
             child: Container(
               clipBehavior: Clip.antiAlias,
-              decoration: sheet ? cardDecoration(context) : null,
+              decoration: sheet
+                  ? cardDecoration(context)
+                  : const BoxDecoration(),
               child: ListView.separated(
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,

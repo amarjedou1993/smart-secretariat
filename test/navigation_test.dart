@@ -94,10 +94,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('Annuaire'), findsNothing);
     expect(findText('الدليل'), findsOneWidget);
-    expect(findText('القائمة'), findsOneWidget);
+    // The tab and the title of the open menu.
+    expect(findText('القائمة'), findsNWidgets(2));
   });
 
-  testWidgets('phone: a card grows into the person sheet, a fling closes it', (
+  testWidgets('phone: a line opens the person sheet, a fling closes it', (
     tester,
   ) async {
     final auth = FakeAuthRepository();
@@ -109,8 +110,6 @@ void main() {
     await tester.tap(findText('Ahmed Salem Ould Mohamed').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
-    // Mid-flight: the photo is travelling from the card to the sheet.
-    expect(find.byType(Hero), findsWidgets);
     await tester.pumpAndSettle();
     expect(findText('Bureau 201'), findsOneWidget);
     await tester.fling(findText('Bureau 201'), const Offset(0, 400), 1500);
@@ -137,7 +136,16 @@ void main() {
     );
     await tester.drag(findText("Dans l'annuaire"), const Offset(0, -300));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(PersonPortrait).first);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byWidgetPredicate(
+              (w) => w is ListView && w.scrollDirection == Axis.horizontal,
+            ),
+            matching: find.byType(GoldAvatar),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     // The person sheet, with its summon button, over the home screen.
     expect(findText('Convoquer'), findsOneWidget);
@@ -212,7 +220,9 @@ void main() {
     expect(mine.first.status, InstructionStatus.acknowledged);
   });
 
-  testWidgets('phone: a visitor card grows into its sheet', (tester) async {
+  testWidgets('phone: the line of a visitor opens the full visitor', (
+    tester,
+  ) async {
     final auth = FakeAuthRepository();
     await auth.signInWithEmail('secretariat@demo.mr', 'demo1234');
     final container = await _start(tester, auth, size: const Size(390, 844));
@@ -222,28 +232,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     final card = findText('Khadijetou Mint Saleck');
-    final cardHeight = tester
-        .getSize(find.ancestor(of: card, matching: find.byType(Hero)).first)
-        .height;
     await tester.tap(card);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-    // Mid-flight: one surface, taller than the card, not yet the sheet.
-    final mid = tester.getSize(
-      find
-          .descendant(
-            of: find.byType(Overlay).last,
-            matching: find.byWidgetPredicate(
-              (w) =>
-                  w is DecoratedBox &&
-                  w.decoration is BoxDecoration &&
-                  (w.decoration as BoxDecoration).borderRadius != null &&
-                  w.child == null,
-            ),
-          )
-          .last,
-    );
-    expect(mid.height, greaterThan(cardHeight));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

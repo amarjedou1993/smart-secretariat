@@ -75,15 +75,15 @@ void main() {
       expect(find.byType(DirectoryScreen), findsOneWidget);
       expect(find.byType(PersonCard), findsWidgets);
 
-      await tester.ensureVisible(findText('Conseillers').first);
+      await tester.ensureVisible(findFilter('Conseillers'));
       await tester.pumpAndSettle();
-      await tester.tap(findText('Conseillers').first);
+      await tester.tap(findFilter('Conseillers'));
       await tester.pumpAndSettle();
       expect(find.byType(PersonCard), findsNWidgets(3));
 
-      await tester.ensureVisible(findText('Tous'));
+      await tester.ensureVisible(findFilter('Tous'));
       await tester.pumpAndSettle();
-      await tester.tap(findText('Tous'));
+      await tester.tap(findFilter('Tous'));
       await tester.enterText(find.byType(TextField), 'mint ahmed');
       await tester.pumpAndSettle();
       expect(find.byType(PersonCard), findsOneWidget);
