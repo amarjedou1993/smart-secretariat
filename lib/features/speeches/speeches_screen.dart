@@ -108,8 +108,15 @@ class _OfficeSpeeches extends ConsumerWidget {
     Widget section(
       String label,
       List<({SharedEvent event, Speech? speech})> list,
+      BoxTone tone,
+      IconData icon,
     ) => BoxSection(
-      heading: SectionHeading(label: label, count: list.length),
+      heading: SectionHeading(
+        label: label,
+        count: list.length,
+        tone: tone,
+        icon: icon,
+      ),
       child: _ByDay(
         events: [for (final x in list) x.event],
         speechOf: {for (final x in list) x.event.id: ?x.speech},
@@ -138,8 +145,20 @@ class _OfficeSpeeches extends ConsumerWidget {
           LayoutBuilder(
             builder: (context, box) {
               final parts = [
-                if (todo.isNotEmpty) section(l.speechesToCome, todo),
-                if (ready.isNotEmpty) section(l.speechesReady, ready),
+                if (todo.isNotEmpty)
+                  section(
+                    l.speechesToCome,
+                    todo,
+                    BoxTone.instructions,
+                    PhosphorIconsFill.microphoneStage,
+                  ),
+                if (ready.isNotEmpty)
+                  section(
+                    l.speechesReady,
+                    ready,
+                    BoxTone.done,
+                    PhosphorIconsFill.checkCircle,
+                  ),
               ];
               if (box.maxWidth >= 880 && parts.length > 1) {
                 return Row(
@@ -284,6 +303,8 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
           else
             BoxSection(
               heading: SectionHeading(
+                tone: BoxTone.agenda,
+                icon: PhosphorIconsFill.calendarBlank,
                 label: l.navAgenda,
                 count: events.where((e) => !e.isBusyOnly).length,
               ),

@@ -4184,4 +4184,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String agendaConflictBusy(String time) {
     return 'هذا الوقت محجوز ($time).';
   }
+
+  @override
+  String homeVisitors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'زائرًا',
+      few: 'زوار',
+      two: 'زائران',
+      one: 'زائر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUrgentOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منها $count عاجلة',
+      one: 'منها 1 عاجل',
+      zero: 'لا عاجل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDoneOf(int total) {
+    return 'من $total منجزة';
+  }
+
+  @override
+  String homeInsDetail(int late, int validate) {
+    return '$late متأخرة · $validate للمصادقة';
+  }
+
+  @override
+  String get homeDueWeek => 'مواعيد هذا الأسبوع';
+
+  @override
+  String homeAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count موعدًا',
+      few: '$count مواعيد',
+      two: 'موعدان',
+      one: 'موعد واحد',
+      zero: 'الأجندة',
+    );
+    return '$_temp0';
+  }
 }

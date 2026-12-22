@@ -2,6 +2,7 @@ import '../../core/office_text.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
@@ -103,7 +104,9 @@ class InstructionsScreen extends ConsumerWidget {
     final first = [...toValidate, ...late, ...open, ...closed].firstOrNull;
     Widget section(
       String label,
-      List<Instruction> items, {
+      List<Instruction> items,
+      BoxTone tone,
+      IconData icon, {
       bool showEmpty = false,
     }) => items.isEmpty && !showEmpty
         ? const SizedBox.shrink()
@@ -111,7 +114,13 @@ class InstructionsScreen extends ConsumerWidget {
             key: ValueKey('section-$label'),
             padding: const EdgeInsets.only(bottom: Space.l),
             child: BoxSection(
-              heading: SectionHeading(label: label, count: items.length),
+              rows: true,
+              heading: SectionHeading(
+                label: label,
+                count: items.length,
+                tone: tone,
+                icon: icon,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -126,8 +135,8 @@ class InstructionsScreen extends ConsumerWidget {
                   ShowMore<Instruction>(
                     items: items,
                     keyOf: (i) => i.id,
-                    builder: (context, item, k) => Padding(
-                      padding: const EdgeInsets.only(bottom: Space.m),
+                    builder: (context, item, k) => GroupedItem(
+                      index: k,
                       child: Reveal(
                         index: k,
                         child: SplitSelectable(
@@ -178,10 +187,40 @@ class InstructionsScreen extends ConsumerWidget {
                         onRetry: () => ref.invalidate(instructionsProvider),
                       )
                     else ...[
-                      section(l.toValidate, toValidate),
-                      section(l.lateSection, late),
-                      section(l.openSection, open, showEmpty: true),
-                      section(l.closedSection, closed),
+                      if (tonedTitles(context) && all.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Space.m),
+                          child: _Counts(
+                            toValidate: toValidate.length,
+                            late: late.length,
+                            open: open.length,
+                          ),
+                        ),
+                      section(
+                        l.toValidate,
+                        toValidate,
+                        BoxTone.instructions,
+                        PhosphorIconsFill.checkCircle,
+                      ),
+                      section(
+                        l.lateSection,
+                        late,
+                        BoxTone.agenda,
+                        PhosphorIconsFill.clock,
+                      ),
+                      section(
+                        l.openSection,
+                        open,
+                        BoxTone.progress,
+                        PhosphorIconsFill.paperPlaneTilt,
+                        showEmpty: true,
+                      ),
+                      section(
+                        l.closedSection,
+                        closed,
+                        BoxTone.done,
+                        PhosphorIconsFill.sealCheck,
+                      ),
                     ],
                   ],
                 ),
@@ -191,6 +230,47 @@ class InstructionsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Phones: the three figures of the page, before the lists.
+class _Counts extends StatelessWidget {
+  const _Counts({
+    required this.toValidate,
+    required this.late,
+    required this.open,
+  });
+  final int toValidate;
+  final int late;
+  final int open;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final tiles = [
+      ToneTile(
+        narrow: true,
+        label: l.toValidate,
+        tone: BoxTone.instructions,
+        icon: PhosphorIconsFill.checkCircle,
+        value: toValidate,
+      ),
+      ToneTile(
+        narrow: true,
+        label: l.lateSection,
+        tone: BoxTone.agenda,
+        icon: PhosphorIconsFill.clock,
+        value: late,
+      ),
+      ToneTile(
+        narrow: true,
+        label: l.openSection,
+        tone: BoxTone.progress,
+        icon: PhosphorIconsFill.paperPlaneTilt,
+        value: open,
+      ),
+    ];
+    return ToneTileRow(tiles: tiles, perRow: 3);
   }
 }
 
@@ -507,6 +587,21 @@ class InstructionCard extends ConsumerWidget {
       ),
     );
     if (!compact) return card;
+    if (grouped && decider && groupedRows(context)) {
+      return Pressable(
+        onTap: () => showInstructionSheet(context, i, decider: decider),
+        radius: Radii.inner,
+        semanticLabel: '${i.toName}, ${instructionName(l, i)}',
+        child: _InstructionRow(
+          instruction: i,
+          person: person,
+          late: late,
+          actions: i.status == InstructionStatus.done
+              ? actions.take(2).toList()
+              : const [],
+        ),
+      );
+    }
     // The card grows into its sheet.
     return cardHero(
       tag: 'instruction-${i.id}',
@@ -519,6 +614,127 @@ class InstructionCard extends ConsumerWidget {
           heroTag: 'instruction-${i.id}',
         ),
         child: card,
+      ),
+    );
+  }
+}
+
+/// « mer. 17:00 » within the week around now, « 21 déc. » further away.
+String _shortDue(BuildContext context, DateTime due, DateTime now) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final near = due.difference(now).inDays.abs() < 6;
+  return isolate(
+    near
+        ? '${latinDigits(DateFormat.E(locale).format(due))} ${hm(context, due)}'
+        : latinDigits(DateFormat.MMMd(locale).format(due)),
+  );
+}
+
+/// An instruction as a mail-like row: who and when on top, what below.
+class _InstructionRow extends ConsumerWidget {
+  const _InstructionRow({
+    required this.instruction,
+    required this.person,
+    required this.late,
+    required this.actions,
+  });
+  final Instruction instruction;
+  final Person? person;
+  final bool late;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final i = instruction;
+    final small = text.bodySmall?.copyWith(fontWeight: FontWeight.w600);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Space.m,
+        Space.sm,
+        Space.m,
+        Space.sm,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PersonTap(
+            person: person,
+            child: GoldAvatar(
+              initials: person?.initials ?? '?',
+              size: 40,
+              photo: photoProvider(person?.photoUrl),
+            ),
+          ),
+          const SizedBox(width: Space.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: NameText(
+                        i.toName,
+                        style: small?.copyWith(color: Palette.muted),
+                      ),
+                    ),
+                    if (i.dueAt case final due?) ...[
+                      const SizedBox(width: Space.s),
+                      Semantics(
+                        label: l.dueOn(when(context, due)),
+                        excludeSemantics: true,
+                        child: Text(
+                          _shortDue(context, due, ref.watch(minuteProvider)),
+                          style: text.bodySmall?.copyWith(
+                            color: late ? Palette.alert : Palette.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: Space.xs),
+                NameText(
+                  instructionName(l, i),
+                  maxLines: 2,
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
+                ),
+                if (i.voice case final v?) ...[
+                  const SizedBox(height: Space.s),
+                  VoiceBar.stored(
+                    ref,
+                    address: v,
+                    seconds: i.voiceSeconds ?? 0,
+                  ),
+                ],
+                if (i.priority != InstructionPriority.normal) ...[
+                  const SizedBox(height: Space.s),
+                  Pill(
+                    label: priorityName(l, i.priority),
+                    icon: PhosphorIconsFill.circle,
+                    color: priorityColor(i.priority),
+                    filled: true,
+                  ),
+                ],
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(height: Space.sm),
+                  Wrap(
+                    spacing: Space.s,
+                    children: [
+                      for (final a in actions)
+                        if (a is PillButton) CapsuleButton.of(a),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -584,9 +800,8 @@ class _Note extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.15),
+      color: Palette.inner,
       borderRadius: BorderRadius.circular(14),
-      border: BorderDirectional(start: BorderSide(color: color, width: 3)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

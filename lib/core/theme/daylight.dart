@@ -59,7 +59,9 @@ class DaylightBackground extends StatefulWidget {
 class _DaylightBackgroundState extends State<DaylightBackground> {
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: Palette.page,
+    // A shade deeper than ivory, so white boxes stand out without heavy
+    // shadows (Apple's grouped background).
+    color: lookBoxed ? Palette.pageDeep : Palette.page,
     // Screens repaint on their own layer, never the background.
     child: RepaintBoundary(child: widget.child),
   );

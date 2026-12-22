@@ -236,23 +236,14 @@ class WelcomeScreen extends ConsumerWidget {
             children: [
               if (phone) ...[
                 Reveal(
-                  child: _PhoneTop(
+                  child: PhoneHomeTop(
                     greeting: greeting,
                     name: firstName,
                     now: now,
                     initials: user?.initials ?? '',
                   ),
                 ),
-                const SizedBox(height: 20),
-                Reveal(index: 1, child: _SearchPill(hint: l.searchHint)),
-                const SizedBox(height: 24),
-                Reveal(
-                  index: 2,
-                  child: _Shortcuts(
-                    items: [for (final q in quick) (q.$1, q.$2, q.$4)],
-                  ),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: Space.m),
               ] else ...[
                 Reveal(
                   child: _HeroBanner(
@@ -266,67 +257,83 @@ class WelcomeScreen extends ConsumerWidget {
               if (isAdmin)
                 const AdminOverview()
               else ...[
-                // Key figures: a row on wide screens, a swipeable strip on phones.
-                if (phone)
+                // Phones: today's programme, then one coloured box per
+                // subject (Amar's pick, 22 Dec).
+                if (phone) ...[
+                  if (upcoming != null) ...[
+                    Reveal(
+                      index: 2,
+                      child: _ProgrammeBox(
+                        items: upcoming,
+                        now: now,
+                        canEdit: role?.canManageAgenda ?? false,
+                      ),
+                    ),
+                    const SizedBox(height: Space.sm),
+                  ],
                   Reveal(
                     index: 3,
-                    child: _StatsBoard(
-                      items: [
-                        for (var i = 0; i < stats.length; i++)
-                          (
-                            stats[i].$2,
-                            stats[i].$3,
-                            stats[i].$4,
-                            _accents[i % _accents.length],
-                          ),
+                    child: ToneTileRow(
+                      tiles: [
+                        for (final s in stats)
+                          if (_firstTiles.contains(s.$4))
+                            _phoneTile(context, ref, s),
                       ],
                     ),
-                  )
-                else
+                  ),
+                  if (stats.any((s) => s.$4 == '/instructions')) ...[
+                    const SizedBox(height: Space.sm),
+                    const Reveal(index: 4, child: _InstructionsBox()),
+                  ],
+                  if (stats.any((s) => _isOtherTile(s.$4))) ...[
+                    const SizedBox(height: Space.sm),
+                    ToneTileRow(
+                      tiles: [
+                        for (final s in stats)
+                          if (_isOtherTile(s.$4)) _phoneTile(context, ref, s),
+                      ],
+                    ),
+                  ],
+                ] else
                   // One row when each tile keeps its label whole; on a portrait
                   // tablet, two balanced rows (3 + 2) instead of broken words.
                   // Mockup: the figures sit together in one box.
-                  Container(
-                    padding: const EdgeInsets.all(Space.sm),
-                    decoration: cardDecoration(context),
-                    child: BoxLevel.inside(
-                      context,
-                      Column(
-                        children: [
-                          for (final row in _statRows(
-                            stats.length,
-                            page.maxWidth >= 900 ? stats.length : 3,
-                          )) ...[
-                            if (row.first > 0) SizedBox(height: Space.s),
-                            Row(
-                              children: [
-                                for (final i in row) ...[
-                                  if (i != row.first) SizedBox(width: Space.s),
-                                  Expanded(
-                                    child: Reveal(
-                                      index: 1 + i,
-                                      child: _StatTile(
-                                        icon: stats[i].$1,
-                                        value: stats[i].$2,
-                                        label: stats[i].$3,
-                                        accent: _accents[i % _accents.length],
-                                        onTap: () => context.go(stats[i].$4),
-                                      ),
-                                    ),
+                  Column(
+                    children: [
+                      for (final row in _statRows(
+                        stats.length,
+                        page.maxWidth >= 900 ? stats.length : 3,
+                      )) ...[
+                        if (row.first > 0) SizedBox(height: Space.sm),
+                        Row(
+                          children: [
+                            for (final i in row) ...[
+                              if (i != row.first) SizedBox(width: Space.sm),
+                              Expanded(
+                                child: Reveal(
+                                  index: 1 + i,
+                                  child: _StatTile(
+                                    icon: stats[i].$1,
+                                    value: stats[i].$2,
+                                    label: stats[i].$3,
+                                    tone: toneOfPage(stats[i].$4),
+                                    onTap: () => context.go(stats[i].$4),
                                   ),
-                                ],
-                              ],
-                            ),
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
-                if (upcoming != null) ...[
+                if (upcoming != null && !phone) ...[
                   SizedBox(height: Space.xl),
                   BoxSection(
                     heading: _SectionTitle(
                       title: l.upNext,
+                      tone: BoxTone.agenda,
+                      icon: PhosphorIconsFill.calendarBlank,
                       action: l.seeAll,
                       onAction: () => context.go('/agenda'),
                     ),
@@ -391,7 +398,11 @@ class WelcomeScreen extends ConsumerWidget {
                 if (!phone) ...[
                   const SizedBox(height: Space.xl),
                   BoxSection(
-                    heading: _SectionTitle(title: l.quickAccess),
+                    heading: _SectionTitle(
+                      title: l.quickAccess,
+                      tone: BoxTone.past,
+                      icon: PhosphorIconsFill.squaresFour,
+                    ),
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final cols = box.maxWidth >= 1100
@@ -412,7 +423,7 @@ class WelcomeScreen extends ConsumerWidget {
                                     icon: quick[i].$1,
                                     title: quick[i].$2,
                                     body: quick[i].$3,
-                                    accent: _accents[i % _accents.length],
+                                    tone: toneOfPage(quick[i].$4),
                                     compact: phone,
                                     onTap: () => context.go(quick[i].$4),
                                   ),
@@ -424,9 +435,11 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: Space.xl),
+                SizedBox(height: phone ? Space.sm : Space.xl),
                 BoxSection(
                   heading: _SectionTitle(
+                    tone: BoxTone.people,
+                    icon: PhosphorIconsFill.usersThree,
                     title: l.recentlyAdded,
                     action: l.seeAll,
                     onAction: () => context.go('/directory'),
@@ -505,17 +518,20 @@ class WelcomeScreen extends ConsumerWidget {
 }
 
 /// Accent tones that give each tile its own colour, all in the palette.
-List<Color> get _accents => [
-  Palette.gold,
-  Palette.muted, // sage
-  Palette.accent, // sand
-  Palette.info, // desert sky
-  Palette.urgent, // dune rose
-  Palette.ok, // acacia
-];
-
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, this.action, this.onAction});
+  const _SectionTitle({
+    required this.title,
+    this.action,
+    this.onAction,
+    this.tone,
+    this.icon,
+    this.quiet = false,
+  });
+
+  /// The link is a plain grey figure, as « 6 rendez-vous ».
+  final bool quiet;
+  final BoxTone? tone;
+  final IconData? icon;
 
   final String title;
   final String? action;
@@ -523,6 +539,27 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (tone != null && icon != null && tonedTitles(context)) {
+      return ToneTitle(
+        label: title,
+        tone: tone!,
+        icon: icon!,
+        trailing: action == null
+            ? null
+            : quiet
+            ? TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: Palette.muted,
+                  minimumSize: const Size(48, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                  textStyle: Theme.of(context).textTheme.bodySmall,
+                ),
+                child: Text(action!),
+              )
+            : LinkButton(label: action!, onPressed: onAction),
+      );
+    }
     final text = Theme.of(context).textTheme;
     return Row(
       children: [
@@ -548,14 +585,14 @@ class _StatTile extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
-    required this.accent,
+    required this.tone,
     required this.onTap,
   });
 
   final IconData icon;
   final int value;
   final String label;
-  final Color accent;
+  final BoxTone tone;
   final VoidCallback onTap;
 
   @override
@@ -569,8 +606,7 @@ class _StatTile extends StatelessWidget {
         decoration: boxed(
           context,
           BoxDecoration(
-            // Plain white tile (an inner grey box when it sits in a
-            // box): colour lives in the small icon only.
+            // White tile: the subject's colour on its icon and name.
             borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: Palette.border),
             color: Palette.card,
@@ -583,14 +619,14 @@ class _StatTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 22, color: Palette.muted),
+                ToneIcon(icon, tone, size: 32),
                 const Spacer(),
                 CountUp(
                   value,
                   style: TextStyle(
                     fontFamily: Fonts.serif,
                     fontSize: 38,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -.8,
                     height: 1,
                     color: Palette.text,
@@ -613,8 +649,8 @@ class _StatTile extends StatelessWidget {
                       child: Text(
                         label,
                         style: text.bodyMedium?.copyWith(
-                          color: Palette.text,
-                          fontWeight: FontWeight.w500,
+                          color: tone.ink,
+                          fontWeight: FontWeight.w700,
                           height: 1.25,
                         ),
                         maxLines: 2,
@@ -762,7 +798,7 @@ class _QuickCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
-    required this.accent,
+    required this.tone,
     required this.compact,
     required this.onTap,
   });
@@ -770,7 +806,7 @@ class _QuickCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String body;
-  final Color accent;
+  final BoxTone tone;
   final bool compact;
   final VoidCallback onTap;
 
@@ -795,7 +831,7 @@ class _QuickCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            IconBadge(icon, color: accent, size: compact ? 40 : 44),
+            ToneIcon(icon, tone, size: compact ? 36 : 40),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
@@ -929,8 +965,11 @@ TextStyle _clock(double size) => TextStyle(
 
 /// Phone home, top: date, a large greeting and the person's initials, the
 /// way Airbnb opens on a single confident line of type.
-class _PhoneTop extends ConsumerWidget {
-  const _PhoneTop({
+/// Top of the home on phones: availability and tools on one line, then the
+/// date and the greeting.
+class PhoneHomeTop extends ConsumerWidget {
+  const PhoneHomeTop({
+    super.key,
     required this.greeting,
     required this.name,
     required this.now,
@@ -951,260 +990,54 @@ class _PhoneTop extends ConsumerWidget {
       ref.watch(hijriTodayProvider),
       ar: locale.startsWith('ar'),
     );
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.s),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  date,
-                  style: text.labelMedium?.copyWith(
-                    color: Palette.gold,
-                    letterSpacing: .6,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  greeting,
-                  style: text.displaySmall?.copyWith(fontSize: 30, height: 1.1),
-                ),
-                if (name.isNotEmpty)
-                  Text(
-                    isolate(name),
-                    style: text.displaySmall?.copyWith(
-                      fontSize: 30,
-                      height: 1.15,
-                      color: Palette.goldLight,
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                const MinisterAvailability(),
-              ],
-            ),
-          ),
-          const SizedBox(width: Space.m),
-          const HeaderTools(),
-          const SizedBox(width: 12),
-          GoldAvatar(initials: initials, size: 44),
-        ],
-      ),
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final big = text.displaySmall?.copyWith(
+      fontSize: 32,
+      height: 1.15,
+      fontWeight: FontWeight.w700,
+      letterSpacing: rtl ? null : -.6,
     );
-  }
-}
-
-/// The signature Airbnb search pill: one tap opens the directory search.
-class _SearchPill extends StatelessWidget {
-  const _SearchPill({required this.hint});
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    radius: 32,
-    semanticLabel: hint,
-    onTap: () => context.go('/directory'),
-    child: Container(
-      height: 60,
-      padding: const EdgeInsetsDirectional.only(start: 8, end: 20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        color: Palette.surfaceHigh,
-        border: Border.all(color: Palette.cardBorder),
-        boxShadow: Elevation.lifted,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(colors: [Palette.gold, Palette.gold]),
-            ),
-            child: Icon(
-              PhosphorIconsBold.magnifyingGlass,
-              size: 20,
-              color: Palette.night,
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              hint,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// A row of round, tinted shortcuts under the search, like Airbnb's
-/// categories: the main pages at thumb's reach.
-class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({required this.items});
-  final List<(IconData, String, String)> items;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      // When they all fit, share the width evenly: no shortcut is cut by
-      // the screen edge. Otherwise scroll sideways.
-      final fits = items.length * 80.0 <= box.maxWidth;
-      // Scrolling: show four and a half, so the half tile says "more".
-      final width = fits ? box.maxWidth / items.length : box.maxWidth / 4.5;
-      Widget tile(int i) {
-        final (icon, label, path) = items[i];
-        final accent = _accents[i % _accents.length];
-        final style = TextStyle(
-          fontSize: 13,
-          height: 1.2,
-          fontWeight: FontWeight.w600,
-          color: Palette.text,
-        );
-        return SizedBox(
-          width: width,
-          child: Pressable(
-            radius: 20,
-            semanticLabel: label,
-            onTap: () => context.go(path),
-            child: Column(
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [accent, Color.lerp(accent, Palette.night, .25)!],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: accent.withValues(alpha: .28),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Icon(icon, size: 26, color: Palette.night),
-                ),
-                const SizedBox(height: 8),
-                // Two short lines for two words ("Salle d'attente"); one
-                // word is never broken in the middle ("Convocations"): it
-                // shrinks a little instead.
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: label.trim().contains(' ')
-                      ? Text(
-                          label,
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: style,
-                        )
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(label, maxLines: 1, style: style),
-                        ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }
-
-      return SizedBox(
-        height: 112,
-        child: fits
-            ? Row(children: [for (var i = 0; i < items.length; i++) tile(i)])
-            : ListView.separated(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 4),
-                itemBuilder: (context, i) => tile(i),
-              ),
-      );
-    },
-  );
-}
-
-/// Key figures on phones: one calm board, figures side by side, each one
-/// opening its page.
-class _StatsBoard extends StatelessWidget {
-  const _StatsBoard({required this.items});
-  final List<(int, String, String, Color)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = items.take(4).toList();
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 6),
-      decoration: boxed(
-        context,
-        BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          color: Palette.surface,
-          border: Border.all(color: Palette.stroke),
-          boxShadow: Elevation.card,
-        ),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            for (var i = 0; i < shown.length; i++) ...[
-              if (i > 0)
-                VerticalDivider(width: 1, thickness: 1, color: Palette.line),
-              Expanded(
-                child: Pressable(
-                  radius: 16,
-                  semanticLabel: '${shown[i].$1} ${shown[i].$2}',
-                  onTap: () => context.go(shown[i].$3),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Column(
-                      children: [
-                        Text(
-                          '${shown[i].$1}',
-                          style: TextStyle(
-                            fontFamily: Fonts.serif,
-                            fontSize: 30,
-                            height: 1,
-                            color: Color.lerp(shown[i].$4, Palette.text, .2),
-                            fontFeatures: const [FontFeature.liningFigures()],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          shown[i].$2,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.25,
-                            fontWeight: FontWeight.w500,
-                            color: Palette.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+            const Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: MinisterAvailability(),
               ),
-            ],
+            ),
+            const SizedBox(width: Space.s),
+            const HeaderTools(),
+            const SizedBox(width: Space.s),
+            GoldAvatar(initials: initials, size: 44),
           ],
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xs, Space.m, Space.xs, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                date.toUpperCase(),
+                style: text.labelMedium?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Palette.muted,
+                  letterSpacing: rtl ? 0 : .6,
+                ),
+              ),
+              const SizedBox(height: Space.xs),
+              Text(
+                name.isEmpty ? greeting : '$greeting${rtl ? '،' : ','}',
+                style: big,
+              ),
+              if (name.isNotEmpty) Text(isolate(name), style: big),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1214,3 +1047,408 @@ List<List<int>> _statRows(int n, int per) => [
   for (var start = 0; start < n; start += per)
     [for (var i = start; i < n && i < start + per; i++) i],
 ];
+
+const _firstTiles = {'/visitors', '/folders'};
+bool _isOtherTile(String path) =>
+    !_firstTiles.contains(path) && path != '/agenda' && path != '/instructions';
+
+/// Phones: one figure of the day in its subject's colour, with what makes
+/// it useful at a glance (who waits, how many are urgent).
+Widget _phoneTile(
+  BuildContext context,
+  WidgetRef ref,
+  (IconData, int, String, String) stat,
+) {
+  final (icon, value, label, path) = stat;
+  final l = AppLocalizations.of(context);
+  final small = Theme.of(context).textTheme.bodySmall
+      ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w500);
+  void open() => context.go(path);
+  switch (path) {
+    case '/visitors':
+      final waiting = ref.watch(waitingVisitsProvider);
+      return ToneTile(
+        label: l.navVisitorsShort,
+        tone: BoxTone.waiting,
+        icon: icon,
+        value: value,
+        unit: l.homeVisitors(value),
+        detail: waiting.isEmpty ? null : _Faces(waiting.take(4).toList()),
+        onTap: open,
+      );
+    case '/folders':
+      final urgent = ref
+          .watch(waitingFoldersProvider)
+          .where((f) => f.priority != FolderPriority.normal)
+          .length;
+      return ToneTile(
+        label: l.navFoldersShort,
+        tone: BoxTone.folders,
+        icon: icon,
+        value: value,
+        // The ring is the share of urgent folders.
+        side: _Ring(
+          part: value == 0 ? 0 : urgent / value,
+          color: BoxTone.folders.fill,
+        ),
+        detail: Text(l.homeUrgentOf(urgent), style: small),
+        onTap: open,
+      );
+    default:
+      return ToneTile(
+        label: path == '/audiences' ? l.navAudiences : label,
+        tone: path == '/audiences' ? BoxTone.people : BoxTone.progress,
+        icon: icon,
+        value: value,
+        detail: path == '/audiences' ? Text(l.statWaiting, style: small) : null,
+        onTap: open,
+      );
+  }
+}
+
+/// Who waits, as overlapping portraits (initials without a photo).
+class _Faces extends StatelessWidget {
+  const _Faces(this.visits);
+  final List<Visit> visits;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: visits.map((v) => v.visitorName).join(', '),
+    excludeSemantics: true,
+    child: SizedBox(
+      height: 28,
+      child: Stack(
+        children: [
+          for (final (i, v) in visits.indexed)
+            PositionedDirectional(
+              start: i * 24.0,
+              child: GoldAvatar(
+                initials: initialsOf(v.visitorName),
+                size: 28,
+                photo: photoProvider(v.photo),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring({required this.part, required this.color});
+  final double part;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox.square(
+      dimension: 56,
+      child: Padding(
+        padding: const EdgeInsets.all(Space.xs),
+        child: CircularProgressIndicator(
+          value: part,
+          strokeWidth: 8,
+          strokeCap: StrokeCap.round,
+          color: color,
+          backgroundColor: color.withValues(alpha: .18),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Phones: what is next today, one line per appointment.
+class _ProgrammeBox extends ConsumerWidget {
+  const _ProgrammeBox({
+    required this.items,
+    required this.now,
+    required this.canEdit,
+  });
+  final List<Appointment> items;
+  final DateTime now;
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final cats = ref.watch(visitorCategoryMapProvider);
+    final shown = items.take(3).toList();
+    return BoxSection(
+      rows: true,
+      tallHeading: true,
+      heading: _SectionTitle(
+        title: l.upNext,
+        tone: BoxTone.agenda,
+        icon: PhosphorIconsFill.calendarBlank,
+        quiet: true,
+        action: l.homeAppointments(items.length),
+        onAction: () => context.go('/agenda'),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (shown.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.m,
+                Space.s,
+                Space.m,
+                Space.m,
+              ),
+              child: Text(
+                l.noMoreToday,
+                style: text.bodyLarge?.copyWith(color: Palette.muted),
+              ),
+            ),
+          for (final (i, a) in shown.indexed)
+            GroupedItem(
+              index: i,
+              child: _ProgrammeRow(
+                appointment: a,
+                category: cats[a.categoryId],
+                live: !now.isBefore(a.start),
+                onTap: () =>
+                    showAppointmentDetails(context, a, canEdit: canEdit),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgrammeRow extends StatelessWidget {
+  const _ProgrammeRow({
+    required this.appointment,
+    required this.category,
+    required this.live,
+    required this.onTap,
+  });
+  final Appointment appointment;
+  final VisitorCategory? category;
+  final bool live;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final a = appointment;
+    return Pressable(
+      radius: Radii.inner,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.sm,
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              Text(
+                hm(context, a.start),
+                style: text.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: live ? BoxTone.agenda.ink : Palette.muted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              Container(
+                width: 4,
+                decoration: BoxDecoration(
+                  color: appointmentColor(a, category),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NameText(
+                      a.visitorName,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      facts([
+                        appointmentTypeName(context, a, category),
+                        if (live) l.now.toLowerCase(),
+                      ]),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(color: Palette.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Phones: how many instructions are done, and this week's deadlines as
+/// small bars (solid = done).
+class _InstructionsBox extends ConsumerWidget {
+  const _InstructionsBox();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final now = ref.watch(minuteProvider);
+    final all = [
+      for (final i
+          in ref.watch(instructionsProvider).value ?? const <Instruction>[])
+        if (i.status != InstructionStatus.cancelled) i,
+    ];
+    final done = all.where((i) => !i.isOpen).length;
+    final late = all.where((i) => i.isLate(now)).length;
+    final validate = all
+        .where((i) => i.status == InstructionStatus.done)
+        .length;
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final days = [
+      for (var d = 0; d < 7; d++)
+        () {
+          final day = DateTime(monday.year, monday.month, monday.day + d);
+          final due = all.where(
+            (i) => i.dueAt != null && DateUtils.isSameDay(i.dueAt, day),
+          );
+          return (
+            DateFormat.EEEEE(locale).format(day),
+            due.where((i) => !i.isOpen).length,
+            due.length,
+          );
+        }(),
+    ];
+    final top = days.map((d) => d.$3).fold(1, math.max);
+    final color = BoxTone.instructions.fill;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => context.go('/instructions'),
+        child: Container(
+          padding: const EdgeInsets.all(Space.m),
+          decoration: cardDecoration(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ToneTitle(
+                label: l.navInstructions,
+                tone: BoxTone.instructions,
+                trailing: Text(
+                  l.homeDueWeek,
+                  textAlign: TextAlign.end,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: Palette.muted),
+                ),
+                icon: PhosphorIconsFill.clipboardText,
+              ),
+              const SizedBox(height: Space.sm),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text.rich(
+                          TextSpan(
+                            text: '$done',
+                            style: text.displaySmall?.copyWith(
+                              fontSize: 34,
+                              height: 1.1,
+                              fontWeight: FontWeight.w700,
+                              color: Palette.text,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: ' ${l.homeDoneOf(all.length)}',
+                                style: text.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: Palette.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          l.homeInsDetail(late, validate),
+                          style: text.bodySmall?.copyWith(color: Palette.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Space.m),
+                  // The figures beside it say the same in words.
+                  ExcludeSemantics(
+                    child: SizedBox(
+                      width: 128,
+                      child: Column(
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              for (final (name, ok, due) in days)
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 12,
+                                        height: due == 0 ? 4 : 40.0 * due / top,
+                                        clipBehavior: Clip.antiAlias,
+                                        alignment: Alignment.bottomCenter,
+                                        decoration: BoxDecoration(
+                                          color: color.withValues(alpha: .28),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                        child: due == 0
+                                            ? null
+                                            : FractionallySizedBox(
+                                                heightFactor: ok / due,
+                                                child: ColoredBox(
+                                                  color: color,
+                                                  child:
+                                                      const SizedBox.expand(),
+                                                ),
+                                              ),
+                                      ),
+                                      const SizedBox(height: Space.xs),
+                                      Text(
+                                        name,
+                                        style: text.labelSmall?.copyWith(
+                                          letterSpacing: 0,
+                                          color: Palette.muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

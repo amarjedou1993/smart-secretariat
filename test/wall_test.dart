@@ -114,7 +114,7 @@ void main() {
     }
     expect(c.read(routerProvider).state.uri.path, '/wall');
     expect(find.byType(WallScreen), findsOneWidget);
-    expect(find.text('Programme du jour'.toUpperCase()), findsOneWidget);
+    expect(find.text('Programme du jour'), findsOneWidget);
     expect(find.textContaining('Brahim'), findsNothing);
     // Back leaves the wall.
     await tester.binding.handlePopRoute();

@@ -170,13 +170,10 @@ class _TargetState extends ConsumerState<_Target> {
         padding: widget.tall
             ? const EdgeInsetsDirectional.only(start: Space.s, bottom: Space.s)
             : const EdgeInsets.all(Space.sm),
-        decoration: BoxDecoration(
-          color: Palette.inner,
-          borderRadius: BorderRadius.circular(Radii.inner),
-          border: Border.all(
-            color: open == null ? Palette.inner : color,
-            width: 1.5,
-          ),
+        decoration: cardDecoration(
+          context,
+          borderColor: open == null ? null : color,
+          borderWidth: open == null ? 1 : 1.5,
         ),
         child: widget.tall
             ? Column(

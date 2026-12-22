@@ -34,7 +34,7 @@ void main() {
     '/me',
   ];
   for (final size in const [Size(390, 844), Size(1280, 800)])
-    for (final look in [LookMode.light, LookMode.night])
+    for (final look in [LookMode.light, LookMode.night]) {
       for (final who in [
         'minister',
         'secretariat@demo.mr',
@@ -101,4 +101,5 @@ void main() {
           });
         }
       }
+    }
 }

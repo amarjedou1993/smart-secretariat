@@ -271,12 +271,20 @@ class NotificationList extends ConsumerWidget {
     }
 
     Widget section(String label, List<NotifItem> list) => Padding(
-      padding: EdgeInsets.fromLTRB(pad, Space.m, pad, Space.s),
+      padding: EdgeInsets.fromLTRB(
+        dense ? pad : Space.xs,
+        Space.m,
+        pad,
+        Space.s,
+      ),
       child: Row(
         children: [
           Text(
             label.toUpperCase(),
-            style: text.labelSmall?.copyWith(color: Palette.gold),
+            style: text.labelSmall?.copyWith(
+              color: Palette.muted,
+              letterSpacing: 1.1,
+            ),
           ),
           const SizedBox(width: Space.s),
           Text('${list.length}', style: text.labelSmall),
@@ -284,11 +292,42 @@ class NotificationList extends ConsumerWidget {
       ),
     );
 
+    // The page (not the bell panel): each group is one white box with
+    // rows split by inset hairlines, like Apple Mail; headings sit above.
+    Widget group(List<Widget> rows) {
+      if (dense) return Column(children: rows);
+      return Container(
+        margin: const EdgeInsets.only(bottom: Space.s),
+        padding: const EdgeInsets.symmetric(vertical: Space.xs),
+        decoration: cardDecoration(context),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (k, r) in rows.indexed) ...[
+              if (k > 0)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 80),
+                  child: Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: Palette.border,
+                  ),
+                ),
+              r,
+            ],
+          ],
+        ),
+      );
+    }
+
     final body = <Widget>[
       if (toHandle.isNotEmpty) ...[
         section(l.notifToHandle, toHandle),
-        for (final i in toHandle)
-          _NotifRow(item: i, onDone: onDone, inset: pad),
+        group([
+          for (final i in toHandle)
+            _NotifRow(item: i, onDone: onDone, inset: dense ? pad : Space.m),
+        ]),
       ],
       if (news.isNotEmpty) ...[
         section(l.notifNew, news),
@@ -296,28 +335,35 @@ class NotificationList extends ConsumerWidget {
         for (final day in byDay.keys) ...[
           if (byDay.length > 1 || day != today)
             Padding(
-              padding: EdgeInsets.fromLTRB(pad, Space.s, pad, Space.xs),
+              padding: EdgeInsets.fromLTRB(
+                dense ? pad : Space.xs,
+                Space.s,
+                pad,
+                Space.xs,
+              ),
               child: Text(
                 dayHeading(context, l, day, now),
                 style: text.bodySmall?.copyWith(color: Palette.muted),
               ),
             ),
-          for (final i in byDay[day]!)
-            // Swipe a news line away once read, as in a phone inbox.
-            SwipeAction(
-              key: ValueKey('notif-${i.notice?.id ?? i.time}'),
-              enabled: !dense && i.notice != null,
-              label: l.markRead,
-              icon: PhosphorIconsBold.checks,
-              onSwipe: () =>
-                  ref.read(receptionProvider).markNoticeRead(i.notice!),
-              child: _NotifRow(
-                item: i,
-                onDone: onDone,
-                inset: pad,
-                grouped: true,
+          group([
+            for (final i in byDay[day]!)
+              // Swipe a news line away once read, as in a phone inbox.
+              SwipeAction(
+                key: ValueKey('notif-${i.notice?.id ?? i.time}'),
+                enabled: !dense && i.notice != null,
+                label: l.markRead,
+                icon: PhosphorIconsBold.checks,
+                onSwipe: () =>
+                    ref.read(receptionProvider).markNoticeRead(i.notice!),
+                child: _NotifRow(
+                  item: i,
+                  onDone: onDone,
+                  inset: dense ? pad : Space.m,
+                  grouped: true,
+                ),
               ),
-            ),
+          ]),
         ],
       ],
     ];

@@ -45,8 +45,8 @@ abstract final class DemoSpeeches {
   static Future<Uint8List> pdf(String address) async {
     Future<pw.Font> font(String f) async =>
         pw.Font.ttf(await rootBundle.load('assets/fonts/$f.ttf'));
-    final body = await font('PlusJakartaSans-400');
-    final bold = await font('PlusJakartaSans-700');
+    final body = await font('Inter-400');
+    final bold = await font('Inter-700');
     final doc = pw.Document(title: 'Discours');
     doc.addPage(
       pw.Page(

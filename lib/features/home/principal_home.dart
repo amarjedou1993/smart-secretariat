@@ -1,3 +1,4 @@
+import 'welcome_screen.dart' show PhoneHomeTop;
 import '../../core/greeting.dart';
 
 import 'package:flutter/services.dart';
@@ -20,6 +21,7 @@ import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/office_text.dart' show instructionName;
@@ -75,11 +77,11 @@ class PrincipalHome extends ConsumerWidget {
                   phone: phone,
                 ),
               ),
-              SizedBox(height: phone ? Space.l : Space.xl2),
+              SizedBox(height: phone ? Space.m : Space.xl2),
               const Reveal(index: 1, child: _NowCard()),
-              SizedBox(height: phone ? Space.l : Space.xl2),
+              SizedBox(height: phone ? Space.sm : Space.xl2),
               const Reveal(index: 2, child: _Calling()),
-              SizedBox(height: phone ? Space.xl2 : Space.xl),
+              SizedBox(height: phone ? Space.sm : Space.xl),
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +93,7 @@ class PrincipalHome extends ConsumerWidget {
                 )
               else ...[
                 Reveal(index: 2, child: decide),
-                const SizedBox(height: Space.xl2),
+                SizedBox(height: phone ? Space.sm : Space.xl2),
                 Reveal(index: 3, child: today),
               ],
             ],
@@ -131,7 +133,15 @@ class _Top extends ConsumerWidget {
       fontSize: phone ? 30 : 38,
       height: 1.12,
     );
-    if (!phone) {
+    if (phone) {
+      return PhoneHomeTop(
+        greeting: greeting,
+        name: address,
+        now: now,
+        initials: initials,
+      );
+    }
+    {
       // Wide: the greeting on the reading side, the live clock and the
       // bell balancing it on the other.
       return Row(
@@ -172,39 +182,6 @@ class _Top extends ConsumerWidget {
         ],
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                date,
-                style: text.labelMedium?.copyWith(
-                  color: lookQuiet ? Palette.muted : Palette.gold,
-                  letterSpacing: .6,
-                ),
-              ),
-            ),
-            const HeaderTools(),
-            if (phone) ...[
-              const SizedBox(width: Space.sm),
-              GoldAvatar(initials: initials, size: 44),
-            ],
-          ],
-        ),
-        SizedBox(height: phone ? Space.xs : 0),
-        Text(greeting, style: title?.copyWith(color: Palette.muted)),
-        Text(
-          address,
-          style: title?.copyWith(
-            color: lookQuiet ? Palette.text : Palette.goldLight,
-          ),
-        ),
-        const SizedBox(height: Space.sm),
-        const MinisterAvailability(),
-      ],
-    );
   }
 }
 
@@ -463,7 +440,29 @@ class _Calling extends ConsumerWidget {
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(l.bringIn, style: boxTitleStyle(context)),
+          if (tonedTitles(context))
+            // Sized to its text: the link sits beside it.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ToneIcon(
+                  PhosphorIconsFill.bellRinging,
+                  BoxTone.people,
+                  size: isPhoneWidth(context) ? 22 : 28,
+                ),
+                const SizedBox(width: Space.s),
+                Text(
+                  l.bringIn,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontSize: isPhoneWidth(context) ? 14 : 17,
+                    fontWeight: FontWeight.w700,
+                    color: BoxTone.people.ink,
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(l.bringIn, style: boxTitleStyle(context)),
           if (spoken)
             LinkButton(
               label: l.voiceInstruction,
@@ -638,7 +637,13 @@ class _DecideSection extends ConsumerWidget {
     final items = decideItems(context, ref);
     final more = items.length - _shown;
     return BoxSection(
-      heading: _Heading(title: l.homeDecide, count: items.length),
+      rows: items.isNotEmpty,
+      heading: _Heading(
+        title: l.homeDecide,
+        count: items.length,
+        tone: BoxTone.instructions,
+        icon: PhosphorIconsFill.checkCircle,
+      ),
       child: items.isEmpty
           ? _DecideNone()
           : _DecideList(
@@ -953,7 +958,11 @@ class _TodaySection extends ConsumerWidget {
       ],
     );
     return BoxSection(
+      rows: true,
+      tallHeading: true,
       heading: _Heading(
+        tone: BoxTone.agenda,
+        icon: PhosphorIconsFill.calendarBlank,
         title: l.homeToday,
         count: entries.where((e) => e.$2.isAfter(now)).length,
         action: l.seeAll,
@@ -1113,9 +1122,13 @@ class _Heading extends StatelessWidget {
   const _Heading({
     required this.title,
     required this.count,
+    required this.tone,
+    required this.icon,
     this.action,
     this.onAction,
   });
+  final BoxTone tone;
+  final IconData icon;
   final String title;
   final int count;
   final String? action;
@@ -1124,6 +1137,16 @@ class _Heading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    if (tonedTitles(context)) {
+      return ToneTitle(
+        label: count > 0 ? '$title · $count' : title,
+        tone: tone,
+        icon: icon,
+        trailing: action == null
+            ? null
+            : LinkButton(label: action!, onPressed: onAction),
+      );
+    }
     return Row(
       children: [
         Expanded(

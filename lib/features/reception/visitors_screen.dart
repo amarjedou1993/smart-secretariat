@@ -134,6 +134,8 @@ class _Queue extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: Space.m),
                 child: SectionHeading(
+                  tone: BoxTone.waiting,
+                  icon: PhosphorIconsFill.armchair,
                   label: l.waitingNow,
                   count: waiting.length,
                   trailing:
@@ -212,8 +214,8 @@ class _Queue extends ConsumerWidget {
               ),
               itemBuilder: (context, i) {
                 final v = waiting[i];
-                final card = Padding(
-                  padding: const EdgeInsets.only(bottom: Space.m),
+                final card = GroupedItem(
+                  index: i,
                   child: Reveal(
                     index: i,
                     child: VisitCard(
@@ -430,13 +432,14 @@ class VisitCard extends ConsumerWidget {
             child: Container(
               // Mockup: the next visitor in a white box with a thin
               // amber frame; the others in soft grey rows, no frame.
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.inner),
-                color: first ? Palette.card : Palette.inner,
-                border: first
-                    ? Border.all(color: Palette.accent, width: 1.5)
-                    : null,
-              ),
+              decoration: first
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.inner),
+                      color: Palette.card,
+                      border: Border.all(color: Palette.accent, width: 1.5),
+                      boxShadow: Elevation.inner,
+                    )
+                  : cardDecoration(context),
               clipBehavior: Clip.antiAlias,
               child: LayoutBuilder(
                 builder: (context, box) {
@@ -1245,7 +1248,12 @@ class _Received extends ConsumerWidget {
     final received = visits.where((v) => v.status == VisitStatus.done).length;
 
     return BoxSection(
-      heading: SectionHeading(label: l.receivedToday, count: received),
+      heading: SectionHeading(
+        label: l.receivedToday,
+        count: received,
+        tone: BoxTone.done,
+        icon: PhosphorIconsFill.checkCircle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1366,7 +1374,12 @@ class _Expected extends ConsumerWidget {
     }
 
     return BoxSection(
-      heading: SectionHeading(label: l.expectedToday, count: next.length),
+      heading: SectionHeading(
+        label: l.expectedToday,
+        count: next.length,
+        tone: BoxTone.agenda,
+        icon: PhosphorIconsFill.calendarBlank,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

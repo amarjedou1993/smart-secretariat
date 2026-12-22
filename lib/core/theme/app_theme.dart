@@ -4,7 +4,7 @@ import 'tokens.dart';
 
 /// Builds the theme of the app for a locale and a [Scheme] (ivory or ink).
 ///
-/// French uses Plus Jakarta Sans for text and EB Garamond for display styles. Arabic
+/// French uses Inter for text and Inter Display for titles. Arabic
 /// keeps the same Latin fonts and falls back to Noto Kufi Arabic for Arabic
 /// letters, so a Latin name or a number looks the same in both interfaces.
 /// Font features for the display serif: lining figures for times.
@@ -64,7 +64,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     displaySmall: t(
       display,
       38,
-      bigWeight,
+      isArabic ? FontWeight.w600 : FontWeight.w700,
       height: 1.1,
       spacing: displaySpacing,
     ),
@@ -89,12 +89,33 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       height: 1.25,
       spacing: isArabic ? null : -.2,
     ),
-    titleMedium: t(body, 16, FontWeight.w600),
-    bodyLarge: t(body, 16, FontWeight.w400, height: 1.5),
-    bodyMedium: t(body, 14, FontWeight.w400, height: 1.5),
-    bodySmall: t(body, 13, FontWeight.w400, height: 1.4, color: Palette.muted),
-    labelLarge: t(body, 15, FontWeight.w600),
-    labelMedium: t(body, 13, FontWeight.w500),
+    // Tracking tightens as text grows, as in Apple's type tables; without
+    // these, Material adds its own looser tracking.
+    titleMedium: t(body, 16, FontWeight.w600, spacing: isArabic ? 0 : -.3),
+    bodyLarge: t(
+      body,
+      16,
+      FontWeight.w400,
+      height: 1.5,
+      spacing: isArabic ? 0 : -.3,
+    ),
+    bodyMedium: t(
+      body,
+      14,
+      FontWeight.w400,
+      height: 1.5,
+      spacing: isArabic ? 0 : -.15,
+    ),
+    bodySmall: t(
+      body,
+      13,
+      FontWeight.w400,
+      height: 1.4,
+      color: Palette.muted,
+      spacing: isArabic ? 0 : -.05,
+    ),
+    labelLarge: t(body, 15, FontWeight.w600, spacing: isArabic ? 0 : -.25),
+    labelMedium: t(body, 13, FontWeight.w500, spacing: isArabic ? 0 : -.05),
     labelSmall: t(
       body,
       11,

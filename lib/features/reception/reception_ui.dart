@@ -304,14 +304,35 @@ class SectionHeading extends StatelessWidget {
     required this.label,
     this.count,
     this.trailing,
+    this.tone,
+    this.icon,
   });
   final String label;
   final int? count;
   final Widget? trailing;
 
+  /// On phones the title takes this colour, after [icon].
+  final BoxTone? tone;
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    if (tone != null && icon != null && tonedTitles(context)) {
+      return ToneTitle(
+        label: label,
+        tone: tone!,
+        icon: icon!,
+        trailing:
+            trailing ??
+            (count == null
+                ? null
+                : Text(
+                    '$count',
+                    style: text.titleSmall?.copyWith(color: Palette.muted),
+                  )),
+      );
+    }
     return Row(
       children: [
         Expanded(
@@ -335,7 +356,7 @@ class SectionHeading extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: lookQuiet ? Palette.surfaceHigh : Palette.selected,
+                    color: lookQuiet ? Palette.innerHigh : Palette.selected,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(

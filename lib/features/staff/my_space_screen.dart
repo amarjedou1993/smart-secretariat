@@ -103,6 +103,8 @@ class MySpaceScreen extends ConsumerWidget {
             if (instructions.isNotEmpty) ...[
               const SizedBox(height: Space.xl),
               SectionHeading(
+                tone: BoxTone.instructions,
+                icon: PhosphorIconsFill.clipboardText,
                 label: l.myInstructions,
                 count: instructions.where((i) => i.isOpen).length,
               ),
@@ -121,6 +123,8 @@ class MySpaceScreen extends ConsumerWidget {
             if (hasRequests) ...[
               const SizedBox(height: Space.xl),
               SectionHeading(
+                tone: BoxTone.people,
+                icon: PhosphorIconsFill.handWaving,
                 label: l.myRequests,
                 count: requests.isEmpty ? null : requests.length,
               ),

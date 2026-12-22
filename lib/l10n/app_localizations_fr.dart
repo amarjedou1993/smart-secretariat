@@ -4177,4 +4177,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String agendaConflictBusy(String time) {
     return 'Ce créneau est déjà pris ($time).';
   }
+
+  @override
+  String homeVisitors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'visiteurs',
+      one: 'visiteur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeUrgentOf(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dont $count urgents',
+      one: 'dont 1 urgent',
+      zero: 'aucun urgent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeDoneOf(int total) {
+    return 'sur $total faites';
+  }
+
+  @override
+  String homeInsDetail(int late, int validate) {
+    return '$late en retard · $validate à valider';
+  }
+
+  @override
+  String get homeDueWeek => 'Échéances de la semaine';
+
+  @override
+  String homeAppointments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rendez-vous',
+      one: '1 rendez-vous',
+      zero: 'Agenda',
+    );
+    return '$_temp0';
+  }
 }

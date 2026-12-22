@@ -564,11 +564,8 @@ class _Quote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.15),
+        color: Palette.inner,
         borderRadius: BorderRadius.circular(16),
-        border: BorderDirectional(
-          start: BorderSide(color: Palette.gold, width: 3),
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

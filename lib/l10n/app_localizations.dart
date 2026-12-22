@@ -7264,6 +7264,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce créneau est déjà pris ({time}).'**
   String agendaConflictBusy(String time);
+
+  /// No description provided for @homeVisitors.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{visiteur} other{visiteurs}}'**
+  String homeVisitors(int count);
+
+  /// No description provided for @homeUrgentOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun urgent} one{dont 1 urgent} other{dont {count} urgents}}'**
+  String homeUrgentOf(int count);
+
+  /// No description provided for @homeDoneOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'sur {total} faites'**
+  String homeDoneOf(int total);
+
+  /// No description provided for @homeInsDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{late} en retard · {validate} à valider'**
+  String homeInsDetail(int late, int validate);
+
+  /// No description provided for @homeDueWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéances de la semaine'**
+  String get homeDueWeek;
+
+  /// No description provided for @homeAppointments.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Agenda} one{1 rendez-vous} other{{count} rendez-vous}}'**
+  String homeAppointments(int count);
 }
 
 class _AppLocalizationsDelegate
