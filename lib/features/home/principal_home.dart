@@ -62,9 +62,9 @@ class PrincipalHome extends ConsumerWidget {
           final wide = page.maxWidth >= 880;
           final decide = _DecideSection();
           final today = const _TodaySection();
-          return ListView(
+          return PageListView(
             padding: EdgeInsets.only(
-              top: phone ? Space.s : Space.l,
+              top: phone ? 0 : Space.l,
               bottom: pageEndPadding(context),
             ),
             children: [
@@ -448,13 +448,13 @@ class _Calling extends ConsumerWidget {
                 ToneIcon(
                   PhosphorIconsFill.bellRinging,
                   BoxTone.people,
-                  size: isPhoneWidth(context) ? 22 : 28,
+                  size: isPhoneWidth(context) ? 24 : 32,
                 ),
                 const SizedBox(width: Space.s),
                 Text(
                   l.bringIn,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontSize: isPhoneWidth(context) ? 14 : 17,
+                    fontSize: boxTitleSize(context),
                     fontWeight: FontWeight.w700,
                     color: BoxTone.people.ink,
                   ),
@@ -769,7 +769,7 @@ class DecideScreen extends ConsumerWidget {
       location: '/decide',
       title: l.navDecide,
       subtitle: l.decideSubtitle,
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(
@@ -801,12 +801,14 @@ class _DecideRow extends ConsumerWidget {
     final it = item;
     final phone = MediaQuery.sizeOf(context).width < 600;
     final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
-    final action = PillButton(
-      label: it.action,
-      kind: PillKind.outline,
-      height: phone ? 36 : 40,
-      onPressed: it.onAction,
-    );
+    final action = phone
+        ? CapsuleButton(label: it.action, onPressed: it.onAction)
+        : PillButton(
+            label: it.action,
+            kind: PillKind.outline,
+            height: 40,
+            onPressed: it.onAction,
+          );
     // The second way out: hand it to the secretariat.
     final more = IconButton(
       tooltip: l.delegateToDesk,
@@ -841,7 +843,7 @@ class _DecideRow extends ConsumerWidget {
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
-            IconBadge(it.icon, color: it.color, size: phone ? 40 : 44),
+            IconBadge(it.icon, color: it.color, size: phone ? 36 : 44),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
@@ -861,26 +863,18 @@ class _DecideRow extends ConsumerWidget {
                     style: text.titleMedium?.copyWith(height: 1.25),
                   ),
                   const SizedBox(height: Space.xs),
-                  if (phone)
-                    // Side by side when both fit, else the action drops
-                    // under the meta line (long labels such as the SG visa).
-                    OverflowBar(
-                      alignment: MainAxisAlignment.spaceBetween,
-                      spacing: Space.s,
-                      overflowSpacing: Space.s,
+                  meta,
+                  // Always at the same place, row after row.
+                  if (phone) ...[
+                    const SizedBox(height: Space.s),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        meta,
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: action),
-                            more,
-                          ],
-                        ),
+                        Flexible(child: action),
+                        more,
                       ],
-                    )
-                  else
-                    meta,
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/app/router.dart';
 import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/core/announcer.dart';
+import 'package:smart_secretariat/core/widgets/ui.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -113,7 +114,7 @@ void main() {
     final (container, _) = await _pump(tester, _director);
     await tester.dragUntilVisible(
       findText('Confirmer ce moment'),
-      find.byType(ListView).last,
+      find.byType(PageListView).last,
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();

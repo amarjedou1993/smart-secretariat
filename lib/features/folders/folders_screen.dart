@@ -168,15 +168,17 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
     } else {
       body = switch (_tab) {
         _Tab.toSign => [
-          Reveal(
-            child: _DeskSummary(
-              waiting: waiting,
-              now: now,
-              minister: role?.isPrincipal ?? false,
-              head: headOfHost(l, host),
-              sg: host == Office.sg.hostId,
+          // Phones: the tab already counts them, each card says the rest.
+          if (!isPhoneWidth(context))
+            Reveal(
+              child: _DeskSummary(
+                waiting: waiting,
+                now: now,
+                minister: role?.isPrincipal ?? false,
+                head: headOfHost(l, host),
+                sg: host == Office.sg.hostId,
+              ),
             ),
-          ),
           if (manage && wanted.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             for (final f in wanted) ...[
@@ -184,7 +186,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               const SizedBox(height: Space.s),
             ],
           ],
-          const SizedBox(height: Space.l),
+          SizedBox(height: isPhoneWidth(context) ? Space.xs : Space.l),
           if (waiting.isEmpty)
             EmptyState(
               icon: PhosphorIconsBold.signature,
@@ -277,7 +279,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
         initial: firstShown == null
             ? null
             : SplitDetail(firstShown.id, (_) => folderPane(firstShown)),
-        list: ListView(
+        list: PageListView(
           padding: EdgeInsets.only(bottom: pageEndPadding(context)),
           children: body,
         ),
@@ -390,13 +392,22 @@ class _GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final c = folderPriorityColor(priority);
-    return Row(
-      children: [
-        Icon(folderPriorityIcon(priority), size: 16, color: c),
-        const SizedBox(width: Space.s),
-        SectionLabel('${folderPriorityName(l, priority)} · $count', color: c),
-      ],
+    return ToneTitle(
+      label: folderPriorityName(l, priority),
+      tone: switch (priority) {
+        FolderPriority.veryUrgent => BoxTone.agenda,
+        FolderPriority.urgent => BoxTone.instructions,
+        FolderPriority.normal => BoxTone.progress,
+      },
+      icon: switch (priority) {
+        FolderPriority.normal => PhosphorIconsFill.fileText,
+        _ => PhosphorIconsFill.lightning,
+      },
+      trailing: Text(
+        '$count',
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(color: Palette.muted),
+      ),
     );
   }
 }
@@ -516,6 +527,9 @@ class FolderCard extends ConsumerWidget {
           folderStatusName(l, f, viewer: host),
           Palette.muted,
         )
+      else if (f.isWaiting && phone && f.dueAt != null)
+        // The date it is due says enough on a small card.
+        ...const <(IconData, String, Color)>[]
       else if (f.isWaiting)
         (
           PhosphorIconsBold.hourglassMedium,
@@ -550,7 +564,7 @@ class FolderCard extends ConsumerWidget {
             borderRadius: BorderRadius.circular(Radii.card),
             color: Palette.card,
             border: Border.all(
-              color: late ? Palette.alert : Palette.border,
+              color: late ? Palette.alert : Palette.edge,
               width: late ? 1.5 : 1,
             ),
             boxShadow: Elevation.card,

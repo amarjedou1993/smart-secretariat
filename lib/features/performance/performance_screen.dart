@@ -78,7 +78,7 @@ class _PerfBodyState extends State<_PerfBody> {
     return LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= 1100) {
-          return ListView(
+          return PageListView(
             padding: EdgeInsets.only(bottom: widget.bottom),
             children: [
               Reveal(child: _Figures(report: r)),
@@ -125,7 +125,7 @@ class _PerfBodyState extends State<_PerfBody> {
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: ListView(
+                child: PageListView(
                   key: ValueKey(_tab),
                   padding: EdgeInsets.only(bottom: widget.bottom),
                   children: [
@@ -181,6 +181,7 @@ enum _Good { up, down }
 class _Figure {
   const _Figure({
     required this.icon,
+    required this.tone,
     required this.label,
     required this.value,
     required this.sub,
@@ -190,6 +191,7 @@ class _Figure {
     this.isRate = false,
   });
   final IconData icon;
+  final BoxTone tone;
   final String label;
 
   /// The headline, or null when there is nothing to measure yet.
@@ -215,7 +217,8 @@ class _Figures extends StatelessWidget {
     num? mins(Duration? d) => d?.inMinutes;
     final figures = [
       _Figure(
-        icon: PhosphorIconsBold.clipboardText,
+        icon: PhosphorIconsFill.clipboardText,
+        tone: BoxTone.instructions,
         label: l.perfOnTime,
         value: c.onTimeRate == null ? null : '${c.onTimeRate} %',
         sub: l.perfOnTimeSub(c.instructionsDone, c.lateNow),
@@ -224,7 +227,8 @@ class _Figures extends StatelessWidget {
         isRate: true,
       ),
       _Figure(
-        icon: PhosphorIconsBold.armchair,
+        icon: PhosphorIconsFill.armchair,
+        tone: BoxTone.waiting,
         label: l.perfWait,
         value: c.averageWait == null ? null : perfDuration(l, c.averageWait!),
         sub: l.perfWaitSub(c.longWaits, c.visitors),
@@ -233,7 +237,8 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsBold.megaphoneSimple,
+        icon: PhosphorIconsFill.megaphoneSimple,
+        tone: BoxTone.progress,
         label: l.perfSummons,
         value: c.averageSummonAnswer == null
             ? null
@@ -244,7 +249,8 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsBold.handWaving,
+        icon: PhosphorIconsFill.handWaving,
+        tone: BoxTone.people,
         label: l.perfRequests,
         value: c.requestsRate == null ? null : '${c.requestsRate} %',
         sub: c.averageRequestAnswer == null
@@ -259,7 +265,8 @@ class _Figures extends StatelessWidget {
         isRate: true,
       ),
       _Figure(
-        icon: PhosphorIconsBold.signature,
+        icon: PhosphorIconsFill.signature,
+        tone: BoxTone.folders,
         label: l.perfSign,
         value: c.averageSignTime == null
             ? null
@@ -270,7 +277,8 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsBold.checkSquare,
+        icon: PhosphorIconsFill.checkSquare,
+        tone: BoxTone.done,
         label: l.perfDecisions,
         value: c.decisionsRate == null ? null : '${c.decisionsRate} %',
         sub: l.perfDecisionsSub(c.decisionsDone, c.decisions),
@@ -326,29 +334,28 @@ class _FigureTile extends StatelessWidget {
     // Never cut: the rows take the height of their longest caption.
     final label = Text(
       f.label,
-      style: compact ? text.labelLarge : text.titleMedium,
+      style: text.titleMedium?.copyWith(
+        fontSize: compact ? 14 : 18,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+        color: f.tone.ink,
+      ),
     );
     return GlassCard(
       padding: EdgeInsets.all(compact ? Space.m : Space.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (compact)
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: label,
-              ),
-            )
-          else
-            Row(
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: compact ? 40 : 0),
+            child: Row(
               children: [
-                IconBadge(f.icon, size: 40),
-                const SizedBox(width: Space.sm),
+                ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
+                const SizedBox(width: Space.s),
                 Expanded(child: label),
               ],
             ),
+          ),
           SizedBox(height: compact ? Space.s : Space.m),
           Text(
             f.value ?? '—',
@@ -358,6 +365,8 @@ class _FigureTile extends StatelessWidget {
               fontFamily: Fonts.serif,
               fontSize: compact ? 30 : 38,
               height: 1.1,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -.5,
               color: f.value == null ? Palette.muted : Palette.text,
               fontFeatures: const [FontFeature.liningFigures()],
             ),

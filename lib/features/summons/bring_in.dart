@@ -122,20 +122,22 @@ class _TargetState extends ConsumerState<_Target> {
           overflow: TextOverflow.ellipsis,
           style: text.titleSmall,
         ),
-        Semantics(
-          liveRegion: open != null,
-          child: Text(
-            status,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.bodySmall?.copyWith(
-              color: open == null
-                  ? Palette.muted
-                  : Color.lerp(color, Palette.text, .25),
-              fontWeight: open == null ? FontWeight.w400 : FontWeight.w600,
+        // Narrow tiles: the bell says « call », words come with an answer.
+        if (!widget.tall || open != null)
+          Semantics(
+            liveRegion: open != null,
+            child: Text(
+              status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall?.copyWith(
+                color: open == null
+                    ? Palette.muted
+                    : Color.lerp(color, Palette.text, .25),
+                fontWeight: open == null ? FontWeight.w400 : FontWeight.w600,
+              ),
             ),
           ),
-        ),
       ],
     );
     final action = open == null

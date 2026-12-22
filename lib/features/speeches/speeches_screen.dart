@@ -33,7 +33,7 @@ class _Column extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => PageListView(
     padding: EdgeInsets.only(bottom: pageEndPadding(context)),
     children: [
       Align(

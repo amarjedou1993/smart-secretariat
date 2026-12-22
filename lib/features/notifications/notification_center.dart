@@ -277,19 +277,7 @@ class NotificationList extends ConsumerWidget {
         pad,
         Space.s,
       ),
-      child: Row(
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: text.labelSmall?.copyWith(
-              color: Palette.muted,
-              letterSpacing: 1.1,
-            ),
-          ),
-          const SizedBox(width: Space.s),
-          Text('${list.length}', style: text.labelSmall),
-        ],
-      ),
+      child: GroupTitle(label, count: list.length),
     );
 
     // The page (not the bell panel): each group is one white box with
@@ -431,7 +419,7 @@ class NotificationList extends ConsumerWidget {
       children: [
         header,
         Flexible(
-          child: ListView(
+          child: PageListView(
             shrinkWrap: dense,
             padding: EdgeInsets.only(
               bottom: dense ? Space.s : pageEndPadding(context),

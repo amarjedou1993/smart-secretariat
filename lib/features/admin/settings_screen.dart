@@ -629,7 +629,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Expanded(
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
-                        child: ListView(
+                        child: PageListView(
                           key: ValueKey(at),
                           padding: EdgeInsets.only(
                             bottom: pageEndPadding(context),

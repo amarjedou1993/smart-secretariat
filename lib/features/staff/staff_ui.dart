@@ -210,6 +210,14 @@ class AudienceCard extends ConsumerWidget {
         ? actions.first
         : null;
 
+    final more = Icon(
+      Directionality.of(context) == TextDirection.rtl
+          ? PhosphorIconsBold.caretLeft
+          : PhosphorIconsBold.caretRight,
+      size: 18,
+      color: Palette.muted,
+    );
+
     // In « À traiter » a pending request needs no « En attente » pill.
     final quietStatus = decider && r.status == AudienceStatus.pending;
     final statusPill = Pill(
@@ -292,6 +300,12 @@ class AudienceCard extends ConsumerWidget {
               if (!pillBelow && !quietStatus) ...[
                 const SizedBox(width: Space.s),
                 Flexible(child: statusPill),
+              ],
+              // Nothing to press below: the arrow sits up here and the
+              // card ends with its last word.
+              if (compact && primary == null) ...[
+                const SizedBox(width: Space.s),
+                more,
               ],
             ],
           ),
@@ -389,7 +403,8 @@ class AudienceCard extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: Space.m),
+          if (r.isOpen || r.scheduledStart != null)
+            const SizedBox(height: Space.sm),
           Wrap(
             spacing: Space.s,
             runSpacing: 6,
@@ -453,7 +468,7 @@ class AudienceCard extends ConsumerWidget {
               text: r.note!,
             ),
           ],
-          if (compact) ...[
+          if (compact && primary != null) ...[
             const SizedBox(height: Space.m),
             Row(
               children: [
@@ -464,16 +479,10 @@ class AudienceCard extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: Space.s),
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsBold.caretLeft
-                      : PhosphorIconsBold.caretRight,
-                  size: 18,
-                  color: Palette.muted,
-                ),
+                more,
               ],
             ),
-          ] else if (actions.isNotEmpty) ...[
+          ] else if (!compact && actions.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
           ],

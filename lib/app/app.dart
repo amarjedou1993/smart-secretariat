@@ -70,12 +70,40 @@ class _AppState extends ConsumerState<SmartSecretariatApp>
       themeMode: scheme.isDark ? ThemeMode.dark : ThemeMode.light,
       darkTheme: buildTheme(locale, scheme),
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => FrameMeter(
-        child: TapOriginRecorder(
-          child: RelocalizeFormErrors(
-            child: CallHost(child: LiveAlerts(child: child!)),
+      builder: (context, child) => _PhoneType(
+        child: FrameMeter(
+          child: TapOriginRecorder(
+            child: RelocalizeFormErrors(
+              child: CallHost(child: LiveAlerts(child: child!)),
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Gives phones their own letter sizes (see [phoneTheme]).
+class _PhoneType extends StatelessWidget {
+  const _PhoneType({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final phone = media.size.width < 600;
+    return MediaQuery(
+      data: phone
+          ? media.copyWith(
+              textScaler: NarrowTextScaler.of(
+                media.textScaler,
+                media.size.width,
+              ),
+            )
+          : media,
+      child: Theme(
+        data: phone ? phoneTheme(Theme.of(context)) : Theme.of(context),
+        child: child,
       ),
     );
   }

@@ -141,7 +141,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
           onChanged: (_) => setState(() {}),
         ),
       ],
-      child: CustomScrollView(
+      child: PageScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: FadingRow(
@@ -212,36 +212,11 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
             ),
           for (final (cat, members) in groups) ...[
             SliverPadding(
-              padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m),
+              padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
               sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        ar ? cat.nameAr : cat.nameFr,
-                        style: text.headlineSmall,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Palette.inner,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        '${members.length}',
-                        style: TextStyle(
-                          color: Palette.gold,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: GroupTitle(
+                  ar ? cat.nameAr : cat.nameFr,
+                  count: members.length,
                 ),
               ),
             ),
@@ -278,10 +253,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
           ],
           if (showOrgans && !loading) ...[
             SliverPadding(
-              padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m),
-              sliver: SliverToBoxAdapter(
-                child: Text(l.organsTitle, style: text.headlineSmall),
-              ),
+              padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
+              sliver: SliverToBoxAdapter(child: GroupTitle(l.organsTitle)),
             ),
             SliverLayoutBuilder(
               builder: (context, box) {
@@ -465,11 +438,14 @@ class PersonCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: Space.sm),
+            // One line, so every portrait of a row has the same height; the
+            // sheet shows a long name in full.
             NameText(
               person.fullName,
-              maxLines: 2,
+              maxLines: 1,
               style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
                 fontWeight: phone ? FontWeight.w600 : null,
+                fontSize: phone ? 14 : null,
               ),
             ),
             const SizedBox(height: 4),

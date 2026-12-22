@@ -588,21 +588,10 @@ class PrincipalFullNav extends Notifier<bool> {
 /// « Tout afficher » / « Mode simple » for the minister and SG: one quiet
 /// row under the navigation.
 class ModeSwitchLink extends ConsumerWidget {
-  const ModeSwitchLink({
-    super.key,
-    this.compact = false,
-    this.menu = false,
-    this.onSwitched,
-  });
-
-  /// Called right after the switch (the phone menu closes itself).
-  final VoidCallback? onSwitched;
+  const ModeSwitchLink({super.key, this.compact = false});
 
   /// Icon only (folded sidebar).
   final bool compact;
-
-  /// In the phone menu: a little air above it.
-  final bool menu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -619,15 +608,8 @@ class ModeSwitchLink extends ConsumerWidget {
     void go() {
       HapticFeedback.selectionClick();
       ref.read(principalFullNavProvider.notifier).toggle();
-      onSwitched?.call();
     }
 
-    if (menu) {
-      return Padding(
-        padding: const EdgeInsets.only(top: Space.s),
-        child: ModeSwitchLink(compact: compact, onSwitched: onSwitched),
-      );
-    }
     if (compact) {
       return Tooltip(
         message: label,
@@ -671,6 +653,34 @@ class ModeSwitchLink extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Phone menu, Minister and SG: simple mode or every page, side by side,
+/// so the one in use shows at a glance.
+class _ModeSegments extends ConsumerWidget {
+  const _ModeSegments();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(currentUserProvider).value?.role;
+    if (!(role?.isPrincipal ?? false)) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.sm),
+      child: Segmented<bool>(
+        value: ref.watch(principalFullNavProvider),
+        segments: [
+          Segment(false, l.navSimpleMode),
+          Segment(true, l.navShowAll),
+        ],
+        onChanged: (full) {
+          if (full != ref.read(principalFullNavProvider)) {
+            ref.read(principalFullNavProvider.notifier).toggle();
+          }
+        },
       ),
     );
   }
@@ -757,17 +767,15 @@ class _FrameScope extends InheritedWidget {
 Color _pageColor(BuildContext context) =>
     tonedTitles(context) ? Palette.pageDeep : Palette.page;
 
-/// Phones: back, tools and the page's main action on one line; under it a
-/// small kicker and the bold title, which has the whole width and so never
+/// Phones: back, tools and the page's main action on one line; under it the
+/// bold title, which has the whole width and so never
 /// breaks inside a word. On scroll all of it folds into the first line.
 class _PhoneHeader extends StatelessWidget {
   const _PhoneHeader({
-    required this.kicker,
     required this.title,
     required this.folded,
     required this.action,
   });
-  final String? kicker;
   final String title;
   final bool folded;
   final PillButton? action;
@@ -799,7 +807,7 @@ class _PhoneHeader extends StatelessWidget {
                 duration: motion,
                 opacity: folded ? 1 : 0,
                 child: ExcludeSemantics(
-                  child: folded ? heading(18) : const SizedBox(height: 24),
+                  child: folded ? heading(16) : const SizedBox(height: 24),
                 ),
               ),
             ),
@@ -843,24 +851,14 @@ class _PhoneHeader extends StatelessWidget {
               : Padding(
                   padding: const EdgeInsets.fromLTRB(
                     Space.xs,
-                    Space.sm,
+                    Space.s,
                     Space.xs,
                     0,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (kicker != null)
-                        Text(
-                          kicker!.toUpperCase(),
-                          style: text.labelMedium?.copyWith(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: rtl ? 0 : .6,
-                            color: Palette.muted,
-                          ),
-                        ),
-                      Semantics(header: true, child: heading(32, lines: 2)),
+                      Semantics(header: true, child: heading(26, lines: 2)),
                     ],
                   ),
                 ),
@@ -922,11 +920,13 @@ class _PageState extends State<_Page> {
     final pad = phone ? Space.m : (compact ? 20.0 : Space.xl);
     // Phones: a page's single main action is a round button on the top
     // line; several stay a row of buttons under the title.
-    final sole = widget.actions.length == 1 ? widget.actions.first : null;
-    final round = phone && sole is PillButton && sole.icon is Icon
-        ? sole
-        : null;
-    final actions = round == null ? widget.actions : const <Widget>[];
+    final pills = widget.actions.whereType<PillButton>().toList();
+    final sole = pills.length == 1 ? pills.first : null;
+    final round = phone && sole != null && sole.icon is Icon ? sole : null;
+    final actions = [
+      for (final a in widget.actions)
+        if (a != round) a,
+    ];
     const motion = Duration(milliseconds: 220);
     // Long phone titles step down a size so they hold on one line.
     final long = widget.title.characters.length > 16;
@@ -940,12 +940,7 @@ class _PageState extends State<_Page> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showHeader && phone)
-            _PhoneHeader(
-              kicker: widget.kicker,
-              title: widget.title,
-              folded: folded,
-              action: round,
-            )
+            _PhoneHeader(title: widget.title, folded: folded, action: round)
           else if (widget.showHeader) ...[
             Row(
               crossAxisAlignment: folded
@@ -1001,7 +996,13 @@ class _PageState extends State<_Page> {
           ],
           AnimatedContainer(
             duration: motion,
-            height: compact ? (folded ? Space.s : Space.m) : Space.l,
+            // Pages that draw their own top (the home) start as high as
+            // the others.
+            height: phone && !widget.showHeader
+                ? 0
+                : compact
+                ? (folded ? Space.s : Space.m)
+                : Space.l,
           ),
           Expanded(
             child: NotificationListener<ScrollNotification>(
@@ -1736,96 +1737,111 @@ class _BottomNav extends ConsumerWidget {
         return SafeArea(
           // Pulling down at the top closes the menu, like any sheet: the
           // list would otherwise swallow the drag.
-          child: NotificationListener<OverscrollNotification>(
-            onNotification: (n) {
-              if (n.dragDetails != null &&
-                  n.overscroll < -6 &&
-                  n.metrics.pixels <= n.metrics.minScrollExtent) {
-                close();
-                return true;
-              }
-              return false;
-            },
-            child: SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.l),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(
-                    height: 48,
-                    child: Stack(
-                      alignment: Alignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Always in view, however far the list is scrolled.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.m,
+                  Space.s,
+                  Space.m,
+                  Space.s,
+                ),
+                child: SizedBox(
+                  height: 48,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Palette.placeholder.withValues(alpha: .5),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: RoundIconButton(
+                          icon: PhosphorIconsBold.x,
+                          tooltip: MaterialLocalizations.of(context)
+                              .closeButtonTooltip,
+                          onPressed: close,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Flexible(
+                child: NotificationListener<OverscrollNotification>(
+                  onNotification: (n) {
+                    if (n.dragDetails != null &&
+                        n.overscroll < -6 &&
+                        n.metrics.pixels <= n.metrics.minScrollExtent) {
+                      close();
+                      return true;
+                    }
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    physics: const ClampingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      Space.m,
+                      Space.xs,
+                      Space.m,
+                      Space.l,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: Palette.placeholder.withValues(alpha: .5),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        Align(
-                          alignment: AlignmentDirectional.centerEnd,
-                          child: RoundIconButton(
-                            icon: PhosphorIconsBold.x,
-                            tooltip: MaterialLocalizations.of(context)
-                                .closeButtonTooltip,
-                            onPressed: close,
-                          ),
-                        ),
+                        _UserCard(),
+                        // Simple / full mode first: no scrolling to find it. The
+                        // menu stays open and its pages change in place.
+                        const _ModeSegments(),
+                        SizedBox(height: Space.sm),
+                        OfficeSwitch(),
+                        if (overflow.isNotEmpty) ...[
+                          SizedBox(height: Space.m),
+                          // Shortcut tiles, two per row, like an app's home grid.
+                          // Boxed look: one box per group of pages.
+                          if (lookBoxed) ...[
+                            for (final g in NavGroup.values)
+                              if (overflow.any((d) => d.group == g))
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: Space.sm),
+                                  child: BoxSection(
+                                    heading: GroupTitle(
+                                      navGroupName(
+                                        AppLocalizations.of(context),
+                                        g,
+                                      ),
+                                    ),
+                                    child: _menuGrid(
+                                      [
+                                        for (final d in overflow)
+                                          if (d.group == g) d,
+                                      ],
+                                      overflow,
+                                      here,
+                                    ),
+                                  ),
+                                ),
+                          ] else
+                            _menuGrid(overflow, overflow, here),
+                        ],
+                        SizedBox(height: Space.s),
+                        const _LookToggle(),
+                        const SizedBox(height: Space.m),
+                        const _LanguageToggle(),
+                        const BuildTag(),
                       ],
                     ),
                   ),
-                  SizedBox(height: Space.s),
-                  _UserCard(),
-                  // Simple / full mode first: no scrolling to find it, and
-                  // the menu closes so the new tabs show at once.
-                  ModeSwitchLink(menu: true, onSwitched: close),
-                  SizedBox(height: Space.s),
-                  OfficeSwitch(),
-                  if (overflow.isNotEmpty) ...[
-                    SizedBox(height: Space.m),
-                    // Shortcut tiles, two per row, like an app's home grid.
-                    // Boxed look: one box per group of pages.
-                    if (lookBoxed) ...[
-                      for (final g in NavGroup.values)
-                        if (overflow.any((d) => d.group == g))
-                          Padding(
-                            padding: EdgeInsets.only(bottom: Space.sm),
-                            child: BoxSection(
-                              heading: Text(
-                                navGroupName(
-                                  AppLocalizations.of(context),
-                                  g,
-                                ).toUpperCase(),
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(
-                                      color: Palette.muted,
-                                      letterSpacing: 1.1,
-                                    ),
-                              ),
-                              child: _menuGrid(
-                                [
-                                  for (final d in overflow)
-                                    if (d.group == g) d,
-                                ],
-                                overflow,
-                                here,
-                              ),
-                            ),
-                          ),
-                    ] else
-                      _menuGrid(overflow, overflow, here),
-                  ],
-                  SizedBox(height: Space.s),
-                  const _LookToggle(),
-                  const SizedBox(height: Space.m),
-                  const _LanguageToggle(),
-                  const BuildTag(),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },

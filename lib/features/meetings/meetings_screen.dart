@@ -136,7 +136,7 @@ class MeetingsScreen extends ConsumerWidget {
         initial: first == null
             ? null
             : SplitDetail(first.id, (_) => meetingPane(first)),
-        list: ListView(
+        list: PageListView(
           padding: EdgeInsets.only(bottom: pageEndPadding(context)),
           children: [
             Center(

@@ -173,7 +173,7 @@ class InstructionsScreen extends ConsumerWidget {
                 first.id,
                 (_) => instructionPane(first, decider: true),
               ),
-        list: ListView(
+        list: PageListView(
           padding: EdgeInsets.only(bottom: pageEndPadding(context)),
           children: [
             Center(

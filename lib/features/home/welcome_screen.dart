@@ -231,7 +231,7 @@ class WelcomeScreen extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, page) {
           final phone = page.maxWidth < 600;
-          return ListView(
+          return PageListView(
             padding: EdgeInsets.only(bottom: pageEndPadding(context)),
             children: [
               if (phone) ...[
@@ -992,7 +992,7 @@ class PhoneHomeTop extends ConsumerWidget {
     );
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final big = text.displaySmall?.copyWith(
-      fontSize: 32,
+      fontSize: 26,
       height: 1.15,
       fontWeight: FontWeight.w700,
       letterSpacing: rtl ? null : -.6,
@@ -1020,20 +1020,20 @@ class PhoneHomeTop extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                date.toUpperCase(),
+                date,
                 style: text.labelMedium?.copyWith(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Palette.muted,
-                  letterSpacing: rtl ? 0 : .6,
                 ),
               ),
-              const SizedBox(height: Space.xs),
+              // One line whenever it fits.
               Text(
-                name.isEmpty ? greeting : '$greeting${rtl ? '،' : ','}',
+                name.isEmpty
+                    ? greeting
+                    : '$greeting${rtl ? '،' : ','} ${isolate(name)}',
                 style: big,
               ),
-              if (name.isNotEmpty) Text(isolate(name), style: big),
             ],
           ),
         ),
@@ -1345,13 +1345,6 @@ class _InstructionsBox extends ConsumerWidget {
               ToneTitle(
                 label: l.navInstructions,
                 tone: BoxTone.instructions,
-                trailing: Text(
-                  l.homeDueWeek,
-                  textAlign: TextAlign.end,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(color: Palette.muted),
-                ),
                 icon: PhosphorIconsFill.clipboardText,
               ),
               const SizedBox(height: Space.sm),
@@ -1366,7 +1359,7 @@ class _InstructionsBox extends ConsumerWidget {
                           TextSpan(
                             text: '$done',
                             style: text.displaySmall?.copyWith(
-                              fontSize: 34,
+                              fontSize: 30,
                               height: 1.1,
                               fontWeight: FontWeight.w700,
                               color: Palette.text,

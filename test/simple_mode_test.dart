@@ -56,10 +56,7 @@ void main() {
     await tester.tap(findText('Tout afficher'));
     await tester.pumpAndSettle();
     expect(c.read(principalFullNavProvider), isTrue);
-    // The menu closes by itself; opened again, it holds every page.
-    expect(findText('Mode simple'), findsNothing);
-    await tester.tap(findText('Menu'));
-    await tester.pumpAndSettle();
+    // The menu stays open and shows every page at once (Amar, 22 Dec).
     expect(findText('Audiences'), findsWidgets);
     expect(findText('Mode simple'), findsOneWidget);
     await tester.ensureVisible(findText('Mode simple'));

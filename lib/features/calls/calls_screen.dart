@@ -62,7 +62,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
       location: '/calls',
       title: l.navCalls,
       subtitle: l.callsSubtitle,
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (canCall) ...[

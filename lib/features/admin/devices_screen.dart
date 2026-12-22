@@ -48,7 +48,7 @@ class DevicesScreen extends ConsumerWidget {
           onPressed: () => context.go('/admin/accounts'),
         ),
       ],
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (failedEmpty(async))

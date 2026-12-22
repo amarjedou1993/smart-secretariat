@@ -552,7 +552,6 @@ class _ProtocolCalendarScreenState
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ar = isArabic(context);
     final s = ref.watch(settingsProvider);
     final all = protocolCalendar(s);
@@ -595,10 +594,7 @@ class _ProtocolCalendarScreenState
         rows.add(
           Padding(
             padding: const EdgeInsets.only(top: Space.l, bottom: Space.s),
-            child: Text(
-              m[0].toUpperCase() + m.substring(1),
-              style: text.labelSmall?.copyWith(color: Palette.gold),
-            ),
+            child: GroupTitle(m[0].toUpperCase() + m.substring(1)),
           ),
         );
       }
@@ -627,7 +623,7 @@ class _ProtocolCalendarScreenState
             onPressed: () => _edit(all),
           ),
       ],
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(

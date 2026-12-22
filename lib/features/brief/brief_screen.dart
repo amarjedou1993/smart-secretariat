@@ -19,6 +19,7 @@ import '../../core/widgets/urgency.dart' show appointmentTypeName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -72,7 +73,7 @@ class BriefScreen extends ConsumerWidget {
           onPressed: () => showWeeklyReport(context),
         ),
       ],
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Reveal(child: _Masthead(brief: b)),
@@ -223,27 +224,34 @@ class _MastheadState extends ConsumerState<_Masthead> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${l.navBrief} · $ministry'.toUpperCase(),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
-              color: Palette.accentOnInk,
+          if (!phone) ...[
+            Text(
+              '${l.navBrief} · $ministry'.toUpperCase(),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.1,
+                color: Palette.accentOnInk,
+              ),
             ),
-          ),
-          const SizedBox(height: Space.s),
+            const SizedBox(height: Space.s),
+          ],
           Text(
             briefGreeting(l, b.now),
             style: (phone ? text.headlineMedium : text.displaySmall)?.copyWith(
               color: onInk,
               fontWeight: FontWeight.w600,
-              fontSize: phone ? 30 : 38,
+              fontSize: phone ? 21 : 38,
             ),
           ),
           const SizedBox(height: Space.xs),
-          Text(date, style: text.titleMedium?.copyWith(color: soft)),
-          const SizedBox(height: Space.l),
+          Text(
+            date,
+            style: (phone ? text.bodySmall : text.titleMedium)?.copyWith(
+              color: soft,
+            ),
+          ),
+          SizedBox(height: phone ? Space.m : Space.l),
           ExcludeSemantics(
             child: _DayRibbon(
               now: b.now,
@@ -279,8 +287,8 @@ class _MastheadState extends ConsumerState<_Masthead> {
               ),
             ),
           ],
-          const SizedBox(height: Space.s),
-          summary,
+          // Phones: the figures just below say the same.
+          if (!phone || b.calm) ...[const SizedBox(height: Space.s), summary],
         ],
       ),
     );
@@ -290,7 +298,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
         hero,
         const SizedBox(height: Space.m),
         Container(
-          padding: const EdgeInsets.all(Space.sm),
+          padding: EdgeInsets.all(phone ? Space.s : Space.sm),
           decoration: cardDecoration(context),
           child: BoxLevel.inside(
             context,
@@ -482,7 +490,12 @@ class _FactTile extends StatelessWidget {
       onTap: () => context.go(f.route),
       semanticLabel: '${f.value} ${f.label}',
       child: Container(
-        padding: EdgeInsets.all(Space.m),
+        padding: isPhoneWidth(context)
+            ? const EdgeInsets.symmetric(
+                horizontal: Space.s,
+                vertical: Space.sm,
+              )
+            : const EdgeInsets.all(Space.m),
         // A soft grey tile, as in the mockups' figures box.
         decoration: cardDecoration(context),
         child: Column(
@@ -512,7 +525,7 @@ class _FactTile extends StatelessWidget {
                 IconBadge(
                   f.icon,
                   color: quiet ? Palette.muted : f.color,
-                  size: 32,
+                  size: 28,
                 ),
               ],
             ),
@@ -523,7 +536,10 @@ class _FactTile extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 f.label,
-                style: text.bodyMedium?.copyWith(color: Palette.muted),
+                style: text.bodySmall?.copyWith(
+                  color: Palette.muted,
+                  fontWeight: FontWeight.w600,
+                ),
                 maxLines: 1,
                 softWrap: false,
               ),
@@ -542,43 +558,35 @@ class _Panel extends StatelessWidget {
     required this.title,
     required this.children,
     this.route,
-    this._accent,
+    required this.tone,
   });
 
   final IconData icon;
   final String title;
   final List<Widget> children;
   final String? route;
-  final Color? _accent;
-  Color get accent => _accent ?? Palette.badge;
+  final BoxTone tone;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
+      padding: EdgeInsets.all(isPhoneWidth(context) ? Space.m : Space.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              IconBadge(icon, color: accent, size: 40),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(title, style: text.titleLarge),
-                ),
-              ),
-              if (route != null)
-                LinkButton(
-                  label: l.seeAll,
-                  onPressed: () => context.go(route!),
-                ),
-            ],
+          ToneTitle(
+            label: title,
+            tone: tone,
+            icon: icon,
+            trailing: route == null
+                ? null
+                : LinkButton(
+                    label: l.seeAll,
+                    onPressed: () => context.go(route!),
+                  ),
           ),
-          const SizedBox(height: Space.m),
+          const SizedBox(height: Space.s),
           ...children,
         ],
       ),
@@ -599,7 +607,8 @@ class _ProgrammeCard extends ConsumerWidget {
     // The first item not over yet carries the "now" marker.
     final next = items.indexWhere((o) => _end(o).isAfter(now));
     return _Panel(
-      icon: PhosphorIconsBold.calendarCheck,
+      icon: PhosphorIconsFill.calendarBlank,
+      tone: BoxTone.agenda,
       title: l.briefProgramme,
       route: '/agenda',
       children: [
@@ -646,6 +655,7 @@ class _ProgrammeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final phone = isPhoneWidth(context);
     final meeting = item is Meeting ? item as Meeting : null;
     final appt = item is Appointment ? item as Appointment : null;
     final start = appt?.start ?? meeting!.start;
@@ -726,13 +736,11 @@ class _ProgrammeRow extends StatelessWidget {
                     horizontal: Space.sm,
                     vertical: Space.s,
                   ),
-                  decoration: vip && !past
+                  // The one going on now sits on a soft tile.
+                  decoration: current
                       ? BoxDecoration(
                           borderRadius: BorderRadius.circular(Radii.field),
-                          border: Border.all(
-                            color: _vipGold.withValues(alpha: .4),
-                          ),
-                          color: _vipGold.withValues(alpha: .06),
+                          color: Palette.inner,
                         )
                       : null,
                   child: Column(
@@ -759,15 +767,18 @@ class _ProgrammeRow extends StatelessWidget {
                           Expanded(
                             child: NameText(title, style: text.titleMedium),
                           ),
-                          if (current)
+                          if (current && !phone)
                             Pill(label: l.briefNow, color: Palette.gold)
                           else if (past)
                             Text(l.briefDone, style: text.bodySmall),
                         ],
                       ),
-                      if (detail.isNotEmpty)
+                      if (detail.isNotEmpty || (current && phone))
                         Text(
-                          detail,
+                          [
+                            if (current && phone) l.briefNow,
+                            if (detail.isNotEmpty) detail,
+                          ].join(' · '),
                           style: text.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -825,9 +836,9 @@ class _DecideCard extends StatelessWidget {
         ),
     ];
     return _Panel(
-      icon: PhosphorIconsBold.scales,
+      icon: PhosphorIconsFill.scales,
       title: l.briefToDecide,
-      accent: Palette.accent,
+      tone: BoxTone.instructions,
       route: b.requests.isEmpty ? null : '/audiences',
       children: rows.isEmpty ? [_Quiet(l.briefDecideCount(0))] : rows,
     );
@@ -861,9 +872,10 @@ class _SignCard extends StatelessWidget {
         ),
     ];
     return _Panel(
-      icon: PhosphorIconsBold.signature,
-      title: l.briefFolders,
-      accent: b.veryUrgentFolders > 0 ? _late : Palette.accent,
+      icon: PhosphorIconsFill.signature,
+      // Short, so it holds on one line beside « Tout voir ».
+      title: l.briefFactSign,
+      tone: BoxTone.folders,
       route: '/folders',
       children: rows.isEmpty ? [_Quiet(l.briefNothingToSign)] : rows,
     );
@@ -899,9 +911,9 @@ class _FollowCard extends StatelessWidget {
         ),
     ];
     return _Panel(
-      icon: PhosphorIconsBold.clipboardText,
+      icon: PhosphorIconsFill.clipboardText,
       title: l.briefFollowUp,
-      accent: b.late.isEmpty ? _calm : _late,
+      tone: b.late.isEmpty ? BoxTone.done : BoxTone.agenda,
       route: '/instructions',
       children: rows.isEmpty ? [_Quiet(l.briefNothingLate)] : rows,
     );
@@ -921,7 +933,8 @@ class _ProtocolCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final ar = isArabic(context);
     return _Panel(
-      icon: PhosphorIconsBold.flagBanner,
+      icon: PhosphorIconsFill.flagBanner,
+      tone: BoxTone.people,
       title: l.briefProtocol,
       children: [
         Text(l.briefProtocolHint, style: text.bodySmall),
@@ -991,6 +1004,7 @@ class _LineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final phone = isPhoneWidth(context);
     return Pressable(
       onTap: onTap,
       radius: Radii.field,
@@ -1005,8 +1019,22 @@ class _LineRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   NameText(title, style: text.titleSmall, maxLines: 2),
-                  Text(
-                    detail,
+                  // Phones: the urgency opens the second line, so the title
+                  // keeps the whole width.
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        if (phone && tag != null)
+                          TextSpan(
+                            text: '$tag · ',
+                            style: TextStyle(
+                              color: color,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        TextSpan(text: detail),
+                      ],
+                    ),
                     style: text.bodySmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -1014,7 +1042,7 @@ class _LineRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (tag != null) ...[
+            if (tag != null && !phone) ...[
               const SizedBox(width: Space.s),
               Pill(label: tag!, color: color, filled: true),
             ],
