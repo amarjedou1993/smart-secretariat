@@ -426,59 +426,85 @@ class _OfficeBoardScreenState extends ConsumerState<OfficeBoardScreen>
         ..add(held);
     }
     final move = _still ? Duration.zero : const Duration(milliseconds: 380);
-    return SingleChildScrollView(
-      controller: _scroll,
-      clipBehavior: Clip.none,
-      child: SizedBox(
-        height: math.max(height + rim, box.maxHeight),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Where the box will land.
-            if (held != null)
-              _Placed(
-                key: const ValueKey('landing'),
-                rect: rectOf(held).shift(const Offset(rim, rim)),
-                duration: move,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: Palette.fill,
-                    borderRadius: BorderRadius.circular(Radii.box),
+    return ClipRect(
+      clipper: _BelowBar(_scroll),
+      child: SingleChildScrollView(
+        controller: _scroll,
+        clipBehavior: Clip.none,
+        child: SizedBox(
+          height: math.max(height + rim, box.maxHeight),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Where the box will land.
+              if (held != null)
+                _Placed(
+                  key: const ValueKey('landing'),
+                  rect: rectOf(held).shift(const Offset(rim, rim)),
+                  duration: move,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Palette.fill,
+                      borderRadius: BorderRadius.circular(Radii.box),
+                    ),
                   ),
                 ),
-              ),
-            for (final s in order)
-              _Placed(
-                key: ValueKey(s.box),
-                rect: (s.box == hold?.box ? hold!.rect : rectOf(s))
-                    .shift(const Offset(rim, rim))
-                    .inflate(rim),
-                duration: s.box == hold?.box ? Duration.zero : move,
-                child: _BoardBox(
-                  spot: s,
-                  columns: _columns,
-                  editing: _editing,
-                  held: s.box == hold?.box,
-                  resizing: s.box == hold?.box && hold!.resizing,
-                  leaving: s.box == _leaving,
-                  shake: _shake,
-                  onHold: () => _edit(true),
-                  onGrab: ({required resizing}) =>
-                      _grab(s, rectOf(s), cell, resizing: resizing),
-                  onDrag: (d) => _drag(d, width),
-                  onDrop: _drop,
-                  onRemove: () => _remove(s.box),
-                  onResize: (w, h) =>
-                      _keep(BoardGrid.resize(_shown(), s.box, w, h, _columns)),
-                  onStep: (dx, dy) =>
-                      _keep(BoardGrid.step(_shown(), s.box, dx, dy, _columns)),
+              for (final s in order)
+                _Placed(
+                  key: ValueKey(s.box),
+                  rect: (s.box == hold?.box ? hold!.rect : rectOf(s))
+                      .shift(const Offset(rim, rim))
+                      .inflate(rim),
+                  duration: s.box == hold?.box ? Duration.zero : move,
+                  child: _BoardBox(
+                    spot: s,
+                    columns: _columns,
+                    editing: _editing,
+                    held: s.box == hold?.box,
+                    resizing: s.box == hold?.box && hold!.resizing,
+                    leaving: s.box == _leaving,
+                    shake: _shake,
+                    onHold: () => _edit(true),
+                    onGrab: ({required resizing}) =>
+                        _grab(s, rectOf(s), cell, resizing: resizing),
+                    onDrag: (d) => _drag(d, width),
+                    onDrop: _drop,
+                    onRemove: () => _remove(s.box),
+                    onResize: (w, h) => _keep(
+                      BoardGrid.resize(_shown(), s.box, w, h, _columns),
+                    ),
+                    onStep: (dx, dy) => _keep(
+                      BoardGrid.step(_shown(), s.box, dx, dy, _columns),
+                    ),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Boxes that scroll up go under the top bar, not over it. The sides and the
+/// bottom stay open for shadows, and so does the top until the board scrolls.
+class _BelowBar extends CustomClipper<Rect> {
+  _BelowBar(this.scroll) : super(reclip: scroll);
+  final ScrollController scroll;
+
+  @override
+  Rect getClip(Size size) {
+    final scrolled = scroll.hasClients && scroll.offset > 0;
+    return Rect.fromLTRB(
+      -size.width,
+      scrolled ? 0 : -size.height,
+      size.width * 2,
+      size.height * 2,
+    );
+  }
+
+  @override
+  bool shouldReclip(_BelowBar old) => old.scroll != scroll;
 }
 
 /// A box at its place, gliding there when the place changes. [rect] counts
