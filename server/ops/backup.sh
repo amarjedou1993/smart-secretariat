@@ -33,6 +33,13 @@ mkdir -p "$dir"
 exec 9>"$dir/.lock"
 flock -n 9 || fail "another backup is running"
 
+# Tools of another version make copies this server cannot take back: better to
+# know it today.
+server_major=$(psql -XqtA -c "select current_setting('server_version_num')::int / 10000") \
+  || fail "the database does not answer"
+[[ $(pg_dump --version) =~ \)\ ([0-9]+) && ${BASH_REMATCH[1]} == "$server_major" ]] \
+  || fail "PostgreSQL is version $server_major: put the tools of that version first in PATH"
+
 name="smartsec-$(date +%Y%m%dT%H%M%SZ).dump.age"
 work=$(mktemp -d "$dir/.work.XXXXXX")
 trap 'rm -rf "$work"' EXIT

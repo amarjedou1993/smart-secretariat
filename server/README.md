@@ -134,7 +134,8 @@ After a wanted change: `./mvnw test -Dtest=OpenApiTest -Dopenapi.write=true`.
 Everything is in PostgreSQL: records, pictures, speeches, voice notes, audit
 log. `ops/backup.sh` copies it, reads the copy back, encrypts it and keeps every
 backup of 30 days, then one a month for 12 months. Needs `age` and the PostgreSQL
-tools (Ubuntu: `apt install age postgresql-client`).
+tools of the same version as the server (Ubuntu: `apt install age
+postgresql-client-16`).
 
 1. **On another computer than the server:** `age-keygen -o ministry-backup.key`.
    Keep two copies of this file in two safes. Without it no backup can be opened.
