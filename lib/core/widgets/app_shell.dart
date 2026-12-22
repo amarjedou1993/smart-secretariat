@@ -1672,7 +1672,7 @@ class _BottomNav extends ConsumerWidget {
                             ? Space.m
                             : Space.s,
                       )
-                    : const SizedBox(height: 2),
+                    : const SizedBox(height: 4),
                 Flexible(
                   flex: low ? 1 : 0,
                   child: ExcludeSemantics(
