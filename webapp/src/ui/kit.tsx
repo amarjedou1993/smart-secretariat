@@ -1,5 +1,4 @@
 import {
-  CaretDownIcon,
   CheckIcon,
   CrownIcon,
   FlagIcon,
@@ -355,7 +354,8 @@ export function Segmented<T extends string>({
           onClick={() => onChange(v)}
         >
           {I && <I size={16} weight="bold" aria-hidden />}
-          {l}
+          {/* « e-mail » stays whole when a label takes two lines. */}
+          {typeof l === 'string' ? <span>{l.replace(/(\w)-(\w)/g, '$1\u2011$2')}</span> : l}
         </button>
       ))}
     </div>
@@ -437,45 +437,41 @@ export function SwitchRow({
   );
 }
 
-/** One of a long list: the system's own picker, at ease on every device. */
-export function Select<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-  error,
-  hideLabel,
-}: {
+type FieldProps = {
   label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (v: T) => void;
+  value: string;
+  onChange: (v: string) => void;
   error?: string;
-  hideLabel?: boolean;
-}) {
+  multiline?: boolean;
+  icon?: Icon;
+  /** The label over the field (the sign-in page). */
+  above?: boolean;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>;
+/** One of Apple's cells: the label sits inside, small above what is written. */
+export function Field({ label, value, onChange, error, multiline, icon: I, placeholder, above, ...rest }: FieldProps) {
   const id = useId();
+  const shared = {
+    id,
+    className: 'input',
+    value,
+    dir: 'auto' as const,
+    // Never empty: the style tells by it whether something is written.
+    placeholder: placeholder ?? ' ',
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? `${id}-e` : undefined,
+  };
   return (
     <div className="field">
-      <label htmlFor={id} className={hideLabel ? 'sr' : undefined}>
-        {label}
-      </label>
-      <span className="select">
-        <select
-          id={id}
-          className="input"
-          value={value}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-e` : undefined}
-          onChange={(e) => onChange(e.target.value as T)}
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <CaretDownIcon size={14} weight="bold" aria-hidden />
-      </span>
+      {above && <label htmlFor={id}>{label}</label>}
+      <div className={`${above ? 'with-icon' : 'fcell'} ${I ? 'iconed' : ''}`}>
+        {I && <I size={20} weight="bold" className="lead" aria-hidden />}
+        {multiline ? (
+          <textarea {...shared} rows={3} maxLength={rest.maxLength} onChange={(e) => onChange(e.target.value)} />
+        ) : (
+          <input {...shared} {...rest} onChange={(e) => onChange(e.target.value)} />
+        )}
+        {!above && <label htmlFor={id}>{label}</label>}
+      </div>
       {error && (
         <p className="err" id={`${id}-e`} role="alert">
           {error}
@@ -485,49 +481,8 @@ export function Select<T extends string>({
   );
 }
 
-type FieldProps = {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  error?: string;
-  multiline?: boolean;
-  icon?: Icon;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>;
-export function Field({ label, value, onChange, error, multiline, icon: I, ...rest }: FieldProps) {
-  const id = useId();
-  const shared = {
-    id,
-    className: 'input',
-    value,
-    dir: 'auto' as const,
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? `${id}-e` : undefined,
-  };
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {multiline ? (
-        <textarea
-          {...shared}
-          rows={3}
-          maxLength={rest.maxLength}
-          placeholder={rest.placeholder}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      ) : (
-        <span className={I ? 'with-icon' : undefined}>
-          <input {...shared} {...rest} onChange={(e) => onChange(e.target.value)} />
-          {I && <I size={20} weight="bold" aria-hidden />}
-        </span>
-      )}
-      {error && (
-        <p className="err" id={`${id}-e`} role="alert">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
+/** Fields that belong together, in one white box with a hairline between them. */
+export const FieldGroup = ({ children }: { children: ReactNode }) => <div className="field-group">{children}</div>;
 
 // ---- Menu --------------------------------------------------------------------
 
@@ -664,12 +619,73 @@ export function Menu({
 
 // ---- Window ------------------------------------------------------------------
 
+/** Where the last tap landed: on a wide screen a window grows out of it. */
+let tap = { x: 0, y: 0, at: -1e9 };
+if (typeof document !== 'undefined')
+  document.addEventListener('pointerdown', (e) => (tap = { x: e.clientX, y: e.clientY, at: e.timeStamp }), true);
+
+/** Under this width a window is a sheet that rises from the bottom edge. */
+export const onPhone = () => matchMedia('(max-width: 599px)').matches;
+
+/** The window as it was, leaving the screen: React has already let it go. */
+function leave(d: HTMLDialogElement, copy: HTMLDialogElement, scrolled: number) {
+  if (d.isConnected || !copy.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const shade = document.createElement('div');
+  shade.className = 'leaving-shade';
+  copy.classList.add('leaving');
+  for (const e of [shade, copy]) {
+    e.inert = true;
+    e.ariaHidden = 'true';
+    document.body.append(e);
+  }
+  const body = copy.querySelector('.dlg-body');
+  if (body) body.scrollTop = scrolled;
+  setTimeout(() => {
+    shade.remove();
+    copy.remove();
+  }, 300);
+}
+
+/** A sheet follows the finger down by its top, and closes when let go low or fast. */
+function usePull(ref: React.RefObject<HTMLDialogElement | null>, onClose: () => void) {
+  const from = useRef<{ y: number; at: number } | null>(null);
+  const move = (dy: number) => {
+    ref.current!.style.translate = dy > 0 ? `0 ${dy}px` : '';
+  };
+  return {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (!onPhone() || (e.target as HTMLElement).closest('button')) return;
+      from.current = { y: e.clientY, at: e.timeStamp };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      ref.current!.style.transition = 'none';
+    },
+    onPointerMove: (e: React.PointerEvent) => from.current && move(e.clientY - from.current.y),
+    onPointerUp: (e: React.PointerEvent) => {
+      if (!from.current) return;
+      const dy = e.clientY - from.current.y;
+      const speed = dy / Math.max(1, e.timeStamp - from.current.at);
+      from.current = null;
+      ref.current!.style.transition = '';
+      if (dy > 140 || (dy > 30 && speed > 0.7)) onClose();
+      else move(0);
+    },
+    onPointerCancel: () => {
+      from.current = null;
+      ref.current!.style.transition = '';
+      move(0);
+    },
+  };
+}
+
 export function Dialog({
   title,
   onClose,
   children,
   foot,
+  icon: I,
+  tone = 'progress',
   narrow,
+  small,
   wide,
   bare,
 }: {
@@ -677,7 +693,11 @@ export function Dialog({
   onClose: () => void;
   children: ReactNode;
   foot?: ReactNode;
+  /** Before the title of a form, in its subject's colour. */
+  icon?: Icon;
+  tone?: Tone;
   narrow?: boolean;
+  small?: boolean;
   /** A document to read. */
   wide?: boolean;
   /** No title bar: the content brings its own first field. */
@@ -686,19 +706,36 @@ export function Dialog({
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  const pull = usePull(ref, onClose);
+  useLayoutEffect(() => {
     // showModal keeps the focus inside, and gives it back when closed.
     const d = ref.current!;
     d.showModal();
-    return () => d.close();
+    if (performance.now() - tap.at < 600) {
+      const r = d.getBoundingClientRect();
+      d.style.transformOrigin = `${tap.x - r.left}px ${tap.y - r.top}px`;
+      d.style.setProperty('--from', '0.82');
+    }
+    return () => {
+      const copy = d.cloneNode(true) as HTMLDialogElement;
+      const scrolled = d.querySelector('.dlg-body')?.scrollTop ?? 0;
+      const written = d.querySelectorAll<HTMLInputElement>('input, textarea');
+      copy.querySelectorAll<HTMLInputElement>('input, textarea').forEach((f, i) => {
+        if (f.type !== 'file') f.value = written[i].value;
+      });
+      d.close();
+      queueMicrotask(() => leave(d, copy, scrolled));
+    };
   }, []);
   return (
     <dialog
       ref={ref}
-      className={narrow ? 'narrow' : wide ? 'wide' : ''}
+      className={small ? 'small' : narrow ? 'narrow' : wide ? 'wide' : ''}
       aria-labelledby={bare ? undefined : id}
       aria-label={bare ? title : undefined}
       onCancel={(e) => {
+        // A window opened from this one has its own.
+        if (e.target !== ref.current) return;
         e.preventDefault();
         onClose();
       }}
@@ -708,10 +745,13 @@ export function Dialog({
         children
       ) : (
         <>
-          <div className="dlg-head">
+          <div className="dlg-head" {...pull}>
+            {I && <Square icon={I} tone={tone} />}
             <h2 id={id}>{title}</h2>
-            <button type="button" className="dots" aria-label={t('close')} onClick={onClose}>
-              <XIcon size={20} weight="bold" aria-hidden />
+            <button type="button" className="shut" aria-label={t('close')} onClick={onClose}>
+              <span>
+                <XIcon size={16} weight="bold" aria-hidden />
+              </span>
             </button>
           </div>
           <div className="dlg-body" tabIndex={wide ? 0 : undefined}>{children}</div>

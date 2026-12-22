@@ -7,18 +7,19 @@ import type { AlertStyle, VisitorCategory } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { useOpened } from '../../lib/media';
 import {
+  BoxTitle,
   Button,
-  categoryIcon,
-  categoryTone,
   Chips,
   Dialog,
   Fact,
   Field,
+  FieldGroup,
   Pill,
   SwitchRow,
   Tile,
+  categoryIcon,
+  categoryTone,
   useSubmit,
-  BoxTitle,
 } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 
@@ -106,6 +107,8 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
   };
   return (
     <Dialog
+      icon={TagIcon}
+      tone="progress"
       title={t(existing ? 'editVisitorCategory' : 'addVisitorCategory')}
       onClose={onClose}
       foot={
@@ -120,10 +123,10 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
       }
     >
       <div className="form">
-        <div className="two">
+        <FieldGroup>
           <Field label={t('nameFrLabel')} value={d.nameFr} maxLength={40} error={tried && !d.nameFr.trim() ? t('errNameFr') : undefined} onChange={(nameFr) => set({ nameFr })} />
           <Field label={t('nameArLabel')} value={d.nameAr} maxLength={40} error={tried && !d.nameAr.trim() ? t('errNameAr') : undefined} onChange={(nameAr) => set({ nameAr })} />
-        </div>
+        </FieldGroup>
         <div>
           <Chips label={t('priorityLabel')} value={d.priority} options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: n }))} onChange={(priority) => set({ priority })} />
           <p className="muted" style={{ marginBlockStart: 8, fontSize: '0.875rem' }}>

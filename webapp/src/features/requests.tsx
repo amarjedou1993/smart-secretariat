@@ -1,9 +1,12 @@
 import {
   CalendarBlankIcon,
   CheckIcon,
+  ClockClockwiseIcon,
   ClockCounterClockwiseIcon,
+  HandWavingIcon,
   PaperPlaneTiltIcon,
   PlusIcon,
+  UsersFourIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import { HolidayNote } from './protocol';
@@ -17,6 +20,7 @@ import { addDays, dateValue, fromValues, nextSlot, prayerClash, timeValue } from
 import { Button, Chips, Dialog, Field, SwitchRow, useAct, useSubmit } from '../ui/kit';
 import { PeoplePicker } from '../ui/PeoplePicker';
 import { MeetingWith, RequestFacts } from './audience';
+import { MomentField } from '../ui/moment';
 
 /** A date and a time, refused during the Friday prayer. */
 function useMoment(first: Date, minutes: number) {
@@ -33,10 +37,7 @@ function useMoment(first: Date, minutes: number) {
       : undefined;
   const fields = (
     <>
-      <div className="two">
-        <Field label={t('dateLabel')} type="date" min={dateValue(new Date())} value={date} onChange={setDate} />
-        <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-      </div>
+      <MomentField label={t('meetingWhen')} min={dateValue(new Date())} date={date} onDate={setDate} time={time} onTime={setTime} />
       {error && (
         <p className="err" role="alert">
           {error}
@@ -84,6 +85,8 @@ export function RequestForm({
   };
   return (
     <Dialog
+      icon={meeting ? UsersFourIcon : HandWavingIcon}
+      tone="people"
       title={t(meeting ? 'requestMeeting' : 'requestAudience')}
       onClose={onClose}
       foot={
@@ -208,6 +211,8 @@ function OtherTime({ request: r, onClose }: { request: AudienceRequest; onClose:
   return (
     <Dialog
       narrow
+      icon={ClockClockwiseIcon}
+      tone="agenda"
       title={t('askAnotherTime')}
       onClose={onClose}
       foot={

@@ -1,6 +1,7 @@
 import {
   ArrowCounterClockwiseIcon,
   CalendarDotsIcon,
+  CalendarStarIcon,
   MagnifyingGlassIcon,
   PlusIcon,
   TrashIcon,
@@ -18,20 +19,10 @@ import {
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
 import { hijriMonthNames, hijriOf } from '../lib/time';
-import {
-  Button,
-  Chips,
-  Dialog,
-  Empty,
-  Field,
-  Pill,
-  Segmented,
-  Select,
-  useAct,
-  useSubmit,
-} from '../ui/kit';
+import { Button, Chips, Dialog, Empty, Field, Pill, Segmented, useAct, useSubmit } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { protocolIcon, protocolKindKey, protocolTone } from './protocol';
+import { Select } from '../ui/select';
 
 const soonDays = 7;
 
@@ -225,6 +216,8 @@ function Editor({
   };
   return (
     <Dialog
+      icon={CalendarStarIcon}
+      tone="progress"
       title={t(day ? 'protocolEdit' : 'protocolAdd')}
       onClose={onClose}
       foot={

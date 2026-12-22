@@ -74,6 +74,8 @@ export function SummonDialog({ person: p, onClose }: { person: Person; onClose: 
   return (
     <Dialog
       narrow
+      icon={MegaphoneSimpleIcon}
+      tone="instructions"
       title={t('summon')}
       onClose={onClose}
       foot={

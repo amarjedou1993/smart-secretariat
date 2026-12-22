@@ -25,10 +25,6 @@
 .tiles.three .figure-tile .square { width: 32px; height: 32px; border-radius: 10px; }
 
 /* ---- The menu of phones and tablets ---- */
-dialog:has(.menu-tiles) .dlg-head { position: relative; padding: 8px 16px 8px; }
-dialog:has(.menu-tiles) .dlg-head h2 { opacity: 0; }
-dialog:has(.menu-tiles) .dlg-head::before { content: ''; position: absolute; inset-inline-start: 50%; margin-inline-start: -20px; width: 40px; height: 4px; border-radius: 9px; background: var(--placeholder); opacity: 0.6; }
-dialog:has(.menu-tiles) .dlg-head .dots { width: 46px; height: 46px; border-radius: 50%; background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow-inner); color: var(--text); }
 dialog:has(.menu-tiles) .dlg-body { display: grid; grid: auto-flow max-content / minmax(0, 1fr); gap: 14px; padding: 4px 16px calc(20px + env(safe-area-inset-bottom)); align-content: start; }
 dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
 .menu-tiles.nav { display: grid; grid-template-columns: minmax(0, 1fr); min-height: auto; gap: 14px; margin: 0; padding: 0; overflow: visible; }
@@ -84,7 +80,6 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   .mail .btn { border-radius: 99px; }
   .now h2 { font-size: 1.0625rem; }
   .target .words b { font-size: 0.8125rem; }
-  .dlg-head h2 { font-size: 1.125rem; }
   .profile h3 { font-size: 1.25rem; }
   .detail-title { font-size: 1.0625rem; }
 

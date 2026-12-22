@@ -1,4 +1,4 @@
-import { CopyIcon } from '@phosphor-icons/react';
+import { CopyIcon, KeyIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useSession } from '../../app/session';
 import { isWeakPin } from '../../data/clientAdmin';
@@ -69,6 +69,8 @@ export function ResetSecret({ account: a, onClose }: { account: Account; onClose
   return (
     <Dialog
       narrow
+      icon={KeyIcon}
+      tone="progress"
       title={t(tablet ? 'newPin' : 'newPassword')}
       onClose={onClose}
       foot={

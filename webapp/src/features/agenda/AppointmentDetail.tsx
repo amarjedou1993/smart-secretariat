@@ -1,5 +1,6 @@
 import {
   CheckIcon,
+  ClockClockwiseIcon,
   ClockCounterClockwiseIcon,
   type Icon,
   MapPinIcon,
@@ -18,10 +19,11 @@ import { isVisit, sharedAppointment } from '../../data/events';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { dateValue, fromValues, prayerClash, timeValue } from '../../lib/time';
-import { Button, Dialog, Field, Pill, useAct, useSubmit } from '../../ui/kit';
+import { Button, Dialog, Pill, useAct, useSubmit } from '../../ui/kit';
 import { AppointmentPill } from '../events';
 import { SpeechBox } from '../speeches/speech';
 import { AppointmentEditor } from './AppointmentEditor';
+import { MomentField } from '../../ui/moment';
 
 export function AppointmentDetail({ appointment: a, onClose }: { appointment: Appointment; onClose: () => void }) {
   const { t, longDay, range, duration, dayTime } = useI18n();
@@ -114,6 +116,8 @@ function MoveDialog({ appointment: a, onClose }: { appointment: Appointment; onC
   return (
     <Dialog
       narrow
+      icon={ClockClockwiseIcon}
+      tone="agenda"
       title={t('rescheduleTitle')}
       onClose={onClose}
       foot={
@@ -137,10 +141,7 @@ function MoveDialog({ appointment: a, onClose }: { appointment: Appointment; onC
         <p>
           <b style={{ fontWeight: 600 }}>{a.visitorName}</b> · <span className="muted">{dayTime(a.start)}</span>
         </p>
-        <div className="two">
-          <Field label={t('dateLabel')} type="date" value={date} onChange={setDate} />
-          <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-        </div>
+        <MomentField label={t('meetingWhen')} date={date} onDate={setDate} time={time} onTime={setTime} />
         {error && (
           <p className="err" role="alert">
             {error}

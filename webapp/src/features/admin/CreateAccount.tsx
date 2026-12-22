@@ -1,4 +1,4 @@
-import { DesktopIcon, DeviceTabletIcon } from '@phosphor-icons/react';
+import { DesktopIcon, DeviceTabletIcon, IdentificationBadgeIcon, UserCircleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { usePeople } from '../../app/data';
 import { useSession } from '../../app/session';
@@ -6,9 +6,10 @@ import type { AccountDraft } from '../../data/api';
 import { isWeakPin } from '../../data/clientAdmin';
 import type { Account, AccountKind, Role } from '../../data/models';
 import { useI18n } from '../../i18n';
-import { Button, Dialog, Field, Segmented, Select } from '../../ui/kit';
+import { Button, Dialog, Field, FieldGroup, Portrait, Segmented } from '../../ui/kit';
 import { CodeDialog } from './AccountKeys';
 import { useRoleOptions } from './AccountsPage';
+import { Select } from '../../ui/select';
 
 /** What the server may refuse, said plainly. */
 const refusals: Record<string, string> = {
@@ -84,6 +85,8 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
   };
   return (
     <Dialog
+      icon={tablet ? DeviceTabletIcon : DesktopIcon}
+      tone="progress"
       title={t('addAccount')}
       onClose={onClose}
       foot={
@@ -120,27 +123,35 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
             setErrors({});
           }}
         />
-        {!nobody && (
-          <Select
-            label={t('personLabel')}
-            value={personId}
-            error={err('person')}
-            options={[
-              { value: '', label: t(tablet ? 'webChoose' : 'noneOption') },
-              ...people.map((p) => ({ value: p.id, label: `${p.fullName} · ${pick(p.titleFr, p.titleAr)}` })),
-            ]}
-            onChange={(id) => {
-              const p = people.find((x) => x.id === id);
-              setPersonId(id);
-              setErrors({ ...errors, person: undefined });
-              if (p) {
-                setRole(p.role);
-                setText({ ...text, name: p.fullName });
-              }
-            }}
-          />
-        )}
-        <Select label={t('roleLabel')} value={role} options={roles} onChange={setRole} />
+        <FieldGroup>
+          {!nobody && (
+            <Select
+              label={t('personLabel')}
+              icon={UserCircleIcon}
+              value={personId}
+              error={err('person')}
+              options={[
+                ...(tablet ? [] : [{ value: '', label: t('noneOption') }]),
+                ...people.map((p) => ({
+                  value: p.id,
+                  label: p.fullName,
+                  hint: pick(p.titleFr, p.titleAr),
+                  lead: <Portrait person={p} name={p.fullName} />,
+                })),
+              ]}
+              onChange={(id) => {
+                const p = people.find((x) => x.id === id);
+                setPersonId(id);
+                setErrors({ ...errors, person: undefined });
+                if (p) {
+                  setRole(p.role);
+                  setText({ ...text, name: p.fullName });
+                }
+              }}
+            />
+          )}
+          <Select label={t('roleLabel')} icon={IdentificationBadgeIcon} value={role} options={roles} onChange={setRole} />
+        </FieldGroup>
         {tablet ? (
           <Field
             label={t('pinLabel')}
@@ -153,7 +164,7 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
             onChange={(v) => type('pin')(v.replace(/\D/g, ''))}
           />
         ) : (
-          <>
+          <FieldGroup>
             <Field label={t('displayNameLabel')} value={text.name} error={err('name')} maxLength={80} autoComplete="off" onChange={type('name')} />
             <Field label={t('emailLabel')} value={text.email} error={err('email')} type="email" maxLength={120} autoComplete="off" onChange={type('email')} />
             <Field
@@ -165,7 +176,7 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
               autoComplete="new-password"
               onChange={type('password')}
             />
-          </>
+          </FieldGroup>
         )}
         {errors.all && (
           <p className="err" role="alert">

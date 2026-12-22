@@ -1,4 +1,4 @@
-import { CheckIcon } from '@phosphor-icons/react';
+import { CheckIcon, GavelIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useModules } from '../../app/data';
@@ -6,12 +6,14 @@ import { useSession } from '../../app/session';
 import type { Meeting } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { dateValue, fromValues } from '../../lib/time';
-import { Button, Dialog, Field, Select, SwitchRow, useSubmit } from '../../ui/kit';
+import { Button, Dialog, Field, Portrait, SwitchRow, useSubmit } from '../../ui/kit';
 import { useColleagues } from '../../ui/PeoplePicker';
+import { MomentField } from '../../ui/moment';
+import { Select } from '../../ui/select';
 
 /** What was decided, by whom it is done, and whether it is followed up. */
 export function DecisionDialog({ meeting: m, onClose }: { meeting: Meeting; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
   const { api } = useSession();
   const now = useNow();
   const people = useColleagues();
@@ -37,6 +39,8 @@ export function DecisionDialog({ meeting: m, onClose }: { meeting: Meeting; onCl
   return (
     <Dialog
       narrow
+      icon={GavelIcon}
+      tone="progress"
       title={t('addDecision')}
       onClose={onClose}
       foot={
@@ -65,10 +69,15 @@ export function DecisionDialog({ meeting: m, onClose }: { meeting: Meeting; onCl
           onChange={setWho}
           options={[
             { value: '', label: t('webNobody') },
-            ...people.map((p) => ({ value: p.id, label: p.fullName })),
+            ...people.map((p) => ({
+              value: p.id,
+              label: p.fullName,
+              hint: pick(p.titleFr, p.titleAr),
+              lead: <Portrait person={p} name={p.fullName} />,
+            })),
           ]}
         />
-        <Field label={t('dueDate')} type="date" min={dateValue(now)} value={due} onChange={setDue} />
+        <MomentField label={t('dueDate')} min={dateValue(now)} optional date={due} onDate={setDue} />
         {who && followed && <SwitchRow label={t('sendAsInstruction')} on={send} onChange={setSend} />}
       </div>
     </Dialog>

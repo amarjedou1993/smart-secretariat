@@ -140,6 +140,7 @@ export function Login({ demo }: { demo?: DemoAccounts }) {
             }}
           >
             <Field
+              above
               label={t('emailLabel')}
               type="email"
               icon={EnvelopeSimpleIcon}

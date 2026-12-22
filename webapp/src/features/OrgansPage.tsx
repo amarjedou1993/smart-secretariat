@@ -7,7 +7,7 @@ import type { MeetingGuest, Organ } from '../data/models';
 import { canManageDirectory } from '../data/roles';
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
-import { Button, Dialog, Empty, Field, Loaded, Portrait, SwitchRow, useSubmit } from '../ui/kit';
+import { Button, Dialog, Empty, Field, FieldGroup, Loaded, Portrait, SwitchRow, useSubmit } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { monogram } from './meetings/meeting';
 
@@ -129,6 +129,8 @@ function OrganEditor({ existing: o, onClose }: { existing?: Organ; onClose: () =
   );
   return (
     <Dialog
+      icon={BuildingsIcon}
+      tone="people"
       title={t(o ? 'editOrgan' : 'addOrgan')}
       onClose={onClose}
       foot={
@@ -149,41 +151,39 @@ function OrganEditor({ existing: o, onClose }: { existing?: Organ; onClose: () =
       }
     >
       <div className="form">
-        <Field
-          label={t('organNameFr')}
-          maxLength={160}
-          value={d.nameFr}
-          onChange={(nameFr) => set({ nameFr })}
-          error={tried && !d.nameFr.trim() ? t('errOrganName') : undefined}
-        />
-        <Field label={t('organNameAr')} maxLength={160} value={d.nameAr} onChange={(nameAr) => set({ nameAr })} />
-        <div className="two">
+        <FieldGroup>
+          <Field
+            label={t('organNameFr')}
+            maxLength={160}
+            value={d.nameFr}
+            onChange={(nameFr) => set({ nameFr })}
+            error={tried && !d.nameFr.trim() ? t('errOrganName') : undefined}
+          />
+          <Field label={t('organNameAr')} maxLength={160} value={d.nameAr} onChange={(nameAr) => set({ nameAr })} />
           {text('shortName', 'organShort')}
           {text('phone', 'organPhone', { type: 'tel', inputMode: 'tel' })}
-        </div>
-        <div className="two">
+        </FieldGroup>
+        <FieldGroup>
           {text('headName', 'organHead')}
           {text('headTitle', 'organHeadTitle')}
-        </div>
+        </FieldGroup>
         <fieldset className="field">
           <legend>{t('organContacts')}</legend>
           {d.contacts.map((c, i) => (
-            <div key={i} className="inner contact-edit">
-              <div className="two">
+            <div key={i} className="contact-edit">
+              <FieldGroup>
                 <Field label={t('contactName')} maxLength={80} value={c.name} onChange={(name) => contact(i, { name })} />
                 <Field label={t('contactTitle')} maxLength={120} value={c.title ?? ''} onChange={(title) => contact(i, { title })} />
-              </div>
-              <div className="contact-last">
                 <Field label={t('organPhone')} type="tel" maxLength={30} value={c.phone ?? ''} onChange={(phone) => contact(i, { phone })} />
-                <button
-                  type="button"
-                  className="dots"
-                  aria-label={t('webRemove', { name: c.name || String(i + 1) })}
-                  onClick={() => set({ contacts: d.contacts.filter((_, j) => j !== i) })}
-                >
-                  <XIcon size={18} weight="bold" aria-hidden />
-                </button>
-              </div>
+              </FieldGroup>
+              <button
+                type="button"
+                className="dots"
+                aria-label={t('webRemove', { name: c.name || String(i + 1) })}
+                onClick={() => set({ contacts: d.contacts.filter((_, j) => j !== i) })}
+              >
+                <XIcon size={18} weight="bold" aria-hidden />
+              </button>
             </div>
           ))}
           <Button kind="ghost" icon={PlusIcon} onClick={() => set({ contacts: [...d.contacts, { name: '' }] })}>

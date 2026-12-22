@@ -32,6 +32,7 @@ import { NoteDialog } from '../ui/NoteDialog';
 import { PeoplePicker, useColleagues } from '../ui/PeoplePicker';
 import { clockOf } from './calls';
 import { InstructionVoice, VoiceBox } from './voice';
+import { MomentField } from '../ui/moment';
 
 const statuses: Record<InstructionStatus, [string, Tone, Icon]> = {
   sent: ['insSent', 'muted', ClockCountdownIcon],
@@ -359,6 +360,8 @@ export function NewInstruction({
   );
   return (
     <Dialog
+      icon={spoken ? MicrophoneIcon : ClipboardTextIcon}
+      tone="instructions"
       title={t(spoken ? 'voiceInstruction' : 'newInstruction')}
       onClose={onClose}
       foot={
@@ -410,7 +413,7 @@ export function NewInstruction({
             label: t(priorities[p][0]),
           }))}
         />
-        <Field label={t('dueDate')} type="date" min={dateValue(now)} value={due} onChange={setDue} />
+        <MomentField label={t('dueDate')} min={dateValue(now)} optional date={due} onDate={setDue} />
       </div>
     </Dialog>
   );

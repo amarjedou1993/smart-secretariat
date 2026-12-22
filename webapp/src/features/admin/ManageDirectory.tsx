@@ -6,12 +6,14 @@ import {
   MagnifyingGlassIcon,
   PencilSimpleIcon,
   PlusIcon,
+  SquaresFourIcon,
+  TagIcon,
   TrashIcon,
+  UserIcon,
   UserPlusIcon,
   UsersIcon,
-  XIcon,
   UsersThreeIcon,
-  TagIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
@@ -23,21 +25,22 @@ import { useI18n } from '../../i18n';
 import { portraitOf } from '../../lib/image';
 import { matches } from '../../lib/search';
 import {
+  BoxTitle,
   Button,
   Dialog,
   Empty,
   Field,
+  FieldGroup,
   Loaded,
   Portrait,
   Segmented,
-  Select,
   SwitchRow,
   useAct,
   useSubmit,
-  BoxTitle,
 } from '../../ui/kit';
 import { More } from '../../ui/Split';
 import { PageHeader } from '../../ui/tools';
+import { Select } from '../../ui/select';
 
 /** Where the secretariat keeps the directory: people, portraits, categories. */
 export function ManageDirectory() {
@@ -238,6 +241,8 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
   };
   return (
     <Dialog
+      icon={p ? UserIcon : UserPlusIcon}
+      tone="people"
       title={t(p ? 'editPerson' : 'addPerson')}
       onClose={onClose}
       foot={
@@ -280,30 +285,29 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
             {t('photoError')}
           </p>
         )}
-        <Field label={t('fullNameLabel')} maxLength={120} value={d.fullName} error={missing(d.fullName, 'errFullName')} onChange={(fullName) => set({ fullName })} />
-        {posts.length > 0 && (
-          <Select
-            label={t('postLabel')}
-            value={d.postId ?? ''}
-            onChange={pickPost}
-            options={[
-              { value: '', label: t('noneOption') },
-              ...posts.map(({ post }) => ({ value: post.id, label: pick(post.titleFr, post.titleAr) })),
-            ]}
-          />
-        )}
-        <Field label={t('titleFrLabel')} maxLength={160} value={d.titleFr} error={missing(d.titleFr, 'errTitleFr')} onChange={(titleFr) => set({ titleFr })} />
-        <Field label={t('titleArLabel')} maxLength={160} value={d.titleAr} error={missing(d.titleAr, 'errTitleAr')} onChange={(titleAr) => set({ titleAr })} />
-        <div className="two">
+        <FieldGroup>
+          <Field label={t('fullNameLabel')} maxLength={120} value={d.fullName} error={missing(d.fullName, 'errFullName')} onChange={(fullName) => set({ fullName })} />
+          {posts.length > 0 && (
+            <Select
+              label={t('postLabel')}
+              value={d.postId ?? ''}
+              onChange={pickPost}
+              options={[
+                { value: '', label: t('noneOption') },
+                ...posts.map(({ post }) => ({ value: post.id, label: pick(post.titleFr, post.titleAr) })),
+              ]}
+            />
+          )}
+          <Field label={t('titleFrLabel')} maxLength={160} value={d.titleFr} error={missing(d.titleFr, 'errTitleFr')} onChange={(titleFr) => set({ titleFr })} />
+          <Field label={t('titleArLabel')} maxLength={160} value={d.titleAr} error={missing(d.titleAr, 'errTitleAr')} onChange={(titleAr) => set({ titleAr })} />
+        </FieldGroup>
+        <FieldGroup>
           <Select
             label={t('categoryLabel')}
             value={d.categoryId}
             error={missing(d.categoryId, 'errCategory')}
             onChange={(categoryId) => set({ categoryId })}
-            options={[
-              ...(d.categoryId ? [] : [{ value: '', label: t('webChoose') }]),
-              ...categories.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr) })),
-            ]}
+            options={categories.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr) }))}
           />
           <Select
             label={t('directorateLabel')}
@@ -314,11 +318,9 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
               ...directorates.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr) })),
             ]}
           />
-        </div>
-        <div className="two">
           <Field label={t('officeLabel')} maxLength={40} value={d.office ?? ''} onChange={(office) => set({ office })} />
           <Field label={t('extensionLabel')} type="tel" maxLength={20} value={d.extension ?? ''} onChange={(extension) => set({ extension })} />
-        </div>
+        </FieldGroup>
         {sgOffice && p?.role === 'adviser' && (
           <SwitchRow
             label={t('attachedSg')}
@@ -406,6 +408,8 @@ function CategoryEditor({ category: c, onClose }: { category: StaffCategory; onC
   return (
     <Dialog
       narrow
+      icon={SquaresFourIcon}
+      tone="progress"
       title={t(c.id ? 'editCategory' : 'addCategory')}
       onClose={onClose}
       foot={

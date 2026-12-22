@@ -228,6 +228,8 @@ export function SpeechUpload({ event: e, onClose }: { event: SharedEvent; onClos
   };
   return (
     <Dialog
+      icon={UploadSimpleIcon}
+      tone="progress"
       title={t('speechSend')}
       onClose={onClose}
       foot={

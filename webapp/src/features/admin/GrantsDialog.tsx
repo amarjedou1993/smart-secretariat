@@ -1,4 +1,4 @@
-import { CheckIcon } from '@phosphor-icons/react';
+import { CheckIcon, ShieldCheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useKey, useModules } from '../../app/data';
 import { useLive } from '../../app/live';
@@ -22,6 +22,8 @@ export function GrantsDialog({ person: p, onClose }: { person: Person; onClose: 
   const { busy, submit } = useSubmit(onClose);
   return (
     <Dialog
+      icon={ShieldCheckIcon}
+      tone="progress"
       title={t('grantsTitle')}
       onClose={onClose}
       foot={

@@ -1,4 +1,4 @@
-import { CheckIcon } from '@phosphor-icons/react';
+import { CheckIcon, SignatureIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useDirectorates } from '../../app/data';
@@ -8,6 +8,7 @@ import type { FolderPriority, SignFolder } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { dateValue, fromValues } from '../../lib/time';
 import { Button, Chips, Dialog, Field, useSubmit } from '../../ui/kit';
+import { MomentField } from '../../ui/moment';
 
 /** Office hours end at 17:00: a folder « for that day » is late after it. */
 const endOfDay = '17:00';
@@ -51,6 +52,8 @@ export function FolderEditor({ existing, onClose }: { existing?: SignFolder; onC
   };
   return (
     <Dialog
+      icon={SignatureIcon}
+      tone="folders"
       title={t(existing ? 'folderEditTitle' : 'folderNew')}
       onClose={onClose}
       foot={
@@ -90,7 +93,7 @@ export function FolderEditor({ existing, onClose }: { existing?: SignFolder; onC
             { value: 'veryUrgent', label: t('folderPriorityVeryUrgent') },
           ]}
         />
-        <Field label={t('folderDue')} type="date" min={dateValue(now)} value={due} onChange={setDue} />
+        <MomentField label={t('folderDue')} min={dateValue(now)} optional date={due} onDate={setDue} />
         <Field
           multiline
           label={t('folderNote', { head })}

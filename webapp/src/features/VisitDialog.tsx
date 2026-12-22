@@ -1,11 +1,11 @@
-import { CheckIcon } from '@phosphor-icons/react';
+import { CheckIcon, UserPlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useTodayAppointments, useVisitorCategories } from '../app/data';
 import { useSession } from '../app/session';
 import { isVisit } from '../data/events';
 import type { Visit } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, categoryIcon, Chips, Dialog, Field, useSubmit } from '../ui/kit';
+import { Button, Chips, Dialog, Field, FieldGroup, categoryIcon, useSubmit } from '../ui/kit';
 import { OfficeSwitch } from '../ui/tools';
 import { CategoryDetail, UrgencyChoice } from './events';
 
@@ -49,6 +49,8 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
 
   return (
     <Dialog
+      icon={UserPlusIcon}
+      tone="waiting"
       title={t('registerVisitor')}
       onClose={onClose}
       foot={
@@ -101,14 +103,16 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
         />
         {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
         <UrgencyChoice urgent={urgent} onChange={setUrgent} />
-        <Field
-          label={t('organisationLabel')}
-          maxLength={120}
-          autoComplete="off"
-          value={organisation}
-          onChange={setOrganisation}
-        />
-        <Field label={t('purposeLabel')} maxLength={200} autoComplete="off" value={purpose} onChange={setPurpose} />
+        <FieldGroup>
+          <Field
+            label={t('organisationLabel')}
+            maxLength={120}
+            autoComplete="off"
+            value={organisation}
+            onChange={setOrganisation}
+          />
+          <Field label={t('purposeLabel')} maxLength={200} autoComplete="off" value={purpose} onChange={setPurpose} />
+        </FieldGroup>
       </div>
     </Dialog>
   );

@@ -19,6 +19,7 @@ import { addMinutes, dateValue, fromValues, nextSlot, prayerClash, timeValue } f
 import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, type Tone, useSubmit } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { monogram } from './meetings/meeting';
+import { MomentField } from '../ui/moment';
 
 const statusKey: Record<AudienceStatus, [string, Tone]> = {
   pending: ['audiencePending', 'muted'],
@@ -220,6 +221,8 @@ export function TimeDialog({
   return (
     <Dialog
       narrow
+      icon={CalendarCheckIcon}
+      tone="agenda"
       title={t(title)}
       onClose={onClose}
       foot={
@@ -264,10 +267,7 @@ export function TimeDialog({
           />
         )}
         {pick < 0 && (
-          <div className="two">
-            <Field label={t('dateLabel')} type="date" min={dateValue(now)} value={date} onChange={setDate} />
-            <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-          </div>
+          <MomentField label={t('meetingWhen')} min={dateValue(now)} date={date} onDate={setDate} time={time} onTime={setTime} />
         )}
         {(tried || clash) && error && (
           <p className="err" role="alert">

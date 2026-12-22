@@ -5,6 +5,7 @@ import type { Person } from '../data/models';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
 import { Portrait } from './kit';
+import { More } from './Split';
 
 /** The people one may call, invite or instruct: not the Minister, not oneself. */
 export function useColleagues(except?: string): Person[] {
@@ -55,7 +56,7 @@ export function PeoplePicker({
         />
       </label>
       <div className={`picker inner ${error ? 'err-edge' : ''}`} tabIndex={-1}>
-        {found.map((p) => {
+        <More size={6} items={found} row={(p) => {
           const on = value.includes(p.id);
           return (
             <label key={p.id} className="pick-row">
@@ -73,7 +74,7 @@ export function PeoplePicker({
               <i className="tick">{on && <CheckIcon size={14} weight="bold" aria-hidden />}</i>
             </label>
           );
-        })}
+        }} />
         {!found.length && <p className="muted none">{t('noResults')}</p>}
       </div>
       {error && (

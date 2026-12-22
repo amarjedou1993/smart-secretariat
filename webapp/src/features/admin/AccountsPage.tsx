@@ -18,11 +18,12 @@ import type { Account, Role } from '../../data/models';
 import { onlyMySpace, roleKey } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { matches } from '../../lib/search';
-import { Button, Dialog, Empty, Loaded, Menu, Select, useAct, useSubmit } from '../../ui/kit';
+import { Button, Dialog, Empty, Loaded, Menu, useAct, useSubmit } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { GrantsDialog } from './GrantsDialog';
 import { CodeDialog, ResetSecret } from './AccountKeys';
 import { CreateAccount } from './CreateAccount';
+import { Select } from '../../ui/select';
 
 export function useRoleOptions() {
   const { t } = useI18n();

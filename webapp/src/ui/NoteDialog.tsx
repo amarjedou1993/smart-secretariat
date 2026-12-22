@@ -36,6 +36,8 @@ export function NoteDialog({
   return (
     <Dialog
       narrow
+      icon={icon}
+      tone={danger ? 'agenda' : 'progress'}
       title={title}
       onClose={onClose}
       foot={

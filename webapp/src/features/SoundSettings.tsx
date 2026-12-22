@@ -54,7 +54,7 @@ export function SoundSettings({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Dialog title={t('soundsTitle')} onClose={close}>
+    <Dialog icon={SpeakerHighIcon} tone="instructions" title={t('soundsTitle')} onClose={close}>
       <p className="muted">{t('soundsSubtitle')}</p>
       <ul className="sounds">
         {alertTypes.map((a) => {

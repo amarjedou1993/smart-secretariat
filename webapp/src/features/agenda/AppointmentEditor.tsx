@@ -1,4 +1,4 @@
-import { CheckIcon, WarningIcon } from '@phosphor-icons/react';
+import { CalendarDotsIcon, CheckIcon, MapPinIcon, WarningIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAppointments, useModules, useSettings, useVisitorCategories } from '../../app/data';
@@ -15,9 +15,10 @@ import {
   repeatDates,
   timeValue,
 } from '../../lib/time';
-import { Button, categoryIcon, Chips, Dialog, Field, SwitchRow, useSubmit } from '../../ui/kit';
+import { Button, Chips, Dialog, Field, FieldGroup, SwitchRow, categoryIcon, useSubmit } from '../../ui/kit';
 import { CategoryDetail, kinds, SpeechSwitch, UrgencyChoice } from '../events';
 import { HolidayNote } from '../protocol';
+import { MomentField } from '../../ui/moment';
 
 const durations = [15, 30, 45, 60, 90];
 type Every = 'none' | 'daily' | 'weekly';
@@ -129,6 +130,8 @@ export function AppointmentEditor({
 
   return (
     <Dialog
+      icon={CalendarDotsIcon}
+      tone="agenda"
       title={t(title)}
       onClose={onClose}
       foot={
@@ -164,10 +167,7 @@ export function AppointmentEditor({
           onChange={setName}
           error={tried && !name.trim() ? t(visit ? 'errVisitorName' : 'errEventTitle') : undefined}
         />
-        <div className="two">
-          <Field label={t('dateLabel')} type="date" value={date} onChange={setDate} />
-          <Field label={t('timeLabel')} type="time" step={300} value={time} onChange={setTime} />
-        </div>
+        <MomentField label={t('meetingWhen')} date={date} onDate={setDate} time={time} onTime={setTime} />
         <Chips
           label={t('durationLabel')}
           value={minutes}
@@ -202,17 +202,17 @@ export function AppointmentEditor({
               options={list.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr), icon: categoryIcon(c) }))}
             />
             {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
-            <Field
-              label={t('organisationLabel')}
-              maxLength={120}
-              autoComplete="off"
-              value={organisation}
-              onChange={setOrganisation}
-            />
-            <Field label={t('subjectLabel')} maxLength={200} autoComplete="off" value={subject} onChange={setSubject} />
           </>
         )}
-        <Field label={t('locationLabel')} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
+        <FieldGroup>
+          {visit && (
+            <>
+              <Field label={t('organisationLabel')} maxLength={120} autoComplete="off" value={organisation} onChange={setOrganisation} />
+              <Field label={t('subjectLabel')} maxLength={200} autoComplete="off" value={subject} onChange={setSubject} />
+            </>
+          )}
+          <Field label={t('locationLabel')} icon={MapPinIcon} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
+        </FieldGroup>
         {!visit && <Field multiline label={t('eventNotesLabel')} maxLength={1000} value={notes} onChange={setNotes} />}
         {speeches && <SpeechSwitch on={speechWanted} onChange={setSpeechWanted} />}
         {!a && visit && (

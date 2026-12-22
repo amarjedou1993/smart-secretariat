@@ -20,6 +20,7 @@ import { hijriLabel } from '../../lib/time';
 import { Button, Chips, Field, SwitchRow, useSubmit } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { moduleBody, moduleName } from './modules';
+import { MomentField } from '../../ui/moment';
 
 const packs: Record<string, readonly AppModule[]> = {
   packEssential: [],
@@ -80,13 +81,12 @@ export function SettingsPage() {
           <fieldset className="field">
             <legend>{t('fridayPrayer')}</legend>
             <div className="two">
-              <Field label={t('prayerFrom')} type="time" value={clockOf(s.prayerStart)} onChange={(v) => v && set({ prayerStart: minutesOf(v) })} />
-              <Field
+              <MomentField label={t('prayerFrom')} time={clockOf(s.prayerStart)} onTime={(v) => set({ prayerStart: minutesOf(v) })} />
+              <MomentField
                 label={t('prayerTo')}
-                type="time"
-                value={clockOf(s.prayerEnd)}
+                time={clockOf(s.prayerEnd)}
                 error={prayerWrong ? t('webErrEnd') : undefined}
-                onChange={(v) => v && set({ prayerEnd: minutesOf(v) })}
+                onTime={(v) => set({ prayerEnd: minutesOf(v) })}
               />
             </div>
           </fieldset>
