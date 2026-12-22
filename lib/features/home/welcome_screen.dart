@@ -24,6 +24,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/admin_home.dart';
 import '../reception/reception_ui.dart';
 import '../../core/widgets/modal.dart';
 import '../agenda/agenda_screen.dart'
@@ -256,236 +257,244 @@ class WelcomeScreen extends ConsumerWidget {
                   child: _HeroBanner(
                     greeting: '$greeting$comma $firstName',
                     now: now,
+                    subtitle: isAdmin ? l.adminHomeSubtitle : null,
                   ),
                 ),
                 const SizedBox(height: Space.l),
               ],
-              // Key figures: a row on wide screens, a swipeable strip on phones.
-              if (phone)
-                Reveal(
-                  index: 3,
-                  child: _StatsBoard(
-                    items: [
-                      for (var i = 0; i < stats.length; i++)
-                        (
-                          stats[i].$2,
-                          stats[i].$3,
-                          stats[i].$4,
-                          _accents[i % _accents.length],
-                        ),
-                    ],
-                  ),
-                )
-              else
-                // One row when each tile keeps its label whole; on a portrait
-                // tablet, two balanced rows (3 + 2) instead of broken words.
-                // Mockup: the figures sit together in one box.
-                Container(
-                  padding: const EdgeInsets.all(Space.sm),
-                  decoration: cardDecoration(context),
-                  child: BoxLevel.inside(
-                    context,
-                    Column(
-                      children: [
-                        for (final row in _statRows(
-                          stats.length,
-                          page.maxWidth >= 900 ? stats.length : 3,
-                        )) ...[
-                          if (row.first > 0) SizedBox(height: Space.s),
-                          Row(
-                            children: [
-                              for (final i in row) ...[
-                                if (i != row.first) SizedBox(width: Space.s),
-                                Expanded(
-                                  child: Reveal(
-                                    index: 1 + i,
-                                    child: _StatTile(
-                                      icon: stats[i].$1,
-                                      value: stats[i].$2,
-                                      label: stats[i].$3,
-                                      accent: _accents[i % _accents.length],
-                                      onTap: () => context.go(stats[i].$4),
+              if (isAdmin)
+                const AdminOverview()
+              else ...[
+                // Key figures: a row on wide screens, a swipeable strip on phones.
+                if (phone)
+                  Reveal(
+                    index: 3,
+                    child: _StatsBoard(
+                      items: [
+                        for (var i = 0; i < stats.length; i++)
+                          (
+                            stats[i].$2,
+                            stats[i].$3,
+                            stats[i].$4,
+                            _accents[i % _accents.length],
+                          ),
+                      ],
+                    ),
+                  )
+                else
+                  // One row when each tile keeps its label whole; on a portrait
+                  // tablet, two balanced rows (3 + 2) instead of broken words.
+                  // Mockup: the figures sit together in one box.
+                  Container(
+                    padding: const EdgeInsets.all(Space.sm),
+                    decoration: cardDecoration(context),
+                    child: BoxLevel.inside(
+                      context,
+                      Column(
+                        children: [
+                          for (final row in _statRows(
+                            stats.length,
+                            page.maxWidth >= 900 ? stats.length : 3,
+                          )) ...[
+                            if (row.first > 0) SizedBox(height: Space.s),
+                            Row(
+                              children: [
+                                for (final i in row) ...[
+                                  if (i != row.first) SizedBox(width: Space.s),
+                                  Expanded(
+                                    child: Reveal(
+                                      index: 1 + i,
+                                      child: _StatTile(
+                                        icon: stats[i].$1,
+                                        value: stats[i].$2,
+                                        label: stats[i].$3,
+                                        accent: _accents[i % _accents.length],
+                                        onTap: () => context.go(stats[i].$4),
+                                      ),
                                     ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                if (upcoming != null) ...[
+                  SizedBox(height: Space.xl),
+                  BoxSection(
+                    heading: _SectionTitle(
+                      title: l.upNext,
+                      action: l.seeAll,
+                      onAction: () => context.go('/agenda'),
+                    ),
+                    child: upcoming.isEmpty
+                        ? GlassCard(
+                            padding: EdgeInsets.all(Space.l),
+                            child: Row(
+                              children: [
+                                IconBadge(PhosphorIconsBold.coffee),
+                                const SizedBox(width: Space.m),
+                                Expanded(
+                                  child: Text(
+                                    l.noMoreToday,
+                                    style: text.bodyLarge,
                                   ),
                                 ),
                               ],
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              if (upcoming != null) ...[
-                SizedBox(height: Space.xl),
-                BoxSection(
-                  heading: _SectionTitle(
-                    title: l.upNext,
-                    action: l.seeAll,
-                    onAction: () => context.go('/agenda'),
-                  ),
-                  child: upcoming.isEmpty
-                      ? GlassCard(
-                          padding: EdgeInsets.all(Space.l),
-                          child: Row(
-                            children: [
-                              IconBadge(PhosphorIconsBold.coffee),
-                              const SizedBox(width: Space.m),
-                              Expanded(
-                                child: Text(
-                                  l.noMoreToday,
-                                  style: text.bodyLarge,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : LayoutBuilder(
-                          builder: (context, list) => SizedBox(
-                            // The text rows grow with the system text size.
-                            height:
-                                96 + MediaQuery.textScalerOf(context).scale(80),
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              clipBehavior: lookBoxed
-                                  ? Clip.hardEdge
-                                  : Clip.none,
-                              itemCount: upcoming.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: Space.m),
-                              itemBuilder: (context, i) => SizedBox(
-                                // Wide: three cards share the row, as in the
-                                // mockup; more scroll sideways.
-                                width: phone
-                                    ? page.maxWidth * .8
-                                    : math.max(
-                                        260,
-                                        (list.maxWidth - 2 * Space.m) / 3,
-                                      ),
-                                child: _UpcomingCard(
-                                  appointment: upcoming[i],
-                                  category: catMap[upcoming[i].categoryId],
-                                  now: now,
-                                  first: i == 0,
-                                  // That appointment, not the whole agenda.
-                                  onTap: () => showAppointmentDetails(
-                                    context,
-                                    upcoming[i],
-                                    canEdit: role?.canManageAgenda ?? false,
-                                    fromCard: true,
-                                  ),
-                                ),
-                              ),
                             ),
-                          ),
-                        ),
-                ),
-              ],
-              if (!phone) ...[
-                const SizedBox(height: Space.xl),
-                BoxSection(
-                  heading: _SectionTitle(title: l.quickAccess),
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final cols = box.maxWidth >= 1100
-                          ? 4
-                          : (box.maxWidth >= 700 ? 3 : 2);
-                      const gap = 14.0;
-                      final w = (box.maxWidth - gap * (cols - 1)) / cols;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (var i = 0; i < quick.length; i++)
-                            SizedBox(
-                              width: w,
-                              child: Reveal(
-                                index: 5 + i,
-                                child: _QuickCard(
-                                  icon: quick[i].$1,
-                                  title: quick[i].$2,
-                                  body: quick[i].$3,
-                                  accent: _accents[i % _accents.length],
-                                  compact: phone,
-                                  onTap: () => context.go(quick[i].$4),
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ],
-              const SizedBox(height: Space.xl),
-              BoxSection(
-                heading: _SectionTitle(
-                  title: l.recentlyAdded,
-                  action: l.seeAll,
-                  onAction: () => context.go('/directory'),
-                ),
-                child: SizedBox(
-                  height: phone ? 236 : 262,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: lookBoxed ? Clip.hardEdge : Clip.none,
-                    itemCount: people.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: Space.m),
-                    itemBuilder: (context, i) {
-                      final p = people[i];
-                      final ar =
-                          Localizations.localeOf(context).languageCode == 'ar';
-                      return SizedBox(
-                        width: phone ? 150 : 170,
-                        child: Pressable(
-                          radius: 22,
-                          semanticLabel: p.fullName,
-                          // Straight to this person's card, not the list.
-                          onTap: () => showPersonDetails(
-                            context,
-                            p,
-                            directorates[p.directorateId],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(22),
-                                    boxShadow: Elevation.card,
-                                  ),
-                                  child: personHero(
-                                    p,
-                                    child: PersonPortrait(
-                                      name: p.fullName,
-                                      initials: p.initials,
-                                      photo: photoProvider(p.photoUrl),
+                          )
+                        : LayoutBuilder(
+                            builder: (context, list) => SizedBox(
+                              // The text rows grow with the system text size.
+                              height:
+                                  96 +
+                                  MediaQuery.textScalerOf(context).scale(80),
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                clipBehavior: lookBoxed
+                                    ? Clip.hardEdge
+                                    : Clip.none,
+                                itemCount: upcoming.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: Space.m),
+                                itemBuilder: (context, i) => SizedBox(
+                                  // Wide: three cards share the row, as in the
+                                  // mockup; more scroll sideways.
+                                  width: phone
+                                      ? page.maxWidth * .8
+                                      : math.max(
+                                          260,
+                                          (list.maxWidth - 2 * Space.m) / 3,
+                                        ),
+                                  child: _UpcomingCard(
+                                    appointment: upcoming[i],
+                                    category: catMap[upcoming[i].categoryId],
+                                    now: now,
+                                    first: i == 0,
+                                    // That appointment, not the whole agenda.
+                                    onTap: () => showAppointmentDetails(
+                                      context,
+                                      upcoming[i],
+                                      canEdit: role?.canManageAgenda ?? false,
+                                      fromCard: true,
                                     ),
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 12),
-                              NameText(
-                                p.fullName,
-                                style: text.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                  ),
+                ],
+                if (!phone) ...[
+                  const SizedBox(height: Space.xl),
+                  BoxSection(
+                    heading: _SectionTitle(title: l.quickAccess),
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final cols = box.maxWidth >= 1100
+                            ? 4
+                            : (box.maxWidth >= 700 ? 3 : 2);
+                        const gap = 14.0;
+                        final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (var i = 0; i < quick.length; i++)
+                              SizedBox(
+                                width: w,
+                                child: Reveal(
+                                  index: 5 + i,
+                                  child: _QuickCard(
+                                    icon: quick[i].$1,
+                                    title: quick[i].$2,
+                                    body: quick[i].$3,
+                                    accent: _accents[i % _accents.length],
+                                    compact: phone,
+                                    onTap: () => context.go(quick[i].$4),
+                                  ),
                                 ),
                               ),
-                              Text(
-                                ar ? p.titleAr : p.titleFr,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall,
-                              ),
-                            ],
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+                const SizedBox(height: Space.xl),
+                BoxSection(
+                  heading: _SectionTitle(
+                    title: l.recentlyAdded,
+                    action: l.seeAll,
+                    onAction: () => context.go('/directory'),
+                  ),
+                  child: SizedBox(
+                    height: phone ? 236 : 262,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      clipBehavior: lookBoxed ? Clip.hardEdge : Clip.none,
+                      itemCount: people.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: Space.m),
+                      itemBuilder: (context, i) {
+                        final p = people[i];
+                        final ar =
+                            Localizations.localeOf(context).languageCode ==
+                            'ar';
+                        return SizedBox(
+                          width: phone ? 150 : 170,
+                          child: Pressable(
+                            radius: 22,
+                            semanticLabel: p.fullName,
+                            // Straight to this person's card, not the list.
+                            onTap: () => showPersonDetails(
+                              context,
+                              p,
+                              directorates[p.directorateId],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(22),
+                                      boxShadow: Elevation.card,
+                                    ),
+                                    child: personHero(
+                                      p,
+                                      child: PersonPortrait(
+                                        name: p.fullName,
+                                        initials: p.initials,
+                                        photo: photoProvider(p.photoUrl),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 12),
+                                NameText(
+                                  p.fullName,
+                                  style: text.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  ar ? p.titleAr : p.titleFr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
           );
         },
@@ -522,35 +531,12 @@ class _SectionTitle extends StatelessWidget {
             child: Text(
               title,
               style: isInnerBox(context)
-                  ? text.titleLarge?.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    )
+                  ? boxTitleStyle(context)
                   : text.headlineSmall,
             ),
           ),
         ),
-        if (action != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(foregroundColor: Palette.link),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  action!,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsBold.arrowLeft
-                      : PhosphorIconsBold.arrowRight,
-                  size: 16,
-                ),
-              ],
-            ),
-          ),
+        if (action != null) LinkButton(label: action!, onPressed: onAction),
       ],
     );
   }
@@ -842,10 +828,13 @@ class _QuickCard extends StatelessWidget {
 /// Welcome banner: greeting in both languages, live time, date, and the
 /// sun's course over a sky tinted by the hour.
 class _HeroBanner extends ConsumerWidget {
-  const _HeroBanner({required this.greeting, required this.now});
+  const _HeroBanner({required this.greeting, required this.now, this.subtitle});
 
   final String greeting;
   final DateTime now;
+
+  /// Shown instead of the Minister's availability (super-administrator).
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -884,7 +873,13 @@ class _HeroBanner extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: Space.sm),
-            const MinisterAvailability(large: true),
+            if (subtitle != null)
+              Text(
+                subtitle!,
+                style: text.bodyLarge?.copyWith(color: Palette.muted),
+              )
+            else
+              const MinisterAvailability(large: true),
           ],
         );
         return Padding(

@@ -162,32 +162,23 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                     ? Pill(
                         label: l.accountKindDevice,
                         icon: PhosphorIconsBold.deviceTablet,
+                        color: Palette.accent,
                       )
                     : Pill(
                         label: l.accountKindDashboard,
                         icon: PhosphorIconsBold.desktop,
-                        color: Palette.info,
+                        color: Palette.muted,
                       );
               case 2:
                 if (a.enrolmentCode == null) {
                   return Text('—', style: text.bodySmall);
                 }
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: Palette.surface,
-                  ),
-                  child: SelectableText(
-                    a.enrolmentCode!,
-                    style: TextStyle(
-                      letterSpacing: 3,
-                      fontWeight: FontWeight.w600,
-                      color: Palette.gold,
-                    ),
+                return SelectableText(
+                  a.enrolmentCode!,
+                  style: text.titleMedium?.copyWith(
+                    letterSpacing: 4,
+                    fontWeight: FontWeight.w700,
+                    color: Palette.accent,
                   ),
                 );
               case 3:
@@ -206,15 +197,30 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   onChanged: (r) => _setRole(ref, a, r),
                 );
               default:
-                return IconButton(
-                  tooltip: l.revoke,
-                  icon: Icon(
-                    PhosphorIconsBold.userMinus,
-                    color: isMe ? Palette.ghost : Palette.alert,
+                if (isMe) return const SizedBox.square(dimension: kMinTouch);
+                return MenuAnchor(
+                  menuChildren: [
+                    MenuItemButton(
+                      leadingIcon: Icon(
+                        PhosphorIconsBold.userMinus,
+                        size: 18,
+                        color: Palette.urgent,
+                      ),
+                      onPressed: () => _confirmRevoke(context, ref, a),
+                      child: Text(
+                        l.revoke,
+                        style: TextStyle(color: Palette.urgent),
+                      ),
+                    ),
+                  ],
+                  builder: (context, menu, _) => IconButton(
+                    tooltip: l.moreActions,
+                    icon: Icon(
+                      PhosphorIconsBold.dotsThree,
+                      color: Palette.muted,
+                    ),
+                    onPressed: () => menu.isOpen ? menu.close() : menu.open(),
                   ),
-                  onPressed: isMe
-                      ? null
-                      : () => _confirmRevoke(context, ref, a),
                 );
             }
           },

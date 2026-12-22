@@ -418,7 +418,9 @@ class AppShell extends ConsumerWidget {
               subtitle: subtitle,
               actions: actions,
               showHeader: showHeader,
-              compact: false,
+              // A landscape phone or a short window: the title folds away
+              // on scroll so the content keeps the height.
+              compact: MediaQuery.sizeOf(context).height < 520,
               child: child,
             ),
           ),
@@ -440,7 +442,7 @@ class AppShell extends ConsumerWidget {
                 subtitle: subtitle,
                 actions: actions,
                 showHeader: showHeader,
-                compact: box.maxWidth < 700,
+                compact: box.maxWidth < 700 || box.maxHeight < 520,
                 child: child,
               );
               if (wide) {
@@ -2037,8 +2039,8 @@ class _TableFrameState extends State<TableFrame> {
               context,
               BoxDecoration(
                 borderRadius: BorderRadius.circular(Radii.card),
-                border: Border.all(color: Palette.stroke),
-                gradient: Elevation.fill,
+                border: Border.all(color: Palette.border),
+                color: Palette.card,
                 boxShadow: Elevation.card,
               ),
             ),
@@ -2046,21 +2048,30 @@ class _TableFrameState extends State<TableFrame> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Mockup: quiet capital labels on the card, no band.
                 Container(
-                  height: 52,
-                  padding: const EdgeInsets.symmetric(horizontal: Space.l + 8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    border: Border(bottom: BorderSide(color: Palette.stroke)),
+                  height: 48,
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    Space.l + Space.s,
+                    Space.sm,
+                    Space.l + Space.s,
+                    0,
                   ),
                   child: line([
                     for (final c in visible)
                       wrapCell(
                         c,
                         Text(
-                          columns[c].label,
+                          columns[c].label.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: Palette.muted, fontSize: 11),
+                              ?.copyWith(
+                                color: Palette.muted,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                              ),
                         ),
                       ),
                   ]),
@@ -2071,35 +2082,54 @@ class _TableFrameState extends State<TableFrame> {
                           padding: const EdgeInsets.all(Space.xl),
                           child: Center(child: empty),
                         )
-                      : Material(
-                          type: MaterialType.transparency,
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.all(8),
-                            itemCount: rowCount,
-                            separatorBuilder: (_, _) => Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16),
-                              child: Divider(height: 1, color: Palette.stroke),
-                            ),
-                            itemBuilder: (context, i) => InkWell(
-                              onTap: onTapRow == null
-                                  ? null
-                                  : () => onTapRow(first + i),
-                              borderRadius: BorderRadius.circular(16),
-                              hoverColor: Palette.text.withValues(alpha: .045),
-                              splashColor: Palette.gold.withValues(alpha: .08),
-                              child: Container(
-                                constraints: const BoxConstraints(
-                                  minHeight: 76,
-                                ),
+                      : Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.s,
+                            0,
+                            Space.s,
+                            Space.s,
+                          ),
+                          // The rows sit together in one soft inner box.
+                          child: Material(
+                            color: Palette.inner,
+                            borderRadius: BorderRadius.circular(Radii.inner),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.symmetric(
+                                vertical: Space.xs,
+                              ),
+                              itemCount: rowCount,
+                              separatorBuilder: (_, _) => Padding(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: Space.l,
-                                  vertical: 10,
                                 ),
-                                child: line([
-                                  for (final c in visible)
-                                    wrapCell(c, cell(context, first + i, c)),
-                                ]),
+                                child: Divider(
+                                  height: 1,
+                                  color: Palette.border,
+                                ),
+                              ),
+                              itemBuilder: (context, i) => InkWell(
+                                onTap: onTapRow == null
+                                    ? null
+                                    : () => onTapRow(first + i),
+                                hoverColor: Palette.text.withValues(alpha: .04),
+                                splashColor: Palette.gold.withValues(
+                                  alpha: .08,
+                                ),
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 72,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: Space.l,
+                                    vertical: Space.s,
+                                  ),
+                                  child: line([
+                                    for (final c in visible)
+                                      wrapCell(c, cell(context, first + i, c)),
+                                  ]),
+                                ),
                               ),
                             ),
                           ),

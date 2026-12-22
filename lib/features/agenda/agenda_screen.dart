@@ -377,12 +377,84 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             items: week,
             onSelect: _select,
           );
+          final short = MediaQuery.sizeOf(context).height < 520;
+          final dayBody = GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onHorizontalDragEnd: (e) {
+              final v = e.primaryVelocity ?? 0;
+              if (v.abs() < 300) return;
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              _step((v < 0) != rtl ? 1 : -1);
+            },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.topCenter,
+                children: [...previous, ?current],
+              ),
+              transitionBuilder: (child, a) {
+                final incoming = child.key == ValueKey(day);
+                final dx = .08 * _direction * (incoming ? 1 : -1);
+                return FadeTransition(
+                  opacity: a,
+                  child: SlideTransition(
+                    textDirection: Directionality.of(context),
+                    position: Tween(
+                      begin: Offset(dx, 0),
+                      end: Offset.zero,
+                    ).animate(a),
+                    child: child,
+                  ),
+                );
+              },
+              child: _DayList(
+                key: ValueKey(day),
+                prayer: ref.watch(prayerOfDayProvider(day)),
+                items: dayItems,
+                isToday: day == today,
+                onOpen: (a) => _openDetails(context, a, canEdit),
+                cancelledCount: cancelledCount,
+                loading: loading,
+                onRetry: failedEmpty(weekAsync)
+                    ? () => ref.invalidate(weekAgendaProvider(weekStart))
+                    : null,
+                showCancelled: _showCancelled,
+                onToggleCancelled: () =>
+                    setState(() => _showCancelled = !_showCancelled),
+              ),
+            ),
+          );
+          if (!wide && short) {
+            // A phone on its side: the days scroll away with the list, so
+            // the appointments get the whole height.
+            return NestedScrollView(
+              headerSliverBuilder: (context, _) => [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      strip,
+                      const SizedBox(height: Space.s),
+                      _ProtocolLine(day: day),
+                    ],
+                  ),
+                ),
+              ],
+              body: dayBody,
+            );
+          }
           if (!wide) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 strip,
-                const SizedBox(height: Space.m),
+                SizedBox(
+                  height: MediaQuery.sizeOf(context).height < 520
+                      ? Space.s
+                      : Space.m,
+                ),
                 _ProtocolLine(day: day),
                 // Phones turned sideways keep the room for the list.
                 if (MediaQuery.sizeOf(context).height >= 560) ...[
@@ -396,60 +468,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   ),
                   const SizedBox(height: Space.sm),
                 ],
-                Expanded(
-                  // A sideways swipe turns the day, in the reading
-                  // direction.
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onHorizontalDragEnd: (e) {
-                      final v = e.primaryVelocity ?? 0;
-                      if (v.abs() < 300) return;
-                      final rtl =
-                          Directionality.of(context) == TextDirection.rtl;
-                      _step((v < 0) != rtl ? 1 : -1);
-                    },
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 260),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      layoutBuilder: (current, previous) => Stack(
-                        alignment: Alignment.topCenter,
-                        children: [...previous, ?current],
-                      ),
-                      transitionBuilder: (child, a) {
-                        final incoming = child.key == ValueKey(day);
-                        final dx = .08 * _direction * (incoming ? 1 : -1);
-                        return FadeTransition(
-                          opacity: a,
-                          child: SlideTransition(
-                            textDirection: Directionality.of(context),
-                            position: Tween(
-                              begin: Offset(dx, 0),
-                              end: Offset.zero,
-                            ).animate(a),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: _DayList(
-                        key: ValueKey(day),
-                        prayer: ref.watch(prayerOfDayProvider(day)),
-                        items: dayItems,
-                        isToday: day == today,
-                        onOpen: (a) => _openDetails(context, a, canEdit),
-                        cancelledCount: cancelledCount,
-                        loading: loading,
-                        onRetry: failedEmpty(weekAsync)
-                            ? () =>
-                                  ref.invalidate(weekAgendaProvider(weekStart))
-                            : null,
-                        showCancelled: _showCancelled,
-                        onToggleCancelled: () =>
-                            setState(() => _showCancelled = !_showCancelled),
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: dayBody),
               ],
             );
           }
@@ -750,6 +769,8 @@ class _WeekStrip extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final compact = box.maxWidth < 620;
+        // A phone on its side: slimmer days, the list keeps the room.
+        final short = MediaQuery.sizeOf(context).height < 520;
         final gap = compact ? Space.s : Space.sm;
         Widget tile(int i) {
           final d = days[i];
@@ -783,7 +804,7 @@ class _WeekStrip extends StatelessWidget {
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
-                  height: compact ? 78 : 84,
+                  height: short ? 56 : (compact ? 78 : 84),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(compact ? 16 : 20),
                     color: isSel ? Palette.ink : Palette.card,

@@ -1,13 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme/daylight.dart';
+import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
 import 'boxes.dart';
 export 'boxes.dart';
 export 'segmented.dart';
+export 'focus_halo.dart';
 
 /// Round portrait in a white rim. Shows [initials] on an ink disc until a
 /// photo is available. (The name stays from the former gold ring.)
@@ -85,7 +88,7 @@ class GoldAvatar extends StatelessWidget {
 enum PillKind { gold, ghost, outline }
 
 /// The rounded button of the design. Gold = primary action.
-class PillButton extends StatelessWidget {
+class PillButton extends StatefulWidget {
   const PillButton({
     super.key,
     required this.label,
@@ -102,6 +105,44 @@ class PillButton extends StatelessWidget {
   final double height;
   final bool expand;
   final Widget? icon;
+
+  @override
+  State<PillButton> createState() => _PillButtonState();
+}
+
+class _PillButtonState extends State<PillButton> {
+  final _states = WidgetStatesController();
+
+  @override
+  void initState() {
+    super.initState();
+    // The button may report a state while the tree is being built (it was
+    // disabled, say): redraw after that frame rather than during it.
+    _states.addListener(() {
+      if (!mounted) return;
+      if (SchedulerBinding.instance.schedulerPhase ==
+          SchedulerPhase.persistentCallbacks) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() {});
+        });
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  String get label => widget.label;
+  VoidCallback? get onPressed => widget.onPressed;
+  PillKind get kind => widget.kind;
+  double get height => widget.height;
+  bool get expand => widget.expand;
+  Widget? get icon => widget.icon;
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +200,55 @@ class PillButton extends StatelessWidget {
               ],
             ),
           );
-    return TextButton(onPressed: onPressed, style: style, child: child);
+    // Feel: a primary button lifts a pixel with a soft shadow on hover and
+    // gives a little under the finger; all still when motion is reduced.
+    final still = MediaQuery.disableAnimationsOf(context);
+    final on = onPressed != null;
+    final hover = on && _states.value.contains(WidgetState.hovered);
+    final down = on && _states.value.contains(WidgetState.pressed);
+    final primary = kind == PillKind.gold && on;
+    const t = Duration(milliseconds: 180);
+    final radius = BorderRadius.circular(
+      height >= 48 ? Radii.button : Radii.button - 2,
+    );
+    return AnimatedScale(
+      scale: down && !still ? .98 : 1,
+      duration: still ? Duration.zero : const Duration(milliseconds: 120),
+      curve: Curves.easeOutCubic,
+      child: AnimatedSlide(
+        offset: Offset(0, hover && !down && !still ? -1 / height : 0),
+        duration: still ? Duration.zero : t,
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: still ? Duration.zero : t,
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: primary && !Scheme.current.isDark
+                ? [
+                    BoxShadow(
+                      color: Palette.ink.withValues(alpha: .08),
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    ),
+                    BoxShadow(
+                      color: Palette.ink.withValues(alpha: hover ? .16 : .10),
+                      blurRadius: hover ? 18 : 14,
+                      offset: Offset(0, hover ? 8 : 6),
+                      spreadRadius: -4,
+                    ),
+                  ]
+                : const [],
+          ),
+          child: TextButton(
+            onPressed: onPressed,
+            style: style,
+            statesController: _states,
+            child: child,
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -947,6 +1036,65 @@ class _FadingRowState extends State<FadingRow> {
           scrollDirection: Axis.horizontal,
           child: Row(children: widget.children),
         ),
+      ),
+    );
+  }
+}
+
+/// « Tout voir → »: on hover the arrow slides on and an underline fades in
+/// under the words; 48 px high for touch.
+class LinkButton extends StatefulWidget {
+  const LinkButton({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  State<LinkButton> createState() => _LinkButtonState();
+}
+
+class _LinkButtonState extends State<LinkButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    const t = Duration(milliseconds: 180);
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(color: Palette.text);
+    return TextButton(
+      onPressed: widget.onPressed,
+      onHover: (v) => setState(() => _hover = v),
+      style: TextButton.styleFrom(
+        foregroundColor: Palette.text,
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        overlayColor: Colors.transparent,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedDefaultTextStyle(
+            duration: still ? Duration.zero : t,
+            curve: Curves.easeOutCubic,
+            style: style!.copyWith(
+              decoration: TextDecoration.underline,
+              decorationThickness: 1.5,
+              decorationColor: Palette.text.withValues(alpha: _hover ? 1 : 0),
+            ),
+            child: Text(widget.label),
+          ),
+          const SizedBox(width: Space.s),
+          AnimatedSlide(
+            duration: still ? Duration.zero : t,
+            curve: Curves.easeOutCubic,
+            offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
+            child: Icon(
+              rtl ? PhosphorIconsBold.arrowLeft : PhosphorIconsBold.arrowRight,
+              size: 16,
+            ),
+          ),
+        ],
       ),
     );
   }

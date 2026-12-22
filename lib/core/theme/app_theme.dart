@@ -144,27 +144,30 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
         : null,
     // Keyboard focus on the web dashboard: a visible gold wash.
     focusColor: Palette.gold.withValues(alpha: .18),
+    // Fields: white, a hairline frame that turns ink on focus (the frame
+    // change is animated by the decorator), 48–50 px high, as on iOS.
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Palette.surface,
-      hoverColor: Palette.surfaceHigh,
+      fillColor: Palette.card,
+      hoverColor: Palette.inner.withValues(alpha: .5),
       isDense: false,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       labelStyle: textTheme.bodyMedium?.copyWith(color: Palette.muted),
       floatingLabelStyle: textTheme.bodyMedium?.copyWith(
-        color: Palette.gold,
+        color: Palette.text,
         fontWeight: FontWeight.w600,
       ),
-      hintStyle: textTheme.bodyMedium?.copyWith(color: Palette.placeholder),
+      hintStyle: textTheme.bodyLarge?.copyWith(color: Palette.placeholder),
       prefixIconColor: WidgetStateColor.resolveWith(
-        (s) => s.contains(WidgetState.focused) ? Palette.gold : Palette.muted,
+        (s) => s.contains(WidgetState.focused) ? Palette.text : Palette.muted,
       ),
       suffixIconColor: Palette.muted,
-      border: _field(Palette.stroke),
-      enabledBorder: _field(Palette.stroke),
-      focusedBorder: _field(Palette.gold, 1.6),
-      errorBorder: _field(Palette.alert),
-      focusedErrorBorder: _field(Palette.alert, 1.6),
+      border: _field(Palette.border),
+      enabledBorder: _field(Palette.border),
+      focusedBorder: _field(Palette.ink, 1.5),
+      errorBorder: _field(Palette.urgent),
+      focusedErrorBorder: _field(Palette.urgent, 1.5),
+      errorStyle: textTheme.bodySmall?.copyWith(color: Palette.urgent),
     ),
     // A chosen chip is ink with light words (they were ink on ink).
     chipTheme: ChipThemeData(

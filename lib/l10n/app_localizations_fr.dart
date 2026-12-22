@@ -3628,4 +3628,75 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tooManyTries => 'Trop d\'essais. Réessayez dans quelques minutes.';
+
+  @override
+  String get adminHomeSubtitle =>
+      'L\'état du système et du cabinet aujourd\'hui.';
+
+  @override
+  String get adminActiveAccounts => 'Comptes actifs';
+
+  @override
+  String adminPendingCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en attente de code',
+      one: '1 en attente de code',
+      zero: 'Tous enrôlés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminDevicesOnline => 'Appareils en ligne';
+
+  @override
+  String get adminAllOnline => 'Tous en ligne';
+
+  @override
+  String adminOneOffline(String name) {
+    return '$name hors ligne';
+  }
+
+  @override
+  String get adminModulesOn => 'Modules activés';
+
+  @override
+  String get adminAllModules => 'Tous les modules';
+
+  @override
+  String adminModulesOffCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count désactivés',
+      one: '1 désactivé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminActionsToday => 'Actions aujourd\'hui';
+
+  @override
+  String get adminInJournal => 'Inscrites au journal';
+
+  @override
+  String get adminRecentActivity => 'Activité récente';
+
+  @override
+  String get adminFullJournal => 'Journal complet';
+
+  @override
+  String get adminNoDevices => 'Aucun appareil enrôlé pour l\'instant.';
+
+  @override
+  String get adminCreateAccount => 'Créer un compte';
+
+  @override
+  String get adminNoActivity => 'Rien au journal aujourd\'hui.';
+
+  @override
+  String get moreActions => 'Plus d\'actions';
 }

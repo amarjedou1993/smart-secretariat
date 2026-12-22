@@ -191,7 +191,13 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, '4321');
     await tester.tap(find.text('Enregistrer').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('CODE'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.textContaining('CODE'),
+      ),
+      findsOneWidget,
+    );
     final accounts = await c.read(accountRepositoryProvider).watchAll().first;
     expect(accounts.where((a) => a.role == Role.wallScreen), hasLength(2));
   });

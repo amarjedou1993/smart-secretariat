@@ -22,6 +22,17 @@ class BoxLevel extends InheritedWidget {
 /// True when this card sits inside a box (boxed look only).
 bool isInnerBox(BuildContext context) => lookBoxed && BoxLevel.of(context) >= 1;
 
+/// Title of a section inside a box, as in the mockups: bold, 21 on wide
+/// screens and 18 on phones.
+TextStyle? boxTitleStyle(BuildContext context) {
+  final wide = MediaQuery.sizeOf(context).width >= 1000;
+  return Theme.of(context).textTheme.titleLarge?.copyWith(
+    fontSize: wide ? 21 : 18,
+    fontWeight: FontWeight.w700,
+    letterSpacing: Directionality.of(context) == TextDirection.rtl ? null : -.3,
+  );
+}
+
 /// Corner radius of a card at this place.
 double cardRadius(BuildContext context, [double fallback = Radii.card]) {
   if (!lookBoxed) return fallback;

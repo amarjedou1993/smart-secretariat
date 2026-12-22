@@ -1085,10 +1085,7 @@ class _Heading extends StatelessWidget {
                 child: Text(
                   title,
                   style: isInnerBox(context)
-                      ? text.titleLarge?.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        )
+                      ? boxTitleStyle(context)
                       : text.headlineSmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1113,13 +1110,7 @@ class _Heading extends StatelessWidget {
             ],
           ),
         ),
-        if (action != null)
-          TextButton.icon(
-            onPressed: onAction,
-            iconAlignment: IconAlignment.end,
-            icon: const Icon(PhosphorIconsBold.arrowRight, size: 16),
-            label: Text(action!),
-          ),
+        if (action != null) LinkButton(label: action!, onPressed: onAction),
       ],
     );
   }

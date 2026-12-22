@@ -10,6 +10,7 @@ import '../../core/theme/phosphor.dart';
 import '../../app/providers.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/validation.dart';
+import '../../core/widgets/app_shell.dart' show LookButton;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -91,12 +92,14 @@ class LoginScreen extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: Space.xl),
                       child: Column(
                         children: [
-                          const Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: SizedBox(
-                              width: 220,
-                              child: LanguageSwitch(),
-                            ),
+                          // Look and language share one row: no extra height.
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              LookButton(),
+                              SizedBox(width: Space.s),
+                              SizedBox(width: 220, child: LanguageSwitch()),
+                            ],
                           ),
                           Expanded(
                             child: Center(
@@ -178,6 +181,8 @@ class _TopBar extends StatelessWidget {
           child: FittedBox(fit: BoxFit.scaleDown, child: _BrandRow()),
         ),
       ),
+      const SizedBox(width: Space.s),
+      const LookButton(),
       const SizedBox(width: Space.s),
       const SizedBox(width: 150, child: LanguageSwitch()),
     ],
@@ -444,7 +449,7 @@ class _Labelled extends StatelessWidget {
             ?.copyWith(fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: Space.s),
-      child,
+      FocusHalo(child: child),
     ],
   );
 }

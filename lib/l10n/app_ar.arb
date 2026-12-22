@@ -1036,5 +1036,22 @@
   "forgotPassword": "نسيت كلمة المرور؟",
   "resetSent": "إذا كان هناك حساب باسم {email}، فقد أُرسل إليه رابط لاختيار كلمة مرور جديدة.",
   "resetNeedsEmail": "أدخل بريدك الإلكتروني أولاً، ثم اضغط «نسيت كلمة المرور؟».",
-  "tooManyTries": "محاولات كثيرة. أعد المحاولة بعد بضع دقائق."
+  "tooManyTries": "محاولات كثيرة. أعد المحاولة بعد بضع دقائق.",
+  "adminHomeSubtitle": "حالة النظام والديوان اليوم.",
+  "adminActiveAccounts": "الحسابات النشطة",
+  "adminPendingCodes": "{count, plural, =0{الكل مسجَّل} =1{حساب واحد بانتظار الرمز} other{{count} بانتظار الرمز}}",
+  "adminDevicesOnline": "الأجهزة المتصلة",
+  "adminAllOnline": "كلها متصلة",
+  "adminOneOffline": "{name} غير متصل",
+  "adminModulesOn": "الوحدات المفعّلة",
+  "adminAllModules": "كل الوحدات",
+  "adminModulesOffCount": "{count, plural, =1{وحدة معطّلة} other{{count} معطّلة}}",
+  "adminActionsToday": "إجراءات اليوم",
+  "adminInJournal": "مسجّلة في السجل",
+  "adminRecentActivity": "آخر النشاطات",
+  "adminFullJournal": "السجل الكامل",
+  "adminNoDevices": "لا يوجد جهاز مسجَّل حالياً.",
+  "adminCreateAccount": "إنشاء حساب",
+  "adminNoActivity": "لا شيء في السجل اليوم.",
+  "moreActions": "إجراءات أخرى"
 }

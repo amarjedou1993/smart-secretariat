@@ -3643,4 +3643,74 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tooManyTries => 'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.';
+
+  @override
+  String get adminHomeSubtitle => 'حالة النظام والديوان اليوم.';
+
+  @override
+  String get adminActiveAccounts => 'الحسابات النشطة';
+
+  @override
+  String adminPendingCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بانتظار الرمز',
+      one: 'حساب واحد بانتظار الرمز',
+      zero: 'الكل مسجَّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminDevicesOnline => 'الأجهزة المتصلة';
+
+  @override
+  String get adminAllOnline => 'كلها متصلة';
+
+  @override
+  String adminOneOffline(String name) {
+    return '$name غير متصل';
+  }
+
+  @override
+  String get adminModulesOn => 'الوحدات المفعّلة';
+
+  @override
+  String get adminAllModules => 'كل الوحدات';
+
+  @override
+  String adminModulesOffCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معطّلة',
+      one: 'وحدة معطّلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminActionsToday => 'إجراءات اليوم';
+
+  @override
+  String get adminInJournal => 'مسجّلة في السجل';
+
+  @override
+  String get adminRecentActivity => 'آخر النشاطات';
+
+  @override
+  String get adminFullJournal => 'السجل الكامل';
+
+  @override
+  String get adminNoDevices => 'لا يوجد جهاز مسجَّل حالياً.';
+
+  @override
+  String get adminCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get adminNoActivity => 'لا شيء في السجل اليوم.';
+
+  @override
+  String get moreActions => 'إجراءات أخرى';
 }

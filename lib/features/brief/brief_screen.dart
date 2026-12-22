@@ -573,10 +573,9 @@ class _Panel extends StatelessWidget {
                 ),
               ),
               if (route != null)
-                TextButton(
+                LinkButton(
+                  label: l.seeAll,
                   onPressed: () => context.go(route!),
-                  style: TextButton.styleFrom(foregroundColor: Palette.link),
-                  child: Text(l.seeAll),
                 ),
             ],
           ),

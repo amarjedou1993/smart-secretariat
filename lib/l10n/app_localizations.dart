@@ -6316,6 +6316,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Trop d\'essais. Réessayez dans quelques minutes.'**
   String get tooManyTries;
+
+  /// No description provided for @adminHomeSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'état du système et du cabinet aujourd\'hui.'**
+  String get adminHomeSubtitle;
+
+  /// No description provided for @adminActiveAccounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptes actifs'**
+  String get adminActiveAccounts;
+
+  /// No description provided for @adminPendingCodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Tous enrôlés} =1{1 en attente de code} other{{count} en attente de code}}'**
+  String adminPendingCodes(int count);
+
+  /// No description provided for @adminDevicesOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareils en ligne'**
+  String get adminDevicesOnline;
+
+  /// No description provided for @adminAllOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous en ligne'**
+  String get adminAllOnline;
+
+  /// No description provided for @adminOneOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} hors ligne'**
+  String adminOneOffline(String name);
+
+  /// No description provided for @adminModulesOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modules activés'**
+  String get adminModulesOn;
+
+  /// No description provided for @adminAllModules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les modules'**
+  String get adminAllModules;
+
+  /// No description provided for @adminModulesOffCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 désactivé} other{{count} désactivés}}'**
+  String adminModulesOffCount(int count);
+
+  /// No description provided for @adminActionsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions aujourd\'hui'**
+  String get adminActionsToday;
+
+  /// No description provided for @adminInJournal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscrites au journal'**
+  String get adminInJournal;
+
+  /// No description provided for @adminRecentActivity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activité récente'**
+  String get adminRecentActivity;
+
+  /// No description provided for @adminFullJournal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal complet'**
+  String get adminFullJournal;
+
+  /// No description provided for @adminNoDevices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun appareil enrôlé pour l\'instant.'**
+  String get adminNoDevices;
+
+  /// No description provided for @adminCreateAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get adminCreateAccount;
+
+  /// No description provided for @adminNoActivity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien au journal aujourd\'hui.'**
+  String get adminNoActivity;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d\'actions'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate

@@ -108,16 +108,17 @@ abstract final class Elevation {
             blurRadius: 2,
             offset: Offset(0, 1),
           ),
+          // The mockups' box shadow, 0 6 20 at 6 %, a touch firmer.
           BoxShadow(
-            color: Color(0x0F1C1917),
-            blurRadius: 12,
-            offset: Offset(0, 4),
+            color: Color(0x141C1917),
+            blurRadius: 20,
+            offset: Offset(0, 6),
           ),
           BoxShadow(
-            color: Color(0x0F1C1917),
-            blurRadius: 32,
-            offset: Offset(0, 14),
-            spreadRadius: -6,
+            color: Color(0x0D1C1917),
+            blurRadius: 40,
+            offset: Offset(0, 18),
+            spreadRadius: -8,
           ),
         ];
   static List<BoxShadow> get lifted => _dark

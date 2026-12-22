@@ -247,7 +247,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                             for (var i = 0; i < day.value.length; i++) ...[
                               if (i > 0)
                                 Divider(height: 1, color: Palette.stroke),
-                              _AuditRow(entry: day.value[i]),
+                              AuditRow(entry: day.value[i]),
                             ],
                           ],
                         ),
@@ -404,8 +404,8 @@ class _AreaChip extends StatelessWidget {
 }
 
 /// One action: time, area badge, "Who did what", then on what.
-class _AuditRow extends StatelessWidget {
-  const _AuditRow({required this.entry});
+class AuditRow extends StatelessWidget {
+  const AuditRow({super.key, required this.entry});
   final AuditEntry entry;
 
   @override
