@@ -1,4 +1,4 @@
-import { ArrowRightIcon, SunHorizonIcon, UsersFourIcon, CheckCircleIcon, CalendarBlankIcon } from '../ui/icons';
+import { CaretRightIcon, SunHorizonIcon, UsersFourIcon, CheckCircleIcon, CalendarBlankIcon } from '../ui/icons';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
 import { useMeetings, useVisitorCategories } from '../app/data';
@@ -94,7 +94,7 @@ function Today() {
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} className="flip" aria-hidden />
+          <CaretRightIcon size={14} className="flip" aria-hidden />
         </Link>
       </div>
       <div className="box">

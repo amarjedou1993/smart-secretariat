@@ -1,6 +1,6 @@
 import type { Icon } from '../ui/glyph';
 import {
-  ArrowRightIcon,
+  CaretRightIcon,
   BellRingingIcon,
   BookOpenTextIcon,
   CalendarBlankIcon,
@@ -242,7 +242,7 @@ function BannerCard({ banner: b, onClose }: { banner: Banner; onClose: () => voi
             {b.act ? (
               <b.act.icon size={16} className="flip" aria-hidden />
             ) : (
-              <ArrowRightIcon size={16} className="flip" aria-hidden />
+              <CaretRightIcon size={14} className="flip" aria-hidden />
             )}
           </button>
         )}

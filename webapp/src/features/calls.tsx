@@ -147,7 +147,9 @@ function CallPill({ state: s }: { state: CallState }) {
     <div className="call-pill" role="region" aria-label={t('callLiveWith', { name: other.name })}>
       <button type="button" onClick={() => engine.minimize(false)} title={t('callOpen')}>
         <PhoneIcon size={18} weight="fill" aria-hidden />
-        <b className="clip" dir="auto">{other.name}</b>
+        <b className="clip" dir="auto">
+          {other.name}
+        </b>
         <span>{talk ?? t('callConnecting')}</span>
         <span className="sr">{t('callOpen')}</span>
       </button>

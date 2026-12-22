@@ -178,7 +178,7 @@ dialog:has(> .calling) { background: var(--call-base); }
 .call-key:focus-visible { outline: none; }
 .call-key:focus-visible span { outline: 3px solid var(--call-words); outline-offset: 3px; }
 @media (max-height: 560px) {
-  .calling { grid-template: 1fr auto / 1fr 1fr; gap: 10px 32px; align-items: center; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); }
+  .calling { grid-template: auto auto / 1fr 1fr; align-content: center; gap: 10px 32px; align-items: center; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); }
   .call-who { grid-area: 2 / 1; align-self: start; }
   .halo { grid-area: 1 / 1; align-self: end; }
   .call-who h2 { font-size: 1.625rem; }

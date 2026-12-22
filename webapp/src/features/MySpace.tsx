@@ -1,6 +1,6 @@
 import type { Icon } from '../ui/glyph';
 import {
-  ArrowRightIcon,
+  CaretRightIcon,
   BuildingsIcon,
   CameraIcon,
   HandWavingIcon,
@@ -316,7 +316,7 @@ function Ask({
         <b>{title}</b>
         <small>{body}</small>
       </span>
-      <ArrowRightIcon size={20} className="flip" aria-hidden />
+      <CaretRightIcon size={18} className="flip" aria-hidden />
     </button>
   );
 }

@@ -1,6 +1,5 @@
 import type { Icon } from '../ui/glyph';
 import {
-  ArrowRightIcon,
   CheckCircleIcon,
   ClipboardTextIcon,
   FlagBannerIcon,
@@ -253,7 +252,7 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} className="flip" aria-hidden />
+          <CaretRightIcon size={14} className="flip" aria-hidden />
         </Link>
       </div>
       <div className="box">
@@ -346,7 +345,7 @@ function Panel({
         {more && rows.length > 0 && (
           <Link className="link end" to={more} aria-label={`${t('seeAll')} · ${title}`}>
             {t('seeAll')}
-            <ArrowRightIcon size={16} className="flip" aria-hidden />
+            <CaretRightIcon size={14} className="flip" aria-hidden />
           </Link>
         )}
       </div>

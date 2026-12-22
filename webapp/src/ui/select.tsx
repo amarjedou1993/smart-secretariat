@@ -152,12 +152,18 @@ function Under({
       if (!inside(e)) leave.current();
     };
     const gone = () => leave.current();
+    // The end of the scroll that came just before the tap is no reason to close.
+    const top = () => anchor.current?.getBoundingClientRect().top ?? 0;
+    const at = top();
+    const moved = (e: Event) => {
+      if (Math.abs(top() - at) > 4) out(e);
+    };
     document.addEventListener('pointerdown', out);
-    document.addEventListener('scroll', out, true);
+    document.addEventListener('scroll', moved, true);
     addEventListener('resize', gone);
     return () => {
       document.removeEventListener('pointerdown', out);
-      document.removeEventListener('scroll', out, true);
+      document.removeEventListener('scroll', moved, true);
       removeEventListener('resize', gone);
     };
   }, [anchor]);

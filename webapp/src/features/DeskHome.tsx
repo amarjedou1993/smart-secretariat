@@ -1,5 +1,4 @@
 import {
-  ArrowRightIcon,
   CalendarBlankIcon,
   CaretRightIcon,
   ClipboardTextIcon,
@@ -183,7 +182,7 @@ function NextCards() {
         </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
-          <ArrowRightIcon size={16} className="flip" aria-hidden />
+          <CaretRightIcon size={14} className="flip" aria-hidden />
         </Link>
       </div>
       <Loaded live={live}>

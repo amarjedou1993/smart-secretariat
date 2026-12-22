@@ -108,12 +108,7 @@ function ModeRow({ iconOnly }: { iconOnly?: boolean }) {
   const I = simple ? DotsNineIcon : SquaresFourIcon;
   const word = t(simple ? 'navShowAll' : 'navSimpleMode');
   return (
-    <button
-      type="button"
-      className="mode-row"
-      title={iconOnly ? word : undefined}
-      onClick={toggle}
-    >
+    <button type="button" className="mode-row" title={iconOnly ? word : undefined} onClick={toggle}>
       <I size={18} aria-hidden />
       <span className={iconOnly ? 'sr' : ''}>
         <b>{word}</b>
@@ -141,7 +136,9 @@ function Me({ folded }: { folded?: boolean }) {
       </span>
       {!folded && (
         <div>
-          <b className="clip" dir="auto">{user.displayName}</b>
+          <b className="clip" dir="auto">
+            {user.displayName}
+          </b>
           <small className="clip">{user.role === 'superAdmin' && user.email ? user.email : t(roleKey[user.role])}</small>
         </div>
       )}
@@ -186,7 +183,9 @@ function Sidebar({ onFind }: { onFind: () => void }) {
         </span>
         {!folded && (
           <div>
-            <b className="clip" dir="auto">Smart Secretariat</b>
+            <b className="clip" dir="auto">
+              Smart Secretariat
+            </b>
             <small className="clip">{pick(s.ministryFr, s.ministryAr)}</small>
           </div>
         )}
@@ -310,11 +309,11 @@ export function Shell() {
   const [finding, setFinding] = useState(false);
   useEffect(() => {
     // A new page starts at its top, and keyboards and readers start in it.
+    window.scrollTo(0, 0);
     if (first.current) {
       first.current = false;
       return;
     }
-    window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
   }, [pathname]);
   useEffect(() => {

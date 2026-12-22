@@ -1,7 +1,7 @@
 import type { Icon } from '../ui/glyph';
 import {
   ArrowBendUpRightIcon,
-  ArrowRightIcon,
+  CaretRightIcon,
   ClipboardTextIcon,
   HandWavingIcon,
   SealCheckIcon,
@@ -230,7 +230,7 @@ export function DecideMore({ count }: { count: number }) {
   return (
     <Link className="more" to="/decide">
       {t('homeDecideMore', { count })}
-      <ArrowRightIcon size={16} className="flip" aria-hidden />
+      <CaretRightIcon size={14} className="flip" aria-hidden />
     </Link>
   );
 }

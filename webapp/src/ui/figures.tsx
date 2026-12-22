@@ -1,5 +1,5 @@
 import type { Icon } from './glyph';
-import { ArrowRightIcon } from './icons';
+import { CaretRightIcon } from './icons';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BoxTitle, Square, type Tone } from './kit';
@@ -83,7 +83,7 @@ export const StatTile = ({
     </span>
     <span>
       <b>{label}</b>
-      <ArrowRightIcon size={16} className="flip" aria-hidden />
+      <CaretRightIcon size={14} className="flip" aria-hidden />
     </span>
   </Link>
 );

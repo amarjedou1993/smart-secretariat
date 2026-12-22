@@ -1,6 +1,6 @@
 import type { Icon } from '../../ui/glyph';
 import {
-  ArrowRightIcon,
+  CaretRightIcon,
   ClipboardTextIcon,
   DeviceTabletIcon,
   PlusIcon,
@@ -105,7 +105,7 @@ export function AdminHome() {
             </BoxTitle>
             <Link className="link end" to="/admin/audit">
               {t('webFullLog')}
-              <ArrowRightIcon size={15} className="flip" aria-hidden />
+              <CaretRightIcon size={14} className="flip" aria-hidden />
             </Link>
           </div>
           <div className="box">
