@@ -296,7 +296,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
-                runSpacing: 0,
+                runSpacing: chipLines(context),
                 children: [
                   for (final k in EventKind.values)
                     if (!k.isVisit || widget.eventsFor == null)
@@ -367,7 +367,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
-              runSpacing: 0,
+              runSpacing: chipLines(context),
               children: [
                 for (final m in _durations)
                   _chip(
@@ -409,7 +409,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: 0,
+                  runSpacing: chipLines(context),
                   children: [
                     for (final n in const [2, 4, 8, 12])
                       _chip(
@@ -495,7 +495,7 @@ class CategoryChoice extends StatelessWidget {
       children: [
         Wrap(
           spacing: Space.s,
-          runSpacing: 0,
+          runSpacing: chipLines(context),
           children: [
             for (final c in categories)
               Builder(

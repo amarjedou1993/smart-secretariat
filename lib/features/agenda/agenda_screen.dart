@@ -3173,12 +3173,6 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: _now,
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: _now.withValues(alpha: 0.6),
-                                            blurRadius: 10,
-                                          ),
-                                        ],
                                       ),
                                     ),
                                     Expanded(

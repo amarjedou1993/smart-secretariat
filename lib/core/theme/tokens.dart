@@ -116,54 +116,32 @@ abstract final class Palette {
 abstract final class Elevation {
   static bool get _dark => Scheme.current.isDark;
 
-  static List<BoxShadow> get card => _dark
-      ? const [
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 20,
-            offset: Offset(0, 8),
-          ),
-        ]
-      // Apple-style: a crisp contact line under the edge and one soft,
-      // tight shade (no wide grey halo, which smudged on phones; Amar,
-      // 22 Dec).
-      : const [
-          BoxShadow(
-            color: Color(0x1A1C1C1E),
-            blurRadius: 3,
-            offset: Offset(0, 1),
-          ),
-          BoxShadow(
-            color: Color(0x241C1C1E),
-            blurRadius: 20,
-            offset: Offset(0, 8),
-            spreadRadius: -6,
-          ),
-        ];
+  /// Boxes carry no shadow at all, by day or by night: measured on Apple's
+  /// own screens (Amar, 22 Dec), a white box stands out by its fill on the
+  /// grey page. Only what floats above the page has a shade.
+  static List<BoxShadow> get card => const [];
 
-  /// A box inside a box: its own small shade, so it reads as a card and
-  /// not as a grey patch.
-  static List<BoxShadow> get inner => _dark
+  /// A box inside a box: no shade either.
+  static List<BoxShadow> get inner => const [];
+
+  /// A round button, the thumb of a segmented control, the knob of a
+  /// switch: a small shade that stays under the shape.
+  static List<BoxShadow> get floating => _dark
       ? const [
           BoxShadow(
             color: Color(0x40000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
+            blurRadius: 4,
+            offset: Offset(0, 1),
           ),
         ]
       : const [
           BoxShadow(
             color: Color(0x141C1C1E),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-          BoxShadow(
-            color: Color(0x261C1C1E),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-            spreadRadius: -4,
+            blurRadius: 6,
+            offset: Offset(0, 2),
           ),
         ];
+
   static List<BoxShadow> get lifted => _dark
       ? const [
           BoxShadow(

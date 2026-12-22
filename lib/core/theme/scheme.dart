@@ -131,7 +131,7 @@ class Scheme {
     infoSoft: Color(0xFFDBEAFE),
     violet: Color(0xFF6D28D9),
     shadow: Color(0x0F1C1C1E),
-    scrim: Color(0x661C1C1E),
+    scrim: Color(0x33000000),
   );
 
   /// By night: Apple's black page with boxes one step lighter than iOS'
@@ -165,7 +165,7 @@ class Scheme {
     infoSoft: Color(0xFF1A2740),
     violet: Color(0xFFB79CF5),
     shadow: Color(0x66000000),
-    scrim: Color(0x99000000),
+    scrim: Color(0x7A000000),
   );
 
   /// The scheme every [Palette] getter reads. Set by [ThemeModeController]

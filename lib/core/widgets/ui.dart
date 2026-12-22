@@ -203,7 +203,6 @@ class _PillButtonState extends State<PillButton> {
     final on = onPressed != null;
     final hover = on && _states.value.contains(WidgetState.hovered);
     final down = on && _states.value.contains(WidgetState.pressed);
-    final primary = kind == PillKind.gold && on;
     const t = Duration(milliseconds: 180);
     final radius = BorderRadius.circular(
       height >= 48 ? Radii.button : Radii.button - 2,
@@ -219,24 +218,7 @@ class _PillButtonState extends State<PillButton> {
         child: AnimatedContainer(
           duration: still ? Duration.zero : t,
           curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: primary && !Scheme.current.isDark
-                ? [
-                    BoxShadow(
-                      color: Palette.ink.withValues(alpha: .08),
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),
-                    BoxShadow(
-                      color: Palette.ink.withValues(alpha: hover ? .16 : .10),
-                      blurRadius: hover ? 18 : 14,
-                      offset: Offset(0, hover ? 8 : 6),
-                      spreadRadius: -4,
-                    ),
-                  ]
-                : const [],
-          ),
+          decoration: BoxDecoration(borderRadius: radius),
           child: TextButton(
             onPressed: onPressed,
             style: style,
@@ -1169,3 +1151,8 @@ class CapsuleButton extends StatelessWidget {
     ),
   );
 }
+
+/// The space between lines of chips. Their 48 px touch area already sets
+/// them apart; Arabic letters fill more of it.
+double chipLines(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar' ? Space.xs : 0;

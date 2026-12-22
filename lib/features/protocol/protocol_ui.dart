@@ -882,7 +882,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
         children: [
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final k in ProtocolKind.values)
                 ChoiceChip(

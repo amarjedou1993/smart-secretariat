@@ -2039,6 +2039,20 @@ class Pill extends StatelessWidget {
   }
 }
 
+/// A list under a bar that stays in place (tabs, sections): the page title
+/// keeps its size while it scrolls, so it never fades over that bar.
+class UnderBar extends StatelessWidget {
+  const UnderBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: (_) => true,
+        child: child,
+      );
+}
+
 /// Rounded search field used above lists.
 class SearchField extends StatelessWidget {
   const SearchField({
@@ -2048,8 +2062,11 @@ class SearchField extends StatelessWidget {
     required this.onChanged,
     this.width = 380,
     this.autofocus = false,
+    this.onWhite = false,
   });
 
+  /// Inside a white box or sheet: the field is grey instead of white.
+  final bool onWhite;
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String> onChanged;
@@ -2060,7 +2077,8 @@ class SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: width),
-      // Apple's search field: a soft grey well, no edge and no shadow.
+      // Apple's search field: a capsule 44 high, white with a hairline on
+      // the grey page, grey on a white sheet, never a shadow.
       child: TextField(
         controller: controller,
         autofocus: autofocus,
@@ -2073,7 +2091,7 @@ class SearchField extends StatelessWidget {
           hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
           prefixIcon: Icon(
             PhosphorIconsBold.magnifyingGlass,
-            color: Palette.muted,
+            color: Palette.text,
             size: 18,
           ),
           suffixIcon: controller.text.isEmpty
@@ -2090,11 +2108,13 @@ class SearchField extends StatelessWidget {
                     onChanged('');
                   },
                 ),
-          fillColor: Palette.innerHigh,
+          fillColor: onWhite ? Palette.innerHigh : Palette.card,
           hoverColor: Colors.transparent,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          border: _searchEdge(Colors.transparent),
-          enabledBorder: _searchEdge(Colors.transparent),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
+          enabledBorder: _searchEdge(
+            onWhite ? Colors.transparent : Palette.edge,
+          ),
           focusedBorder: _searchEdge(Palette.ink, 1.6),
         ),
       ),
@@ -2103,7 +2123,7 @@ class SearchField extends StatelessWidget {
 
   static OutlineInputBorder _searchEdge(Color c, [double w = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.field),
+        borderRadius: BorderRadius.circular(Radii.chip),
         borderSide: BorderSide(color: c, width: w),
       );
 }
@@ -2818,7 +2838,7 @@ class _BackArrow extends StatelessWidget {
               shape: BoxShape.circle,
               color: Palette.card,
               border: Border.all(color: Palette.stroke),
-              boxShadow: Elevation.card,
+              boxShadow: Elevation.floating,
             ),
             child: Icon(
               rtl ? PhosphorIconsBold.arrowRight : PhosphorIconsBold.arrowLeft,

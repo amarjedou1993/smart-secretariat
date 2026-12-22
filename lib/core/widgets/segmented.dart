@@ -81,7 +81,7 @@ class Segmented<T> extends StatelessWidget {
                       color: Scheme.current.isDark
                           ? Palette.thumb
                           : Palette.card,
-                      boxShadow: Elevation.card,
+                      boxShadow: Elevation.floating,
                     ),
                   ),
                 ),

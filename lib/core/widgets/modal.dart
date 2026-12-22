@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,39 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
 
-/// Every modal in the app opens over a frosted, dimmed backdrop so the eye
-/// goes straight to it: the page behind blurs and darkens as it rises.
+/// Every window opens over one light, even veil, as on iPhone: the page
+/// behind stays readable, only quieter. No blur and no second shade.
 abstract final class Modal {
   static Color get scrim => Palette.scrim;
-  static const blur = 18.0;
-}
-
-/// Whether modals may blur the page behind them: only on desktop-class
-/// screens (web or desktop, 1000 px and wider), where the GPU has room.
-bool frostedBackdrop(BuildContext context) {
-  final mobile =
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
-  return !mobile && MediaQuery.sizeOf(context).width >= 1000;
-}
-
-class _Vignette extends StatelessWidget {
-  const _Vignette();
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: RadialGradient(
-        radius: 1.1,
-        colors: [
-          Colors.black.withValues(alpha: 0.0),
-          Palette.scrim.withValues(alpha: .25),
-        ],
-      ),
-    ),
-    child: SizedBox.expand(),
-  );
 }
 
 /// Under this width a window becomes a bottom sheet.
@@ -488,6 +458,9 @@ class _AppAlert<T> extends StatelessWidget {
   }
 }
 
+/// The window that opened last, and from where.
+(WeakReference<BuildContext>, ModalRoute<Object?>)? _opening;
+
 /// [showDialog] with the frosted backdrop and a gentle rise.
 Future<T?> showAppDialog<T>({
   required BuildContext context,
@@ -496,17 +469,24 @@ Future<T?> showAppDialog<T>({
   // Kept so call sites read like showDialog; the scrim is the app's own.
   Color? barrierColor,
 }) {
+  // Two quick taps on the same card open one window, not two veils.
+  final last = _opening?.$2;
+  if (identical(_opening?.$1.target, context) &&
+      last!.isActive &&
+      last.animation?.status == AnimationStatus.forward) {
+    return Future.value();
+  }
   final nav = Navigator.of(context, rootNavigator: true);
-  return nav.push<T>(
-    _FrostedDialogRoute<T>(
-      context: context,
-      builder: builder,
-      barrierDismissible: barrierDismissible,
-      barrierColor: Modal.scrim,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      themes: InheritedTheme.capture(from: context, to: nav.context),
-    ),
+  final route = _FrostedDialogRoute<T>(
+    context: context,
+    builder: builder,
+    barrierDismissible: barrierDismissible,
+    barrierColor: Modal.scrim,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    themes: InheritedTheme.capture(from: context, to: nav.context),
   );
+  _opening = (WeakReference(context), route);
+  return nav.push<T>(route);
 }
 
 class _FrostedDialogRoute<T> extends DialogRoute<T> {
@@ -538,9 +518,6 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
   @override
   Duration get reverseTransitionDuration =>
       Duration(milliseconds: _sheet ? 300 : 200);
-
-  @override
-  Widget buildModalBarrier() => _frosted(animation!, super.buildModalBarrier());
 
   @override
   Widget buildTransitions(
@@ -608,49 +585,6 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
         alignment: alignment,
         scale: Tween(begin: from == null ? .94 : .82, end: 1.0).animate(grow),
         child: child,
-      ),
-    );
-  }
-}
-
-Widget _frosted(Animation<double> animation, Widget barrier) => Stack(
-  fit: StackFit.expand,
-  children: [
-    IgnorePointer(child: _Blur(animation)),
-    barrier,
-  ],
-);
-
-class _Blur extends AnimatedWidget {
-  const _Blur(Animation<double> animation) : super(listenable: animation);
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Curves.easeOut.transform(
-      (listenable as Animation<double>).value.clamp(0.0, 1.0),
-    );
-    if (t == 0) return const SizedBox.expand();
-    // Phones and tablets: a live blur of the whole page costs a full-screen
-    // offscreen pass on every frame of the sheet's rise (the frame meter
-    // showed 40-60 ms frames). The deep scrim alone isolates the modal.
-    if (!frostedBackdrop(context)) {
-      return Opacity(opacity: t, child: const _Vignette());
-    }
-    final s = Modal.blur * t;
-    return BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: s, sigmaY: s, tileMode: TileMode.clamp),
-      child: DecoratedBox(
-        // A soft vignette so the modal's centre reads brightest.
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            radius: 1.1,
-            colors: [
-              Colors.black.withValues(alpha: 0.0),
-              Palette.scrim.withValues(alpha: .25),
-            ],
-          ),
-        ),
-        child: SizedBox.expand(),
       ),
     );
   }

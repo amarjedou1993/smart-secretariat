@@ -240,14 +240,6 @@ class _TabletGlyph extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: color,
                 border: Border.all(color: Palette.night, width: 2),
-                boxShadow: on
-                    ? [
-                        BoxShadow(
-                          color: color.withValues(alpha: .6),
-                          blurRadius: 8,
-                        ),
-                      ]
-                    : null,
               ),
             ),
           ),

@@ -1151,18 +1151,7 @@ class _LiveDotState extends State<_LiveDot>
         builder: (context, _) => Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
-            boxShadow: widget.active
-                ? [
-                    BoxShadow(
-                      color: color.withValues(alpha: .35 + .4 * _c.value),
-                      blurRadius: 4 + 8 * _c.value,
-                    ),
-                  ]
-                : null,
-          ),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
       ),
     );

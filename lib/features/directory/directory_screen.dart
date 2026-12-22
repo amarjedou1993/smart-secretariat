@@ -765,7 +765,7 @@ class _PersonDetails extends ConsumerWidget {
     final summon = SummonButton.shows(ref, person);
     final call = CallButton.shows(ref, person);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

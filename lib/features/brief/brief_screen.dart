@@ -701,14 +701,6 @@ class _ProgrammeRow extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: past ? Palette.ghost : color,
-                        boxShadow: current
-                            ? [
-                                BoxShadow(
-                                  color: color.withValues(alpha: .5),
-                                  blurRadius: 12,
-                                ),
-                              ]
-                            : null,
                       ),
                     ),
                     if (!last)

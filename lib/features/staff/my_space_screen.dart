@@ -254,12 +254,14 @@ class _SpaceTabsState extends State<_SpaceTabs> {
         ),
         const SizedBox(height: Space.m),
         Expanded(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            child: PageListView(
-              key: ValueKey(tab),
-              padding: EdgeInsets.only(bottom: widget.bottom),
-              children: widget.tabs[tab].$3,
+          child: UnderBar(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: PageListView(
+                key: ValueKey(tab),
+                padding: EdgeInsets.only(bottom: widget.bottom),
+                children: widget.tabs[tab].$3,
+              ),
             ),
           ),
         ),

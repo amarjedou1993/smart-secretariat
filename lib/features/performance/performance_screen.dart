@@ -123,16 +123,18 @@ class _PerfBodyState extends State<_PerfBody> {
             ),
             const SizedBox(height: Space.m),
             Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: PageListView(
-                  key: ValueKey(_tab),
-                  padding: EdgeInsets.only(bottom: widget.bottom),
-                  children: [
-                    tabs[_tab].$2,
-                    const SizedBox(height: Space.m),
-                    note,
-                  ],
+              child: UnderBar(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: PageListView(
+                    key: ValueKey(_tab),
+                    padding: EdgeInsets.only(bottom: widget.bottom),
+                    children: [
+                      tabs[_tab].$2,
+                      const SizedBox(height: Space.m),
+                      note,
+                    ],
+                  ),
                 ),
               ),
             ),

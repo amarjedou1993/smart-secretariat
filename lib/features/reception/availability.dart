@@ -138,7 +138,7 @@ class _MiniSwitch extends StatelessWidget {
           shape: BoxShape.circle,
           // A white knob on the green track, as on the phone's own switch.
           color: on ? Palette.onInk : Palette.card,
-          boxShadow: Elevation.card,
+          boxShadow: Elevation.floating,
         ),
       ),
     ),

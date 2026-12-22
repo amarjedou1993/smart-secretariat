@@ -268,7 +268,12 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
       title: l.navFolders,
       subtitle: l.foldersSubtitle,
       actions: [
-        segments,
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: isPhoneWidth(context) ? double.infinity : 440,
+          ),
+          child: segments,
+        ),
         if (manage)
           PillButton(
             label: l.folderNew,
@@ -754,13 +759,6 @@ class PagePhoto extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         color: image == null ? Palette.surfaceHigh : Palette.card,
         border: Border.all(color: Palette.stroke),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.33),
-            blurRadius: 10,
-            offset: Offset(0, 4),
-          ),
-        ],
         image: image == null
             ? null
             : DecorationImage(image: image, fit: BoxFit.cover),
@@ -1717,7 +1715,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final (k, label) in [
                 (_Due.none, l.folderDueNone),

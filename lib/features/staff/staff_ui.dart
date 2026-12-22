@@ -63,12 +63,6 @@ class PresenceDot extends StatelessWidget {
       color: presenceColor(presence),
       shape: BoxShape.circle,
       border: Border.all(color: Palette.night, width: size / 6),
-      boxShadow: [
-        BoxShadow(
-          color: presenceColor(presence).withValues(alpha: .6),
-          blurRadius: 8,
-        ),
-      ],
     ),
   );
 }
@@ -710,7 +704,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final m in const [15, 30, 45, 60])
                 ChoiceChip(
@@ -730,7 +724,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final t in _times)
@@ -945,7 +939,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
-              runSpacing: 0,
+              runSpacing: chipLines(context),
               children: [
                 if (d == AudienceStatus.accepted)
                   for (final t in r.preferred)
@@ -1247,7 +1241,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final m in const [30, 60, 90, 120])
                 ChoiceChip(
@@ -1267,7 +1261,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final t in _times)

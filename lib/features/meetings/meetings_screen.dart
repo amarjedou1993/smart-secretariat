@@ -1251,7 +1251,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final m in _durations)
                 ChoiceChip(
@@ -1311,7 +1311,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: 0,
+            runSpacing: chipLines(context),
             children: [
               for (final p in places)
                 ActionChip(
