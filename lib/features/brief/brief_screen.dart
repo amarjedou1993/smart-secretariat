@@ -157,7 +157,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
             ].map(isolate).join(' · '),
       // Read on the ink hero band.
       style: text.bodyLarge?.copyWith(
-        color: Palette.onInk.withValues(alpha: b.calm ? 1 : .72),
+        color: Palette.onHero.withValues(alpha: b.calm ? 1 : .72),
       ),
     );
     final off = ref.watch(modulesOffProvider);
@@ -209,7 +209,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
         .where((a) => a.start.isAfter(b.now))
         .toList();
     final next = upcoming.isEmpty ? null : upcoming.first;
-    final onInk = Palette.onInk;
+    final onInk = Palette.onHero;
     final soft = onInk.withValues(alpha: .72);
     // An ink hero band, the one bold surface of the page (Apple Wallet /
     // Weather feel): greeting, date, the day as a ribbon, then the figures
@@ -217,8 +217,9 @@ class _MastheadState extends ConsumerState<_Masthead> {
     final hero = Container(
       padding: EdgeInsets.all(phone ? Space.card : Space.xl),
       decoration: BoxDecoration(
-        color: Palette.ink,
+        color: Palette.hero,
         borderRadius: BorderRadius.circular(Radii.box),
+        border: Scheme.current.isDark ? Border.all(color: Palette.edge) : null,
         boxShadow: Elevation.lifted,
       ),
       child: Column(
@@ -231,7 +232,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.1,
-                color: Palette.accentOnInk,
+                color: Palette.accentOnHero,
               ),
             ),
             const SizedBox(height: Space.s),
@@ -272,7 +273,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
                   TextSpan(
                     text: '${hm(context, next.start)}  ',
                     style: TextStyle(
-                      color: Palette.accentOnInk,
+                      color: Palette.accentOnHero,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -297,29 +298,22 @@ class _MastheadState extends ConsumerState<_Masthead> {
       children: [
         hero,
         const SizedBox(height: Space.m),
-        Container(
-          padding: EdgeInsets.all(phone ? Space.s : Space.sm),
-          decoration: cardDecoration(context),
-          child: BoxLevel.inside(
-            context,
-            LayoutBuilder(
-              builder: (context, box) {
-                final cols = box.maxWidth >= 900 ? facts.length : 3;
-                final w = (box.maxWidth - Space.s * (cols - 1)) / cols;
-                return Wrap(
-                  spacing: Space.s,
-                  runSpacing: Space.s,
-                  children: [
-                    for (final f in facts)
-                      SizedBox(
-                        width: w,
-                        child: _FactTile(fact: f),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = box.maxWidth >= 900 ? facts.length : 3;
+            final w = (box.maxWidth - Space.s * (cols - 1)) / cols;
+            return Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                for (final f in facts)
+                  SizedBox(
+                    width: w,
+                    child: _FactTile(fact: f),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -353,8 +347,8 @@ class _DayRibbon extends StatelessWidget {
         vipTimes: [for (final a in vip) a.start],
         meetings: meetings,
         rtl: Directionality.of(context) == TextDirection.rtl,
-        onInk: Palette.onInk,
-        accent: Palette.accentOnInk,
+        onInk: Palette.onHero,
+        accent: Palette.accentOnHero,
       ),
     ),
   );

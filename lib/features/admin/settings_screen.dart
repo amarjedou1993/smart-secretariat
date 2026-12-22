@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../app/admin.dart';
@@ -238,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Wrap(
           spacing: Space.s,
-          runSpacing: Space.s,
+          runSpacing: 0,
           children: [
             for (final (p, label) in [
               (ModulePack.essential, l.packEssential),
@@ -368,7 +370,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: Space.sm),
         Wrap(
           spacing: Space.s,
-          runSpacing: Space.s,
+          runSpacing: 0,
           children: [
             for (final d in const [-2, -1, 0, 1, 2])
               ChoiceChip(
@@ -474,23 +476,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: l.settingsMinistry,
               hint: l.settingsMinistryHint,
               children: [
-                TextField(
-                  controller: _fr,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l.ministryFrLabel,
-                    errorText: frMissing ? l.errMinistryName : null,
-                  ),
-                ),
-                const SizedBox(height: Space.m),
-                TextField(
-                  controller: _ar,
-                  onChanged: (_) => setState(() {}),
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: l.ministryArLabel,
-                    errorText: arMissing ? l.errMinistryName : null,
-                  ),
+                FieldGroup(
+                  children: [
+                    TextField(
+                      controller: _fr,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: l.ministryFrLabel,
+                        errorText: frMissing ? l.errMinistryName : null,
+                      ),
+                    ),
+                    TextField(
+                      controller: _ar,
+                      onChanged: (_) => setState(() {}),
+                      textDirection: TextDirection.rtl,
+                      decoration: InputDecoration(
+                        labelText: l.ministryArLabel,
+                        errorText: arMissing ? l.errMinistryName : null,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -499,12 +504,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: PhosphorIconsBold.usersFour,
               title: l.settingsMeetings,
               children: [
-                Text(l.roomsLabel, style: text.labelSmall),
+                Text(l.roomsLabel, style: text.labelMedium),
                 Text(l.roomsHint, style: text.bodySmall),
                 const SizedBox(height: Space.sm),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: Space.s,
+                  runSpacing: 0,
                   children: [
                     for (final r in _rooms)
                       InputChip(
@@ -539,11 +544,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Text(l.reminderLabel, style: text.labelSmall),
+                Text(l.reminderLabel, style: text.labelMedium),
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: Space.s,
+                  runSpacing: 0,
                   children: [
                     for (final m in const [5, 10, 15, 30])
                       ChoiceChip(
@@ -633,25 +638,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Expanded(
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
-                        child: PageListView(
-                          key: ValueKey(at),
-                          padding: EdgeInsets.only(
-                            bottom: pageEndPadding(context),
-                          ),
-                          children: [
-                            Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 760,
+                        child: // The sections stay on top, so the page title does not
+                            // fold over them.
+                            NotificationListener<ScrollNotification>(
+                              key: ValueKey(at),
+                              onNotification: (_) => true,
+                              child: PageListView(
+                                padding: EdgeInsets.only(
+                                  bottom: pageEndPadding(context),
                                 ),
-                                child: parts[at],
+                                children: [
+                                  Center(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 760,
+                                      ),
+                                      child: parts[at],
+                                    ),
+                                  ),
+                                  // Room for the save bar over the last field.
+                                  if (dirty)
+                                    const SizedBox(
+                                      height: Space.xxl + Space.xl,
+                                    ),
+                                ],
                               ),
                             ),
-                            // Room for the save bar over the last field.
-                            if (dirty)
-                              const SizedBox(height: Space.xxl + Space.xl),
-                          ],
-                        ),
                       ),
                     ),
                   ],

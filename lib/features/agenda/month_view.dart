@@ -267,7 +267,7 @@ class _DayCell extends StatelessWidget {
                       ),
                     ),
                     if (compact && items.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

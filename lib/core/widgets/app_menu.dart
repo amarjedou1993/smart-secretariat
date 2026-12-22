@@ -54,7 +54,7 @@ class AppMenu extends StatefulWidget {
     super.key,
     required this.items,
     required this.builder,
-    this.width = 256,
+    this.width = 272,
   });
 
   final List<AppMenuItem> items;
@@ -73,12 +73,18 @@ class _AppMenuState extends State<AppMenu> with SingleTickerProviderStateMixin {
     reverseDuration: const Duration(milliseconds: 160),
   );
   final _first = FocusNode(debugLabel: 'menu');
+
+  /// Opened with a finger or the mouse: the keyboard starts at the first
+  /// line, but none is lit until an arrow is pressed.
+  final _box = FocusNode(debugLabel: 'menu box', skipTraversal: true);
+  bool _byPointer = false;
   FocusNode? _before;
 
   @override
   void dispose() {
     _open.dispose();
     _first.dispose();
+    _box.dispose();
     super.dispose();
   }
 
@@ -94,7 +100,9 @@ class _AppMenuState extends State<AppMenu> with SingleTickerProviderStateMixin {
       onOpen: () {
         _before = FocusManager.instance.primaryFocus;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && _menu.isOpen) _first.requestFocus();
+          if (!mounted || !_menu.isOpen) return;
+          (_byPointer ? _box : _first).requestFocus();
+          _byPointer = false;
         });
       },
       onClose: () {
@@ -117,7 +125,10 @@ class _AppMenuState extends State<AppMenu> with SingleTickerProviderStateMixin {
       },
       overlayBuilder: (context, info) =>
           _MenuBox(info: info, state: this, open: _open),
-      builder: (context, _, _) => widget.builder(context, _toggle),
+      builder: (context, _, _) => Listener(
+        onPointerDown: (_) => _byPointer = true,
+        child: widget.builder(context, _toggle),
+      ),
     );
   }
 }
@@ -138,7 +149,7 @@ class _MenuBox extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final guess = items.fold<double>(
       0,
-      (h, i) => h + (i.hint == null ? 48 : 64) + (i.gapAbove ? 8 : 0),
+      (h, i) => h + (i.hint == null ? 52 : 72) + (i.gapAbove ? 8 : 0),
     );
     final below = size.height - pad.bottom - _margin - at.bottom;
     final above = at.top - pad.top - _margin;
@@ -183,7 +194,7 @@ class _MenuBox extends StatelessWidget {
                           height: 1,
                           thickness: 1,
                           color: Palette.line,
-                          indent: Space.m,
+                          indent: Space.card,
                         ),
                 _MenuLine(
                   item: item,
@@ -220,27 +231,32 @@ class _MenuBox extends StatelessWidget {
                   const SingleActivator(LogicalKeyboardKey.escape):
                       state._menu.close,
                   const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
-                      FocusManager.instance.primaryFocus?.nextFocus(),
+                      state._box.hasPrimaryFocus
+                      ? state._first.requestFocus()
+                      : FocusManager.instance.primaryFocus?.nextFocus(),
                   const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
                       FocusManager.instance.primaryFocus?.previousFocus(),
                 },
-                child: FocusTraversalGroup(
-                  child: FadeTransition(
-                    opacity: CurvedAnimation(
-                      parent: open,
-                      curve: const Interval(0, .5, curve: Curves.easeOut),
-                      reverseCurve: Curves.easeIn,
-                    ),
-                    child: ScaleTransition(
-                      alignment: origin,
-                      scale: Tween(begin: .35, end: 1.0).animate(
-                        CurvedAnimation(
-                          parent: open,
-                          curve: Motion.spring,
-                          reverseCurve: Curves.easeInCubic,
-                        ),
+                child: Focus(
+                  focusNode: state._box,
+                  child: FocusTraversalGroup(
+                    child: FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: open,
+                        curve: const Interval(0, .5, curve: Curves.easeOut),
+                        reverseCurve: Curves.easeIn,
                       ),
-                      child: box,
+                      child: ScaleTransition(
+                        alignment: origin,
+                        scale: Tween(begin: .35, end: 1.0).animate(
+                          CurvedAnimation(
+                            parent: open,
+                            curve: Motion.spring,
+                            reverseCurve: Curves.easeInCubic,
+                          ),
+                        ),
+                        child: box,
+                      ),
                     ),
                   ),
                 ),
@@ -276,13 +292,13 @@ class _MenuLine extends StatelessWidget {
         focusNode: focus,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: 52),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
-              Space.m,
-              Space.s,
-              Space.m,
-              Space.s,
+              Space.card,
+              Space.sm,
+              Space.card,
+              Space.sm,
             ),
             child: Row(
               children: [
@@ -297,7 +313,7 @@ class _MenuLine extends StatelessWidget {
                           )
                         : null,
                   ),
-                  const SizedBox(width: Space.s),
+                  const SizedBox(width: Space.sm),
                 ],
                 if (item.dot != null) ...[
                   Container(
@@ -320,15 +336,17 @@ class _MenuLine extends StatelessWidget {
                         style: text.bodyLarge?.copyWith(
                           fontSize: 15,
                           height: 1.3,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: ink,
                         ),
                       ),
-                      if (item.hint != null)
+                      if (item.hint != null) ...[
+                        const SizedBox(height: 4),
                         Text(
                           item.hint!,
-                          style: text.bodySmall?.copyWith(height: 1.3),
+                          style: text.bodySmall?.copyWith(height: 1.35),
                         ),
+                      ],
                     ],
                   ),
                 ),

@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
@@ -173,13 +175,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               case 1:
                 return a.kind == AccountKind.device
                     ? Pill(
-                        label: l.accountKindDevice,
-                        icon: PhosphorIconsBold.deviceTablet,
+                        label: l.accountKindDevice.replaceAll('\n', ' '),
                         color: Palette.accent,
                       )
                     : Pill(
-                        label: l.accountKindDashboard,
-                        icon: PhosphorIconsBold.desktop,
+                        label: l.accountKindDashboard.replaceAll('\n', ' '),
                         color: Palette.muted,
                       );
               case 2:
@@ -561,16 +561,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           children: [
             Segmented<AccountKind>(
               segments: [
-                Segment(
-                  AccountKind.device,
-                  l.accountKindDevice,
-                  icon: PhosphorIconsBold.deviceTablet,
-                ),
-                Segment(
-                  AccountKind.dashboard,
-                  l.accountKindDashboard,
-                  icon: PhosphorIconsBold.desktop,
-                ),
+                Segment(AccountKind.device, l.accountKindDevice),
+                Segment(AccountKind.dashboard, l.accountKindDashboard),
               ],
               value: _kind,
               onChanged: (k) => setState(() {
@@ -581,105 +573,110 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               }),
             ),
             const SizedBox(height: Space.l),
-            if (!_noPerson) ...[
-              AppSelect<String?>(
-                label: l.personLabel,
-                initialValue: _personId,
-                icon: PhosphorIconsBold.userCircle,
-                searchHint: l.searchHint,
-                options: [
-                  if (_kind == AccountKind.dashboard)
-                    SelectOption(value: null, label: l.noneOption),
-                  for (final p in people)
-                    SelectOption(
-                      value: p.id,
-                      label: p.fullName,
-                      subtitle:
-                          Localizations.localeOf(context).languageCode == 'ar'
-                          ? p.titleAr
-                          : p.titleFr,
-                      leading: GoldAvatar(
-                        initials: p.initials,
-                        size: 36,
-                        photo: photoProvider(p.photoUrl),
-                      ),
+            FieldGroup(
+              children: [
+                if (!_noPerson)
+                  AppSelect<String?>(
+                    label: l.personLabel,
+                    initialValue: _personId,
+                    searchHint: l.searchPeople,
+                    options: [
+                      if (_kind == AccountKind.dashboard)
+                        SelectOption(value: null, label: l.noneOption),
+                      for (final p in people)
+                        SelectOption(
+                          value: p.id,
+                          label: p.fullName,
+                          subtitle:
+                              Localizations.localeOf(context).languageCode ==
+                                  'ar'
+                              ? p.titleAr
+                              : p.titleFr,
+                          leading: GoldAvatar(
+                            initials: p.initials,
+                            size: 36,
+                            photo: photoProvider(p.photoUrl),
+                          ),
+                        ),
+                    ],
+                    validator: (v) =>
+                        _kind == AccountKind.device && !_noPerson && v == null
+                        ? l.errDevicePerson
+                        : null,
+                    onChanged: (v) => setState(() {
+                      _personId = v;
+                      final p = people.where((p) => p.id == v).firstOrNull;
+                      if (p != null) {
+                        _role = p.role;
+                        if (_name.text.isEmpty) _name.text = p.fullName;
+                      }
+                    }),
+                  ),
+                AppSelect<Role>(
+                  key: ValueKey(_role),
+                  label: l.roleLabel,
+                  initialValue: _role,
+                  options: [
+                    for (final r in Role.values)
+                      SelectOption(value: r, label: roleLabel(l, r)),
+                  ],
+                  onChanged: (r) => setState(() {
+                    _role = r;
+                    if (_noPerson) {
+                      _personId = null;
+                      _name.text = l.roleWallScreen;
+                    }
+                  }),
+                ),
+                if (_kind == AccountKind.device)
+                  TextFormField(
+                    controller: _pin,
+                    keyboardType: TextInputType.number,
+                    obscureText: true,
+                    maxLength: 4,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: InputDecoration(
+                      labelText: l.pinLabel,
+                      counterText: '',
                     ),
-                ],
-                validator: (v) =>
-                    _kind == AccountKind.device && !_noPerson && v == null
-                    ? l.errDevicePerson
-                    : null,
-                onChanged: (v) => setState(() {
-                  _personId = v;
-                  final p = people.where((p) => p.id == v).firstOrNull;
-                  if (p != null) {
-                    _role = p.role;
-                    if (_name.text.isEmpty) _name.text = p.fullName;
-                  }
-                }),
-              ),
-              const SizedBox(height: Space.m),
-            ],
-            AppSelect<Role>(
-              key: ValueKey(_role),
-              label: l.roleLabel,
-              initialValue: _role,
-              icon: PhosphorIconsBold.identificationBadge,
-              options: [
-                for (final r in Role.values)
-                  SelectOption(value: r, label: roleLabel(l, r)),
+                    validator: (v) =>
+                        (v == null || !RegExp(r'^\d{4}$').hasMatch(v))
+                        ? l.pinFormat
+                        : null,
+                  ),
               ],
-              onChanged: (r) => setState(() {
-                _role = r;
-                if (_noPerson) {
-                  _personId = null;
-                  _name.text = l.roleWallScreen;
-                }
-              }),
             ),
-            const SizedBox(height: Space.m),
-            if (_kind == AccountKind.device)
-              TextFormField(
-                controller: _pin,
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                maxLength: 4,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(
-                  labelText: l.pinLabel,
-                  counterText: '',
-                ),
-                validator: (v) => (v == null || !RegExp(r'^\d{4}$').hasMatch(v))
-                    ? l.pinFormat
-                    : null,
-              )
-            else ...[
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(labelText: l.displayNameLabel),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? l.errDisplayName : null,
-              ),
+            if (_kind == AccountKind.dashboard) ...[
               const SizedBox(height: Space.m),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autocorrect: false,
-                decoration: InputDecoration(labelText: l.emailLabel),
-                validator: (v) => emailError(l, v),
-              ),
-              const SizedBox(height: Space.m),
-              TextFormField(
-                controller: _password,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l.temporaryPasswordLabel,
-                ),
-                validator: (v) => (v == null || v.isEmpty)
-                    ? l.errPasswordEmpty
-                    : v.length < 8
-                    ? l.weakPassword
-                    : null,
+              FieldGroup(
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l.displayNameLabel),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? l.errDisplayName
+                        : null,
+                  ),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    decoration: InputDecoration(labelText: l.emailLabel),
+                    validator: (v) => emailError(l, v),
+                  ),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: l.temporaryPasswordLabel,
+                    ),
+                    validator: (v) => (v == null || v.isEmpty)
+                        ? l.errPasswordEmpty
+                        : v.length < 8
+                        ? l.weakPassword
+                        : null,
+                  ),
+                ],
               ),
             ],
             if (_error != null) ...[
@@ -690,19 +687,23 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               ),
             ],
             const SizedBox(height: Space.l),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: Space.s,
-              runSpacing: Space.s,
+            Row(
               children: [
-                PillButton(
-                  label: l.cancel,
-                  kind: PillKind.ghost,
-                  onPressed: () => Navigator.of(context).pop(),
+                Expanded(
+                  flex: 2,
+                  child: PillButton(
+                    label: l.cancel,
+                    kind: PillKind.ghost,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
-                PillButton(
-                  label: l.save,
-                  onPressed: _busy ? null : () => _save(people),
+                const SizedBox(width: Space.s),
+                Expanded(
+                  flex: 3,
+                  child: PillButton(
+                    label: l.save,
+                    onPressed: _busy ? null : () => _save(people),
+                  ),
                 ),
               ],
             ),

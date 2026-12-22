@@ -1,4 +1,4 @@
-export '../../core/widgets/pickers.dart' show pickDateTime;
+export '../../core/widgets/pickers.dart' show DateTimeField, pickDateTime;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -335,49 +335,7 @@ class SectionHeading extends StatelessWidget {
                   )),
       );
     }
-    return Row(
-      children: [
-        Expanded(
-          child: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: isInnerBox(context)
-                      ? boxTitleStyle(context)
-                      : text.titleLarge,
-                ),
-              ),
-              if (count != null) ...[
-                const SizedBox(width: Space.s),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: lookQuiet ? Palette.innerHigh : Palette.selected,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  child: Text(
-                    '$count',
-                    style: text.labelMedium?.copyWith(
-                      color: lookQuiet ? Palette.muted : Palette.gold,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (trailing != null) ...[
-          const SizedBox(width: Space.m),
-          Flexible(child: trailing!),
-        ],
-      ],
-    );
+    return GroupTitle(label, count: count, trailing: trailing);
   }
 }
 

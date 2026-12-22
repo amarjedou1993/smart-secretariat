@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/segmented.dart';
+import '../../core/widgets/boxes.dart';
+
 import '../../app/admin.dart';
 import '../../app/protocol.dart';
 import '../../app/reception.dart';
@@ -584,32 +587,38 @@ class _ProtocolCalendarScreenState
     final locale = ar ? 'ar' : 'fr';
     String month(DateTime d) => latinDigits(DateFormat.yMMMM(locale).format(d));
 
-    final rows = <Widget>[];
-    String? lastMonth;
-    for (var i = 0; i < shown.length; i++) {
-      final e = shown[i];
+    final months = <String, List<({ProtocolDay day, DateTime date})>>{};
+    for (final e in shown) {
       final m = month(e.date);
-      if (m != lastMonth) {
-        lastMonth = m;
-        rows.add(
-          Padding(
-            padding: const EdgeInsets.only(top: Space.l, bottom: Space.s),
-            child: GroupTitle(m[0].toUpperCase() + m.substring(1)),
-          ),
-        );
-      }
-      rows.add(
-        Reveal(
-          index: i.clamp(0, 12),
-          child: _ProtocolRow(
-            day: e.day,
-            date: e.date,
-            today: today,
-            onTap: widget.readOnly ? null : () => _edit(all, e.day),
+      (months[m[0].toUpperCase() + m.substring(1)] ??= []).add(e);
+    }
+    final rows = [
+      for (final (i, e) in months.entries.indexed)
+        Padding(
+          padding: const EdgeInsets.only(top: Space.m),
+          child: Reveal(
+            index: i.clamp(0, 6),
+            child: BoxSection(
+              rows: true,
+              heading: GroupTitle(e.key, count: e.value.length),
+              child: Column(
+                children: [
+                  for (final (k, d) in e.value.indexed)
+                    GroupedItem(
+                      index: k,
+                      child: _ProtocolRow(
+                        day: d.day,
+                        date: d.date,
+                        today: today,
+                        onTap: widget.readOnly ? null : () => _edit(all, d.day),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-      );
-    }
+    ];
 
     return AppShell(
       location: widget.readOnly ? '/protocol' : '/admin/protocol',
@@ -632,16 +641,11 @@ class _ProtocolCalendarScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextField(
+                  SearchField(
                     controller: _search,
+                    hint: l.protocolSearch,
+                    width: double.infinity,
                     onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: l.protocolSearch,
-                      prefixIcon: const Icon(
-                        PhosphorIconsBold.magnifyingGlass,
-                        size: 20,
-                      ),
-                    ),
                   ),
                   const SizedBox(height: Space.m),
                   FadingRow(
@@ -657,7 +661,9 @@ class _ProtocolCalendarScreenState
                                 : Icon(
                                     protocolIcon(k),
                                     size: 16,
-                                    color: protocolColor(k),
+                                    color: _kind == k
+                                        ? Palette.onInk
+                                        : protocolColor(k),
                                   ),
                             label: Text(
                               k == null
@@ -731,29 +737,21 @@ class _ProtocolRow extends ConsumerWidget {
         ? '${_dayDate(context, date)} · ${hijriLabel(hijriOf(date, adjust: adjust), ar: ar, year: false)}'
         : _dayDate(context, date);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.s),
+      padding: EdgeInsets.zero,
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(Radii.field),
           child: Container(
             padding: const EdgeInsets.symmetric(
               horizontal: Space.m,
               vertical: Space.sm,
             ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.field),
-              color: Palette.surface,
-              border: Border.all(
-                color: soon ? Palette.gold.withValues(alpha: .5) : Palette.line,
-              ),
-            ),
             child: Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: color.withValues(alpha: .12),
@@ -768,7 +766,10 @@ class _ProtocolRow extends ConsumerWidget {
                       NameText(
                         protocolTitle(l, day, ar),
                         maxLines: 2,
-                        style: text.titleMedium,
+                        style: text.titleMedium?.copyWith(
+                          fontSize: 15,
+                          height: 1.3,
+                        ),
                       ),
                       Text(when, style: text.bodySmall),
                     ],
@@ -881,14 +882,14 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
         children: [
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final k in ProtocolKind.values)
                 ChoiceChip(
                   avatar: Icon(
                     protocolIcon(k),
                     size: 16,
-                    color: protocolColor(k),
+                    color: _kind == k ? Palette.onInk : protocolColor(k),
                   ),
                   label: Text(protocolKindName(l, k)),
                   selected: _kind == k,
@@ -898,41 +899,39 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
             ],
           ),
           const SizedBox(height: Space.l),
-          TextField(
-            controller: _fr,
-            autofocus: widget.existing == null,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: national ? l.protocolCountryFr : l.protocolNameFr,
-              errorText: _tried && _fr.text.trim().isEmpty
-                  ? l.errProtocolNameFr
-                  : null,
-            ),
-          ),
-          const SizedBox(height: Space.m),
-          TextField(
-            controller: _ar,
-            onChanged: (_) => setState(() {}),
-            textDirection: TextDirection.rtl,
-            decoration: InputDecoration(
-              labelText: national ? l.protocolCountryAr : l.protocolNameAr,
-              errorText: _tried && _ar.text.trim().isEmpty
-                  ? l.errProtocolNameAr
-                  : null,
-            ),
+          FieldGroup(
+            children: [
+              TextField(
+                controller: _fr,
+                autofocus: widget.existing == null,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: national ? l.protocolCountryFr : l.protocolNameFr,
+                  errorText: _tried && _fr.text.trim().isEmpty
+                      ? l.errProtocolNameFr
+                      : null,
+                ),
+              ),
+              TextField(
+                controller: _ar,
+                onChanged: (_) => setState(() {}),
+                textDirection: TextDirection.rtl,
+                decoration: InputDecoration(
+                  labelText: national ? l.protocolCountryAr : l.protocolNameAr,
+                  errorText: _tried && _ar.text.trim().isEmpty
+                      ? l.errProtocolNameAr
+                      : null,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Space.l),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              for (final h in [false, true])
-                ChoiceChip(
-                  label: Text(h ? l.protocolHijri : l.protocolGregorian),
-                  selected: _hijri == h,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _hijri = h),
-                ),
+          Segmented<bool>(
+            value: _hijri,
+            onChanged: (h) => setState(() => _hijri = h),
+            segments: [
+              Segment(false, l.protocolGregorian),
+              Segment(true, l.protocolHijri),
             ],
           ),
           const SizedBox(height: Space.m),

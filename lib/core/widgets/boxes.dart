@@ -45,21 +45,12 @@ TextStyle? boxTitleStyle(BuildContext context) {
   );
 }
 
-/// Phones show a box's list like Apple Mail / Settings: plain rows on the
-/// white box, split by hairlines, rather than grey boxes inside the box.
+/// A box's list, as in Apple Mail and Settings: plain rows on the white
+/// box, split by hairlines. A box never holds another box: two layers only,
+/// the grey page and its white boxes.
 bool groupedRows(BuildContext context) =>
     lookBoxed &&
-    (context.dependOnInheritedWidgetOfExactType<BoxLevel>()?.rows ?? false) &&
-    MediaQuery.sizeOf(context).width < 600;
-
-/// A card inside a box is a small white card with its own edge and shade,
-/// on every screen (look A).
-bool _liftedInner(BuildContext context) => isInnerBox(context);
-
-Color _innerFill(BuildContext context) =>
-    _liftedInner(context) && !Scheme.current.isDark
-    ? Palette.card
-    : Palette.boxInner;
+    (context.dependOnInheritedWidgetOfExactType<BoxLevel>()?.rows ?? false);
 
 /// The flat row look for an inner card on phones; a coloured edge (the
 /// current item, an urgent one) becomes a faint tint of that colour.
@@ -102,8 +93,8 @@ class GroupedItem extends StatelessWidget {
       children: [
         if (index > 0)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Divider(height: 1, thickness: 1, color: Palette.border),
+            padding: const EdgeInsetsDirectional.only(start: Space.m),
+            child: Divider(height: 1, thickness: 1, color: Palette.line),
           ),
         child,
       ],
@@ -130,20 +121,16 @@ BoxDecoration cardDecoration(
 }) {
   if (lookBoxed) {
     final inner = isInnerBox(context);
-    if (groupedRows(context)) return _rowDecoration(borderColor);
+    if (inner) return _rowDecoration(borderColor);
     return BoxDecoration(
-      color: inner ? _innerFill(context) : Palette.boxOuter,
+      color: Palette.boxOuter,
       borderRadius: BorderRadius.circular(cardRadius(context)),
       // A fine line and a soft shade together, so every box stands out.
       border: Border.all(
         color: borderColor ?? Palette.edge,
         width: borderWidth,
       ),
-      boxShadow: !shadow
-          ? null
-          : inner
-          ? (_liftedInner(context) ? Elevation.inner : null)
-          : Elevation.card,
+      boxShadow: shadow ? Elevation.card : null,
     );
   }
   return BoxDecoration(
@@ -198,38 +185,42 @@ class BoxSection extends StatelessWidget {
         ],
       );
     }
-    final phone = MediaQuery.sizeOf(context).width < 600;
-    final pad = phone ? Space.s : Space.m;
-    final flush = rows && phone;
-    return DecoratedBox(
-      decoration: cardDecoration(context),
-      child: Padding(
-        padding: flush
-            ? EdgeInsets.fromLTRB(
-                0,
-                tallHeading ? Space.xs : Space.m,
-                0,
-                Space.xs,
-              )
-            : EdgeInsets.fromLTRB(pad, pad + Space.xs, pad, pad),
-        child: BoxLevel(
-          level: BoxLevel.of(context) + 1,
-          rows: rows,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: flush ? Space.m : Space.xs,
-                  end: flush ? Space.m : Space.xs,
-                ),
-                child: heading,
-              ),
-              SizedBox(height: flush ? (tallHeading ? 0 : Space.xs) : Space.sm),
-              child,
-              ?footer,
-            ],
+    if (!rows) {
+      // Tiles: their title sits on the page and they are its boxes.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+            child: heading,
           ),
+          const SizedBox(height: Space.sm),
+          child,
+          ?footer,
+        ],
+      );
+    }
+    return Container(
+      decoration: cardDecoration(context),
+      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.only(
+        top: tallHeading ? Space.xs : Space.m,
+        bottom: Space.xs,
+      ),
+      child: BoxLevel(
+        level: BoxLevel.of(context) + 1,
+        rows: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.m),
+              child: heading,
+            ),
+            SizedBox(height: tallHeading ? 0 : Space.xs),
+            child,
+            ?footer,
+          ],
         ),
       ),
     );
@@ -241,37 +232,17 @@ class BoxSection extends StatelessWidget {
 /// (its coloured edge stays). Unchanged when the look is off.
 BoxDecoration boxed(BuildContext context, BoxDecoration d) {
   if (!lookBoxed) return d;
-  final inner = isInnerBox(context);
-  final plainFill0 = d.gradient == null || d.gradient == Elevation.fill;
-  if (groupedRows(context)) {
-    final e = d.border is Border ? (d.border! as Border).top.color : null;
-    final plain = e == null || e == Palette.border || e == Palette.stroke;
-    return plainFill0
-        ? _rowDecoration(plain ? null : e)
-        : BoxDecoration(
-            gradient: d.gradient,
-            color: d.color,
-            borderRadius: BorderRadius.circular(Radii.inner),
-          );
-  }
-  final plainFill = d.gradient == null || d.gradient == Elevation.fill;
-  // Inside a box, a plain grey hairline is dropped (mockups: inner rows
-  // have no frame); a coloured edge stays.
   final edge = d.border is Border ? (d.border! as Border).top.color : null;
   final plainEdge =
       edge == null || edge == Palette.border || edge == Palette.stroke;
+  if (isInnerBox(context)) return _rowDecoration(plainEdge ? null : edge);
+  final plainFill = d.gradient == null || d.gradient == Elevation.fill;
   return BoxDecoration(
     borderRadius: BorderRadius.circular(cardRadius(context)),
-    border: inner && plainEdge
-        ? (_liftedInner(context) ? Border.all(color: Palette.edge) : null)
-        : (plainEdge ? Border.all(color: Palette.edge) : d.border),
-    color: inner || plainFill
-        ? (inner ? _innerFill(context) : Palette.boxOuter)
-        : null,
-    gradient: inner || plainFill ? null : d.gradient,
-    boxShadow: inner
-        ? (_liftedInner(context) ? Elevation.inner : null)
-        : d.boxShadow,
+    border: plainEdge ? Border.all(color: Palette.edge) : d.border,
+    color: plainFill ? Palette.boxOuter : null,
+    gradient: plainFill ? null : d.gradient,
+    boxShadow: d.boxShadow,
   );
 }
 
@@ -666,7 +637,7 @@ class DetailFact extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: text.bodySmall),
-                  const SizedBox(height: 2),
+                  const Padding(padding: EdgeInsets.only(top: 2)),
                   Text(
                     value,
                     style: text.bodyLarge?.copyWith(
@@ -733,4 +704,96 @@ class PageScrollView extends CustomScrollView {
   @override
   Widget build(BuildContext context) =>
       ClipRect(clipper: const _SideRoom(), child: super.build(context));
+}
+
+/// Fields that belong together in one white box, a hairline between them,
+/// as in Apple's Contacts and Calendar forms.
+class FieldGroup extends StatelessWidget {
+  const FieldGroup({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      decoration: cardDecoration(context)
+          .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: theme.copyWith(
+          inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            // The field one writes in is a shade darker than its neighbours.
+            fillColor: WidgetStateColor.resolveWith(
+              (s) => s.contains(WidgetState.focused)
+                  ? Palette.fieldFocus
+                  : Palette.card,
+            ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, c) in children.indexed) ...[
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: Palette.line,
+                  indent: 20, // where the fields' text starts
+                ),
+              c,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A switch of a form in its own white box, as in Apple's Settings.
+class SwitchBox extends StatelessWidget {
+  const SwitchBox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.title,
+    this.subtitle,
+    this.icon,
+  });
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      decoration: cardDecoration(context)
+          .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: Space.xs,
+          ),
+          value: value,
+          onChanged: onChanged,
+          secondary: icon == null ? null : Icon(icon, color: Palette.text),
+          title: Text(title, style: text.titleSmall),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle!, style: text.bodySmall),
+        ),
+      ),
+    );
+  }
 }

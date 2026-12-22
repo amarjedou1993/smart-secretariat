@@ -149,6 +149,9 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     brightness: sc.brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: Palette.night,
+    // The same sizes on phones, tablets and the web.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     fontFamily: body,
     fontFamilyFallback: fallback,
     textTheme: textTheme,
@@ -172,11 +175,19 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       fillColor: Palette.card,
       hoverColor: Palette.inner.withValues(alpha: .5),
       isDense: false,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      labelStyle: textTheme.bodyMedium?.copyWith(color: Palette.muted),
-      floatingLabelStyle: textTheme.bodyMedium?.copyWith(
-        color: Palette.text,
-        fontWeight: FontWeight.w600,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      labelStyle: textTheme.bodyLarge?.copyWith(color: Palette.muted),
+      // Drawn at three quarters: 13.5 over a value at 16.
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+        (s) => textTheme.bodyLarge!.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+          color: s.contains(WidgetState.error)
+              ? Palette.urgent
+              : s.contains(WidgetState.focused)
+              ? Palette.text
+              : Palette.muted,
+        ),
       ),
       hintStyle: textTheme.bodyLarge?.copyWith(color: Palette.placeholder),
       prefixIconColor: WidgetStateColor.resolveWith(
@@ -205,16 +216,20 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     ),
+    // Apple's switch: a white knob on a track that turns ink; the track
+    // stays dark enough to be seen when off.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.night : Palette.muted,
+        (s) => s.contains(WidgetState.selected) ? Palette.onInk : Palette.card,
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
-            ? Palette.gold
-            : Palette.surfaceHigh,
+            ? Palette.ink
+            : Palette.placeholder,
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      // One size of knob, on or off.
+      thumbIcon: const WidgetStatePropertyAll(Icon(null)),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: Palette.gold,
@@ -346,11 +361,81 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
   );
 }
 
-OutlineInputBorder _field(Color color, [double width = 1]) =>
-    OutlineInputBorder(
-      borderRadius: BorderRadius.circular(Radii.field),
-      borderSide: BorderSide(color: color, width: width),
+InputBorder _field(Color color, [double width = 1]) => CellBorder(
+  borderSide: BorderSide(color: color, width: width),
+);
+
+/// The frame of a field drawn as one of Apple's cells: its label sits
+/// inside, small above the value, and never cuts the line.
+class CellBorder extends InputBorder {
+  const CellBorder({super.borderSide, this.radius = Radii.field});
+  final double radius;
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(borderSide.width);
+
+  RRect _shape(Rect r) => RRect.fromRectAndRadius(r, Radius.circular(radius));
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_shape(rect).deflate(borderSide.width));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_shape(rect));
+
+  @override
+  CellBorder copyWith({BorderSide? borderSide}) =>
+      CellBorder(borderSide: borderSide ?? this.borderSide, radius: radius);
+
+  @override
+  CellBorder scale(double t) =>
+      CellBorder(borderSide: borderSide.scale(t), radius: radius * t);
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is CellBorder
+      ? CellBorder(
+          borderSide: BorderSide.lerp(a.borderSide, borderSide, t),
+          radius: radius,
+        )
+      : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) => b is CellBorder
+      ? CellBorder(
+          borderSide: BorderSide.lerp(borderSide, b.borderSide, t),
+          radius: b.radius,
+        )
+      : super.lerpTo(b, t);
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) {
+    if (borderSide.style == BorderStyle.none) return;
+    canvas.drawRRect(
+      _shape(rect).deflate(borderSide.width / 2),
+      borderSide.toPaint(),
     );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is CellBorder &&
+      other.borderSide == borderSide &&
+      other.radius == radius;
+
+  @override
+  int get hashCode => Object.hash(borderSide, radius);
+}
 
 /// Vertical lists keep the gold rail visible (themed above); sideways chip
 /// rows only show it while they move, so they stay clean.

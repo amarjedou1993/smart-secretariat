@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+import '../directory/people_pick.dart' show RoundTick;
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
@@ -298,33 +301,41 @@ class _EditorState extends ConsumerState<_Editor> {
             const SizedBox(height: Space.m),
             Text(l.alertLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),
-            for (final a in AlertStyle.values)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.s),
-                child: _AlertOption(
-                  style: a,
-                  selected: _alert == a,
-                  onTap: () => setState(() {
-                    _alert = a;
-                    if (a == AlertStyle.special) {
-                      _bypass = true;
-                      _notify = true;
-                    }
-                  }),
-                ),
+            Container(
+              decoration: cardDecoration(context)
+                  .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final a in AlertStyle.values) ...[
+                    if (a.index > 0)
+                      Divider(height: 1, color: Palette.line, indent: Space.m),
+                    _AlertOption(
+                      style: a,
+                      selected: _alert == a,
+                      onTap: () => setState(() {
+                        _alert = a;
+                        if (a == AlertStyle.special) {
+                          _bypass = true;
+                          _notify = true;
+                        }
+                      }),
+                    ),
+                  ],
+                ],
               ),
+            ),
             const SizedBox(height: Space.s),
-            SwitchListTile(
+            SwitchBox(
               value: _bypass,
               onChanged: (v) => setState(() => _bypass = v),
-              title: Text(l.bypassDndLabel, style: text.bodyMedium),
-              contentPadding: EdgeInsets.zero,
+              title: l.bypassDndLabel,
             ),
-            SwitchListTile(
+            const SizedBox(height: Space.s),
+            SwitchBox(
               value: _notify,
               onChanged: (v) => setState(() => _notify = v),
-              title: Text(l.notifyRescheduleLabel, style: text.bodyMedium),
-              contentPadding: EdgeInsets.zero,
+              title: l.notifyRescheduleLabel,
             ),
             const SizedBox(height: Space.m),
             Align(
@@ -369,14 +380,10 @@ class _AlertOption extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: selected ? color.withValues(alpha: .12) : Palette.surface,
-            border: Border.all(color: selected ? color : Palette.line),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: Space.sm,
           ),
           child: Row(
             children: [
@@ -389,20 +396,15 @@ class _AlertOption extends StatelessWidget {
                     Text(
                       alertName(l, style),
                       style: text.titleMedium?.copyWith(
-                        color: selected ? color : Palette.text,
+                        fontSize: 15,
+                        height: 1.3,
                       ),
                     ),
                     Text(help, style: text.bodySmall),
                   ],
                 ),
               ),
-              Icon(
-                selected
-                    ? PhosphorIconsFill.radioButton
-                    : PhosphorIconsBold.circle,
-                color: selected ? color : Palette.muted,
-                size: 20,
-              ),
+              RoundTick(on: selected),
             ],
           ),
         ),

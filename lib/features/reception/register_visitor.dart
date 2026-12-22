@@ -3,6 +3,8 @@ import '../../core/widgets/office_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
@@ -172,9 +174,12 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
               Text(l.linkAppointment, style: text.labelMedium),
               const SizedBox(height: Space.s),
               SizedBox(
-                height: 104,
+                height: 112,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
+                  // The row runs under the edge of the window, never cut
+                  // short of it.
+                  clipBehavior: Clip.none,
                   itemCount: expected.length + 1,
                   separatorBuilder: (_, _) => const SizedBox(width: Space.s),
                   itemBuilder: (context, i) {
@@ -251,21 +256,24 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: Space.s),
-                        TextFormField(
-                          controller: _org,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l.organisationLabel,
-                          ),
-                        ),
-                        const SizedBox(height: Space.m),
-                        TextFormField(
-                          controller: _purpose,
-                          minLines: 1,
-                          maxLines: 3,
-                          decoration: InputDecoration(
-                            labelText: l.purposeLabel,
-                          ),
+                        FieldGroup(
+                          children: [
+                            TextFormField(
+                              controller: _org,
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: l.organisationLabel,
+                              ),
+                            ),
+                            TextFormField(
+                              controller: _purpose,
+                              minLines: 1,
+                              maxLines: 3,
+                              decoration: InputDecoration(
+                                labelText: l.purposeLabel,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     )
@@ -354,17 +362,21 @@ class _AppointmentTile extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            color: selected ? color.withValues(alpha: .16) : Palette.surface,
+            color: Palette.card,
             border: Border.all(
-              color: selected ? color : Palette.line,
-              width: selected ? 1.4 : 1,
+              color: selected ? Palette.ink : Palette.edge,
+              width: selected ? 2 : 1,
             ),
+            boxShadow: Elevation.inner,
           ),
           child: a == null
               ? Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(PhosphorIconsBold.user, color: Palette.muted),
+                    Icon(
+                      PhosphorIconsBold.user,
+                      color: selected ? Palette.text : Palette.muted,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       l.withoutAppointment,
@@ -384,7 +396,7 @@ class _AppointmentTile extends ConsumerWidget {
                         // Times stay in the serif's lining figures in
                         // both languages.
                         fontFamily: Fonts.serif,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w700,
                         fontFeatures: serifFeatures,
                       ),
                     ),

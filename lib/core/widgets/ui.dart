@@ -1147,12 +1147,14 @@ class CapsuleButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: main ? Palette.ink : Palette.inner,
+      backgroundColor: main ? Palette.ink : Palette.fill,
       foregroundColor: main ? Palette.onInk : Palette.text,
       elevation: 0,
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: Space.m),
-      shape: const StadiumBorder(),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.button - 2),
+      ),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       textStyle: Theme.of(context).textTheme.labelLarge

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart' show moduleOnProvider;
@@ -10,6 +12,7 @@ import '../../app/reception.dart';
 import '../../app/speeches.dart' show upcomingEventsProvider;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/refusal.dart';
@@ -244,15 +247,16 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     if (!k.isVisit) _repeat = 'none';
   });
 
-  Widget _chip(String label, bool on, VoidCallback onTap) => ChoiceChip(
-    label: Text(label),
-    selected: on,
-    onSelected: (_) => onTap(),
-    showCheckmark: false,
-    selectedColor: Palette.selected,
-    side: BorderSide(color: on ? Palette.gold : Palette.line),
-    labelStyle: TextStyle(color: on ? Palette.gold : Palette.text),
-  );
+  Widget _chip(String label, bool on, VoidCallback onTap, {IconData? icon}) =>
+      ChoiceChip(
+        avatar: icon == null
+            ? null
+            : Icon(icon, size: 16, color: on ? Palette.onInk : Palette.muted),
+        label: Text(label),
+        selected: on,
+        onSelected: (_) => onTap(),
+        showCheckmark: false,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -292,27 +296,15 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
-                runSpacing: Space.s,
+                runSpacing: 0,
                 children: [
                   for (final k in EventKind.values)
                     if (!k.isVisit || widget.eventsFor == null)
-                      ChoiceChip(
-                        avatar: Icon(
-                          eventKindIcon(k),
-                          size: 16,
-                          color: _kind == k ? Palette.gold : Palette.muted,
-                        ),
-                        label: Text(eventKindName(l, k)),
-                        selected: _kind == k,
-                        onSelected: (_) => _chooseKind(k),
-                        showCheckmark: false,
-                        selectedColor: Palette.selected,
-                        side: BorderSide(
-                          color: _kind == k ? Palette.gold : Palette.line,
-                        ),
-                        labelStyle: TextStyle(
-                          color: _kind == k ? Palette.gold : Palette.text,
-                        ),
+                      _chip(
+                        eventKindName(l, k),
+                        _kind == k,
+                        () => _chooseKind(k),
+                        icon: eventKindIcon(k),
                       ),
                 ],
               ),
@@ -356,7 +348,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               onChanged: (v) => setState(() => _urgent = v),
             ),
             const SizedBox(height: Space.l),
-            _DateTimeField(
+            DateTimeField(
               value: _start,
               onTap: () async {
                 final t = await pickDateTime(context, initial: _start);
@@ -375,21 +367,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
-              runSpacing: Space.s,
+              runSpacing: 0,
               children: [
                 for (final m in _durations)
-                  ChoiceChip(
-                    label: Text(duration(l, Duration(minutes: m))),
-                    selected: _minutes == m,
-                    onSelected: (_) => setState(() => _minutes = m),
-                    showCheckmark: false,
-                    selectedColor: Palette.selected,
-                    side: BorderSide(
-                      color: _minutes == m ? Palette.gold : Palette.line,
-                    ),
-                    labelStyle: TextStyle(
-                      color: _minutes == m ? Palette.gold : Palette.text,
-                    ),
+                  _chip(
+                    duration(l, Duration(minutes: m)),
+                    _minutes == m,
+                    () => setState(() => _minutes = m),
                   ),
               ],
             ),
@@ -397,16 +381,12 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
+                child: SwitchBox(
                   value: _wholeSeries,
                   onChanged: (v) => setState(() => _wholeSeries = v),
-                  secondary: Icon(
-                    PhosphorIconsBold.repeat,
-                    color: Palette.text,
-                  ),
-                  title: Text(l.seriesApplyAll, style: text.titleSmall),
-                  subtitle: Text(l.seriesApplyAllHint, style: text.bodySmall),
+                  title: l.seriesApplyAll,
+                  subtitle: l.seriesApplyAllHint,
+                  icon: PhosphorIconsBold.repeat,
                 ),
               ),
             ],
@@ -416,27 +396,20 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.m),
               Text(l.repeatLabel, style: text.labelMedium),
               const SizedBox(height: Space.s),
-              Wrap(
-                spacing: Space.s,
-                runSpacing: Space.s,
-                children: [
-                  for (final (k, label) in [
-                    ('none', l.repeatNone),
-                    ('daily', l.repeatDaily),
-                    ('weekly', l.repeatWeekly),
-                  ])
-                    _chip(
-                      label,
-                      _repeat == k,
-                      () => setState(() => _repeat = k),
-                    ),
+              Segmented<String>(
+                value: _repeat,
+                onChanged: (v) => setState(() => _repeat = v),
+                segments: [
+                  Segment('none', l.repeatNone),
+                  Segment('daily', l.repeatDaily),
+                  Segment('weekly', l.repeatWeekly),
                 ],
               ),
               if (_repeat != 'none') ...[
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: Space.s,
+                  runSpacing: 0,
                   children: [
                     for (final n in const [2, 4, 8, 12])
                       _chip(
@@ -449,19 +422,19 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ],
             ],
             const SizedBox(height: Space.l),
-            TextFormField(
-              controller: _subject,
-              maxLines: 2,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l.subjectLabel),
-            ),
-            const SizedBox(height: Space.m),
-            TextFormField(
-              controller: _location,
-              decoration: InputDecoration(
-                labelText: l.locationLabel,
-                prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
-              ),
+            FieldGroup(
+              children: [
+                TextFormField(
+                  controller: _subject,
+                  maxLines: 2,
+                  minLines: 1,
+                  decoration: InputDecoration(labelText: l.subjectLabel),
+                ),
+                TextFormField(
+                  controller: _location,
+                  decoration: InputDecoration(labelText: l.locationLabel),
+                ),
+              ],
             ),
             if (!_visit) ...[
               const SizedBox(height: Space.m),
@@ -483,44 +456,17 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
+                child: SwitchBox(
                   value: _onWall,
                   onChanged: (v) => setState(() => _onWall = v),
-                  secondary: Icon(
-                    PhosphorIconsBold.television,
-                    color: Palette.gold,
-                  ),
-                  title: Text(l.wallShow, style: text.titleSmall),
-                  subtitle: Text(l.wallShowHint, style: text.bodySmall),
+                  title: l.wallShow,
+                  subtitle: l.wallShowHint,
+                  icon: PhosphorIconsBold.television,
                 ),
               ),
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _DateTimeField extends StatelessWidget {
-  const _DateTimeField({required this.value, required this.onTap});
-  final DateTime value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.field),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: '${l.dateLabel} · ${l.timeLabel}',
-          prefixIcon: const Icon(PhosphorIconsBold.calendarBlank, size: 20),
-          suffixIcon: Icon(PhosphorIconsBold.caretDown, color: Palette.muted),
-        ),
-        child: Text(dayAndTime(context, value)),
       ),
     );
   }
@@ -549,7 +495,7 @@ class CategoryChoice extends StatelessWidget {
       children: [
         Wrap(
           spacing: Space.s,
-          runSpacing: Space.s,
+          runSpacing: 0,
           children: [
             for (final c in categories)
               Builder(
@@ -605,16 +551,14 @@ class SpeechWantedSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return Material(
       type: MaterialType.transparency,
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
+      child: SwitchBox(
         value: value,
         onChanged: onChanged,
-        secondary: Icon(PhosphorIconsBold.microphoneStage, color: Palette.gold),
-        title: Text(l.speechWanted, style: text.titleSmall),
-        subtitle: Text(l.speechWantedHint, style: text.bodySmall),
+        title: l.speechWanted,
+        subtitle: l.speechWantedHint,
+        icon: PhosphorIconsBold.microphoneStage,
       ),
     );
   }

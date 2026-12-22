@@ -233,7 +233,6 @@ class _ContactRow extends StatelessWidget {
     return Semantics(
       button: true,
       container: true,
-      explicitChildNodes: true,
       label: semanticLabel,
       child: InkWell(onTap: onTap, child: row),
     );
@@ -422,7 +421,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       actions: [
         SearchField(
           controller: _search,
-          hint: l.searchHint,
+          hint: l.searchPeople,
           width: 520,
           onChanged: (_) => setState(() {}),
         ),
@@ -722,7 +721,7 @@ class _PresenceLine extends StatelessWidget {
           color: presenceColor(presence),
         ),
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: Space.s),
       Flexible(
         child: Text(
           presenceName(AppLocalizations.of(context), presence),

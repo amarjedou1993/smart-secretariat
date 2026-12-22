@@ -35,6 +35,7 @@ import '../../l10n/app_localizations.dart';
 import 'reception_ui.dart';
 import 'reminder_card.dart';
 import '../../core/photo.dart';
+import '../../core/voice_recorder.dart' show voiceRecording;
 import '../protocol/protocol_ui.dart';
 import '../staff/instructions_screen.dart'
     show instructionColor, instructionIcon, instructionStatusName;
@@ -1155,64 +1156,69 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         PositionedDirectional(
           top: 0,
           end: 0,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(Space.m),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: (MediaQuery.sizeOf(context).width - 32).clamp(
-                    200,
-                    420,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: voiceRecording,
+            builder: (context, busy, banners) =>
+                Offstage(offstage: busy && phone, child: banners),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: (MediaQuery.sizeOf(context).width - 32).clamp(
+                      200,
+                      420,
+                    ),
                   ),
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // What starts soon stays on top until it is answered.
-                      for (final r in _reminders.take(phone ? 1 : 2))
-                        ReminderCard(
-                          key: ValueKey('reminder-${r.key}'),
-                          reminder: r,
-                          onDone: () => _closeReminder(r),
-                          onSnooze: () => _snooze(r),
-                          onRead: (s) {
-                            _closeReminder(r);
-                            // This sits above the pages: the PDF opens on
-                            // their navigator.
-                            final pages = ref
-                                .read(routerProvider)
-                                .configuration
-                                .navigatorKey
-                                .currentContext;
-                            if (pages != null) openSpeech(pages, s);
-                          },
-                        ),
-                      // Phones: one banner at a time (it spans the width,
-                      // more would cover the page), swiped up to dismiss
-                      // like Android's own; wide screens: three, swiped
-                      // sideways.
-                      for (final b in _banners.take(
-                        phone ? (_reminders.isEmpty ? 1 : 0) : 3,
-                      ))
-                        Dismissible(
-                          key: ValueKey('banner-${b.id}'),
-                          direction: phone
-                              ? DismissDirection.up
-                              : DismissDirection.horizontal,
-                          onDismissed: (_) => _dismiss(b.id),
-                          child: _BannerCard(
-                            key: ValueKey(b.id),
-                            banner: b,
-                            onClose: () => _dismiss(b.id),
-                            onAdmit: b.visit == null
-                                ? null
-                                : () => _admit(b.visit!),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // What starts soon stays on top until it is answered.
+                        for (final r in _reminders.take(phone ? 1 : 2))
+                          ReminderCard(
+                            key: ValueKey('reminder-${r.key}'),
+                            reminder: r,
+                            onDone: () => _closeReminder(r),
+                            onSnooze: () => _snooze(r),
+                            onRead: (s) {
+                              _closeReminder(r);
+                              // This sits above the pages: the PDF opens on
+                              // their navigator.
+                              final pages = ref
+                                  .read(routerProvider)
+                                  .configuration
+                                  .navigatorKey
+                                  .currentContext;
+                              if (pages != null) openSpeech(pages, s);
+                            },
                           ),
-                        ),
-                    ],
+                        // Phones: one banner at a time (it spans the width,
+                        // more would cover the page), swiped up to dismiss
+                        // like Android's own; wide screens: three, swiped
+                        // sideways.
+                        for (final b in _banners.take(
+                          phone ? (_reminders.isEmpty ? 1 : 0) : 3,
+                        ))
+                          Dismissible(
+                            key: ValueKey('banner-${b.id}'),
+                            direction: phone
+                                ? DismissDirection.up
+                                : DismissDirection.horizontal,
+                            onDismissed: (_) => _dismiss(b.id),
+                            child: _BannerCard(
+                              key: ValueKey(b.id),
+                              banner: b,
+                              onClose: () => _dismiss(b.id),
+                              onAdmit: b.visit == null
+                                  ? null
+                                  : () => _admit(b.visit!),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

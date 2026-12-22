@@ -92,14 +92,11 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                 ? PhosphorIconsBold.speakerSlash
                 : PhosphorIconsBold.speakerHigh,
             size: 16,
-            color: on ? Palette.gold : Palette.muted,
+            color: on ? Palette.onInk : Palette.muted,
           ),
           label: Text(soundName(l, s)),
           selected: on,
           showCheckmark: false,
-          selectedColor: Palette.selected,
-          side: BorderSide(color: on ? Palette.gold : Palette.line),
-          labelStyle: TextStyle(color: on ? Palette.gold : Palette.text),
           onSelected: (_) {
             HapticFeedback.selectionClick();
             final a = ref.read(announcerProvider);

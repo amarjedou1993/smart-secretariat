@@ -3,6 +3,10 @@ import 'package:smart_secretariat/core/widgets/app_shell.dart'
     show PrincipalNavPref;
 import 'package:material_ui/material_ui.dart';
 
+/// A filter of the directory: its name, then how many it holds.
+Finder findFilter(String name) =>
+    find.textContaining(RegExp('^${RegExp.escape(name)}  \\d+\$'));
+
 /// Like find.text, but ignores the invisible direction isolates the app puts
 /// around names and notes typed by people (see isolate() in ui.dart).
 Finder findText(String text, {bool skipOffstage = true}) =>

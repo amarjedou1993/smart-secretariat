@@ -62,6 +62,7 @@ class Segmented<T> extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth / segments.length;
+          final size = _fontSize(context, w);
           return Stack(
             children: [
               if (index >= 0 && box.maxWidth.isFinite)
@@ -87,7 +88,9 @@ class Segmented<T> extends StatelessWidget {
               Row(
                 children: [
                   for (final s in segments)
-                    Expanded(child: _segment(context, s, s.value == value)),
+                    Expanded(
+                      child: _segment(context, s, s.value == value, size),
+                    ),
                 ],
               ),
             ],
@@ -97,7 +100,37 @@ class Segmented<T> extends StatelessWidget {
     );
   }
 
-  Widget _segment(BuildContext context, Segment<T> s, bool on) {
+  /// One size for the whole control: a long label makes them all a little
+  /// smaller, and wraps on two lines rather than shrink out of step.
+  double _fontSize(BuildContext context, double width) {
+    if (iconsOnly || !width.isFinite) return 14;
+    final scale = MediaQuery.textScalerOf(context);
+    final room = width - 6 - 2 * Space.s;
+    for (final size in const [14.0, 13.0]) {
+      var fits = true;
+      for (final s in segments) {
+        final p = TextPainter(
+          text: TextSpan(
+            text: s.short ?? s.label,
+            style: DefaultTextStyle.of(context).style.copyWith(
+              fontFamily: s.fontFamily,
+              fontSize: size,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: scale,
+          maxLines: 1,
+        )..layout();
+        if (p.width + (s.icon == null ? 0 : 16 + Space.xs) > room) fits = false;
+        p.dispose();
+      }
+      if (fits) return size;
+    }
+    return 13;
+  }
+
+  Widget _segment(BuildContext context, Segment<T> s, bool on, double size) {
     final color = on ? Palette.text : Palette.muted;
     return Semantics(
       button: true,
@@ -121,24 +154,32 @@ class Segmented<T> extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: ExcludeSemantics(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
+                child: _Fit(
+                  shrink: iconsOnly || s.short != null,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (s.icon != null) Icon(s.icon, size: 16, color: color),
                       if (s.icon != null && !iconsOnly)
                         const SizedBox(width: Space.xs),
                       if (!iconsOnly || s.icon == null)
-                        Text(
-                          s.short ?? s.label,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontFamily: s.fontFamily,
-                            fontSize: 14,
-                            fontWeight: on ? FontWeight.w600 : FontWeight.w500,
-                            color: color,
+                        _Grow(
+                          grow: !iconsOnly && s.short == null,
+                          child: Text(
+                            s.short ?? s.label,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: s.fontFamily,
+                              fontSize: size,
+                              height: 1.2,
+                              fontWeight: on
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: color,
+                            ),
                           ),
                         ),
                     ],
@@ -151,4 +192,24 @@ class Segmented<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Short labels may shrink; long ones wrap instead (see [_Grow]).
+class _Fit extends StatelessWidget {
+  const _Fit({required this.shrink, required this.child});
+  final bool shrink;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      shrink ? FittedBox(fit: BoxFit.scaleDown, child: child) : child;
+}
+
+class _Grow extends StatelessWidget {
+  const _Grow({required this.grow, required this.child});
+  final bool grow;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => grow ? Flexible(child: child) : child;
 }

@@ -885,7 +885,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                   child: Text(
                     phone ? widget.shortTitle(l) : widget.title(l),
                     style: text.titleLarge?.copyWith(
-                      fontSize: phone ? 18 : 21,
+                      fontSize: 21,
                       fontWeight: FontWeight.w700,
                     ),
                     maxLines: 1,

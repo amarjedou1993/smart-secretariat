@@ -512,13 +512,13 @@ abstract class AppLocalizations {
   /// No description provided for @accountKindDevice.
   ///
   /// In fr, this message translates to:
-  /// **'Tablette (code PIN)'**
+  /// **'Tablette\n(code PIN)'**
   String get accountKindDevice;
 
   /// No description provided for @accountKindDashboard.
   ///
   /// In fr, this message translates to:
-  /// **'Tableau de bord (e-mail)'**
+  /// **'Tableau de bord\n(e-mail)'**
   String get accountKindDashboard;
 
   /// No description provided for @personLabel.
@@ -2930,7 +2930,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditSearch.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher une personne, un nom, un objet'**
+  /// **'Rechercher dans le journal'**
   String get auditSearch;
 
   /// No description provided for @auditEmpty.
@@ -6044,13 +6044,13 @@ abstract class AppLocalizations {
   /// No description provided for @lookLight.
   ///
   /// In fr, this message translates to:
-  /// **'Ivoire'**
+  /// **'Clair'**
   String get lookLight;
 
   /// No description provided for @lookNight.
   ///
   /// In fr, this message translates to:
-  /// **'Nuit'**
+  /// **'Sombre'**
   String get lookNight;
 
   /// No description provided for @lookDevice.
@@ -6062,7 +6062,7 @@ abstract class AppLocalizations {
   /// No description provided for @lookAutoHint.
   ///
   /// In fr, this message translates to:
-  /// **'Ivoire le jour, nuit de 19 h à 7 h.'**
+  /// **'Clair le jour, sombre de 19 h à 7 h.'**
   String get lookAutoHint;
 
   /// No description provided for @lookDeviceHint.
@@ -6074,13 +6074,13 @@ abstract class AppLocalizations {
   /// No description provided for @lookLightHint.
   ///
   /// In fr, this message translates to:
-  /// **'Toujours en ivoire.'**
+  /// **'Toujours clair.'**
   String get lookLightHint;
 
   /// No description provided for @lookNightHint.
   ///
   /// In fr, this message translates to:
-  /// **'Toujours en mode nuit, plus doux pour les yeux le soir.'**
+  /// **'Toujours sombre, plus doux pour les yeux le soir.'**
   String get lookNightHint;
 
   /// No description provided for @loginTitle.
@@ -6988,6 +6988,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Arrêter l\'enregistrement'**
   String get voiceStop;
+
+  /// No description provided for @clearDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la date'**
+  String get clearDate;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une personne'**
+  String get searchPeople;
 
   /// No description provided for @voiceDiscard.
   ///

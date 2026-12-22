@@ -31,6 +31,12 @@ abstract final class Palette {
   static const thumb = Color(0xFF545456);
   static Color get card => _s.card;
 
+  /// The one bold band of a page: ink by day, a box like the others at
+  /// night, where a white band would dazzle.
+  static Color get hero => Scheme.current.isDark ? card : ink;
+  static Color get onHero => Scheme.current.isDark ? text : onInk;
+  static Color get accentOnHero => Scheme.current.isDark ? accent : accentOnInk;
+
   /// Amber readable on an ink surface (the other look's amber).
   static Color get accentOnInk =>
       _s.isDark ? Scheme.ivoire.accent : Scheme.nuit.accent;
@@ -90,6 +96,8 @@ abstract final class Palette {
   static Color get edge => _s.edge;
 
   /// Ground of a sheet or window.
+  static Color get fieldFocus =>
+      Color.alphaBlend(fill.withValues(alpha: fill.a * .5), card);
   static Color get sheet => _s.sheet;
 
   /// Apple's grey fill of a second button; it darkens whatever it sits on.

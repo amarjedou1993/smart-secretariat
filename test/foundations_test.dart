@@ -33,7 +33,9 @@ void main() {
     for (final s in [Scheme.ivoire, Scheme.nuit]) {
       test('${s.name}: text, muted and status colours are readable', () {
         for (final bg in [s.page, s.card, s.inner]) {
-          expect(contrast(s.text, bg), greaterThan(12));
+          // Night boxes are lifted off the black page: 11:1 there, which is
+          // still far above the strictest rule (7:1).
+          expect(contrast(s.text, bg), greaterThan(s.isDark ? 10.5 : 12));
           expect(contrast(s.muted, bg), greaterThanOrEqualTo(4.5));
           expect(contrast(s.placeholder, bg), greaterThanOrEqualTo(3.5));
           for (final c in [s.accent, s.urgent, s.ok, s.info]) {

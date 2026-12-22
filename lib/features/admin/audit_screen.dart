@@ -378,40 +378,12 @@ class _AreaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Semantics(
-      button: true,
+    return ChoiceChip(
+      avatar: Icon(icon, size: 16, color: selected ? Palette.onInk : color),
+      label: Text(label),
       selected: selected,
-      child: Pressable(
-        radius: Radii.chip,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.chip),
-            color: selected ? color.withValues(alpha: .18) : Palette.surface,
-            border: Border.all(
-              color: selected ? color.withValues(alpha: .7) : Palette.stroke,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: selected ? color : Palette.muted),
-              const SizedBox(width: Space.s),
-              Text(
-                label,
-                style: text.labelLarge?.copyWith(
-                  color: selected ? Palette.text : Palette.muted,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      showCheckmark: false,
+      onSelected: (_) => onTap(),
     );
   }
 }

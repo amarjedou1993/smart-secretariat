@@ -207,10 +207,7 @@ void main() {
       await speak(tester, 3);
       expect(rec.started, 3);
       expect(find.byType(VoiceBar), findsNWidgets(3));
-      await _tap(
-        tester,
-        find.widgetWithText(FilterChip, 'Sidi Mohamed Ould Brahim'),
-      );
+      await _tap(tester, findText('Sidi Mohamed Ould Brahim').last);
       await _tap(tester, findText('Envoyer').last);
       final sent = app.c
           .read(instructionsProvider)
