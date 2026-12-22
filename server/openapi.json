@@ -3756,7 +3756,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "audiences", "instructions", "meetings", "folders", "brief", "organs", "sgOffice", "performance", "protocol", "wall", "calls" ]
+              "enum" : [ "audiences", "instructions", "meetings", "folders", "brief", "organs", "sgOffice", "performance", "protocol", "wall", "calls", "speeches" ]
             },
             "uniqueItems" : true
           },
