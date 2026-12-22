@@ -83,6 +83,12 @@ abstract final class Palette {
   static Color get surfaceLow => _s.card;
   static Color get surfaceTop => _s.card;
   static Color get stroke => _s.border;
+
+  /// The fine line round a box: a step darker than [border] by day, so a
+  /// white box still shows on a modest phone screen, where F2F2F7 and
+  /// white look alike.
+  static Color get edge =>
+      Scheme.current.isDark ? const Color(0xFF3E3E42) : const Color(0xFFDCDCE3);
   static Color get badge => _s.muted;
   static Color get link => _s.text;
   static Color get counter => _s.muted;
@@ -109,13 +115,13 @@ abstract final class Elevation {
       // 22 Dec).
       : const [
           BoxShadow(
-            color: Color(0x0F1C1C1E),
+            color: Color(0x1A1C1C1E),
             blurRadius: 3,
             offset: Offset(0, 1),
           ),
           BoxShadow(
-            color: Color(0x0F1C1C1E),
-            blurRadius: 24,
+            color: Color(0x241C1C1E),
+            blurRadius: 20,
             offset: Offset(0, 8),
             spreadRadius: -6,
           ),
@@ -133,13 +139,13 @@ abstract final class Elevation {
         ]
       : const [
           BoxShadow(
-            color: Color(0x0F1C1C1E),
+            color: Color(0x141C1C1E),
             blurRadius: 2,
             offset: Offset(0, 1),
           ),
           BoxShadow(
-            color: Color(0x141C1C1E),
-            blurRadius: 12,
+            color: Color(0x261C1C1E),
+            blurRadius: 10,
             offset: Offset(0, 4),
             spreadRadius: -4,
           ),
@@ -194,7 +200,7 @@ abstract final class Elevation {
 /// test/scale_test.dart fails on any other fontSize.
 const typeScale = <double>[
   11, 13, 14, 15, 16, 18, 21, 24, 30, //
-  32, 34, // phone titles, figures of the coloured boxes
+  26, 34, // phone titles, figures of the coloured boxes
   38, 46, 72,
 ];
 

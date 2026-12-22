@@ -677,6 +677,9 @@ class _WeekNavigator extends StatelessWidget {
     } else if (d != null) {
       final full = DateFormat.yMMMMEEEEd(locale).format(d);
       label = full[0].toUpperCase() + full.substring(1);
+    } else if (compact && weekStart.month == end.month) {
+      // Short enough to keep its size beside the round buttons.
+      label = '${weekStart.day} – ${DateFormat.MMMd(locale).format(end)}';
     } else if (compact) {
       label =
           '${DateFormat.MMMd(locale).format(weekStart)} – '
@@ -2183,7 +2186,7 @@ class _DayList extends ConsumerWidget {
       );
     }
     final entries = _entries(now);
-    return ListView.separated(
+    return PageListView.separated(
       padding: EdgeInsets.only(bottom: pageEndPadding(context)),
       itemCount: entries.length + (cancelledCount > 0 ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: Space.s),
@@ -2392,7 +2395,7 @@ class _DayCard extends StatelessWidget {
                                 a.visitorName,
                                 maxLines: 2,
                                 style: text.titleLarge?.copyWith(
-                                  fontSize: 18,
+                                  fontSize: isPhoneWidth(context) ? 15 : 18,
                                   height: 1.2,
                                   decoration: cancelled
                                       ? TextDecoration.lineThrough
@@ -2615,11 +2618,17 @@ class _DayHeading extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         Expanded(
-          child: Text(
-            date[0].toUpperCase() + date.substring(1),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: text.titleLarge,
+          child: Semantics(
+            header: true,
+            child: Text(
+              date[0].toUpperCase() + date.substring(1),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleLarge?.copyWith(
+                fontSize: boxTitleSize(context),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
         ),
         const SizedBox(width: Space.s),

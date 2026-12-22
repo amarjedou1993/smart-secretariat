@@ -384,3 +384,51 @@ class AppScrollBehavior extends MaterialScrollBehavior {
     );
   }
 }
+
+/// Phones: Apple's calmer sizes. Lists read at 15 and 13, buttons at 14,
+/// titles at 26 at most; tablets and desktops keep the larger set.
+ThemeData phoneTheme(ThemeData base) {
+  final t = base.textTheme;
+  return base.copyWith(
+    textTheme: t.copyWith(
+      displaySmall: t.displaySmall?.copyWith(fontSize: 26),
+      headlineMedium: t.headlineMedium?.copyWith(fontSize: 24),
+      headlineSmall: t.headlineSmall?.copyWith(fontSize: 18),
+      titleLarge: t.titleLarge?.copyWith(fontSize: 15),
+      titleMedium: t.titleMedium?.copyWith(fontSize: 15),
+      titleSmall: t.titleSmall?.copyWith(fontSize: 13),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15),
+      labelLarge: t.labelLarge?.copyWith(fontSize: 14),
+    ),
+  );
+}
+
+/// Text on phones narrower than an iPhone: one letter size suits 393
+/// points, so at 360 it takes up to 8 % off, never going under 11. The
+/// person's own text size setting still multiplies on top.
+class NarrowTextScaler extends TextScaler {
+  const NarrowTextScaler(this.user, this.factor);
+  final TextScaler user;
+  final double factor;
+
+  static TextScaler of(TextScaler user, double width) => width >= 393
+      ? user
+      : NarrowTextScaler(user, (width / 393).clamp(.92, 1.0));
+
+  @override
+  double scale(double fontSize) {
+    final fitted = fontSize * factor;
+    return user.scale(fitted < 11 ? (fontSize < 11 ? fontSize : 11) : fitted);
+  }
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => user.textScaleFactor * factor;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NarrowTextScaler && other.user == user && other.factor == factor;
+
+  @override
+  int get hashCode => Object.hash(user, factor);
+}

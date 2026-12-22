@@ -8,6 +8,7 @@ import 'package:smart_secretariat/app/reception.dart';
 import 'package:smart_secretariat/app/router.dart';
 import 'package:smart_secretariat/app/staff.dart';
 import 'package:smart_secretariat/core/announcer.dart';
+import 'package:smart_secretariat/core/widgets/ui.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -131,7 +132,7 @@ void main() {
         200,
         scrollable: find
             .descendant(
-              of: find.byType(ListView),
+              of: find.byType(PageListView),
               matching: find.byType(Scrollable),
             )
             .first,
@@ -145,7 +146,7 @@ void main() {
         -200,
         scrollable: find
             .descendant(
-              of: find.byType(ListView),
+              of: find.byType(PageListView),
               matching: find.byType(Scrollable),
             )
             .first,
@@ -287,7 +288,7 @@ void main() {
         .where((v) => v.status == VisitStatus.withHost)
         .map((v) => v.visitorName);
     expect(inside, containsAll(['Premier invité', 'Second invité']));
-    expect(findText('AVEC LE MINISTRE · 2'), findsOneWidget);
+    expect(findText('Avec le Ministre · 2'), findsOneWidget);
     expect(findText("Terminer l'audience"), findsNWidgets(2));
   });
 

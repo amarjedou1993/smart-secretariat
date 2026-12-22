@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../calls/call_ui.dart' show CallButton;
+import '../../app/structure.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
@@ -66,6 +67,106 @@ bool matchesPerson(
   return q.every(hay.contains);
 }
 
+/// The same search over a post nobody holds yet: its title and directorate.
+bool matchesPost(OpenPost o, String query) {
+  final hay = foldForSearch(
+    [
+      o.post.titleFr,
+      o.post.titleAr,
+      o.directorate.nameFr,
+      o.directorate.nameAr,
+    ].join(' '),
+  );
+  return foldForSearch(query)
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .every(hay.contains);
+}
+
+int _seats(Iterable<OpenPost> posts) => posts.fold(0, (n, o) => n + o.seats);
+
+/// The posts of a category still without a name, in one quiet box under the
+/// portraits: what the ministry has to confirm, never a person to call.
+class _OpenPosts extends StatelessWidget {
+  const _OpenPosts({required this.posts});
+  final List<OpenPost> posts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.s),
+      decoration: cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ToneTitle(
+            label: l.postsToConfirm(_seats(posts)),
+            tone: BoxTone.past,
+            icon: PhosphorIconsFill.userCirclePlus,
+          ),
+          const SizedBox(height: Space.xs),
+          ShowMore<OpenPost>(
+            items: posts,
+            pageSize: 4,
+            builder: (context, o, i) => MergeSemantics(
+              child: Column(
+                children: [
+                  if (i > 0) Divider(height: 1, color: Palette.line),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                    child: Row(
+                      children: [
+                        Icon(
+                          PhosphorIconsBold.userCircleDashed,
+                          size: 32,
+                          color: Palette.muted,
+                        ),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                ar ? o.post.titleAr : o.post.titleFr,
+                                style: text.titleMedium,
+                              ),
+                              Text(
+                                ar
+                                    ? o.directorate.nameAr
+                                    : o.directorate.nameFr,
+                                style: text.bodySmall?.copyWith(
+                                  color: Palette.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (o.seats > 1) ...[
+                          const SizedBox(width: Space.s),
+                          Text(
+                            '× ${o.seats}',
+                            textDirection: TextDirection.ltr,
+                            style: text.titleSmall?.copyWith(
+                              color: Palette.muted,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The staff directory: categorized, searchable photo cards.
 class DirectoryScreen extends ConsumerStatefulWidget {
   const DirectoryScreen({super.key});
@@ -120,14 +221,28 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                     .contains(q)))
           o,
     ];
+    // Posts of the official organigramme that nobody holds yet.
+    final openPosts = [
+      for (final o in ref.watch(openPostsProvider))
+        if (matchesPost(o, query)) o,
+    ];
     final showOrgans =
         organs.isNotEmpty && (_category == null || _category == _organs);
     final groups = [
       if (_category != _organs)
         for (final c in categories)
-          if (visible.any((p) => p.categoryId == c.id))
-            (c, visible.where((p) => p.categoryId == c.id).toList()),
+          if (_category == null || _category == c.id)
+            if (visible.any((p) => p.categoryId == c.id) ||
+                openPosts.any((o) => o.post.categoryId == c.id))
+              (
+                c,
+                visible.where((p) => p.categoryId == c.id).toList(),
+                openPosts.where((o) => o.post.categoryId == c.id).toList(),
+              ),
     ];
+    int inCategory(String id) =>
+        matching.where((p) => p.categoryId == id).length +
+        _seats(openPosts.where((o) => o.post.categoryId == id));
 
     return AppShell(
       location: '/directory',
@@ -141,14 +256,14 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
           onChanged: (_) => setState(() {}),
         ),
       ],
-      child: CustomScrollView(
+      child: PageScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: FadingRow(
               children: [
                 _Chip(
                   label: l.allCategories,
-                  count: matching.length,
+                  count: matching.length + _seats(openPosts),
                   selected: _category == null,
                   onTap: () => setState(() => _category = null),
                 ),
@@ -164,7 +279,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 for (final c in categories)
                   _Chip(
                     label: ar ? c.nameAr : c.nameFr,
-                    count: matching.where((p) => p.categoryId == c.id).length,
+                    count: inCategory(c.id),
                     selected: _category == c.id,
                     onTap: () => setState(
                       () => _category = _category == c.id ? null : c.id,
@@ -210,38 +325,13 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 ),
               ),
             ),
-          for (final (cat, members) in groups) ...[
+          for (final (cat, members, open) in groups) ...[
             SliverPadding(
-              padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m),
+              padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
               sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        ar ? cat.nameAr : cat.nameFr,
-                        style: text.headlineSmall,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Palette.inner,
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      child: Text(
-                        '${members.length}',
-                        style: TextStyle(
-                          color: Palette.gold,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: GroupTitle(
+                  ar ? cat.nameAr : cat.nameFr,
+                  count: members.length + _seats(open),
                 ),
               ),
             ),
@@ -275,13 +365,16 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                 );
               },
             ),
+            if (open.isNotEmpty)
+              SliverPadding(
+                padding: EdgeInsets.only(top: members.isEmpty ? 0 : Space.m),
+                sliver: SliverToBoxAdapter(child: _OpenPosts(posts: open)),
+              ),
           ],
           if (showOrgans && !loading) ...[
             SliverPadding(
-              padding: const EdgeInsets.only(top: Space.xl, bottom: Space.m),
-              sliver: SliverToBoxAdapter(
-                child: Text(l.organsTitle, style: text.headlineSmall),
-              ),
+              padding: const EdgeInsets.only(top: Space.l, bottom: Space.sm),
+              sliver: SliverToBoxAdapter(child: GroupTitle(l.organsTitle)),
             ),
             SliverLayoutBuilder(
               builder: (context, box) {
@@ -465,11 +558,14 @@ class PersonCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: Space.sm),
+            // One line, so every portrait of a row has the same height; the
+            // sheet shows a long name in full.
             NameText(
               person.fullName,
-              maxLines: 2,
+              maxLines: 1,
               style: (phone ? text.titleMedium : text.titleLarge)?.copyWith(
                 fontWeight: phone ? FontWeight.w600 : null,
+                fontSize: phone ? 14 : null,
               ),
             ),
             const SizedBox(height: 4),

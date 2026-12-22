@@ -1,4 +1,6 @@
 import 'welcome_screen.dart' show PhoneHomeTop;
+import '../../app/speeches.dart' show callTargetsProvider;
+import '../voice/voice_ui.dart';
 import '../../core/greeting.dart';
 
 import 'package:flutter/services.dart';
@@ -62,9 +64,9 @@ class PrincipalHome extends ConsumerWidget {
           final wide = page.maxWidth >= 880;
           final decide = _DecideSection();
           final today = const _TodaySection();
-          return ListView(
+          return PageListView(
             padding: EdgeInsets.only(
-              top: phone ? Space.s : Space.l,
+              top: phone ? 0 : Space.l,
               bottom: pageEndPadding(context),
             ),
             children: [
@@ -424,7 +426,7 @@ class _NowCard extends ConsumerWidget {
 
 // ---- « Faire venir » ----------------------------------------------------------
 
-/// The people one tap away, and the spoken instruction beside them.
+/// The spoken instruction, then the people one tap away.
 class _Calling extends ConsumerWidget {
   const _Calling();
 
@@ -434,44 +436,27 @@ class _Calling extends ConsumerWidget {
     final spoken = !ref
         .watch(modulesOffProvider)
         .contains(AppModule.instructions);
-    return BoxSection(
-      // The link goes under the title when large letters leave no room.
-      heading: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (tonedTitles(context))
-            // Sized to its text: the link sits beside it.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ToneIcon(
-                  PhosphorIconsFill.bellRinging,
-                  BoxTone.people,
-                  size: isPhoneWidth(context) ? 22 : 28,
-                ),
-                const SizedBox(width: Space.s),
-                Text(
-                  l.bringIn,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontSize: isPhoneWidth(context) ? 14 : 17,
-                    fontWeight: FontWeight.w700,
-                    color: BoxTone.people.ink,
-                  ),
-                ),
-              ],
-            )
-          else
-            Text(l.bringIn, style: boxTitleStyle(context)),
-          if (spoken)
-            LinkButton(
-              label: l.voiceInstruction,
-              icon: PhosphorIconsBold.microphone,
-              onPressed: () => showNewInstruction(context, spoken: true),
+    final calls = ref.watch(callTargetsProvider).isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // First and full width: the fastest way to give an instruction.
+        if (spoken)
+          VoiceInstructionCard(
+            onTap: () => showNewInstruction(context, spoken: true),
+          ),
+        if (spoken && calls)
+          SizedBox(height: isPhoneWidth(context) ? Space.sm : Space.l),
+        if (calls)
+          BoxSection(
+            heading: ToneTitle(
+              label: l.bringIn,
+              tone: BoxTone.people,
+              icon: PhosphorIconsFill.bellRinging,
             ),
-        ],
-      ),
-      child: const BringIn(),
+            child: const BringIn(),
+          ),
+      ],
     );
   }
 }
@@ -769,7 +754,7 @@ class DecideScreen extends ConsumerWidget {
       location: '/decide',
       title: l.navDecide,
       subtitle: l.decideSubtitle,
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(
@@ -801,12 +786,14 @@ class _DecideRow extends ConsumerWidget {
     final it = item;
     final phone = MediaQuery.sizeOf(context).width < 600;
     final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
-    final action = PillButton(
-      label: it.action,
-      kind: PillKind.outline,
-      height: phone ? 36 : 40,
-      onPressed: it.onAction,
-    );
+    final action = phone
+        ? CapsuleButton(label: it.action, onPressed: it.onAction)
+        : PillButton(
+            label: it.action,
+            kind: PillKind.outline,
+            height: 40,
+            onPressed: it.onAction,
+          );
     // The second way out: hand it to the secretariat.
     final more = IconButton(
       tooltip: l.delegateToDesk,
@@ -841,7 +828,7 @@ class _DecideRow extends ConsumerWidget {
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
-            IconBadge(it.icon, color: it.color, size: phone ? 40 : 44),
+            IconBadge(it.icon, color: it.color, size: phone ? 36 : 44),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
@@ -861,26 +848,18 @@ class _DecideRow extends ConsumerWidget {
                     style: text.titleMedium?.copyWith(height: 1.25),
                   ),
                   const SizedBox(height: Space.xs),
-                  if (phone)
-                    // Side by side when both fit, else the action drops
-                    // under the meta line (long labels such as the SG visa).
-                    OverflowBar(
-                      alignment: MainAxisAlignment.spaceBetween,
-                      spacing: Space.s,
-                      overflowSpacing: Space.s,
+                  meta,
+                  // Always at the same place, row after row.
+                  if (phone) ...[
+                    const SizedBox(height: Space.s),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        meta,
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: action),
-                            more,
-                          ],
-                        ),
+                        Flexible(child: action),
+                        more,
                       ],
-                    )
-                  else
-                    meta,
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -9,6 +9,8 @@ import '../../app/providers.dart' show fileRepositoryProvider;
 import '../../app/staff.dart' show VoiceNote;
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart';
+import '../../core/widgets/ui.dart';
 import '../../core/voice_recorder.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -477,4 +479,79 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter old) => old.part != part || old.on != on;
+}
+
+/// Opens the microphone: a wide button nobody can miss, on the home of the
+/// Minister and the SG and at the top of « Instructions ».
+class VoiceInstructionCard extends StatelessWidget {
+  const VoiceInstructionCard({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final phone = isPhoneWidth(context);
+    return Pressable(
+      onTap: onTap,
+      radius: cardRadius(context),
+      semanticLabel: '${l.voiceInstruction}. ${l.voiceInstructionHint}',
+      child: ExcludeSemantics(
+        child: Container(
+          padding: EdgeInsets.all(phone ? Space.sm : Space.m),
+          decoration: cardDecoration(context),
+          child: Row(
+            children: [
+              Container(
+                width: phone ? 48 : 56,
+                height: phone ? 48 : 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Palette.ink,
+                ),
+                child: Icon(
+                  PhosphorIconsFill.microphone,
+                  size: phone ? 24 : 28,
+                  color: Palette.onInk,
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.voiceInstruction,
+                      style: text.titleMedium?.copyWith(
+                        fontSize: boxTitleSize(context),
+                        fontWeight: FontWeight.w700,
+                        color: BoxTone.instructions.ink,
+                      ),
+                    ),
+                    Text(
+                      l.voiceInstructionHint,
+                      style: text.bodySmall?.copyWith(color: Palette.muted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              // A voice, drawn: says « speak » before a word is read.
+              for (final h in const [12.0, 24.0, 16.0, 32.0, 20.0, 8.0])
+                Container(
+                  width: 4,
+                  height: h,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    color: BoxTone.instructions.fill,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              const SizedBox(width: Space.xs),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

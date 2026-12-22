@@ -173,9 +173,20 @@ class InstructionsScreen extends ConsumerWidget {
                 first.id,
                 (_) => instructionPane(first, decider: true),
               ),
-        list: ListView(
+        list: PageListView(
           padding: EdgeInsets.only(bottom: pageEndPadding(context)),
           children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 860),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Space.sm),
+                  child: VoiceInstructionCard(
+                    onTap: () => showNewInstruction(context, spoken: true),
+                  ),
+                ),
+              ),
+            ),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 860),

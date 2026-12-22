@@ -3993,6 +3993,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get voiceInstruction => 'Instruction vocale';
 
   @override
+  String get voiceInstructionHint => 'Appuyez, parlez, envoyez.';
+
+  @override
   String get voiceStart => 'Dicter l\'instruction';
 
   @override

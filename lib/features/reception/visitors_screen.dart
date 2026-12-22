@@ -72,6 +72,8 @@ class VisitorsScreen extends ConsumerWidget {
                         _WithMinister(),
                         SizedBox(height: Space.l),
                         _Received(),
+                        SizedBox(height: Space.l),
+                        _Expected(),
                       ],
                     ),
                   ),
@@ -86,8 +88,9 @@ class VisitorsScreen extends ConsumerWidget {
               SizedBox(height: Space.l),
             ],
             trailing: [
-              SizedBox(height: Space.l),
               _Received(),
+              SizedBox(height: Space.l),
+              _Expected(),
             ],
           );
         },
@@ -124,7 +127,7 @@ class _Queue extends ConsumerWidget {
       _ => false,
     };
 
-    return CustomScrollView(
+    return PageScrollView(
       slivers: [
         for (final w in leading) SliverToBoxAdapter(child: w),
         // Boxed look: the queue sits in one box, its cards inside it.
@@ -457,16 +460,7 @@ class VisitCard extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (first)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Text(
-                                  l.queueFirst.toUpperCase(),
-                                  style: text.labelSmall?.copyWith(
-                                    color: Palette.accent,
-                                  ),
-                                ),
-                              ),
+                            // Its amber frame and black number say « next ».
                             Text(
                               isolate(v.visitorName),
                               style: text.titleLarge,
@@ -548,18 +542,6 @@ class VisitCard extends ConsumerWidget {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        if (first)
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 2,
-                                            ),
-                                            child: Text(
-                                              l.queueFirst.toUpperCase(),
-                                              style: text.labelSmall?.copyWith(
-                                                color: Palette.accent,
-                                              ),
-                                            ),
-                                          ),
                                         NameText(
                                           v.visitorName,
                                           maxLines: 2,
@@ -999,6 +981,7 @@ class _WithMinister extends ConsumerWidget {
     final busy = inside.isNotEmpty;
 
     return AnimatedSize(
+      clipBehavior: Clip.none,
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
@@ -1023,40 +1006,53 @@ class _WithMinister extends ConsumerWidget {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.all(Space.l),
+              padding: EdgeInsets.all(
+                isPhoneWidth(context) ? Space.m : Space.l,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // The switch drops below the label when the column is
                   // narrow, rather than squeezing either.
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: Space.s,
-                    runSpacing: Space.s,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _LiveDot(active: busy),
-                          const SizedBox(width: Space.s),
-                          Flexible(
-                            child: Text(
-                              inside.length > 1
-                                  ? '${l.withMinister(head).toUpperCase()} · ${inside.length}'
-                                  : l.withMinister(head).toUpperCase(),
-                              style: text.labelSmall?.copyWith(
-                                color: Palette.gold,
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: Space.s,
+                      runSpacing: Space.s,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _LiveDot(active: busy),
+                            const SizedBox(width: Space.s),
+                            Flexible(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  inside.length > 1
+                                      ? '${l.withMinister(head)} · ${inside.length}'
+                                      : l.withMinister(head),
+                                  style: text.titleMedium?.copyWith(
+                                    fontSize: boxTitleSize(context),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const MinisterAvailability(),
-                    ],
+                          ],
+                        ),
+                        const MinisterAvailability(),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: Space.m),
-                  if (!busy)
+                  // Phones: the green or red pill already says it.
+                  if (busy || !isPhoneWidth(context))
+                    const SizedBox(height: Space.m),
+                  if (!busy && isPhoneWidth(context))
+                    const SizedBox.shrink()
+                  else if (!busy)
                     Text(
                       available
                           ? l.nobodyWithMinister(head)
@@ -1333,8 +1329,6 @@ class _Received extends ConsumerWidget {
                 ),
               ),
             ),
-          const SizedBox(height: Space.l),
-          const _Expected(),
         ],
       ),
     );

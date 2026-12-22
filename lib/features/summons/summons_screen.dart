@@ -53,7 +53,7 @@ class SummonsScreen extends ConsumerWidget {
           onPressed: () => context.go('/directory'),
         ),
       ],
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           BoxSection(

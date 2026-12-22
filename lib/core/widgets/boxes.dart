@@ -56,9 +56,6 @@ bool groupedRows(BuildContext context) =>
 /// on every screen (look A).
 bool _liftedInner(BuildContext context) => isInnerBox(context);
 
-bool _frameless(BuildContext context) =>
-    tonedTitles(context) && !Scheme.current.isDark;
-
 Color _innerFill(BuildContext context) =>
     _liftedInner(context) && !Scheme.current.isDark
     ? Palette.card
@@ -137,15 +134,11 @@ BoxDecoration cardDecoration(
     return BoxDecoration(
       color: inner ? _innerFill(context) : Palette.boxOuter,
       borderRadius: BorderRadius.circular(cardRadius(context)),
-      // By day the shade alone draws the box, as in the preview.
-      border:
-          borderColor == null &&
-              (inner ? !_liftedInner(context) : _frameless(context))
-          ? null
-          : Border.all(
-              color: borderColor ?? Palette.stroke,
-              width: borderWidth,
-            ),
+      // A fine line and a soft shade together, so every box stands out.
+      border: Border.all(
+        color: borderColor ?? Palette.edge,
+        width: borderWidth,
+      ),
       boxShadow: !shadow
           ? null
           : inner
@@ -270,8 +263,8 @@ BoxDecoration boxed(BuildContext context, BoxDecoration d) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(cardRadius(context)),
     border: inner && plainEdge
-        ? (_liftedInner(context) ? Border.all(color: Palette.border) : null)
-        : (plainEdge && _frameless(context) ? null : d.border),
+        ? (_liftedInner(context) ? Border.all(color: Palette.edge) : null)
+        : (plainEdge ? Border.all(color: Palette.edge) : d.border),
     color: inner || plainFill
         ? (inner ? _innerFill(context) : Palette.boxOuter)
         : null,
@@ -281,6 +274,12 @@ BoxDecoration boxed(BuildContext context, BoxDecoration d) {
         : d.boxShadow,
   );
 }
+
+/// A box's title leads everything written inside it: 18 on phones over
+/// rows at 15 and 13, 21 on wider screens over rows at 18, 16 and 13.
+/// Only a big figure or a time may be larger (test/type_order_test.dart).
+double boxTitleSize(BuildContext context, {bool small = false}) =>
+    isPhoneWidth(context) ? (small ? 15 : 18) : (small ? 16 : 21);
 
 /// The coloured squircle of a subject, with its white icon.
 class ToneIcon extends StatelessWidget {
@@ -334,7 +333,7 @@ class ToneTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      ToneIcon(icon, tone, size: isPhoneWidth(context) ? 22 : 28),
+      ToneIcon(icon, tone, size: isPhoneWidth(context) ? 24 : 32),
       const SizedBox(width: Space.s),
       Expanded(
         child: Semantics(
@@ -342,9 +341,10 @@ class ToneTitle extends StatelessWidget {
           child: _fit(
             label,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: isPhoneWidth(context)
-                  ? (small ? 13 : 14)
-                  : (small ? 15 : 17),
+              fontSize: boxTitleSize(context, small: small),
+              letterSpacing: Directionality.of(context) == TextDirection.rtl
+                  ? 0
+                  : -.3,
               fontWeight: FontWeight.w700,
               color: tone.ink,
             ),
@@ -362,6 +362,49 @@ class ToneTitle extends StatelessWidget {
       ],
     ],
   );
+}
+
+/// Title above a group of boxes on the page: a month, a day, a rank of the
+/// directory. Same size as a box's own title, so groups read before rows.
+class GroupTitle extends StatelessWidget {
+  const GroupTitle(this.label, {super.key, this.count, this.trailing});
+  final String label;
+  final int? count;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleMedium?.copyWith(
+                fontSize: boxTitleSize(context),
+                letterSpacing: Directionality.of(context) == TextDirection.rtl
+                    ? 0
+                    : -.3,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        if (count != null) ...[
+          const SizedBox(width: Space.s),
+          Text(
+            '$count',
+            style: text.titleSmall?.copyWith(color: Palette.muted),
+          ),
+        ],
+        if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
+      ],
+    );
+  }
 }
 
 /// True where boxes carry their subject's colour.
@@ -404,7 +447,7 @@ class ToneTile extends StatelessWidget {
       TextSpan(
         text: '$value',
         style: text.displaySmall?.copyWith(
-          fontSize: 34,
+          fontSize: isPhoneWidth(context) ? 30 : 34,
           height: 1.1,
           fontWeight: FontWeight.w700,
           color: Palette.text,
@@ -427,9 +470,40 @@ class ToneTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ToneTitle(label: label, tone: tone, icon: icon, small: true),
-          const SizedBox(height: Space.sm),
-          if (side == null) ...[
+          // Three on a row: the icon and the figure on top, the name under
+          // them at one size, as in Apple's Reminders.
+          if (narrow) ...[
+            Row(
+              children: [
+                ToneIcon(icon, tone, size: isPhoneWidth(context) ? 28 : 32),
+                const SizedBox(width: Space.xs),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: figure),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Space.s),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleMedium?.copyWith(
+                fontSize: isPhoneWidth(context) ? 14 : 16,
+                fontWeight: FontWeight.w700,
+                color: tone.ink,
+              ),
+            ),
+            ?detail,
+          ] else ...[
+            ToneTitle(label: label, tone: tone, icon: icon, small: true),
+            const SizedBox(height: Space.sm),
+          ],
+          if (narrow)
+            const SizedBox.shrink()
+          else if (side == null) ...[
             figure,
             if (detail != null) ...[const SizedBox(height: Space.xs), detail!],
           ] else
@@ -492,4 +566,47 @@ class ToneTileRow extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Clips a scrolling page above and below only: the boxes' shadows may run
+/// into the page's side margins. A plain list cuts them at its own edge,
+/// which flattens every box.
+class _SideRoom extends CustomClipper<Rect> {
+  const _SideRoom();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-Space.l, 0, size.width + Space.l, size.height);
+
+  @override
+  bool shouldReclip(_SideRoom oldClipper) => false;
+}
+
+/// The scrolling list of a page: a [ListView] that keeps its boxes' shadows
+/// whole at the sides.
+class PageListView extends ListView {
+  PageListView({super.key, super.padding, super.shrinkWrap, super.children})
+    : super(clipBehavior: Clip.none);
+
+  PageListView.separated({
+    super.key,
+    super.padding,
+    required super.itemCount,
+    required super.itemBuilder,
+    required super.separatorBuilder,
+  }) : super.separated(clipBehavior: Clip.none);
+
+  @override
+  Widget build(BuildContext context) =>
+      ClipRect(clipper: const _SideRoom(), child: super.build(context));
+}
+
+/// [PageListView] for pages made of slivers.
+class PageScrollView extends CustomScrollView {
+  const PageScrollView({super.key, super.slivers})
+    : super(clipBehavior: Clip.none);
+
+  @override
+  Widget build(BuildContext context) =>
+      ClipRect(clipper: const _SideRoom(), child: super.build(context));
 }

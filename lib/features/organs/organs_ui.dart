@@ -324,7 +324,7 @@ class OrgansAdminScreen extends ConsumerWidget {
           onPressed: () => showOrganEditor(context),
         ),
       ],
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (async.isLoading && !async.hasValue)

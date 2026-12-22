@@ -2205,6 +2205,7 @@
   "programmeBusy": "Occupé",
   "programmeEmpty": "Rien de prévu ces trois prochaines semaines",
   "voiceInstruction": "Instruction vocale",
+  "voiceInstructionHint": "Appuyez, parlez, envoyez.",
   "voiceStart": "Dicter l'instruction",
   "voiceStartHint": "Touchez, parlez, touchez encore. Trois minutes au plus.",
   "voiceStop": "Arrêter l'enregistrement",

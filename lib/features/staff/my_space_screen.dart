@@ -193,7 +193,7 @@ class MySpaceScreen extends ConsumerWidget {
             children: [
               SizedBox(
                 width: 400,
-                child: ListView(
+                child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
                   children: [
                     profile,
@@ -205,7 +205,7 @@ class MySpaceScreen extends ConsumerWidget {
               ),
               const SizedBox(width: Space.xl),
               Expanded(
-                child: ListView(
+                child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
                   children: [requestCta, const MyMeetings(), ...list],
                 ),
@@ -255,7 +255,7 @@ class _SpaceTabsState extends State<_SpaceTabs> {
         Expanded(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
-            child: ListView(
+            child: PageListView(
               key: ValueKey(tab),
               padding: EdgeInsets.only(bottom: widget.bottom),
               children: widget.tabs[tab].$3,

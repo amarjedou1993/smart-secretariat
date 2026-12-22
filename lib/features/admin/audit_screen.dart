@@ -185,7 +185,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
           onChanged: (_) => setState(() => _limit = 40),
         ),
       ],
-      child: ListView(
+      child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           Center(
