@@ -197,13 +197,13 @@ button.protocol-day:hover { background: var(--inner); }
 .wall-date { font-size: 1.375em; font-weight: 600; margin-block-start: 0.5em; }
 .wall-date [lang='ar'] { font-weight: 500; color: var(--muted); }
 .wall-hijri { font-size: 1.0625em; font-weight: 500; margin-block-start: 0.7em; }
-.wall-event { display: flex; gap: 0.9em; align-items: center; margin-block-start: 1.4em; padding: 0.9em 1.1em; background: var(--card); border: 1px solid var(--box-edge); border-radius: 1em; box-shadow: var(--shadow-card); }
+.wall-event { display: flex; gap: 0.9em; align-items: center; margin-block-start: 1.4em; padding: 0.9em 1.1em; background: var(--card); border: 1px solid var(--edge); border-radius: 1em; box-shadow: var(--shadow-card); }
 .wall-event svg { color: var(--accent); }
 .wall-event p { font-weight: 600; }
 .wall .wall-welcome { display: flex; align-items: baseline; gap: 0.6em; font-size: 2.25em; font-weight: 500; letter-spacing: -0.02em; }
 .wall-welcome [lang='ar'] { font-size: 0.8em; }
 .wall-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); grid-template-rows: 18.5em minmax(0, 1fr); gap: 1.4em; min-width: 0; }
-.wall-main > * { background: var(--card); border: 1px solid var(--box-edge); border-radius: 1.75em; box-shadow: var(--shadow-card); min-width: 0; }
+.wall-main > * { background: var(--card); border: 1px solid var(--edge); border-radius: 1.75em; box-shadow: var(--shadow-card); min-width: 0; }
 .wall .wall-call { grid-column: 1 / -1; display: flex; align-items: center; gap: 2em; padding: 1.6em 2.2em; }
 .wall-call > div { flex: 1; min-width: 0; }
 .wall .wall-call.on { background: linear-gradient(120deg, var(--hero), var(--hero-high)); color: var(--on-hero); border-color: transparent; animation: rise 0.6s var(--spring); }
