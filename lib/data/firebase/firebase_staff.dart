@@ -161,7 +161,13 @@ class FirebaseInstructionRepository implements InstructionRepository {
 
   @override
   Future<void> update(Instruction instruction) =>
-      _col.doc(instruction.id).set(instruction.toMap());
+      // Only what moves: the person it is for may write nothing else.
+      _col.doc(instruction.id).update({
+        'status': instruction.status.name,
+        'progressNote': instruction.progressNote,
+        'reviewNote': instruction.reviewNote,
+        'updatedAt': instruction.updatedAt,
+      });
 }
 
 /// Collection folders: the paper parapheurs.

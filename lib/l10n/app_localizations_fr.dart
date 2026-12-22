@@ -4034,6 +4034,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get voiceFailed => 'Enregistrement illisible. Touchez pour réessayer.';
 
   @override
+  String get voiceAdd => 'Ajouter un enregistrement';
+
+  @override
+  String voiceNumber(int n) {
+    return 'Enregistrement $n';
+  }
+
+  @override
+  String get voiceDeleted => 'Enregistrement effacé.';
+
+  @override
+  String voiceMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count autres enregistrements',
+      one: '1 autre enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get instructionTitleOptional => 'Instruction écrite (facultatif)';
 
   @override

@@ -9,32 +9,35 @@ import '../../app/providers.dart' show fileRepositoryProvider;
 import '../../app/staff.dart' show VoiceNote;
 import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/boxes.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/voice_recorder.dart';
+import '../../data/models.dart' show Recording;
 import '../../l10n/app_localizations.dart';
 
 String clock(Duration d) =>
     '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
-/// Records a spoken instruction: one big button, the voice drawn live, then
-/// the recording to listen to again before it leaves.
+/// Records a spoken instruction, in one or several parts: the microphone,
+/// the voice drawn live, then every recording to hear again or delete before
+/// it leaves.
 class VoiceBox extends ConsumerStatefulWidget {
   const VoiceBox({
     super.key,
-    required this.note,
+    required this.notes,
     required this.onChanged,
     this.onRecording,
-    this.autoStart = false,
+    this.large = false,
   });
-  final VoiceNote? note;
-  final ValueChanged<VoiceNote?> onChanged;
+  final List<VoiceNote> notes;
+  final ValueChanged<List<VoiceNote>> onChanged;
 
   /// True while the microphone is open: the form cannot be sent then.
   final ValueChanged<bool>? onRecording;
 
-  /// Starts at once (« Instruction vocale »).
-  final bool autoStart;
+  /// A big microphone in the centre (« Instruction vocale »), else a row.
+  final bool large;
 
   @override
   ConsumerState<VoiceBox> createState() => _VoiceBoxState();
@@ -50,14 +53,14 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
   bool _busy = false;
   bool _refused = false;
 
+  /// The recording deleted last, and its place: one touch brings it back.
+  (int, VoiceNote)? _deleted;
+
   @override
   void initState() {
     super.initState();
     // Kept alive with this box.
     ref.listenManual(voiceRecorderProvider, (_, _) {});
-    if (widget.autoStart) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _start());
-    }
   }
 
   @override
@@ -70,9 +73,12 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
 
   Future<void> _start() async {
     if (_busy || _on || !mounted) return;
+    // The microphone must not hear what is being played.
+    ref.read(voiceFloorProvider).value = null;
     setState(() {
       _busy = true;
       _refused = false;
+      _deleted = null;
     });
     var ok = false;
     try {
@@ -108,8 +114,8 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
   }
 
   Future<void> _stop() async {
-    if (!_on) return;
-    _on = false;
+    if (!_on || _busy) return;
+    _busy = true;
     _tick?.cancel();
     unawaited(_sub?.cancel());
     HapticFeedback.mediumImpact();
@@ -119,112 +125,70 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
     } on Object {
       note = null;
     }
+    _on = false;
     if (!mounted) return;
-    setState(() {});
+    setState(() => _busy = false);
     widget.onRecording?.call(false);
-    widget.onChanged(note);
+    if (note != null) widget.onChanged([...widget.notes, note]);
+  }
+
+  void _delete(int i) {
+    HapticFeedback.selectionClick();
+    setState(() => _deleted = (i, widget.notes[i]));
+    widget.onChanged([...widget.notes]..removeAt(i));
+  }
+
+  void _restore() {
+    final (i, note) = _deleted!;
+    setState(() => _deleted = null);
+    widget.onChanged([...widget.notes]..insert(i, note));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final note = widget.note;
-    if (note != null && !_on) {
-      return Row(
-        children: [
-          Expanded(
-            child: VoiceBar(
-              key: ObjectKey(note.bytes),
-              seconds: note.seconds,
-              load: () async => note.bytes,
-            ),
-          ),
-          const SizedBox(width: Space.s),
-          IconButton(
-            tooltip: l.voiceDiscard,
-            onPressed: () => widget.onChanged(null),
-            icon: Icon(PhosphorIconsBold.trash, color: Palette.muted),
-          ),
-        ],
-      );
-    }
+    final notes = widget.notes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          button: true,
-          label: _on ? l.voiceStop : l.voiceStart,
-          onTap: _on ? _stop : _start,
-          excludeSemantics: true,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: _busy ? null : (_on ? _stop : _start),
-              borderRadius: BorderRadius.circular(Radii.inner),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.all(Space.sm),
-                decoration: BoxDecoration(
-                  color: _on ? Palette.urgentSoft : Palette.inner,
-                  borderRadius: BorderRadius.circular(Radii.inner),
+        if (notes.isNotEmpty) ...[
+          DetailBox(
+            rows: [
+              for (final (i, n) in notes.indexed)
+                VoiceBar(
+                  key: ObjectKey(n.bytes),
+                  number: notes.length > 1 ? i + 1 : null,
+                  seconds: n.seconds,
+                  load: () async => n.bytes,
+                  deletable: true,
+                  onDelete: _on || _busy ? null : () => _delete(i),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _on ? Palette.urgent : Palette.ink,
-                      ),
-                      child: Icon(
-                        _on
-                            ? PhosphorIconsFill.stop
-                            : PhosphorIconsFill.microphone,
-                        color: _on ? Palette.card : Palette.onInk,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: Space.m),
-                    Expanded(
-                      child: _on
-                          ? SizedBox(
-                              height: 36,
-                              child: CustomPaint(
-                                painter: _LivePainter(
-                                  [..._levels],
-                                  Palette.urgent,
-                                  rtl:
-                                      Directionality.of(context) ==
-                                      TextDirection.rtl,
-                                ),
-                              ),
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(l.voiceStart, style: text.titleSmall),
-                                Text(l.voiceStartHint, style: text.bodySmall),
-                              ],
-                            ),
-                    ),
-                    if (_on) ...[
-                      const SizedBox(width: Space.m),
-                      Text(
-                        clock(_elapsed),
-                        textDirection: TextDirection.ltr,
-                        style: text.titleSmall?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            ],
+          ),
+          const SizedBox(height: Space.s),
+        ],
+        if (_deleted != null)
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              children: [
+                Expanded(child: Text(l.voiceDeleted, style: text.bodySmall)),
+                TextButton(onPressed: _restore, child: Text(l.undo)),
+              ],
             ),
           ),
-        ),
+        if (notes.isEmpty && widget.large)
+          _large(l, text)
+        else if (_on || notes.isEmpty)
+          _row(l, text)
+        else if (notes.length < maxRecordings)
+          PillButton(
+            label: l.voiceAdd,
+            kind: PillKind.ghost,
+            icon: const Icon(PhosphorIconsBold.microphone, size: 18),
+            onPressed: _busy ? null : _start,
+          ),
         if (_refused)
           Padding(
             padding: const EdgeInsets.only(top: Space.s),
@@ -232,6 +196,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
               liveRegion: true,
               child: Text(
                 l.voiceRefused,
+                textAlign: widget.large ? TextAlign.center : null,
                 style: text.bodySmall?.copyWith(color: Palette.urgent),
               ),
             ),
@@ -239,6 +204,128 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
       ],
     );
   }
+
+  Widget _disc(double size) => AnimatedContainer(
+    duration: const Duration(milliseconds: 200),
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: _on ? Palette.urgent : Palette.ink,
+    ),
+    child: Icon(
+      _on ? PhosphorIconsFill.stop : PhosphorIconsFill.microphone,
+      color: _on ? Palette.card : Palette.onInk,
+      size: size * .45,
+    ),
+  );
+
+  Widget _wave() => SizedBox(
+    height: 36,
+    child: CustomPaint(
+      painter: _LivePainter(
+        [..._levels],
+        Palette.urgent,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
+    ),
+  );
+
+  Widget _time(TextStyle? style) => Text(
+    clock(_elapsed),
+    textDirection: TextDirection.ltr,
+    style: style?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+  );
+
+  Widget _button(AppLocalizations l, Widget child) => Semantics(
+    button: true,
+    label: _on ? l.voiceStop : l.voiceStart,
+    onTap: _on ? _stop : _start,
+    excludeSemantics: true,
+    child: child,
+  );
+
+  /// Nothing said yet: the microphone alone, in the centre.
+  Widget _large(AppLocalizations l, TextTheme text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.m),
+    child: Column(
+      children: [
+        _button(
+          l,
+          Pressable(
+            onTap: _busy ? null : (_on ? _stop : _start),
+            radius: 44,
+            child: _disc(88),
+          ),
+        ),
+        const SizedBox(height: Space.m),
+        // One height for both states, so the form below never jumps.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: _on
+              ? Column(
+                  children: [
+                    SizedBox(width: 220, child: _wave()),
+                    _time(text.titleMedium),
+                  ],
+                )
+              : ExcludeSemantics(
+                  child: Column(
+                    children: [
+                      Text(l.voiceStart, style: text.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        l.voiceStartHint,
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _row(AppLocalizations l, TextTheme text) => _button(
+    l,
+    Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: _busy ? null : (_on ? _stop : _start),
+        borderRadius: BorderRadius.circular(Radii.inner),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.all(Space.sm),
+          decoration: BoxDecoration(
+            color: _on ? Palette.urgentSoft : Palette.inner,
+            borderRadius: BorderRadius.circular(Radii.inner),
+          ),
+          child: Row(
+            children: [
+              _disc(48),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: _on
+                    ? _wave()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.voiceStart, style: text.titleSmall),
+                          Text(l.voiceStartHint, style: text.bodySmall),
+                        ],
+                      ),
+              ),
+              if (_on) ...[
+                const SizedBox(width: Space.m),
+                _time(text.titleSmall),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _LivePainter extends CustomPainter {
@@ -271,23 +358,67 @@ class _LivePainter extends CustomPainter {
   bool shouldRepaint(_LivePainter old) => true;
 }
 
-/// A recording to listen to: play, how far it is, how long it lasts.
-class VoiceBar extends ConsumerStatefulWidget {
-  const VoiceBar({super.key, required this.seconds, required this.load});
+/// The recordings of an instruction that was sent.
+class VoiceList extends ConsumerWidget {
+  const VoiceList(this.recordings, {super.key, this.short = false});
+  final List<Recording> recordings;
 
-  /// The recording of an instruction that was sent.
-  factory VoiceBar.stored(
-    WidgetRef ref, {
-    required String address,
-    required int seconds,
-  }) => VoiceBar(
-    key: ValueKey(address),
-    seconds: seconds,
-    load: () => ref.read(fileRepositoryProvider).read(address),
-  );
+  /// In a list of instructions: the first one, and how many follow.
+  final bool short;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final shown = short ? recordings.take(1) : recordings;
+    final more = recordings.length - shown.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DetailBox(
+          rows: [
+            for (final (i, r) in shown.indexed)
+              VoiceBar(
+                key: ValueKey(r.file),
+                number: recordings.length > 1 ? i + 1 : null,
+                seconds: r.seconds,
+                load: () => ref.read(fileRepositoryProvider).read(r.file),
+              ),
+          ],
+        ),
+        if (more > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.xs),
+            child: Text(
+              l.voiceMore(more),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One recording to listen to: play, how far it is, how long it lasts. One
+/// row of a [DetailBox].
+class VoiceBar extends ConsumerStatefulWidget {
+  const VoiceBar({
+    super.key,
+    required this.seconds,
+    required this.load,
+    this.number,
+    this.deletable = false,
+    this.onDelete,
+  });
 
   final int seconds;
   final Future<Uint8List> Function() load;
+
+  /// Its place, when there are several.
+  final int? number;
+
+  /// Shows the bin; [onDelete] is null while it cannot be used.
+  final bool deletable;
+  final VoidCallback? onDelete;
 
   @override
   ConsumerState<VoiceBar> createState() => _VoiceBarState();
@@ -296,18 +427,33 @@ class VoiceBar extends ConsumerStatefulWidget {
 enum _Play { idle, loading, playing, paused, failed }
 
 class _VoiceBarState extends ConsumerState<VoiceBar> {
+  late final _floor = ref.read(voiceFloorProvider);
   VoicePlayer? _player;
   final _subs = <StreamSubscription<void>>[];
   var _state = _Play.idle;
   var _at = Duration.zero;
 
   @override
+  void initState() {
+    super.initState();
+    _floor.addListener(_yield);
+  }
+
+  @override
   void dispose() {
+    _floor.removeListener(_yield);
     for (final s in _subs) {
       s.cancel();
     }
     _player?.dispose();
     super.dispose();
+  }
+
+  /// Another recording plays, or the microphone opens.
+  void _yield() {
+    if (_floor.value == this || _state != _Play.playing) return;
+    unawaited(_player?.pause());
+    setState(() => _state = _Play.paused);
   }
 
   Future<void> _tap() async {
@@ -319,13 +465,19 @@ class _VoiceBarState extends ConsumerState<VoiceBar> {
         await _player?.pause();
         if (mounted) setState(() => _state = _Play.paused);
       case _Play.paused:
+        _floor.value = this;
+        setState(() => _state = _Play.playing);
         await _player?.resume();
-        if (mounted) setState(() => _state = _Play.playing);
       case _Play.idle || _Play.failed:
+        _floor.value = this;
         setState(() => _state = _Play.loading);
         try {
           final bytes = await widget.load();
           if (!mounted) return;
+          // Something else was started while it loaded.
+          if (_floor.value != this) {
+            return setState(() => _state = _Play.idle);
+          }
           var p = _player;
           if (p == null) {
             p = _player = ref.read(voicePlayerProvider)();
@@ -340,8 +492,8 @@ class _VoiceBarState extends ConsumerState<VoiceBar> {
                 ),
               );
           }
+          setState(() => _state = _Play.playing);
           await p.play(bytes);
-          if (mounted) setState(() => _state = _Play.playing);
         } on Object {
           if (mounted) setState(() => _state = _Play.failed);
         }
@@ -358,85 +510,102 @@ class _VoiceBarState extends ConsumerState<VoiceBar> {
         : (_at.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
     final playing = _state == _Play.playing;
     final started = playing || _state == _Play.paused;
-    return Semantics(
-      button: true,
-      label: '${playing ? l.voicePause : l.voiceListen}, ${clock(total)}',
-      onTap: _tap,
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: _tap,
-          borderRadius: BorderRadius.circular(Radii.inner),
-          child: Ink(
-            padding: const EdgeInsets.all(Space.s),
-            decoration: BoxDecoration(
-              color: Palette.innerHigh,
-              borderRadius: BorderRadius.circular(Radii.inner),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Palette.ink,
+    final name = widget.number == null
+        ? ''
+        : '${l.voiceNumber(widget.number!)}, ';
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            label:
+                '$name${playing ? l.voicePause : l.voiceListen}, ${clock(total)}',
+            onTap: _tap,
+            excludeSemantics: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: _tap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.sm,
+                    vertical: Space.s,
                   ),
-                  child: _state == _Play.loading
-                      ? Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Palette.onInk,
-                          ),
-                        )
-                      : Icon(
-                          playing
-                              ? PhosphorIconsFill.pause
-                              : PhosphorIconsFill.play,
-                          size: 18,
-                          color: Palette.onInk,
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Palette.ink,
                         ),
-                ),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: _state == _Play.failed
-                      ? Text(
-                          l.voiceFailed,
-                          style: text.bodySmall?.copyWith(
-                            color: Palette.urgent,
-                          ),
-                        )
-                      : SizedBox(
-                          height: 28,
-                          child: CustomPaint(
-                            painter: _BarPainter(
-                              part,
-                              Palette.text,
-                              Palette.placeholder,
-                              seed: widget.seconds,
-                              rtl:
-                                  Directionality.of(context) ==
-                                  TextDirection.rtl,
-                            ),
-                          ),
+                        child: _state == _Play.loading
+                            ? Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Palette.onInk,
+                                ),
+                              )
+                            : Icon(
+                                playing
+                                    ? PhosphorIconsFill.pause
+                                    : PhosphorIconsFill.play,
+                                size: 18,
+                                color: Palette.onInk,
+                              ),
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Expanded(
+                        child: _state == _Play.failed
+                            ? Text(
+                                l.voiceFailed,
+                                style: text.bodySmall?.copyWith(
+                                  color: Palette.urgent,
+                                ),
+                              )
+                            : SizedBox(
+                                height: 28,
+                                child: CustomPaint(
+                                  painter: _BarPainter(
+                                    part,
+                                    Palette.text,
+                                    Palette.placeholder,
+                                    seed: widget.seconds + (widget.number ?? 0),
+                                    rtl:
+                                        Directionality.of(context) ==
+                                        TextDirection.rtl,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Text(
+                        clock(started ? _at : total),
+                        textDirection: TextDirection.ltr,
+                        style: text.labelMedium?.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                ),
-                const SizedBox(width: Space.sm),
-                Text(
-                  clock(started ? _at : total),
-                  textDirection: TextDirection.ltr,
-                  style: text.labelMedium?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: Space.xs),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+        if (widget.deletable)
+          IconButton(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            tooltip: widget.number == null
+                ? l.voiceDiscard
+                : '${l.voiceDiscard} (${widget.number})',
+            onPressed: widget.onDelete,
+            icon: const Icon(PhosphorIconsBold.trash, size: 20),
+            color: Palette.muted,
+          ),
+      ],
     );
   }
 }

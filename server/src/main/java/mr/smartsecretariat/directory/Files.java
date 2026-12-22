@@ -143,7 +143,7 @@ public class Files {
               me.inCabinet(f.hostId)
                   || !db.list(
                           Instruction.class,
-                          "where voice = ? and to_person_id = ?",
+                          "where recordings @> jsonb_build_array(jsonb_build_object('file', ?::text)) and to_person_id = ?",
                           PATH + id,
                           me.personId())
                       .isEmpty();

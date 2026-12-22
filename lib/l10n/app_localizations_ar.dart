@@ -4042,6 +4042,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceFailed => 'تعذّر تشغيل التسجيل. المس للمحاولة مجددًا.';
 
   @override
+  String get voiceAdd => 'إضافة تسجيل';
+
+  @override
+  String voiceNumber(int n) {
+    return 'التسجيل $n';
+  }
+
+  @override
+  String get voiceDeleted => 'حُذف التسجيل.';
+
+  @override
+  String voiceMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تسجيل آخر',
+      many: '$count تسجيلًا آخر',
+      few: '$count تسجيلات أخرى',
+      two: 'تسجيلان آخران',
+      one: 'تسجيل آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get instructionTitleOptional => 'تعليمات مكتوبة (اختياري)';
 
   @override

@@ -14,6 +14,9 @@ import '../app/staff.dart' show VoiceNote;
 /// limit.
 const maxVoiceSeconds = 180;
 
+/// Recordings in one instruction, as on the server.
+const maxRecordings = 10;
+
 /// The microphone, for spoken instructions.
 abstract interface class VoiceRecorder {
   /// False when the person refuses the microphone.
@@ -102,6 +105,14 @@ String soundMime(Uint8List b) {
   if (at(0, 'RIFF')) return 'audio/wav';
   return 'audio/webm';
 }
+
+/// Who may be heard now: the bar that plays, or nobody while the microphone
+/// is open. The others pause.
+final voiceFloorProvider = Provider((ref) {
+  final floor = ValueNotifier<Object?>(null);
+  ref.onDispose(floor.dispose);
+  return floor;
+});
 
 /// Plays one recording at a time.
 abstract interface class VoicePlayer {

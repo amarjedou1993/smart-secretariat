@@ -873,8 +873,10 @@ abstract final class DemoData {
         id: 'ins-d4',
         groupId: 'g-d4',
         title: '',
-        voice: 'demo:voice-1',
-        voiceSeconds: 6,
+        recordings: const [
+          (file: 'demo:voice-1', seconds: 6),
+          (file: 'demo:voice-2', seconds: 6),
+        ],
         toPersonId: 'p-be',
         toName: 'Brahim Ould Ely',
         fromName: 'Monsieur le Ministre',

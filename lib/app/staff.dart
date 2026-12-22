@@ -366,15 +366,18 @@ class StaffService {
     String? details,
     required InstructionPriority priority,
     DateTime? dueAt,
-    VoiceNote? voice,
+    List<VoiceNote> voices = const [],
   }) async {
     final now = _now();
     final host = _ref.read(hostIdProvider);
-    final recording = voice == null
-        ? null
-        : await _ref
-              .read(fileRepositoryProvider)
-              .storeVoice(voice.bytes, voice.mime, host);
+    // Stored once for all, before anyone is told of it.
+    final files = _ref.read(fileRepositoryProvider);
+    final recordings = await Future.wait([
+      for (final v in voices)
+        files
+            .storeVoice(v.bytes, v.mime, host)
+            .then((file) => (file: file, seconds: v.seconds)),
+    ]);
     final group = 'g-${now.microsecondsSinceEpoch}';
     _ref
         .read(auditProvider)
@@ -397,8 +400,7 @@ class StaffService {
           priority: priority,
           dueAt: dueAt,
           createdAt: now,
-          voice: recording,
-          voiceSeconds: voice?.seconds,
+          recordings: recordings,
         ),
     ]);
   }

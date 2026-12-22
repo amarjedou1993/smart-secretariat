@@ -72,8 +72,9 @@ After a wanted change: `./mvnw test -Dtest=OpenApiTest -Dopenapi.write=true`.
 - **Speeches:** `POST /api/files?kind=speech`, then `POST /api/speeches`. The
   highest `number` is the current version. With `speechWanted`, the writer and
   the secretary are told 30 minutes before the event if it is missing.
-- **Voice instructions:** `POST /api/files?kind=voice`, then `voice` and
-  `voiceSeconds` in `POST /api/instructions`; the title becomes optional.
+- **Voice instructions:** `POST /api/files?kind=voice` for each recording,
+  then `recordings` (`file`, `seconds`, ten at most, in order) in
+  `POST /api/instructions`; the title becomes optional.
 - **« Faire venir »:** `GET /api/summons/targets` gives the buttons,
   `POST /api/summons/call` rings (without `personId`: the head's own secretary).
 - **Reminders:** a `reminders` message `reminderMinutes` before each event, then

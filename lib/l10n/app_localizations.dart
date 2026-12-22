@@ -7019,6 +7019,30 @@ abstract class AppLocalizations {
   /// **'Enregistrement illisible. Touchez pour réessayer.'**
   String get voiceFailed;
 
+  /// No description provided for @voiceAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un enregistrement'**
+  String get voiceAdd;
+
+  /// No description provided for @voiceNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement {n}'**
+  String voiceNumber(int n);
+
+  /// No description provided for @voiceDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement effacé.'**
+  String get voiceDeleted;
+
+  /// No description provided for @voiceMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 autre enregistrement} other{{count} autres enregistrements}}'**
+  String voiceMore(int count);
+
   /// No description provided for @instructionTitleOptional.
   ///
   /// In fr, this message translates to:
