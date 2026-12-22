@@ -190,7 +190,7 @@ class EmptyState extends StatelessWidget {
   final String? action;
   final VoidCallback? onAction;
 
-  /// A warm scene instead of the icon (see empty_art.dart).
+  /// Adds a meaning badge to the illustration (see empty_art.dart).
   final EmptyArt? art;
 
   @override
@@ -209,18 +209,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (art != null)
-            EmptyIllustration(art!)
-          else
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Palette.inner,
-              ),
-              child: Icon(icon, color: Palette.muted, size: 36),
-            ),
+          EmptySpot(icon: icon, art: art),
           const SizedBox(height: Space.l),
           Text(
             lines.first,
