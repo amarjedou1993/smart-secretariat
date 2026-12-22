@@ -4,6 +4,7 @@ import java.time.Instant;
 import mr.smartsecretariat.common.Table;
 import mr.smartsecretariat.security.Office;
 
+/** kind visit: someone is received, and has a category. Otherwise visitorName is the event's title. */
 @Table("appointments")
 public record Appointment(
     String id,
@@ -21,7 +22,20 @@ public record Appointment(
     String audienceId,
     boolean onWall,
     String seriesId,
+    Kind kind,
+    boolean urgent,
+    String categoryDetail,
+    String notes,
+    boolean speechWanted,
     long version) {
+  public enum Kind {
+    visit,
+    mission,
+    protocol,
+    ceremony,
+    outsideMeeting
+  }
+
   public enum Status {
     scheduled,
     done,

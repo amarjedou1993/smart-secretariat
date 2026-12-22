@@ -1,6 +1,8 @@
 package mr.smartsecretariat.staff;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -17,6 +19,7 @@ import mr.smartsecretariat.common.Db;
 import mr.smartsecretariat.common.Now;
 import mr.smartsecretariat.common.Table;
 import mr.smartsecretariat.common.Text;
+import mr.smartsecretariat.directory.Files;
 import mr.smartsecretariat.directory.Person;
 import mr.smartsecretariat.live.Changed;
 import mr.smartsecretariat.security.Office;
@@ -39,12 +42,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class Instructions {
   private final Db db;
   private final Now now;
+  private final Files files;
   private final Audit audit;
   private final ApplicationEventPublisher events;
 
-  public Instructions(Db db, Now now, Audit audit, ApplicationEventPublisher events) {
+  public Instructions(
+      Db db, Now now, Files files, Audit audit, ApplicationEventPublisher events) {
     this.db = db;
     this.now = now;
+    this.files = files;
     this.audit = audit;
     this.events = events;
   }
@@ -71,6 +77,7 @@ public class Instructions {
   private static final Set<Status> REPORTS =
       Set.of(Status.acknowledged, Status.inProgress, Status.blocked, Status.done);
 
+  /** voice: the recording. title may then be null. */
   @Table("instructions")
   public record Instruction(
       String id,
@@ -88,15 +95,20 @@ public class Instructions {
       String progressNote,
       String reviewNote,
       Instant updatedAt,
+      String voice,
+      Integer voiceSeconds,
       long version) {}
 
+  /** voice: the address given by POST /api/files?kind=voice, with its length. A title or a voice. */
   public record Form(
       @NotNull Office hostId,
       @NotEmpty @Size(max = 200) Set<@NotBlank String> toPersonIds,
-      @NotBlank @Size(max = 500) String title,
+      @Size(max = 500) String title,
       @Size(max = 5000) String details,
       @NotNull Priority priority,
-      Instant dueAt) {}
+      Instant dueAt,
+      String voice,
+      @Min(1) @Max(600) Integer voiceSeconds) {}
 
   public record Report(@NotNull Status status, @Size(max = 2000) String note) {}
 
@@ -123,6 +135,10 @@ public class Instructions {
   @PostMapping
   public List<Instruction> send(@AuthenticationPrincipal User me, @Valid @RequestBody Form f) {
     me.mustBeInCabinet(f.hostId());
+    var title = Text.clean(f.title());
+    var voice = files.check(f.voice(), Files.Kind.voice, f.hostId());
+    if (title == null && voice == null) throw ApiException.invalid("invalid");
+    if ((voice == null) != (f.voiceSeconds() == null)) throw ApiException.invalid("invalid");
     var group = Text.id();
     var out = new ArrayList<Instruction>();
     for (var personId : f.toPersonIds()) {
@@ -136,7 +152,7 @@ public class Instructions {
                   Text.id(),
                   f.hostId(),
                   group,
-                  f.title().strip(),
+                  title,
                   Text.clean(f.details()),
                   p.id(),
                   p.fullName(),
@@ -148,13 +164,15 @@ public class Instructions {
                   null,
                   null,
                   null,
+                  voice,
+                  f.voiceSeconds(),
                   0)));
     }
     audit.record(
         me,
         AuditAction.instructionSent,
         out.stream().map(Instruction::toName).collect(Collectors.joining(", ")),
-        f.title().strip());
+        title);
     out.forEach(this::changed);
     return out;
   }

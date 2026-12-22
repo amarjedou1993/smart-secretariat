@@ -2,7 +2,9 @@ package mr.smartsecretariat.staff;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import mr.smartsecretariat.common.ApiException;
@@ -13,6 +15,7 @@ import mr.smartsecretariat.live.Changed;
 import mr.smartsecretariat.security.Office;
 import mr.smartsecretariat.security.User;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,29 +48,38 @@ public class PresenceController {
 
   /** id: a person, or an office ("office:minister") for its head's switch. */
   @Table("presence")
-  record Row(String id, Presence status, Instant updatedAt) {}
+  record Row(String id, Presence status, Instant updatedAt, Instant until) {}
 
   public record Status(@NotNull Presence status) {}
 
-  public record Availability(boolean available) {}
+  /** "Ne pas déranger" is available: false; until (at most a day) ends it by itself. */
+  public record Availability(boolean available, Instant until) {}
 
-  /** people: personId to status, absent when never set. offices: is its head available? */
-  public record All(Map<String, Presence> people, Map<Office, Boolean> offices) {}
+  /** people: personId to status, absent when never set. offices: is its head available? until: when not. */
+  public record All(Map<String, Presence> people, Map<Office, Boolean> offices, Map<Office, Instant> until) {}
 
   @GetMapping
   @Transactional(readOnly = true)
   public All all() {
     var rows =
-        db.list(Row.class, "").stream().collect(Collectors.toMap(Row::id, Row::status));
-    var offices = new java.util.EnumMap<Office, Boolean>(Office.class);
-    for (var o : Office.values()) offices.put(o, rows.remove(key(o)) != Presence.away);
-    return new All(rows, offices);
+        db.list(Row.class, "where until is null or until > ?", now.instant()).stream()
+            .collect(Collectors.toMap(Row::id, r -> r));
+    var offices = new EnumMap<Office, Boolean>(Office.class);
+    var until = new EnumMap<Office, Instant>(Office.class);
+    for (var o : Office.values()) {
+      var r = rows.remove(key(o));
+      offices.put(o, r == null || r.status != Presence.away);
+      if (r != null && r.until != null) until.put(o, r.until);
+    }
+    var people =
+        rows.values().stream().collect(Collectors.toMap(Row::id, Row::status));
+    return new All(people, offices, until);
   }
 
   @PutMapping("/mine")
   public void set(@AuthenticationPrincipal User me, @Valid @RequestBody Status body) {
     if (me.personId() == null) throw ApiException.forbidden();
-    save(me.personId(), body.status());
+    save(me.personId(), body.status(), null);
   }
 
   /** Only the head of the office decides. */
@@ -77,15 +89,29 @@ public class PresenceController {
       @PathVariable Office office,
       @RequestBody Availability body) {
     me.mustHead(office);
-    save(key(office), body.available() ? Presence.office : Presence.away);
+    var until = body.available() ? null : body.until();
+    var at = now.instant();
+    if (until != null && !(until.isAfter(at) && until.isBefore(at.plus(Duration.ofDays(1))))) {
+      throw ApiException.invalid("invalid");
+    }
+    save(key(office), body.available() ? Presence.office : Presence.away, until);
+  }
+
+  /** The time is up: every screen is told. */
+  @Scheduled(initialDelayString = "${smartsec.watch-delay:15s}", fixedDelayString = "15s")
+  public void watch() {
+    db.sql("delete from presence where until <= ? returning id", now.instant())
+        .query(String.class)
+        .list()
+        .forEach(id -> events.publishEvent(Changed.forAll("presence", id)));
   }
 
   private static String key(Office o) {
     return "office:" + o;
   }
 
-  private void save(String id, Presence p) {
-    db.upsert(new Row(id, p, now.instant()), "id");
+  private void save(String id, Presence p, Instant until) {
+    db.upsert(new Row(id, p, now.instant(), until), "id");
     events.publishEvent(Changed.forAll("presence", id));
   }
 }

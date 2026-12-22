@@ -91,6 +91,8 @@ public class Visits {
       String registeredBy,
       String photo,
       List<Member> delegation,
+      boolean urgent,
+      String categoryDetail,
       long version) {}
 
   public record Form(
@@ -98,6 +100,8 @@ public class Visits {
       @NotBlank @Size(max = 200) String visitorName,
       @Size(max = 200) String organisation,
       @NotBlank String categoryId,
+      @Size(max = 200) String categoryDetail,
+      boolean urgent,
       @Size(max = 500) String purpose,
       String appointmentId,
       String photo,
@@ -178,6 +182,8 @@ public class Visits {
                 me.uid(),
                 files.check(f.photo(), Files.Kind.visit, f.hostId()),
                 f.delegation() == null ? List.of() : f.delegation(),
+                f.urgent(),
+                category.detail(f.categoryDetail()),
                 0));
     queue.add(place, v);
     number(queue);

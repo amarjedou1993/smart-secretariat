@@ -20,10 +20,13 @@ public enum Role {
   /** The Secretary General's own secretary. */
   sgSecretariat,
   /** The lobby's TV: sees the wall screen and nothing else. */
-  wallScreen;
+  wallScreen,
+  /** "Directeur de Cabinet": coordinates the Minister's office. */
+  cabinetDirector;
 
   private static final Set<Role> STAFF =
-      Set.of(secretaryGeneral, director, deputyDirector, adviser, chargeDeMission);
+      Set.of(
+          secretaryGeneral, director, deputyDirector, adviser, chargeDeMission, cabinetDirector);
 
   /** Heads an office. */
   public boolean isPrincipal() {

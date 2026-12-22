@@ -188,18 +188,7 @@ class PermissionsTest extends ApiTest {
   }
 
   private String upload(App app, String kind, String host, byte[] bytes, int expected) {
-    var head =
-        "--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"p.png\"\r\nContent-Type: image/png\r\n\r\n";
-    var out = new ByteArrayOutputStream();
-    out.writeBytes(head.getBytes());
-    out.writeBytes(bytes);
-    out.writeBytes("\r\n--b--\r\n".getBytes());
-    var r =
-        send(
-            "POST",
-            "/api/files?kind=" + kind + (host == null ? "" : "&hostId=" + host),
-            out.toByteArray(),
-            "Content-Type", "multipart/form-data; boundary=b", "Authorization", "Bearer " + app.token);
+    var r = upload(app, kind, host, bytes);
     assertThat(r.status()).as(() -> r.body().toString()).isEqualTo(expected);
     return r.text("url");
   }

@@ -105,6 +105,8 @@ public class Meetings {
       List<String> organIds,
       List<Contact> guests,
       String requestId,
+      boolean urgent,
+      boolean speechWanted,
       long version) {
     Set<String> inviteeIds() {
       return invitees.stream().map(Invitee::personId).collect(Collectors.toSet());
@@ -122,6 +124,8 @@ public class Meetings {
       @NotNull @Size(max = 200) Set<@NotBlank String> inviteeIds,
       @NotNull @Size(max = 50) List<@NotBlank String> organIds,
       @NotNull @Valid @Size(max = 200) List<Contact> guests,
+      boolean urgent,
+      boolean speechWanted,
       long version) {}
 
   public record Answer(@NotNull Response response, @Size(max = 200) String delegate) {}
@@ -135,7 +139,7 @@ public class Meetings {
   @GetMapping
   @Transactional(readOnly = true)
   public List<Meeting> office(@AuthenticationPrincipal User me, @RequestParam Office hostId) {
-    me.mustBeInCabinet(hostId);
+    User.must(me.readsAgenda(hostId));
     // The 300 latest, soonest first.
     return db
         .list(Meeting.class, "where host_id = ? order by start desc limit 300", hostId)
@@ -182,6 +186,8 @@ public class Meetings {
                 f.organIds(),
                 f.guests(),
                 requestId,
+                f.urgent(),
+                f.speechWanted(),
                 0));
     audit.record(me, AuditAction.meetingConvened, m.title, null);
     return changed(m, Set.of());
@@ -203,6 +209,8 @@ public class Meetings {
             .set("invitees", invite(f.inviteeIds(), before.invitees))
             .set("organIds", f.organIds())
             .set("guests", f.guests())
+            .set("urgent", f.urgent())
+            .set("speechWanted", f.speechWanted())
             .run();
     audit.record(me, AuditAction.meetingEdited, m.title, null);
     // Those no longer invited must see it disappear.
@@ -287,7 +295,9 @@ public class Meetings {
                       text,
                       m.title,
                       Instructions.Priority.normal,
-                      body.dueAt()))
+                      body.dueAt(),
+                      null,
+                      null))
               .getFirst()
               .id();
     }
@@ -340,6 +350,7 @@ public class Meetings {
   private Meeting changed(Meeting m, Set<String> alsoTo) {
     events.publishEvent(
         Changed.forCabinet("meetings", m.hostId, m.id)
+            .or(u -> u.seesCalendar(m.hostId))
             .orPeople(m.inviteeIds())
             .orPeople(alsoTo));
     return m;

@@ -40,6 +40,9 @@ abstract class ApiTest {
   static final String SG_DESK = "secretariat.sg@demo.mr";
   static final String HERITAGE = "directeur@demo.mr";
   static final String ARTS = "directeur.arts@demo.mr";
+  static final String CABINET = "cabinet@demo.mr";
+  static final String PROTOCOL = "protocole@demo.mr";
+  static final String WRITER = "discours@demo.mr";
   static final String RECEPTION = "accueil@demo.mr";
   static final String WALL = "ecran@demo.mr";
 
@@ -58,7 +61,8 @@ abstract class ApiTest {
             """
             truncate files, photo_requests, people, directorates, organs, accounts, enrolment_codes,
               devices, sessions, appointments, visits, notices, summons, presence, audiences,
-              instructions, folders, meetings, calls, call_candidates, settings cascade
+              instructions, folders, meetings, calls, call_candidates, settings, grants, speeches,
+              folder_steps, reminders_sent, preferences, layouts cascade
             """)
         .update();
     var counts = throttle.getClass().getDeclaredField("counts");
@@ -192,6 +196,19 @@ abstract class ApiTest {
     }
   }
 
+  Reply upload(App app, String kind, String host, byte[] bytes) {
+    var out = new java.io.ByteArrayOutputStream();
+    out.writeBytes(
+        "--b\r\nContent-Disposition: form-data; name=\"file\"; filename=\"f\"\r\n\r\n".getBytes());
+    out.writeBytes(bytes);
+    out.writeBytes("\r\n--b--\r\n".getBytes());
+    return send(
+        "POST",
+        "/api/files?kind=" + kind + (host == null ? "" : "&hostId=" + host),
+        out.toByteArray(),
+        "Content-Type", "multipart/form-data; boundary=b", "Authorization", "Bearer " + app.token);
+  }
+
   // ---- Common records ------------------------------------------------------------
 
   String today() {
@@ -203,15 +220,31 @@ abstract class ApiTest {
   }
 
   Map<String, Object> appointment(String host, String name, Instant start) {
-    return new java.util.HashMap<>(
-        Map.of(
-            "hostId", host, "visitorName", name, "categoryId", "diplomat", "start", start,
-            "minutes", 30, "onWall", false, "version", 0));
+    var form = new java.util.HashMap<String, Object>();
+    form.putAll(Map.of("hostId", host, "visitorName", name, "categoryId", "diplomat"));
+    form.putAll(Map.of("start", start, "minutes", 30, "onWall", false, "version", 0));
+    form.putAll(Map.of("kind", "visit", "urgent", false, "speechWanted", false));
+    return form;
+  }
+
+  Map<String, Object> event(String host, String kind, String title, Instant start) {
+    var form = appointment(host, title, start);
+    form.remove("categoryId");
+    form.put("kind", kind);
+    return form;
+  }
+
+  Map<String, Object> meeting(String host, String title, Instant start, String... people) {
+    var form = new java.util.HashMap<String, Object>();
+    form.putAll(Map.of("hostId", host, "title", title, "start", start, "minutes", 60));
+    form.putAll(Map.of("inviteeIds", java.util.List.of(people), "organIds", java.util.List.of()));
+    form.putAll(Map.of("guests", java.util.List.of(), "urgent", false, "speechWanted", false, "version", 0));
+    return form;
   }
 
   Map<String, Object> visitor(String host, String name, String category) {
     return new java.util.HashMap<>(
-        Map.of("hostId", host, "visitorName", name, "categoryId", category));
+        Map.of("hostId", host, "visitorName", name, "categoryId", category, "urgent", false));
   }
 
   Map<String, Object> folder(String host, String directorate) {

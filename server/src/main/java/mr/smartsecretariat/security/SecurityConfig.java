@@ -86,7 +86,7 @@ class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/actuator/health")
                     .permitAll()
-                    .requestMatchers("/api/accounts/**", "/api/audit/**")
+                    .requestMatchers("/api/accounts/**", "/api/audit/**", "/api/grants/**")
                     .hasRole(Role.superAdmin.name())
                     // All the lobby's TV may reach.
                     .requestMatchers(

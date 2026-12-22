@@ -17,7 +17,9 @@ import mr.smartsecretariat.common.ApiException;
 import mr.smartsecretariat.common.Db;
 import mr.smartsecretariat.common.Now;
 import mr.smartsecretariat.common.Text;
+import mr.smartsecretariat.directory.Directory.VisitorCategory;
 import mr.smartsecretariat.live.Changed;
+import mr.smartsecretariat.reception.Appointment.Kind;
 import mr.smartsecretariat.reception.Appointment.Status;
 import mr.smartsecretariat.security.Office;
 import mr.smartsecretariat.security.Role;
@@ -43,29 +45,44 @@ public class Agenda {
 
   private final Db db;
   private final Now now;
+  private final SharedAgenda calendar;
   private final Notices notices;
   private final Audit audit;
   private final ApplicationEventPublisher events;
 
   public Agenda(
-      Db db, Now now, Notices notices, Audit audit, ApplicationEventPublisher events) {
+      Db db,
+      Now now,
+      SharedAgenda calendar,
+      Notices notices,
+      Audit audit,
+      ApplicationEventPublisher events) {
     this.db = db;
     this.now = now;
+    this.calendar = calendar;
     this.notices = notices;
     this.audit = audit;
     this.events = events;
   }
 
-  /** hostId counts at creation only; version at modification only. */
+  /**
+   * hostId counts at creation only; version at modification only. A visit needs a categoryId;
+   * any other kind is an event, and visitorName its title. Only the office decides onWall.
+   */
   public record Form(
       @NotNull Office hostId,
       @NotBlank @Size(max = 200) String visitorName,
       @Size(max = 200) String organisation,
-      @NotBlank @Size(max = 64) String categoryId,
+      @Size(max = 64) String categoryId,
+      @Size(max = 200) String categoryDetail,
+      @NotNull Kind kind,
+      boolean urgent,
       @Size(max = 500) String subject,
       @Size(max = 200) String location,
       @NotNull Instant start,
       @Min(5) @Max(1440) int minutes,
+      @Size(max = 5000) String notes,
+      boolean speechWanted,
       boolean onWall,
       long version) {}
 
@@ -92,7 +109,7 @@ public class Agenda {
       if (from.isBefore(now.startOfToday())) from = now.startOfToday();
       if (to.isAfter(now.endOfToday())) to = now.endOfToday();
     } else {
-      me.mustBeInCabinet(hostId);
+      User.must(me.readsAgenda(hostId));
     }
     checkRange(from, to);
     return db.list(
@@ -111,7 +128,7 @@ public class Agenda {
 
   @PostMapping
   public Appointment add(@AuthenticationPrincipal User me, @Valid @RequestBody Form f) {
-    me.mustBeInCabinet(f.hostId());
+    User.must(SharedAgenda.mayAdd(me, f.hostId(), f.kind()));
     var a = insert(me, f, f.start(), null);
     audit.record(me, AuditAction.appointmentSaved, a.visitorName(), null);
     notices.agendaChanged(me, a, Notices.Kind.added, a.start(), null);
@@ -123,7 +140,7 @@ public class Agenda {
   public List<Appointment> addSeries(
       @AuthenticationPrincipal User me, @Valid @RequestBody Series s) {
     var f = s.appointment();
-    me.mustBeInCabinet(f.hostId());
+    User.must(SharedAgenda.mayAdd(me, f.hostId(), f.kind()));
     var seriesId = Text.id();
     var all = new ArrayList<Appointment>();
     for (var start : s.starts().stream().distinct().sorted().toList()) {
@@ -136,13 +153,14 @@ public class Agenda {
   }
 
   private Appointment insert(User me, Form f, Instant start, String seriesId) {
+    var category = category(f);
     return insert(
         new Appointment(
             Text.id(),
             f.hostId(),
             f.visitorName().strip(),
             Text.clean(f.organisation()),
-            f.categoryId(),
+            category.id,
             Text.clean(f.subject()),
             Text.clean(f.location()),
             start,
@@ -151,9 +169,25 @@ public class Agenda {
             null,
             me.uid(),
             null,
-            f.onWall(),
+            f.onWall() && me.inCabinet(f.hostId()),
             seriesId,
+            f.kind(),
+            f.urgent(),
+            category.detail,
+            Text.clean(f.notes()),
+            f.speechWanted(),
             0));
+  }
+
+  private record Category(String id, String detail) {}
+
+  private Category category(Form f) {
+    if (f.kind() != Kind.visit) return new Category(null, null);
+    var id = Text.clean(f.categoryId());
+    if (id == null) throw ApiException.invalid("wrong-category");
+    return new Category(
+        id,
+        db.find(VisitorCategory.class, id).map(c -> c.detail(f.categoryDetail())).orElse(null));
   }
 
   /** Also used when an audience request is accepted. */
@@ -172,15 +206,17 @@ public class Agenda {
       @Valid @RequestBody Form f) {
     var before = mine(me, id);
     if (before.status() != Status.scheduled) throw ApiException.wrongState();
+    User.must(SharedAgenda.mayAdd(me, before.hostId(), f.kind()));
+    var onWall = me.inCabinet(before.hostId()) ? f.onWall() : before.onWall();
     var moved = !before.start().equals(f.start());
     var a =
-        details(id, f)
+        details(id, f, onWall)
             .ifVersion(f.version())
             .set("start", f.start())
             .set("rescheduledFrom", moved ? before.start() : before.rescheduledFrom())
             .run();
     if (scope == Scope.later) {
-      for (var s : laterOf(before)) if (!s.id().equals(id)) changed(details(s.id(), f).run());
+      for (var s : laterOf(before)) if (!s.id().equals(id)) changed(details(s.id(), f, onWall).run());
     }
     audit.record(me, AuditAction.appointmentSaved, a.visitorName(), null);
     if (moved) {
@@ -190,15 +226,21 @@ public class Agenda {
     return a;
   }
 
-  private Db.Change<Appointment> details(String id, Form f) {
+  private Db.Change<Appointment> details(String id, Form f, boolean onWall) {
+    var category = category(f);
     return db.update(Appointment.class, id)
         .set("visitorName", f.visitorName().strip())
         .set("organisation", Text.clean(f.organisation()))
-        .set("categoryId", f.categoryId())
+        .set("categoryId", category.id)
+        .set("categoryDetail", category.detail)
+        .set("kind", f.kind())
+        .set("urgent", f.urgent())
+        .set("notes", Text.clean(f.notes()))
+        .set("speechWanted", f.speechWanted())
         .set("subject", Text.clean(f.subject()))
         .set("location", Text.clean(f.location()))
         .set("minutes", f.minutes())
-        .set("onWall", f.onWall());
+        .set("onWall", onWall);
   }
 
   @PostMapping("/{id}/reschedule")
@@ -278,14 +320,15 @@ public class Agenda {
 
   private Appointment mine(User me, String id) {
     var a = db.get(Appointment.class, id);
-    if (!me.inCabinet(a.hostId())) throw ApiException.notFound();
+    if (!calendar.visible(me, SharedAgenda.Event.of(a))) throw ApiException.notFound();
+    User.must(calendar.mayChange(me, a.hostId(), a.kind(), a.createdBy()));
     return a;
   }
 
   private void changed(Appointment a) {
     events.publishEvent(
         Changed.forCabinet("appointments", a.hostId(), a.id())
-            .or(u -> u.role() == Role.reception));
+            .or(u -> u.role() == Role.reception || u.seesCalendar(a.hostId())));
     events.publishEvent(Wall.CHANGED);
   }
 }

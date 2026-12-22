@@ -7,12 +7,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import mr.smartsecretariat.common.ApiException;
 import mr.smartsecretariat.common.Db;
 import mr.smartsecretariat.common.Table;
 import mr.smartsecretariat.live.Changed;
 import mr.smartsecretariat.security.User;
+import mr.smartsecretariat.staff.Preferences.AlertType;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,7 +68,7 @@ public class SettingsController {
       @Min(1) @Max(31) int day,
       boolean hijri) {}
 
-  /** protocolDays null means the calendar built into the apps. Times are minutes after midnight. */
+  /** null means what is built into the apps: protocolDays, and the sound of an alert not in sounds. Times are minutes after midnight. */
   public record AppSettings(
       @NotBlank @Size(max = 200) String ministryFr,
       @NotBlank @Size(max = 200) String ministryAr,
@@ -77,7 +79,8 @@ public class SettingsController {
       @Min(0) @Max(1439) int prayerStart,
       @Min(0) @Max(1439) int prayerEnd,
       @Min(-2) @Max(2) int hijriAdjust,
-      @Valid @Size(max = 400) List<ProtocolDay> protocolDays) {
+      @Valid @Size(max = 400) List<ProtocolDay> protocolDays,
+      Map<@NotNull AlertType, @NotBlank @Size(max = 40) String> sounds) {
     static final AppSettings DEFAULT =
         new AppSettings(
             "Ministère de la Culture",
@@ -89,6 +92,7 @@ public class SettingsController {
             13 * 60 + 30,
             15 * 60,
             0,
+            null,
             null);
   }
 

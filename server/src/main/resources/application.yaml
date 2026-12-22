@@ -5,8 +5,8 @@ spring:
     username: ${SMARTSEC_DB_USER:smartsec}
     password: ${SMARTSEC_DB_PASSWORD:}
   servlet.multipart:
-    max-file-size: 8MB
-    max-request-size: 9MB
+    max-file-size: 25MB
+    max-request-size: 26MB
   jackson.deserialization.fail-on-unknown-properties: true
   mvc.problemdetails.enabled: true
 server:

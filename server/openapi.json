@@ -206,6 +206,127 @@
         }
       }
     },
+    "/api/preferences" : {
+      "get" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "mine",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Choices"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "save_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Choices"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Choices"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/preferences/layouts/{screen}" : {
+      "get" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "layout",
+        "parameters" : [ {
+          "name" : "screen",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boxes"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "saveLayout",
+        "parameters" : [ {
+          "name" : "screen",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Boxes"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Boxes"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "preferences" ],
+        "operationId" : "resetLayout",
+        "parameters" : [ {
+          "name" : "screen",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        }
+      }
+    },
     "/api/photo-requests/mine" : {
       "get" : {
         "tags" : [ "directory" ],
@@ -364,7 +485,7 @@
     "/api/meetings/{id}" : {
       "put" : {
         "tags" : [ "meetings" ],
-        "operationId" : "save_1",
+        "operationId" : "save_2",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -397,10 +518,49 @@
         }
       }
     },
+    "/api/grants/{personId}" : {
+      "put" : {
+        "tags" : [ "grants" ],
+        "operationId" : "save_3",
+        "parameters" : [ {
+          "name" : "personId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GrantsForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PersonGrant"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/folders/{id}" : {
       "put" : {
         "tags" : [ "folders" ],
-        "operationId" : "save_2",
+        "operationId" : "save_4",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -472,7 +632,7 @@
     "/api/appointments/{id}" : {
       "put" : {
         "tags" : [ "agenda" ],
-        "operationId" : "save_3",
+        "operationId" : "save_5",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -928,6 +1088,90 @@
         }
       }
     },
+    "/api/summons/call" : {
+      "post" : {
+        "tags" : [ "summons" ],
+        "operationId" : "call",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Call"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Summon"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/speeches" : {
+      "get" : {
+        "tags" : [ "speeches" ],
+        "operationId" : "office",
+        "parameters" : [ {
+          "name" : "hostId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Speech"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "speeches" ],
+        "operationId" : "add",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpeechesForm"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Speech"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/photo-requests/{personId}/approve" : {
       "post" : {
         "tags" : [ "directory" ],
@@ -1107,7 +1351,7 @@
     "/api/meetings" : {
       "get" : {
         "tags" : [ "meetings" ],
-        "operationId" : "office",
+        "operationId" : "office_1",
         "parameters" : [ {
           "name" : "hostId",
           "in" : "query",
@@ -1470,7 +1714,7 @@
     "/api/folders" : {
       "get" : {
         "tags" : [ "folders" ],
-        "operationId" : "office_1",
+        "operationId" : "office_2",
         "parameters" : [ {
           "name" : "hostId",
           "in" : "query",
@@ -1725,7 +1969,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "portrait", "visit", "folder" ]
+            "enum" : [ "portrait", "visit", "folder", "speech", "voice" ]
           }
         }, {
           "name" : "hostId",
@@ -2118,7 +2362,7 @@
     "/api/audiences" : {
       "get" : {
         "tags" : [ "audiences" ],
-        "operationId" : "office_2",
+        "operationId" : "office_3",
         "parameters" : [ {
           "name" : "hostId",
           "in" : "query",
@@ -2414,7 +2658,7 @@
       },
       "post" : {
         "tags" : [ "agenda" ],
-        "operationId" : "add",
+        "operationId" : "add_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2691,10 +2935,31 @@
         }
       }
     },
+    "/api/summons/targets" : {
+      "get" : {
+        "tags" : [ "summons" ],
+        "operationId" : "targets",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Target"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/summons/mine" : {
       "get" : {
         "tags" : [ "summons" ],
-        "operationId" : "mine",
+        "operationId" : "mine_1",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -2725,6 +2990,27 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/StaffCategory"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reminders" : {
+      "get" : {
+        "tags" : [ "reminders" ],
+        "operationId" : "mine_2",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Reminder"
                   }
                 }
               }
@@ -2775,7 +3061,7 @@
     "/api/notices" : {
       "get" : {
         "tags" : [ "notices" ],
-        "operationId" : "mine_1",
+        "operationId" : "mine_3",
         "parameters" : [ {
           "name" : "hostId",
           "in" : "query",
@@ -2803,10 +3089,31 @@
         }
       }
     },
+    "/api/notices/personal" : {
+      "get" : {
+        "tags" : [ "notices" ],
+        "operationId" : "personal",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Notice"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/meetings/mine" : {
       "get" : {
         "tags" : [ "meetings" ],
-        "operationId" : "mine_2",
+        "operationId" : "mine_4",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -2827,7 +3134,7 @@
     "/api/instructions/mine" : {
       "get" : {
         "tags" : [ "instructions" ],
-        "operationId" : "mine_3",
+        "operationId" : "mine_5",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -2845,10 +3152,60 @@
         }
       }
     },
+    "/api/grants" : {
+      "get" : {
+        "tags" : [ "grants" ],
+        "operationId" : "all_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PersonGrant"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/folders/{id}/history" : {
+      "get" : {
+        "tags" : [ "folders" ],
+        "operationId" : "history",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Step"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/folders/mine" : {
       "get" : {
         "tags" : [ "folders" ],
-        "operationId" : "mine_4",
+        "operationId" : "mine_6",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -2885,7 +3242,7 @@
               "*/*" : {
                 "schema" : {
                   "type" : "string",
-                  "format" : "byte"
+                  "format" : "binary"
                 }
               }
             }
@@ -2917,7 +3274,7 @@
     "/api/devices" : {
       "get" : {
         "tags" : [ "devices" ],
-        "operationId" : "all_1",
+        "operationId" : "all_2",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -2954,6 +3311,52 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/VoiceCall"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calendar" : {
+      "get" : {
+        "tags" : [ "shared-agenda" ],
+        "operationId" : "calendar",
+        "parameters" : [ {
+          "name" : "hostId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SharedEvent"
+                  }
                 }
               }
             }
@@ -3022,7 +3425,7 @@
     "/api/audiences/mine" : {
       "get" : {
         "tags" : [ "audiences" ],
-        "operationId" : "mine_5",
+        "operationId" : "mine_7",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -3043,7 +3446,7 @@
     "/api/accounts" : {
       "get" : {
         "tags" : [ "accounts" ],
-        "operationId" : "all_2",
+        "operationId" : "all_3",
         "responses" : {
           "200" : {
             "description" : "OK",
@@ -3057,6 +3460,25 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/speeches/{id}" : {
+      "delete" : {
+        "tags" : [ "speeches" ],
+        "operationId" : "remove",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
           }
         }
       }
@@ -3116,7 +3538,7 @@
     "/api/devices/{id}" : {
       "delete" : {
         "tags" : [ "devices" ],
-        "operationId" : "remove",
+        "operationId" : "remove_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -3190,9 +3612,12 @@
           },
           "notifySecretariatOnReschedule" : {
             "type" : "boolean"
+          },
+          "needsDetail" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "alert", "bypassDoNotDisturb", "nameAr", "nameFr", "notifySecretariatOnReschedule", "priority", "sound" ]
+        "required" : [ "alert", "bypassDoNotDisturb", "nameAr", "nameFr", "needsDetail", "notifySecretariatOnReschedule", "priority", "sound" ]
       },
       "StaffCategory" : {
         "type" : "object",
@@ -3282,6 +3707,12 @@
             },
             "maxItems" : 400,
             "minItems" : 0
+          },
+          "sounds" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         },
         "required" : [ "hijriAdjust", "ministryAr", "ministryFr", "modulesOff", "prayerEnd", "prayerStart", "reminderMinutes", "rooms", "voice" ]
@@ -3330,6 +3761,10 @@
         "properties" : {
           "available" : {
             "type" : "boolean"
+          },
+          "until" : {
+            "type" : "string",
+            "format" : "date-time"
           }
         },
         "required" : [ "available" ]
@@ -3343,6 +3778,46 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "Choices" : {
+        "type" : "object",
+        "properties" : {
+          "sounds" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "sounds" ]
+      },
+      "Box" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9_-]{1,40}"
+          },
+          "hidden" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "hidden", "id" ]
+      },
+      "Boxes" : {
+        "type" : "object",
+        "properties" : {
+          "boxes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Box"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "boxes" ]
       },
       "NewPhoto" : {
         "type" : "object",
@@ -3396,10 +3871,14 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "directorateId" : {
             "type" : "string"
+          },
+          "attachedTo" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
           },
           "photoUrl" : {
             "type" : "string"
@@ -3444,10 +3923,14 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "directorateId" : {
             "type" : "string"
+          },
+          "attachedTo" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
           },
           "photoUrl" : {
             "type" : "string"
@@ -3617,12 +4100,18 @@
             "maxItems" : 200,
             "minItems" : 0
           },
+          "urgent" : {
+            "type" : "boolean"
+          },
+          "speechWanted" : {
+            "type" : "boolean"
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "guests", "hostId", "inviteeIds", "minutes", "organIds", "start", "title", "version" ]
+        "required" : [ "guests", "hostId", "inviteeIds", "minutes", "organIds", "speechWanted", "start", "title", "urgent", "version" ]
       },
       "Decision" : {
         "type" : "object",
@@ -3744,12 +4233,61 @@
           "requestId" : {
             "type" : "string"
           },
+          "urgent" : {
+            "type" : "boolean"
+          },
+          "speechWanted" : {
+            "type" : "boolean"
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "cancelled", "minutes", "version" ]
+        "required" : [ "cancelled", "minutes", "speechWanted", "urgent", "version" ]
+      },
+      "GrantsForm" : {
+        "type" : "object",
+        "properties" : {
+          "grants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Grant"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "grants" ]
+      },
+      "Grant" : {
+        "type" : "object",
+        "properties" : {
+          "permission" : {
+            "type" : "string",
+            "enum" : [ "protocol", "speeches" ]
+          },
+          "hostId" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
+          }
+        },
+        "required" : [ "hostId", "permission" ]
+      },
+      "PersonGrant" : {
+        "type" : "object",
+        "properties" : {
+          "personId" : {
+            "type" : "string"
+          },
+          "permission" : {
+            "type" : "string",
+            "enum" : [ "protocol", "speeches" ]
+          },
+          "hostId" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
+          }
+        }
       },
       "FoldersForm" : {
         "type" : "object",
@@ -3911,6 +4449,18 @@
             "maxLength" : 64,
             "minLength" : 0
           },
+          "categoryDetail" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "visit", "mission", "protocol", "ceremony", "outsideMeeting" ]
+          },
+          "urgent" : {
+            "type" : "boolean"
+          },
           "subject" : {
             "type" : "string",
             "maxLength" : 500,
@@ -3931,6 +4481,14 @@
             "maximum" : 1440,
             "minimum" : 5
           },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 5000,
+            "minLength" : 0
+          },
+          "speechWanted" : {
+            "type" : "boolean"
+          },
           "onWall" : {
             "type" : "boolean"
           },
@@ -3939,7 +4497,7 @@
             "format" : "int64"
           }
         },
-        "required" : [ "categoryId", "hostId", "minutes", "onWall", "start", "version", "visitorName" ]
+        "required" : [ "hostId", "kind", "minutes", "onWall", "speechWanted", "start", "urgent", "version", "visitorName" ]
       },
       "Appointment" : {
         "type" : "object",
@@ -3994,12 +4552,28 @@
           "seriesId" : {
             "type" : "string"
           },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "visit", "mission", "protocol", "ceremony", "outsideMeeting" ]
+          },
+          "urgent" : {
+            "type" : "boolean"
+          },
+          "categoryDetail" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "speechWanted" : {
+            "type" : "boolean"
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "minutes", "onWall", "version" ]
+        "required" : [ "minutes", "onWall", "speechWanted", "urgent", "version" ]
       },
       "Reset" : {
         "type" : "object",
@@ -4016,7 +4590,7 @@
         "properties" : {
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           }
         },
         "required" : [ "role" ]
@@ -4035,7 +4609,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "kind" : {
             "type" : "string",
@@ -4081,6 +4655,14 @@
             "type" : "string",
             "minLength" : 1
           },
+          "categoryDetail" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "urgent" : {
+            "type" : "boolean"
+          },
           "purpose" : {
             "type" : "string",
             "maxLength" : 500,
@@ -4101,7 +4683,7 @@
             "minItems" : 0
           }
         },
-        "required" : [ "categoryId", "hostId", "visitorName" ]
+        "required" : [ "categoryId", "hostId", "urgent", "visitorName" ]
       },
       "Member" : {
         "type" : "object",
@@ -4180,12 +4762,18 @@
               "$ref" : "#/components/schemas/Member"
             }
           },
+          "urgent" : {
+            "type" : "boolean"
+          },
+          "categoryDetail" : {
+            "type" : "string"
+          },
           "version" : {
             "type" : "integer",
             "format" : "int64"
           }
         },
-        "required" : [ "rank", "ticket", "version" ]
+        "required" : [ "rank", "ticket", "urgent", "version" ]
       },
       "Place" : {
         "type" : "object",
@@ -4259,8 +4847,12 @@
           "etaMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "toDesk" : {
+            "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "toDesk" ]
       },
       "Reply" : {
         "type" : "object",
@@ -4277,6 +4869,80 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "Call" : {
+        "type" : "object",
+        "properties" : {
+          "personId" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SpeechesForm" : {
+        "type" : "object",
+        "properties" : {
+          "appointmentId" : {
+            "type" : "string"
+          },
+          "meetingId" : {
+            "type" : "string"
+          },
+          "file" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "urgent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "file", "name", "urgent" ]
+      },
+      "Speech" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "hostId" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
+          },
+          "appointmentId" : {
+            "type" : "string"
+          },
+          "meetingId" : {
+            "type" : "string"
+          },
+          "file" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "urgent" : {
+            "type" : "boolean"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "uploadedBy" : {
+            "type" : "string"
+          },
+          "uploadedByName" : {
+            "type" : "string"
+          },
+          "uploadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "number", "urgent" ]
       },
       "Delegate" : {
         "type" : "object",
@@ -4308,11 +4974,11 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "rescheduled", "cancelled", "delegated", "added" ]
+            "enum" : [ "rescheduled", "cancelled", "delegated", "added", "speechAdded", "speechMissing" ]
           },
           "audience" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -4343,9 +5009,15 @@
           },
           "link" : {
             "type" : "string"
+          },
+          "personId" : {
+            "type" : "string"
+          },
+          "urgent" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "read" ]
+        "required" : [ "read", "urgent" ]
       },
       "Answer" : {
         "type" : "object",
@@ -4417,9 +5089,18 @@
           "dueAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "voice" : {
+            "type" : "string"
+          },
+          "voiceSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1
           }
         },
-        "required" : [ "hostId", "priority", "title", "toPersonIds" ]
+        "required" : [ "hostId", "priority", "toPersonIds" ]
       },
       "Instruction" : {
         "type" : "object",
@@ -4474,6 +5155,13 @@
           "updatedAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "voice" : {
+            "type" : "string"
+          },
+          "voiceSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "version" : {
             "type" : "integer",
@@ -4683,7 +5371,14 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
+          },
+          "grants" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Grant"
+            },
+            "uniqueItems" : true
           },
           "secretProvisional" : {
             "type" : "boolean"
@@ -4998,7 +5693,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "pin" : {
             "type" : "string",
@@ -5017,7 +5712,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "email" : {
             "type" : "string",
@@ -5138,6 +5833,67 @@
         },
         "required" : [ "rank", "ticket" ]
       },
+      "Target" : {
+        "type" : "object",
+        "properties" : {
+          "personId" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "titleFr" : {
+            "type" : "string"
+          },
+          "titleAr" : {
+            "type" : "string"
+          },
+          "photoUrl" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
+          }
+        }
+      },
+      "Reminder" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "meeting" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "visit", "mission", "protocol", "ceremony", "outsideMeeting" ]
+          },
+          "hostId" : {
+            "type" : "string",
+            "enum" : [ "minister", "sg" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "urgent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "meeting", "minutes", "urgent" ]
+      },
       "All" : {
         "type" : "object",
         "properties" : {
@@ -5153,6 +5909,32 @@
             "additionalProperties" : {
               "type" : "boolean"
             }
+          },
+          "until" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string",
+              "format" : "date-time"
+            }
+          }
+        }
+      },
+      "Step" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "action" : {
+            "type" : "string",
+            "enum" : [ "appointmentSaved", "appointmentMoved", "appointmentCancelled", "appointmentRestored", "visitorRegistered", "visitorAdmitted", "queueReordered", "speechAdded", "speechRemoved", "summonSent", "summonWithdrawn", "audienceRequested", "audienceAccepted", "audienceProposed", "audienceDeclined", "instructionSent", "instructionValidated", "instructionSentBack", "instructionWithdrawn", "meetingConvened", "meetingEdited", "meetingCancelled", "meetingClosed", "decisionRecorded", "decisionRemoved", "meetingRequested", "folderLogged", "folderEdited", "folderSigned", "folderVisaed", "folderReturned", "folderReopened", "folderWanted", "folderBrought", "folderHandedBack", "personSaved", "personArchived", "organSaved", "photoApproved", "photoRejected", "accountCreated", "roleChanged", "permissionsChanged", "accountRevoked", "secretChanged", "secretReset", "enrolmentCodeCreated", "deviceEnrolled", "deviceRemoved", "categorySaved", "settingsChanged" ]
+          },
+          "actorName" : {
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
           }
         }
       },
@@ -5170,7 +5952,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen" ]
+            "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "personId" : {
             "type" : "string"
@@ -5207,6 +5989,52 @@
         },
         "required" : [ "seq" ]
       },
+      "SharedEvent" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "meeting" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "visit", "mission", "protocol", "ceremony", "outsideMeeting" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "start" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "urgent" : {
+            "type" : "boolean"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "speechWanted" : {
+            "type" : "boolean"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "editable", "meeting", "minutes", "speechWanted", "urgent", "version" ]
+      },
       "Entry" : {
         "type" : "object",
         "properties" : {
@@ -5220,7 +6048,7 @@
           },
           "action" : {
             "type" : "string",
-            "enum" : [ "appointmentSaved", "appointmentMoved", "appointmentCancelled", "appointmentRestored", "visitorRegistered", "visitorAdmitted", "queueReordered", "summonSent", "summonWithdrawn", "audienceRequested", "audienceAccepted", "audienceProposed", "audienceDeclined", "instructionSent", "instructionValidated", "instructionSentBack", "instructionWithdrawn", "meetingConvened", "meetingEdited", "meetingCancelled", "meetingClosed", "decisionRecorded", "decisionRemoved", "meetingRequested", "folderLogged", "folderEdited", "folderSigned", "folderVisaed", "folderReturned", "folderReopened", "folderWanted", "folderHandedBack", "personSaved", "personArchived", "organSaved", "photoApproved", "photoRejected", "accountCreated", "roleChanged", "accountRevoked", "secretChanged", "secretReset", "enrolmentCodeCreated", "deviceEnrolled", "deviceRemoved", "categorySaved", "settingsChanged" ]
+            "enum" : [ "appointmentSaved", "appointmentMoved", "appointmentCancelled", "appointmentRestored", "visitorRegistered", "visitorAdmitted", "queueReordered", "speechAdded", "speechRemoved", "summonSent", "summonWithdrawn", "audienceRequested", "audienceAccepted", "audienceProposed", "audienceDeclined", "instructionSent", "instructionValidated", "instructionSentBack", "instructionWithdrawn", "meetingConvened", "meetingEdited", "meetingCancelled", "meetingClosed", "decisionRecorded", "decisionRemoved", "meetingRequested", "folderLogged", "folderEdited", "folderSigned", "folderVisaed", "folderReturned", "folderReopened", "folderWanted", "folderBrought", "folderHandedBack", "personSaved", "personArchived", "organSaved", "photoApproved", "photoRejected", "accountCreated", "roleChanged", "permissionsChanged", "accountRevoked", "secretChanged", "secretReset", "enrolmentCodeCreated", "deviceEnrolled", "deviceRemoved", "categorySaved", "settingsChanged" ]
           },
           "area" : {
             "type" : "string",

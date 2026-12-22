@@ -16,6 +16,7 @@ import mr.smartsecretariat.common.Now;
 import mr.smartsecretariat.common.Table;
 import mr.smartsecretariat.common.Text;
 import mr.smartsecretariat.live.Changed;
+import mr.smartsecretariat.security.Office;
 import mr.smartsecretariat.security.Role;
 import mr.smartsecretariat.security.Sessions;
 import mr.smartsecretariat.security.User;
@@ -78,7 +79,10 @@ public class Directory {
     special
   }
 
-  /** Decides how the head of the office is alerted, and the visitor's first place in the queue. */
+  /**
+   * Decides how the head of the office is alerted, and the visitor's first place in the queue.
+   * needsDetail: the secretary types who the visitor is ("Autre").
+   */
   @Table("visitor_categories")
   public record VisitorCategory(
       String id,
@@ -88,7 +92,15 @@ public class Directory {
       @NotNull AlertStyle alert,
       @NotBlank @Size(max = 40) String sound,
       boolean bypassDoNotDisturb,
-      boolean notifySecretariatOnReschedule) {}
+      boolean notifySecretariatOnReschedule,
+      boolean needsDetail) {
+    /** What was typed for "Autre"; nothing for the other categories. */
+    public String detail(String typed) {
+      if (!needsDetail) return null;
+      if (Text.clean(typed) == null) throw ApiException.invalid("detail-needed");
+      return Text.clean(typed);
+    }
+  }
 
   public record PersonForm(
       @NotBlank @Size(max = 200) String fullName,
@@ -97,6 +109,7 @@ public class Directory {
       @NotBlank String categoryId,
       @NotNull Role role,
       String directorateId,
+      Office attachedTo,
       String photoUrl,
       @Size(max = 100) String office,
       @Size(max = 40) String extension,
@@ -156,6 +169,7 @@ public class Directory {
                 f.categoryId(),
                 f.role(),
                 Text.clean(f.directorateId()),
+                f.attachedTo(),
                 files.check(f.photoUrl(), Files.Kind.portrait, null),
                 Text.clean(f.office()),
                 Text.clean(f.extension()),
@@ -183,6 +197,7 @@ public class Directory {
             .set("categoryId", f.categoryId())
             .set("role", f.role())
             .set("directorateId", Text.clean(f.directorateId()))
+            .set("attachedTo", f.attachedTo())
             .set("photoUrl", photo)
             .set("office", Text.clean(f.office()))
             .set("extension", Text.clean(f.extension()))
@@ -285,7 +300,8 @@ public class Directory {
                 c.alert(),
                 c.sound(),
                 c.bypassDoNotDisturb(),
-                c.notifySecretariatOnReschedule()),
+                c.notifySecretariatOnReschedule(),
+                c.needsDetail()),
             "id");
     return listSaved(me, "visitorCategories", id, c.nameFr(), saved);
   }

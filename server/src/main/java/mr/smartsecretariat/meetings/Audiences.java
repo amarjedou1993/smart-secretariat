@@ -127,7 +127,7 @@ public class Audiences {
   @Transactional(readOnly = true)
   public List<AudienceRequest> office(
       @AuthenticationPrincipal User me, @RequestParam Office hostId) {
-    me.mustBeInCabinet(hostId);
+    User.must(me.readsAgenda(hostId));
     return db.list(
         AudienceRequest.class, "where host_id = ? order by created_at desc limit 300", hostId);
   }
@@ -308,6 +308,8 @@ public class Audiences {
                   invited,
                   r.organIds,
                   guests,
+                  r.urgent,
+                  false,
                   0),
               r.id);
       return change.set("meetingId", m.id());
@@ -330,6 +332,11 @@ public class Audiences {
                 r.id,
                 false,
                 null,
+                Appointment.Kind.visit,
+                r.urgent,
+                null,
+                null,
+                false,
                 0));
     return change.set("appointmentId", a.id());
   }
@@ -352,7 +359,9 @@ public class Audiences {
 
   private AudienceRequest changed(AudienceRequest r) {
     events.publishEvent(
-        Changed.forCabinet("audiences", r.hostId, r.id).orPeople(Set.of(r.fromPersonId)));
+        Changed.forCabinet("audiences", r.hostId, r.id)
+            .or(u -> u.readsAgenda(r.hostId))
+            .orPeople(Set.of(r.fromPersonId)));
     return r;
   }
 }

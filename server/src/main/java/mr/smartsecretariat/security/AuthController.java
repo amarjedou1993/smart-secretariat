@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.Locale;
+import java.util.Set;
 import mr.smartsecretariat.admin.Audit;
 import mr.smartsecretariat.admin.AuditAction;
 import mr.smartsecretariat.common.ApiException;
@@ -70,6 +71,7 @@ public class AuthController {
       String displayName,
       String initials,
       Role role,
+      Set<Grant> grants,
       boolean secretProvisional) {}
 
   public record Login(@NotBlank @Size(max = 200) String email, @NotBlank @Size(max = 200) String password) {}
@@ -269,8 +271,22 @@ public class AuthController {
     if (!active) throw ApiException.unauthorized("not-authorized");
   }
 
-  private static Me view(Account a) {
+  private Me view(Account a) {
+    var grants =
+        db
+            .sql("select permission, host_id from grants where person_id = ?", a.personId())
+            .query(
+                (rs, n) ->
+                    new Grant(
+                        Permission.valueOf(rs.getString(1)), Office.valueOf(rs.getString(2))))
+            .list();
     return new Me(
-        a.id(), a.personId(), a.displayName(), a.initials(), a.role(), a.secretProvisional());
+        a.id(),
+        a.personId(),
+        a.displayName(),
+        a.initials(),
+        a.role(),
+        Set.copyOf(grants),
+        a.secretProvisional());
   }
 }

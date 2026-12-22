@@ -7,7 +7,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import mr.smartsecretariat.admin.Audit;
 import mr.smartsecretariat.admin.AuditAction;
@@ -18,6 +20,7 @@ import mr.smartsecretariat.common.Table;
 import mr.smartsecretariat.common.Text;
 import mr.smartsecretariat.directory.Person;
 import mr.smartsecretariat.live.Changed;
+import mr.smartsecretariat.security.Account;
 import mr.smartsecretariat.security.Office;
 import mr.smartsecretariat.security.Role;
 import mr.smartsecretariat.security.User;
@@ -68,6 +71,7 @@ public class Summons {
   private static final Set<Status> ANSWERS =
       Set.of(Status.coming, Status.delayed, Status.unavailable);
 
+  /** toDesk: sent to the office's own secretary, and toPersonId is null. */
   @Table("summons")
   public record Summon(
       String id,
@@ -80,7 +84,14 @@ public class Summons {
       Instant createdAt,
       Status status,
       Instant respondedAt,
-      Integer etaMinutes) {}
+      Integer etaMinutes,
+      boolean toDesk) {}
+
+  /** One button of "Faire venir". personId null: the head's own secretary. */
+  public record Target(
+      String personId, String name, String titleFr, String titleAr, String photoUrl, Role role) {}
+
+  public record Call(String personId) {}
 
   public record Form(
       @NotNull Office hostId,
@@ -108,14 +119,61 @@ public class Summons {
         to);
   }
 
+  /**
+   * Whom the head can call with one tap: his secretary; for the Minister, the SG and the
+   * "Directeur de Cabinet"; for the SG, his advisers.
+   */
+  @GetMapping("/targets")
+  @Transactional(readOnly = true)
+  public List<Target> targets(@AuthenticationPrincipal User me) {
+    User.must(me.role().isPrincipal());
+    var office = me.role().office();
+    var out = new ArrayList<Target>();
+    out.add(new Target(null, desk(office), null, null, null, office.desk()));
+    var close =
+        office == Office.minister
+            ? "role in ('secretaryGeneral', 'cabinetDirector')"
+            : "role = 'adviser' and attached_to = 'sg'";
+    db.list(
+            Person.class,
+            "where active and can_be_summoned and " + close + " order by role desc, full_name")
+        .forEach(
+            p ->
+                out.add(
+                    new Target(
+                        p.id(), p.fullName(), p.titleFr(), p.titleAr(), p.photoUrl(), p.role())));
+    return out;
+  }
+
+  /** The secretary's name, as on their account. */
+  private String desk(Office office) {
+    return db.first(Account.class, "where role = ? order by created_at, id", office.desk())
+        .map(Account::displayName)
+        .orElse("Secrétariat");
+  }
+
+  /** "Faire venir": one tap, no form, at once. */
+  @PostMapping("/call")
+  public Summon call(@AuthenticationPrincipal User me, @RequestBody Call body) {
+    var target =
+        targets(me).stream()
+            .filter(t -> Objects.equals(t.personId, Text.clean(body.personId())))
+            .findFirst()
+            .orElseThrow(() -> ApiException.invalid("cannot-be-summoned"));
+    return send(
+        me, me.role().office(), target.personId, target.name, Urgency.immediate, null);
+  }
+
   /** Received today by the signed-in person, newest first. */
   @GetMapping("/mine")
   @Transactional(readOnly = true)
   public List<Summon> mine(@AuthenticationPrincipal User me) {
     return db.list(
         Summon.class,
-        "where to_person_id = ? and created_at >= ? order by created_at desc",
+        "where (to_person_id = ? or (to_desk and host_id = ?)) and created_at >= ?"
+            + " order by created_at desc",
         me.personId(),
+        me.role().isDesk() ? me.role().office() : null,
         now.startOfToday());
   }
 
@@ -129,21 +187,27 @@ public class Summons {
         || p.role().office() == f.hostId() && p.role().isPrincipal()) {
       throw ApiException.invalid("cannot-be-summoned");
     }
+    return send(me, f.hostId(), p.id(), p.fullName(), f.urgency(), Text.clean(f.note()));
+  }
+
+  private Summon send(
+      User me, Office host, String personId, String name, Urgency urgency, String note) {
     var s =
         db.insert(
             new Summon(
                 Text.id(),
-                f.hostId(),
-                p.id(),
-                p.fullName(),
+                host,
+                personId,
+                name,
                 me.displayName(),
-                f.urgency(),
-                Text.clean(f.note()),
+                urgency,
+                note,
                 now.instant(),
                 Status.sent,
                 null,
-                null));
-    audit.record(me, AuditAction.summonSent, p.fullName(), null);
+                null,
+                personId == null));
+    audit.record(me, AuditAction.summonSent, name, null);
     return changed(s);
   }
 
@@ -152,7 +216,11 @@ public class Summons {
   public Summon reply(
       @AuthenticationPrincipal User me, @PathVariable String id, @Valid @RequestBody Reply body) {
     var s = db.get(Summon.class, id);
-    if (!me.isPerson(s.toPersonId)) throw ApiException.notFound();
+    var mine =
+        s.toDesk
+            ? me.role().isDesk() && me.role().office() == s.hostId
+            : me.isPerson(s.toPersonId);
+    if (!mine) throw ApiException.notFound();
     if (!ANSWERS.contains(body.status())) throw ApiException.invalid("invalid");
     return changed(
         db.update(Summon.class, id)
@@ -188,7 +256,8 @@ public class Summons {
 
   private Summon changed(Summon s) {
     events.publishEvent(
-        Changed.forCabinet("summons", s.hostId, s.id).orPeople(Set.of(s.toPersonId)));
+        Changed.forCabinet("summons", s.hostId, s.id)
+            .orPeople(s.toDesk ? Set.of() : Set.of(s.toPersonId)));
     return s;
   }
 }

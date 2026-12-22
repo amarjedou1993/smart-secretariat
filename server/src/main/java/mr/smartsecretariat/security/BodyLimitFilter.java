@@ -10,7 +10,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Refuses oversized requests before reading them (pictures have their own limit). */
+/** Refuses oversized requests before reading them (files have their own limit). */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class BodyLimitFilter extends OncePerRequestFilter {
@@ -21,14 +21,14 @@ class BodyLimitFilter extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
     var type = request.getContentType();
-    var picture =
+    var file =
         request.getRequestURI().equals("/api/files")
             && type != null
             && type.startsWith("multipart/form-data");
     if (request.getHeader("Transfer-Encoding") != null) {
       // Its size is unknown; none of the apps sends such a request.
       response.setStatus(HttpServletResponse.SC_LENGTH_REQUIRED);
-    } else if (!picture && request.getContentLengthLong() > LIMIT) {
+    } else if (!file && request.getContentLengthLong() > LIMIT) {
       response.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
     } else {
       chain.doFilter(request, response);

@@ -11,6 +11,7 @@ import mr.smartsecretariat.directory.Person;
 import mr.smartsecretariat.reception.Appointment;
 import mr.smartsecretariat.security.Account;
 import mr.smartsecretariat.security.Office;
+import mr.smartsecretariat.security.Permission;
 import mr.smartsecretariat.security.Role;
 import mr.smartsecretariat.security.Secrets;
 import org.slf4j.LoggerFactory;
@@ -56,6 +57,14 @@ class DemoData implements ApplicationRunner {
     person("p-arts", "Cheikh Ould Modèle", "Directeur des Arts", "مدير الفنون", "director", Role.director, "arts");
     person("p-adviser", "Mariem Mint Essai", "Conseillère juridique", "المستشارة القانونية", "adviser", Role.adviser, null);
 
+    person("p-cabinet", "Brahim Ould Test", "Directeur de Cabinet", "مدير الديوان", "adviser", Role.cabinetDirector, null);
+    person("p-sg-adviser", "Oumar Ba Fictif", "Conseiller du SG", "مستشار الأمين العام", "adviser", Role.adviser, null);
+    person("p-protocol", "Khadija Mint Demo", "Chargée de mission, protocole", "مكلفة بمهمة، التشريفات", "mission", Role.chargeDeMission, null);
+    person("p-writer", "Moussa Exemple", "Conseiller, discours", "مستشار، الخطابات", "adviser", Role.adviser, null);
+    db.sql("update people set attached_to = case id when 'p-sg-adviser' then 'sg' else 'minister' end where role in ('adviser', 'chargeDeMission')").update();
+    db.insert(new Grants.PersonGrant("p-protocol", Permission.protocol, Office.minister));
+    db.insert(new Grants.PersonGrant("p-writer", Permission.speeches, Office.minister));
+
     account("admin@demo.mr", "Super-administrateur", Role.superAdmin, null);
     account("ministre@demo.mr", "Monsieur le Ministre", Role.minister, "minister");
     account("secretariat@demo.mr", "Secrétariat du Ministre", Role.secretariat, null);
@@ -63,6 +72,9 @@ class DemoData implements ApplicationRunner {
     account("secretariat.sg@demo.mr", "Secrétariat du SG", Role.sgSecretariat, null);
     account("directeur@demo.mr", "Aminetou Mint Exemple", Role.director, "p-heritage");
     account("directeur.arts@demo.mr", "Cheikh Ould Modèle", Role.director, "p-arts");
+    account("cabinet@demo.mr", "Brahim Ould Test", Role.cabinetDirector, "p-cabinet");
+    account("protocole@demo.mr", "Khadija Mint Demo", Role.chargeDeMission, "p-protocol");
+    account("discours@demo.mr", "Moussa Exemple", Role.adviser, "p-writer");
     account("accueil@demo.mr", "Accueil", Role.reception, null);
     account("ecran@demo.mr", "Écran d'accueil", Role.wallScreen, null);
 
@@ -73,14 +85,14 @@ class DemoData implements ApplicationRunner {
           new Appointment(
               Text.id(), Office.minister, names.get(i), null, categories.get(i), "Entretien", null,
               now.startOfToday().plus(Duration.ofHours(9 + i)), 30, Appointment.Status.scheduled,
-              null, null, null, i == 1, null, 0));
+              null, null, null, i == 1, null, Appointment.Kind.visit, false, null, null, false, 0));
     }
   }
 
   private void person(
       String id, String name, String fr, String ar, String category, Role role, String directorate) {
     db.insert(
-        new Person(id, name, fr, ar, category, role, directorate, null, null, null, role != Role.minister, true, 0));
+        new Person(id, name, fr, ar, category, role, directorate, null, null, null, null, role != Role.minister, true, 0));
   }
 
   private void account(String email, String name, Role role, String personId) {

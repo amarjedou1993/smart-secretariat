@@ -1,8 +1,11 @@
 package mr.smartsecretariat.security;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import mr.smartsecretariat.common.Db;
 import mr.smartsecretariat.common.Now;
 import mr.smartsecretariat.common.ServerSettings;
@@ -35,6 +38,8 @@ public class Sessions {
   private static final String VALID =
       """
       select a.id uid, a.person_id, a.display_name, a.initials, a.role, p.directorate_id,
+             (select string_agg(g.permission || ':' || g.host_id, ',') from grants g
+               where g.person_id = p.id) grants,
              s.id session_id, s.device_id, s.last_seen
       from sessions s
       join accounts a on a.id = s.account_id
@@ -93,9 +98,18 @@ public class Sessions {
                     rs.getString("initials"),
                     Role.valueOf(rs.getString("role")),
                     rs.getString("directorate_id"),
+                    grants(rs.getString("grants")),
                     rs.getString("session_id"),
                     rs.getString("device_id")))
         .optional();
+  }
+
+  private static Set<Grant> grants(String all) {
+    if (all == null) return Set.of();
+    return Arrays.stream(all.split(","))
+        .map(g -> g.split(":"))
+        .map(g -> new Grant(Permission.valueOf(g[0]), Office.valueOf(g[1])))
+        .collect(Collectors.toUnmodifiableSet());
   }
 
   /** Written at most once a minute. */

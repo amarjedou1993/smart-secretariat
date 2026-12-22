@@ -12,6 +12,7 @@ import mr.smartsecretariat.admin.AuditAction;
 import mr.smartsecretariat.common.ApiException;
 import mr.smartsecretariat.common.Db;
 import mr.smartsecretariat.common.Now;
+import mr.smartsecretariat.common.Table;
 import mr.smartsecretariat.common.Text;
 import mr.smartsecretariat.directory.Directory.Directorate;
 import mr.smartsecretariat.directory.Files;
@@ -61,6 +62,10 @@ public class Folders {
       @Size(max = 2000) String note,
       long version) {}
 
+  /** action: a folder… action of the audit log. */
+  @Table("folder_steps")
+  public record Step(Instant at, AuditAction action, String actorName, String detail) {}
+
   public record Remark(@Size(max = 2000) String remark) {}
 
   /** The office's folders and, for the SG, those sent on to the Minister. Handed back: 30 days. */
@@ -89,6 +94,14 @@ public class Folders {
         SignFolder.class,
         "where from_directorate_id = ? order by received_at desc limit 300",
         me.directorateId());
+  }
+
+  /** Who did what with it, oldest first. */
+  @GetMapping("/{id}/history")
+  @Transactional(readOnly = true)
+  public List<Step> history(@AuthenticationPrincipal User me, @PathVariable String id) {
+    if (!db.get(SignFolder.class, id).visibleTo(me)) throw ApiException.notFound();
+    return db.list(Step.class, "where folder_id = ? order by id", id);
   }
 
   @PostMapping
@@ -205,7 +218,11 @@ public class Folders {
   @PostMapping("/{id}/brought")
   public SignFolder brought(@AuthenticationPrincipal User me, @PathVariable String id) {
     desk(me, id);
-    return changed(waiting(me, id).set("broughtAt", now.instant()).run());
+    return traced(
+        me,
+        AuditAction.folderBrought,
+        waiting(me, id).set("broughtAt", now.instant()).run(),
+        null);
   }
 
   /** Back on the desk: a change of mind, or it came back corrected. */
@@ -264,6 +281,15 @@ public class Folders {
 
   private SignFolder traced(User me, AuditAction action, SignFolder f, String detail) {
     audit.record(me, action, f.subject(), detail);
+    db.sql(
+            "insert into folder_steps (folder_id, at, action, actor_name, detail)"
+                + " values (?, ?, ?, ?, ?)",
+            f.id(),
+            now.instant(),
+            action,
+            me.displayName(),
+            detail)
+        .update();
     return changed(f);
   }
 

@@ -1,5 +1,6 @@
 package mr.smartsecretariat.security;
 
+import java.util.Set;
 import mr.smartsecretariat.common.ApiException;
 
 /**
@@ -14,12 +15,33 @@ public record User(
     String initials,
     Role role,
     String directorateId,
+    Set<Grant> grants,
     String sessionId,
     String deviceId) {
 
   /** The head of [office], its secretary, or the super-admin. */
   public boolean inCabinet(Office office) {
     return role == Role.superAdmin || role.office() == office;
+  }
+
+  public boolean may(Permission permission, Office office) {
+    return grants.contains(new Grant(permission, office));
+  }
+
+  /** Reads the whole calendar and the requests: also the Minister's "Directeur de Cabinet". */
+  public boolean readsAgenda(Office office) {
+    return inCabinet(office) || (role == Role.cabinetDirector && office == Office.minister);
+  }
+
+  /** Sees at least when the head of [office] is busy. */
+  public boolean seesCalendar(Office office) {
+    return readsAgenda(office)
+        || may(Permission.protocol, office)
+        || may(Permission.speeches, office);
+  }
+
+  public boolean readsSpeeches(Office office) {
+    return readsAgenda(office) || may(Permission.speeches, office);
   }
 
   /** Receives visitors for [office]: its secretary, the reception, the super-admin. */
