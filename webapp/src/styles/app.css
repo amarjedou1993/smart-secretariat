@@ -1345,6 +1345,9 @@ span.call-round { pointer-events: none; }
   .head > .round, .head > .tools { margin-block-start: 0; }
   .head:has(> .round) .head-text p { display: none; }
   .toolbar { margin-block-end: 14px; }
+  .month-day { min-height: 72px; scroll-margin-block-start: 48px; }
+  .month-ev { padding: 0; height: 5px; border-radius: 9px; background: var(--tone); }
+  .month-ev > * { display: none; }
   dialog, dialog.narrow { max-height: calc(100dvh - 16px); }
   .dlg-head { padding-block: 10px 6px; }
   .dlg-foot { padding-block: 8px 10px; }

@@ -1,5 +1,5 @@
 import { CaretLeftIcon, CaretRightIcon } from '../../ui/icons';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useVisitorCategories } from '../../app/data';
 import { type Appointment, endOf } from '../../data/models';
@@ -32,6 +32,11 @@ export function MonthView({
   const now = useNow();
   const cats = useVisitorCategories().byId;
   const days = cells(month);
+  const chosen = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // On a phone lying down, the month opens on the chosen week.
+    if (matchMedia('(max-height: 560px) and (max-width: 1023px)').matches) chosen.current?.scrollIntoView({ block: 'start' });
+  }, []);
   return (
     <div className="box cal">
       <div className="month">
@@ -46,6 +51,7 @@ export function MonthView({
           return (
             <div
               key={d.getTime()}
+              ref={sameDay(d, month) ? chosen : undefined}
               className={cls.filter(Boolean).join(' ')}
               onClick={(e) => e.target === e.currentTarget && onDay(d)}
             >
