@@ -80,18 +80,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         child: TableFrame(
           columns: [
-            TCol(l.colPerson, flex: 4),
+            TCol(l.colPerson, flex: isPhoneWidth(context) ? 7 : 4),
             TCol(l.colType, flex: 3, minWidth: 700),
             TCol(l.colCode, flex: 2, minWidth: 900),
             TCol(l.colRole, flex: 3, minWidth: 520),
-            TCol(
-              l.colActions,
-              flex: ref.watch(accountRepositoryProvider) is AccountKeys
-                  // Two buttons, whole on the narrowest phone.
-                  ? (isPhoneWidth(context) ? 3 : 2)
-                  : 1,
-              end: true,
-            ),
+            TCol(l.colActions, flex: isPhoneWidth(context) ? 2 : 1, end: true),
           ],
           rowCount: accounts.length,
           // Phones hide the role column: a tap on the row changes it.
@@ -205,11 +198,15 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   onChanged: (r) => _setRole(ref, a, r),
                 );
               default:
-                if (isMe) return const SizedBox.square(dimension: kMinTouch);
-                final keys = ref.watch(accountRepositoryProvider);
+                // On the ministry's server: a new code, PIN or password.
+                final keys =
+                    ref.watch(accountRepositoryProvider) is AccountKeys;
+                if (isMe && !keys) {
+                  return const SizedBox.square(dimension: kMinTouch);
+                }
                 return MenuAnchor(
                   menuChildren: [
-                    if (keys is AccountKeys)
+                    if (keys)
                       MenuItemButton(
                         leadingIcon: const Icon(
                           PhosphorIconsBold.key,
@@ -221,18 +218,19 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                         ),
                         child: Text(l.accountKeys),
                       ),
-                    MenuItemButton(
-                      leadingIcon: Icon(
-                        PhosphorIconsBold.userMinus,
-                        size: 18,
-                        color: Palette.urgent,
+                    if (!isMe)
+                      MenuItemButton(
+                        leadingIcon: Icon(
+                          PhosphorIconsBold.userMinus,
+                          size: 18,
+                          color: Palette.urgent,
+                        ),
+                        onPressed: () => _confirmRevoke(context, ref, a),
+                        child: Text(
+                          l.revoke,
+                          style: TextStyle(color: Palette.urgent),
+                        ),
                       ),
-                      onPressed: () => _confirmRevoke(context, ref, a),
-                      child: Text(
-                        l.revoke,
-                        style: TextStyle(color: Palette.urgent),
-                      ),
-                    ),
                   ],
                   builder: (context, menu, _) => IconButton(
                     tooltip: l.moreActions,

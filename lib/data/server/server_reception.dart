@@ -328,7 +328,8 @@ class ServerSummonRepository implements SummonRepository {
         (_api.user?.role.office?.hostId == m['hostId'] &&
                 (_api.user?.role.isDesk ?? false)
             ? _api.user!.personId
-            : ''),
+            // Never someone else's: an account without a person has ''.
+            : 'desk-${m['hostId']}'),
   });
 
   @override
