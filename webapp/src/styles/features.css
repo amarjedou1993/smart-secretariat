@@ -1,0 +1,145 @@
+/* Speeches, voice instructions, « Faire venir », reminders and sounds. */
+.small { font-size: 0.875rem; }
+.speech-box, .detail .speech-box { display: grid; gap: 12px; padding: 14px; margin-block: 18px; text-align: start; }
+.speech-box ul { display: grid; gap: 4px; }
+.speech-box li { display: flex; align-items: center; gap: 4px; }
+.version { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 8px; margin-inline-start: -8px; border-radius: var(--r-button); text-align: start; transition: background 0.15s; }
+.version:hover { background: var(--inner-high); }
+.version > svg { flex: none; margin-block-start: 2px; color: var(--muted); }
+.speech-box .current .version > svg { color: var(--ok); }
+.version b { display: block; font-weight: 600; font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
+.version small { color: var(--muted); font-size: 0.8125rem; }
+.speech-box li:not(.current) b { font-weight: 500; }
+
+.pdf { overflow: hidden; display: grid; place-items: center; height: min(72dvh, 900px); }
+.pdf iframe { width: 100%; height: 100%; border: 0; }
+
+.drop { width: 100%; display: flex; align-items: center; gap: 16px; padding: 18px; text-align: start; border: 1.5px dashed var(--border); transition: border-color 0.18s, background 0.18s; }
+.drop:hover, .drop.over { border-color: var(--accent); }
+.drop.over { background: var(--accent-soft); }
+.drop.good { border-style: solid; border-color: var(--ok); }
+.drop.bad { border-color: var(--urgent); }
+.drop b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.drop small { color: var(--muted); font-size: 0.875rem; }
+.drop > span:last-child { min-width: 0; }
+.drop + .err, .drop ~ .err { margin-block-start: 8px; }
+.speech-for { font-size: 1.125rem; }
+
+/* The programme and the speeches, day by day. */
+.cols.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 999px) { .cols.even { grid-template-columns: minmax(0, 1fr); } }
+.speech-office + .speech-office { margin-block-start: 28px; }
+.speech-office > h2 { font-size: 1.125rem; margin-block-end: 12px; }
+.readable { max-width: 860px; }
+.event-days { display: grid; gap: 22px; padding: 4px 4px 6px; }
+.event-days > section > h3 { font-size: 0.875rem; font-weight: 600; color: var(--muted); margin: 0 8px 10px; }
+.event-days > section > ul { display: grid; gap: 8px; }
+.event-row { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; transition: background 0.15s; }
+.event-row:hover { background: var(--inner-high); }
+.event-row h4 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.event-row h4 button { min-height: 0; padding: 0; line-height: inherit; font: inherit; color: inherit; text-align: start; }
+.event-row h4 button::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-inner); }
+.event-row h4 button:focus-visible { outline: none; }
+.event-row h4 button:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+.event-row .chips { margin-block-start: 8px; }
+.event-row .when { align-self: start; }
+.event-row .when time { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.event-row .when small { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+.busy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px; font-size: 0.875rem; }
+.busy > span { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 4px; }
+.busy time { font-variant-numeric: lining-nums tabular-nums; }
+
+.chips + .lines { margin-block-start: 16px; }
+
+/* « Faire venir ». */
+.bring { margin-block-start: var(--gap); }
+.bring ul { display: grid; gap: 10px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.target { position: relative; display: flex; align-items: center; min-width: 0; transition: background 0.15s; }
+.target:not(.open):hover { background: var(--inner-high); }
+.target .call { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; text-align: start; border-radius: var(--r-inner); }
+.target button.call { transition: scale 0.18s var(--spring); }
+.target button.call:active { scale: 0.98; }
+.target .words { flex: 1; min-width: 0; }
+.target .words b { display: block; font-weight: 600; line-height: 1.3; }
+.target .words small { color: var(--muted); font-size: 0.8125rem; }
+.target.open .words small { color: color-mix(in srgb, var(--tone) 80%, var(--text)); font-weight: 600; }
+.target .short { display: none; }
+.target .ring-ico { color: var(--accent); flex: none; }
+.target .dots { margin-inline-end: 6px; }
+@media (max-width: 699px) {
+  .bring ul { gap: 8px; }
+  .target { align-items: stretch; }
+  .target .call { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 8px 12px; text-align: center; }
+  .target .words { flex: none; width: 100%; }
+  .target .words b { font-size: 0.875rem; overflow-wrap: anywhere; }
+  .target .short { display: inline; }
+  .target .long, .target .ring-ico { display: none; }
+  .target .dots { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; }
+}
+
+/* A voice, being recorded, then to listen to. */
+.voice { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 16px; text-align: start; transition: background 0.18s; }
+.voice:hover { background: var(--inner-high); }
+.voice b { display: block; font-weight: 600; }
+.voice small { color: var(--muted); font-size: 0.875rem; }
+.voice.on { background: var(--urgent-soft); }
+.voice time, .voice-bar time { font-weight: 600; font-size: 0.9375rem; font-variant-numeric: lining-nums tabular-nums; }
+.voice-dot { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--on-ink); box-shadow: var(--shadow-button); }
+.voice.on .voice-dot { background: var(--urgent); color: var(--card); animation: breathe 1.6s ease-in-out infinite; }
+.voice-dot.small { width: 44px; height: 44px; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--urgent) 16%, transparent); } }
+.bars { flex: 1; min-width: 0; height: 34px; display: flex; align-items: center; gap: 2px; overflow: hidden; }
+.bars i { flex: 1 1 0; min-width: 1px; max-width: 4px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 45%, var(--inner)); }
+.bars .heard { background: var(--accent); }
+.bars.live { justify-content: flex-end; }
+.bars.live i { flex: 0 0 4px; background: var(--urgent); }
+.voice-bar { width: 100%; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; text-align: start; }
+[dir='rtl'] .voice-bar { padding: 10px 10px 10px 14px; }
+.voice-bar .err { flex: 1; margin: 0; }
+.voice-done { display: flex; align-items: center; gap: 6px; }
+
+/* What rings by itself, over the page. */
+.alerts { position: fixed; z-index: 55; inset: 16px auto auto auto; inset-inline-end: 20px; width: min(400px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: visible; margin: 0; padding: 0; border: 0; background: none; color: var(--text); }
+.alerts:popover-open { display: grid; gap: 10px; }
+.alert { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-lift); animation: drop-in 0.38s var(--spring); }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-18px); } }
+.alert > div { flex: 1; min-width: 0; }
+.alert .pill:not(.soft) { background: var(--inner); }
+.alert .body { font-weight: 500; font-size: 0.9375rem; line-height: 1.45; margin-block-start: 2px; }
+.alert .link { min-height: 44px; margin-block-end: -10px; }
+.alert .dots { margin: -4px; }
+.alert.remind { display: grid; gap: 14px; padding: 18px; border: 1.5px solid var(--tone); border-radius: var(--r-box); }
+.remind-top { display: flex; gap: 16px; align-items: center; }
+.remind-top > div { min-width: 0; }
+.remind h2 { font-size: 1.125rem; line-height: 1.3; margin-block: 3px; overflow-wrap: anywhere; }
+.countdown { position: relative; flex: none; width: 64px; height: 64px; display: grid; place-items: center; color: var(--tone); }
+.countdown svg:first-child { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
+.countdown circle:first-child { opacity: 0.18; }
+.countdown circle:last-child { transition: stroke-dasharray 1s linear; }
+.countdown b { color: var(--text); font-weight: 700; font-size: 0.9375rem; font-variant-numeric: lining-nums tabular-nums; }
+.remind-acts { display: flex; gap: 8px; }
+.remind-acts .btn { flex: 1; }
+@media (max-width: 699px) { .alerts { inset-inline: 12px; inset-block-start: calc(10px + env(safe-area-inset-top)); width: auto; } }
+
+/* One sound for each alert. */
+.sounds { display: grid; gap: 8px; margin-block-start: 16px; }
+.sounds li > button { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; text-align: start; }
+.sounds li > button > span:nth-child(2) { flex: 1; min-width: 0; }
+.sounds b { display: block; font-weight: 600; font-size: 0.9375rem; }
+.sounds small { color: var(--muted); font-size: 0.8125rem; }
+.sounds li > button > svg { transition: rotate 0.2s; }
+.sounds [aria-expanded='true'] > svg { rotate: 180deg; }
+.sounds li > :not(button) { padding: 2px 14px 14px; animation: rise 0.25s var(--spring); }
+.notices footer { border-block-start: 1px solid var(--border); padding: 2px 10px; }
+.notices footer .link { min-height: 44px; }
+.grants { display: grid; gap: 6px; padding: 14px 16px; border: 0; margin: 0; }
+.grants h3 { font-size: 0.9375rem; }
+
+.urgent-mark { color: var(--urgent); margin-inline-end: 4px; vertical-align: -2px; }
+.event .ev-pills { position: absolute; inset-inline-end: 14px; inset-block-start: 50%; translate: 0 -50%; display: flex; gap: 6px; }
+.day-row small .tone-urgent { color: var(--tone); font-weight: 700; margin-inline-start: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .alert, .voice.on .voice-dot, .sounds li > :not(button) { animation: none; }
+  .countdown circle:last-child { transition: none; }
+}

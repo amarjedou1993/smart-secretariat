@@ -29,13 +29,15 @@ import { protocolBetween } from '../data/protocol';
 import { isPrincipal } from '../data/roles';
 import { useI18n } from '../i18n';
 import { minuteOfDay, startOfDay } from '../lib/time';
-import { Button, categoryIcon, categoryTone, Empty, Tile, type Tone } from '../ui/kit';
+import { Button, Empty, Tile, type Tone } from '../ui/kit';
 import { PageHeader, useHijri } from '../ui/tools';
 import { priorityTone } from './folders/folder';
 import { greeting } from './home';
 import { protocolIcon, protocolTone, useProtocolTitle } from './protocol';
 import { useDaysAway } from './ProtocolPage';
 import { ReportDialog } from './WeeklyReport';
+import { instructionName } from '../app/words';
+import { lookOf } from './events';
 
 function useBrief(): Brief {
   const { office } = useSession();
@@ -189,7 +191,8 @@ function Figures({ brief: b }: { brief: Brief }) {
 }
 
 function Programme({ items, onReport }: { items: ProgrammeItem[]; onReport: () => void }) {
-  const { t, pick, hm, duration } = useI18n();
+  const i18n = useI18n();
+  const { t, hm, duration } = i18n;
   const now = useNow();
   const cats = useVisitorCategories().byId;
   return (
@@ -208,10 +211,10 @@ function Programme({ items, onReport }: { items: ProgrammeItem[]; onReport: () =
             const live = p.start <= now && !past;
             const meeting = p.kind === 'meeting';
             const cat = meeting ? undefined : cats.get(p.item.categoryId);
-            const I = meeting ? UsersThreeIcon : categoryIcon(cat);
-            const about = meeting ? p.item.location : p.item.organisation;
+            const look = meeting ? { name: t('briefMeetingTag'), icon: UsersThreeIcon, tone: 'info' } : lookOf(p.item, cat, i18n);
+            const about = meeting ? p.item.location : p.item.organisation || p.item.location;
             return (
-              <li key={p.id} className={`${live ? 'live' : past ? 'past' : ''} tone-${meeting ? 'info' : categoryTone(cat)}`}>
+              <li key={p.id} className={`${live ? 'live' : past ? 'past' : ''} tone-${look.tone}`}>
                 <time dateTime={p.start.toISOString()}>{hm(p.start)}</time>
                 <i aria-hidden />
                 <Link to={meeting ? `/meetings?id=${p.id}` : `/agenda?id=${p.id}`} className="inner">
@@ -219,9 +222,10 @@ function Programme({ items, onReport }: { items: ProgrammeItem[]; onReport: () =
                   {about && <small dir="auto">{about}</small>}
                   <span className="facts">
                     <span className="strong">
-                      <I size={15} weight="bold" aria-hidden />
-                      {meeting ? t('briefMeetingTag') : cat && pick(cat.nameFr, cat.nameAr)}
+                      <look.icon size={15} weight="bold" aria-hidden />
+                      {look.name}
                     </span>
+                    {p.item.urgent && <span className="strong tone-urgent">{t('urgentPill')}</span>}
                     <span>{duration((p.end.getTime() - p.start.getTime()) / 60_000)}</span>
                     {(live || past) && <span>{t(live ? 'briefNow' : 'briefDone')}</span>}
                   </span>
@@ -302,7 +306,8 @@ function Panel({
 }
 
 function Folders({ brief: b }: { brief: Brief }) {
-  const { t, pick, waited } = useI18n();
+  const i18n = useI18n();
+  const { t, pick, waited } = i18n;
   const now = useNow();
   return (
     <Panel
@@ -327,7 +332,8 @@ function Folders({ brief: b }: { brief: Brief }) {
 }
 
 function ToDecide({ brief: b }: { brief: Brief }) {
-  const { t, waited } = useI18n();
+  const i18n = useI18n();
+  const { t, waited } = i18n;
   const now = useNow();
   const rows: Row[] = [
     ...b.requests.slice(0, 4).map((r) => ({
@@ -345,7 +351,7 @@ function ToDecide({ brief: b }: { brief: Brief }) {
       icon: SealCheckIcon,
       tone: 'ok' as const,
       kind: t('briefToValidate'),
-      title: i.title,
+      title: instructionName(i, i18n),
       meta: i.toName,
     })),
     ...b.decisions.slice(0, 3).map(({ meeting, decision }) => ({
@@ -362,7 +368,8 @@ function ToDecide({ brief: b }: { brief: Brief }) {
 }
 
 function FollowUp({ brief: b }: { brief: Brief }) {
-  const { t, hm } = useI18n();
+  const i18n = useI18n();
+  const { t, hm } = i18n;
   const now = useNow();
   const days = (d: Date) => Math.round((startOfDay(now).getTime() - startOfDay(d).getTime()) / 86_400_000);
   return (
@@ -378,7 +385,7 @@ function FollowUp({ brief: b }: { brief: Brief }) {
           icon: ClipboardTextIcon,
           tone: 'urgent' as const,
           kind: t('briefLateBy', { days: days(i.dueAt!) }),
-          title: i.title,
+          title: instructionName(i, i18n),
           meta: i.toName,
         })),
         ...b.dueToday.slice(0, 3).map((i) => ({
@@ -387,7 +394,7 @@ function FollowUp({ brief: b }: { brief: Brief }) {
           icon: ClipboardTextIcon,
           tone: 'accent' as const,
           kind: t('briefDueAt', { time: hm(i.dueAt!) }),
-          title: i.title,
+          title: instructionName(i, i18n),
           meta: i.toName,
         })),
       ]}

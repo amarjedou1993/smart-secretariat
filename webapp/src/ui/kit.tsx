@@ -107,14 +107,23 @@ export const categoryIcon = (c?: VisitorCategory): Icon =>
 export const categoryTone = (c?: VisitorCategory): Tone =>
   c?.alert === 'special' ? 'violet' : c?.alert === 'priority' ? 'accent' : 'muted';
 
-export function CategoryPill({ category, gold }: { category?: VisitorCategory; gold?: boolean }) {
+export function CategoryPill({
+  category,
+  detail,
+  gold,
+}: {
+  category?: VisitorCategory;
+  /** Who they are, typed for « Autre »: it says more than the category. */
+  detail?: string | null;
+  gold?: boolean;
+}) {
   const { pick } = useI18n();
   if (!category) return null;
   const I = categoryIcon(category);
   return (
     <span className={`pill ${gold ? 'gold' : ''}`}>
       <I size={15} weight="bold" aria-hidden />
-      {pick(category.nameFr, category.nameAr)}
+      {detail || pick(category.nameFr, category.nameAr)}
     </span>
   );
 }

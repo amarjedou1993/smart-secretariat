@@ -5,7 +5,8 @@ import { useSettings, useVisitorCategories } from '../../app/data';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { fridayPrayer, sameDay } from '../../lib/time';
-import { CategoryPill, Empty } from '../../ui/kit';
+import { Empty } from '../../ui/kit';
+import { AppointmentPill } from '../events';
 import { useHijri } from '../../ui/tools';
 import { ProtocolLine } from '../protocol';
 import { freeBetween } from './Timeline';
@@ -88,10 +89,10 @@ export function PhoneDay({
                   </span>
                   <span style={{ minWidth: 0 }}>
                     <b dir="auto">{a.visitorName}</b>
-                    <small dir="auto">{a.organisation}</small>
+                    <small dir="auto">{a.organisation || a.location}</small>
                     <br />
                     <span className="on-grey">
-                      <CategoryPill category={cats.get(a.categoryId)} gold={live} />
+                      <AppointmentPill appointment={a} category={cats.get(a.categoryId)} gold={live} />
                     </span>
                   </span>
                   <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />

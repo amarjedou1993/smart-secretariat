@@ -6,6 +6,7 @@ import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { addDays, monthGridStart, sameDay } from '../../lib/time';
 import { categoryTone } from '../../ui/kit';
+import { lookOf } from '../events';
 
 const cells = (month: Date) => Array.from({ length: 42 }, (_, i) => addDays(monthGridStart(month), i));
 const shownPerDay = 3;
@@ -21,7 +22,8 @@ export function MonthView({
   onDay: (d: Date) => void;
   onOpen: (a: Appointment) => void;
 }) {
-  const { t, weekday, longDay, hm } = useI18n();
+  const i18n = useI18n();
+  const { t, weekday, longDay, hm } = i18n;
   const now = useNow();
   const cats = useVisitorCategories().byId;
   const days = cells(month);
@@ -56,7 +58,7 @@ export function MonthView({
               {day.slice(0, shownPerDay).map((a) => (
                 <span
                   key={a.id}
-                  className={`month-ev tone-${categoryTone(cats.get(a.categoryId))}`}
+                  className={`month-ev tone-${lookOf(a, cats.get(a.categoryId), i18n).tone}`}
                   onClick={() => onOpen(a)}
                 >
                   <time>{hm(a.start)}</time>

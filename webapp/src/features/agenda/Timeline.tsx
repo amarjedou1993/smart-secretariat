@@ -1,4 +1,4 @@
-import { MosqueIcon } from '@phosphor-icons/react';
+import { MosqueIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
@@ -7,7 +7,8 @@ import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { lanes } from '../../lib/lanes';
 import { addDays, addMinutes, atMinute, fridayPrayer, minuteOfDay, prayerClash, sameDay } from '../../lib/time';
-import { CategoryPill, categoryTone, useAct } from '../../ui/kit';
+import { useAct } from '../../ui/kit';
+import { AppointmentPill, lookOf } from '../events';
 
 const hour = 64;
 const snap = 15;
@@ -33,7 +34,8 @@ export function Timeline({
   onAdd: (start: Date) => void;
   onDay: (d: Date) => void;
 }) {
-  const { t, weekday, longDay, range, hm, dayTime, duration, ar } = useI18n();
+  const i18n = useI18n();
+  const { t, weekday, longDay, range, hm, dayTime, duration, ar } = i18n;
   const { api } = useSession();
   const settings = useSettings();
   const cats = useVisitorCategories().byId;
@@ -191,12 +193,13 @@ export function Timeline({
                 {placed.map(({ item: { a }, lane, of }) => {
                   const height = Math.max(24, (a.minutes / 60) * hour - 3);
                   const c = cats.get(a.categoryId);
+                  const look = lookOf(a, c, i18n);
                   const tiny = height < 44;
                   return (
                     <button
                       key={a.id}
                       type="button"
-                      className={`event tone-${categoryTone(c)} ${tiny ? 'tiny' : ''} ${a.status === 'done' ? 'done' : ''} ${
+                      className={`event tone-${look.tone} ${tiny ? 'tiny' : ''} ${a.status === 'done' ? 'done' : ''} ${
                         moving?.id === a.id ? 'moving' : ''
                       }`}
                       style={{
@@ -210,9 +213,16 @@ export function Timeline({
                     >
                       <time>{week ? hm(a.start) : range(a.start, endOf(a))}</time>
                       <b className="clip" dir="auto">
+                        {a.urgent && (
+                          <WarningCircleIcon size={14} weight="fill" className="urgent-mark" aria-label={t('urgentPill')} />
+                        )}
                         {a.visitorName}
                       </b>
-                      {!week && height >= 60 && of === 1 && <CategoryPill category={c} />}
+                      {!week && height >= 60 && of === 1 && (
+                        <span className="ev-pills">
+                          <AppointmentPill appointment={a} category={c} />
+                        </span>
+                      )}
                       {a.status === 'scheduled' && <span className="grip" aria-hidden />}
                     </button>
                   );

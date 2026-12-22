@@ -2,10 +2,12 @@ import { CheckIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useTodayAppointments, useVisitorCategories } from '../app/data';
 import { useSession } from '../app/session';
+import { isVisit } from '../data/events';
 import type { Visit } from '../data/models';
 import { useI18n } from '../i18n';
 import { Button, categoryIcon, Chips, Dialog, Field, useSubmit } from '../ui/kit';
 import { OfficeSwitch } from '../ui/tools';
+import { CategoryDetail, UrgencyChoice } from './events';
 
 /** A visitor at the desk: from today's appointments in one tap, or typed. */
 export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => void }) {
@@ -13,14 +15,17 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
   const { api, office } = useSession();
   const { list } = useVisitorCategories();
   const here = new Set(day.map((v) => v.appointmentId));
-  const expected = (useTodayAppointments().data ?? []).filter((a) => a.status === 'scheduled' && !here.has(a.id));
+  const expected = (useTodayAppointments().data ?? []).filter((a) => a.status === 'scheduled' && isVisit(a) && !here.has(a.id));
   const [appointmentId, setAppointment] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [organisation, setOrganisation] = useState('');
   const [purpose, setPurpose] = useState('');
   const [categoryId, setCategory] = useState<string | null>(null);
+  const [detail, setDetail] = useState('');
+  const [urgent, setUrgent] = useState(false);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
+  const needsDetail = !!list.find((c) => c.id === categoryId)?.needsDetail;
   const linked = expected.some((a) => a.id === appointmentId);
 
   const save = () => {
@@ -33,6 +38,8 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
           categoryId,
           organisation,
           purpose,
+          urgent,
+          categoryDetail: needsDetail ? detail : '',
           appointmentId: linked ? appointmentId! : undefined,
         }),
       // The number to tell the visitor: next in today's order of arrival.
@@ -68,6 +75,8 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
               setOrganisation(a?.organisation ?? '');
               setPurpose(a?.subject ?? '');
               setCategory(a?.categoryId ?? null);
+              setDetail(a?.categoryDetail ?? '');
+              setUrgent(!!a?.urgent);
             }}
             options={[
               { value: '', label: t('withoutAppointment') },
@@ -90,6 +99,8 @@ export function VisitDialog({ day, onClose }: { day: Visit[]; onClose: () => voi
           error={tried && !categoryId ? t('chooseCategory') : undefined}
           options={list.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr), icon: categoryIcon(c) }))}
         />
+        {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
+        <UrgencyChoice urgent={urgent} onChange={setUrgent} />
         <Field
           label={t('organisationLabel')}
           maxLength={120}

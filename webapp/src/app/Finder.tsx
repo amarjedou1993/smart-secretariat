@@ -15,6 +15,7 @@ import { matches } from '../lib/search';
 import { Dialog } from '../ui/kit';
 import { useAudiences, useFolders, useInstructions, useMeetings, usePeople, useTodayAppointments } from './data';
 import { usePages } from './pages';
+import { instructionName } from './words';
 
 interface Hit {
   key: string;
@@ -27,7 +28,8 @@ interface Hit {
 
 /** Ctrl K: goes to a page, a person, a folder, a request, today's visitor. */
 export function Finder({ onClose }: { onClose: () => void }) {
-  const { t, pick, hm } = useI18n();
+  const i18n = useI18n();
+  const { t, pick, hm } = i18n;
   const go = useNavigate();
   const id = useId();
   const [query, setQuery] = useState('');
@@ -85,7 +87,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
       key: i.id,
       group: 'navInstructions',
       icon: ClipboardTextIcon,
-      title: i.title,
+      title: instructionName(i, i18n),
       detail: i.toName,
       to: `/instructions?id=${i.id}`,
     })),

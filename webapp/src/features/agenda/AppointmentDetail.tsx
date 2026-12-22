@@ -14,10 +14,13 @@ import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
 import { useSession } from '../../app/session';
 import { useHead } from '../../app/words';
+import { isVisit, sharedAppointment } from '../../data/events';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { dateValue, fromValues, prayerClash, timeValue } from '../../lib/time';
-import { Button, CategoryPill, Dialog, Field, Pill, useAct, useSubmit } from '../../ui/kit';
+import { Button, Dialog, Field, Pill, useAct, useSubmit } from '../../ui/kit';
+import { AppointmentPill } from '../events';
+import { SpeechBox } from '../speeches/speech';
 import { AppointmentEditor } from './AppointmentEditor';
 
 export function AppointmentDetail({ appointment: a, onClose }: { appointment: Appointment; onClose: () => void }) {
@@ -36,15 +39,15 @@ export function AppointmentDetail({ appointment: a, onClose }: { appointment: Ap
   if (step === 'cancel') return <CancelDialog appointment={a} onBack={() => setStep(null)} onClose={onClose} />;
 
   const rows: [Icon, string, string | null | undefined][] = [
-    [NotePencilIcon, t('subjectLabel'), a.subject],
-    [MapPinIcon, t('locationLabel'), a.location ?? (a.hostId === 'minister' ? t('defaultLocation') : head)],
+    [NotePencilIcon, t('subjectLabel'), isVisit(a) ? a.subject : a.notes],
+    [MapPinIcon, t('locationLabel'), a.location || (!isVisit(a) ? '' : a.hostId === 'minister' ? t('defaultLocation') : head)],
     [ClockCounterClockwiseIcon, t('reschedule'), a.rescheduledFrom && t('rescheduledFrom', { time: dayTime(a.rescheduledFrom) })],
   ];
   return (
     <Dialog narrow title={t(running ? 'statusNow' : live ? 'statusUpcoming' : a.status === 'done' ? 'statusDone' : 'statusCancelled')} onClose={onClose}>
       <div className="detail">
         <p className="chips">
-          <CategoryPill category={category} gold />
+          <AppointmentPill appointment={a} category={category} gold />
           {a.seriesId && <Pill icon={RepeatIcon}>{t('seriesBadge')}</Pill>}
         </p>
         <h3 dir="auto">{a.visitorName}</h3>
@@ -66,6 +69,7 @@ export function AppointmentDetail({ appointment: a, onClose }: { appointment: Ap
               </div>
             ))}
         </dl>
+        <SpeechBox event={sharedAppointment(a)} />
         {live && (
           <div className="detail-acts">
             {a.start <= now && (

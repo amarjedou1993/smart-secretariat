@@ -19,7 +19,9 @@ export type Role =
   | 'chargeDeMission'
   | 'superAdmin'
   | 'sgSecretariat'
-  | 'wallScreen';
+  | 'wallScreen'
+  /** « Directeur de Cabinet »: coordinates the Minister's office. */
+  | 'cabinetDirector';
 
 export interface AppUser {
   uid: string;
@@ -108,6 +110,8 @@ export interface Person extends Stored {
   office?: string | null;
   extension?: string | null;
   canBeSummoned?: boolean;
+  /** The office an adviser works for. */
+  attachedTo?: OfficeId | null;
   active?: boolean;
 }
 
@@ -120,7 +124,16 @@ export interface VisitorCategory extends Stored {
   priority: number;
   alert: AlertStyle;
   notifySecretariatOnReschedule?: boolean;
+  /** The secretary types who the visitor is (« Autre »). */
+  needsDetail?: boolean;
 }
+
+/**
+ * What is in the agenda. Everything but a visit is an event the head of the
+ * office goes to.
+ */
+export const eventKinds = ['visit', 'mission', 'protocol', 'ceremony', 'outsideMeeting'] as const;
+export type EventKind = (typeof eventKinds)[number];
 
 export type AppointmentStatus = 'scheduled' | 'done' | 'cancelled';
 
@@ -138,6 +151,15 @@ export interface Appointment extends Stored {
   createdBy?: string | null;
   audienceId?: string | null;
   onWall?: boolean;
+  /** Absent: a visit. For an event, visitorName is its title and categoryId is empty. */
+  kind?: EventKind | null;
+  urgent?: boolean | null;
+  /** The head speaks there: the writer is expected to send the speech. */
+  speechWanted?: boolean | null;
+  /** Practical notes for the office (convoy, dress, protocol). */
+  notes?: string | null;
+  /** Who the visitor is, when the category asks for it. */
+  categoryDetail?: string | null;
   seriesId?: string | null;
 }
 
@@ -156,9 +178,20 @@ export interface Visit extends Stored {
   /** Lower comes first. */
   rank: number;
   registeredBy?: string | null;
+  categoryDetail?: string | null;
+  /** Cannot wait: said loudly, whatever the category. The rank stays the same. */
+  urgent?: boolean | null;
 }
 
-export type NoticeKind = 'rescheduled' | 'cancelled' | 'delegated' | 'added';
+export type NoticeKind =
+  | 'rescheduled'
+  | 'cancelled'
+  | 'delegated'
+  | 'added'
+  /** The speech of the event named by visitorName came; note is the file's name. */
+  | 'speechAdded'
+  /** The event starts soon and its speech has not come. */
+  | 'speechMissing';
 
 export interface Notice extends Stored {
   kind: NoticeKind;
@@ -172,6 +205,8 @@ export interface Notice extends Stored {
   read: boolean;
   note?: string | null;
   link?: string | null;
+  /** Rings; the others wait quietly in the bell. */
+  urgent?: boolean | null;
 }
 
 export type Presence = 'office' | 'meeting' | 'away';
@@ -214,7 +249,10 @@ export type SummonStatus = 'sent' | 'coming' | 'delayed' | 'unavailable' | 'arri
 /** Someone of the ministry called to the office, and what they answered. */
 export interface Summon extends Stored {
   hostId: OfficeId;
+  /** Empty when the office's own desk is called. */
   toPersonId: string;
+  /** « Faire venir » the office's own secretariat: rings on the desk, whoever sits there. */
+  toDesk?: boolean | null;
   toName: string;
   fromName: string;
   urgency: SummonUrgency;
@@ -307,6 +345,8 @@ export interface Meeting extends Stored {
   organIds: string[];
   guests: MeetingGuest[];
   requestId?: string | null;
+  urgent?: boolean | null;
+  speechWanted?: boolean | null;
 }
 
 export interface Organ extends Stored {
@@ -332,7 +372,11 @@ export type InstructionStatus =
 export interface Instruction extends Stored {
   hostId: OfficeId;
   groupId: string;
+  /** Empty when it was only spoken. */
   title: string;
+  /** Address of the recording, when it was spoken. */
+  voice?: string | null;
+  voiceSeconds?: number | null;
   details?: string | null;
   toPersonId: string;
   toName: string;
@@ -358,6 +402,7 @@ export const appModules = [
   'protocol',
   'wall',
   'calls',
+  'speeches',
 ] as const;
 export type AppModule = (typeof appModules)[number];
 
@@ -449,3 +494,68 @@ export interface VoiceCall extends Stored {
   answer?: RTCSessionDescriptionInit | null;
 }
 export type CallSide = 'caller' | 'callee';
+
+// ---- Speeches, permissions, sounds ---------------------------------------------
+
+/**
+ * What the super-admin entrusts to a named member of staff for one office:
+ * « protocol » adds missions and ceremonies, « speeches » sends the speeches.
+ */
+export const permissions = ['protocol', 'speeches'] as const;
+export type Permission = (typeof permissions)[number];
+export type Grant = `${Permission}:${OfficeId}`;
+
+/** One version of the speech for an appointment or a meeting. */
+export interface Speech extends Stored {
+  hostId: OfficeId;
+  appointmentId?: string | null;
+  meetingId?: string | null;
+  /** Address of the PDF. */
+  file: string;
+  name: string;
+  urgent?: boolean | null;
+  /** 1, 2, 3… for one event: the highest is the current version. */
+  number: number;
+  uploadedBy: string;
+  uploadedByName: string;
+  uploadedAt: Date;
+}
+
+/**
+ * A line of an office's calendar as the people entrusted with it see it.
+ * Without a title, the head is busy, and that is all.
+ */
+export interface SharedEvent {
+  id: string;
+  hostId: OfficeId;
+  start: Date;
+  minutes: number;
+  meeting?: boolean;
+  kind?: EventKind;
+  title?: string;
+  location?: string | null;
+  urgent?: boolean;
+  notes?: string | null;
+  speechWanted?: boolean;
+  /** This person added it, and may change it. */
+  editable?: boolean;
+}
+
+/** The kinds of alert, and the sound each has until the person chooses. */
+export const defaultSounds = {
+  vip: 'urgent',
+  urgent: 'urgent',
+  meeting: 'call',
+  protocol: 'carillon',
+  summons: 'urgent',
+  call: 'call',
+  folder: 'call',
+  update: 'soft',
+} as const satisfies Record<string, SoundName>;
+export type AlertType = keyof typeof defaultSounds;
+export const alertTypes = Object.keys(defaultSounds) as AlertType[];
+
+/** The sounds offered (assets/sounds), from calm to pressing; then none at all. */
+export const soundNames = ['soft', 'crystal', 'marimba', 'carillon', 'strings', 'call', 'urgent', 'silent'] as const;
+export type SoundName = (typeof soundNames)[number];
+export type Sounds = Record<AlertType, SoundName>;

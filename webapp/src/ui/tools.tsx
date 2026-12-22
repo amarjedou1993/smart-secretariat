@@ -7,22 +7,26 @@ import {
   ChecksIcon,
   CircleHalfIcon,
   DevicesIcon,
+  FileDashedIcon,
+  FilePdfIcon,
   HandWavingIcon,
   type Icon,
   MoonIcon,
   PaperPlaneTiltIcon,
   PlusCircleIcon,
+  SpeakerHighIcon,
   ClipboardTextIcon,
   SunIcon,
 } from '@phosphor-icons/react';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { useAudiences, useInstructions, useNotices, usePhotoRequests, useSettings } from '../app/data';
 import { type LookMode, lookModes, useLook } from '../app/look';
 import { useSession } from '../app/session';
-import { noticeText } from '../app/words';
+import { instructionName, noticeText } from '../app/words';
 import type { Notice, NoticeKind } from '../data/models';
+import { SoundSettings } from '../features/SoundSettings';
 import { useI18n } from '../i18n';
 import { hijriLabel } from '../lib/time';
 import { Menu, Popover, RoundButton, Segmented, Tile, type Tone, useAct } from './kit';
@@ -97,6 +101,8 @@ const noticeIcons: Record<NoticeKind, [Icon, Tone]> = {
   rescheduled: [ArrowsLeftRightIcon, 'accent'],
   cancelled: [CalendarXIcon, 'urgent'],
   delegated: [PaperPlaneTiltIcon, 'info'],
+  speechAdded: [FilePdfIcon, 'ok'],
+  speechMissing: [FileDashedIcon, 'urgent'],
 };
 
 export function Bell() {
@@ -111,6 +117,7 @@ export function Bell() {
   const done = (useInstructions().data ?? []).filter((i) => i.status === 'done');
   const photos = usePhotoRequests().data ?? [];
   const unread = notices.filter((n) => !n.read);
+  const [sounds, setSounds] = useState(false);
   const count = unread.length + requests.length + done.length + photos.length;
 
   const row = (
@@ -134,6 +141,7 @@ export function Bell() {
   );
 
   return (
+    <>
     <Popover
       role="dialog"
       button={(p) => (
@@ -152,6 +160,7 @@ export function Bell() {
         const read = (n: Notice) => () => {
           if (!n.read) void act(() => api.markNoticeRead(n));
           if (n.link?.startsWith('/')) open(n.link)();
+          else if (n.kind === 'speechAdded' || n.kind === 'speechMissing') open('/speeches')();
           else open('/agenda')();
         };
         return (
@@ -196,7 +205,7 @@ export function Bell() {
                   i.id,
                   ClipboardTextIcon,
                   'ok',
-                  `${t('notifInstructionDone', { name: i.toName })} · ${i.title}`,
+                  `${t('notifInstructionDone', { name: i.toName })} · ${instructionName(i, i18n)}`,
                   i.updatedAt ?? i.createdAt,
                   true,
                   open(`/instructions?id=${i.id}`),
@@ -211,10 +220,25 @@ export function Bell() {
                   row(n.id, ...noticeIcons[n.kind], noticeText(n, i18n), n.createdAt, !n.read, read(n)),
                 )}
             </ul>
+            <footer>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  close();
+                  setSounds(true);
+                }}
+              >
+                <SpeakerHighIcon size={18} weight="bold" aria-hidden />
+                {t('soundsTitle')}
+              </button>
+            </footer>
           </section>
         );
       }}
     />
+    {sounds && <SoundSettings onClose={() => setSounds(false)} />}
+    </>
   );
 }
 

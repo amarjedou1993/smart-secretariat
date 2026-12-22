@@ -12,6 +12,7 @@ import {
   type Icon,
   IdentificationCardIcon,
   MegaphoneSimpleIcon,
+  MicrophoneStageIcon,
   PhoneIcon,
   ScrollIcon,
   SignatureIcon,
@@ -38,6 +39,7 @@ import {
 } from '../data/roles';
 import { canPlaceCalls } from '../data/lines';
 import { useModules } from './data';
+import { type Rights, useRights } from './entrusted';
 import { useUser } from './session';
 
 export interface Page {
@@ -50,8 +52,11 @@ export interface Page {
   group?: string;
 }
 
-/** The pages this person has, in the menu's order. */
-export function pagesOf(user: AppUser, on: (m: AppModule) => boolean): Page[] {
+/**
+ * The pages this person has, in the menu's order; [rights]: what they were
+ * entrusted with.
+ */
+export function pagesOf(user: AppUser, on: (m: AppModule) => boolean, rights: Rights): Page[] {
   const r = user.role;
   const chief = isPrincipal(r);
   const admin = r === 'superAdmin';
@@ -65,13 +70,23 @@ export function pagesOf(user: AppUser, on: (m: AppModule) => boolean): Page[] {
   });
   // The television of the hall shows the wall, and nothing else.
   if (r === 'wallScreen') return [page('/wall', 'navWall', TelevisionIcon)];
-  if (onlyMySpace(r)) return [page('/', 'navMySpace', UserCircleIcon)];
+  const speeches = rights.reads.length > 0 && page('/speeches', 'navSpeeches', MicrophoneStageIcon, 'Cabinet');
+  if (onlyMySpace(r)) {
+    return [
+      page('/', 'navMySpace', UserCircleIcon),
+      rights.adds.length > 0 && page('/programme', 'navAgenda', CalendarBlankIcon),
+      speeches,
+    ]
+      .filter((p): p is Page => !!p)
+      .map((p) => ({ ...p, group: undefined }));
+  }
   const all = [
     canManageAgenda(r) && page('/', chief ? 'navNow' : 'navHome', SquaresFourIcon),
     chief && page('/decide', 'navDecide', TrayIcon),
     r === 'secretaryGeneral' && page('/me', 'navMySpace', UserCircleIcon),
     office && on('brief') && page('/brief', 'navBrief', SunHorizonIcon, 'Cabinet'),
     canManageAgenda(r) && page('/agenda', 'navAgenda', CalendarBlankIcon, 'Cabinet'),
+    speeches,
     seesVisitors(r) && page('/visitors', 'navVisitors', CouchIcon, 'Cabinet', 'navVisitorsShort'),
     office && on('audiences') && page('/audiences', 'navAudiences', HandWavingIcon, 'Cabinet'),
     canSummon(r) && page('/summons', 'navSummons', MegaphoneSimpleIcon, 'Cabinet'),
@@ -95,7 +110,7 @@ export function pagesOf(user: AppUser, on: (m: AppModule) => boolean): Page[] {
   // A short menu needs no headings.
   return all.length > 6 ? all : all.map((p) => ({ ...p, group: undefined }));
 }
-export const usePages = () => pagesOf(useUser(), useModules());
+export const usePages = () => pagesOf(useUser(), useModules(), useRights());
 
 /** Four tabs at most on a phone, « Menu » making the fifth. */
 export function phoneTabs(pages: Page[], role: Role): Page[] {

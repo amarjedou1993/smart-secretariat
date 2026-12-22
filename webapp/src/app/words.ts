@@ -1,4 +1,4 @@
-import type { Notice } from '../data/models';
+import type { Instruction, Notice } from '../data/models';
 import { isPrincipal } from '../data/roles';
 import type { I18n } from '../i18n';
 import { useI18n } from '../i18n';
@@ -10,6 +10,9 @@ export function useHead() {
   const { office } = useSession();
   return t(office === 'sg' ? 'headSg' : 'headMinister');
 }
+
+/** Its title; one that was only spoken is « Instruction vocale ». */
+export const instructionName = (i: Pick<Instruction, 'title'>, { t }: Pick<I18n, 't'>) => i.title || t('voiceInstruction');
 
 export function noticeText(n: Notice, { t, dayTime }: I18n): string {
   const chief = isPrincipal(n.audience);
@@ -30,6 +33,10 @@ export function noticeText(n: Notice, { t, dayTime }: I18n): string {
       return chief
         ? t('noticeAgendaCancelled', { name, from })
         : t('noticeCancelled', { head, name, from });
+    case 'speechAdded':
+      return t('noticeSpeechAdded', { event: name, when: from });
+    case 'speechMissing':
+      return t('noticeSpeechMissing', { event: name, when: from });
     default:
       return t('noticeDelegated', { head, title: name });
   }

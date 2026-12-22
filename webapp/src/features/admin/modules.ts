@@ -13,5 +13,6 @@ export const moduleName: Record<AppModule, string> = {
   protocol: 'moduleProtocol',
   wall: 'moduleWall',
   calls: 'navCalls',
+  speeches: 'moduleSpeeches',
 };
 export const moduleBody = (m: AppModule) => `module${m.charAt(0).toUpperCase()}${m.slice(1)}Body`;

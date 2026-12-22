@@ -3,20 +3,22 @@ import {
   DesktopIcon,
   DeviceTabletIcon,
   DotsThreeIcon,
+  KeyIcon,
   MagnifyingGlassIcon,
   PlusIcon,
   UserMinusIcon,
   UsersIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { useAccounts } from '../../app/data';
+import { useAccounts, usePeople } from '../../app/data';
 import { useSession, useUser } from '../../app/session';
 import type { Account, Role } from '../../data/models';
-import { roleKey } from '../../data/roles';
+import { onlyMySpace, roleKey } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { matches } from '../../lib/search';
 import { Button, Dialog, Empty, Loaded, Menu, Select, useAct, useSubmit } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
+import { GrantsDialog } from './GrantsDialog';
 import { CreateAccount } from './CreateAccount';
 
 export function useRoleOptions() {
@@ -85,6 +87,10 @@ function AccountRow({ account: a }: { account: Account }) {
   const act = useAct();
   const roles = useRoleOptions();
   const [revoking, setRevoking] = useState(false);
+  const [granting, setGranting] = useState(false);
+  // Only staff are entrusted with more; the offices have it by function.
+  const card = usePeople().data?.find((p) => p.id === a.personId);
+  const person = onlyMySpace(a.role) ? card : undefined;
   const me = useUser().uid === a.uid;
   const tablet = a.kind === 'device';
   const code = a.enrolmentCode;
@@ -149,6 +155,7 @@ function AccountRow({ account: a }: { account: Account }) {
                   },
                 ]
               : []),
+            ...(person ? [{ label: t('grantsTitle'), icon: KeyIcon, onPick: () => setGranting(true) }] : []),
             { label: t('revoke'), icon: UserMinusIcon, danger: true, onPick: () => setRevoking(true) },
           ]}
           button={(p) => (
@@ -158,6 +165,7 @@ function AccountRow({ account: a }: { account: Account }) {
           )}
         />
       )}
+      {granting && person && <GrantsDialog person={person} onClose={() => setGranting(false)} />}
       {revoking && <Revoke account={a} onClose={() => setRevoking(false)} />}
     </li>
   );

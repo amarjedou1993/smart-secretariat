@@ -18,6 +18,8 @@ import { asHandledBy, type Average, type Week, weekOf } from '../data/figures';
 import { translate, useI18n } from '../i18n';
 import { dateValue, mondayOf, startOfDay, timeValue } from '../lib/time';
 import { Button, Dialog } from '../ui/kit';
+import { isVisit } from '../data/events';
+import { kinds } from './events';
 
 type Args = Record<string, string | number>;
 const fr = (key: string, args?: Args) => translate('fr', key, args);
@@ -224,7 +226,7 @@ function Report({ week: w }: { week: Week }) {
       <Table
         heads={['reportColSubject', 'reportColOwner', 'reportColDue', 'reportColLate']}
         rows={w.late.map((i) => [
-          i.title,
+          i.title || fr('voiceInstruction'),
           i.toName,
           date(i.dueAt!),
           <b key="late" className="alert">
@@ -254,8 +256,8 @@ function Report({ week: w }: { week: Week }) {
         rows={w.upcoming.map((a) => [
           dateTime(a.start),
           a.visitorName,
-          cats.get(a.categoryId)?.nameFr ?? '',
-          a.subject ?? '',
+          isVisit(a) ? a.categoryDetail || (cats.get(a.categoryId)?.nameFr ?? '') : fr(kinds[a.kind!][0]),
+          a.subject ?? a.notes ?? '',
         ])}
       />
       <footer>

@@ -22,11 +22,14 @@ import { useNow } from '../../app/clock';
 import { useOrgans, usePeople } from '../../app/data';
 import { useSession, useUser } from '../../app/session';
 import { useOfficeName } from '../../app/words';
+import { sharedMeeting } from '../../data/events';
 import { endOf, isMeetingLive, type Meeting, type MeetingInvitee, type MeetingResponse, type Organ } from '../../data/models';
 import { handlesAudiences } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { Button, Dialog, Fact, Pill, Portrait, type Tone, useAct } from '../../ui/kit';
 import { NoteDialog } from '../../ui/NoteDialog';
+import { UrgentPill } from '../events';
+import { SpeechBox } from '../speeches/speech';
 import { DecisionDialog } from './DecisionDialog';
 import { MeetingEditor } from './MeetingEditor';
 
@@ -133,7 +136,10 @@ export function MeetingCard({
       <div className="top">
         <Leaf meeting={m} />
         <div>
-          <State meeting={m} />
+          <p className="chips">
+            <State meeting={m} />
+            {m.urgent && !m.cancelled && <UrgentPill />}
+          </p>
           <h3 dir="auto" className={m.cancelled ? 'struck' : ''}>
             <button type="button" aria-current={on || undefined} onClick={onOpen}>
               {m.title}
@@ -229,7 +235,10 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
   const editable = manage && !m.closedAt && !m.cancelled;
   return (
     <div>
-      <State meeting={m} />
+      <p className="chips">
+        <State meeting={m} />
+        {m.urgent && !m.cancelled && <UrgentPill />}
+      </p>
       <h3 dir="auto" className="detail-title">
         {m.title}
       </h3>
@@ -260,6 +269,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
         )}
       </ul>
       {me && !over && !m.cancelled && <AnswerBar meeting={m} me={me} />}
+      {!m.cancelled && <SpeechBox event={sharedMeeting(m)} />}
       {points.length > 0 && (
         <section className="sect">
           <h4 className="kicker">{t('agendaSection')}</h4>

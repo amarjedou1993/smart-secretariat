@@ -7,13 +7,16 @@ import type {
   Instruction,
   Meeting,
   MeetingDecision,
+  OfficeId,
   Organ,
   Person,
   PhotoRequest,
   Role,
   SignFolder,
   Summon,
+  SummonUrgency,
 } from './models';
+import { storeFile } from './clientSpeeches';
 import type { Query, Store, Write } from './store';
 
 interface Tools {
@@ -49,6 +52,7 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
   | 'photoRequests'
   | 'myPhoto'
   | 'summon'
+  | 'callIn'
   | 'answerSummon'
   | 'summonArrived'
   | 'withdrawSummon'
@@ -91,12 +95,16 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
 
   const sendInstruction: Api['sendInstruction'] = async (host, d) => {
     const groupId = store.newId('instructions');
+    // One recording for all, stored before anyone is told of it.
+    const voice = d.voice && (await storeFile({ store, clock, user }, 'voice', host, d.voice.mime, d.voice.data));
     const made = d.to.map((p) => ({
       id: store.newId('instructions'),
       hostId: host,
       groupId,
       title: d.title.trim(),
       details: blank(d.details),
+      voice: voice ?? null,
+      voiceSeconds: d.voice?.seconds ?? null,
       toPersonId: p.id,
       toName: p.fullName,
       fromName: user().displayName,
@@ -111,6 +119,26 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
     await store.commit(made.map((i) => set('instructions', i.id, i)));
     audit('instructions', 'instructionSent', d.to.map((p) => p.fullName).join(', '), d.title.trim());
     return made.map((i) => i.id);
+  };
+
+  /** null: the desk of the office, whoever sits there. */
+  const call = async (host: OfficeId, p: Person | null, toName: string, urgency: SummonUrgency, note: string) => {
+    await store.commit([
+      set('summons', store.newId('summons'), {
+        hostId: host,
+        toPersonId: p?.id ?? '',
+        ...(p ? {} : { toDesk: true }),
+        toName,
+        fromName: user().displayName,
+        urgency,
+        note: blank(note),
+        createdAt: clock(),
+        status: 'sent',
+        respondedAt: null,
+        etaMinutes: null,
+      }),
+    ]);
+    audit('summons', 'summonSent', toName);
   };
 
   return {
@@ -150,23 +178,8 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
       store.watchDoc('photoRequests', personId, (d) => next(d as unknown as PhotoRequest | null), fail),
 
     // ---- Summons ---------------------------------------------------------
-    async summon(host, p, urgency, note) {
-      await store.commit([
-        set('summons', store.newId('summons'), {
-          hostId: host,
-          toPersonId: p.id,
-          toName: p.fullName,
-          fromName: user().displayName,
-          urgency,
-          note: blank(note),
-          createdAt: clock(),
-          status: 'sent',
-          respondedAt: null,
-          etaMinutes: null,
-        }),
-      ]);
-      audit('summons', 'summonSent', p.fullName);
-    },
+    summon: (host, p, urgency, note) => call(host, p, p.fullName, urgency, note),
+    callIn: (host, p, deskName) => call(host, p, p?.fullName ?? deskName, 'immediate', ''),
     answerSummon: (s, status, etaMinutes) =>
       answer(s, { status, ...(etaMinutes ? { etaMinutes } : {}) }),
     summonArrived: (s) => answer(s, { status: 'arrived' }),
@@ -202,6 +215,8 @@ export function staffCommands({ store, clock, user, list, audit }: Tools): Pick<
         minutes: d.minutes,
         inviteeIds: d.invitees.map((p) => p.id),
         organIds: d.organIds,
+        urgent: !!d.urgent,
+        speechWanted: !!d.speechWanted,
         guests: d.guests.map((g) => ({
           name: g.name.trim(),
           title: blank(g.title),

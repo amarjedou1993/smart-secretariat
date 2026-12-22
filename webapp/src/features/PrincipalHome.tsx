@@ -6,8 +6,10 @@ import { useSession } from '../app/session';
 import { endOf } from '../data/models';
 import { useI18n } from '../i18n';
 import { addMinutes, sameDay } from '../lib/time';
-import { categoryIcon, Empty, Loaded } from '../ui/kit';
+import { Empty, Loaded } from '../ui/kit';
+import { BringIn } from './BringIn';
 import { DecideList, DecideMore, useDecideItems } from './Decide';
+import { lookOf } from './events';
 import { Hello, NowCard, useProgramme } from './home';
 
 const shownItems = 5;
@@ -22,6 +24,7 @@ export function PrincipalHome() {
     <>
       <Hello principal name={t(office === 'sg' ? 'sgAddress' : 'ministerAddress')} />
       <NowCard />
+      <BringIn />
       <div className="cols" style={{ marginBlockStart: 'var(--gap)' }}>
         <section className="box">
           <div className="box-head">
@@ -38,22 +41,24 @@ export function PrincipalHome() {
 }
 
 function Today() {
-  const { t, pick, hm, range } = useI18n();
+  const i18n = useI18n();
+  const { t, hm, range } = i18n;
   const now = useNow();
   const cats = useVisitorCategories().byId;
   const { live, all, isNow } = useProgramme();
   const meetings = (useMeetings().data ?? []).filter((m) => !m.cancelled && sameDay(m.start, now));
   const rows = [
     ...all.map((a) => {
-      const c = cats.get(a.categoryId);
+      const look = lookOf(a, cats.get(a.categoryId), i18n);
       return {
         id: a.id,
         to: `/agenda?id=${a.id}`,
         start: a.start,
         end: endOf(a),
         title: a.visitorName,
-        icon: categoryIcon(c),
-        kind: c ? pick(c.nameFr, c.nameAr) : '',
+        icon: look.icon,
+        kind: look.name,
+        urgent: !!a.urgent,
         live: isNow(a),
         past: a.status === 'done' || endOf(a) <= now,
       };
@@ -68,6 +73,7 @@ function Today() {
         title: m.title,
         icon: UsersThreeIcon,
         kind: t('homeMeeting'),
+        urgent: !!m.urgent,
         live: m.start <= now && now < end,
         past: end <= now,
       };
@@ -96,6 +102,7 @@ function Today() {
                       <small>
                         <r.icon size={14} weight="bold" aria-hidden />
                         {[r.live ? t('statusNow') : r.kind, range(r.start, r.end)].join(' · ')}
+                        {r.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
                       </small>
                     </span>
                   </Link>

@@ -10,6 +10,7 @@ import type {
   CallStatus,
   Device,
   Directorate,
+  Grant,
   Instruction,
   Meeting,
   MeetingGuest,
@@ -21,7 +22,10 @@ import type {
   PhotoRequest,
   Presence,
   Role,
+  SharedEvent,
   SignFolder,
+  Sounds,
+  Speech,
   StaffCategory,
   Summon,
   SummonUrgency,
@@ -63,6 +67,8 @@ export interface VisitDraft {
   organisation?: string;
   purpose?: string;
   appointmentId?: string;
+  categoryDetail?: string;
+  urgent?: boolean;
 }
 
 export type AppointmentDraft = Pick<
@@ -76,6 +82,11 @@ export type AppointmentDraft = Pick<
   | 'start'
   | 'minutes'
   | 'onWall'
+  | 'kind'
+  | 'urgent'
+  | 'speechWanted'
+  | 'notes'
+  | 'categoryDetail'
 >;
 
 export interface FolderDraft {
@@ -98,10 +109,19 @@ export interface AccountDraft {
   /** Tablets. */
   pin: string;
 }
+/** What the microphone took. */
+export interface VoiceNote {
+  data: Uint8Array;
+  mime: string;
+  seconds: number;
+}
+
 export interface InstructionDraft {
   /** One record each, so everyone moves their own forward. */
   to: Person[];
+  /** May be empty with a [voice]. */
   title: string;
+  voice?: VoiceNote | null;
   details?: string;
   priority: Instruction['priority'];
   dueAt: Date | null;
@@ -116,6 +136,15 @@ export interface MeetingDraft {
   invitees: Person[];
   organIds: string[];
   guests: MeetingGuest[];
+  urgent?: boolean;
+  speechWanted?: boolean;
+}
+
+export interface SpeechDraft {
+  data: Uint8Array;
+  /** The file's name. */
+  name: string;
+  urgent: boolean;
 }
 
 export interface DecisionDraft {
@@ -148,6 +177,7 @@ export type PersonDraft = Pick<
   | 'office'
   | 'extension'
   | 'active'
+  | 'attachedTo'
 >;
 export type OrganDraft = Required<Pick<Organ, 'nameFr' | 'nameAr' | 'contacts' | 'active'>> &
   Pick<Organ, 'shortName' | 'headName' | 'headTitle' | 'phone'>;
@@ -181,6 +211,24 @@ export interface Api {
   organs(): Watch<Organ[]>;
   /** Everyone's summons from that day on; an office shows its own. */
   summons(from: Date, days?: number): Watch<Summon[]>;
+
+  /** The largest PDF or recording accepted. */
+  readonly maxFileBytes: number;
+  /** A stored PDF or recording, by the address its record gives. */
+  readFile(address: string): Promise<Blob>;
+  /** Every version, newest first. */
+  speeches(host: OfficeId): Watch<Speech[]>;
+  sendSpeech(event: SharedEvent, draft: SpeechDraft): Promise<void>;
+  removeSpeech(s: Speech): Promise<void>;
+  /** An office's calendar for staff outside it: what [grants] does not open is only « busy ». */
+  sharedCalendar(host: OfficeId, from: Date, days: number, grants: readonly Grant[]): Watch<SharedEvent[]>;
+  /** What the super-admin entrusted to one person, then to everyone. */
+  myGrants(personId: string): Watch<Grant[]>;
+  allGrants(): Watch<Record<string, Grant[]>>;
+  saveGrants(p: Person, grants: readonly Grant[]): Promise<void>;
+  /** The sound of each kind of alert: it follows the account on every device. */
+  sounds(uid: string): Watch<Sounds>;
+  saveSounds(uid: string, sounds: Sounds): Promise<void>;
 
   /** What is addressed to one person of the ministry, or comes from them. */
   myAudiences(uid: string): Watch<AudienceRequest[]>;
@@ -238,6 +286,8 @@ export interface Api {
   handBackFolder(f: SignFolder): Promise<void>;
 
   summon(host: OfficeId, p: Person, urgency: SummonUrgency, note: string): Promise<void>;
+  /** « Faire venir »: at once, no form. null: the office's own desk, named [deskName]. */
+  callIn(host: OfficeId, p: Person | null, deskName: string): Promise<void>;
   answerSummon(s: Summon, status: 'coming' | 'delayed' | 'unavailable', etaMinutes?: number): Promise<void>;
   summonArrived(s: Summon): Promise<void>;
   withdrawSummon(s: Summon): Promise<void>;

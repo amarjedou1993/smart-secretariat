@@ -81,6 +81,7 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
     nameFr: existing?.nameFr ?? '',
     nameAr: existing?.nameAr ?? '',
     priority: existing?.priority ?? 3,
+    needsDetail: existing?.needsDetail ?? false,
     alert: existing?.alert ?? 'standard',
     notifySecretariatOnReschedule: existing?.notifySecretariatOnReschedule ?? false,
   });
@@ -127,6 +128,12 @@ function Editor({ existing, onClose }: { existing?: VisitorCategory; onClose: ()
             {t(alerts[d.alert][1])}
           </p>
         </div>
+        <SwitchRow
+          label={t('webNeedsDetail')}
+          hint={t('webNeedsDetailHint')}
+          on={!!d.needsDetail}
+          onChange={(on) => set({ needsDetail: on })}
+        />
         <SwitchRow
           label={t('notifyRescheduleLabel')}
           on={!!d.notifySecretariatOnReschedule}

@@ -7,8 +7,9 @@ import { useSession, useUser } from '../app/session';
 import { type Appointment, endOf, type Visit } from '../data/models';
 import { canManageAgenda, isPrincipal } from '../data/roles';
 import { type I18n, useI18n } from '../i18n';
-import { Button, categoryIcon, categoryTone, Tile, type Tone, useAct } from '../ui/kit';
+import { Button, categoryIcon, Tile, type Tone, useAct } from '../ui/kit';
 import { Bell, LookButton, useHijri, usePageTitle } from '../ui/tools';
+import { lookOf } from './events';
 import { UserMenu } from './UserMenu';
 
 export const greeting = ({ t }: I18n, now: Date) =>
@@ -109,7 +110,8 @@ export function useProgramme() {
 
 /** The one thing that matters this minute. */
 export function NowCard() {
-  const { t, pick, duration, waited, hm } = useI18n();
+  const i18n = useI18n();
+  const { t, pick, duration, waited, hm } = i18n;
   const { api } = useSession();
   const user = useUser();
   const act = useAct();
@@ -143,9 +145,9 @@ export function NowCard() {
       {action}
     </section>
   );
-  const about = (v: Pick<Visit, 'categoryId' | 'organisation'>) => {
+  const about = (v: Pick<Visit, 'categoryId' | 'categoryDetail' | 'organisation'>) => {
     const c = cats.get(v.categoryId);
-    return [c && pick(c.nameFr, c.nameAr), v.organisation].filter(Boolean).join(' · ');
+    return [v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ');
   };
 
   if (inside.length) {
@@ -184,15 +186,16 @@ export function NowCard() {
     );
   }
   if (next && next.start.getTime() - now.getTime() <= 90 * 60_000) {
+    const look = lookOf(next, cats.get(next.categoryId), i18n);
     return card(
       t('homeNextAppointment'),
       next.start > now
         ? t('homeNextIn', { time: duration((next.start.getTime() - now.getTime()) / 60_000) })
         : t('statusNow'),
       next.visitorName,
-      about(next),
-      categoryIcon(cats.get(next.categoryId)),
-      categoryTone(cats.get(next.categoryId)),
+      [look.name, next.organisation || next.location].filter(Boolean).join(' · '),
+      look.icon,
+      look.tone,
       canManageAgenda(user.role) && (
         <Link className="btn outline" to={`/agenda?id=${next.id}`}>
           {t('notifOpen')}
