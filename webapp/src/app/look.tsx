@@ -37,7 +37,7 @@ export function LookProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.look = night ? 'nuit' : 'ivoire';
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', night ? '#121110' : '#FAFAF9');
+      ?.setAttribute('content', night ? '#000000' : '#F2F2F7');
   }, [night]);
   const value = useMemo(
     () => ({

@@ -4,7 +4,7 @@
 .speech-box ul { display: grid; gap: 4px; }
 .speech-box li { display: flex; align-items: center; gap: 4px; }
 .version { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 8px; margin-inline-start: -8px; border-radius: var(--r-button); text-align: start; transition: background 0.15s; }
-.version:hover { background: var(--inner-high); }
+.version:hover { background: var(--inner); }
 .version > svg { flex: none; margin-block-start: 2px; color: var(--muted); }
 .speech-box .current .version > svg { color: var(--ok); }
 .version b { display: block; font-weight: 600; font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -32,10 +32,10 @@
 .speech-office > h2 { font-size: 1.125rem; margin-block-end: 12px; }
 .readable { max-width: 860px; }
 .event-days { display: grid; gap: 22px; padding: 4px 4px 6px; }
-.event-days > section > h3 { font-size: 0.875rem; font-weight: 600; color: var(--muted); margin: 0 8px 10px; }
+.event-days > section > h3 { margin: 0 8px 10px; }
 .event-days > section > ul { display: grid; gap: 8px; }
 .event-row { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; transition: background 0.15s; }
-.event-row:hover { background: var(--inner-high); }
+.event-row:hover { background: var(--inner); }
 .event-row h4 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
 .event-row h4 button { min-height: 0; padding: 0; line-height: inherit; font: inherit; color: inherit; text-align: start; }
 .event-row h4 button::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-inner); }
@@ -43,11 +43,16 @@
 .event-row h4 button:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .event-row .chips { margin-block-start: 8px; }
 .event-row .when { align-self: start; }
-.event-row .when time { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.event-row .when time { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .event-row .when small { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
-.busy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px; font-size: 0.875rem; }
-.busy > span { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 4px; }
-.busy time { font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 599px) {
+  .event-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: start; }
+  .event-row .when { display: flex; align-items: baseline; gap: 9px; }
+  .event-row > div { grid-area: 2 / 1 / 3 / 3; }
+}
+.busy-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px; font-size: 0.875rem; }
+.busy-line > span { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 4px; }
+.busy-line time { font-variant-numeric: tabular-nums; }
 
 .chips + .lines { margin-block-start: 16px; }
 
@@ -55,35 +60,49 @@
 .bring { margin-block-start: var(--gap); }
 .bring ul { display: grid; gap: 10px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .target { position: relative; display: flex; align-items: center; min-width: 0; transition: background 0.15s; }
-.target:not(.open):hover { background: var(--inner-high); }
+.target:not(.open):hover { background: var(--inner); }
 .target .call { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px 14px; text-align: start; border-radius: var(--r-inner); }
 .target button.call { transition: scale 0.18s var(--spring); }
 .target button.call:active { scale: 0.98; }
 .target .words { flex: 1; min-width: 0; }
-.target .words b { display: block; font-weight: 600; line-height: 1.3; }
+.target .words b { display: block; font-weight: 550; line-height: 1.3; }
 .target .words small { color: var(--muted); font-size: 0.8125rem; }
 .target.open .words small { color: color-mix(in srgb, var(--tone) 80%, var(--text)); font-weight: 600; }
-.target .short { display: none; }
-.target .ring-ico { color: var(--accent); flex: none; }
+.target .ring-ico { flex: none; }
 .target .dots { margin-inline-end: 6px; }
 @media (max-width: 699px) {
   .bring ul { gap: 8px; }
   .target { align-items: stretch; }
-  .target .call { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 8px 12px; text-align: center; }
+  .target .call { flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 12px 4px; padding: 11px 10px; }
+  .target .call > :is(.portrait, .tile) { width: 32px; height: 32px; border-radius: 10px; font-size: 0.6875rem; }
+  .target .ring-ico { order: 1; }
+  .target .words { order: 2; }
   .target .words { flex: none; width: 100%; }
   .target .words b { font-size: 0.875rem; overflow-wrap: anywhere; }
-  .target .short { display: inline; }
-  .target .long, .target .ring-ico { display: none; }
+  .target .long { display: none; }
   .target .dots { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; }
 }
 
+/* The way in to a spoken instruction. */
+.voice-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; margin-block-start: var(--gap); text-align: start; transition: box-shadow 0.2s, transform 0.2s var(--spring); }
+.voice-card:hover { box-shadow: var(--shadow-lift); }
+.voice-card:active { transform: scale(0.985); }
+.voice-card .mic { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; flex: none; }
+.voice-card .mic svg { width: 50%; height: 50%; }
+.voice-card .words { flex: 1; min-width: 0; }
+.voice-card b { display: block; font-size: 1.3125rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--tone); }
+.voice-card small { color: var(--muted); font-size: 0.8125rem; }
+.wave { display: flex; align-items: center; gap: 4px; padding-inline-end: 4px; }
+.wave i { width: 4px; border-radius: 2px; background: var(--fill); }
+@media (max-width: 599px) { .box.voice-card { padding: 12px; } .voice-card .mic { width: 48px; height: 48px; } .voice-card b { font-size: 1.125rem; } }
+
 /* A voice, being recorded, then to listen to. */
 .voice { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 16px; text-align: start; transition: background 0.18s; }
-.voice:hover { background: var(--inner-high); }
+.voice:hover { background: var(--inner); }
 .voice b { display: block; font-weight: 600; }
 .voice small { color: var(--muted); font-size: 0.875rem; }
 .voice.on { background: var(--urgent-soft); }
-.voice time, .voice-bar time { font-weight: 600; font-size: 0.9375rem; font-variant-numeric: lining-nums tabular-nums; }
+.voice time, .voice-bar time { font-weight: 600; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .voice-dot { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--on-ink); box-shadow: var(--shadow-button); }
 .voice.on .voice-dot { background: var(--urgent); color: var(--card); animation: breathe 1.6s ease-in-out infinite; }
 .voice-dot.small { width: 44px; height: 44px; }
@@ -116,7 +135,7 @@
 .countdown svg:first-child { position: absolute; inset: 0; rotate: -90deg; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; }
 .countdown circle:first-child { opacity: 0.18; }
 .countdown circle:last-child { transition: stroke-dasharray 1s linear; }
-.countdown b { color: var(--text); font-weight: 700; font-size: 0.9375rem; font-variant-numeric: lining-nums tabular-nums; }
+.countdown b { color: var(--text); font-weight: 700; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .remind-acts { display: flex; gap: 8px; }
 .remind-acts .btn { flex: 1; }
 @media (max-width: 699px) { .alerts { inset-inline: 12px; inset-block-start: calc(10px + env(safe-area-inset-top)); width: auto; } }

@@ -1,4 +1,4 @@
-import { ArrowsLeftRightIcon, PlusIcon } from '@phosphor-icons/react';
+import { ArrowsLeftRightIcon, PlusIcon, TagIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useVisitorCategories } from '../../app/data';
 import { useSession } from '../../app/session';
@@ -6,7 +6,20 @@ import type { CategoryDraft } from '../../data/api';
 import type { AlertStyle, VisitorCategory } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { useOpened } from '../../lib/media';
-import { Button, categoryIcon, categoryTone, Chips, Dialog, Fact, Field, Pill, SwitchRow, Tile, useSubmit } from '../../ui/kit';
+import {
+  Button,
+  categoryIcon,
+  categoryTone,
+  Chips,
+  Dialog,
+  Fact,
+  Field,
+  Pill,
+  SwitchRow,
+  Tile,
+  useSubmit,
+  BoxTitle,
+} from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 
 const alerts: Record<AlertStyle, [string, string]> = {
@@ -31,7 +44,7 @@ export function CategoriesPage() {
       </div>
       <section className="box">
         <div className="box-head">
-          <h2>{t('categoriesTab')}</h2>
+          <BoxTitle icon={TagIcon} tone="waiting">{t('categoriesTab')}</BoxTitle>
           <span className="count">{list.length}</span>
         </div>
         <ul className="cats">

@@ -47,7 +47,7 @@ export function AppointmentDetail({ appointment: a, onClose }: { appointment: Ap
     <Dialog narrow title={t(running ? 'statusNow' : live ? 'statusUpcoming' : a.status === 'done' ? 'statusDone' : 'statusCancelled')} onClose={onClose}>
       <div className="detail">
         <p className="chips">
-          <AppointmentPill appointment={a} category={category} gold />
+          <AppointmentPill appointment={a} category={category} />
           {a.seriesId && <Pill icon={RepeatIcon}>{t('seriesBadge')}</Pill>}
         </p>
         <h3 dir="auto">{a.visitorName}</h3>

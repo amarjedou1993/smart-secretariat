@@ -20,6 +20,7 @@ import {
   type SignFolder,
 } from '../data/models';
 import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import { Button, Dialog, Empty, Tile, type Tone, useAct } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { PageHeader } from '../ui/tools';
@@ -68,8 +69,8 @@ export function useDecideItems(): Item[] {
         id: `f-${f.id}`,
         rank: { veryUrgent: 0, urgent: late ? 1 : 3, normal: late ? 2 : 6 }[f.priority],
         icon: SignatureIcon,
-        tone: f.priority === 'normal' ? 'accent' : priorityTone[f.priority],
-        kind: t(f.priority === 'veryUrgent' ? 'folderPriorityVeryUrgent' : 'homeKindFolder'),
+        tone: priorityTone[f.priority],
+        kind: t('homeKindFolder'),
         title: f.subject,
         meta: `${pick(f.fromNameFr, f.fromNameAr)} · ${waited(f.receivedAt, now)}`,
         action: decide.label,
@@ -116,6 +117,7 @@ export function useDecideItems(): Item[] {
 export function DecideList({ items }: { items: Item[] }) {
   const { t } = useI18n();
   const { api, office } = useSession();
+  const phone = useMedia('(max-width: 599px)');
   const [opened, setOpened] = useState<string | null>(null);
   const [handing, setHanding] = useState<Item | null>(null);
   const [handed, setHanded] = useState<ReadonlySet<string>>(new Set());
@@ -140,7 +142,7 @@ export function DecideList({ items }: { items: Item[] }) {
               </p>
             </div>
             <div className="acts">
-              <Button kind="outline" onClick={it.run ?? (() => setOpened(it.id))}>
+              <Button kind={phone ? 'soft' : 'outline'} onClick={it.run ?? (() => setOpened(it.id))}>
                 {it.action}
               </Button>
               <button
@@ -227,7 +229,7 @@ export function DecidePage() {
   return (
     <>
       <PageHeader title={t('navDecide')} subtitle={t('decideSubtitle')} />
-      <section className="box" style={{ maxWidth: 920 }}>
+      <section className="box decide-page">
         <h2 className="sr">{t('homeDecide')}</h2>
         <DecideList items={items} />
       </section>

@@ -2,8 +2,7 @@ import {
   CalendarBlankIcon,
   CalendarCheckIcon,
   CheckIcon,
-  ClockCounterClockwiseIcon,
-  HourglassIcon,
+  ClockClockwiseIcon,
   LightningIcon,
   TimerIcon,
   UsersFourIcon,
@@ -19,6 +18,7 @@ import { useI18n } from '../i18n';
 import { addMinutes, dateValue, fromValues, nextSlot, prayerClash, timeValue } from '../lib/time';
 import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, type Tone, useSubmit } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
+import { monogram } from './meetings/meeting';
 
 const statusKey: Record<AudienceStatus, [string, Tone]> = {
   pending: ['audiencePending', 'muted'],
@@ -43,21 +43,31 @@ export function Requester({ request: r }: { request: AudienceRequest }) {
   );
 }
 
-export function RequestFacts({ request: r }: { request: AudienceRequest }) {
+/** Above its subject, for a meeting asked for. */
+export function MeetingKicker({ request: r }: { request: AudienceRequest }) {
+  const { t } = useI18n();
+  if (r.kind !== 'meeting') return null;
+  return (
+    <p className="kicker with-icon tone-accent">
+      <UsersFourIcon size={15} weight="bold" aria-hidden />
+      {t('meetingRequestBadge')}
+    </p>
+  );
+}
+
+export function RequestFacts({ request: r, all }: { request: AudienceRequest; all?: boolean }) {
   const { t, duration, dayTime } = useI18n();
   const [word, tone] = statusKey[r.status];
   return (
     <>
       <p className="facts" style={{ alignItems: 'center', marginBlockStart: 10 }}>
-        <Pill tone={tone} icon={r.status === 'pending' ? HourglassIcon : undefined}>
-          {t(word)}
-        </Pill>
+        {r.status !== 'pending' && <Pill tone={tone}>{t(word)}</Pill>}
         {r.urgent && (
-          <Fact icon={LightningIcon} tone="urgent">
+          <Fact icon={LightningIcon} tone="urgent" filled>
             {t('audienceUrgent')}
           </Fact>
         )}
-        <Fact icon={TimerIcon}>{duration(r.minutes)}</Fact>
+        <Fact icon={TimerIcon} dark>{duration(r.minutes)}</Fact>
         {r.status === 'accepted' && r.scheduledStart && (
           <Fact icon={CalendarCheckIcon} tone="ok">
             {t('acceptedFor', { when: dayTime(r.scheduledStart) })}
@@ -68,11 +78,11 @@ export function RequestFacts({ request: r }: { request: AudienceRequest }) {
         )}
       </p>
       {r.status === 'pending' && r.preferred.length > 0 && (
-        <p className="chips" style={{ marginBlockStart: 10 }}>
-          {r.preferred.map((d) => (
-            <Pill key={d.getTime()} icon={CalendarBlankIcon}>
+        <p className="facts" style={{ marginBlockStart: 12 }}>
+          {(all ? r.preferred : r.preferred.slice(0, 1)).map((d) => (
+            <Fact key={d.getTime()} icon={CalendarBlankIcon} dark>
               {dayTime(d)}
-            </Pill>
+            </Fact>
           ))}
         </p>
       )}
@@ -81,39 +91,45 @@ export function RequestFacts({ request: r }: { request: AudienceRequest }) {
 }
 
 export function MeetingWith({ request: r }: { request: AudienceRequest }) {
-  const { t, pick } = useI18n();
+  const { pick } = useI18n();
   const organs = useOrgans().data ?? [];
   const people = usePeople().data ?? [];
   if (r.kind !== 'meeting') return null;
-  const names = [
-    ...organs.filter((o) => r.organIds.includes(o.id)).map((o) => pick(o.nameFr, o.nameAr)),
-    ...people.filter((p) => r.attendeeIds.includes(p.id)).map((p) => p.fullName),
-  ];
+  const asked = organs.filter((o) => r.organIds.includes(o.id));
+  const guests = people.filter((p) => r.attendeeIds.includes(p.id));
+  if (!asked.length && !guests.length) return null;
   return (
-    <p className="facts" style={{ marginBlockStart: 8 }}>
-      <Fact icon={UsersFourIcon}>
-        {[t('meetingRequestBadge'), ...names].join(' · ')}
-      </Fact>
-    </p>
+    <ul className="with-list">
+      {asked.map((o) => (
+        <li key={o.id} className="organ-chip">
+          <i aria-hidden>{monogram(o)}</i>
+          <span className="clip">{pick(o.nameFr, o.nameAr)}</span>
+        </li>
+      ))}
+      {guests.map((p) => (
+        <li key={p.id} title={p.fullName}>
+          <Portrait person={p} name={p.fullName} />
+          <span className="sr">{p.fullName}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function RequestDetail({ request: r, onDone }: { request: AudienceRequest; onDone?: () => void }) {
-  const { t, dayTime } = useI18n();
+  const { t } = useI18n();
   const { api } = useSession();
   const [asking, setAsking] = useState<'accept' | 'propose' | 'decline' | null>(null);
   const close = () => setAsking(null);
   return (
     <div>
       <Requester request={r} />
-      <h3 dir="auto" style={{ fontSize: '1.25rem', marginBlockStart: 16 }}>
+      <MeetingKicker request={r} />
+      <h3 dir="auto" className="detail-title">
         {r.subject}
       </h3>
+      <RequestFacts request={r} all />
       <MeetingWith request={r} />
-      <RequestFacts request={r} />
-      <p className="muted" style={{ fontSize: '0.875rem', marginBlockStart: 12 }}>
-        {t('requestedAt', { when: dayTime(r.createdAt) })}
-      </p>
       {r.requesterNote && (
         <section className="sect">
           <h4 className="kicker">{t('noteFrom', { name: r.fromName })}</h4>
@@ -131,16 +147,16 @@ export function RequestDetail({ request: r, onDone }: { request: AudienceRequest
         </section>
       )}
       {(r.status === 'pending' || r.status === 'proposed') && (
-        <div className="detail-acts">
+        <div className="detail-acts row">
           {r.status === 'pending' && (
-            <Button icon={r.kind === 'meeting' ? UsersFourIcon : CheckIcon} wide onClick={() => setAsking('accept')}>
+            <Button icon={r.kind === 'meeting' ? UsersFourIcon : CheckIcon} className="alone" onClick={() => setAsking('accept')}>
               {t(r.kind === 'meeting' ? 'convokeAction' : 'accept')}
             </Button>
           )}
-          <Button kind="outline" icon={ClockCounterClockwiseIcon} wide onClick={() => setAsking('propose')}>
+          <Button kind="outline" icon={ClockClockwiseIcon} onClick={() => setAsking('propose')}>
             {t('proposeTime')}
           </Button>
-          <Button kind="ghost" icon={XIcon} wide onClick={() => setAsking('decline')}>
+          <Button kind="ghost" onClick={() => setAsking('decline')}>
             {t('decline')}
           </Button>
         </div>

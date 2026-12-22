@@ -25,6 +25,7 @@ import { instructionName, useOfficeName } from '../app/words';
 import type { VoiceNote } from '../data/api';
 import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen } from '../data/models';
 import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import { dateValue, fromValues } from '../lib/time';
 import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, Tile, type Tone, useAct, useSubmit } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
@@ -37,7 +38,7 @@ const statuses: Record<InstructionStatus, [string, Tone, Icon]> = {
   acknowledged: ['insAcknowledged', 'info', CheckIcon],
   inProgress: ['insInProgress', 'accent', HourglassMediumIcon],
   blocked: ['insBlocked', 'urgent', HandPalmIcon],
-  done: ['insDone', 'ok', CheckCircleIcon],
+  done: ['insDone', 'accent', CheckCircleIcon],
   validated: ['insValidated', 'ok', SealCheckIcon],
   cancelled: ['insCancelled', 'muted', XIcon],
 };
@@ -60,7 +61,6 @@ export function InstructionPill({ instruction: i }: { instruction: Instruction }
 
 /** Who received it, or, for that person, who sent it. */
 function Who({ instruction: i, mine }: { instruction: Instruction; mine?: boolean }) {
-  const { pick } = useI18n();
   const officeName = useOfficeName();
   const person = usePeople().data?.find((p) => p.id === i.toPersonId);
   return (
@@ -72,27 +72,26 @@ function Who({ instruction: i, mine }: { instruction: Instruction; mine?: boolea
       )}
       <div>
         <b dir="auto">{mine ? officeName(i.fromName) : i.toName}</b>
-        {!mine && person && <small>{pick(person.titleFr, person.titleAr)}</small>}
       </div>
     </div>
   );
 }
 
-function Facts({ instruction: i }: { instruction: Instruction }) {
+function Facts({ instruction: i, pill }: { instruction: Instruction; pill?: boolean }) {
   const { t, dayTime } = useI18n();
   const late = isInstructionLate(i, useNow());
   const [word, tone] = priorities[i.priority];
   return (
     <p className="facts" style={{ alignItems: 'center', marginBlockStart: 10 }}>
-      <InstructionPill instruction={i} />
+      {pill && <InstructionPill instruction={i} />}
       {i.voice && <Fact icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Fact>}
       {i.priority !== 'normal' && (
-        <Fact icon={FlagBannerIcon} tone={tone}>
+        <Fact icon={FlagBannerIcon} tone={tone} filled>
           {t(word)}
         </Fact>
       )}
       {i.dueAt && (
-        <Fact icon={CalendarBlankIcon} tone={late ? 'urgent' : undefined}>
+        <Fact icon={CalendarBlankIcon} tone={late ? 'urgent' : undefined} dark>
           {t('dueOn', { when: dayTime(i.dueAt) })}
         </Fact>
       )}
@@ -112,34 +111,80 @@ export function InstructionCard({
   onOpen: () => void;
 }) {
   const i18n = useI18n();
-  const { t } = i18n;
+  const { t, shortDue } = i18n;
   const { api } = useSession();
   const act = useAct();
-  const quick: ReactNode =
-    !mine && i.status === 'done' ? (
-      <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
-        {t('validate')}
-      </Button>
-    ) : mine && i.status === 'sent' ? (
-      <Button icon={CheckIcon} onClick={() => void act(() => api.reportInstruction(i, 'acknowledged', ''))}>
-        {t('acknowledge')}
-      </Button>
-    ) : null;
+  const phone = useMedia('(max-width: 599px)');
+  const [returning, setReturning] = useState(false);
+  const person = usePeople().data?.find((p) => p.id === i.toPersonId);
+  const late = isInstructionLate(i, useNow());
+  const report = !mine && i.status === 'done';
+  const quick: ReactNode = report ? (
+    <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
+      {t('validate')}
+    </Button>
+  ) : mine && i.status === 'sent' ? (
+    <Button icon={CheckIcon} onClick={() => void act(() => api.reportInstruction(i, 'acknowledged', ''))}>
+      {t('acknowledge')}
+    </Button>
+  ) : null;
+  const title = (
+    <h3 dir="auto">
+      <button type="button" aria-current={on || undefined} onClick={onOpen}>
+        {instructionName(i, i18n)}
+      </button>
+    </h3>
+  );
+  // The state says something the section does not.
+  const pill = mine || ['blocked', 'cancelled'].includes(i.status);
+  if (phone && !mine) {
+    // One row of a list, as in a mail box.
+    return (
+      <article className="item-card mail">
+        <Portrait person={person} name={i.toName} />
+        <div>
+          <p className="from">
+            <span className="clip" dir="auto">
+              {i.toName}
+            </span>
+            {i.dueAt && <time className={late ? 'tone-urgent' : ''}>{shortDue(i.dueAt)}</time>}
+          </p>
+          {title}
+          {(pill || i.voice || i.priority !== 'normal') && (
+            <p className="chips">
+              {pill && <InstructionPill instruction={i} />}
+              {i.priority !== 'normal' && (
+                <Pill tone={priorities[i.priority][1]} dot>
+                  {t(priorities[i.priority][0])}
+                </Pill>
+              )}
+              {i.voice && <Pill icon={MicrophoneIcon}>{clockOf((i.voiceSeconds ?? 0) * 1000)}</Pill>}
+            </p>
+          )}
+          {quick && (
+            <div className="acts">
+              {quick}
+              <Button kind="soft" onClick={() => setReturning(true)}>
+                {t('sendBack')}
+              </Button>
+            </div>
+          )}
+        </div>
+        {returning && <SendBack instruction={i} onClose={() => setReturning(false)} />}
+      </article>
+    );
+  }
   return (
     <article className={`item-card ${on ? 'on' : ''}`}>
-      <div className="top">
-        <div>
-          <Who instruction={i} mine={mine} />
-          <h3 dir="auto" style={{ marginBlockStart: 12 }}>
-            <button type="button" aria-current={on || undefined} onClick={onOpen}>
-              {instructionName(i, i18n)}
-            </button>
-          </h3>
+      <Who instruction={i} mine={mine} />
+      {title}
+      <Facts instruction={i} pill={pill} />
+      {quick && (
+        <div className="acts">
+          {quick}
+          <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
         </div>
-        <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
-      </div>
-      <Facts instruction={i} />
-      {quick && <div className="acts">{quick}</div>}
+      )}
     </article>
   );
 }
@@ -148,7 +193,7 @@ type Asking = 'inProgress' | 'blocked' | 'done' | 'back';
 
 export function InstructionDetail({ instruction: i, mine }: { instruction: Instruction; mine?: boolean }) {
   const i18n = useI18n();
-  const { t, dayTime } = i18n;
+  const { t } = i18n;
   const { api } = useSession();
   const act = useAct();
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -156,7 +201,10 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
   const head = t(i.hostId === 'sg' ? 'headSg' : 'headMinister');
   return (
     <div>
-      <Who instruction={i} mine={mine} />
+      <div className="who-line">
+        <Who instruction={i} mine={mine} />
+        <InstructionPill instruction={i} />
+      </div>
       <h3 dir="auto" className="detail-title">
         {instructionName(i, i18n)}
       </h3>
@@ -171,9 +219,6 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
         </p>
       )}
       <Facts instruction={i} />
-      <p className="muted" style={{ fontSize: '0.875rem', marginBlockStart: 12 }}>
-        {t('requestedAt', { when: dayTime(i.createdAt) })}
-      </p>
       {i.reviewNote && i.status === 'inProgress' && (
         <p className="note tone-urgent" style={{ marginBlockStart: 14 }}>
           <ArrowBendUpLeftIcon size={18} weight="bold" className="flip" aria-hidden />
@@ -181,18 +226,18 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
         </p>
       )}
       {i.progressNote && (
-        <p className={`note tone-${statuses[i.status][1]}`} style={{ marginBlockStart: 14 }}>
+        <p className="note grey" style={{ marginBlockStart: 14 }}>
           <ChatCircleTextIcon size={18} weight="bold" aria-hidden />
           <span dir="auto">{i.progressNote}</span>
         </p>
       )}
-      <div className="detail-acts">
+      <div className="detail-acts row">
         {!mine && i.status === 'done' && (
           <>
-            <Button wide icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
+            <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
               {t('validate')}
             </Button>
-            <Button wide kind="outline" icon={ArrowBendUpLeftIcon} flip onClick={() => setAsking('back')}>
+            <Button kind="outline" icon={ArrowBendUpLeftIcon} flip onClick={() => setAsking('back')}>
               {t('sendBack')}
             </Button>
           </>
@@ -226,14 +271,7 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
         )}
       </div>
       {asking === 'back' ? (
-        <NoteDialog
-          title={t('sendBackTitle')}
-          label={t('reason')}
-          action={t('sendBack')}
-          icon={ArrowBendUpLeftIcon}
-          onSend={(note) => api.sendBackInstruction(i, note)}
-          onClose={() => setAsking(null)}
-        />
+        <SendBack instruction={i} onClose={() => setAsking(null)} />
       ) : (
         asking && (
           <NoteDialog
@@ -247,6 +285,21 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
         )
       )}
     </div>
+  );
+}
+
+function SendBack({ instruction: i, onClose }: { instruction: Instruction; onClose: () => void }) {
+  const { t } = useI18n();
+  const { api } = useSession();
+  return (
+    <NoteDialog
+      title={t('sendBackTitle')}
+      label={t('reason')}
+      action={t('sendBack')}
+      icon={ArrowBendUpLeftIcon}
+      onSend={(note) => api.sendBackInstruction(i, note)}
+      onClose={onClose}
+    />
   );
 }
 

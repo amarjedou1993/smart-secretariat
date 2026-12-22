@@ -2,7 +2,7 @@ import {
   AddressBookIcon,
   CalendarBlankIcon,
   ClipboardTextIcon,
-  CouchIcon,
+  ArmchairIcon,
   GearSixIcon,
   HandWavingIcon,
   type Icon,
@@ -18,7 +18,7 @@ import { Tile } from '../../ui/kit';
 
 export const areaIcons: Record<AuditArea, Icon> = {
   agenda: CalendarBlankIcon,
-  reception: CouchIcon,
+  reception: ArmchairIcon,
   summons: MegaphoneSimpleIcon,
   audiences: HandWavingIcon,
   instructions: ClipboardTextIcon,

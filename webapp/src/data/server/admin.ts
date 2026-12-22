@@ -150,6 +150,8 @@ export function adminCommands(link: ServerLink) {
     async savePerson({ active = true, ...d }, existing) {
       const form = {
         ...d,
+        // The ministry's server does not know the official posts yet.
+        postId: undefined,
         attachedTo: d.attachedTo ?? null,
         photoUrl: await stored(link, d.photoUrl),
         role: existing?.role ?? roleForCategory(d.categoryId),
