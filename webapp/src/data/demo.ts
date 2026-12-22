@@ -1,5 +1,6 @@
 import { addDays, addMinutes, startOfDay } from '../lib/time';
-import { ApiError, type Auth } from './api';
+import { ApiError, type Auth, type OpenApi } from './api';
+import { clientApi } from './clientApi';
 import { demoHistory } from './demoHistory';
 import { demoSpeech, demoVoice } from './demoFiles';
 import { deskLine } from './lines';
@@ -576,11 +577,15 @@ export function demoAuth(): Auth {
       emit();
     },
     async resetPassword() {},
-    // Fictional: listed on the page, gone at the next reload.
-    createIdentity: async () => `u-${crypto.randomUUID()}`,
     async signOut() {
       user = null;
       emit();
     },
   };
 }
+
+/** The demo's data; its new accounts are fictional: listed, gone at the next reload. */
+export const demoApi =
+  (store = demoStore()): OpenApi =>
+  (me) =>
+    clientApi(store, me, async () => `u-${crypto.randomUUID()}`);

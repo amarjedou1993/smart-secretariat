@@ -1,5 +1,6 @@
 import {
   ListIcon,
+  LockKeyIcon,
   MagnifyingGlassIcon,
   SidebarSimpleIcon,
   SignOutIcon,
@@ -15,6 +16,7 @@ import { type NavCount, useNavCounts, useSettings } from './data';
 import { Finder } from './Finder';
 import { CallLayer } from '../features/calls';
 import { Alerts } from '../features/alerts';
+import { ChangePassword, FirstPassword } from '../features/ChangePassword';
 import { SummonAlert } from '../features/summons';
 import { type Page, phoneTabs, usePages } from './pages';
 import { useSession, useUser } from './session';
@@ -76,6 +78,8 @@ function Me({ folded }: { folded?: boolean }) {
   const { t } = useI18n();
   const user = useUser();
   const signOut = useSignOut();
+  const { auth } = useSession();
+  const [changing, setChanging] = useState(false);
   return (
     <div className="me">
       <span className="avatar" aria-hidden>
@@ -87,9 +91,21 @@ function Me({ folded }: { folded?: boolean }) {
           <small className="clip">{user.role === 'superAdmin' && user.email ? user.email : t(roleKey[user.role])}</small>
         </div>
       )}
+      {auth.changeSecret && !folded && (
+        <button
+          type="button"
+          className="dots"
+          aria-label={t('webChangePassword')}
+          title={t('webChangePassword')}
+          onClick={() => setChanging(true)}
+        >
+          <LockKeyIcon size={20} weight="bold" aria-hidden />
+        </button>
+      )}
       <button type="button" className="dots" aria-label={t('signOut')} title={t('signOut')} onClick={signOut}>
         <SignOutIcon size={20} weight="bold" className="flip" aria-hidden />
       </button>
+      {changing && <ChangePassword onClose={() => setChanging(false)} />}
     </div>
   );
 }
@@ -265,6 +281,7 @@ export function Shell() {
       <Alerts />
       <SummonAlert />
       <CallLayer />
+      <FirstPassword />
       {finding && <Finder onClose={() => setFinding(false)} />}
     </div>
   );

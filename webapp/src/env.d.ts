@@ -3,6 +3,6 @@ declare module '*.arb' {
   export default words;
 }
 interface ImportMetaEnv {
-  /** 'firebase' (default) or 'demo' (fictional data kept in memory). */
+  /** 'firebase' (default), 'server' (the ministry's own) or 'demo' (fictional data kept in memory). */
   readonly VITE_BACKEND?: string;
 }

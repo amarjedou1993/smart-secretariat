@@ -1,5 +1,5 @@
 import { addDays, startOfDay } from '../lib/time';
-import { type Api, ApiError, type AppointmentDraft, type Auth, type Unsubscribe, type Watch } from './api';
+import { type Api, ApiError, type AppointmentDraft, type CreateIdentity, type Unsubscribe, type Watch } from './api';
 import {
   type Appointment,
   type AppSettings,
@@ -36,7 +36,7 @@ const blank = (s?: string | null) => s?.trim() || null;
 export function clientApi(
   store: Store,
   me: () => AppUser | null,
-  createIdentity: Auth['createIdentity'],
+  createIdentity: CreateIdentity,
   clock: () => Date = () => new Date(),
 ): Api {
   const list =

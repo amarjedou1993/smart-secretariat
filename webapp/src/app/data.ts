@@ -14,7 +14,7 @@ import {
 } from '../data/models';
 import { isSummonFor } from '../data/events';
 import { isCallMine, isMissedBy } from '../data/lines';
-import { canManageDirectory, deskOf, handlesAudiences, isPrincipal, isStaff, principalOf } from '../data/roles';
+import { canManageDirectory, deskOf, handlesAudiences, isPrincipal, isStaff, principalOf, seesVisitors } from '../data/roles';
 import { addDays, startOfDay } from '../lib/time';
 import { useNow } from './clock';
 import { useLive } from './live';
@@ -190,9 +190,11 @@ export function useToday() {
 export const useTodayAppointments = () => useAppointments(useToday(), 1);
 
 export function useVisits() {
-  const { api, office } = useSession();
+  const { api, office, user } = useSession();
   const today = useToday();
-  return useLive(useKey(`visits/${office}/${today.getTime()}`), () => api.visits(office, today));
+  return useLive(useKey(`visits/${office}/${today.getTime()}`, !!user && seesVisitors(user.role)), () =>
+    api.visits(office, today),
+  );
 }
 
 /** The last [days] days before today, and today. */

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:demo": "tsc --noEmit && VITE_BACKEND=demo vite build --mode singlefile",
+    "build:server": "tsc --noEmit && VITE_BACKEND=server vite build --outDir dist-server",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test",
     "test": "vitest run"

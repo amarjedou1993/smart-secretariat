@@ -1,9 +1,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { Api, Auth } from '../data/api';
-import { clientApi } from '../data/clientApi';
+import type { Api, Auth, OpenApi } from '../data/api';
 import type { AppUser, OfficeId } from '../data/models';
 import { canReceiveVisitors, officeOf } from '../data/roles';
-import type { Store } from '../data/store';
 import { closeAll } from './live';
 
 interface Session {
@@ -20,18 +18,18 @@ const Context = createContext<Session | null>(null);
 
 export function SessionProvider({
   auth,
-  store,
+  openApi,
   children,
 }: {
   auth: Auth;
-  store: Store;
+  openApi: OpenApi;
   children: ReactNode;
 }) {
   const [user, setUser] = useState<AppUser | null | undefined>();
   const [error, setError] = useState<unknown>(null);
   const [chosen, setOffice] = useState<OfficeId>('minister');
   const current = useRef<AppUser | null>(null);
-  const api = useMemo(() => clientApi(store, () => current.current, auth.createIdentity), [auth, store]);
+  const api = useMemo(() => openApi(() => current.current), [openApi]);
 
   useEffect(
     () =>

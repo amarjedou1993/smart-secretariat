@@ -1,4 +1,4 @@
-import { CopyIcon, DesktopIcon, DeviceTabletIcon } from '@phosphor-icons/react';
+import { DesktopIcon, DeviceTabletIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { usePeople } from '../../app/data';
 import { useSession } from '../../app/session';
@@ -6,7 +6,8 @@ import type { AccountDraft } from '../../data/api';
 import { isWeakPin } from '../../data/clientAdmin';
 import type { Account, AccountKind, Role } from '../../data/models';
 import { useI18n } from '../../i18n';
-import { Button, Dialog, Field, Segmented, Select, useAct } from '../../ui/kit';
+import { Button, Dialog, Field, Segmented, Select } from '../../ui/kit';
+import { CodeDialog } from './AccountKeys';
 import { useRoleOptions } from './AccountsPage';
 
 /** What the server may refuse, said plainly. */
@@ -24,7 +25,6 @@ type Errors = Partial<Record<'person' | 'name' | 'email' | 'password' | 'pin' | 
 export function CreateAccount({ onClose }: { onClose: () => void }) {
   const { t, pick } = useI18n();
   const { api } = useSession();
-  const act = useAct();
   const roles = useRoleOptions();
   const people = usePeople().data ?? [];
   const [kind, setKind] = useState<AccountKind>('device');
@@ -59,7 +59,7 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
             : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.email.trim())
               ? undefined
               : 'invalidEmail',
-          password: !text.password ? 'errPasswordEmpty' : text.password.length < 8 ? 'weakPassword' : undefined,
+          password: !text.password ? 'errPasswordEmpty' : text.password.length < api.minPassword ? 'weakPassword' : undefined,
         };
     setErrors(wrong);
     if (Object.values(wrong).some(Boolean)) return;
@@ -76,47 +76,12 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
     }
   }
 
-  if (made) {
-    const code = made.enrolmentCode;
-    return (
-      <Dialog
-        narrow
-        title={made.displayName}
-        onClose={onClose}
-        foot={
-          <>
-            {code && (
-              <Button
-                kind="ghost"
-                icon={CopyIcon}
-                onClick={() => void act(() => navigator.clipboard.writeText(code), t('webCopied'))}
-              >
-                {t('webCopyCode')}
-              </Button>
-            )}
-            <Button onClick={onClose}>{t('close')}</Button>
-          </>
-        }
-      >
-        <div role="status">
-          {code ? (
-            <>
-              <p className="inner big-code" dir="ltr">
-                {code}
-              </p>
-              <p className="muted" style={{ textAlign: 'center', marginBlockStart: 14 }}>
-                {t('enrolmentHelp')}
-              </p>
-            </>
-          ) : (
-            <p dir="ltr">{made.email}</p>
-          )}
-        </div>
-      </Dialog>
-    );
-  }
+  if (made) return <CodeDialog account={made} onClose={onClose} />;
 
-  const err = (k: keyof Errors) => (errors[k] ? t(errors[k]) : undefined);
+  const err = (k: keyof Errors) => {
+    const word = errors[k] === 'weakPassword' ? 'webPasswordMin' : errors[k];
+    return word && t(word, { n: api.minPassword });
+  };
   return (
     <Dialog
       title={t('addAccount')}
@@ -204,7 +169,7 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
         )}
         {errors.all && (
           <p className="err" role="alert">
-            {t(errors.all)}
+            {err('all')}
           </p>
         )}
       </form>

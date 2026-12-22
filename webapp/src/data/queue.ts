@@ -30,6 +30,7 @@ export function rankForNewVisit(
 
 /** The visitor's number for the day, by order of arrival in the office. */
 export function ticketOf(v: Visit, day: Visit[]): number {
+  if (v.ticket) return v.ticket;
   return (
     1 +
     day.filter(

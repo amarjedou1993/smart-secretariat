@@ -27,7 +27,8 @@ import {
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
-import { ApiError, type Auth } from './api';
+import { ApiError, type Auth, type CreateIdentity, type OpenApi } from './api';
+import { clientApi } from './clientApi';
 import type { AppUser, Role } from './models';
 import type { Doc, Query, Store } from './store';
 import { roleKey } from './roles';
@@ -82,7 +83,7 @@ const build = (q: Query) =>
     ...(q.limit ? [limit(q.limit)] : []),
   );
 
-export const firebaseStore: Store = {
+const firebaseStore: Store = {
   newId: (name) => doc(collection(db, name)).id,
   watch: (q, next, fail) =>
     onSnapshot(
@@ -182,23 +183,26 @@ export const firebaseAuth: Auth = {
       // Unknown address: same answer as a success, so nobody can fish for accounts.
     }
   },
-  async createIdentity(email, password) {
-    // Creating a user signs them in: done beside, so the super-admin stays.
-    const side = initializeApp(options, `accounts-${Date.now()}`);
-    const sideAuth = initializeAuth(side, { persistence: inMemoryPersistence });
-    try {
-      return (await createUserWithEmailAndPassword(sideAuth, email, password)).user.uid;
-    } catch (e) {
-      const codes: Record<string, string> = {
-        'auth/email-already-in-use': 'email-in-use',
-        'auth/weak-password': 'weak-password',
-        'auth/invalid-email': 'invalid-email',
-        'auth/network-request-failed': 'network',
-      };
-      throw new ApiError(codes[(e as { code?: string }).code ?? ''] ?? 'failed');
-    } finally {
-      await signOut(sideAuth);
-      await deleteApp(side);
-    }
-  },
 };
+
+/** Creating a user signs them in: done beside, so the super-admin stays. */
+const createIdentity: CreateIdentity = async (email, password) => {
+  const side = initializeApp(options, `accounts-${Date.now()}`);
+  const sideAuth = initializeAuth(side, { persistence: inMemoryPersistence });
+  try {
+    return (await createUserWithEmailAndPassword(sideAuth, email, password)).user.uid;
+  } catch (e) {
+    const codes: Record<string, string> = {
+      'auth/email-already-in-use': 'email-in-use',
+      'auth/weak-password': 'weak-password',
+      'auth/invalid-email': 'invalid-email',
+      'auth/network-request-failed': 'network',
+    };
+    throw new ApiError(codes[(e as { code?: string }).code ?? ''] ?? 'failed');
+  } finally {
+    await signOut(sideAuth);
+    await deleteApp(side);
+  }
+};
+
+export const firebaseApi: OpenApi = (me) => clientApi(firebaseStore, me, createIdentity);

@@ -27,6 +27,7 @@ import type { Person, Presence, VisitorCategory } from '../data/models';
 import { useI18n } from '../i18n';
 import { initialsOf } from '../lib/names';
 import { photoUrl } from './photos';
+import { refusalOf } from './refusals';
 
 export type Tone = 'accent' | 'urgent' | 'info' | 'ok' | 'violet' | 'muted';
 
@@ -689,8 +690,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         await work();
       } catch (e) {
         console.error(e);
-        const code = (e as { code?: string }).code ?? '';
-        say(words.current(code.includes('permission-denied') ? 'webRefused' : 'webActionFailed'));
+        say(words.current(refusalOf(e)));
         return false;
       }
       if (done) say(done, undo);
