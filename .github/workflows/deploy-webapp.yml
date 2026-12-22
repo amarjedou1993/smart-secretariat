@@ -1,0 +1,62 @@
+name: Deploy React web app
+
+# Its own site, beside the Flutter dashboard's, on the same demo project.
+on:
+  push:
+    branches: [main]
+    paths:
+      - webapp/**
+      - lib/l10n/*.arb
+      - assets/**
+      - .github/workflows/deploy-webapp.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-webapp
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: webapp
+    env:
+      SITE: smart-secretariat-react
+      PROJECT: smart-secretariat-demo
+      FIREBASE: npx --yes firebase-tools@16.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: webapp/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Deploy
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077 && printf '%s' "$KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          $FIREBASE hosting:sites:get "$SITE" --project "$PROJECT" > /dev/null 2>&1 \
+            || $FIREBASE hosting:sites:create "$SITE" --project "$PROJECT" --non-interactive
+          $FIREBASE deploy --only hosting --project "$PROJECT" --non-interactive
+      # Proof that the public address serves this very build.
+      - name: Verify live site
+        run: |
+          js=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
+          for i in 1 2 3 4 5 6; do
+            sleep 10
+            curl -fsS "https://$SITE.web.app/" | grep -q "$js" && break
+            [ "$i" = 6 ] && { echo "the live site does not serve $js"; exit 1; }
+          done
+          curl -fsSI "https://$SITE.web.app/agenda" | grep -i -E 'HTTP|cache-control|security-policy|permissions-policy'
+          curl -fsSI "https://$SITE.web.app/$js" | grep -i -E 'content-type|cache-control'
