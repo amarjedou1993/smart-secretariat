@@ -81,7 +81,10 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         ),
       ],
       child: Padding(
-        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+        // On its side the table scrolls whole and brings its own end.
+        padding: EdgeInsets.only(
+          bottom: isLowScreen(context) ? 0 : pageEndPadding(context),
+        ),
         child: TableFrame(
           columns: [
             TCol(l.colPerson, flex: isPhoneWidth(context) ? 7 : 4),

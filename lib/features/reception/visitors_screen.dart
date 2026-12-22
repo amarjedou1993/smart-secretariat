@@ -931,21 +931,7 @@ class _WithMinister extends ConsumerWidget {
       alignment: Alignment.topCenter,
       child: Container(
         width: double.infinity,
-        decoration: boxed(
-          context,
-          BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(
-              color: busy
-                  ? Palette.gold.withValues(alpha: .7)
-                  : available
-                  ? Palette.stroke
-                  : unavailableColor.withValues(alpha: .45),
-            ),
-            gradient: Elevation.fill,
-            boxShadow: Elevation.card,
-          ),
-        ),
+        decoration: cardDecoration(context),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [

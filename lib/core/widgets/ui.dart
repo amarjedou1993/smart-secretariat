@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 
-import '../theme/daylight.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
@@ -562,59 +562,6 @@ class _MarkPainter extends CustomPainter {
       old.color != color || old.crest != crest;
 }
 
-/// The small arc in the header showing where the sun is in the day.
-class SunArc extends StatelessWidget {
-  const SunArc({
-    super.key,
-    required this.time,
-    required this.semanticLabel,
-    this.width = 96,
-  });
-
-  final DateTime time;
-  final String semanticLabel;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: semanticLabel,
-    child: CustomPaint(
-      size: Size(width, width * .3),
-      painter: _SunArcPainter(sunProgress(time)),
-    ),
-  );
-}
-
-class _SunArcPainter extends CustomPainter {
-  _SunArcPainter(this.t);
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 120, size.height / 36);
-    const p0 = Offset(4, 32), c = Offset(60, -12), p2 = Offset(116, 32);
-    Offset at(double u) =>
-        p0 * ((1 - u) * (1 - u)) + c * (2 * (1 - u) * u) + p2 * (u * u);
-    final dash = Paint()
-      ..color = Palette.gold.withValues(alpha: .45)
-      ..strokeWidth = 1;
-    for (var u = 0.0; u < 1; u += .04) {
-      canvas.drawLine(at(u), at((u + .015).clamp(0, 1)), dash);
-    }
-    final sun = at(t);
-    canvas
-      ..drawCircle(
-        sun,
-        10,
-        Paint()..color = Palette.gold.withValues(alpha: .25),
-      )
-      ..drawCircle(sun, 5, Paint()..color = Palette.gold);
-  }
-
-  @override
-  bool shouldRepaint(_SunArcPainter old) => old.t != t;
-}
-
 /// Large rounded portrait, like a listing photo. Until a real photo exists it
 /// shows the initials on a soft tone picked from the name, so every card of
 /// the directory looks different but belongs to the same family.
@@ -958,6 +905,22 @@ class _FadingRowState extends State<FadingRow> {
   final _controller = ScrollController();
   bool _start = false;
   bool _end = false;
+  Offset _down = Offset.zero;
+
+  /// The chip just chosen slides to the middle, out of the faded edge. Only
+  /// this row moves, never the page around it.
+  void _centre(BuildContext chip) {
+    final box = chip.findRenderObject();
+    if (box == null || !_controller.hasClients) return;
+    _controller.position.ensureVisible(
+      box,
+      alignment: .5,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   void initState() {
@@ -1010,7 +973,23 @@ class _FadingRowState extends State<FadingRow> {
         child: SingleChildScrollView(
           controller: _controller,
           scrollDirection: Axis.horizontal,
-          child: Row(children: widget.children),
+          child: Row(
+            children: [
+              for (final c in widget.children)
+                Builder(
+                  builder: (chip) => Listener(
+                    onPointerDown: (e) => _down = e.position,
+                    onPointerUp: (e) {
+                      // A tap, not the end of a swipe.
+                      if ((e.position - _down).distance < kTouchSlop) {
+                        _centre(chip);
+                      }
+                    },
+                    child: c,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

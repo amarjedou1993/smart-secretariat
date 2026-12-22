@@ -13,6 +13,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/validation.dart';
 import '../../core/widgets/app_shell.dart' show LookButton;
 import '../../core/widgets/keypad.dart';
+import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -95,10 +96,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       const _TopBar(),
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: Space.xl),
+                        padding: EdgeInsets.symmetric(
+                          vertical: isLowScreen(context) ? Space.s : Space.xl,
+                        ),
                         child: Center(
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
+                            constraints: BoxConstraints(
+                              maxWidth: isLowScreen(context) && form is PinPad
+                                  ? 640
+                                  : 420,
+                            ),
                             child: form,
                           ),
                         ),
@@ -693,112 +700,139 @@ class _PinPadState extends ConsumerState<PinPad>
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
 
+    // On a phone's side: who on one half, the keys on the other.
+    final low = isLowScreen(context);
+    final key = low ? 56.0 : 72.0;
+    final gap = low ? Space.l : 28.0;
+    final who = <Widget>[
+      GoldAvatar(
+        initials: widget.profile.initials,
+        size: 88,
+        semanticLabel: widget.profile.displayName,
+      ),
+      const SizedBox(height: Space.m),
+      Text(
+        widget.profile.displayName,
+        textAlign: TextAlign.center,
+        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      const SizedBox(height: Space.xs),
+      Text(
+        _error?.call(l) ?? l.enterPin,
+        textAlign: TextAlign.center,
+        style: text.bodyMedium?.copyWith(
+          color: _error != null ? Palette.urgent : Palette.muted,
+        ),
+      ),
+      const SizedBox(height: Space.l),
+      AnimatedBuilder(
+        animation: _shake,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(
+            math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value),
+            0,
+          ),
+          child: child,
+        ),
+        child: Semantics(
+          label: l.pinDigitsEntered(_pin.length),
+          liveRegion: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 14,
+                  height: 14,
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < _pin.length ? Palette.ink : Colors.transparent,
+                    border: Border.all(
+                      color: i < _pin.length
+                          ? Palette.ink
+                          : Palette.placeholder,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ];
+    // Digits keep their phone-keypad order in Arabic too.
+    final pad = Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        width: 3 * key + 2 * gap,
+        child: GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: low ? Space.s : Space.m,
+          crossAxisSpacing: gap,
+          children: [
+            for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
+              PadKey(d, size: key, onTap: () => _type(d)),
+            const SizedBox.shrink(),
+            PadKey('0', size: key, onTap: () => _type('0')),
+            _EraseKey(label: l.deletePinDigit, onTap: _erase),
+          ],
+        ),
+      ),
+    );
+    final foot = <Widget>[
+      if (ref.watch(backendProvider) == Backend.fake &&
+          const bool.fromEnvironment('DEMO_HINTS', defaultValue: true)) ...[
+        const SizedBox(height: Space.m),
+        Text(l.demoHint, style: text.bodySmall),
+      ],
+      const SizedBox(height: Space.s),
+      TextButton(
+        onPressed: () async {
+          await ref.read(authRepositoryProvider).forgetDevice();
+          ref.invalidate(deviceProfileProvider);
+        },
+        child: Text(
+          l.notThisPerson,
+          textAlign: TextAlign.center,
+          style: text.labelLarge?.copyWith(color: Palette.link),
+        ),
+      ),
+    ];
+
     return Focus(
       focusNode: _focus,
       autofocus: true,
       onKeyEvent: _onKey,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          GoldAvatar(
-            initials: widget.profile.initials,
-            size: 88,
-            semanticLabel: widget.profile.displayName,
-          ),
-          const SizedBox(height: Space.m),
-          Text(
-            widget.profile.displayName,
-            textAlign: TextAlign.center,
-            style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: Space.xs),
-          Text(
-            _error?.call(l) ?? l.enterPin,
-            textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(
-              color: _error != null ? Palette.urgent : Palette.muted,
+      child: low
+          ? Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ...who,
+                      const SizedBox(height: Space.s),
+                      ...foot,
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Space.l),
+                pad,
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...who,
+                const SizedBox(height: Space.l + 4),
+                pad,
+                ...foot,
+              ],
             ),
-          ),
-          const SizedBox(height: Space.l),
-          AnimatedBuilder(
-            animation: _shake,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(
-                math.sin(_shake.value * math.pi * 6) * 10 * (1 - _shake.value),
-                0,
-              ),
-              child: child,
-            ),
-            child: Semantics(
-              label: l.pinDigitsEntered(_pin.length),
-              liveRegion: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < length; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      width: 14,
-                      height: 14,
-                      margin: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i < _pin.length
-                            ? Palette.ink
-                            : Colors.transparent,
-                        border: Border.all(
-                          color: i < _pin.length
-                              ? Palette.ink
-                              : Palette.placeholder,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.l + 4),
-          // Digits keep their phone-keypad order in Arabic too.
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: SizedBox(
-              width: 3 * 72 + 2 * 28,
-              child: GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 28,
-                children: [
-                  for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
-                    PadKey(d, onTap: () => _type(d)),
-                  const SizedBox.shrink(),
-                  PadKey('0', onTap: () => _type('0')),
-                  _EraseKey(label: l.deletePinDigit, onTap: _erase),
-                ],
-              ),
-            ),
-          ),
-          if (ref.watch(backendProvider) == Backend.fake &&
-              const bool.fromEnvironment('DEMO_HINTS', defaultValue: true)) ...[
-            const SizedBox(height: Space.m),
-            Text(l.demoHint, style: text.bodySmall),
-          ],
-          const SizedBox(height: Space.s),
-          TextButton(
-            onPressed: () async {
-              await ref.read(authRepositoryProvider).forgetDevice();
-              ref.invalidate(deviceProfileProvider);
-            },
-            child: Text(
-              l.notThisPerson,
-              textAlign: TextAlign.center,
-              style: text.labelLarge?.copyWith(color: Palette.link),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

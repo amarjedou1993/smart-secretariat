@@ -17,6 +17,13 @@ abstract final class Modal {
 bool isPhoneWidth(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600;
 
+/// A phone lying on its side: little height, so bars are slim and whatever
+/// can sits side by side.
+bool isLowScreen(BuildContext context) {
+  final s = MediaQuery.sizeOf(context);
+  return s.height < 500 && s.width >= 560 && s.width < 1000;
+}
+
 /// The frame of every window: a centred card on wide screens; on phones a
 /// sheet that rises from the bottom, takes the full width, follows the
 /// finger down and closes when it is let go low or fast, as on iPhone.

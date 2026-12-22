@@ -260,11 +260,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               final monthName = DateFormat.yMMMM(locale).format(day);
               final monthTitle =
                   monthName[0].toUpperCase() + monthName.substring(1);
-              if (box.maxWidth < 600) {
+              final low = isLowScreen(context);
+              if (box.maxWidth < 600 || low) {
                 return _PhoneBar(
                   title: _year ? '${day.year}' : latinDigits(monthTitle),
                   onTitle: _year ? null : () => _setView('year'),
-                  view: _view == 'week' ? 'day' : _view,
+                  // The week needs the width of a phone on its side.
+                  withWeek: low,
+                  trailing: low ? filter : null,
+                  view: _view == 'week' && !low ? 'day' : _view,
                   onView: _setView,
                   onPrevious: () => _step(-7),
                   onNext: () => _step(7),
@@ -401,9 +405,20 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               );
             }
             if (_month) {
-              return Padding(
-                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-                child: MonthGrid(
+              // On a phone's side the weeks keep their height and scroll.
+              Widget sized(Widget grid) => isLowScreen(context)
+                  ? _LowMonth(
+                      // The week of the chosen day first.
+                      key: ValueKey(gridStart),
+                      week: day.difference(gridStart).inDays ~/ 7,
+                      child: grid,
+                    )
+                  : Padding(
+                      padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                      child: grid,
+                    );
+              return sized(
+                MonthGrid(
                   key: ValueKey(gridStart),
                   month: day,
                   today: today,
@@ -418,7 +433,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             }
             if (_week && box.maxWidth >= _weekMin) {
               return Padding(
-                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                padding: EdgeInsets.only(
+                  // The hours run on under the slim bar.
+                  bottom: isLowScreen(context) ? 0 : pageEndPadding(context),
+                ),
                 child: _WeekGrid(
                   key: ValueKey(weekStart),
                   weekStart: weekStart,
@@ -2659,7 +2677,11 @@ class _PhoneBar extends StatelessWidget {
     required this.onPrint,
     this.onCreate,
     this.onTitle,
+    this.withWeek = false,
+    this.trailing,
   });
+  final bool withWeek;
+  final Widget? trailing;
 
   /// Steps back to the year.
   final VoidCallback? onTitle;
@@ -2674,6 +2696,7 @@ class _PhoneBar extends StatelessWidget {
 
   static IconData _icon(String v) => switch (v) {
     'list' => AppIcons.listBullets,
+    'week' => AppIcons.columns,
     'month' => AppIcons.calendarDots,
     'year' => AppIcons.gridNine,
     _ => AppIcons.rows,
@@ -2733,11 +2756,15 @@ class _PhoneBar extends StatelessWidget {
         arrow(true),
         arrow(false),
         const SizedBox(width: Space.xs),
+        if (trailing != null) ...[trailing!, const SizedBox(width: Space.s)],
         AppMenu(
           items: [
             for (final (v, name) in [
               ('day', l.agendaViewDay),
-              ('list', l.agendaViewList),
+              if (withWeek)
+                ('week', l.agendaViewWeek)
+              else
+                ('list', l.agendaViewList),
               ('month', l.agendaViewMonth),
               ('year', l.agendaViewYear),
             ])
@@ -3124,7 +3151,12 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
               radius: const Radius.circular(2),
               child: SingleChildScrollView(
                 controller: _scroll,
-                padding: const EdgeInsets.only(top: Space.sm, bottom: Space.l),
+                padding: EdgeInsets.only(
+                  top: Space.sm,
+                  bottom: isLowScreen(context)
+                      ? pageEndPadding(context)
+                      : Space.l,
+                ),
                 child: SizedBox(
                   height: total + 1,
                   child: LayoutBuilder(
@@ -3929,4 +3961,36 @@ class _TodayOver extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The month on a phone's side: rows tall enough to read, opened at the
+/// chosen week, scrolling under the slim tab bar.
+class _LowMonth extends StatefulWidget {
+  const _LowMonth({super.key, required this.week, required this.child});
+  final int week;
+  final Widget child;
+
+  @override
+  State<_LowMonth> createState() => _LowMonthState();
+}
+
+class _LowMonthState extends State<_LowMonth> {
+  static const _row = 72.0;
+  late final _scroll = ScrollController(
+    initialScrollOffset: math.max(0, widget.week) * _row,
+  );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    controller: _scroll,
+    padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+    // Six weeks and the names of the days.
+    child: SizedBox(height: 6 * _row + 32, child: widget.child),
+  );
 }

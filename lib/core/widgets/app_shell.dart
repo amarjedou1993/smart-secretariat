@@ -460,7 +460,7 @@ class AppShell extends ConsumerWidget {
                         padding: MediaQuery.paddingOf(context).copyWith(
                           bottom:
                               MediaQuery.paddingOf(context).bottom +
-                              _BottomNav.space +
+                              _BottomNav.spaceOf(context) +
                               8,
                         ),
                       ),
@@ -705,7 +705,7 @@ double pageEndPadding(BuildContext context) {
   final phoneBar =
       !inside && MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
   return MediaQuery.paddingOf(context).bottom +
-      (phoneBar ? _BottomNav.space + 8 : 0) +
+      (phoneBar ? _BottomNav.spaceOf(context) + 8 : 0) +
       Space.xl;
 }
 
@@ -737,7 +737,14 @@ class _PhoneHeader extends StatelessWidget {
     required this.title,
     required this.folded,
     required this.action,
+    this.low = false,
+    this.tools = const [],
   });
+
+  /// A phone on its side: one line for good. The page's own bar, when it
+  /// has one, takes the title's place (the tab says where one is).
+  final bool low;
+  final List<Widget> tools;
   final String title;
   final bool folded;
   final PillButton? action;
@@ -764,15 +771,33 @@ class _PhoneHeader extends StatelessWidget {
         Row(
           children: [
             const _BackArrow(),
-            Expanded(
-              child: AnimatedOpacity(
-                duration: motion,
-                opacity: folded ? 1 : 0,
-                child: ExcludeSemantics(
-                  child: folded ? heading(16) : const SizedBox(height: 24),
+            if (low && tools.isNotEmpty)
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  label: title,
+                  explicitChildNodes: true,
+                  child: Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.s,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: tools,
+                  ),
+                ),
+              )
+            else if (low)
+              Expanded(child: Semantics(header: true, child: heading(21)))
+            else
+              Expanded(
+                child: AnimatedOpacity(
+                  duration: motion,
+                  opacity: folded ? 1 : 0,
+                  child: ExcludeSemantics(
+                    child: folded ? heading(16) : const SizedBox(height: 24),
+                  ),
                 ),
               ),
-            ),
+            if (low) const SizedBox(width: Space.s),
             const HeaderTools(),
             if (action != null) ...[
               const SizedBox(width: Space.s),
@@ -880,17 +905,22 @@ class _PageState extends State<_Page> {
     final text = Theme.of(context).textTheme;
     final compact = widget.compact;
     final folded = compact && _collapsed;
+    // A phone on its side: title, action and tools share one line.
+    final low = compact && tonedTitles(context) && isLowScreen(context);
     final phone = compact && tonedTitles(context) && isPhoneWidth(context);
     final pad = phone ? Space.m : (compact ? 20.0 : Space.xl);
     // Phones: a page's single main action is a round button on the top
     // line; several stay a row of buttons under the title.
     final pills = widget.actions.whereType<PillButton>().toList();
     final sole = pills.length == 1 ? pills.first : null;
-    final round = phone && sole != null && sole.icon is Icon ? sole : null;
+    final round = (phone || low) && sole != null && sole.icon is Icon
+        ? sole
+        : null;
     final actions = [
       for (final a in widget.actions)
         if (a != round) a,
     ];
+    final inLine = low && widget.showHeader && actions.isNotEmpty;
     const motion = Duration(milliseconds: 220);
     // Long phone titles step down a size so they hold on one line.
     final long = widget.title.characters.length > 16;
@@ -899,12 +929,29 @@ class _PageState extends State<_Page> {
         : text.displaySmall;
     final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, compact ? Space.m : Space.l, pad, 0),
+      padding: EdgeInsets.fromLTRB(
+        pad,
+        low
+            ? Space.s
+            : compact
+            ? Space.m
+            : Space.l,
+        pad,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.showHeader && phone)
             _PhoneHeader(title: widget.title, folded: folded, action: round)
+          else if (widget.showHeader && low)
+            _PhoneHeader(
+              title: widget.title,
+              folded: true,
+              low: true,
+              action: round,
+              tools: actions,
+            )
           else if (widget.showHeader) ...[
             Row(
               crossAxisAlignment: folded
@@ -946,7 +993,7 @@ class _PageState extends State<_Page> {
               ],
             ),
           ],
-          if (actions.isNotEmpty) ...[
+          if (actions.isNotEmpty && !inLine) ...[
             AnimatedContainer(
               duration: motion,
               height: folded ? Space.s : Space.l,
@@ -964,6 +1011,8 @@ class _PageState extends State<_Page> {
             // the others.
             height: phone && !widget.showHeader
                 ? 0
+                : low
+                ? Space.sm
                 : compact
                 ? (folded ? Space.s : Space.m)
                 : Space.l,
@@ -1045,7 +1094,7 @@ class _PullToRefresh extends ConsumerWidget {
   );
 }
 
-/// Live time (updates every second), full date and the sun arc.
+/// Live time (updates every second), and full date.
 class HeaderClock extends ConsumerWidget {
   const HeaderClock({super.key, this.showDate = true});
 
@@ -1054,7 +1103,6 @@ class HeaderClock extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final now = ref.watch(minuteProvider);
     final hhmm = latinDigits(DateFormat.Hm(locale).format(now));
@@ -1062,8 +1110,6 @@ class HeaderClock extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SunArc(time: now, semanticLabel: l.sunArcLabel(hhmm), width: 84),
-        const SizedBox(width: Space.m),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -1529,12 +1575,17 @@ class _BottomNav extends ConsumerWidget {
   /// Apple's floating tab bar: a capsule with air on every side.
   static const _barHeight = 62.0;
 
+  /// On its side the phone gets a slim bar, icon and name on one line.
+  static const _lowHeight = 48.0;
+
   /// The bar and the air under it.
-  static const space = _barHeight + Space.sm;
+  static double spaceOf(BuildContext context) =>
+      isLowScreen(context) ? _lowHeight + Space.s : _barHeight + Space.sm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final low = isLowScreen(context);
     final user = ref.watch(currentUserProvider).value;
     final shown = phoneTabsFor(
       dests,
@@ -1578,7 +1629,8 @@ class _BottomNav extends ConsumerWidget {
             onTap();
           },
           child: SizedBox.expand(
-            child: Column(
+            child: Flex(
+              direction: low ? Axis.horizontal : Axis.vertical,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // The active tab: filled icon and name in blue, on grey.
@@ -1592,7 +1644,7 @@ class _BottomNav extends ConsumerWidget {
                       leading ??
                           Icon(
                             on ? selectedIcon : icon,
-                            size: 24,
+                            size: low ? 20 : 24,
                             color: on ? Palette.gold : Palette.text,
                           ),
                       if (count != null && count.count > 0)
@@ -1610,16 +1662,26 @@ class _BottomNav extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Padding(padding: EdgeInsets.only(top: 2)),
-                ExcludeSemantics(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: on ? Palette.gold : Palette.text,
+                // Room for the counter between the icon and the name.
+                low
+                    ? SizedBox(
+                        width: count != null && count.count > 0
+                            ? Space.m
+                            : Space.s,
+                      )
+                    : const SizedBox(height: 4),
+                Flexible(
+                  flex: low ? 1 : 0,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: low ? 13 : 11,
+                        fontWeight: FontWeight.w600,
+                        color: on ? Palette.gold : Palette.text,
+                      ),
                     ),
                   ),
                 ),
@@ -1651,13 +1713,13 @@ class _BottomNav extends ConsumerWidget {
           child: Align(
             heightFactor: 1,
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 560),
-              height: _barHeight,
-              margin: const EdgeInsets.fromLTRB(
+              constraints: BoxConstraints(maxWidth: low ? 640 : 560),
+              height: low ? _lowHeight : _barHeight,
+              margin: EdgeInsets.fromLTRB(
                 Space.m,
-                Space.sm,
+                low ? Space.s : Space.sm,
                 Space.m,
-                Space.sm,
+                low ? Space.s : Space.sm,
               ),
               padding: const EdgeInsets.all(3),
               decoration: floatDecoration(shadow: Elevation.bar),
@@ -2103,7 +2165,12 @@ class SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: width),
+      constraints: BoxConstraints(
+        // Beside a switch, on the one line of a phone on its side.
+        maxWidth: width.isFinite && isLowScreen(context) && width > 280
+            ? 280
+            : width,
+      ),
       // Apple's search field: a capsule 44 high, white with a hairline on
       // the grey page, grey on a white sheet, never a shadow.
       child: TextField(
@@ -2206,6 +2273,10 @@ class _TableFrameState extends State<TableFrame> {
     final page = _page.clamp(0, pages == 0 ? 0 : pages - 1);
     final first = page * widget.pageSize;
     final rowCount = (widget.rowCount - first).clamp(0, widget.pageSize);
+    // On a phone's side the whole table scrolls, its head and its pages with
+    // it: fixed, they would leave room for a single row.
+    final low = isLowScreen(context);
+    Widget rows(Widget w) => low ? w : Flexible(child: w);
     return LayoutBuilder(
       builder: (context, box) {
         final visible = [
@@ -2222,111 +2293,116 @@ class _TableFrameState extends State<TableFrame> {
             child: w,
           ),
         );
-        return Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            decoration: boxed(
-              context,
-              BoxDecoration(
-                borderRadius: BorderRadius.circular(Radii.card),
-                border: Border.all(color: Palette.border),
-                color: Palette.card,
-                boxShadow: Elevation.card,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Phones: the rows speak for themselves.
-                if (box.maxWidth >= 600)
-                  Container(
-                    height: 48,
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.m,
-                      Space.sm,
-                      Space.m,
-                      0,
-                    ),
-                    child: line([
-                      for (final c in visible)
-                        wrapCell(
-                          c,
-                          Text(
-                            columns[c].label.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: Palette.muted,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.1,
-                                ),
-                          ),
-                        ),
-                    ]),
-                  ),
-                Flexible(
-                  child: rowCount == 0 && empty != null
-                      ? Padding(
-                          padding: const EdgeInsets.all(Space.xl),
-                          child: Center(child: empty),
-                        )
-                      : Material(
-                          type: MaterialType.transparency,
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: Space.xs,
-                            ),
-                            itemCount: rowCount,
-                            separatorBuilder: (_, _) => Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: Space.m,
-                              ),
-                              child: Divider(
-                                height: 1,
-                                color: Palette.line,
-                                endIndent: Space.m,
-                              ),
-                            ),
-                            itemBuilder: (context, i) => InkWell(
-                              onTap: onTapRow == null
-                                  ? null
-                                  : () => onTapRow(first + i),
-                              hoverColor: Palette.text.withValues(alpha: .04),
-                              splashColor: Palette.gold.withValues(alpha: .08),
-                              child: Container(
-                                constraints: const BoxConstraints(
-                                  minHeight: 72,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Space.m,
-                                  vertical: Space.s,
-                                ),
-                                child: line([
-                                  for (final c in visible)
-                                    wrapCell(c, cell(context, first + i, c)),
-                                ]),
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
-                if (pages > 1)
-                  Pager(
-                    page: page,
-                    pages: pages,
-                    from: first + 1,
-                    to: first + rowCount,
-                    total: widget.rowCount,
-                    onPage: (p) => setState(() => _page = p),
-                  ),
-              ],
+        final table = Container(
+          decoration: boxed(
+            context,
+            BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.card),
+              border: Border.all(color: Palette.border),
+              color: Palette.card,
+              boxShadow: Elevation.card,
             ),
           ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Phones: the rows speak for themselves.
+              if (box.maxWidth >= 600)
+                Container(
+                  height: 48,
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.m,
+                    Space.sm,
+                    Space.m,
+                    0,
+                  ),
+                  child: line([
+                    for (final c in visible)
+                      wrapCell(
+                        c,
+                        Text(
+                          columns[c].label.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: Palette.muted,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.1,
+                              ),
+                        ),
+                      ),
+                  ]),
+                ),
+              rows(
+                rowCount == 0 && empty != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(Space.xl),
+                        child: Center(child: empty),
+                      )
+                    : Material(
+                        type: MaterialType.transparency,
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          physics: low
+                              ? const NeverScrollableScrollPhysics()
+                              : null,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: Space.xs,
+                          ),
+                          itemCount: rowCount,
+                          separatorBuilder: (_, _) => Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: Space.m,
+                            ),
+                            child: Divider(
+                              height: 1,
+                              color: Palette.line,
+                              endIndent: Space.m,
+                            ),
+                          ),
+                          itemBuilder: (context, i) => InkWell(
+                            onTap: onTapRow == null
+                                ? null
+                                : () => onTapRow(first + i),
+                            hoverColor: Palette.text.withValues(alpha: .04),
+                            splashColor: Palette.gold.withValues(alpha: .08),
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 72),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Space.m,
+                                vertical: Space.s,
+                              ),
+                              child: line([
+                                for (final c in visible)
+                                  wrapCell(c, cell(context, first + i, c)),
+                              ]),
+                            ),
+                          ),
+                        ),
+                      ),
+              ),
+              if (pages > 1)
+                Pager(
+                  page: page,
+                  pages: pages,
+                  from: first + 1,
+                  to: first + rowCount,
+                  total: widget.rowCount,
+                  onPage: (p) => setState(() => _page = p),
+                ),
+            ],
+          ),
         );
+        return low
+            ? SingleChildScrollView(
+                // The last row and the pages clear the tab bar.
+                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                child: table,
+              )
+            : Align(alignment: Alignment.topCenter, child: table);
       },
     );
   }

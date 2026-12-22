@@ -252,9 +252,25 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               art: EmptyArt.night,
             )
           else
-            ShowMore<SignFolder>(
-              items: done,
-              builder: (context, f, i) => _DoneRow(folder: f),
+            // One white box, a hairline between the letters.
+            Container(
+              decoration: cardDecoration(context),
+              clipBehavior: Clip.antiAlias,
+              child: ShowMore<SignFolder>(
+                items: done,
+                builder: (context, f, i) => Column(
+                  children: [
+                    if (i > 0)
+                      Divider(
+                        height: 1,
+                        indent: Space.m + 20 + Space.sm,
+                        endIndent: Space.m,
+                        color: Palette.line,
+                      ),
+                    _DoneRow(folder: f),
+                  ],
+                ),
+              ),
             ),
         ],
       };
@@ -723,15 +739,12 @@ class _Quote extends StatelessWidget {
     ),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(Radii.field),
-      color: Palette.surfaceHigh.withValues(alpha: .6),
-      border: BorderDirectional(
-        start: BorderSide(color: Palette.gold, width: 2),
-      ),
+      color: Palette.inner,
     ),
     child: Text(
       isolate(text),
       style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: Palette.text, fontStyle: FontStyle.italic),
+          ?.copyWith(color: Palette.text),
     ),
   );
 }
@@ -1119,7 +1132,10 @@ class _DoneRow extends StatelessWidget {
       onTap: () => showFolderSheet(context, f),
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: const EdgeInsets.symmetric(
+          horizontal: Space.m,
+          vertical: Space.sm,
+        ),
         child: Row(
           children: [
             Icon(
