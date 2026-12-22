@@ -261,7 +261,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final categories = ref.watch(visitorCategoriesProvider).value ?? const [];
     final title = widget.fromVisit != null
         ? l.giveAppointment
@@ -292,7 +291,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.fromVisit == null) ...[
-              Text(l.kindLabel, style: text.labelMedium),
+              FormLabel(l.kindLabel),
               const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
@@ -329,7 +328,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 decoration: InputDecoration(labelText: l.organisationLabel),
               ),
               const SizedBox(height: Space.l),
-              Text(l.visitorCategoryLabel, style: text.labelMedium),
+              FormLabel(l.visitorCategoryLabel),
               const SizedBox(height: Space.s),
               CategoryChoice(
                 categories: categories,
@@ -363,7 +362,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               office: widget.eventsFor,
             ),
             const SizedBox(height: Space.m),
-            Text(l.durationLabel, style: text.labelMedium),
+            FormLabel(l.durationLabel),
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
@@ -394,7 +393,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 widget.fromVisit == null &&
                 _visit) ...[
               const SizedBox(height: Space.m),
-              Text(l.repeatLabel, style: text.labelMedium),
+              FormLabel(l.repeatLabel),
               const SizedBox(height: Space.s),
               Segmented<String>(
                 value: _repeat,
@@ -513,12 +512,14 @@ class CategoryChoice extends StatelessWidget {
                     side: BorderSide(
                       color: on
                           ? color
-                          : (error ? Palette.alert : Palette.line),
-                      width: on ? 1.4 : 1,
+                          : error
+                          ? Palette.alert
+                          : Colors.transparent,
+                      width: 1.5,
                     ),
                     labelStyle: TextStyle(
                       color: on ? color : Palette.text,
-                      fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: on ? FontWeight.w600 : FontWeight.w500,
                     ),
                   );
                 },

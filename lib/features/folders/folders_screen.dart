@@ -208,9 +208,11 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                       key: ValueKey('group-${p.name}'),
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _GroupLabel(
-                          priority: p,
-                          count: waiting.where((f) => f.priority == p).length,
+                        PageHeading(
+                          _GroupLabel(
+                            priority: p,
+                            count: waiting.where((f) => f.priority == p).length,
+                          ),
                         ),
                         const SizedBox(height: Space.sm),
                         _FolderGrid(
@@ -568,7 +570,7 @@ class FolderCard extends ConsumerWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           color: Palette.card,
-          border: Border.all(color: Palette.edge),
+          border: boxEdge(),
           boxShadow: Elevation.card,
         ),
         clipBehavior: Clip.antiAlias,
@@ -1696,7 +1698,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             ),
           ],
           const SizedBox(height: Space.l),
-          Text(l.folderPriority, style: text.labelMedium),
+          FormLabel(l.folderPriority),
           const SizedBox(height: Space.s),
           Segmented<FolderPriority>(
             value: _priority,
@@ -1711,7 +1713,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.folderDue, style: text.labelMedium),
+          FormLabel(l.folderDue),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -1734,7 +1736,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                   selected: _dueKind == k,
                   showCheckmark: false,
                   labelStyle: TextStyle(
-                    color: _dueKind == k ? Palette.night : Palette.text,
+                    color: _dueKind == k ? Palette.onInk : Palette.text,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => _setDue(k),

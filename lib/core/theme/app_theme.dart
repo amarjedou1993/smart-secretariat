@@ -127,8 +127,8 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
 
   final scheme = ColorScheme(
     brightness: sc.brightness,
-    primary: sc.ink,
-    onPrimary: sc.onInk,
+    primary: Palette.ink,
+    onPrimary: Palette.onInk,
     secondary: sc.accent,
     onSecondary: sc.onInk,
     surface: sc.page,
@@ -161,7 +161,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     textButtonTheme: lookQuiet
         ? TextButtonThemeData(
             style: ButtonStyle(
-              foregroundColor: WidgetStatePropertyAll(Palette.text),
+              foregroundColor: WidgetStatePropertyAll(Palette.link),
               textStyle: WidgetStatePropertyAll(textTheme.labelLarge),
             ),
           )
@@ -194,19 +194,19 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
         (s) => s.contains(WidgetState.focused) ? Palette.text : Palette.muted,
       ),
       suffixIconColor: Palette.muted,
-      border: _field(Palette.border),
-      enabledBorder: _field(Palette.border),
-      focusedBorder: _field(Palette.ink, 1.5),
+      border: _field(Palette.fieldEdge),
+      enabledBorder: _field(Palette.fieldEdge),
+      focusedBorder: _field(Palette.gold, 1.5),
       errorBorder: _field(Palette.urgent),
       focusedErrorBorder: _field(Palette.urgent, 1.5),
       errorStyle: textTheme.bodySmall?.copyWith(color: Palette.urgent),
     ),
     // A chosen chip is ink with light words (they were ink on ink).
     chipTheme: ChipThemeData(
-      backgroundColor: Palette.surface,
+      backgroundColor: Palette.card,
       selectedColor: Palette.ink,
       checkmarkColor: Palette.onInk,
-      side: BorderSide(color: Palette.stroke),
+      side: BorderSide.none,
       shape: const StadiumBorder(),
       labelStyle: textTheme.labelMedium?.copyWith(
         color: WidgetStateColor.resolveWith(

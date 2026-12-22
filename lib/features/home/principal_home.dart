@@ -387,7 +387,7 @@ class _NowCard extends ConsumerWidget {
         // A plain white box: the colour lives in the small tile and the
         // kicker only (mockup « Maintenant »).
         color: Palette.card,
-        border: Border.all(color: Palette.border),
+        border: boxEdge(),
         boxShadow: Elevation.card,
       ),
       child: LayoutBuilder(
@@ -725,6 +725,7 @@ class _DecideList extends StatelessWidget {
                           height: 1,
                           thickness: 1,
                           indent: 72,
+                          endIndent: Space.m,
                           color: Palette.stroke,
                         ),
                       _DecideRow(item: items[i]),
@@ -1021,7 +1022,7 @@ class _TimelineRow extends StatelessWidget {
                         fontFamily: Fonts.serif,
                         fontWeight: FontWeight.w400,
                         fontFeatures: serifFeatures,
-                        color: live ? Palette.goldLight : Palette.text,
+                        color: live ? Palette.gold : Palette.text,
                       ),
                     ),
                   ),
@@ -1040,7 +1041,7 @@ class _TimelineRow extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: live ? Palette.gold : Palette.surfaceHigh,
                         border: Border.all(
-                          color: live ? Palette.goldLight : color,
+                          color: live ? Palette.gold : color,
                           width: 2,
                         ),
                       ),

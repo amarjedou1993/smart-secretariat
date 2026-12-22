@@ -165,7 +165,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                     Text(isolate(p.fullName), style: text.titleLarge),
                     Text(
                       ar ? p.titleAr : p.titleFr,
-                      style: text.bodyMedium?.copyWith(color: Palette.gold),
+                      style: text.bodyMedium?.copyWith(color: Palette.muted),
                     ),
                   ],
                 ),
@@ -213,7 +213,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
             },
           ),
           const SizedBox(height: Space.l),
-          Text(l.urgencyLabel, style: text.labelMedium),
+          FormLabel(l.urgencyLabel),
           const SizedBox(height: Space.s),
           Row(
             children: [

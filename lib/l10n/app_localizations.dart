@@ -7390,6 +7390,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Poste officiel'**
   String get postLabel;
+
+  /// No description provided for @speechTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours'**
+  String get speechTitle;
+
+  /// No description provided for @removeContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce contact'**
+  String get removeContact;
+
+  /// No description provided for @agendaViewYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année'**
+  String get agendaViewYear;
+
+  /// No description provided for @previousYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année précédente'**
+  String get previousYear;
+
+  /// No description provided for @nextYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année suivante'**
+  String get nextYear;
 }
 
 class _AppLocalizationsDelegate

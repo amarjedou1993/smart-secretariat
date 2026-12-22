@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models.dart';
 import '../../features/reception/reception_ui.dart'
     show CategoryPill, categoryColor, categoryIcon, categoryName;
+import 'boxes.dart' show FormLabel;
 import '../../l10n/app_localizations.dart';
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
@@ -25,7 +26,7 @@ class UrgencyChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.urgencyLabel, style: Theme.of(context).textTheme.labelMedium),
+        FormLabel(l.urgencyLabel),
         const SizedBox(height: Space.s),
         Segmented<bool>(
           value: urgent,

@@ -4288,4 +4288,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get postLabel => 'Poste officiel';
+
+  @override
+  String get speechTitle => 'Discours';
+
+  @override
+  String get removeContact => 'Retirer ce contact';
+
+  @override
+  String get agendaViewYear => 'Année';
+
+  @override
+  String get previousYear => 'Année précédente';
+
+  @override
+  String get nextYear => 'Année suivante';
 }

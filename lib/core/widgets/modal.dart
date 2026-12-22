@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
+import 'boxes.dart' show floatDecoration;
 
 /// Every window opens over one light, even veil, as on iPhone: the page
 /// behind stays readable, only quieter. No blur and no second shade.
@@ -221,7 +222,7 @@ class _PullSheetState extends State<_PullSheet>
       );
 }
 
-/// The round grey ✕ of every window.
+/// The round ✕ of every window: white, 44 to the eye, 48 to the finger.
 class SheetClose extends StatelessWidget {
   const SheetClose({super.key, this.onPressed});
   final VoidCallback? onPressed;
@@ -233,68 +234,56 @@ class SheetClose extends StatelessWidget {
     padding: EdgeInsets.zero,
     onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
     icon: Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Palette.innerHigh,
-      ),
-      child: Icon(PhosphorIconsBold.x, size: 16, color: Palette.muted),
+      width: 44,
+      height: 44,
+      decoration: floatDecoration(),
+      child: Icon(PhosphorIconsBold.x, size: 18, color: Palette.text),
     ),
   );
 }
 
-/// Top of a window: its title and the round ✕, always in view.
+/// Top of a window, always in view: the round ✕ first and the title in the
+/// middle, as in Apple's own sheets.
 class SheetHeader extends StatelessWidget {
-  const SheetHeader({
-    super.key,
-    required this.title,
-    this.leading,
-    this.onClose,
-  });
+  const SheetHeader({super.key, required this.title, this.onClose});
 
   /// Empty when the content opens with its own title.
   final String title;
-  final Widget? leading;
   final VoidCallback? onClose;
 
   @override
-  Widget build(BuildContext context) {
-    final phone = isPhoneWidth(context);
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        phone ? Space.m : Space.l,
-        phone ? 16 : Space.sm,
-        phone ? Space.xs : Space.sm,
-        Space.xs,
-      ),
-      child: Row(
-        children: [
-          if (leading != null) ...[leading!, const SizedBox(width: Space.sm)],
-          Expanded(
-            child: Semantics(
-              header: title.isNotEmpty,
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontSize: 21,
-                  height: 1.2,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: Directionality.of(context) == TextDirection.rtl
-                      ? 0
-                      : -.4,
-                ),
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      Space.sm,
+      isPhoneWidth(context) ? 16 : Space.sm,
+      Space.sm,
+      Space.s,
+    ),
+    child: Row(
+      children: [
+        SheetClose(onPressed: onClose),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Semantics(
+            header: title.isNotEmpty,
+            child: Text(
+              title,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontSize: 18,
+                height: 1.25,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
-          const SizedBox(width: Space.s),
-          SheetClose(onPressed: onClose),
-        ],
-      ),
-    );
-  }
+        ),
+        // As wide as the ✕, so the title is in the true middle.
+        const SizedBox(width: 56),
+      ],
+    ),
+  );
 }
 
 /// A detail in a sheet (phones) or a centred window: the round ✕ stays in
@@ -423,7 +412,7 @@ class _AppAlert<T> extends StatelessWidget {
                     if (i > 0) const SizedBox(height: Space.s),
                     TextButton(
                       style: TextButton.styleFrom(
-                        minimumSize: const Size(0, 48),
+                        minimumSize: const Size(0, 52),
                         backgroundColor: a.destructive
                             ? Palette.urgentSoft
                             : a.main

@@ -377,7 +377,7 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
                 style: TextStyle(
                   fontSize: 38,
                   letterSpacing: 10,
-                  color: Palette.gold,
+                  color: Palette.muted,
                 ),
               ),
               Text(
@@ -534,7 +534,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               style: TextStyle(
                 fontSize: 38,
                 letterSpacing: 10,
-                color: Palette.gold,
+                color: Palette.muted,
               ),
             ),
             const SizedBox(height: Space.s),
@@ -687,25 +687,10 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               ),
             ],
             const SizedBox(height: Space.l),
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: PillButton(
-                    label: l.cancel,
-                    kind: PillKind.ghost,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                const SizedBox(width: Space.s),
-                Expanded(
-                  flex: 3,
-                  child: PillButton(
-                    label: l.save,
-                    onPressed: _busy ? null : () => _save(people),
-                  ),
-                ),
-              ],
+            PillButton(
+              label: l.save,
+              expand: true,
+              onPressed: _busy ? null : () => _save(people),
             ),
           ],
         ),

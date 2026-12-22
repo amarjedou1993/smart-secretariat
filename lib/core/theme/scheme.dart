@@ -25,6 +25,9 @@ class Scheme {
     required this.placeholder,
     required this.ink,
     required this.inkHover,
+    required this.tint,
+    required this.tintFill,
+    required this.tintHover,
     required this.onInk,
     required this.accent,
     required this.accentSoft,
@@ -77,6 +80,13 @@ class Scheme {
   final Color ink;
   final Color inkHover;
 
+  /// Everything one can press or that is chosen (Apple's blue): [tint] for
+  /// words and icons, [tintFill] under white words. Deeper than Apple's
+  /// own 3B86F7, on which white words only reach 3.5:1.
+  final Color tint;
+  final Color tintFill;
+  final Color tintHover;
+
   /// Text and icons on [ink].
   final Color onInk;
 
@@ -121,6 +131,9 @@ class Scheme {
     ink: Color(0xFF1C1C1E),
     inkHover: Color(0xFF3A3A3C),
     onInk: Color(0xFFFFFFFF),
+    tint: Color(0xFF0062D6),
+    tintFill: Color(0xFF0062D6),
+    tintHover: Color(0xFF0053B5),
     accent: brandAccent,
     accentSoft: Color(0xFFFEF3C7),
     urgent: Color(0xFFB91C1C),
@@ -155,6 +168,9 @@ class Scheme {
     ink: Color(0xFFF5F5F7),
     inkHover: Color(0xFFD1D1D6),
     onInk: Color(0xFF1C1C1E),
+    tint: Color(0xFF6FB4FF),
+    tintFill: Color(0xFF1B6CE4),
+    tintHover: Color(0xFF3A82F0),
     accent: Color(0xFFE2A93B),
     accentSoft: Color(0xFF3A2D14),
     urgent: Color(0xFFF2877A),

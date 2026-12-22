@@ -245,9 +245,11 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     )
                   else ...[
                     for (final day in days.entries) ...[
-                      SectionHeading(
-                        label: _dayLabel(context, l, day.key, now),
-                        count: day.value.length,
+                      PageHeading(
+                        SectionHeading(
+                          label: _dayLabel(context, l, day.key, now),
+                          count: day.value.length,
+                        ),
                       ),
                       const SizedBox(height: Space.m),
                       GlassCard(

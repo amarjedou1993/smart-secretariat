@@ -65,11 +65,13 @@ class AudiencesScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SectionHeading(
-                      label: l.toDecide,
-                      count: pending.length,
-                      tone: BoxTone.instructions,
-                      icon: PhosphorIconsFill.handWaving,
+                    PageHeading(
+                      SectionHeading(
+                        label: l.toDecide,
+                        count: pending.length,
+                        tone: BoxTone.instructions,
+                        icon: PhosphorIconsFill.handWaving,
+                      ),
                     ),
                     const SizedBox(height: Space.m),
                     if (failedEmpty(async))
@@ -103,11 +105,13 @@ class AudiencesScreen extends ConsumerWidget {
                     ),
                     if (answered.isNotEmpty) ...[
                       SizedBox(height: Space.l),
-                      SectionHeading(
-                        label: l.answered,
-                        count: answered.length,
-                        tone: BoxTone.done,
-                        icon: PhosphorIconsFill.checkCircle,
+                      PageHeading(
+                        SectionHeading(
+                          label: l.answered,
+                          count: answered.length,
+                          tone: BoxTone.done,
+                          icon: PhosphorIconsFill.checkCircle,
+                        ),
                       ),
                       SizedBox(height: Space.m),
                       ShowMore<AudienceRequest>(

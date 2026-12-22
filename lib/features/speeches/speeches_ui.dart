@@ -93,51 +93,60 @@ class SpeechBox extends ConsumerWidget {
     final current = versions.firstOrNull;
     return Padding(
       padding: EdgeInsets.only(top: top),
-      child: Container(
-        padding: const EdgeInsets.all(Space.sm),
-        decoration: BoxDecoration(
-          color: Palette.inner,
-          borderRadius: BorderRadius.circular(Radii.inner),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: Space.s,
-              runSpacing: Space.xs,
-              children: [
-                SpeechPill(speech: current),
-                if (current?.urgent ?? false) const UrgentPill(),
-              ],
-            ),
-            if (current != null) ...[
-              const SizedBox(height: Space.s),
-              _VersionRow(speech: current, current: true),
-              for (final s in versions.skip(1)) _VersionRow(speech: s),
-              const SizedBox(height: Space.s),
-              PillButton(
-                label: l.speechRead,
-                height: 48,
-                icon: const Icon(PhosphorIconsBold.bookOpenText, size: 18),
-                onPressed: () => openSpeech(context, current),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DetailBox(
+            title: l.speechTitle,
+            indent: 48,
+            rows: [
+              Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: Space.s,
+                      runSpacing: Space.xs,
+                      children: [
+                        SpeechPill(speech: current),
+                        if (current?.urgent ?? false) const UrgentPill(),
+                      ],
+                    ),
+                    // For the office, not for the writer it speaks of.
+                    if (current == null &&
+                        ref.watch(mayAddEventsProvider(office))) ...[
+                      const SizedBox(height: Space.s),
+                      Text(l.speechWantedHint, style: text.bodySmall),
+                    ],
+                  ],
+                ),
               ),
-            ] else if (ref.watch(mayAddEventsProvider(office))) ...[
-              // For the office, not for the writer it speaks of.
-              const SizedBox(height: Space.s),
-              Text(l.speechWantedHint, style: text.bodySmall),
+              for (final (i, s) in versions.indexed)
+                _VersionRow(speech: s, current: i == 0),
             ],
-            if (sends) ...[
-              const SizedBox(height: Space.s),
-              PillButton(
-                label: current == null ? l.speechSend : l.speechSendVersion,
-                kind: current == null ? PillKind.gold : PillKind.outline,
-                height: 48,
-                icon: const Icon(PhosphorIconsBold.uploadSimple, size: 18),
-                onPressed: () => showSpeechUpload(context, event),
-              ),
-            ],
+          ),
+          if (current != null || sends) ...[
+            const SizedBox(height: Space.sm),
+            StackedButtons([
+              if (current != null)
+                PillButton(
+                  label: l.speechRead,
+                  height: 48,
+                  icon: const Icon(PhosphorIconsBold.bookOpenText, size: 18),
+                  onPressed: () => openSpeech(context, current),
+                ),
+              if (sends)
+                PillButton(
+                  label: current == null ? l.speechSend : l.speechSendVersion,
+                  kind: current == null ? PillKind.gold : PillKind.outline,
+                  height: 48,
+                  icon: const Icon(PhosphorIconsBold.uploadSimple, size: 18),
+                  onPressed: () => showSpeechUpload(context, event),
+                ),
+            ]),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -182,10 +191,13 @@ class _VersionRow extends ConsumerWidget {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-              borderRadius: BorderRadius.circular(Radii.field),
               onTap: () => openSpeech(context, s),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 60),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.m,
+                  vertical: Space.s,
+                ),
                 child: Row(
                   children: [
                     Icon(
@@ -356,21 +368,21 @@ class _UploadState extends ConsumerState<_Upload> {
               type: MaterialType.transparency,
               child: InkWell(
                 onTap: _busy ? null : _pick,
-                borderRadius: BorderRadius.circular(Radii.inner),
+                borderRadius: BorderRadius.circular(Radii.boxPhone),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.all(Space.m),
                   decoration: BoxDecoration(
-                    color: Palette.inner,
-                    borderRadius: BorderRadius.circular(Radii.inner),
-                    border: Border.all(
-                      color: problem != null
-                          ? Palette.urgent
-                          : f != null
-                          ? Palette.ok
-                          : Palette.border,
-                      width: 1.5,
-                    ),
+                    color: Palette.card,
+                    borderRadius: BorderRadius.circular(Radii.boxPhone),
+                    border: problem != null || f != null
+                        ? Border.all(
+                            color: problem != null
+                                ? Palette.urgent
+                                : Palette.ok,
+                            width: 1.5,
+                          )
+                        : boxEdge(),
                   ),
                   child: Row(
                     children: [
@@ -673,7 +685,10 @@ class _EventSheet extends ConsumerWidget {
         ref.watch(mayAddEventsProvider(office)) &&
         e.kind != EventKind.visit;
     Widget fact(IconData icon, String value) => Padding(
-      padding: const EdgeInsets.only(bottom: Space.s),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.m,
+        vertical: Space.sm,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -714,16 +729,22 @@ class _EventSheet extends ConsumerWidget {
             children: [EventKindPill(e.kind), if (e.urgent) const UrgentPill()],
           ),
           const SizedBox(height: Space.m),
-          fact(
-            PhosphorIconsBold.clock,
-            facts([
-              shortDay(context, e.start),
-              hmRange(context, e.start, e.end),
-            ]),
+          DetailBox(
+            indent: 48,
+            rows: [
+              fact(
+                PhosphorIconsBold.clock,
+                facts([
+                  shortDay(context, e.start),
+                  hmRange(context, e.start, e.end),
+                ]),
+              ),
+              if (e.location != null)
+                fact(PhosphorIconsBold.mapPin, e.location!),
+              if (e.notes != null) fact(PhosphorIconsBold.note, e.notes!),
+            ],
           ),
-          if (e.location != null) fact(PhosphorIconsBold.mapPin, e.location!),
-          if (e.notes != null) fact(PhosphorIconsBold.note, e.notes!),
-          SpeechBox(event: e, top: Space.s),
+          SpeechBox(event: e, top: Space.m),
         ],
       ),
     );

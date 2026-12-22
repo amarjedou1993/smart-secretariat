@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/app_menu.dart';
 import '../../core/widgets/boxes.dart';
 
 import '../../core/theme/phosphor.dart';
@@ -295,28 +296,33 @@ class _CategoriesTable extends ConsumerWidget {
             textDirection: TextDirection.rtl,
           ),
           2 => Text(l.peopleCount(count), style: text.bodySmall),
-          _ => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: l.moveUp,
-                icon: Icon(PhosphorIconsBold.arrowUp, color: Palette.gold),
-                onPressed: i == 0 ? null : () => swap(i, i - 1),
+          // One « … » for the four actions, as in Apple's lists.
+          _ => AppMenu(
+            width: 240,
+            items: [
+              AppMenuItem(
+                label: l.edit,
+                icon: PhosphorIconsBold.pencilSimple,
+                onTap: () => _showCategoryEditor(context, ref, c, c.order),
               ),
-              IconButton(
-                tooltip: l.moveDown,
-                icon: Icon(PhosphorIconsBold.arrowDown, color: Palette.gold),
-                onPressed: i == cats.length - 1 ? null : () => swap(i, i + 1),
-              ),
-              IconButton(
-                tooltip: l.edit,
-                icon: Icon(PhosphorIconsBold.pencilSimple, color: Palette.gold),
-                onPressed: () => _showCategoryEditor(context, ref, c, c.order),
-              ),
-              IconButton(
-                tooltip: l.deleteCategory,
-                icon: Icon(PhosphorIconsBold.trash, color: Palette.alert),
-                onPressed: () {
+              if (i > 0)
+                AppMenuItem(
+                  label: l.moveUp,
+                  icon: PhosphorIconsBold.arrowUp,
+                  onTap: () => swap(i, i - 1),
+                ),
+              if (i < cats.length - 1)
+                AppMenuItem(
+                  label: l.moveDown,
+                  icon: PhosphorIconsBold.arrowDown,
+                  onTap: () => swap(i, i + 1),
+                ),
+              AppMenuItem(
+                label: l.deleteCategory,
+                icon: PhosphorIconsBold.trash,
+                destructive: true,
+                gapAbove: true,
+                onTap: () {
                   if (count > 0) {
                     ScaffoldMessenger.of(context)
                         .showSnackBar(SnackBar(content: Text(l.categoryInUse)));
@@ -326,6 +332,11 @@ class _CategoriesTable extends ConsumerWidget {
                 },
               ),
             ],
+            builder: (context, toggle) => IconButton(
+              tooltip: l.moreActions,
+              onPressed: toggle,
+              icon: Icon(PhosphorIconsBold.dotsThree, color: Palette.gold),
+            ),
           ),
         };
       },

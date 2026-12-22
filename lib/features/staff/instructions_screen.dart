@@ -922,7 +922,6 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final people = [
       for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
         if (p.role.isStaff) p,
@@ -1010,7 +1009,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
           ),
           const SizedBox(height: Space.m),
           if (!widget.spoken) ...[...written, const SizedBox(height: Space.l)],
-          Text(l.recipients, style: text.labelMedium),
+          FormLabel(l.recipients),
           const SizedBox(height: Space.s),
           PeoplePick(
             people: people,
@@ -1020,7 +1019,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
             ),
           ),
           const SizedBox(height: Space.l),
-          Text(l.priorityLabel, style: text.labelMedium),
+          FormLabel(l.priorityLabel),
           const SizedBox(height: Space.s),
           Segmented<InstructionPriority>(
             value: _priority,

@@ -277,18 +277,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
         ),
         const SizedBox(height: Space.s),
-        for (final (m, icon, title, body) in rows)
-          Material(
-            type: MaterialType.transparency,
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: !_off.contains(m),
-              onChanged: (v) => _toggle(m, v),
-              secondary: Icon(icon, color: Palette.gold),
-              title: Text(title, style: text.titleMedium),
-              subtitle: Text(body, style: text.bodySmall),
-            ),
-          ),
+        DetailBox(
+          indent: 56,
+          rows: [
+            for (final (m, icon, title, body) in rows)
+              Material(
+                type: MaterialType.transparency,
+                child: SwitchRow(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Space.m,
+                    vertical: Space.sm,
+                  ),
+                  value: !_off.contains(m),
+                  onChanged: (v) => _toggle(m, v),
+                  secondary: ToneIcon(icon, _toneOfModule(m)),
+                  title: Text(title, style: text.titleMedium),
+                  subtitle: Text(body, style: text.bodySmall),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -321,81 +329,61 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final now = ref.watch(minuteProvider);
     String time(int m) =>
         '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
-    Widget timeField(String label, int m, bool start) => Expanded(
-      child: InkWell(
-        onTap: () => _pickTime(start),
-        borderRadius: BorderRadius.circular(Radii.field),
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: label,
-            prefixIcon: const Icon(PhosphorIconsBold.clock, size: 20),
-          ),
-          child: Text(time(m)),
-        ),
-      ),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(PhosphorIconsBold.mosque, color: Palette.gold),
-            const SizedBox(width: Space.s),
-            Expanded(child: Text(l.fridayPrayer, style: text.titleMedium)),
+        DetailBox(
+          title: l.fridayPrayer,
+          rows: [
+            ActionRow(
+              title: l.prayerFrom,
+              value: time(_prayerStart),
+              onTap: () => _pickTime(true),
+            ),
+            ActionRow(
+              title: l.prayerTo,
+              value: time(_prayerEnd),
+              onTap: () => _pickTime(false),
+            ),
           ],
         ),
-        const SizedBox(height: Space.sm),
-        Row(
-          children: [
-            timeField(l.prayerFrom, _prayerStart, true),
-            const SizedBox(width: Space.s),
-            timeField(l.prayerTo, _prayerEnd, false),
-          ],
+        const SizedBox(height: Space.m),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: BoxLabel(l.hijriAdjust),
         ),
-        const SizedBox(height: Space.l),
-        Row(
-          children: [
-            Icon(PhosphorIconsBold.moonStars, color: Palette.gold),
-            const SizedBox(width: Space.s),
-            Expanded(child: Text(l.hijriAdjust, style: text.titleMedium)),
-          ],
-        ),
-        const SizedBox(height: Space.xs),
-        Text(
-          l.hijriAdjustHint(
-            hijriLabel(hijriOf(now, adjust: _hijriAdjust), ar: ar),
-          ),
-          style: text.bodySmall,
-        ),
-        const SizedBox(height: Space.sm),
-        Wrap(
-          spacing: Space.s,
-          runSpacing: chipLines(context),
-          children: [
+        const SizedBox(height: Space.s),
+        Segmented<int>(
+          value: _hijriAdjust,
+          onChanged: (d) => setState(() => _hijriAdjust = d),
+          segments: [
             for (final d in const [-2, -1, 0, 1, 2])
-              ChoiceChip(
-                label: Text(
-                  d == 0 ? '0' : (d > 0 ? '+$d' : '−${-d}'),
-                  textDirection: TextDirection.ltr,
-                ),
-                selected: _hijriAdjust == d,
-                showCheckmark: false,
-                onSelected: (_) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _hijriAdjust = d);
-                },
+              Segment(
+                d,
+                d == 0 ? '0' : '\u2066${d > 0 ? '+$d' : '−${-d}'}\u2069',
               ),
           ],
         ),
-        const SizedBox(height: Space.l),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: PillButton(
-            label: l.protocolCalendar,
-            kind: PillKind.outline,
-            icon: const Icon(PhosphorIconsBold.calendarStar, size: 18),
-            onPressed: () => context.go('/admin/protocol'),
+        const SizedBox(height: Space.s),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Text(
+            l.hijriAdjustHint(
+              hijriLabel(hijriOf(now, adjust: _hijriAdjust), ar: ar),
+            ),
+            style: text.bodySmall,
           ),
+        ),
+        const SizedBox(height: Space.l),
+        DetailBox(
+          rows: [
+            ActionRow(
+              icon: PhosphorIconsFill.calendarStar,
+              tone: BoxTone.agenda,
+              title: l.protocolCalendar,
+              onTap: () => context.go('/admin/protocol'),
+            ),
+          ],
         ),
       ],
     );
@@ -419,30 +407,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       int index = 0,
     }) => Reveal(
       index: index,
-      child: GlassCard(
-        padding: const EdgeInsets.all(Space.card),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconBadge(icon, size: 40),
-                const SizedBox(width: Space.m),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: text.titleLarge),
-                      if (hint != null) Text(hint, style: text.bodySmall),
-                    ],
-                  ),
-                ),
+                GroupTitle(title),
+                if (hint != null) ...[
+                  const SizedBox(height: Space.xs),
+                  Text(hint, style: text.bodySmall),
+                ],
               ],
             ),
-            const SizedBox(height: Space.l),
-            ...children,
-          ],
-        ),
+          ),
+          const SizedBox(height: Space.m),
+          ...children,
+        ],
       ),
     );
 
@@ -504,8 +487,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: PhosphorIconsBold.usersFour,
               title: l.settingsMeetings,
               children: [
-                Text(l.roomsLabel, style: text.labelMedium),
-                Text(l.roomsHint, style: text.bodySmall),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BoxLabel(l.roomsLabel),
+                      Text(l.roomsHint, style: text.bodySmall),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: Space.sm),
                 Wrap(
                   spacing: Space.s,
@@ -538,13 +529,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onPressed: _room.text.trim().isEmpty ? null : _addRoom,
                       icon: Icon(
                         PhosphorIconsBold.plusCircle,
-                        color: Palette.gold,
+                        color: Palette.muted,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Text(l.reminderLabel, style: text.labelMedium),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                  child: BoxLabel(l.reminderLabel),
+                ),
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
@@ -569,18 +563,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: PhosphorIconsBold.speakerHigh,
               title: l.settingsVoice,
               children: [
-                Material(
-                  type: MaterialType.transparency,
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _voice,
-                    onChanged: (v) {
-                      HapticFeedback.selectionClick();
-                      setState(() => _voice = v);
-                    },
-                    title: Text(l.voiceLabel, style: text.titleMedium),
-                    subtitle: Text(l.voiceHint, style: text.bodySmall),
-                  ),
+                SwitchBox(
+                  value: _voice,
+                  onChanged: (v) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _voice = v);
+                  },
+                  title: l.voiceLabel,
+                  subtitle: l.voiceHint,
                 ),
               ],
             ),
@@ -618,7 +608,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     icon,
                                     size: 16,
                                     color: i == at
-                                        ? Palette.night
+                                        ? Palette.onInk
                                         : Palette.gold,
                                   ),
                                   label: Text(title),
@@ -742,7 +732,7 @@ class _SaveBar extends StatelessWidget {
                       Icon(
                         PhosphorIconsBold.info,
                         size: 20,
-                        color: Palette.gold,
+                        color: Palette.muted,
                       ),
                       const SizedBox(width: Space.s),
                     ],
@@ -793,3 +783,11 @@ class _SaveBar extends StatelessWidget {
     );
   }
 }
+
+BoxTone _toneOfModule(AppModule m) => switch (m) {
+  AppModule.protocol => BoxTone.agenda,
+  AppModule.wall => BoxTone.progress,
+  AppModule.calls => BoxTone.done,
+  AppModule.speeches => BoxTone.instructions,
+  _ => BoxTone.people,
+};

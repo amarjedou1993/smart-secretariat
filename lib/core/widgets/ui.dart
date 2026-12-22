@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import '../theme/daylight.dart';
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
+import 'modal.dart' show isPhoneWidth;
 import 'boxes.dart';
 export 'boxes.dart';
 export 'segmented.dart';
@@ -46,15 +47,7 @@ class GoldAvatar extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Palette.card,
-          boxShadow: [
-            BoxShadow(color: Palette.border, spreadRadius: 1),
-            if (size >= 72)
-              BoxShadow(
-                color: Palette.shadow,
-                blurRadius: size / 5,
-                offset: Offset(0, size / 20),
-              ),
-          ],
+          boxShadow: [BoxShadow(color: Palette.border, spreadRadius: 1)],
         ),
         child: ClipOval(
           child: photo != null
@@ -66,7 +59,7 @@ class GoldAvatar extends StatelessWidget {
                   gaplessPlayback: true,
                 )
               : ColoredBox(
-                  color: Palette.ink,
+                  color: Palette.portrait,
                   child: Center(
                     child: Text(
                       initials,
@@ -74,7 +67,7 @@ class GoldAvatar extends StatelessWidget {
                         fontFamily: Fonts.sans,
                         fontSize: size * .32,
                         fontWeight: FontWeight.w700,
-                        color: Palette.onInk,
+                        color: BoxTone.onFill,
                       ),
                     ),
                   ),
@@ -147,7 +140,7 @@ class _PillButtonState extends State<PillButton> {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (kind) {
-      PillKind.gold => (Palette.gold, Palette.night),
+      PillKind.gold => (Palette.ink, Palette.onInk),
       // Apple's second button: a soft grey fill, no outline.
       PillKind.ghost || PillKind.outline => (Palette.fill, Palette.text),
     };
@@ -160,12 +153,16 @@ class _PillButtonState extends State<PillButton> {
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled)
-            ? bg.withValues(alpha: bg.a * .4)
+            ? (kind == PillKind.gold
+                  ? Palette.innerHigh
+                  : bg.withValues(alpha: bg.a * .4))
             : (s.contains(WidgetState.pressed) && kind == PillKind.gold
                   ? Palette.goldLight
                   : bg),
       ),
-      foregroundColor: WidgetStatePropertyAll(fg),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled) ? Palette.muted : fg,
+      ),
       overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: .08)),
       // Rounded rectangles (Apple / Airbnb), not pills.
       shape: WidgetStatePropertyAll(
@@ -422,7 +419,7 @@ class AppMonogram extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: Palette.ink,
+        color: Palette.brand,
         borderRadius: BorderRadius.circular(size * .3),
       ),
       child: Text(
@@ -432,7 +429,7 @@ class AppMonogram extends StatelessWidget {
           fontSize: size * .45,
           fontWeight: FontWeight.w700,
           height: 1,
-          color: Palette.onInk,
+          color: Palette.onBrand,
         ),
       ),
     ),
@@ -801,12 +798,12 @@ class SwipeAction extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(start: 24),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
-          gradient: LinearGradient(colors: [Palette.gold, Palette.gold]),
+          gradient: LinearGradient(colors: [Palette.ink, Palette.ink]),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: Palette.night),
+            Icon(icon, color: Palette.onInk),
             const SizedBox(width: 12),
             Flexible(
               child: Text(
@@ -814,7 +811,7 @@ class SwipeAction extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Palette.night,
+                  color: Palette.onInk,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),
@@ -1129,13 +1126,13 @@ class CapsuleButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: onPressed,
     style: FilledButton.styleFrom(
-      backgroundColor: main ? Palette.ink : Palette.fill,
-      foregroundColor: main ? Palette.onInk : Palette.text,
+      backgroundColor: main ? Palette.ink : Palette.tintSoft,
+      foregroundColor: main ? Palette.onInk : Palette.gold,
       elevation: 0,
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: Space.m),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.button - 2),
+        borderRadius: BorderRadius.circular(Radii.button),
       ),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
@@ -1156,3 +1153,29 @@ class CapsuleButton extends StatelessWidget {
 /// them apart; Arabic letters fill more of it.
 double chipLines(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar' ? Space.xs : 0;
+
+/// The answers under a box: full-width capsules one above the other on a
+/// phone, side by side where there is room.
+class StackedButtons extends StatelessWidget {
+  const StackedButtons(this.buttons, {super.key});
+  final List<PillButton> buttons;
+
+  @override
+  Widget build(BuildContext context) => isPhoneWidth(context)
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, b) in buttons.indexed) ...[
+              if (i > 0) const SizedBox(height: Space.s),
+              PillButton(
+                label: b.label,
+                onPressed: b.onPressed,
+                kind: b.kind,
+                icon: b.icon,
+                expand: true,
+              ),
+            ],
+          ],
+        )
+      : Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons);
+}

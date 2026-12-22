@@ -138,7 +138,7 @@ class AudienceCard extends ConsumerWidget {
     final person = people[r.fromPersonId];
     final presence = ref.watch(presenceProvider).value?[r.fromPersonId];
 
-    final actions = <Widget>[
+    final actions = <PillButton>[
       if (decider && r.status == AudienceStatus.pending) ...[
         PillButton(
           label: r.isMeeting ? l.convokeAction : l.accept,
@@ -196,7 +196,7 @@ class AudienceCard extends ConsumerWidget {
     final compact = !full && compactCards(context);
     // On a phone the status leaves the name's line, in the list and in the
     // sheet alike, so « Aïchetou Mint Cheikh » is never cut by a pill.
-    final pillBelow = decider && (compact || isPhoneWidth(context));
+    final pillBelow = (decider && compact) || (full && isPhoneWidth(context));
     final Widget? primary =
         compact &&
             actions.isNotEmpty &&
@@ -478,13 +478,23 @@ class AudienceCard extends ConsumerWidget {
                 more,
               ],
             ),
-          ] else if (!compact && actions.isNotEmpty) ...[
+          ] else if (!compact && !full && actions.isNotEmpty) ...[
             const SizedBox(height: Space.m),
-            Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
+            StackedButtons(actions),
           ],
         ],
       ),
     );
+    if (full && actions.isNotEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          card,
+          const SizedBox(height: Space.m),
+          StackedButtons(actions),
+        ],
+      );
+    }
     if (!compact) return card;
     // The card grows into its sheet.
     return Pressable(
@@ -564,7 +574,7 @@ class _Quote extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: t.labelSmall?.copyWith(color: Palette.gold)),
+          Text(label, style: t.labelSmall?.copyWith(color: Palette.muted)),
           const SizedBox(height: 4),
           Text(isolate(text), style: t.bodyMedium),
         ],
@@ -633,7 +643,6 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ready = _subject.text.trim().isNotEmpty && !_busy;
     return FormDialog(
       title: l.requestAudience,
@@ -700,7 +709,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
-          Text(l.audienceDuration, style: text.labelMedium),
+          FormLabel(l.audienceDuration),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -712,7 +721,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   selected: _minutes == m,
                   showCheckmark: false,
                   labelStyle: TextStyle(
-                    color: _minutes == m ? Palette.night : Palette.text,
+                    color: _minutes == m ? Palette.onInk : Palette.text,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => setState(() => _minutes = m),
@@ -720,7 +729,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.preferredTimes, style: text.labelMedium),
+          FormLabel(l.preferredTimes),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -772,13 +781,12 @@ class WithWhom extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.requestWithWhom, style: text.labelMedium),
+          FormLabel(l.requestWithWhom),
           const SizedBox(height: Space.s),
           Segmented<Office>(
             value: value,
@@ -935,7 +943,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
           ),
           if (needsTime) ...[
             const SizedBox(height: Space.l),
-            Text(l.chooseTime, style: text.labelMedium),
+            FormLabel(l.chooseTime),
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
@@ -948,7 +956,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
                       selected: _time == t,
                       showCheckmark: false,
                       labelStyle: TextStyle(
-                        color: _time == t ? Palette.night : Palette.text,
+                        color: _time == t ? Palette.onInk : Palette.text,
                         fontWeight: FontWeight.w600,
                       ),
                       onSelected: (_) => setState(() => _time = t),
@@ -1159,7 +1167,6 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final organs = [
       for (final o in ref.watch(organsProvider).value ?? const <Organ>[])
         if (o.active) o,
@@ -1207,7 +1214,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           ),
           if (organs.isNotEmpty) ...[
             const SizedBox(height: Space.l),
-            Text(l.bodiesLabel, style: text.labelMedium),
+            FormLabel(l.bodiesLabel),
             const SizedBox(height: Space.s),
             OrgansPick(
               organs: organs,
@@ -1220,7 +1227,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             ),
           ],
           const SizedBox(height: Space.l),
-          Text(l.attendeesWanted, style: text.labelMedium),
+          FormLabel(l.attendeesWanted),
           const SizedBox(height: Space.s),
           PeoplePick(
             people: colleagues,
@@ -1237,7 +1244,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
-          Text(l.audienceDuration, style: text.labelMedium),
+          FormLabel(l.audienceDuration),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -1249,7 +1256,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
                   selected: _minutes == m,
                   showCheckmark: false,
                   labelStyle: TextStyle(
-                    color: _minutes == m ? Palette.night : Palette.text,
+                    color: _minutes == m ? Palette.onInk : Palette.text,
                     fontWeight: FontWeight.w600,
                   ),
                   onSelected: (_) => setState(() => _minutes = m),
@@ -1257,7 +1264,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.preferredTimes, style: text.labelMedium),
+          FormLabel(l.preferredTimes),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,

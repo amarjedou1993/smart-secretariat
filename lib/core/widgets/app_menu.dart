@@ -24,7 +24,7 @@ class AppMenuItem {
   final String label;
   final VoidCallback onTap;
 
-  /// At the end of the line, as on iPhone.
+  /// Before the label, as in Apple's menus.
   final IconData? icon;
 
   /// A coloured dot before the label (a visitor category).
@@ -45,7 +45,7 @@ class AppMenuItem {
 }
 
 /// Apple's pull-down menu: a rounded white box that grows out of the button
-/// it belongs to, never over it, with the ticks first and the icons last.
+/// it belongs to, never over it, with the ticks first, then the icons.
 ///
 /// Every small menu of the app goes through here, so they look and move the
 /// same on phones, tablets and the web.
@@ -149,7 +149,7 @@ class _MenuBox extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     final guess = items.fold<double>(
       0,
-      (h, i) => h + (i.hint == null ? 52 : 72) + (i.gapAbove ? 8 : 0),
+      (h, i) => h + (i.hint == null ? 48 : 68) + (i.gapAbove ? 17 : 0),
     );
     final below = size.height - pad.bottom - _margin - at.bottom;
     final above = at.top - pad.top - _margin;
@@ -169,7 +169,7 @@ class _MenuBox extends StatelessWidget {
     final box = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.menu),
-        boxShadow: Elevation.lifted,
+        boxShadow: Elevation.menu,
       ),
       child: Material(
         color: Scheme.current.isDark ? Palette.inner : Palette.card,
@@ -179,23 +179,21 @@ class _MenuBox extends StatelessWidget {
           side: BorderSide(color: Palette.edge),
         ),
         child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: Space.s),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, item) in items.indexed) ...[
-                if (i > 0)
-                  item.gapAbove
-                      ? ColoredBox(
-                          color: Palette.fill,
-                          child: const SizedBox(height: 8),
-                        )
-                      : Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: Palette.line,
-                          indent: Space.card,
-                        ),
+                // Only groups are split; lines of a group sit together.
+                if (i > 0 && item.gapAbove)
+                  Divider(
+                    height: 17,
+                    thickness: 1,
+                    color: Palette.line,
+                    indent: Space.card,
+                    endIndent: Space.card,
+                  ),
                 _MenuLine(
                   item: item,
                   ticks: ticks,
@@ -292,13 +290,13 @@ class _MenuLine extends StatelessWidget {
         focusNode: focus,
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               Space.card,
-              Space.sm,
+              Space.s,
               Space.card,
-              Space.sm,
+              Space.s,
             ),
             child: Row(
               children: [
@@ -313,6 +311,10 @@ class _MenuLine extends StatelessWidget {
                           )
                         : null,
                   ),
+                  const SizedBox(width: Space.sm),
+                ],
+                if (item.icon != null) ...[
+                  Icon(item.icon, size: 20, color: ink),
                   const SizedBox(width: Space.sm),
                 ],
                 if (item.dot != null) ...[
@@ -334,9 +336,9 @@ class _MenuLine extends StatelessWidget {
                       Text(
                         item.label,
                         style: text.bodyLarge?.copyWith(
-                          fontSize: 15,
+                          fontSize: 16,
                           height: 1.3,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: ink,
                         ),
                       ),
@@ -350,10 +352,6 @@ class _MenuLine extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (item.icon != null) ...[
-                  const SizedBox(width: Space.sm),
-                  Icon(item.icon, size: 20, color: ink),
-                ],
               ],
             ),
           ),

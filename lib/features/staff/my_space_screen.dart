@@ -82,17 +82,24 @@ class MySpaceScreen extends ConsumerWidget {
               ? const SizedBox.shrink()
               : Reveal(
                   index: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _RequestCta(
+                  child: DetailBox(
+                    indent: 68,
+                    rows: [
+                      ActionRow(
+                        icon: PhosphorIconsFill.handWaving,
+                        tone: BoxTone.waiting,
+                        title: l.requestAudience,
+                        subtitle: l.requestAudienceBody,
                         onTap: me == null
                             ? null
                             : () => showAudienceRequestForm(context, me),
                       ),
-                      if (hasMeetings) const SizedBox(height: Space.sm),
                       if (hasMeetings)
-                        _MeetingCta(
+                        ActionRow(
+                          icon: PhosphorIconsFill.usersFour,
+                          tone: BoxTone.people,
+                          title: l.requestMeeting,
+                          subtitle: l.requestMeetingHint,
                           onTap: me == null
                               ? null
                               : () => showMeetingRequestForm(context, me),
@@ -103,11 +110,13 @@ class MySpaceScreen extends ConsumerWidget {
           final instructionList = <Widget>[
             if (instructions.isNotEmpty) ...[
               const SizedBox(height: Space.xl),
-              SectionHeading(
-                tone: BoxTone.instructions,
-                icon: PhosphorIconsFill.clipboardText,
-                label: l.myInstructions,
-                count: instructions.where((i) => i.isOpen).length,
+              PageHeading(
+                SectionHeading(
+                  tone: BoxTone.instructions,
+                  icon: PhosphorIconsFill.clipboardText,
+                  label: l.myInstructions,
+                  count: instructions.where((i) => i.isOpen).length,
+                ),
               ),
               const SizedBox(height: Space.m),
               ShowMore<Instruction>(
@@ -123,11 +132,13 @@ class MySpaceScreen extends ConsumerWidget {
           final requestList = <Widget>[
             if (hasRequests) ...[
               const SizedBox(height: Space.xl),
-              SectionHeading(
-                tone: BoxTone.people,
-                icon: PhosphorIconsFill.handWaving,
-                label: l.myRequests,
-                count: requests.isEmpty ? null : requests.length,
+              PageHeading(
+                SectionHeading(
+                  tone: BoxTone.people,
+                  icon: PhosphorIconsFill.handWaving,
+                  label: l.myRequests,
+                  count: requests.isEmpty ? null : requests.length,
+                ),
               ),
               const SizedBox(height: Space.m),
               if (requests.isEmpty)
@@ -459,101 +470,6 @@ class _ProfileCard extends ConsumerWidget {
   }
 }
 
-class _RequestCta extends StatelessWidget {
-  const _RequestCta({required this.onTap});
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: l.requestAudience,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [Palette.gold, Palette.gold, Palette.gold],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Palette.gold.withValues(alpha: .3),
-              blurRadius: 30,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              end: -10,
-              bottom: -26,
-              child: Icon(
-                PhosphorIconsFill.handWaving,
-                size: 130,
-                color: Palette.night.withValues(alpha: .08),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(Space.l),
-              child: Row(
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: Palette.night.withValues(alpha: .9),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Icon(
-                      PhosphorIconsFill.handWaving,
-                      color: Palette.gold,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(width: Space.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.requestAudience,
-                          style: text.titleLarge?.copyWith(
-                            color: Palette.night,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          l.requestAudienceBody,
-                          style: text.bodySmall?.copyWith(
-                            color: Palette.night.withValues(alpha: .75),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: Space.m),
-                  Icon(
-                    Directionality.of(context) == TextDirection.rtl
-                        ? PhosphorIconsBold.arrowLeft
-                        : PhosphorIconsBold.arrowRight,
-                    color: Palette.night,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Today's calls for this person. The full-screen alert itself comes from
 /// LiveAlerts; this list keeps the latest ones in view.
 class _Calls extends ConsumerWidget {
@@ -616,48 +532,6 @@ class _Calls extends ConsumerWidget {
                 ),
               ),
         ],
-      ),
-    );
-  }
-}
-
-/// Second way in, quieter than the gold audience card: ask for a meeting,
-/// with a body under supervision or colleagues.
-class _MeetingCta extends StatelessWidget {
-  const _MeetingCta({required this.onTap});
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: l.requestMeeting,
-      child: GlassCard(
-        padding: EdgeInsets.all(Space.card),
-        child: Row(
-          children: [
-            IconBadge(PhosphorIconsBold.usersFour, size: 52),
-            const SizedBox(width: Space.m),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.requestMeeting, style: text.titleLarge),
-                  const SizedBox(height: Space.xs),
-                  Text(l.requestMeetingHint, style: text.bodySmall),
-                ],
-              ),
-            ),
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsBold.arrowLeft
-                  : PhosphorIconsBold.arrowRight,
-              color: Palette.gold,
-            ),
-          ],
-        ),
       ),
     );
   }

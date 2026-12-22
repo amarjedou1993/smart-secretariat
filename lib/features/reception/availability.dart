@@ -53,7 +53,7 @@ class MinisterAvailability extends ConsumerWidget {
             child: Icon(
               available ? PhosphorIconsBold.check : PhosphorIconsBold.minus,
               size: large ? 16 : 14,
-              color: Palette.onInk,
+              color: Palette.onStatus,
             ),
           ),
           const SizedBox(width: 8),
@@ -137,7 +137,7 @@ class _MiniSwitch extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           // A white knob on the green track, as on the phone's own switch.
-          color: on ? Palette.onInk : Palette.card,
+          color: BoxTone.onFill,
           boxShadow: Elevation.floating,
         ),
       ),
