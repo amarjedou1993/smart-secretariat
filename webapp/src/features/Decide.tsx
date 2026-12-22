@@ -68,8 +68,8 @@ export function useDecideItems(): Item[] {
         id: `f-${f.id}`,
         rank: { veryUrgent: 0, urgent: late ? 1 : 3, normal: late ? 2 : 6 }[f.priority],
         icon: SignatureIcon,
-        tone: f.priority === 'normal' ? 'accent' : priorityTone[f.priority],
-        kind: t(f.priority === 'veryUrgent' ? 'folderPriorityVeryUrgent' : 'homeKindFolder'),
+        tone: priorityTone[f.priority],
+        kind: t('homeKindFolder'),
         title: f.subject,
         meta: `${pick(f.fromNameFr, f.fromNameAr)} · ${waited(f.receivedAt, now)}`,
         action: decide.label,
@@ -227,7 +227,7 @@ export function DecidePage() {
   return (
     <>
       <PageHeader title={t('navDecide')} subtitle={t('decideSubtitle')} />
-      <section className="box" style={{ maxWidth: 920 }}>
+      <section className="box decide-page">
         <h2 className="sr">{t('homeDecide')}</h2>
         <DecideList items={items} />
       </section>

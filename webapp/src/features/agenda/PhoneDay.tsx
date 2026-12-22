@@ -5,9 +5,9 @@ import { useSettings, useVisitorCategories } from '../../app/data';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { fridayPrayer, sameDay } from '../../lib/time';
-import { Empty } from '../../ui/kit';
+import { Empty, Pill } from '../../ui/kit';
 import { AppointmentPill } from '../events';
-import { useHijri } from '../../ui/tools';
+import { HijriLine, useHijri } from '../../ui/tools';
 import { ProtocolLine } from '../protocol';
 import { freeBetween } from './Timeline';
 
@@ -53,14 +53,11 @@ export function PhoneDay({
           );
         })}
       </div>
-      <div className="box-head" style={{ paddingInline: 0 }}>
-        <div>
-          <h2 style={{ fontSize: '1.125rem' }}>{longDay(day)}</h2>
-          <p className="muted" style={{ fontSize: '0.8125rem' }}>
-            {[hijri, t('appointmentsCount', { count: items.length })].filter(Boolean).join(' · ')}
-          </p>
-        </div>
-        <span className="end">{filter}</span>
+      {hijri && <HijriLine date={hijri} />}
+      <div className="day-title">
+        <h2>{longDay(day)}</h2>
+        <span className="muted">{t('appointmentsCount', { count: items.length })}</span>
+        {filter}
       </div>
       <ProtocolLine day={day} />
       {prayer && (
@@ -85,14 +82,18 @@ export function PhoneDay({
                 <button type="button" className={`phone-ev ${live ? 'live' : ''}`} onClick={() => onOpen(a)}>
                   <span>
                     <time>{hm(a.start)}</time>
-                    <small>{live ? t('statusNow') : duration(a.minutes)}</small>
+                    <small>{duration(a.minutes)}</small>
                   </span>
                   <span style={{ minWidth: 0 }}>
                     <b dir="auto">{a.visitorName}</b>
                     <small dir="auto">{a.organisation || a.location}</small>
-                    <br />
-                    <span className="on-grey">
-                      <AppointmentPill appointment={a} category={cats.get(a.categoryId)} gold={live} />
+                    <span className="chips">
+                      <AppointmentPill appointment={a} category={cats.get(a.categoryId)} />
+                      {live && (
+                        <Pill tone="accent" dot>
+                          {t('statusNow')}
+                        </Pill>
+                      )}
                     </span>
                   </span>
                   <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />

@@ -53,8 +53,7 @@ function makeI18n(lang: Lang, setLang: (l: Lang) => void) {
   const shortDay = f({ weekday: 'short', day: 'numeric', month: 'short' });
   const month = f({ month: 'long', year: 'numeric' });
   const weekday = f({ weekday: 'short' });
-  /** Arabic has no short form: its short days are whole words. */
-  const dayMark = lang === 'ar' ? f({ weekday: 'narrow' }) : weekday;
+  const dayMark = f({ weekday: 'narrow' });
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const t = (key: string, args?: Args) => translate(lang, key, args);
   return {
@@ -69,8 +68,13 @@ function makeI18n(lang: Lang, setLang: (l: Lang) => void) {
     longDay: (d: Date) => cap(longDay.format(d)),
     fullDay: (d: Date) => cap(fullDay.format(d)),
     shortDay: (d: Date) => shortDay.format(d),
-    dayTime: (d: Date) => `${shortDay.format(d)} · ${timeValue(d)}`,
+    dayTime: (d: Date) => `${shortDay.format(d)}${lang === 'ar' ? '،' : ','} ${timeValue(d)}`,
     month: (d: Date) => cap(month.format(d)),
+    /** Inside a line: « mardi 22 décembre ». */
+    dayWords: (d: Date) => longDay.format(d),
+    /** Beside a name: « mer. 17:00 » this week, else the date. */
+    shortDue: (d: Date) =>
+      Math.abs(d.getTime() - Date.now()) < 6 * 86_400_000 ? `${weekday.format(d)} ${timeValue(d)}` : shortDay.format(d),
     weekday: (d: Date) => weekday.format(d),
     dayMark: (d: Date) => dayMark.format(d),
     /** « 45 min », « 1 h 30 ». */

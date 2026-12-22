@@ -1,7 +1,7 @@
 import {
   ArrowRightIcon,
   ClipboardTextIcon,
-  DevicesIcon,
+  DeviceTabletIcon,
   type Icon,
   PlusIcon,
   ShieldIcon,
@@ -63,7 +63,7 @@ export function AdminHome() {
         />
         <Stat
           to="/admin/devices"
-          icon={DevicesIcon}
+          icon={DeviceTabletIcon}
           tone="waiting"
           n={devices ? `${online} / ${devices.length}` : '–'}
           label={t('webDevicesOnline')}
@@ -124,7 +124,7 @@ export function AdminHome() {
         </section>
         <section className="box">
           <div className="box-head">
-            <BoxTitle icon={DevicesIcon} tone="waiting">{t('navDevices')}</BoxTitle>
+            <BoxTitle icon={DeviceTabletIcon} tone="waiting">{t('navDevices')}</BoxTitle>
             {!!devices?.length && (
               <span className="count end" dir="ltr">
                 {online} / {devices.length}
@@ -140,7 +140,7 @@ export function AdminHome() {
                   ))}
                 </ul>
               ) : (
-                <Empty icon={DevicesIcon}>{t('devicesEmpty')}</Empty>
+                <Empty icon={DeviceTabletIcon}>{t('devicesEmpty')}</Empty>
               )
             }
           </Loaded>

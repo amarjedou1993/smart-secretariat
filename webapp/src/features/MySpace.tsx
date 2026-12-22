@@ -7,7 +7,6 @@ import {
   type Icon,
   MegaphoneSimpleIcon,
   UsersFourIcon,
-  UsersThreeIcon,
   SignatureIcon,
   ClipboardTextIcon,
 } from '@phosphor-icons/react';
@@ -93,7 +92,7 @@ export function MySpace() {
     </div>
   );
   const myMeetings = on('meetings') && (
-    <Group icon={UsersThreeIcon} tone="people" label={t('myMeetings')} count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}>
+    <Group icon={UsersFourIcon} tone="people" label={t('myMeetings')} count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}>
       <Loaded live={meetings}>
         {(all) => <Meetings all={all.filter((m) => endOf(m) > now)} />}
       </Loaded>
@@ -299,7 +298,7 @@ function Meetings({ all }: { all: Meeting[] }) {
   const { t } = useI18n();
   const [opened, open] = useState<string | null>(null);
   const current = all.find((m) => m.id === opened);
-  if (!all.length) return <Nothing icon={UsersThreeIcon}>{t('webNoMyMeetings')}</Nothing>;
+  if (!all.length) return <Nothing icon={UsersFourIcon}>{t('webNoMyMeetings')}</Nothing>;
   return (
     <>
       <More items={all} size={4} row={(m) => <MeetingCard key={m.id} mine meeting={m} onOpen={() => open(m.id)} />} />

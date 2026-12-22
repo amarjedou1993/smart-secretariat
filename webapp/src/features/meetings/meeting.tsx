@@ -1,10 +1,9 @@
 import {
-  ArrowsLeftRightIcon,
   BuildingsIcon,
-  CheckCircleIcon,
   CheckIcon,
   CircleIcon,
   ClockIcon,
+  HourglassIcon,
   type Icon,
   MapPinIcon,
   PencilSimpleIcon,
@@ -15,7 +14,7 @@ import {
   SealCheckIcon,
   TrashIcon,
   UserSwitchIcon,
-  XCircleIcon,
+  XIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
@@ -23,7 +22,7 @@ import { useOrgans, usePeople } from '../../app/data';
 import { useSession, useUser } from '../../app/session';
 import { useOfficeName } from '../../app/words';
 import { sharedMeeting } from '../../data/events';
-import { endOf, isMeetingLive, type Meeting, type MeetingInvitee, type MeetingResponse, type Organ } from '../../data/models';
+import { endOf, isMeetingLive, type Meeting, type MeetingInvitee, type MeetingResponse, type Organ, type Person } from '../../data/models';
 import { handlesAudiences } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { Button, Dialog, Fact, Pill, Portrait, type Tone, useAct } from '../../ui/kit';
@@ -34,10 +33,10 @@ import { DecisionDialog } from './DecisionDialog';
 import { MeetingEditor } from './MeetingEditor';
 
 const answers: Record<MeetingResponse, [string, Tone, Icon]> = {
-  present: ['responsePresent', 'ok', CheckCircleIcon],
-  represented: ['responseRepresented', 'accent', ArrowsLeftRightIcon],
-  absent: ['responseAbsent', 'urgent', XCircleIcon],
-  pending: ['responsePending', 'muted', QuestionIcon],
+  present: ['responsePresent', 'ok', CheckIcon],
+  represented: ['responseRepresented', 'info', UserSwitchIcon],
+  absent: ['responseAbsent', 'urgent', XIcon],
+  pending: ['responsePending', 'muted', HourglassIcon],
 };
 const order = Object.keys(answers) as MeetingResponse[];
 
@@ -80,6 +79,14 @@ function Leaf({ meeting: m }: { meeting: Meeting }) {
   );
 }
 
+/** Who, with the answer as a dot of its colour. */
+const Face = ({ invitee: i, person }: { invitee: MeetingInvitee; person?: Person }) => (
+  <span className={`face tone-${answers[i.response][1]}`}>
+    <Portrait person={person} name={i.name} />
+    <i aria-hidden />
+  </span>
+);
+
 function Faces({ meeting: m }: { meeting: Meeting }) {
   const { t } = useI18n();
   const people = usePeople().data ?? [];
@@ -88,9 +95,7 @@ function Faces({ meeting: m }: { meeting: Meeting }) {
     <div className="faces">
       <span className="stack-faces" aria-hidden>
         {shown.map((i) => (
-          <span key={i.personId} className={`face tone-${answers[i.response][1]}`}>
-            <Portrait person={people.find((p) => p.id === i.personId)} name={i.name} />
-          </span>
+          <Face key={i.personId} invitee={i} person={people.find((p) => p.id === i.personId)} />
         ))}
         {m.invitees.length > shown.length && <small>+{m.invitees.length - shown.length}</small>}
       </span>
@@ -145,13 +150,16 @@ export function MeetingCard({
               {m.title}
             </button>
           </h3>
-          <p className="facts">
-            <Fact icon={ClockIcon}>
-              <span className="sr">{longDay(m.start)}</span>
-              {range(m.start, endOf(m))}
-            </Fact>
-            {m.location && <Fact icon={MapPinIcon}>{m.location}</Fact>}
-            {organs.length > 0 && <Fact icon={BuildingsIcon}>{organs.map(monogram).join(' · ')}</Fact>}
+          <p className="place">
+            <span className="sr">{longDay(m.start)}</span>
+            <time>{range(m.start, endOf(m))}</time>
+            {m.location && <span dir="auto">{m.location}</span>}
+            {organs.length > 0 && (
+              <b>
+                <BuildingsIcon size={15} weight="bold" aria-hidden />
+                {organs.map(monogram).join(' · ')}
+              </b>
+            )}
           </p>
         </div>
       </div>
@@ -284,7 +292,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
       )}
       <section className="sect">
         <h4 className="kicker">
-          {t('participants')} · {m.invitees.length}
+          {t('participants')} <span>{m.invitees.length}</span>
         </h4>
         <ul className="invitees">
           {m.invitees.map((i) => {
@@ -292,7 +300,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
             return (
               <li key={i.personId}>
                 <div className="person-line">
-                  <Portrait person={people.find((p) => p.id === i.personId)} name={i.name} />
+                  <Face invitee={i} person={people.find((p) => p.id === i.personId)} />
                   <div>
                     <b dir="auto">{i.name}</b>
                     <small>

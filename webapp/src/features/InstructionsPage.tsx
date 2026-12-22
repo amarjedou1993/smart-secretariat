@@ -5,7 +5,7 @@ import { useInstructions } from '../app/data';
 import { useHead } from '../app/words';
 import { type Instruction, isInstructionLate, isInstructionOpen } from '../data/models';
 import { useI18n } from '../i18n';
-import { Button, Empty, Loaded } from '../ui/kit';
+import { Empty, Loaded } from '../ui/kit';
 import { FigureTile } from '../ui/figures';
 import { Split } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
@@ -33,29 +33,28 @@ export function InstructionsPage() {
   ];
   return (
     <>
-      <PageHeader back title={t('navInstructions')} subtitle={t('instructionsSubtitle', { head: useHead() })} />
-      <div className="toolbar">
-        <Button icon={PlusIcon} onClick={() => setAdding(true)}>
-          {t('newInstruction')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('navInstructions')}
+        subtitle={t('instructionsSubtitle', { head: useHead() })}
+        action={{ icon: PlusIcon, label: t('newInstruction'), onClick: () => setAdding(true) }}
+      />
       <Loaded live={live}>
         {(all) => (
-          <>
-          <div className="tiles three">
-            {sections(all)
-              .slice(0, 3)
-              .map((s) => (
-                <FigureTile key={s.label} icon={s.icon} tone={s.tone} label={s.label} value={s.items.length} />
-              ))}
-          </div>
           <Split
+            top={
+              <div className="tiles three">
+                {sections(all)
+                  .slice(0, 3)
+                  .map((s) => (
+                    <FigureTile key={s.label} icon={s.icon} tone={s.tone} label={s.label} value={s.items.length} />
+                  ))}
+              </div>
+            }
             sections={sections(all)}
             title={t('instructionTitle')}
             card={(i, on, open) => <InstructionCard key={i.id} instruction={i} on={on} onOpen={open} />}
             detail={(i) => <InstructionDetail instruction={i} />}
           />
-          </>
         )}
       </Loaded>
       {adding && <NewInstruction onClose={() => setAdding(false)} />}

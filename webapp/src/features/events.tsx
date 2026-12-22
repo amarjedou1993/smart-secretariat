@@ -67,15 +67,13 @@ export function UrgentPill() {
 export function AppointmentPill({
   appointment: a,
   category,
-  gold,
 }: {
   appointment: Appointment;
   category?: VisitorCategory;
-  gold?: boolean;
 }) {
   return (
     <>
-      {isVisit(a) ? <CategoryPill category={category} detail={a.categoryDetail} gold={gold} /> : <KindPill kind={a.kind!} />}
+      {isVisit(a) ? <CategoryPill category={category} detail={a.categoryDetail} /> : <KindPill kind={a.kind!} />}
       {a.urgent && <UrgentPill />}
     </>
   );

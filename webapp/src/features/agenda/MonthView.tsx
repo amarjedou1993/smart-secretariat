@@ -4,7 +4,7 @@ import { useNow } from '../../app/clock';
 import { useVisitorCategories } from '../../app/data';
 import { type Appointment, endOf } from '../../data/models';
 import { useI18n } from '../../i18n';
-import { addDays, monthGridStart, sameDay } from '../../lib/time';
+import { addDays, monthGridStart, sameDay, mondayOf } from '../../lib/time';
 import { categoryTone } from '../../ui/kit';
 import { lookOf } from '../events';
 
@@ -89,8 +89,9 @@ export function MiniMonth({
   const shown = browsed ?? day;
   const go = (n: number) => setBrowsed(new Date(shown.getFullYear(), shown.getMonth() + n, 1));
   const days = cells(shown);
+  const monday = mondayOf(day);
   return (
-    <section className="box pad">
+    <section className="box pad mini-box">
       <div style={{ display: 'flex', alignItems: 'center', marginBlockEnd: 8 }}>
         <h3 style={{ flex: 1, fontSize: '1rem' }}>{month(shown)}</h3>
         <button type="button" className="fold" aria-label={t('previousMonth')} onClick={() => go(-1)}>
@@ -115,6 +116,7 @@ export function MiniMonth({
             }`}
             aria-label={longDay(d)}
             aria-pressed={sameDay(d, day)}
+            data-week={(d >= monday && d < addDays(monday, 7)) || undefined}
             onClick={() => {
               setBrowsed(null);
               onPick(d);
@@ -142,11 +144,9 @@ export function DaySummary({
   const { list } = useVisitorCategories();
   const next = items.find((a) => a.status === 'scheduled' && endOf(a) > now);
   return (
-    <section className="box pad" style={{ marginBlockStart: 'var(--gap)' }}>
-      <p className="muted" style={{ fontSize: '0.875rem' }}>
-        {longDay(day)}
-      </p>
-      <h3 style={{ fontSize: '1.375rem', marginBlock: '2px 14px' }}>{t('appointmentsCount', { count: items.length })}</h3>
+    <section className="box pad day-sum">
+      <p>{longDay(day)}</p>
+      <h3>{t('appointmentsCount', { count: items.length })}</h3>
       {next && (
         <>
           <p className="kicker" style={{ marginBlockEnd: 8 }}>
@@ -157,7 +157,7 @@ export function DaySummary({
               <time style={{ fontSize: '1.25rem' }}>{hm(next.start)}</time>
               {next.start <= now && <small>{t('statusNow')}</small>}
             </span>
-            <b style={{ fontSize: '1rem' }}>{next.visitorName}</b>
+            <b>{next.visitorName}</b>
             <span className="muted" style={{ fontSize: '0.875rem' }}>
               {next.organisation}
             </span>

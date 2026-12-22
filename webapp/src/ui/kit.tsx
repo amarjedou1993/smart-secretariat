@@ -4,6 +4,7 @@ import {
   CrownIcon,
   FlagIcon,
   type Icon,
+  StarFourIcon,
   UserIcon,
   UsersIcon,
   WarningIcon,
@@ -47,7 +48,7 @@ export type Tone =
 // ---- Buttons -----------------------------------------------------------------
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  kind?: 'primary' | 'outline' | 'ghost' | 'danger';
+  kind?: 'primary' | 'outline' | 'ghost' | 'soft' | 'danger';
   icon?: Icon;
   flip?: boolean;
   wide?: boolean;
@@ -88,16 +89,19 @@ export function RoundButton({
   label,
   flip,
   badge,
+  solid,
   children,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: Icon;
+  /** The page's main action, in ink. */
+  solid?: boolean;
   label: string;
   flip?: boolean;
   badge?: number;
 }) {
   return (
-    <button type="button" className="round" aria-label={label} title={label} {...rest}>
+    <button type="button" className={`round ${solid ? 'solid' : ''}`} aria-label={label} title={label} {...rest}>
       <I size={20} weight="bold" className={flip ? 'flip' : undefined} aria-hidden />
       {!!badge && (
         <span className="dot-badge" aria-hidden>
@@ -125,46 +129,70 @@ export const categoryTone = (c?: VisitorCategory): Tone =>
 export function CategoryPill({
   category,
   detail,
-  gold,
 }: {
   category?: VisitorCategory;
   /** Who they are, typed for « Autre »: it says more than the category. */
   detail?: string | null;
-  gold?: boolean;
 }) {
   const { pick } = useI18n();
   if (!category) return null;
   const I = categoryIcon(category);
   return (
-    <span className={`pill ${gold ? 'gold' : ''}`}>
+    <span className={`pill soft tone-${categoryTone(category)}`}>
       <I size={15} weight="bold" aria-hidden />
       {detail || pick(category.nameFr, category.nameAr)}
     </span>
   );
 }
 
-export function Pill({ tone, icon: I, children }: { tone?: Tone; icon?: Icon; children: ReactNode }) {
+export function Pill({
+  tone,
+  icon: I,
+  dot,
+  filled,
+  children,
+}: {
+  tone?: Tone;
+  icon?: Icon;
+  dot?: boolean;
+  filled?: boolean;
+  children: ReactNode;
+}) {
   return (
     <span className={`pill ${tone ? `soft tone-${tone}` : 'grey'}`}>
-      {I && <I size={14} weight="bold" aria-hidden />}
+      {dot && <i className="pill-dot" aria-hidden />}
+      {I && <I size={14} weight={filled ? 'fill' : 'bold'} aria-hidden />}
       {children}
     </span>
   );
 }
 
-export function Fact({ icon: I, tone, children }: { icon: Icon; tone?: Tone; children: ReactNode }) {
+export function Fact({
+  icon: I,
+  tone,
+  dark,
+  filled,
+  children,
+}: {
+  icon: Icon;
+  tone?: Tone;
+  dark?: boolean;
+  filled?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <span className={tone ? `strong tone-${tone}` : undefined}>
-      <I size={15} weight="bold" aria-hidden />
+    <span className={tone ? `strong tone-${tone}` : dark ? 'dark' : undefined}>
+      <I size={15} weight={filled ? 'fill' : 'bold'} aria-hidden />
       {children}
     </span>
   );
 }
 
-export function Tile({ icon: I, tone = 'muted', big }: { icon: Icon; tone?: Tone; big?: boolean }) {
+/** An icon on its soft colour; [filled]: white on the full colour. */
+export function Tile({ icon: I, tone = 'muted', big, filled }: { icon: Icon; tone?: Tone; big?: boolean; filled?: boolean }) {
   return (
-    <span className={`tile tone-${tone} ${big ? 'big' : ''}`} aria-hidden>
-      <I size={big ? 28 : 22} weight="fill" />
+    <span className={`tile tone-${tone} ${big ? 'big' : ''} ${filled ? 'filled' : ''}`} aria-hidden>
+      <I size={big ? 26 : 20} weight={filled ? 'fill' : 'bold'} />
     </span>
   );
 }
@@ -176,8 +204,16 @@ export const Square = ({ icon: I, tone }: { icon: Icon; tone: Tone }) => (
   </span>
 );
 
-/** The title of a box, in its subject's colour. */
-export function BoxTitle({ icon, tone, children }: { icon: Icon; tone: Tone; children: ReactNode }) {
+/** The title of a box, in its subject's colour; [soft]: in ink, beside a pale tile. */
+export function BoxTitle({ icon, tone, soft, children }: { icon: Icon; tone: Tone; soft?: boolean; children: ReactNode }) {
+  if (soft) {
+    return (
+      <h2 className="box-title soft">
+        <Tile icon={icon} tone={tone} />
+        <span>{children}</span>
+      </h2>
+    );
+  }
   return (
     <h2 className={`box-title tone-${tone}`}>
       <Square icon={icon} tone={tone} />
@@ -197,10 +233,13 @@ export function Portrait({
   person,
   name,
   presence,
+  icon: I,
 }: {
   person?: Person;
   name: string;
   presence?: Presence;
+  /** In place of the initials: a line that is nobody's own. */
+  icon?: Icon;
 }) {
   const { t } = useI18n();
   const [broken, setBroken] = useState(false);
@@ -209,6 +248,10 @@ export function Portrait({
     <span className="portrait">
       {url && !broken ? (
         <img src={url} alt="" loading="lazy" onError={() => setBroken(true)} />
+      ) : I ? (
+        <span className="avatar plain" aria-hidden>
+          <I size="42%" weight="bold" />
+        </span>
       ) : (
         <span className="avatar" aria-hidden>
           {initialsOf(name)}
@@ -219,11 +262,22 @@ export function Portrait({
   );
 }
 
-export function Empty({ icon, children }: { icon: Icon; children: ReactNode }) {
+/** Two cards fanned out behind the page's own icon, then what is missing. */
+export function Empty({ icon: I, hint, children }: { icon: Icon; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="empty">
-      <Tile icon={icon} />
+      <div className="spot" aria-hidden>
+        <i className="card a" />
+        <i className="card b" />
+        <span>
+          <I size={30} weight="bold" />
+        </span>
+        <CheckIcon className="done" size={28} weight="bold" />
+        <StarFourIcon className="s1" size={11} weight="fill" />
+        <StarFourIcon className="s2" size={9} weight="fill" />
+      </div>
       <p>{children}</p>
+      {hint && <p className="hint">{hint}</p>}
     </div>
   );
 }

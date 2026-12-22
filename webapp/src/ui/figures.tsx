@@ -1,7 +1,7 @@
-import type { Icon } from '@phosphor-icons/react';
+import { ArrowRightIcon, type Icon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { BoxTitle, type Tone } from './kit';
+import { BoxTitle, Square, type Tone } from './kit';
 
 /** A small box with one large figure; it opens its page. */
 export function FigureTile({
@@ -12,6 +12,7 @@ export function FigureTile({
   unit,
   side,
   end,
+  corner,
   to,
   children,
 }: {
@@ -24,15 +25,20 @@ export function FigureTile({
   side?: ReactNode;
   /** After it, on a tile twice as wide: a small chart. */
   end?: ReactNode;
+  /** At the end of the title: what the chart shows. */
+  corner?: string;
   to?: string;
   /** Under the figure. */
   children?: ReactNode;
 }) {
   const inside = (
     <>
-      <BoxTitle icon={icon} tone={tone}>
-        {label}
-      </BoxTitle>
+      <div className="tile-head">
+        <BoxTitle icon={icon} tone={tone}>
+          {label}
+        </BoxTitle>
+        {corner && <small aria-hidden>{corner}</small>}
+      </div>
       <div className="figure">
         {side}
         <div>
@@ -54,6 +60,20 @@ export function FigureTile({
     <div className={look}>{inside}</div>
   );
 }
+
+/** The icon and its figure, then what it counts; it opens its page. */
+export const StatTile = ({ icon, tone, label, value, to }: { icon: Icon; tone: Tone; label: string; value: number; to: string }) => (
+  <Link className={`box figure-tile stat tone-${tone}`} to={to}>
+    <span>
+      <Square icon={icon} tone={tone} />
+      <strong>{value}</strong>
+    </span>
+    <span>
+      <b>{label}</b>
+      <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+    </span>
+  </Link>
+);
 
 /** What is left of a whole, beside the words that say it. */
 export function Ring({ part, tone }: { part: number; tone: Tone }) {

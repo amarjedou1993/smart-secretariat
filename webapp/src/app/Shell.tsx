@@ -1,9 +1,11 @@
 import {
+  DotsNineIcon,
   ListIcon,
   LockKeyIcon,
   MagnifyingGlassIcon,
   SidebarSimpleIcon,
   SignOutIcon,
+  SquaresFourIcon,
 } from '@phosphor-icons/react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
@@ -12,20 +14,22 @@ import { useI18n } from '../i18n';
 import { readPref, writePref } from '../lib/prefs';
 import { Dialog, Square } from '../ui/kit';
 import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
-import { type NavCount, useNavCounts, useSettings } from './data';
+import { type NavCount, useNavCounts } from './counts';
+import { useSettings } from './data';
 import { Finder } from './Finder';
 import { CallLayer } from '../features/calls';
 import { Alerts } from '../features/alerts';
 import { ChangePassword, FirstPassword } from '../features/ChangePassword';
 import { SummonAlert } from '../features/summons';
 import { type Page, phoneTabs, usePages } from './pages';
+import { useNavPages, useSimpleMode } from './simple';
 import { useSession, useUser } from './session';
 
 function Count({ count }: { count?: NavCount }) {
   const { t } = useI18n();
   if (!count?.count) return null;
   return (
-    <span className="count">
+    <span className={`count ${count.urgent ? 'hot' : ''}`}>
       <span aria-hidden>{count.count}</span>
       <span className="sr">{t('navCountHint', { count: count.count })}</span>
     </span>
@@ -48,7 +52,7 @@ function NavItem({ page, count, iconOnly, onGo }: { page: Page; count?: NavCount
 /** The menu; a long one is cut in named groups. */
 function Pages({ iconOnly, onGo }: { iconOnly?: boolean; onGo?: () => void }) {
   const { t } = useI18n();
-  const pages = usePages();
+  const pages = useNavPages();
   const counts = useNavCounts();
   const groups = [...new Set(pages.map((p) => p.group))];
   return groups.map((g) => (
@@ -63,6 +67,29 @@ function Pages({ iconOnly, onGo }: { iconOnly?: boolean; onGo?: () => void }) {
       </ul>
     </Fragment>
   ));
+}
+
+/** « Tout afficher » or « Mode simple », under the menu of a principal. */
+function ModeRow({ iconOnly }: { iconOnly?: boolean }) {
+  const { t } = useI18n();
+  const { may, simple, toggle } = useSimpleMode();
+  if (!may) return null;
+  const I = simple ? DotsNineIcon : SquaresFourIcon;
+  const word = t(simple ? 'navShowAll' : 'navSimpleMode');
+  return (
+    <button
+      type="button"
+      className="mode-row"
+      title={iconOnly ? word : undefined}
+      onClick={toggle}
+    >
+      <I size={18} weight="bold" aria-hidden />
+      <span className={iconOnly ? 'sr' : ''}>
+        <b>{word}</b>
+        <small>{t(simple ? 'navShowAllHint' : 'navSimpleHint')}</small>
+      </span>
+    </button>
+  );
 }
 
 export function useSignOut() {
@@ -161,6 +188,7 @@ function Sidebar({ onFind }: { onFind: () => void }) {
       <nav className="nav" aria-label={t('webMainNav')} style={folded ? undefined : { marginBlockStart: 4 }}>
         <Pages iconOnly={folded} />
       </nav>
+      <ModeRow iconOnly={folded} />
       <div className="side-foot">
         {!folded && <LanguageSwitch wide />}
         <Me folded={folded} />
@@ -176,7 +204,9 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
   const counts = useNavCounts();
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
-  const tabs = phoneTabs(pages, user.role);
+  const { simple } = useSimpleMode();
+  const tabs = phoneTabs(pages, user.role, simple);
+  const more = pages.some((p) => counts[p.path]?.count && !tabs.includes(p));
   // One page needs no bar: the way out is in its header.
   if (pages.length < 2) return null;
   const away = !tabs.some((p) => p.path === pathname);
@@ -201,7 +231,10 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
           </NavLink>
         ))}
         <button type="button" aria-haspopup="dialog" aria-current={away ? 'page' : undefined} onClick={() => setMenu(true)}>
-          <ListIcon size={24} weight="bold" aria-hidden />
+          <span className="ico">
+            <ListIcon size={24} weight={away ? 'fill' : 'bold'} aria-hidden />
+            {more && <i className="more-dot" />}
+          </span>
           {t('menu')}
         </button>
       </nav>
@@ -222,6 +255,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
           <nav className="nav menu-tiles" aria-label={t('webMenuAll')}>
             <Pages onGo={() => setMenu(false)} />
           </nav>
+          <ModeRow />
           <div className="side-foot">
             <LanguageSwitch wide />
             <Me />

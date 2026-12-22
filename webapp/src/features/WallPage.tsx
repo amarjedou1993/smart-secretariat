@@ -1,4 +1,4 @@
-import { BellRingingIcon, CalendarBlankIcon, CouchIcon, type Icon, SignOutIcon, TicketIcon, XIcon } from '@phosphor-icons/react';
+import { BellRingingIcon, CalendarBlankIcon, ArmchairIcon, type Icon, SignOutIcon, TicketIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -183,10 +183,13 @@ export function WallPage() {
         </section>
 
         <section className="wall-box">
-          <WallTitle icon={CouchIcon} tone="waiting" k="wallNext" />
+          <WallTitle icon={ArmchairIcon} tone="waiting" k="wallNext" />
           {board.next.map(({ office, tickets }) => (
             <div key={office} className="wall-queue">
-              <Both k={officeKey[office]} />
+              <div className="wall-office">
+                {heads[office] && <WallPortrait person={heads[office]} />}
+                <Both k={officeKey[office]} />
+              </div>
               {tickets.length ? (
                 <ol>
                   {tickets.map((n) => (

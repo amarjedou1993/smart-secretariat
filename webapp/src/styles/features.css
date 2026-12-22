@@ -32,7 +32,7 @@
 .speech-office > h2 { font-size: 1.125rem; margin-block-end: 12px; }
 .readable { max-width: 860px; }
 .event-days { display: grid; gap: 22px; padding: 4px 4px 6px; }
-.event-days > section > h3 { font-size: 0.875rem; font-weight: 600; color: var(--muted); margin: 0 8px 10px; }
+.event-days > section > h3 { font-size: 0.875rem; font-weight: 500; margin: 0 8px 10px; }
 .event-days > section > ul { display: grid; gap: 8px; }
 .event-row { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; transition: background 0.15s; }
 .event-row:hover { background: var(--inner); }
@@ -45,9 +45,14 @@
 .event-row .when { align-self: start; }
 .event-row .when time { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .event-row .when small { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
-.busy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px; font-size: 0.875rem; }
-.busy > span { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 4px; }
-.busy time { font-variant-numeric: tabular-nums; }
+@media (max-width: 599px) {
+  .event-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: start; }
+  .event-row .when { display: flex; align-items: baseline; gap: 9px; }
+  .event-row > div { grid-area: 2 / 1 / 3 / 3; }
+}
+.busy-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 16px; font-size: 0.875rem; }
+.busy-line > span { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 4px; }
+.busy-line time { font-variant-numeric: tabular-nums; }
 
 .chips + .lines { margin-block-start: 16px; }
 
@@ -60,20 +65,23 @@
 .target button.call { transition: scale 0.18s var(--spring); }
 .target button.call:active { scale: 0.98; }
 .target .words { flex: 1; min-width: 0; }
-.target .words b { display: block; font-weight: 600; line-height: 1.3; }
+.target .words b { display: block; font-weight: 550; line-height: 1.3; }
 .target .words small { color: var(--muted); font-size: 0.8125rem; }
 .target.open .words small { color: color-mix(in srgb, var(--tone) 80%, var(--text)); font-weight: 600; }
 .target .short { display: none; }
-.target .ring-ico { color: var(--accent); flex: none; }
+.target .ring-ico { flex: none; }
 .target .dots { margin-inline-end: 6px; }
 @media (max-width: 699px) {
   .bring ul { gap: 8px; }
   .target { align-items: stretch; }
-  .target .call { flex-direction: column; justify-content: flex-start; gap: 8px; padding: 14px 8px 12px; text-align: center; }
+  .target .call { flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 12px 4px; padding: 11px 10px; }
+  .target .call > :is(.portrait, .tile) { width: 32px; height: 32px; border-radius: 10px; font-size: 0.6875rem; }
+  .target .ring-ico { order: 1; }
+  .target .words { order: 2; }
   .target .words { flex: none; width: 100%; }
   .target .words b { font-size: 0.875rem; overflow-wrap: anywhere; }
   .target .short { display: inline; }
-  .target .long, .target .ring-ico { display: none; }
+  .target .long { display: none; }
   .target .dots { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; }
 }
 

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, SunHorizonIcon, UsersThreeIcon, TrayIcon, CalendarBlankIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, SunHorizonIcon, UsersFourIcon, CheckCircleIcon, CalendarBlankIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
 import { useMeetings, useVisitorCategories } from '../app/data';
@@ -28,8 +28,9 @@ export function PrincipalHome() {
       <div className="cols" style={{ marginBlockStart: 'var(--gap)' }}>
         <section className="box">
           <div className="box-head">
-            <BoxTitle icon={TrayIcon} tone="instructions">{t('homeDecide')}</BoxTitle>
-            {items.length > 0 && <span className="count">{items.length}</span>}
+            <BoxTitle icon={CheckCircleIcon} tone="instructions">
+              {[t('homeDecide'), items.length].filter(Boolean).join(' · ')}
+            </BoxTitle>
           </div>
           <DecideList items={items.slice(0, shownItems)} />
           {more > 0 && <DecideMore count={more} />}
@@ -72,7 +73,7 @@ function Today() {
         start: m.start,
         end,
         title: m.title,
-        icon: UsersThreeIcon,
+        icon: UsersFourIcon,
         kind: t('homeMeeting'),
         tone: 'info' as const,
         urgent: !!m.urgent,
@@ -84,8 +85,9 @@ function Today() {
   return (
     <section className="box">
       <div className="box-head">
-        <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('homeToday')}</BoxTitle>
-        {rows.length > 0 && <span className="count">{rows.length}</span>}
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">
+          {[t('homeToday'), rows.length].filter(Boolean).join(' · ')}
+        </BoxTitle>
         <Link className="link end" to="/agenda">
           {t('seeAll')}
           <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
@@ -94,7 +96,7 @@ function Today() {
       <Loaded live={live}>
         {() =>
           rows.length ? (
-            <ul className="inner rows day-list">
+            <ul className="inner rows day-list dots-line">
               {rows.map((r) => (
                 <li key={r.id}>
                   <Link className={`day-row tone-${r.tone} ${r.live ? 'live' : r.past ? 'past' : ''}`} to={r.to}>
@@ -103,7 +105,7 @@ function Today() {
                       <b dir="auto">{r.title}</b>
                       <small>
                         <r.icon size={14} weight="bold" aria-hidden />
-                        {[r.live ? t('statusNow') : r.kind, range(r.start, r.end)].join(' · ')}
+                        {[range(r.start, r.end), r.kind].join(' · ')}
                         {r.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
                       </small>
                     </span>

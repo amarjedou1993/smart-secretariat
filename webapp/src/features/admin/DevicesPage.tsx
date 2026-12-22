@@ -6,7 +6,6 @@ import {
   PlusIcon,
   TelevisionIcon,
   TranslateIcon,
-  DevicesIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
@@ -58,7 +57,7 @@ export function DevicesPage() {
             return all.length ? (
               <>
                 <div className="box-head">
-                  <BoxTitle icon={DevicesIcon} tone="waiting">{t('webDevicesOnline')}</BoxTitle>
+                  <BoxTitle icon={DeviceTabletIcon} tone="waiting">{t('webDevicesOnline')}</BoxTitle>
                   <span className="count">{t('webDevicesOfTotal', { online: online.length, total: all.length })}</span>
                 </div>
                 <ul className="devices">

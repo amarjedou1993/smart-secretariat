@@ -48,9 +48,11 @@ describe('forgotten password', () => {
 describe('who sees what', () => {
   it('minister', async () => {
     await enter('ministre');
+    expect(nav()).toEqual(['/', '/decide', '/calls', '/agenda', '/speeches', '/brief', '/directory']);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: /^Tout afficher/ })));
     expect(nav()).toEqual([
-      '/', '/decide', '/brief', '/agenda', '/speeches', '/visitors', '/audiences', '/summons', '/calls',
-      '/folders', '/performance', '/instructions', '/meetings', '/directory', '/organs', '/protocol',
+      '/', '/decide', '/brief', '/agenda', '/speeches', '/visitors', '/summons', '/audiences', '/calls',
+      '/folders', '/performance', '/meetings', '/instructions', '/directory', '/organs', '/protocol',
     ]);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Monsieur le Ministre');
   });

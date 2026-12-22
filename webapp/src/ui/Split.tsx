@@ -12,6 +12,8 @@ export interface Section<T> {
   items: T[];
   /** Shown in place of the cards; without it an empty section is left out. */
   empty?: ReactNode;
+  /** Its cards stand on the page, under its title. */
+  free?: boolean;
 }
 
 const pageSize = 10;
@@ -25,12 +27,15 @@ export function Split<T extends { id: string }>({
   title,
   card,
   detail,
+  top,
 }: {
   sections: Section<T>[];
   /** Of the window, on a narrow page. */
   title: string;
   card: (item: T, on: boolean, open: () => void) => ReactNode;
   detail: (item: T, close: () => void) => ReactNode;
+  /** Above the cards, in their column. */
+  top?: ReactNode;
 }) {
   const [opened, open] = useOpened();
   const narrow = useMedia('(max-width: 1099px)');
@@ -40,6 +45,7 @@ export function Split<T extends { id: string }>({
   return (
     <div className={current ? 'split' : ''}>
       <div className="card-list">
+        {top}
         {sections
           .filter((s) => s.items.length || s.empty)
           .map((s) => (
@@ -62,21 +68,35 @@ export function Split<T extends { id: string }>({
 
 function Part<T extends { id: string }>({ section: s, card }: { section: Section<T>; card: (i: T) => ReactNode }) {
   return (
-    <Group icon={s.icon} tone={s.tone} label={s.label} count={s.items.length}>
+    <Group icon={s.icon} tone={s.tone} label={s.label} count={s.items.length} free={s.free}>
       {s.items.length ? <More items={s.items} row={card} size={pageSize} /> : s.empty}
     </Group>
   );
 }
 
-/** A named box of cards, one under the other. */
-export function Group({ icon, tone, label, count, children }: { icon: Icon; tone: Tone; label: string; count: number; children: ReactNode }) {
+/** A named box of cards, one under the other; [free]: cards of their own. */
+export function Group({
+  icon,
+  tone,
+  label,
+  count,
+  free,
+  children,
+}: {
+  icon: Icon;
+  tone: Tone;
+  label: string;
+  count: number;
+  free?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <section className="box group-box">
+    <section className={free ? 'free-group' : 'box group-box'}>
       <div className="box-head">
         <BoxTitle icon={icon} tone={tone}>
           {label}
         </BoxTitle>
-        {count > 0 && <span className="count">{count}</span>}
+        <span className="count">{count}</span>
       </div>
       {children}
     </section>

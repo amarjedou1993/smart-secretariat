@@ -7,7 +7,7 @@ import { useMedia, useOpened } from '../lib/media';
 import { Button, Dialog, Empty, Loaded } from '../ui/kit';
 import { Group, More } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
-import { MeetingWith, RequestDetail, Requester, RequestFacts, TimeDialog } from './audience';
+import { MeetingKicker, MeetingWith, RequestDetail, Requester, RequestFacts, TimeDialog } from './audience';
 
 const pageSize = 12;
 
@@ -40,21 +40,23 @@ function Requests({ all }: { all: AudienceRequest[] }) {
         <div className="top">
           <div>
             <Requester request={r} />
+            <MeetingKicker request={r} />
             <h3 dir="auto" style={{ marginBlockStart: 12 }}>
               <button type="button" aria-current={on || undefined} onClick={() => open(r.id)}>
                 {r.subject}
               </button>
             </h3>
           </div>
-          <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
+          {r.status !== 'pending' && <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />}
         </div>
-        <MeetingWith request={r} />
         <RequestFacts request={r} />
+        <MeetingWith request={r} />
         {r.status === 'pending' && (
           <div className="acts">
             <Button icon={r.kind === 'meeting' ? UsersFourIcon : CheckIcon} onClick={() => setAccepting(r)}>
               {t(r.kind === 'meeting' ? 'convokeAction' : 'accept')}
             </Button>
+            <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
           </div>
         )}
       </article>
@@ -64,11 +66,11 @@ function Requests({ all }: { all: AudienceRequest[] }) {
   return (
     <div className="split">
       <div className="card-list">
-        <Group icon={HandWavingIcon} tone="people" label={t('toDecide')} count={pending.length}>
+        <Group icon={HandWavingIcon} tone="instructions" label={t('toDecide')} count={pending.length} free>
           {pending.length ? pending.map(card) : <Empty icon={HandWavingIcon}>{t('noPendingAudiences')}</Empty>}
         </Group>
         {answered.length > 0 && (
-          <Group icon={CheckCircleIcon} tone="ok" label={t('answered')} count={answered.length}>
+          <Group icon={CheckCircleIcon} tone="ok" label={t('answered')} count={answered.length} free>
             <More items={answered} row={card} size={pageSize} />
           </Group>
         )}

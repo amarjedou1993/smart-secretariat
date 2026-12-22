@@ -69,20 +69,25 @@ export function SheetThumb({ folder, large }: { folder: SignFolder; large?: bool
 export function FolderPriorityPill({ folder }: { folder: SignFolder }) {
   const { t } = useI18n();
   return (
-    <Pill tone={priorityTone[folder.priority]} icon={folder.priority === 'normal' ? undefined : LightningIcon}>
+    <Pill
+      tone={priorityTone[folder.priority]}
+      icon={folder.priority === 'normal' ? undefined : LightningIcon}
+      filled={folder.priority === 'veryUrgent'}
+    >
       {t(priorityKey[folder.priority])}
     </Pill>
   );
 }
 
-export function FolderFacts({ folder: f }: { folder: SignFolder }) {
+/** [due]: only when it is awaited; the path says the rest. */
+export function FolderFacts({ folder: f, due }: { folder: SignFolder; due?: boolean }) {
   const { t, waited, shortDay, hm } = useI18n();
   const now = useNow();
   const head = useHead();
   const late = isFolderLate(f, now);
   return (
     <p className="facts">
-      {f.status === 'waiting' && (
+      {f.status === 'waiting' && !due && (
         <Fact icon={HourglassIcon}>{t('folderWaitingSince', { time: waited(f.receivedAt, now) })}</Fact>
       )}
       {f.status !== 'waiting' && (
@@ -94,7 +99,7 @@ export function FolderFacts({ folder: f }: { folder: SignFolder }) {
           )}
         </Fact>
       )}
-      {f.visaAt && (
+      {f.visaAt && !due && (
         <Fact icon={SealCheckIcon} tone="ok">
           {t('folderVisaed')}
         </Fact>
@@ -150,14 +155,12 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
         <SheetThumb folder={f} large />
         <div style={{ minWidth: 0 }}>
           <FolderPriorityPill folder={f} />
-          <h3 dir="auto" style={{ fontSize: '1.25rem', marginBlock: '10px 4px' }}>
+          <h3 dir="auto" className="detail-title">
             {f.subject}
           </h3>
           <p className="muted">{pick(f.fromNameFr, f.fromNameAr)}</p>
+          <FolderFacts folder={f} due />
         </div>
-      </div>
-      <div style={{ marginBlockStart: 14 }}>
-        <FolderFacts folder={f} />
       </div>
       {f.note && (
         <section className="sect">
@@ -212,7 +215,7 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
                   {t('folderEvBrought', { head })}
                 </Button>
               )}
-              <Button kind="outline" icon={ArrowUUpLeftIcon} flip wide onClick={() => setAsking('return')}>
+              <Button kind="ghost" icon={ArrowUUpLeftIcon} flip wide onClick={() => setAsking('return')}>
                 {t('folderReturn')}
               </Button>
               {!chief && (

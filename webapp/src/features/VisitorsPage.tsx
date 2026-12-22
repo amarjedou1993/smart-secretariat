@@ -3,23 +3,43 @@ import {
   ArrowUpIcon,
   CalendarPlusIcon,
   CheckIcon,
-  CouchIcon,
+  ArmchairIcon,
   DotsThreeIcon,
   SignInIcon,
   SignOutIcon,
   UserPlusIcon,
+  ArrowsDownUpIcon,
+  BuildingsIcon,
+  CalendarBlankIcon,
+  ClockIcon,
+  CoffeeIcon,
+  DotsSixVerticalIcon,
+  NotePencilIcon,
   CheckCircleIcon,
 } from '@phosphor-icons/react';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useNow } from '../app/clock';
-import { useAvailable, useVisitorCategories, useVisits } from '../app/data';
+import { useAvailable, useTodayAppointments, useVisitorCategories, useVisits } from '../app/data';
 import { useSession, useUser } from '../app/session';
 import { useHead } from '../app/words';
 import type { Visit } from '../data/models';
 import { ticketOf } from '../data/queue';
 import { canManageAgenda, canReceiveVisitors } from '../data/roles';
 import { useI18n } from '../i18n';
-import { Button, CategoryPill, Empty, Loaded, Menu, useAct, BoxTitle } from '../ui/kit';
+import {
+  BoxTitle,
+  Button,
+  categoryIcon,
+  CategoryPill,
+  categoryTone,
+  Dialog,
+  Empty,
+  Loaded,
+  Menu,
+  Pill,
+  useAct,
+} from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { AppointmentEditor } from './agenda/AppointmentEditor';
 import { UrgentPill } from './events';
@@ -36,21 +56,25 @@ export function VisitorsPage() {
   const [adding, setAdding] = useState(false);
   return (
     <>
-      <PageHeader title={t('visitorsTitle')} subtitle={t('visitorsSubtitle')} />
+      <PageHeader
+        title={t('visitorsTitle')}
+        subtitle={t('visitorsSubtitle')}
+        action={
+          canReceiveVisitors(user.role)
+            ? { icon: UserPlusIcon, label: t('registerVisitor'), onClick: () => setAdding(true) }
+            : undefined
+        }
+      />
       <Loaded live={live}>
         {(day) => (
-          <>
-            <div className="toolbar" style={{ alignItems: 'stretch' }}>
-              {canReceiveVisitors(user.role) && (
-                <Button tall icon={UserPlusIcon} onClick={() => setAdding(true)}>
-                  {t('registerVisitor')}
-                </Button>
-              )}
-              <WithHost inside={day.filter((v) => v.status === 'withHost')} />
-            </div>
+          <div className="hall">
+            <WithHost inside={day.filter((v) => v.status === 'withHost')} />
             <Queue day={day} />
-            <Received done={day.filter((v) => v.status === 'done')} />
-          </>
+            <div className="hall-side">
+              <Received done={day.filter((v) => v.status === 'done')} />
+              {canManageAgenda(user.role) && <Expected day={day} />}
+            </div>
+          </div>
         )}
       </Loaded>
       {adding && <VisitDialog day={live.data ?? []} onClose={() => setAdding(false)} />}
@@ -66,21 +90,26 @@ function WithHost({ inside }: { inside: Visit[] }) {
   const head = useHead();
   const on = useAvailable();
   return (
-    <section className="box with-host">
-      <h2 className="kicker">{t('withMinister', { head })}</h2>
-      <Availability />
+    <section className={`box with-host ${inside.length ? 'busy' : ''}`}>
+      <div className="with-top">
+        <h2 className="kicker">
+          <i aria-hidden />
+          {t('withMinister', { head })}
+        </h2>
+        <Availability />
+      </div>
       {inside.length ? (
         inside.map((v) => (
-          <span key={v.id} style={{ display: 'contents' }}>
+          <div key={v.id} className="with-one">
             <b dir="auto">{v.visitorName}</b>
             <span className="muted">{t('homeInAudienceSince', { time: waited(v.admittedAt ?? now, now) })}</span>
             <Button kind="outline" icon={CheckIcon} onClick={() => void act(() => api.finish(v))}>
               {t('finishVisit')}
             </Button>
-          </span>
+          </div>
         ))
       ) : (
-        <b>{t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', { head })}</b>
+        <b className="nobody">{t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', { head })}</b>
       )}
     </section>
   );
@@ -125,8 +154,12 @@ function Queue({ day }: { day: Visit[] }) {
     const startY = e.clientY;
     const size = boxes[from].height + 10;
     let to = from;
+    let moved = false;
     const onMove = (m: PointerEvent) => {
       const dy = m.clientY - startY;
+      // A press is not a move until it travels.
+      if (!moved && Math.abs(dy) < 5) return;
+      moved = true;
       const middle = boxes[from].top + boxes[from].height / 2 + dy;
       to = boxes.filter((b, i) => i !== from && b.top + b.height / 2 < middle).length;
       setDrag({ id: v.id, from, to, dy, size });
@@ -134,6 +167,11 @@ function Queue({ day }: { day: Visit[] }) {
     const end = (drop: boolean) => () => {
       handle.removeEventListener('pointermove', onMove);
       setDrag(null);
+      if (moved) {
+        const quiet = (c: MouseEvent) => c.stopPropagation();
+        window.addEventListener('click', quiet, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener('click', quiet, { capture: true }), 50);
+      }
       if (drop && to !== from) void move(v, to);
     };
     const up = end(true);
@@ -160,11 +198,16 @@ function Queue({ day }: { day: Visit[] }) {
   };
 
   return (
-    <section className="box">
+    <section className="box queue-box">
       <div className="box-head">
-        <BoxTitle icon={CouchIcon} tone="waiting">{t('waitingNow')}</BoxTitle>
-        {shown.length > 0 && <span className="count">{shown.length}</span>}
-        {shown.length > 1 && <span className="muted end drag-hint">{t('dragToReorder')}</span>}
+        <BoxTitle icon={ArmchairIcon} tone="waiting">{t('waitingNow')}</BoxTitle>
+        {shown.length > 1 && (
+          <span className="muted end drag-hint">
+            <ArrowsDownUpIcon size={16} weight="bold" aria-hidden />
+            {t('dragToReorder')}
+          </span>
+        )}
+        <span className="count">{shown.length}</span>
       </div>
       {shown.length ? (
         <ol className="queue" ref={list}>
@@ -188,7 +231,7 @@ function Queue({ day }: { day: Visit[] }) {
           ))}
         </ol>
       ) : (
-        <Empty icon={CouchIcon}>{t('emptyQueue')}</Empty>
+        <Empty icon={ArmchairIcon}>{t('emptyQueue')}</Empty>
       )}
     </section>
   );
@@ -218,6 +261,38 @@ function VisitorRow({
   const [giving, setGiving] = useState(false);
   const first = index === 0;
   const kind = v.categoryDetail || (category && pick(category.nameFr, category.nameAr));
+  const [shown, setShown] = useState(false);
+  // Its dots also lift the row; a press that did not move opens the menu.
+  const menu = (icon: ReactNode, lift?: (e: React.PointerEvent<HTMLElement>) => void) => (
+    <Menu
+      label={v.visitorName}
+      items={[
+        ...(first ? [] : [{ label: t('admit'), icon: SignInIcon, onPick: () => void act(() => api.admit(v)) }]),
+        ...(first ? [] : [{ label: t('moveUp'), icon: ArrowUpIcon, onPick: () => onMove(index - 1) }]),
+        ...(last ? [] : [{ label: t('moveDown'), icon: ArrowDownIcon, onPick: () => onMove(index + 1) }]),
+        ...(canManageAgenda(user.role)
+          ? [{ label: t('giveAppointment'), icon: CalendarPlusIcon, onPick: () => setGiving(true) }]
+          : []),
+        {
+          label: t('visitorLeft'),
+          icon: SignOutIcon,
+          danger: true,
+          onPick: () => void act(() => api.leave(v)),
+        },
+      ]}
+      button={(p) => (
+        <button
+          type="button"
+          className={`dots ${lift ? 'grip' : ''}`}
+          aria-label={`${t('webMore')} · ${v.visitorName}`}
+          onPointerDown={lift}
+          {...p}
+        >
+          {icon}
+        </button>
+      )}
+    />
+  );
   return (
     <>
       <button
@@ -237,60 +312,78 @@ function VisitorRow({
       </button>
       <div className="who">
         {first && <p className="kicker tone-accent">{t('queueFirst')}</p>}
-        <h3 dir="auto">{v.visitorName}</h3>
-        {v.organisation && (
-          <p className="org" dir="auto">
-            {v.organisation}
-          </p>
-        )}
-        <p className="short org" dir="auto">
-          {[v.organisation, kind].filter(Boolean).join(' · ')}
-        </p>
-        <p className="chips">
-          <CategoryPill category={category} detail={v.categoryDetail} gold={first} />
+        <h3 dir="auto">
+          <button type="button" onClick={() => setShown(true)}>
+            {v.visitorName}
+          </button>
+        </h3>
+        <p className="org" dir="auto">
+          {[v.organisation, kind].filter(Boolean).join('  ·  ')}
           {v.urgent && <UrgentPill />}
-          {!v.appointmentId && <span className="pill">{t('withoutAppointment')}</span>}
         </p>
-        {v.purpose && (
-          <p className="why" dir="auto">
-            {v.purpose}
-          </p>
-        )}
       </div>
       <div className="wait">
         <b className={now.getTime() - v.arrivedAt.getTime() >= longWait ? 'long' : ''}>{waited(v.arrivedAt, now)}</b>
-        <small>
-          <span className="arrival">
-            {t('arrivedAt', { time: hm(v.arrivedAt) })} · N° {ticketOf(v, day)}
-          </span>
-          <time className="short">{hm(v.arrivedAt)}</time>
-        </small>
+        <time dateTime={v.arrivedAt.toISOString()}>{hm(v.arrivedAt)}</time>
       </div>
-      <Button kind={first ? 'primary' : 'outline'} icon={SignInIcon} flip onClick={() => void act(() => api.admit(v))}>
-        {t('admit')}
-      </Button>
-      <Menu
-        label={v.visitorName}
-        items={[
-          ...(first ? [] : [{ label: t('admit'), icon: SignInIcon, onPick: () => void act(() => api.admit(v)) }]),
-          ...(first ? [] : [{ label: t('moveUp'), icon: ArrowUpIcon, onPick: () => onMove(index - 1) }]),
-          ...(last ? [] : [{ label: t('moveDown'), icon: ArrowDownIcon, onPick: () => onMove(index + 1) }]),
-          ...(canManageAgenda(user.role)
-            ? [{ label: t('giveAppointment'), icon: CalendarPlusIcon, onPick: () => setGiving(true) }]
-            : []),
-          {
-            label: t('visitorLeft'),
-            icon: SignOutIcon,
-            danger: true,
-            onPick: () => void act(() => api.leave(v)),
-          },
-        ]}
-        button={(p) => (
-          <button type="button" className="dots" aria-label={`${t('webMore')} · ${v.visitorName}`} {...p}>
-            <DotsThreeIcon size={24} weight="bold" aria-hidden />
+      {first ? (
+        <>
+          <button type="button" className="dots grip" tabIndex={-1} aria-hidden title={t('dragToReorder')} onPointerDown={onLift}>
+            <DotsSixVerticalIcon size={22} weight="bold" />
           </button>
-        )}
-      />
+          <div className="acts">
+            <Button icon={SignInIcon} flip onClick={() => void act(() => api.admit(v))}>
+              {t('admit')}
+            </Button>
+            {menu(<DotsThreeIcon size={24} weight="bold" aria-hidden />)}
+          </div>
+        </>
+      ) : (
+        menu(<DotsSixVerticalIcon size={22} weight="bold" aria-hidden />, onLift)
+      )}
+      {shown && (
+        <Dialog
+          narrow
+          title={v.visitorName}
+          onClose={() => setShown(false)}
+          foot={
+            <Button
+              icon={SignInIcon}
+              flip
+              onClick={() => {
+                setShown(false);
+                void act(() => api.admit(v));
+              }}
+            >
+              {t('admit')}
+            </Button>
+          }
+        >
+          <p className="chips">
+            <CategoryPill category={category} detail={v.categoryDetail} />
+            {v.urgent && <UrgentPill />}
+            {!v.appointmentId && <Pill>{t('withoutAppointment')}</Pill>}
+          </p>
+          <ul className="lines">
+            {v.organisation && (
+              <li>
+                <BuildingsIcon size={18} weight="bold" aria-hidden />
+                <span dir="auto">{v.organisation}</span>
+              </li>
+            )}
+            {v.purpose && (
+              <li>
+                <NotePencilIcon size={18} weight="bold" aria-hidden />
+                <span dir="auto">{v.purpose}</span>
+              </li>
+            )}
+            <li>
+              <ClockIcon size={18} weight="bold" aria-hidden />
+              {t('arrivedAt', { time: hm(v.arrivedAt) })} · N° {ticketOf(v, day)}
+            </li>
+          </ul>
+        </Dialog>
+      )}
       {giving && (
         <AppointmentEditor
           preset={{
@@ -315,7 +408,7 @@ function Received({ done }: { done: Visit[] }) {
     <section className="box">
       <div className="box-head">
         <BoxTitle icon={CheckCircleIcon} tone="ok">{t('receivedToday')}</BoxTitle>
-        {done.length > 0 && <span className="count">{done.length}</span>}
+        <span className="count">{done.length}</span>
       </div>
       {done.length ? (
         <ul className="inner rows">
@@ -336,7 +429,55 @@ function Received({ done }: { done: Visit[] }) {
           })}
         </ul>
       ) : (
-        <p className="inner received muted">{t('receivedNone')}</p>
+        <p className="inner received muted">
+          <CoffeeIcon size={20} weight="bold" aria-hidden />
+          {t('receivedNone')}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** Who still comes today, and in how long the next one does. */
+function Expected({ day }: { day: Visit[] }) {
+  const { t, hm, duration } = useI18n();
+  const now = useNow();
+  const cats = useVisitorCategories().byId;
+  const here = new Set(day.map((v) => v.appointmentId).filter(Boolean));
+  const next = (useTodayAppointments().data ?? []).filter(
+    (a) => a.status === 'scheduled' && a.start > now && (a.kind ?? 'visit') === 'visit' && !here.has(a.id),
+  );
+  return (
+    <section className="box expected">
+      <div className="box-head">
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('expectedToday')}</BoxTitle>
+        <span className="count">{next.length}</span>
+      </div>
+      {next.length ? (
+        <ul className="inner">
+          {next.slice(0, 6).map((a, i) => {
+            const c = cats.get(a.categoryId);
+            const I = categoryIcon(c);
+            return (
+              <li key={a.id}>
+                <Link to={`/agenda?id=${a.id}`}>
+                  <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
+                  <I size={17} weight="bold" className={`tone-${categoryTone(c)}`} aria-hidden />
+                  <span>
+                    <span className="clip" dir="auto">
+                      {a.visitorName}
+                    </span>
+                    {i === 0 && (
+                      <small>{t('expectedIn', { time: duration((a.start.getTime() - now.getTime()) / 60_000) })}</small>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="inner received muted">{t('expectedNone')}</p>
       )}
     </section>
   );

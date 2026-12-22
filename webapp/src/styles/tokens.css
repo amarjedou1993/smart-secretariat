@@ -52,7 +52,7 @@
   --past-fill: #78716c;
   --on-fill: #ffffff;
   --box-edge: transparent;
-  --track: #e5e5ea;
+  --track: #f2f2f7;
   --thumb: #ffffff;
   --lifted: #ffffff;
   /* A crisp line of contact, then one soft shade: no grey halo. */
@@ -66,6 +66,8 @@
   --r-inner: 16px;
   --r-button: 12px;
   --gap: 20px;
+  /* Between the named groups of a page. */
+  --group-gap: 25px;
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 :root[data-look='nuit'] {

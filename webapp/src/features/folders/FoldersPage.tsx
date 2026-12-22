@@ -10,12 +10,10 @@ import { useI18n } from '../../i18n';
 import { useMedia, useOpened } from '../../lib/media';
 import { addDays } from '../../lib/time';
 import { Button, Dialog, Empty, Loaded, Segmented, useAct } from '../../ui/kit';
-import { Group } from '../../ui/Split';
 import { PageHeader } from '../../ui/tools';
 import {
   FolderDetail,
   FolderFacts,
-  FolderPriorityPill,
   priorityKey,
   priorityTone,
   SheetThumb,
@@ -74,7 +72,7 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
   return (
     <>
       <div className="toolbar">
-        <div className="grow" style={{ minWidth: 'min(100%, 380px)' }}>
+        <div className="page-tabs">
           <Segmented
             wide
             label={t('navFolders')}
@@ -114,17 +112,17 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
               const group = list.filter((f) => f.priority === level);
               if (!group.length) return null;
               return (
-                <Group
-                  key={level}
-                  icon={level === 'normal' ? SignatureIcon : LightningIcon}
-                  tone={level === 'normal' ? 'folders' : priorityTone[level]}
-                  label={t(priorityKey[level])}
-                  count={group.length}
-                >
+                <section key={level} className="free-group">
+                  <h2 className={`kicker with-icon tone-${priorityTone[level]}`}>
+                    {level !== 'normal' && (
+                      <LightningIcon size={14} weight={level === 'veryUrgent' ? 'fill' : 'bold'} aria-hidden />
+                    )}
+                    {t(priorityKey[level])} · {group.length}
+                  </h2>
                   {group.map((f) => (
                     <FolderCard key={f.id} folder={f} on={!narrow && f === current} onOpen={() => open(f.id)} />
                   ))}
-                </Group>
+                </section>
               );
             })}
           </div>
@@ -187,12 +185,11 @@ function FolderCard({ folder: f, on, onOpen }: { folder: SignFolder; on: boolean
   const chief = isPrincipal(useUser().role);
   const decide = useDecideFolder();
   return (
-    <article className={`item-card ${on ? 'on' : isFolderLate(f, now) ? 'late' : ''}`}>
+    <article className={`item-card ${on ? 'on' : isFolderLate(f, now) ? 'late' : ''} folder`}>
       <div className="top">
         <SheetThumb folder={f} />
         <div>
-          <FolderPriorityPill folder={f} />
-          <h3 dir="auto" style={{ marginBlockStart: 8 }}>
+          <h3 dir="auto">
             <button type="button" aria-current={on || undefined} onClick={onOpen}>
               {f.subject}
             </button>

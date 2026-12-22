@@ -17,12 +17,11 @@ export function SummonsPage() {
   const live = useSummons();
   return (
     <>
-      <PageHeader back title={t('summonsTitle')} subtitle={t('summonsSubtitle', { head: useHead() })} />
-      <div className="toolbar">
-        <Button icon={MegaphoneSimpleIcon} onClick={() => void go('/directory')}>
-          {t('summon')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('summonsTitle')}
+        subtitle={t('summonsSubtitle', { head: useHead() })}
+        action={{ icon: MegaphoneSimpleIcon, label: t('summon'), onClick: () => void go('/directory') }}
+      />
       <Loaded live={live}>{(all) => <Board all={all ?? []} />}</Loaded>
     </>
   );
@@ -37,7 +36,7 @@ function Board({ all }: { all: Summon[] }) {
       <section className="box">
         <div className="box-head">
           <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">{t('openSummons')}</BoxTitle>
-          {open.length > 0 && <span className="count">{open.length}</span>}
+          <span className="count">{open.length}</span>
         </div>
         {open.length ? (
           <div className="queue">
@@ -46,7 +45,9 @@ function Board({ all }: { all: Summon[] }) {
             ))}
           </div>
         ) : (
-          <Empty icon={MegaphoneSimpleIcon}>{`${t('noSummons')}\n${t('summonFromDirectory')}`}</Empty>
+          <Empty icon={MegaphoneSimpleIcon} hint={t('summonFromDirectory')}>
+            {t('noSummons')}
+          </Empty>
         )}
       </section>
       {past.length > 0 && (

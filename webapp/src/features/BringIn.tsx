@@ -23,7 +23,7 @@ export function BringIn() {
   return (
     <section className="box bring">
       <div className="box-head">
-        <BoxTitle icon={BellRingingIcon} tone="progress">{t('bringIn')}</BoxTitle>
+        <BoxTitle icon={BellRingingIcon} tone="people">{t('bringIn')}</BoxTitle>
         {spoken && (
           <button type="button" className="link end" onClick={() => setSpeaking(true)}>
             <MicrophoneIcon size={18} weight="bold" aria-hidden />

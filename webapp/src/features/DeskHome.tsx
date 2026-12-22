@@ -3,10 +3,11 @@ import {
   CalendarBlankIcon,
   CaretRightIcon,
   ClipboardTextIcon,
-  CouchIcon,
+  ArmchairIcon,
   HandWavingIcon,
   MegaphoneSimpleIcon,
   SignatureIcon,
+  SquaresFourIcon,
   SunHorizonIcon,
 } from '@phosphor-icons/react';
 import { Link } from 'react-router';
@@ -24,10 +25,11 @@ import { type Page, usePages } from '../app/pages';
 import { useSession, useUser } from '../app/session';
 import { type Instruction, isInstructionLate, isInstructionOpen, isSummonOpen } from '../data/models';
 import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import { initialsOf } from '../lib/names';
 import { addDays, mondayOf, sameDay } from '../lib/time';
-import { FigureTile, Ring, WeekBars } from '../ui/figures';
-import { BoxTitle, Empty, Loaded, Tile } from '../ui/kit';
+import { FigureTile, Ring, StatTile, WeekBars } from '../ui/figures';
+import { BoxTitle, Empty, Loaded, Pill, Tile } from '../ui/kit';
 import { lookOf } from './events';
 import { Hello, useProgramme } from './home';
 
@@ -47,6 +49,7 @@ export function DeskHome() {
   const { t } = useI18n();
   const user = useUser();
   const on = useModules();
+  const phone = useMedia('(max-width: 599px)');
   const pages = usePages().filter((p) => quick[p.path]);
   const requests = (useAudiences().data ?? []).filter((r) => r.status === 'pending');
   const calls = (useSummons().data ?? []).filter(isSummonOpen).length;
@@ -54,25 +57,34 @@ export function DeskHome() {
   return (
     <>
       <Hello name={user.displayName} />
-      <div className="desk">
-        <Programme />
-        <div className="tiles two">
-          <Waiting />
-          {on('folders') && <ToSign />}
-          {on('instructions') && <Orders />}
-          {on('audiences') && (
-            <FigureTile icon={HandWavingIcon} tone="people" label={t('navAudiences')} value={requests.length} to="/audiences">
-              <small>{urgent ? t('webUrgentOf', { count: urgent }) : t('statPendingAudiences')}</small>
+      {phone ? (
+        <div className="desk">
+          <Programme />
+          <div className="tiles two">
+            <Waiting />
+            {on('folders') && <ToSign />}
+            {on('instructions') && <Orders />}
+            {on('audiences') && (
+              <FigureTile icon={HandWavingIcon} tone="people" label={t('navAudiences')} value={requests.length} to="/audiences">
+                <small>{urgent ? t('webUrgentOf', { count: urgent }) : t('statPendingAudiences')}</small>
+              </FigureTile>
+            )}
+            <FigureTile icon={MegaphoneSimpleIcon} tone="progress" label={t('navSummons')} value={calls} to="/summons">
+              <small>{t('openSummons')}</small>
             </FigureTile>
-          )}
-          <FigureTile icon={MegaphoneSimpleIcon} tone="progress" label={t('navSummons')} value={calls} to="/summons">
-            <small>{t('openSummons')}</small>
-          </FigureTile>
+          </div>
         </div>
-      </div>
+      ) : (
+        <>
+          <Figures />
+          <NextCards />
+        </>
+      )}
       <section className="box quick-box">
         <div className="box-head">
-          <h2 className="box-title">{t('quickAccess')}</h2>
+          <BoxTitle icon={SquaresFourIcon} tone="muted">
+            {t('quickAccess')}
+          </BoxTitle>
         </div>
         <div className="quick">
           {pages.map((p) => (
@@ -89,7 +101,7 @@ function Waiting() {
   const waiting = (useVisits().data ?? []).filter((v) => v.status === 'waiting');
   return (
     <FigureTile
-      icon={CouchIcon}
+      icon={ArmchairIcon}
       tone="waiting"
       label={t('navVisitorsShort')}
       value={waiting.length}
@@ -117,13 +129,93 @@ function ToSign() {
     <FigureTile
       icon={SignatureIcon}
       tone="folders"
-      label={t('homeToSign')}
+      label={t('navFoldersShort')}
       value={folders.length}
       side={<Ring part={folders.length ? urgent / folders.length : 0} tone="folders" />}
       to="/folders"
     >
       <small>{t('webUrgentOf', { count: urgent })}</small>
     </FigureTile>
+  );
+}
+
+/** Wide screens: one figure a subject, each on its own tile. */
+function Figures() {
+  const { t } = useI18n();
+  const on = useModules();
+  const { all } = useProgramme();
+  const waiting = (useVisits().data ?? []).filter((v) => v.status === 'waiting').length;
+  const audiences = (useAudiences().data ?? []).filter((r) => r.status === 'pending').length;
+  const orders = (useInstructions().data ?? []).filter(isInstructionOpen).length;
+  const folders = useWaitingFolders().length;
+  return (
+    <div className="tiles stats">
+      <StatTile icon={CalendarBlankIcon} tone="agenda" label={t('statAppointmentsToday')} value={all.length} to="/agenda" />
+      <StatTile icon={ArmchairIcon} tone="waiting" label={t('statWaiting')} value={waiting} to="/visitors" />
+      {on('audiences') && (
+        <StatTile icon={HandWavingIcon} tone="people" label={t('statPendingAudiences')} value={audiences} to="/audiences" />
+      )}
+      {on('folders') && <StatTile icon={SignatureIcon} tone="folders" label={t('homeToSign')} value={folders} to="/folders" />}
+      {on('instructions') && (
+        <StatTile icon={ClipboardTextIcon} tone="instructions" label={t('statOpenInstructions')} value={orders} to="/instructions" />
+      )}
+    </div>
+  );
+}
+
+/** Wide screens: the next visits side by side, the others a swipe away. */
+function NextCards() {
+  const i18n = useI18n();
+  const { t, hm, duration } = i18n;
+  const cats = useVisitorCategories().byId;
+  const { live, ahead, isNow } = useProgramme();
+  return (
+    <section className="box">
+      <div className="box-head">
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">
+          {t('upNext')}
+        </BoxTitle>
+        <Link className="link end" to="/agenda">
+          {t('seeAll')}
+          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+        </Link>
+      </div>
+      <Loaded live={live}>
+        {() =>
+          ahead.length ? (
+            <ul className="next-cards">
+              {ahead.map((a, n) => {
+                const look = lookOf(a, cats.get(a.categoryId), i18n);
+                return (
+                  <li key={a.id}>
+                    <Link to={`/agenda?id=${a.id}`} className={n ? 'inner' : 'focus-card'}>
+                      <span className="when">
+                        <time dateTime={a.start.toISOString()}>{hm(a.start)}</time>
+                        {isNow(a) ? <Pill tone="urgent">{t('now')}</Pill> : <small>{duration(a.minutes)}</small>}
+                      </span>
+                      <b className="clip" dir="auto">
+                        {a.visitorName}
+                      </b>
+                      <small className="clip" dir="auto">
+                        {a.organisation ?? a.subject ?? '\u00a0'}
+                      </small>
+                      <span className="pills">
+                        <Pill tone={look.tone} icon={look.icon}>
+                          {look.name}
+                        </Pill>
+                        {a.urgent && <Pill tone="urgent">{t('urgentPill')}</Pill>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty icon={SunHorizonIcon}>{t('noMoreToday')}</Empty>
+          )
+        }
+      </Loaded>
+    </section>
   );
 }
 
@@ -153,6 +245,7 @@ function Orders() {
       value={all.filter(isDone).length}
       unit={t('webDoneOf', { total: all.length })}
       to="/instructions"
+      corner={t('webDueWeek')}
       end={<WeekBars label={t('webDueWeek')} days={days} tone="instructions" />}
     >
       <small>
@@ -167,7 +260,7 @@ function Orders() {
 
 function Programme() {
   const i18n = useI18n();
-  const { t, hm, duration } = i18n;
+  const { t, hm } = i18n;
   const cats = useVisitorCategories().byId;
   const { live, ahead, isNow } = useProgramme();
   return (
@@ -176,16 +269,15 @@ function Programme() {
         <BoxTitle icon={CalendarBlankIcon} tone="agenda">
           {t('upNext')}
         </BoxTitle>
-        <Link className="link end" to="/agenda">
-          {t('seeAll')}
-          <ArrowRightIcon size={16} weight="bold" className="flip" aria-hidden />
+        <Link className="link quiet end" to="/agenda">
+          {t('homeAppointments', { count: ahead.length })}
         </Link>
       </div>
       <Loaded live={live}>
         {() =>
           ahead.length ? (
             <ul className="inner rows day-list">
-              {ahead.slice(0, 6).map((a) => {
+              {ahead.slice(0, 3).map((a) => {
                 const look = lookOf(a, cats.get(a.categoryId), i18n);
                 const on = isNow(a);
                 return (
@@ -195,7 +287,7 @@ function Programme() {
                       <span>
                         <b dir="auto">{a.visitorName}</b>
                         <small>
-                          {[look.name, on ? t('statusNow') : duration(a.minutes), a.organisation].filter(Boolean).join(' · ')}
+                          {[look.name, on && t('now').toLocaleLowerCase()].filter(Boolean).join(' · ')}
                           {a.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
                         </small>
                       </span>
@@ -219,7 +311,7 @@ function Quick({ page }: { page: Page }) {
   const head = t(office === 'sg' ? 'headSg' : 'headMinister');
   return (
     <Link className="inner" to={page.path}>
-      <Tile icon={page.icon} tone={page.tone} />
+      <Tile icon={page.icon} tone={page.tone} filled />
       <div>
         <b>{t(page.label)}</b>
         <small>{t(quick[page.path], { head })}</small>
