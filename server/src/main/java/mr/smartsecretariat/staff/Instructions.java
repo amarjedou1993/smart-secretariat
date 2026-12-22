@@ -77,7 +77,10 @@ public class Instructions {
   private static final Set<Status> REPORTS =
       Set.of(Status.acknowledged, Status.inProgress, Status.blocked, Status.done);
 
-  /** voice: the recording. title may then be null. */
+  /** One recording: the address given by POST /api/files?kind=voice, and its length. */
+  public record Recording(@NotBlank String file, @Min(1) @Max(600) int seconds) {}
+
+  /** recordings: in the order they were made. title may then be null. */
   @Table("instructions")
   public record Instruction(
       String id,
@@ -95,11 +98,10 @@ public class Instructions {
       String progressNote,
       String reviewNote,
       Instant updatedAt,
-      String voice,
-      Integer voiceSeconds,
+      List<Recording> recordings,
       long version) {}
 
-  /** voice: the address given by POST /api/files?kind=voice, with its length. A title or a voice. */
+  /** A title, or at least one recording. */
   public record Form(
       @NotNull Office hostId,
       @NotEmpty @Size(max = 200) Set<@NotBlank String> toPersonIds,
@@ -107,8 +109,7 @@ public class Instructions {
       @Size(max = 5000) String details,
       @NotNull Priority priority,
       Instant dueAt,
-      String voice,
-      @Min(1) @Max(600) Integer voiceSeconds) {}
+      @Size(max = 10) List<@NotNull @Valid Recording> recordings) {}
 
   public record Report(@NotNull Status status, @Size(max = 2000) String note) {}
 
@@ -136,9 +137,15 @@ public class Instructions {
   public List<Instruction> send(@AuthenticationPrincipal User me, @Valid @RequestBody Form f) {
     me.mustBeInCabinet(f.hostId());
     var title = Text.clean(f.title());
-    var voice = files.check(f.voice(), Files.Kind.voice, f.hostId());
-    if (title == null && voice == null) throw ApiException.invalid("invalid");
-    if ((voice == null) != (f.voiceSeconds() == null)) throw ApiException.invalid("invalid");
+    var recordings =
+        (f.recordings() == null ? List.<Recording>of() : f.recordings())
+            .stream()
+                .map(
+                    r ->
+                        new Recording(
+                            files.check(r.file(), Files.Kind.voice, f.hostId()), r.seconds()))
+                .toList();
+    if (title == null && recordings.isEmpty()) throw ApiException.invalid("invalid");
     var group = Text.id();
     var out = new ArrayList<Instruction>();
     for (var personId : f.toPersonIds()) {
@@ -164,8 +171,7 @@ public class Instructions {
                   null,
                   null,
                   null,
-                  voice,
-                  f.voiceSeconds(),
+                  recordings,
                   0)));
     }
     audit.record(

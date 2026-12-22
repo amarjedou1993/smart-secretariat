@@ -45,10 +45,27 @@ class _FakeRecorder implements VoiceRecorder {
   Future<VoiceNote?> stop() async => (
     bytes: Uint8List.fromList(List.filled(64, 7)),
     mime: 'audio/mp4',
-    seconds: 4,
+    seconds: started,
   );
   @override
   Future<void> cancel() async => cancelled = true;
+  @override
+  Future<void> dispose() async {}
+}
+
+class _FakePlayer implements VoicePlayer {
+  bool on = false;
+
+  @override
+  Future<void> play(Uint8List bytes) async => on = true;
+  @override
+  Future<void> pause() async => on = false;
+  @override
+  Future<void> resume() async => on = true;
+  @override
+  Stream<Duration> get position => const Stream.empty();
+  @override
+  Stream<void> get ended => const Stream.empty();
   @override
   Future<void> dispose() async {}
 }
@@ -70,6 +87,7 @@ Future<_App> _open(
   String who, {
   Size size = const Size(1280, 900),
   VoiceRecorder? recorder,
+  VoicePlayer Function()? player,
   ({String name, Uint8List bytes})? file,
 }) async {
   tester.view.physicalSize = size;
@@ -90,6 +108,7 @@ Future<_App> _open(
       announcerProvider.overrideWithValue(sounds),
       clockProvider.overrideWithValue(() => app.now),
       if (recorder != null) voiceRecorderProvider.overrideWithValue(recorder),
+      if (player != null) voicePlayerProvider.overrideWithValue(player),
       pdfPickerProvider.overrideWithValue(() async => file),
     ],
   );
@@ -160,16 +179,34 @@ void main() {
   });
 
   group('Voice instructions', () {
-    testWidgets('speak, choose who, send: no typing needed', (tester) async {
-      final mic = _FakeRecorder();
-      final app = await _open(tester, 'minister', recorder: mic);
+    Finder stop() => _button("Arrêter l'enregistrement").first;
+    Finder mic() => _button("Dicter l'instruction").first;
+
+    /// Opens the window, then records [n] times.
+    Future<void> speak(WidgetTester tester, int n) async {
       await _tap(tester, findText('Instruction vocale').first);
-      // The microphone is already on: one tap was enough.
-      expect(mic.started, 1);
+      for (var i = 0; i < n; i++) {
+        await _tap(
+          tester,
+          i == 0 ? mic() : findText('Ajouter un enregistrement'),
+        );
+        await tester.tap(stop());
+        await tester.pumpAndSettle();
+      }
+    }
+
+    testWidgets('the microphone waits to be touched; then several recordings '
+        'go in one instruction, in order', (tester) async {
+      final rec = _FakeRecorder();
+      final app = await _open(tester, 'minister', recorder: rec);
+      await _tap(tester, findText('Instruction vocale').first);
       expect(find.byType(VoiceBox), findsOneWidget);
-      await tester.tap(_button("Arrêter l'enregistrement").first);
+      expect(rec.started, 0);
+      await tester.tapAt(const Offset(4, 4));
       await tester.pumpAndSettle();
-      expect(find.text('0:04'), findsOneWidget);
+      await speak(tester, 3);
+      expect(rec.started, 3);
+      expect(find.byType(VoiceBar), findsNWidgets(3));
       await _tap(
         tester,
         find.widgetWithText(FilterChip, 'Sidi Mohamed Ould Brahim'),
@@ -178,9 +215,96 @@ void main() {
       final sent = app.c
           .read(instructionsProvider)
           .value!
-          .where((i) => i.voice != null && i.voiceSeconds == 4);
-      expect(sent, hasLength(1));
-      expect(sent.single.title, isEmpty);
+          .firstWhere((i) => i.recordings.length == 3);
+      expect(sent.title, isEmpty);
+      expect(sent.recordings.map((r) => r.seconds), [1, 2, 3]);
+      expect(sent.recordings.map((r) => r.file).toSet(), hasLength(3));
+    });
+
+    testWidgets('each one can be deleted, and brought back in its place', (
+      tester,
+    ) async {
+      await _open(tester, 'minister', recorder: _FakeRecorder());
+      await speak(tester, 3);
+      List<int> left() => [
+        for (final b in tester.widgetList<VoiceBar>(find.byType(VoiceBar)))
+          b.seconds,
+      ];
+      await _tap(tester, find.byTooltip("Effacer l'enregistrement (2)"));
+      expect(left(), [1, 3]);
+      await _tap(tester, findText('Rétablir'));
+      expect(left(), [1, 2, 3]);
+      for (var i = 0; i < 2; i++) {
+        await _tap(tester, find.byTooltip("Effacer l'enregistrement (1)"));
+      }
+      await _tap(tester, find.byTooltip("Effacer l'enregistrement"));
+      expect(find.byType(VoiceBar), findsNothing);
+      expect(mic(), findsOneWidget);
+    });
+
+    testWidgets('one plays at a time, and the microphone silences it', (
+      tester,
+    ) async {
+      final players = <_FakePlayer>[];
+      await _open(
+        tester,
+        'minister',
+        recorder: _FakeRecorder(),
+        player: () {
+          players.add(_FakePlayer());
+          return players.last;
+        },
+      );
+      await speak(tester, 2);
+      await _tap(tester, _button('Enregistrement 1, Écouter'));
+      expect(players.single.on, isTrue);
+      await _tap(tester, _button('Enregistrement 2, Écouter'));
+      expect([for (final p in players) p.on], [false, true]);
+      await _tap(tester, findText('Ajouter un enregistrement'));
+      expect([for (final p in players) p.on], [false, false]);
+      await tester.tap(stop());
+      await tester.pumpAndSettle();
+      // Heard again from where it stopped.
+      await _tap(tester, _button('Enregistrement 2, Écouter'));
+      expect([for (final p in players) p.on], [false, true]);
+      expect(players, hasLength(2));
+    });
+
+    testWidgets('ten recordings at most', (tester) async {
+      await _open(tester, 'minister', recorder: _FakeRecorder());
+      await speak(tester, maxRecordings);
+      expect(find.byType(VoiceBar), findsNWidgets(maxRecordings));
+      expect(findText('Ajouter un enregistrement'), findsNothing);
+    });
+
+    testWidgets('a narrow phone, large letters, in Arabic', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final app = await _open(
+        tester,
+        'minister',
+        size: const Size(360, 640),
+        recorder: _FakeRecorder(),
+      );
+      await _tap(tester, findText('Instruction vocale').first);
+      await _tap(tester, mic());
+      app.c.read(localeProvider.notifier).set(const Locale('ar'));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(_button('إيقاف التسجيل').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(VoiceBar), findsOneWidget);
+    });
+
+    test('an instruction sent with one recording is still heard', () {
+      final old = Instruction.fromMap('i', {
+        'toPersonId': 'p',
+        'toName': 'P',
+        'createdAt': DateTime(2026),
+        'voice': 'files/a',
+        'voiceSeconds': 7,
+      });
+      expect(old.recordings, [(file: 'files/a', seconds: 7)]);
+      expect(Instruction.fromMap('i', old.toMap()).recordings, old.recordings);
     });
 
     testWidgets('a refused microphone says so, and typing still works', (
@@ -188,6 +312,7 @@ void main() {
     ) async {
       await _open(tester, 'minister', recorder: _FakeRecorder(allowed: false));
       await _tap(tester, findText('Instruction vocale').first);
+      await _tap(tester, mic());
       expect(find.textContaining("Le micro n'est pas autorisé"), findsWidgets);
       expect(find.byType(TextField), findsWidgets);
     });
@@ -195,12 +320,13 @@ void main() {
     testWidgets('closing while recording lets the microphone go', (
       tester,
     ) async {
-      final mic = _FakeRecorder();
-      await _open(tester, 'minister', recorder: mic);
+      final rec = _FakeRecorder();
+      await _open(tester, 'minister', recorder: rec);
       await _tap(tester, findText('Instruction vocale').first);
+      await _tap(tester, mic());
       await tester.tap(findText('Annuler').last);
       await tester.pumpAndSettle();
-      expect(mic.cancelled, isTrue);
+      expect(rec.cancelled, isTrue);
     });
 
     test('the kind of recording is read from the file, not its name', () {

@@ -218,8 +218,9 @@ class ServerInstructionRepository implements InstructionRepository {
       'details': i.details,
       'priority': i.priority,
       'dueAt': i.dueAt,
-      'voice': i.voice,
-      'voiceSeconds': i.voiceSeconds,
+      'recordings': [
+        for (final r in i.recordings) {'file': r.file, 'seconds': r.seconds},
+      ],
     });
     return [for (final m in sent as List) _keep(m)];
   }

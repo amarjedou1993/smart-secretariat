@@ -1239,6 +1239,9 @@ enum InstructionStatus {
   cancelled,
 }
 
+/// One recording of a spoken instruction: its address and its length.
+typedef Recording = ({String file, int seconds});
+
 /// An instruction from the minister to one member of staff. An instruction
 /// to several people is one record per person, sharing a [groupId].
 @immutable
@@ -1259,8 +1262,7 @@ class Instruction {
     this.progressNote,
     this.reviewNote,
     this.updatedAt,
-    this.voice,
-    this.voiceSeconds,
+    this.recordings = const [],
   });
 
   final String id;
@@ -1285,10 +1287,8 @@ class Instruction {
   final String? reviewNote;
   final DateTime? updatedAt;
 
-  /// Address of the recording, when the instruction was spoken. [title] is
-  /// then optional (empty).
-  final String? voice;
-  final int? voiceSeconds;
+  /// What was spoken, in order. [title] is then optional (empty).
+  final List<Recording> recordings;
 
   bool get isOpen =>
       status != InstructionStatus.validated &&
@@ -1320,8 +1320,7 @@ class Instruction {
     progressNote: progressNote ?? this.progressNote,
     reviewNote: reviewNote ?? this.reviewNote,
     updatedAt: updatedAt ?? this.updatedAt,
-    voice: voice,
-    voiceSeconds: voiceSeconds,
+    recordings: recordings,
   );
 
   Map<String, Object?> toMap() => {
@@ -1339,8 +1338,9 @@ class Instruction {
     'progressNote': progressNote,
     'reviewNote': reviewNote,
     'updatedAt': updatedAt,
-    'voice': ?voice,
-    'voiceSeconds': ?voiceSeconds,
+    'recordings': [
+      for (final r in recordings) {'file': r.file, 'seconds': r.seconds},
+    ],
   };
 
   factory Instruction.fromMap(String id, Map<String, Object?> m) => Instruction(
@@ -1361,8 +1361,16 @@ class Instruction {
     progressNote: m['progressNote'] as String?,
     reviewNote: m['reviewNote'] as String?,
     updatedAt: _date(m['updatedAt']),
-    voice: m['voice'] as String?,
-    voiceSeconds: (m['voiceSeconds'] as num?)?.toInt(),
+    recordings: [
+      for (final r in (m['recordings'] as List?) ?? const [])
+        (
+          file: (r as Map)['file'] as String,
+          seconds: (r['seconds'] as num).toInt(),
+        ),
+      // Sent before one instruction could hold several.
+      if (m['voice'] case final String file)
+        (file: file, seconds: (m['voiceSeconds'] as num?)?.toInt() ?? 0),
+    ],
   );
 }
 

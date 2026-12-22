@@ -270,16 +270,21 @@ class MvpTest extends ApiTest {
         new HashMap<String, Object>(
             Map.of("hostId", "minister", "toPersonIds", List.of("p-heritage", "p-adviser"), "priority", "urgent"));
     minister.post("/api/instructions", form).refused(400, "invalid");
-    form.put("voice", url);
+    form.put("recordings", List.of(Map.of("file", url)));
     minister.post("/api/instructions", form).refused(400, "invalid");
-    form.put("voiceSeconds", 12);
+    form.put("recordings", java.util.Collections.nCopies(11, Map.of("file", url, "seconds", 12)));
+    minister.post("/api/instructions", form).refused(400, "invalid");
+    // Several recordings, kept in their order; each is heard by the same people.
+    var second = upload(minister, "voice", "minister", SOUND).ok().text("url");
+    form.put("recordings", List.of(Map.of("file", url, "seconds", 12), Map.of("file", second, "seconds", 4)));
     assertThat(minister.post("/api/instructions", form).ok().body()).hasSize(2);
-    as(SG).post("/api/instructions", Map.of("hostId", "sg", "toPersonIds", List.of("p-arts"), "priority", "normal", "voice", url, "voiceSeconds", 3))
+    as(SG).post("/api/instructions", Map.of("hostId", "sg", "toPersonIds", List.of("p-arts"), "priority", "normal", "recordings", List.of(Map.of("file", url, "seconds", 3))))
         .refused(400, "wrong-file");
 
     var director = as(HERITAGE);
     var mine = director.get("/api/instructions/mine").ok().body().get(0);
-    assertThat(mine.path("voice").asString()).isEqualTo(url);
+    assertThat(texts(mine.path("recordings"), "file")).containsExactly(url, second);
+    assertThat(mine.path("recordings").get(1).path("seconds").asInt()).isEqualTo(4);
     assertThat(mine.path("title").isNull()).isTrue();
     var sound = director.get(url).ok().raw();
     assertThat(sound.body()).isEqualTo(SOUND);
@@ -288,8 +293,12 @@ class MvpTest extends ApiTest {
     var part = send("GET", url, null, "Authorization", "Bearer " + director.token, "Range", "bytes=4-7");
     assertThat(part.status()).isEqualTo(206);
     assertThat(new String(part.raw().body())).isEqualTo("ftyp");
+    director.get(second).ok();
     as(DESK).get(url).ok();
-    for (var who : List.of(ARTS, SG, CABINET, RECEPTION, WALL)) as(who).get(url).refused(404, "not-found");
+    for (var who : List.of(ARTS, SG, CABINET, RECEPTION, WALL)) {
+      as(who).get(url).refused(404, "not-found");
+      as(who).get(second).refused(404, "not-found");
+    }
 
     director.post("/api/instructions/" + mine.path("id").asString() + "/report", Map.of("status", "done")).ok();
     assertThat(texts(minister.get("/api/instructions?hostId=minister").body(), "status"))

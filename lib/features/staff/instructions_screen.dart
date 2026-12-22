@@ -483,9 +483,9 @@ class InstructionCard extends ConsumerWidget {
               maxLines: compact ? 2 : null,
               style: text.titleLarge?.copyWith(height: 1.25),
             ),
-            if (i.voice case final v?) ...[
+            if (i.recordings.isNotEmpty) ...[
               const SizedBox(height: Space.sm),
-              VoiceBar.stored(ref, address: v, seconds: i.voiceSeconds ?? 0),
+              VoiceList(i.recordings, short: compact),
             ],
             if (i.details != null && !compact) ...[
               const SizedBox(height: 8),
@@ -706,13 +706,9 @@ class _InstructionRow extends ConsumerWidget {
                     height: 1.25,
                   ),
                 ),
-                if (i.voice case final v?) ...[
+                if (i.recordings.isNotEmpty) ...[
                   const SizedBox(height: Space.s),
-                  VoiceBar.stored(
-                    ref,
-                    address: v,
-                    seconds: i.voiceSeconds ?? 0,
-                  ),
+                  VoiceList(i.recordings, short: true),
                 ],
                 if (i.priority != InstructionPriority.normal) ...[
                   const SizedBox(height: Space.s),
@@ -884,7 +880,7 @@ class _NoteDialogState extends State<_NoteDialog> {
   );
 }
 
-/// [spoken]: opens on the microphone, already recording.
+/// [spoken]: the microphone comes first; it waits to be touched.
 Future<void> showNewInstruction(
   BuildContext context, {
   Person? to,
@@ -910,7 +906,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
   late final _to = <String>{?widget.initial?.id};
   var _priority = InstructionPriority.normal;
   DateTime? _due;
-  VoiceNote? _voice;
+  var _voices = const <VoiceNote>[];
   bool _recording = false;
   bool _busy = false;
 
@@ -930,7 +926,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         if (p.role.isStaff) p,
     ];
     final ready =
-        (_title.text.trim().isNotEmpty || _voice != null) &&
+        (_title.text.trim().isNotEmpty || _voices.isNotEmpty) &&
         _to.isNotEmpty &&
         !_recording &&
         !_busy;
@@ -941,7 +937,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         autofocus: !widget.spoken,
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
-          labelText: _voice == null && !widget.spoken
+          labelText: _voices.isEmpty && !widget.spoken
               ? l.instructionTitle
               : l.instructionTitleOptional,
           hintText: l.instructionTitleHint,
@@ -984,7 +980,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                         details: _details.text,
                         priority: _priority,
                         dueAt: _due,
-                        voice: _voice,
+                        voices: _voices,
                       )
                       .whenRefused(() {
                         if (mounted) setState(() => _busy = false);
@@ -1005,9 +1001,9 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           VoiceBox(
-            note: _voice,
-            autoStart: widget.spoken,
-            onChanged: (n) => setState(() => _voice = n),
+            notes: _voices,
+            large: widget.spoken,
+            onChanged: (n) => setState(() => _voices = n),
             onRecording: (on) => setState(() => _recording = on),
           ),
           const SizedBox(height: Space.m),

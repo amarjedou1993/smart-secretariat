@@ -5168,17 +5168,32 @@
             "type" : "string",
             "format" : "date-time"
           },
-          "voice" : {
-            "type" : "string"
+          "recordings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Recording"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "hostId", "priority", "toPersonIds" ]
+      },
+      "Recording" : {
+        "type" : "object",
+        "properties" : {
+          "file" : {
+            "type" : "string",
+            "minLength" : 1
           },
-          "voiceSeconds" : {
+          "seconds" : {
             "type" : "integer",
             "format" : "int32",
             "maximum" : 600,
             "minimum" : 1
           }
         },
-        "required" : [ "hostId", "priority", "toPersonIds" ]
+        "required" : [ "file", "seconds" ]
       },
       "Instruction" : {
         "type" : "object",
@@ -5234,12 +5249,11 @@
             "type" : "string",
             "format" : "date-time"
           },
-          "voice" : {
-            "type" : "string"
-          },
-          "voiceSeconds" : {
-            "type" : "integer",
-            "format" : "int32"
+          "recordings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Recording"
+            }
           },
           "version" : {
             "type" : "integer",

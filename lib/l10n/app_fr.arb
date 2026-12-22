@@ -2218,6 +2218,24 @@
   "voiceListen": "Écouter",
   "voicePause": "Pause",
   "voiceFailed": "Enregistrement illisible. Touchez pour réessayer.",
+  "voiceAdd": "Ajouter un enregistrement",
+  "voiceNumber": "Enregistrement {n}",
+  "@voiceNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceDeleted": "Enregistrement effacé.",
+  "voiceMore": "{count, plural, =1{1 autre enregistrement} other{{count} autres enregistrements}}",
+  "@voiceMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "instructionTitleOptional": "Instruction écrite (facultatif)",
   "bringIn": "Faire venir",
   "bringInHint": "Appeler tout de suite",
