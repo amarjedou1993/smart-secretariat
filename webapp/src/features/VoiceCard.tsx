@@ -20,7 +20,7 @@ export function VoiceCard() {
           <MicrophoneIcon weight="fill" />
         </span>
         <span className="words">
-          <b>{t('voiceInstruction')}</b> <small>{t('webVoiceHint')}</small>
+          <b>{t('voiceInstruction')}</b> <small>{t('voiceInstructionHint')}</small>
         </span>
         {/* A voice, drawn: says « speak » before a word is read. */}
         <span className="wave" aria-hidden>

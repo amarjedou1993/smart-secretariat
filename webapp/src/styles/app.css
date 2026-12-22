@@ -87,9 +87,9 @@ svg { flex: none; }
 .side-foot { border-block-start: 1px solid var(--line); padding-block-start: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .side-foot > * { min-width: 0; }
 .me { display: flex; align-items: center; min-height: 72px; background: var(--card); border: 1px solid var(--box-edge); border-radius: 20px; box-shadow: var(--shadow-card); }
-.me { gap: 12px; padding: 12px 10px 12px 14px; }
-[dir='rtl'] .me { padding: 12px 14px 12px 10px; }
-.me .dots { width: 36px; color: var(--text); }
+.me { gap: 10px; padding: 12px 6px 12px 12px; }
+[dir='rtl'] .me { padding: 12px 12px 12px 6px; }
+.me .dots { width: 34px; flex: none; color: var(--text); }
 .me > div:nth-child(2) { flex: 1; min-width: 0; line-height: 1.3; }
 .me b { font-size: 0.8125rem; letter-spacing: -0.025em; font-weight: 600; display: block; }
 .me small { color: var(--muted); font-size: 0.75rem; }
