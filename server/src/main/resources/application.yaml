@@ -1,0 +1,36 @@
+spring:
+  application.name: smart-secretariat
+  datasource:
+    url: ${SMARTSEC_DB_URL:jdbc:postgresql://localhost:5432/smartsec}
+    username: ${SMARTSEC_DB_USER:smartsec}
+    password: ${SMARTSEC_DB_PASSWORD:}
+  servlet.multipart:
+    max-file-size: 8MB
+    max-request-size: 9MB
+  jackson.deserialization.fail-on-unknown-properties: true
+  mvc.problemdetails.enabled: true
+server:
+  port: ${SMARTSEC_PORT:8080}
+  # Set to "native" ONLY when a reverse proxy sits in front of the server;
+  # otherwise anyone on the network could fake their address.
+  forward-headers-strategy: ${SMARTSEC_FORWARD_HEADERS:none}
+  shutdown: graceful
+  error.include-message: never
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.show-details: never
+smartsec:
+  zone: Africa/Nouakchott
+  # Secret mixed into every PIN and password hash. Kept outside the database,
+  # so a stolen copy of the database is not enough to guess a 4-digit PIN.
+  pepper: ${SMARTSEC_PEPPER:}
+  secure-cookies: ${SMARTSEC_SECURE_COOKIES:true}
+  allowed-origins: ${SMARTSEC_ALLOWED_ORIGINS:}
+  web-idle: 4h
+  web-max: 12h
+  device-idle: 30d
+  device-max: 180d
+  enrolment-code-life: 48h
+  # First start on an empty database: this account becomes super-admin.
+  admin-email: ${SMARTSEC_ADMIN_EMAIL:}
+  admin-password: ${SMARTSEC_ADMIN_PASSWORD:}

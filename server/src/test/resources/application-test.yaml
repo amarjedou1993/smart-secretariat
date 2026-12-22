@@ -1,0 +1,5 @@
+spring.datasource:
+  url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/smartsec_test}
+  username: ${TEST_DB_USER:smartsec}
+  password: ${TEST_DB_PASSWORD:smartsec}
+springdoc.api-docs.version: openapi_3_1
