@@ -156,27 +156,7 @@ class _DeviceCard extends StatelessWidget {
     final since = _since(context, l, d.lastSeen, now);
     return Container(
       padding: const EdgeInsets.all(Space.card),
-      decoration: boxed(
-        context,
-        BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(
-            color: on ? Palette.stroke : Palette.alert.withValues(alpha: .45),
-          ),
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              Color.alphaBlend(
-                color.withValues(alpha: .08),
-                Palette.surfaceTop,
-              ),
-              Palette.surfaceLow,
-            ],
-          ),
-          boxShadow: Elevation.card,
-        ),
-      ),
+      decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

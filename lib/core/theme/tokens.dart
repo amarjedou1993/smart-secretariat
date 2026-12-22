@@ -90,6 +90,8 @@ abstract final class Palette {
   static Color get edge => _s.edge;
 
   /// Ground of a sheet or window.
+  static Color get fieldFocus =>
+      Color.alphaBlend(fill.withValues(alpha: fill.a * .5), card);
   static Color get sheet => _s.sheet;
 
   /// Apple's grey fill of a second button; it darkens whatever it sits on.

@@ -84,58 +84,44 @@ class AdminOverview extends ConsumerWidget {
       builder: (context, box) {
         final wide = box.maxWidth >= 900;
         final cols = box.maxWidth >= 900 ? 4 : 2;
-        final tiles = Container(
-          padding: const EdgeInsets.all(Space.sm),
-          decoration: cardDecoration(context),
-          child: BoxLevel.inside(
-            context,
-            Column(
-              children: [
-                for (var r = 0; r < stats.length; r += cols) ...[
-                  if (r > 0) const SizedBox(height: Space.s),
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (
-                          var i = r;
-                          i < r + cols && i < stats.length;
-                          i++
-                        ) ...[
-                          if (i > r) const SizedBox(width: Space.s),
-                          Expanded(
-                            child: Reveal(
-                              index: 1 + i,
-                              child: _AdminStat(
-                                icon: stats[i].$1,
-                                value: stats[i].$2,
-                                label: stats[i].$3,
-                                hint: stats[i].$4,
-                                onTap: () => context.go(stats[i].$5),
-                              ),
-                            ),
+        final tiles = Column(
+          children: [
+            for (var r = 0; r < stats.length; r += cols) ...[
+              if (r > 0) const SizedBox(height: Space.s),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = r; i < r + cols && i < stats.length; i++) ...[
+                      if (i > r) const SizedBox(width: Space.s),
+                      Expanded(
+                        child: Reveal(
+                          index: 1 + i,
+                          child: _AdminStat(
+                            icon: stats[i].$1,
+                            value: stats[i].$2,
+                            label: stats[i].$3,
+                            hint: stats[i].$4,
+                            onTap: () => context.go(stats[i].$5),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ],
         );
         final activity = BoxSection(
+          rows: true,
           heading: _Heading(
             title: l.adminRecentActivity,
             action: l.adminFullJournal,
             onAction: () => context.go('/admin/audit'),
           ),
-          child: Container(
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            decoration: BoxDecoration(
-              color: Palette.inner,
-              borderRadius: BorderRadius.circular(Radii.inner),
-            ),
             child: audit.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(Space.l),
@@ -156,12 +142,18 @@ class AdminOverview extends ConsumerWidget {
           ),
         );
         final deviceBox = BoxSection(
+          rows: true,
           heading: _Heading(
             title: l.navDevices,
             count: devices.isEmpty ? null : '$online / ${devices.length}',
           ),
           footer: Padding(
-            padding: const EdgeInsets.only(top: Space.sm),
+            padding: const EdgeInsets.fromLTRB(
+              Space.m,
+              Space.sm,
+              Space.m,
+              Space.sm,
+            ),
             child: PillButton(
               label: l.adminCreateAccount,
               expand: true,
@@ -170,12 +162,8 @@ class AdminOverview extends ConsumerWidget {
               onPressed: () => context.go('/admin/accounts'),
             ),
           ),
-          child: Container(
+          child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            decoration: BoxDecoration(
-              color: Palette.inner,
-              borderRadius: BorderRadius.circular(Radii.inner),
-            ),
             child: devices.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: Space.l),
@@ -247,14 +235,11 @@ class _AdminStat extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(
             Space.l,
-            Space.l,
-            Space.l,
+            Space.m,
+            Space.m,
             Space.m,
           ),
-          decoration: BoxDecoration(
-            color: Palette.inner,
-            borderRadius: BorderRadius.circular(Radii.inner),
-          ),
+          decoration: cardDecoration(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -270,8 +255,8 @@ class _AdminStat extends StatelessWidget {
                       child: Text(
                         value,
                         style: text.headlineMedium?.copyWith(
-                          fontSize: 38,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -282,15 +267,15 @@ class _AdminStat extends StatelessWidget {
               const SizedBox(height: Space.m),
               Text(
                 label,
-                style: text.titleMedium?.copyWith(fontSize: 18),
-                maxLines: 1,
+                style: text.titleMedium?.copyWith(fontSize: 16, height: 1.25),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: Space.xs),
               Text(
                 hint,
-                style: text.bodyMedium?.copyWith(color: Palette.muted),
-                maxLines: 1,
+                style: text.bodySmall?.copyWith(color: Palette.muted),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ],
@@ -323,20 +308,10 @@ class _Heading extends StatelessWidget {
         ),
       ),
       if (count != null)
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.s,
-            vertical: Space.xs,
-          ),
-          decoration: BoxDecoration(
-            color: Palette.inner,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            count!,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w600),
-          ),
+        Text(
+          count!,
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(color: Palette.muted),
         ),
       if (action != null) LinkButton(label: action!, onPressed: onAction),
     ],

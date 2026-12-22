@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../app/folders.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show hostIdProvider, minuteProvider;
@@ -12,6 +14,7 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/segmented.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
@@ -560,10 +563,7 @@ class FolderCard extends ConsumerWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.card),
           color: Palette.card,
-          border: Border.all(
-            color: late ? Palette.alert : Palette.edge,
-            width: late ? 1.5 : 1,
-          ),
+          border: Border.all(color: Palette.edge),
           boxShadow: Elevation.card,
         ),
         clipBehavior: Clip.antiAlias,
@@ -1662,31 +1662,34 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             ],
           ),
           const SizedBox(height: Space.l),
-          TextField(
-            controller: _subject,
-            autofocus: widget.existing == null,
-            minLines: 1,
-            maxLines: 3,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l.folderSubject,
-              hintText: l.folderSubjectHint,
-              errorText: noSubject ? l.errFolderSubject : null,
-            ),
-          ),
-          const SizedBox(height: Space.m),
-          AppSelect<String>(
-            key: ValueKey('from-${dirs.length}-$noFrom'),
-            label: l.folderFrom,
-            icon: PhosphorIconsBold.buildings,
-            initialValue: _from,
-            options: [
-              for (final d in dirs)
-                SelectOption(value: d.id, label: ar ? d.nameAr : d.nameFr),
+          FieldGroup(
+            children: [
+              TextField(
+                controller: _subject,
+                autofocus: widget.existing == null,
+                minLines: 1,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l.folderSubject,
+                  hintText: l.folderSubjectHint,
+                  errorText: noSubject ? l.errFolderSubject : null,
+                ),
+              ),
+              AppSelect<String>(
+                key: ValueKey('from-${dirs.length}-$noFrom'),
+                label: l.folderFrom,
+                icon: PhosphorIconsBold.buildings,
+                initialValue: _from,
+                options: [
+                  for (final d in dirs)
+                    SelectOption(value: d.id, label: ar ? d.nameAr : d.nameFr),
+                ],
+                validator: (_) => noFrom ? l.errFolderFrom : null,
+                onChanged: (v) => setState(() => _from = v),
+              ),
             ],
-            validator: (_) => noFrom ? l.errFolderFrom : null,
-            onChanged: (v) => setState(() => _from = v),
           ),
           if (noFrom) ...[
             const SizedBox(height: Space.xs),
@@ -1696,27 +1699,22 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             ),
           ],
           const SizedBox(height: Space.l),
-          Text(l.folderPriority, style: text.labelSmall),
+          Text(l.folderPriority, style: text.labelMedium),
           const SizedBox(height: Space.s),
-          Row(
-            children: [
-              for (final p in FolderPriority.values) ...[
-                if (p != FolderPriority.normal) const SizedBox(width: Space.s),
-                Expanded(
-                  child: _PriorityChoice(
-                    priority: p,
-                    selected: _priority == p,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _priority = p);
-                    },
-                  ),
+          Segmented<FolderPriority>(
+            value: _priority,
+            onChanged: (p) => setState(() => _priority = p),
+            segments: [
+              for (final p in FolderPriority.values)
+                Segment(
+                  p,
+                  folderPriorityName(l, p),
+                  icon: folderPriorityIcon(p),
                 ),
-              ],
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.folderDue, style: text.labelSmall),
+          Text(l.folderDue, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -1758,63 +1756,6 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PriorityChoice extends StatelessWidget {
-  const _PriorityChoice({
-    required this.priority,
-    required this.selected,
-    required this.onTap,
-  });
-  final FolderPriority priority;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final c = folderPriorityColor(priority);
-    return Pressable(
-      radius: 18,
-      onTap: onTap,
-      semanticLabel: folderPriorityName(l, priority),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: Space.s),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: selected ? c.withValues(alpha: .18) : Palette.surface,
-          border: Border.all(
-            color: selected ? c : Palette.stroke,
-            width: selected ? 1.4 : 1,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              folderPriorityIcon(priority),
-              color: selected ? c : Palette.muted,
-              size: 20,
-            ),
-            const SizedBox(width: Space.s),
-            Flexible(
-              child: Text(
-                folderPriorityName(l, priority),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Palette.text : Palette.muted,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

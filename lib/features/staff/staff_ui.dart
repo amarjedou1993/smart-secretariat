@@ -15,10 +15,12 @@ import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../app/meetings.dart';
-import '../meetings/meetings_screen.dart' show PersonPick;
 import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
+import '../directory/people_pick.dart';
+import '../../core/widgets/segmented.dart';
+import '../../core/widgets/urgency.dart';
 import '../reception/reception_ui.dart';
 import '../protocol/protocol_ui.dart';
 import '../../core/widgets/modal.dart';
@@ -699,31 +701,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             ),
           ),
           const SizedBox(height: Space.l),
-          Row(
-            children: [
-              Expanded(
-                child: _Choice(
-                  label: l.audienceNormal,
-                  icon: PhosphorIconsBold.coffee,
-                  color: Palette.gold,
-                  selected: !_urgent,
-                  onTap: () => setState(() => _urgent = false),
-                ),
-              ),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: _Choice(
-                  label: l.audienceUrgent,
-                  icon: PhosphorIconsBold.lightning,
-                  color: Palette.alert,
-                  selected: _urgent,
-                  onTap: () => setState(() => _urgent = true),
-                ),
-              ),
-            ],
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
-          Text(l.audienceDuration, style: text.labelSmall),
+          Text(l.audienceDuration, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -743,7 +726,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.preferredTimes, style: text.labelSmall),
+          Text(l.preferredTimes, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -801,90 +784,24 @@ class WithWhom extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.requestWithWhom, style: text.labelSmall),
+          Text(l.requestWithWhom, style: text.labelMedium),
           const SizedBox(height: Space.s),
-          Row(
-            children: [
-              Expanded(
-                child: _Choice(
-                  label: l.officeMinister,
-                  icon: PhosphorIconsBold.crown,
-                  color: Palette.gold,
-                  selected: value == Office.minister,
-                  onTap: () => onChanged(Office.minister),
-                ),
+          Segmented<Office>(
+            value: value,
+            onChanged: onChanged,
+            segments: [
+              Segment(
+                Office.minister,
+                l.officeMinister,
+                icon: PhosphorIconsBold.crown,
               ),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: _Choice(
-                  label: l.officeSg,
-                  icon: PhosphorIconsBold.briefcase,
-                  color: Palette.gold,
-                  selected: value == Office.sg,
-                  onTap: () => onChanged(Office.sg),
-                ),
-              ),
+              Segment(Office.sg, l.officeSg, icon: PhosphorIconsBold.briefcase),
             ],
           ),
         ],
       ),
     );
   }
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final IconData icon;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    radius: 18,
-    onTap: onTap,
-    semanticLabel: label,
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        color: selected ? color.withValues(alpha: .18) : Palette.surface,
-        border: Border.all(
-          color: selected ? color : Palette.stroke,
-          width: selected ? 1.4 : 1,
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: selected ? color : Palette.muted, size: 20),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                height: 1.15,
-                color: selected ? Palette.text : Palette.muted,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 /// Accept (pick a time), propose another time, or decline, with a note.
@@ -1024,7 +941,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
           ),
           if (needsTime) ...[
             const SizedBox(height: Space.l),
-            Text(l.chooseTime, style: text.labelSmall),
+            Text(l.chooseTime, style: text.labelMedium),
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
@@ -1193,7 +1110,6 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
   final _organIds = <String>{};
   final _attendees = <String>{};
   Office _to = Office.minister;
-  String _query = '';
   bool _busy = false;
   bool _tried = false;
 
@@ -1258,7 +1174,6 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
       for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
         if (p.role.isStaff && p.id != widget.me.id) p,
     ];
-    final q = _query.toLowerCase();
     final missing = _tried && _subject.text.trim().isEmpty;
     return FormDialog(
       title: l.requestMeeting,
@@ -1298,7 +1213,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           ),
           if (organs.isNotEmpty) ...[
             const SizedBox(height: Space.l),
-            Text(l.bodiesLabel, style: text.labelSmall),
+            Text(l.bodiesLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
@@ -1318,69 +1233,24 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             ),
           ],
           const SizedBox(height: Space.l),
-          Text(l.attendeesWanted, style: text.labelSmall),
+          Text(l.attendeesWanted, style: text.labelMedium),
           const SizedBox(height: Space.s),
-          if (colleagues.length > 10) ...[
-            TextField(
-              onChanged: (v) => setState(() => _query = v.trim()),
-              decoration: InputDecoration(
-                hintText: l.searchHint,
-                isDense: true,
-                prefixIcon: const Icon(
-                  PhosphorIconsBold.magnifyingGlass,
-                  size: 20,
-                ),
-              ),
+          PeoplePick(
+            people: colleagues,
+            selected: _attendees,
+            onToggle: (p) => setState(
+              () => _attendees.contains(p.id)
+                  ? _attendees.remove(p.id)
+                  : _attendees.add(p.id),
             ),
-            const SizedBox(height: Space.sm),
-          ],
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              for (final p in colleagues)
-                if (q.isEmpty ||
-                    _attendees.contains(p.id) ||
-                    '${p.fullName} ${p.titleFr} ${p.titleAr}'
-                        .toLowerCase()
-                        .contains(q))
-                  PersonPick(
-                    person: p,
-                    selected: _attendees.contains(p.id),
-                    onTap: () => setState(
-                      () => _attendees.contains(p.id)
-                          ? _attendees.remove(p.id)
-                          : _attendees.add(p.id),
-                    ),
-                  ),
-            ],
           ),
           const SizedBox(height: Space.l),
-          Row(
-            children: [
-              Expanded(
-                child: _Choice(
-                  label: l.audienceNormal,
-                  icon: PhosphorIconsBold.coffee,
-                  color: Palette.gold,
-                  selected: !_urgent,
-                  onTap: () => setState(() => _urgent = false),
-                ),
-              ),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: _Choice(
-                  label: l.audienceUrgent,
-                  icon: PhosphorIconsBold.lightning,
-                  color: Palette.alert,
-                  selected: _urgent,
-                  onTap: () => setState(() => _urgent = true),
-                ),
-              ),
-            ],
+          UrgencyChoice(
+            urgent: _urgent,
+            onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
-          Text(l.audienceDuration, style: text.labelSmall),
+          Text(l.audienceDuration, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -1400,7 +1270,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.preferredTimes, style: text.labelSmall),
+          Text(l.preferredTimes, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,

@@ -1076,8 +1076,10 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Scrollbar(
-            controller: _scroll,
+          ScrollConfiguration(
+            // Phones scroll with a finger: no bar over the page.
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: !phone),
             child: SingleChildScrollView(
               controller: _scroll,
               // The last hour's label sits on its line: room below it.
@@ -1159,6 +1161,8 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               ),
                             ),
                           ),
+                        // Under the appointments: it never strikes a name.
+                        if (widget.isToday) _NowLine(y: _y),
                         for (var h = _firstHour; h <= _lastHour; h++)
                           // The red « 09:20 » takes the place of an hour
                           // it would sit on.
@@ -1336,7 +1340,6 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                 ),
                               ),
                             ),
-                        if (widget.isToday) _NowLine(y: _y),
                       ],
                     );
                   },
@@ -1534,13 +1537,14 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
             clipBehavior: Clip.antiAlias,
             child: LayoutBuilder(
               builder: (context, box) {
-                final tall = box.maxHeight >= 60;
+                final tall = box.maxHeight >= 44;
+                final airy = box.maxHeight >= 60;
                 final roomy = box.maxWidth >= 360;
                 final name = NameText(
                   a.visitorName,
                   style: TextStyle(
                     fontFamily: isArabic(context) ? Fonts.arabic : Fonts.serif,
-                    fontSize: roomy && tall ? 16 : 15,
+                    fontSize: roomy && airy ? 16 : 15,
                     height: 1.2,
                     fontWeight: FontWeight.w600,
                     color: Palette.text,
@@ -1549,9 +1553,13 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                   ),
                 );
                 final time = Text(
-                  hmRange(context, a.start, a.end),
+                  tall
+                      ? hmRange(context, a.start, a.end)
+                      : hm(context, a.start),
+                  maxLines: 1,
                   style: TextStyle(
                     fontSize: 13,
+                    height: 1.2,
                     fontWeight: FontWeight.w600,
                     color: color,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -1572,14 +1580,16 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                     ),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Space.s,
+                          vertical: airy ? Space.s : Space.xs,
                         ),
                         child: tall
                             ? Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  name,
+                                  const SizedBox(height: 2),
                                   Row(
                                     children: [
                                       time,
@@ -1597,8 +1607,6 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                       ],
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  name,
                                   if (a.organisation != null &&
                                       box.maxHeight >= 84)
                                     Padding(
@@ -1614,17 +1622,16 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                               )
                             : Row(
                                 children: [
-                                  // Many at once: the name, since the place
-                                  // on the page already tells the hour.
-                                  if (box.maxWidth >= 170) ...[
-                                    time,
-                                    const SizedBox(width: 12),
-                                  ],
                                   if (a.urgent) ...[
                                     const _UrgentMark(),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: Space.xs),
                                   ],
                                   Expanded(child: name),
+                                  // Many at once: the name alone, since the place on the page already tells the hour.
+                                  if (box.maxWidth >= 170) ...[
+                                    const SizedBox(width: Space.s),
+                                    time,
+                                  ],
                                 ],
                               ),
                       ),

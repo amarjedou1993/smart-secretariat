@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart' show moduleOnProvider;
@@ -10,6 +12,7 @@ import '../../app/reception.dart';
 import '../../app/speeches.dart' show upcomingEventsProvider;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/refusal.dart';
@@ -244,15 +247,16 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     if (!k.isVisit) _repeat = 'none';
   });
 
-  Widget _chip(String label, bool on, VoidCallback onTap) => ChoiceChip(
-    label: Text(label),
-    selected: on,
-    onSelected: (_) => onTap(),
-    showCheckmark: false,
-    selectedColor: Palette.selected,
-    side: BorderSide(color: on ? Palette.gold : Palette.line),
-    labelStyle: TextStyle(color: on ? Palette.gold : Palette.text),
-  );
+  Widget _chip(String label, bool on, VoidCallback onTap, {IconData? icon}) =>
+      ChoiceChip(
+        avatar: icon == null
+            ? null
+            : Icon(icon, size: 16, color: on ? Palette.onInk : Palette.muted),
+        label: Text(label),
+        selected: on,
+        onSelected: (_) => onTap(),
+        showCheckmark: false,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -296,23 +300,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 children: [
                   for (final k in EventKind.values)
                     if (!k.isVisit || widget.eventsFor == null)
-                      ChoiceChip(
-                        avatar: Icon(
-                          eventKindIcon(k),
-                          size: 16,
-                          color: _kind == k ? Palette.gold : Palette.muted,
-                        ),
-                        label: Text(eventKindName(l, k)),
-                        selected: _kind == k,
-                        onSelected: (_) => _chooseKind(k),
-                        showCheckmark: false,
-                        selectedColor: Palette.selected,
-                        side: BorderSide(
-                          color: _kind == k ? Palette.gold : Palette.line,
-                        ),
-                        labelStyle: TextStyle(
-                          color: _kind == k ? Palette.gold : Palette.text,
-                        ),
+                      _chip(
+                        eventKindName(l, k),
+                        _kind == k,
+                        () => _chooseKind(k),
+                        icon: eventKindIcon(k),
                       ),
                 ],
               ),
@@ -378,18 +370,10 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               runSpacing: Space.s,
               children: [
                 for (final m in _durations)
-                  ChoiceChip(
-                    label: Text(duration(l, Duration(minutes: m))),
-                    selected: _minutes == m,
-                    onSelected: (_) => setState(() => _minutes = m),
-                    showCheckmark: false,
-                    selectedColor: Palette.selected,
-                    side: BorderSide(
-                      color: _minutes == m ? Palette.gold : Palette.line,
-                    ),
-                    labelStyle: TextStyle(
-                      color: _minutes == m ? Palette.gold : Palette.text,
-                    ),
+                  _chip(
+                    duration(l, Duration(minutes: m)),
+                    _minutes == m,
+                    () => setState(() => _minutes = m),
                   ),
               ],
             ),
@@ -416,20 +400,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.m),
               Text(l.repeatLabel, style: text.labelMedium),
               const SizedBox(height: Space.s),
-              Wrap(
-                spacing: Space.s,
-                runSpacing: Space.s,
-                children: [
-                  for (final (k, label) in [
-                    ('none', l.repeatNone),
-                    ('daily', l.repeatDaily),
-                    ('weekly', l.repeatWeekly),
-                  ])
-                    _chip(
-                      label,
-                      _repeat == k,
-                      () => setState(() => _repeat = k),
-                    ),
+              Segmented<String>(
+                value: _repeat,
+                onChanged: (v) => setState(() => _repeat = v),
+                segments: [
+                  Segment('none', l.repeatNone),
+                  Segment('daily', l.repeatDaily),
+                  Segment('weekly', l.repeatWeekly),
                 ],
               ),
               if (_repeat != 'none') ...[
@@ -449,19 +426,22 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ],
             ],
             const SizedBox(height: Space.l),
-            TextFormField(
-              controller: _subject,
-              maxLines: 2,
-              minLines: 1,
-              decoration: InputDecoration(labelText: l.subjectLabel),
-            ),
-            const SizedBox(height: Space.m),
-            TextFormField(
-              controller: _location,
-              decoration: InputDecoration(
-                labelText: l.locationLabel,
-                prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
-              ),
+            FieldGroup(
+              children: [
+                TextFormField(
+                  controller: _subject,
+                  maxLines: 2,
+                  minLines: 1,
+                  decoration: InputDecoration(labelText: l.subjectLabel),
+                ),
+                TextFormField(
+                  controller: _location,
+                  decoration: InputDecoration(
+                    labelText: l.locationLabel,
+                    prefixIcon: const Icon(PhosphorIconsBold.mapPin, size: 20),
+                  ),
+                ),
+              ],
             ),
             if (!_visit) ...[
               const SizedBox(height: Space.m),

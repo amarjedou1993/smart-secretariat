@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../app/admin.dart';
 import '../../app/meetings.dart';
 import '../../app/providers.dart';
@@ -486,54 +488,53 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _fr,
-            autofocus: widget.existing == null,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l.organNameFr,
-              errorText: _tried && _fr.text.trim().isEmpty
-                  ? l.errOrganName
-                  : null,
-            ),
-          ),
-          const SizedBox(height: Space.m),
-          TextField(
-            controller: _ar,
-            textDirection: TextDirection.rtl,
-            decoration: InputDecoration(labelText: l.organNameAr),
-          ),
-          const SizedBox(height: Space.m),
-          TextField(
-            controller: _short,
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(labelText: l.organShort),
+          FieldGroup(
+            children: [
+              TextField(
+                controller: _fr,
+                autofocus: widget.existing == null,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l.organNameFr,
+                  errorText: _tried && _fr.text.trim().isEmpty
+                      ? l.errOrganName
+                      : null,
+                ),
+              ),
+              TextField(
+                controller: _ar,
+                textDirection: TextDirection.rtl,
+                decoration: InputDecoration(labelText: l.organNameAr),
+              ),
+              TextField(
+                controller: _short,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(labelText: l.organShort),
+              ),
+              TextField(
+                controller: _head,
+                decoration: InputDecoration(
+                  labelText: l.organHead,
+                  prefixIcon: const Icon(PhosphorIconsBold.user, size: 20),
+                ),
+              ),
+              TextField(
+                controller: _headTitle,
+                decoration: InputDecoration(labelText: l.organHeadTitle),
+              ),
+              TextField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(
+                  labelText: l.organPhone,
+                  prefixIcon: const Icon(PhosphorIconsBold.phone, size: 20),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: Space.l),
-          TextField(
-            controller: _head,
-            decoration: InputDecoration(
-              labelText: l.organHead,
-              prefixIcon: const Icon(PhosphorIconsBold.user, size: 20),
-            ),
-          ),
-          const SizedBox(height: Space.m),
-          TextField(
-            controller: _headTitle,
-            decoration: InputDecoration(labelText: l.organHeadTitle),
-          ),
-          const SizedBox(height: Space.m),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            textDirection: TextDirection.ltr,
-            decoration: InputDecoration(
-              labelText: l.organPhone,
-              prefixIcon: const Icon(PhosphorIconsBold.phone, size: 20),
-            ),
-          ),
-          const SizedBox(height: Space.l),
-          Text(l.organContacts, style: text.labelSmall),
+          Text(l.organContacts, style: text.labelMedium),
           const SizedBox(height: Space.s),
           for (var i = 0; i < _contacts.length; i++)
             Padding(

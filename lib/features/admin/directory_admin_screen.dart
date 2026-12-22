@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
@@ -572,17 +574,20 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               ),
             ],
             const SizedBox(height: Space.m),
-            TextFormField(
-              controller: _titleFr,
-              decoration: InputDecoration(labelText: l.titleFrLabel),
-              validator: need(l.errTitleFr),
-            ),
-            const SizedBox(height: Space.m),
-            TextFormField(
-              controller: _titleAr,
-              textDirection: TextDirection.rtl,
-              decoration: InputDecoration(labelText: l.titleArLabel),
-              validator: need(l.errTitleAr),
+            FieldGroup(
+              children: [
+                TextFormField(
+                  controller: _titleFr,
+                  decoration: InputDecoration(labelText: l.titleFrLabel),
+                  validator: need(l.errTitleFr),
+                ),
+                TextFormField(
+                  controller: _titleAr,
+                  textDirection: TextDirection.rtl,
+                  decoration: InputDecoration(labelText: l.titleArLabel),
+                  validator: need(l.errTitleAr),
+                ),
+              ],
             ),
             const SizedBox(height: Space.m),
             Row(
@@ -728,17 +733,20 @@ Future<void> _showCategoryEditor(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: fr,
-                decoration: InputDecoration(labelText: l.nameFrLabel),
-                validator: need(l.errNameFr),
-              ),
-              const SizedBox(height: Space.m),
-              TextFormField(
-                controller: arName,
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(labelText: l.nameArLabel),
-                validator: need(l.errNameAr),
+              FieldGroup(
+                children: [
+                  TextFormField(
+                    controller: fr,
+                    decoration: InputDecoration(labelText: l.nameFrLabel),
+                    validator: need(l.errNameFr),
+                  ),
+                  TextFormField(
+                    controller: arName,
+                    textDirection: TextDirection.rtl,
+                    decoration: InputDecoration(labelText: l.nameArLabel),
+                    validator: need(l.errNameAr),
+                  ),
+                ],
               ),
             ],
           ),

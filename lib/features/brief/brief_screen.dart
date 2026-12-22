@@ -297,29 +297,22 @@ class _MastheadState extends ConsumerState<_Masthead> {
       children: [
         hero,
         const SizedBox(height: Space.m),
-        Container(
-          padding: EdgeInsets.all(phone ? Space.s : Space.sm),
-          decoration: cardDecoration(context),
-          child: BoxLevel.inside(
-            context,
-            LayoutBuilder(
-              builder: (context, box) {
-                final cols = box.maxWidth >= 900 ? facts.length : 3;
-                final w = (box.maxWidth - Space.s * (cols - 1)) / cols;
-                return Wrap(
-                  spacing: Space.s,
-                  runSpacing: Space.s,
-                  children: [
-                    for (final f in facts)
-                      SizedBox(
-                        width: w,
-                        child: _FactTile(fact: f),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = box.maxWidth >= 900 ? facts.length : 3;
+            final w = (box.maxWidth - Space.s * (cols - 1)) / cols;
+            return Wrap(
+              spacing: Space.s,
+              runSpacing: Space.s,
+              children: [
+                for (final f in facts)
+                  SizedBox(
+                    width: w,
+                    child: _FactTile(fact: f),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );

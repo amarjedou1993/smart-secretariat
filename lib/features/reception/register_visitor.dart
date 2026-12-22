@@ -3,6 +3,8 @@ import '../../core/widgets/office_switch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
@@ -251,21 +253,24 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: Space.s),
-                        TextFormField(
-                          controller: _org,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l.organisationLabel,
-                          ),
-                        ),
-                        const SizedBox(height: Space.m),
-                        TextFormField(
-                          controller: _purpose,
-                          minLines: 1,
-                          maxLines: 3,
-                          decoration: InputDecoration(
-                            labelText: l.purposeLabel,
-                          ),
+                        FieldGroup(
+                          children: [
+                            TextFormField(
+                              controller: _org,
+                              textInputAction: TextInputAction.next,
+                              decoration: InputDecoration(
+                                labelText: l.organisationLabel,
+                              ),
+                            ),
+                            TextFormField(
+                              controller: _purpose,
+                              minLines: 1,
+                              maxLines: 3,
+                              decoration: InputDecoration(
+                                labelText: l.purposeLabel,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     )

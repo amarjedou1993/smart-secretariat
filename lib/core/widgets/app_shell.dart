@@ -2185,88 +2185,73 @@ class _TableFrameState extends State<TableFrame> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Mockup: quiet capital labels on the card, no band.
-                Container(
-                  height: 48,
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    Space.l + Space.s,
-                    Space.sm,
-                    Space.l + Space.s,
-                    0,
-                  ),
-                  child: line([
-                    for (final c in visible)
-                      wrapCell(
-                        c,
-                        Text(
-                          columns[c].label.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Palette.muted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
-                              ),
+                // Phones: the rows speak for themselves.
+                if (box.maxWidth >= 600)
+                  Container(
+                    height: 48,
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.m,
+                      Space.sm,
+                      Space.m,
+                      0,
+                    ),
+                    child: line([
+                      for (final c in visible)
+                        wrapCell(
+                          c,
+                          Text(
+                            columns[c].label.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: Palette.muted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.1,
+                                ),
+                          ),
                         ),
-                      ),
-                  ]),
-                ),
+                    ]),
+                  ),
                 Flexible(
                   child: rowCount == 0 && empty != null
                       ? Padding(
                           padding: const EdgeInsets.all(Space.xl),
                           child: Center(child: empty),
                         )
-                      : Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            Space.s,
-                            0,
-                            Space.s,
-                            Space.s,
-                          ),
-                          // The rows sit together in one soft inner box.
-                          child: Material(
-                            color: Palette.inner,
-                            borderRadius: BorderRadius.circular(Radii.inner),
-                            clipBehavior: Clip.antiAlias,
-                            child: ListView.separated(
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Space.xs,
+                      : Material(
+                          type: MaterialType.transparency,
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: Space.xs,
+                            ),
+                            itemCount: rowCount,
+                            separatorBuilder: (_, _) => Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: Space.m,
                               ),
-                              itemCount: rowCount,
-                              separatorBuilder: (_, _) => Padding(
+                              child: Divider(height: 1, color: Palette.line),
+                            ),
+                            itemBuilder: (context, i) => InkWell(
+                              onTap: onTapRow == null
+                                  ? null
+                                  : () => onTapRow(first + i),
+                              hoverColor: Palette.text.withValues(alpha: .04),
+                              splashColor: Palette.gold.withValues(alpha: .08),
+                              child: Container(
+                                constraints: const BoxConstraints(
+                                  minHeight: 72,
+                                ),
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: Space.l,
+                                  horizontal: Space.m,
+                                  vertical: Space.s,
                                 ),
-                                child: Divider(
-                                  height: 1,
-                                  color: Palette.border,
-                                ),
-                              ),
-                              itemBuilder: (context, i) => InkWell(
-                                onTap: onTapRow == null
-                                    ? null
-                                    : () => onTapRow(first + i),
-                                hoverColor: Palette.text.withValues(alpha: .04),
-                                splashColor: Palette.gold.withValues(
-                                  alpha: .08,
-                                ),
-                                child: Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 72,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: Space.l,
-                                    vertical: Space.s,
-                                  ),
-                                  child: line([
-                                    for (final c in visible)
-                                      wrapCell(c, cell(context, first + i, c)),
-                                  ]),
-                                ),
+                                child: line([
+                                  for (final c in visible)
+                                    wrapCell(c, cell(context, first + i, c)),
+                                ]),
                               ),
                             ),
                           ),

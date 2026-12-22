@@ -19,6 +19,8 @@ import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
+import '../directory/people_pick.dart';
+import '../../core/widgets/segmented.dart';
 import '../reception/reception_ui.dart';
 import '../voice/voice_ui.dart';
 import 'staff_ui.dart';
@@ -1012,52 +1014,28 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
           ),
           const SizedBox(height: Space.m),
           if (!widget.spoken) ...[...written, const SizedBox(height: Space.l)],
-          Text(l.recipients, style: text.labelSmall),
+          Text(l.recipients, style: text.labelMedium),
           const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              for (final p in people)
-                FilterChip(
-                  avatar: GoldAvatar(
-                    initials: p.initials,
-                    size: 24,
-                    photo: photoProvider(p.photoUrl),
-                  ),
-                  label: Text(p.fullName),
-                  selected: _to.contains(p.id),
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _to.contains(p.id) ? Palette.night : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  onSelected: (on) =>
-                      setState(() => on ? _to.add(p.id) : _to.remove(p.id)),
-                ),
-            ],
+          PeoplePick(
+            people: people,
+            selected: _to,
+            onToggle: (p) => setState(
+              () => _to.contains(p.id) ? _to.remove(p.id) : _to.add(p.id),
+            ),
           ),
           const SizedBox(height: Space.l),
-          Text(l.priorityLabel, style: text.labelSmall),
+          Text(l.priorityLabel, style: text.labelMedium),
           const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            children: [
+          Segmented<InstructionPriority>(
+            value: _priority,
+            onChanged: (v) => setState(() => _priority = v),
+            segments: [
               for (final p in InstructionPriority.values)
-                ChoiceChip(
-                  label: Text(priorityName(l, p)),
-                  selected: _priority == p,
-                  showCheckmark: false,
-                  labelStyle: TextStyle(
-                    color: _priority == p ? Palette.night : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  onSelected: (_) => setState(() => _priority = p),
-                ),
+                Segment(p, priorityName(l, p)),
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.dueDate, style: text.labelSmall),
+          Text(l.dueDate, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Align(
             alignment: AlignmentDirectional.centerStart,

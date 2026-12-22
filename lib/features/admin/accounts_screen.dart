@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
@@ -654,32 +656,35 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                     : null,
               )
             else ...[
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(labelText: l.displayNameLabel),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? l.errDisplayName : null,
-              ),
-              const SizedBox(height: Space.m),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autocorrect: false,
-                decoration: InputDecoration(labelText: l.emailLabel),
-                validator: (v) => emailError(l, v),
-              ),
-              const SizedBox(height: Space.m),
-              TextFormField(
-                controller: _password,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l.temporaryPasswordLabel,
-                ),
-                validator: (v) => (v == null || v.isEmpty)
-                    ? l.errPasswordEmpty
-                    : v.length < 8
-                    ? l.weakPassword
-                    : null,
+              FieldGroup(
+                children: [
+                  TextFormField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l.displayNameLabel),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? l.errDisplayName
+                        : null,
+                  ),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    decoration: InputDecoration(labelText: l.emailLabel),
+                    validator: (v) => emailError(l, v),
+                  ),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: l.temporaryPasswordLabel,
+                    ),
+                    validator: (v) => (v == null || v.isEmpty)
+                        ? l.errPasswordEmpty
+                        : v.length < 8
+                        ? l.weakPassword
+                        : null,
+                  ),
+                ],
               ),
             ],
             if (_error != null) ...[

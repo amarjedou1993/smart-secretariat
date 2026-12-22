@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import 'package:go_router/go_router.dart';
 
 import '../../app/admin.dart';
@@ -474,23 +476,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: l.settingsMinistry,
               hint: l.settingsMinistryHint,
               children: [
-                TextField(
-                  controller: _fr,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: l.ministryFrLabel,
-                    errorText: frMissing ? l.errMinistryName : null,
-                  ),
-                ),
-                const SizedBox(height: Space.m),
-                TextField(
-                  controller: _ar,
-                  onChanged: (_) => setState(() {}),
-                  textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(
-                    labelText: l.ministryArLabel,
-                    errorText: arMissing ? l.errMinistryName : null,
-                  ),
+                FieldGroup(
+                  children: [
+                    TextField(
+                      controller: _fr,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        labelText: l.ministryFrLabel,
+                        errorText: frMissing ? l.errMinistryName : null,
+                      ),
+                    ),
+                    TextField(
+                      controller: _ar,
+                      onChanged: (_) => setState(() {}),
+                      textDirection: TextDirection.rtl,
+                      decoration: InputDecoration(
+                        labelText: l.ministryArLabel,
+                        errorText: arMissing ? l.errMinistryName : null,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -499,7 +504,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: PhosphorIconsBold.usersFour,
               title: l.settingsMeetings,
               children: [
-                Text(l.roomsLabel, style: text.labelSmall),
+                Text(l.roomsLabel, style: text.labelMedium),
                 Text(l.roomsHint, style: text.bodySmall),
                 const SizedBox(height: Space.sm),
                 Wrap(
@@ -539,7 +544,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Text(l.reminderLabel, style: text.labelSmall),
+                Text(l.reminderLabel, style: text.labelMedium),
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,

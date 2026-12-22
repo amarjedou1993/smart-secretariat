@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/boxes.dart';
+
 import '../../app/admin.dart';
 import '../../app/meetings.dart';
 import '../../app/providers.dart';
@@ -23,6 +25,7 @@ import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
+import '../directory/people_pick.dart';
 import '../organs/organs_ui.dart';
 import '../reception/reception_ui.dart';
 import '../protocol/protocol_ui.dart';
@@ -1128,7 +1131,6 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
   late int _minutes = widget.existing?.minutes ?? 60;
   late bool _urgent = widget.existing?.urgent ?? false;
   late bool _speech = widget.existing?.speechWanted ?? false;
-  String _query = '';
   late DateTime _start = widget.existing?.start ?? _defaultStart();
   bool _busy = false;
   bool _tried = false;
@@ -1232,7 +1234,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           ),
           const SizedBox(height: Space.m),
           // When: one chip opens the date and time picker.
-          Text(l.meetingWhen, style: text.labelSmall),
+          Text(l.meetingWhen, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -1255,7 +1257,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             ),
           ),
           const SizedBox(height: Space.m),
-          Text(l.durationLabel, style: text.labelSmall),
+          Text(l.durationLabel, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
@@ -1278,45 +1280,18 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           const SizedBox(height: Space.l),
           Row(
             children: [
-              Text(l.participants, style: text.labelSmall),
+              Text(l.participants, style: text.labelMedium),
               const SizedBox(width: Space.s),
-              Text('${_to.length}', style: text.labelSmall),
+              Text('${_to.length}', style: text.labelMedium),
             ],
           ),
           const SizedBox(height: Space.s),
-          if (people.length > 10) ...[
-            TextField(
-              onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              decoration: InputDecoration(
-                hintText: l.searchHint,
-                isDense: true,
-                prefixIcon: const Icon(
-                  PhosphorIconsBold.magnifyingGlass,
-                  size: 20,
-                ),
-              ),
+          PeoplePick(
+            people: people,
+            selected: _to,
+            onToggle: (p) => setState(
+              () => _to.contains(p.id) ? _to.remove(p.id) : _to.add(p.id),
             ),
-            const SizedBox(height: Space.sm),
-          ],
-          Wrap(
-            spacing: Space.s,
-            runSpacing: Space.s,
-            children: [
-              for (final p in people)
-                if (_query.isEmpty ||
-                    _to.contains(p.id) ||
-                    '${p.fullName} ${p.titleFr} ${p.titleAr}'
-                        .toLowerCase()
-                        .contains(_query))
-                  PersonPick(
-                    person: p,
-                    selected: _to.contains(p.id),
-                    onTap: () => setState(
-                      () =>
-                          _to.contains(p.id) ? _to.remove(p.id) : _to.add(p.id),
-                    ),
-                  ),
-            ],
           ),
           if (_tried && nobody) ...[
             const SizedBox(height: Space.s),
@@ -1327,7 +1302,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           ],
           if (organs.isNotEmpty) ...[
             const SizedBox(height: Space.l),
-            Text(l.bodiesLabel, style: text.labelSmall),
+            Text(l.bodiesLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
@@ -1375,7 +1350,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             ),
           ],
           const SizedBox(height: Space.l),
-          Text(l.outsideGuests, style: text.labelSmall),
+          Text(l.outsideGuests, style: text.labelMedium),
           Text(l.outsideHint, style: text.bodySmall),
           const SizedBox(height: Space.s),
           for (final g in _guests)
@@ -1517,38 +1492,41 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextField(
-            controller: _text,
-            autofocus: true,
-            minLines: 2,
-            maxLines: 4,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l.decisionText,
-              errorText: _tried && empty ? l.errDecisionText : null,
-            ),
-          ),
-          const SizedBox(height: Space.m),
-          AppSelect<String?>(
-            label: l.decisionOwner,
-            initialValue: _personId,
-            icon: PhosphorIconsBold.userCircle,
-            searchHint: l.searchHint,
-            options: [
-              SelectOption(value: null, label: l.noneOption),
-              for (final p in people)
-                SelectOption(
-                  value: p.id,
-                  label: p.fullName,
-                  subtitle: ar ? p.titleAr : p.titleFr,
-                  leading: GoldAvatar(
-                    initials: p.initials,
-                    size: 32,
-                    photo: photoProvider(p.photoUrl),
-                  ),
+          FieldGroup(
+            children: [
+              TextField(
+                controller: _text,
+                autofocus: true,
+                minLines: 2,
+                maxLines: 4,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l.decisionText,
+                  errorText: _tried && empty ? l.errDecisionText : null,
                 ),
+              ),
+              AppSelect<String?>(
+                label: l.decisionOwner,
+                initialValue: _personId,
+                icon: PhosphorIconsBold.userCircle,
+                searchHint: l.searchHint,
+                options: [
+                  SelectOption(value: null, label: l.noneOption),
+                  for (final p in people)
+                    SelectOption(
+                      value: p.id,
+                      label: p.fullName,
+                      subtitle: ar ? p.titleAr : p.titleFr,
+                      leading: GoldAvatar(
+                        initials: p.initials,
+                        size: 32,
+                        photo: photoProvider(p.photoUrl),
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _personId = v),
+              ),
             ],
-            onChanged: (v) => setState(() => _personId = v),
           ),
           AnimatedSize(
             duration: const Duration(milliseconds: 220),
@@ -1643,83 +1621,6 @@ class MyMeetings extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A person to invite: portrait and name, gold when chosen.
-class PersonPick extends StatelessWidget {
-  const PersonPick({
-    super.key,
-    required this.person,
-    required this.selected,
-    required this.onTap,
-  });
-  final Person person;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: Pressable(
-        radius: Radii.chip,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            Space.xs,
-            Space.xs,
-            Space.sm,
-            Space.xs,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? Palette.gold : Palette.surfaceHigh,
-            borderRadius: BorderRadius.circular(Radii.chip),
-            border: Border.all(color: selected ? Palette.gold : Palette.stroke),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GoldAvatar(
-                initials: person.initials,
-                size: 28,
-                photo: photoProvider(person.photoUrl),
-              ),
-              const SizedBox(width: Space.s),
-              Flexible(
-                child: NameText(
-                  person.fullName,
-                  style: text.labelLarge?.copyWith(
-                    color: selected ? Palette.night : Palette.text,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                child: selected
-                    ? Padding(
-                        padding: EdgeInsetsDirectional.only(start: Space.xs),
-                        child: Icon(
-                          PhosphorIconsBold.check,
-                          size: 14,
-                          color: Palette.night,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

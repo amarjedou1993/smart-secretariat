@@ -136,7 +136,12 @@ class _Queue extends ConsumerWidget {
           if (header)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(bottom: Space.m),
+                padding: const EdgeInsets.fromLTRB(
+                  Space.m,
+                  0,
+                  Space.m,
+                  Space.xs,
+                ),
                 child: SectionHeading(
                   tone: BoxTone.waiting,
                   icon: PhosphorIconsFill.armchair,
@@ -417,16 +422,7 @@ class VisitCard extends ConsumerWidget {
             container: true,
             label: '${l.queuePosition(position)}, ${v.visitorName}',
             child: Container(
-              // Mockup: the next visitor in a white box with a thin
-              // amber frame; the others in soft grey rows, no frame.
-              decoration: first
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(Radii.inner),
-                      color: Palette.card,
-                      border: Border.all(color: Palette.accent, width: 1.5),
-                      boxShadow: Elevation.inner,
-                    )
-                  : cardDecoration(context),
+              decoration: cardDecoration(context),
               clipBehavior: Clip.antiAlias,
               child: LayoutBuilder(
                 builder: (context, box) {
@@ -880,13 +876,13 @@ class _Position extends StatelessWidget {
 
 Widget _queueBox(BuildContext context, List<Widget> slivers) {
   if (!lookBoxed) return SliverMainAxisGroup(slivers: slivers);
-  final pad = MediaQuery.sizeOf(context).width < 600 ? Space.s : Space.m;
   return DecoratedSliver(
     decoration: cardDecoration(context),
     sliver: SliverPadding(
-      padding: EdgeInsets.fromLTRB(pad, pad + Space.xs, pad, 0),
+      padding: const EdgeInsets.only(top: Space.m, bottom: Space.xs),
       sliver: BoxLevel(
         level: BoxLevel.of(context) + 1,
+        rows: true,
         child: SliverMainAxisGroup(slivers: slivers),
       ),
     ),
@@ -1197,6 +1193,7 @@ class _Received extends ConsumerWidget {
     final received = visits.where((v) => v.status == VisitStatus.done).length;
 
     return BoxSection(
+      rows: true,
       heading: SectionHeading(
         label: l.receivedToday,
         count: received,
@@ -1234,7 +1231,8 @@ class _Received extends ConsumerWidget {
                 items: visits,
                 builder: (context, _, i) => Column(
                   children: [
-                    if (i > 0) Divider(height: 1, color: Palette.line),
+                    if (i > 0)
+                      Divider(height: 1, color: Palette.line, indent: Space.m),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: Space.m,
@@ -1321,6 +1319,7 @@ class _Expected extends ConsumerWidget {
     }
 
     return BoxSection(
+      rows: true,
       heading: SectionHeading(
         label: l.expectedToday,
         count: next.length,
@@ -1342,7 +1341,12 @@ class _Expected extends ConsumerWidget {
                 : Column(
                     children: [
                       for (var i = 0; i < next.length && i < 6; i++) ...[
-                        if (i > 0) Divider(height: 1, color: Palette.line),
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            color: Palette.line,
+                            indent: Space.m,
+                          ),
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: Space.m,

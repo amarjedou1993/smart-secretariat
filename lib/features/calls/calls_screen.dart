@@ -58,6 +58,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
     final calls = ref.watch(myCallsProvider).value ?? const <VoiceCall>[];
     final canCall = user != null && canPlaceCalls(user.role);
 
+    final phone = MediaQuery.sizeOf(context).width < 600;
     return AppShell(
       location: '/calls',
       title: l.navCalls,
@@ -67,46 +68,68 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
         children: [
           if (canCall) ...[
             BoxSection(
+              rows: true,
               heading: SectionHeading(
                 label: l.callsQuick,
                 tone: BoxTone.people,
                 icon: PhosphorIconsFill.phone,
               ),
               footer: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  top: Space.s,
-                  start: Space.xs,
-                ),
+                padding: phone
+                    ? const EdgeInsets.fromLTRB(
+                        Space.m,
+                        Space.s,
+                        Space.m,
+                        Space.sm,
+                      )
+                    : const EdgeInsetsDirectional.only(
+                        top: Space.s,
+                        start: Space.xs,
+                      ),
                 child: Text(
                   l.callsHint,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
-              // A grid that fills the width: two across on a phone, up to
-              // four on a wide page.
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final cols = (box.maxWidth / 220).floor().clamp(2, 4);
-                  final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-                  return Wrap(
-                    spacing: Space.m,
-                    runSpacing: Space.m,
-                    children: [
-                      for (final (i, (line, name, _)) in quick.indexed)
-                        SizedBox(
-                          width: w,
-                          child: Reveal(
+              // Phones: one line per person, as in Apple's Phone. Wider: a
+              // grid that fills the width, up to four across.
+              child: phone
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, (line, name, _)) in quick.indexed)
+                          GroupedItem(
                             index: i,
-                            child: _QuickLine(
+                            child: _QuickRow(
                               line: line,
                               name: lineName(l, line, name),
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
+                      ],
+                    )
+                  : LayoutBuilder(
+                      builder: (context, box) {
+                        final cols = (box.maxWidth / 220).floor().clamp(2, 4);
+                        final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
+                        return Wrap(
+                          spacing: Space.m,
+                          runSpacing: Space.m,
+                          children: [
+                            for (final (i, (line, name, _)) in quick.indexed)
+                              SizedBox(
+                                width: w,
+                                child: Reveal(
+                                  index: i,
+                                  child: _QuickLine(
+                                    line: line,
+                                    name: lineName(l, line, name),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
             ),
             SizedBox(height: lookBoxed ? Space.l : Space.xl2),
           ],
@@ -215,6 +238,65 @@ class _QuickLine extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A person one tap away, on a phone: portrait, name, green call button.
+class _QuickRow extends ConsumerWidget {
+  const _QuickRow({required this.line, required this.name});
+  final String line;
+  final String name;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return Pressable(
+      radius: Radii.inner,
+      semanticLabel: '${l.callAction} · $name',
+      onTap: () => ref
+          .read(callControllerProvider.notifier)
+          .call(line: line, name: name),
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: Space.sm,
+          ),
+          child: Row(
+            children: [
+              LineAvatar(line: line, name: name, size: 48),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: NameText(
+                  name,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.text,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Palette.okSoft,
+                ),
+                child: Icon(
+                  PhosphorIconsFill.phone,
+                  size: 20,
+                  color: Palette.ok,
                 ),
               ),
             ],
