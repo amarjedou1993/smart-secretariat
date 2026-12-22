@@ -170,7 +170,7 @@ void main() {
         );
     await tester.pump(const Duration(milliseconds: 500));
     expect(announcer.spoken.last, 'fr:folder_very_urgent');
-    expect(findText('PARAPHEUR TRÈS URGENT'), findsOneWidget);
+    expect(findText('Parapheur très urgent'), findsOneWidget);
     await tester.pump(const Duration(seconds: 41));
     await tester.pumpAndSettle();
   });

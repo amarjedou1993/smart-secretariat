@@ -3305,7 +3305,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get callHangUp => 'إنهاء';
 
   @override
-  String get callMute => 'كتم';
+  String get callKeypad => 'لوحة الأرقام';
+
+  @override
+  String get callKeypadHint => 'الرقم الداخلي أو الاسم';
+
+  @override
+  String get callKeypadNone => 'لا يوجد رقم داخلي بهذا الرقم';
+
+  @override
+  String get callMute => 'كتم الميكروفون';
 
   @override
   String get callSpeaker => 'مكبر الصوت';

@@ -5717,10 +5717,28 @@ abstract class AppLocalizations {
   /// **'Raccrocher'**
   String get callHangUp;
 
+  /// No description provided for @callKeypad.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clavier'**
+  String get callKeypad;
+
+  /// No description provided for @callKeypadHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poste ou nom'**
+  String get callKeypadHint;
+
+  /// No description provided for @callKeypadNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun poste à ce numéro'**
+  String get callKeypadNone;
+
   /// No description provided for @callMute.
   ///
   /// In fr, this message translates to:
-  /// **'Muet'**
+  /// **'Couper le micro'**
   String get callMute;
 
   /// No description provided for @callSpeaker.

@@ -15,6 +15,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
 import 'call_ui.dart';
+import 'keypad.dart';
 
 /// « Appels »: the cabinet's lines in one tap, and the calls of the week.
 class CallsScreen extends ConsumerStatefulWidget {
@@ -25,6 +26,8 @@ class CallsScreen extends ConsumerStatefulWidget {
 }
 
 class _CallsScreenState extends ConsumerState<CallsScreen> {
+  bool _keypad = false;
+
   @override
   void initState() {
     super.initState();
@@ -67,83 +70,105 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           if (canCall) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Segmented<bool>(
+                  value: _keypad,
+                  onChanged: (v) => setState(() => _keypad = v),
+                  segments: [
+                    Segment(false, l.navCalls, icon: AppIcons.phone),
+                    Segment(true, l.callKeypad, icon: AppIcons.keypad),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.l),
+          ],
+          if (_keypad && canCall)
+            const CallKeypad()
+          else ...[
+            if (canCall) ...[
+              BoxSection(
+                rows: true,
+                heading: SectionHeading(
+                  label: l.callsQuick,
+                  tone: BoxTone.people,
+                  icon: AppIconsFill.phone,
+                ),
+                note: l.callsHint,
+                // Phones: one line per person, as in Apple's Phone. Wider: a
+                // grid that fills the width, up to four across.
+                child: phone
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final (i, (line, name, _)) in quick.indexed)
+                            GroupedItem(
+                              index: i,
+                              child: _QuickRow(
+                                line: line,
+                                name: lineName(l, line, name),
+                              ),
+                            ),
+                        ],
+                      )
+                    : LayoutBuilder(
+                        builder: (context, box) {
+                          final cols = (box.maxWidth / 220).floor().clamp(2, 4);
+                          final w =
+                              (box.maxWidth - Space.m * (cols - 1)) / cols;
+                          return Wrap(
+                            spacing: Space.m,
+                            runSpacing: Space.m,
+                            children: [
+                              for (final (i, (line, name, _)) in quick.indexed)
+                                SizedBox(
+                                  width: w,
+                                  child: Reveal(
+                                    index: i,
+                                    child: _QuickLine(
+                                      line: line,
+                                      name: lineName(l, line, name),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+              ),
+              SizedBox(height: lookBoxed ? Space.l : Space.xl2),
+            ],
             BoxSection(
               rows: true,
               heading: SectionHeading(
-                label: l.callsQuick,
-                tone: BoxTone.people,
-                icon: AppIconsFill.phone,
+                label: l.callsRecent,
+                count: calls.length,
+                tone: BoxTone.progress,
+                icon: AppIconsFill.clock,
               ),
-              note: l.callsHint,
-              // Phones: one line per person, as in Apple's Phone. Wider: a
-              // grid that fills the width, up to four across.
-              child: phone
-                  ? Column(
+              child: calls.isEmpty
+                  ? EmptyState(
+                      icon: AppIcons.phone,
+                      message: l.callsEmpty,
+                      art: EmptyArt.night,
+                    )
+                  : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final (i, (line, name, _)) in quick.indexed)
+                        for (final (i, c) in calls.indexed)
                           GroupedItem(
                             index: i,
-                            child: _QuickRow(
-                              line: line,
-                              name: lineName(l, line, name),
-                            ),
+                            gap: Space.s,
+                            gapAbove: true,
+                            child: _CallRow(call: c, mine: mine),
                           ),
                       ],
-                    )
-                  : LayoutBuilder(
-                      builder: (context, box) {
-                        final cols = (box.maxWidth / 220).floor().clamp(2, 4);
-                        final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-                        return Wrap(
-                          spacing: Space.m,
-                          runSpacing: Space.m,
-                          children: [
-                            for (final (i, (line, name, _)) in quick.indexed)
-                              SizedBox(
-                                width: w,
-                                child: Reveal(
-                                  index: i,
-                                  child: _QuickLine(
-                                    line: line,
-                                    name: lineName(l, line, name),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
                     ),
             ),
-            SizedBox(height: lookBoxed ? Space.l : Space.xl2),
           ],
-          BoxSection(
-            rows: true,
-            heading: SectionHeading(
-              label: l.callsRecent,
-              count: calls.length,
-              tone: BoxTone.progress,
-              icon: AppIconsFill.clock,
-            ),
-            child: calls.isEmpty
-                ? EmptyState(
-                    icon: AppIcons.phone,
-                    message: l.callsEmpty,
-                    art: EmptyArt.night,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, c) in calls.indexed)
-                        GroupedItem(
-                          index: i,
-                          gap: Space.s,
-                          gapAbove: true,
-                          child: _CallRow(call: c, mine: mine),
-                        ),
-                    ],
-                  ),
-          ),
         ],
       ),
     );

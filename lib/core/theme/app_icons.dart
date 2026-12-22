@@ -29,6 +29,7 @@ abstract final class AppIcons {
   static const arrowsDownUp = IconData(0xf51f, fontFamily: 'CupertinoIcons');
   static const arrowsIn = IconData(0xf37d, fontFamily: 'CupertinoIcons');
   static const arrowsVertical = IconData(0xf52a, fontFamily: 'CupertinoIcons');
+  static const keypad = IconData(0xf5ed, fontFamily: 'CupertinoIcons');
   static const backspace = IconData(0xf621, fontFamily: 'CupertinoIcons');
   static const bank = IconData(0xe0b4, fontFamily: 'Phosphor');
   static const bell = IconData(0xf3e1, fontFamily: 'CupertinoIcons');

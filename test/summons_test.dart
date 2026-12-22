@@ -87,7 +87,7 @@ void main() {
         .setStatus(sent.single.id, SummonStatus.coming, at: _clock);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(findText('Réponse à la convocation'.toUpperCase()), findsOneWidget);
+    expect(findText('Réponse à la convocation'), findsOneWidget);
     expect(announcer.chimes, greaterThan(0));
     await tester.tap(findText('Marquer arrivé'));
     await tester.pump(const Duration(seconds: 11));

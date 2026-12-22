@@ -120,10 +120,7 @@ void main() {
     ]);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(
-      findText('Nouvelle instruction du Ministre'.toUpperCase()),
-      findsOneWidget,
-    );
+    expect(findText('Nouvelle instruction du Ministre'), findsOneWidget);
     expect(announcer.chimes, greaterThan(0));
     await tester.pump(const Duration(seconds: 21));
     await tester.pumpAndSettle();

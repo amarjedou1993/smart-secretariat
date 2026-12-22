@@ -121,7 +121,7 @@ void main() {
         );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(findText('Invitation à une réunion'.toUpperCase()), findsOneWidget);
+    expect(findText('Invitation à une réunion'), findsOneWidget);
     expect(announcer.chimes, greaterThan(0));
     await tester.pump(const Duration(seconds: 21));
     await tester.pumpAndSettle();
@@ -253,10 +253,7 @@ void main() {
         );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(
-      findText('Demande de réunion urgente'.toUpperCase()),
-      findsOneWidget,
-    );
+    expect(findText('Demande de réunion urgente'), findsOneWidget);
     expect(announcer.spoken, isNotEmpty);
     await tester.pump(const Duration(seconds: 41));
     await tester.pumpAndSettle();

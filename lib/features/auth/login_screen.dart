@@ -12,6 +12,7 @@ import 'server_address_sheet.dart' show showServerAddress;
 import '../../core/theme/tokens.dart';
 import '../../core/validation.dart';
 import '../../core/widgets/app_shell.dart' show LookButton;
+import '../../core/widgets/keypad.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
@@ -771,14 +772,10 @@ class _PinPadState extends ConsumerState<PinPad>
                 crossAxisSpacing: 28,
                 children: [
                   for (final d in ['1', '2', '3', '4', '5', '6', '7', '8', '9'])
-                    _Key(label: d, onTap: () => _type(d)),
+                    PadKey(d, onTap: () => _type(d)),
                   const SizedBox.shrink(),
-                  _Key(label: '0', onTap: () => _type('0')),
-                  _Key(
-                    icon: AppIcons.backspace,
-                    semantic: l.deletePinDigit,
-                    onTap: _erase,
-                  ),
+                  PadKey('0', onTap: () => _type('0')),
+                  _EraseKey(label: l.deletePinDigit, onTap: _erase),
                 ],
               ),
             ),
@@ -806,54 +803,22 @@ class _PinPadState extends ConsumerState<PinPad>
   }
 }
 
-class _Key extends StatelessWidget {
-  const _Key({this.label, this.icon, this.semantic, required this.onTap});
-
-  final String? label;
-  final IconData? icon;
-  final String? semantic;
+/// The erase key beside the digits.
+class _EraseKey extends StatelessWidget {
+  const _EraseKey({required this.label, required this.onTap});
+  final String label;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final isDigit = label != null;
-    return Semantics(
-      button: true,
-      label: semantic ?? label,
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: Container(
-            // Like the iPhone's passcode keys: plain discs, no frame.
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: !isDigit
-                  ? null
-                  : Scheme.current.isDark
-                  ? Palette.inner
-                  : Palette.card,
-            ),
-            alignment: Alignment.center,
-            child: isDigit
-                ? Text(
-                    label!,
-                    style: TextStyle(
-                      fontFamily: Fonts.sans,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w500,
-                      color: Palette.text,
-                      fontFeatures: [FontFeature.liningFigures()],
-                    ),
-                  )
-                : Icon(icon, color: Palette.muted, size: 22),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: InkResponse(
+      onTap: onTap,
+      child: Icon(AppIcons.backspace, color: Palette.text, size: 26),
+    ),
+  );
 }
 
 /// E-mail and password, for the web dashboard.

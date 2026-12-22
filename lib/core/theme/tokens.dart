@@ -64,6 +64,28 @@ abstract final class Palette {
   /// day and by night, as on an iPhone.
   static Color get redFill => _s.redFill;
   static Color get onRed => const Color(0xFFFFFFFF);
+
+  /// The call screen: the same warm, blurred dark by day and by night, as on
+  /// an iPhone, with white words and glass keys.
+  static const callTop = [Color(0xFF5E4335), Color(0xFF5A5243)];
+  static const callBottom = [Color(0xFF3F3B36), Color(0xFF50361F)];
+  static const callGlow = Color(0xFF713C2B);
+  static const callLight = Color(0xFF735640);
+  static const callText = Color(0xFFFFFFFF);
+  static const callSoft = Color(0xD9FFFFFF);
+  static const callKey = Color(0x29FFFFFF);
+  static const callRim = Color(0x4DFFFFFF);
+
+  /// A key switched on: white, with a dark icon.
+  static const callKeyOn = Color(0xFFFFFFFF);
+  static const callOnKey = Color(0xFF1C1C1E);
+
+  /// Apple's green for answering and calling, in its darker, legible cut.
+  static const callGreen = Color(0xFF248A3D);
+
+  /// The call reduced to a black island at the top, its time in green.
+  static const island = Color(0xFF000000);
+  static const islandGreen = Color(0xFF30D158);
   static Color get ink => lookBlue ? _s.tintFill : _s.ink;
   static Color get onInk => lookBlue ? const Color(0xFFFFFFFF) : _s.onInk;
 
