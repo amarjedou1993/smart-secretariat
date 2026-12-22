@@ -3,10 +3,16 @@ package mr.smartsecretariat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.http.WebSocketHandshakeException;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import mr.smartsecretariat.live.Changed;
+import mr.smartsecretariat.security.Office;
 import org.junit.jupiter.api.Test;
 
 class LiveTest extends ApiTest {
@@ -54,6 +60,32 @@ class LiveTest extends ApiTest {
     try (var live = desk.live()) {
       desk.post("/api/auth/logout").ok();
       assertThat(live.closed.poll(5, TimeUnit.SECONDS)).isEqualTo(4401);
+    }
+  }
+
+  @Test
+  void aFrozenTabletHoldsNobody() throws Exception {
+    var desk = as(DESK);
+    try (var frozen = new Socket();
+        var ignored = as(SG).live()) {
+      frozen.setReceiveBufferSize(2048);
+      frozen.connect(new InetSocketAddress("localhost", port));
+      frozen
+          .getOutputStream()
+          .write(
+              ("GET /api/live HTTP/1.1\r\nHost: localhost:" + port + "\r\nAuthorization: Bearer "
+                      + desk.token + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                      + "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n")
+                  .getBytes(StandardCharsets.US_ASCII));
+      assertThat(frozen.getInputStream().read()).isEqualTo('H');
+      // Enough news to fill what lies between the server and the tablet.
+      var start = System.nanoTime();
+      for (int i = 0; i < 60_000; i++) {
+        context.publishEvent(Changed.forCabinet("load", Office.minister, "x".repeat(200)));
+      }
+      assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(4));
+      desk.post("/api/visits", visitor("minister", "Après", "vip")).ok();
+      assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(8));
     }
   }
 

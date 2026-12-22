@@ -1,10 +1,14 @@
 package mr.smartsecretariat.live;
 
+import jakarta.annotation.PreDestroy;
+import jakarta.websocket.Session;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import mr.smartsecretariat.common.ServerSettings;
 import mr.smartsecretariat.security.Sessions;
@@ -28,6 +32,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
+import org.springframework.web.socket.adapter.NativeWebSocketSession;
 import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import org.springframework.web.socket.server.HandshakeInterceptor;
@@ -43,6 +48,10 @@ public class LiveHub extends TextWebSocketHandler {
   private record Client(WebSocketSession socket, User user) {}
 
   private final Map<String, Client> clients = new ConcurrentHashMap<>();
+  // Nobody's action waits for the news to reach others: a frozen tablet on the
+  // network would otherwise hold the secretary's tap until it is given up.
+  private final ExecutorService sending =
+      Executors.newFixedThreadPool(16, Thread.ofPlatform().name("live-", 1).daemon().factory());
   private final JsonMapper json;
   private final Sessions sessions;
 
@@ -55,6 +64,10 @@ public class LiveHub extends TextWebSocketHandler {
   public void afterConnectionEstablished(WebSocketSession socket) throws IOException {
     var user = (User) socket.getAttributes().get(USER);
     // A slow device is dropped (and reconnects) instead of holding the others.
+    if (socket instanceof NativeWebSocketSession n
+        && n.getNativeSession() instanceof Session tomcat) {
+      tomcat.getUserProperties().put("org.apache.tomcat.websocket.BLOCKING_SEND_TIMEOUT", 5_000L);
+    }
     var safe = new ConcurrentWebSocketSessionDecorator(socket, 5_000, 64 * 1024);
     clients.put(socket.getId(), new Client(safe, user));
     // The session may have ended between the handshake and now.
@@ -84,14 +97,14 @@ public class LiveHub extends TextWebSocketHandler {
     var message = new TextMessage(json.writeValueAsString(body));
     clients.values().stream()
         .filter(k -> c.audience().test(k.user))
-        .forEach(k -> send(k, message));
+        .forEach(k -> sending.execute(() -> send(k, message)));
   }
 
   @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
   public void ended(Sessions.Ended e) {
     clients.values().stream()
         .filter(k -> e.sessionIds().contains(k.user.sessionId()))
-        .forEach(k -> close(k, SIGNED_OUT));
+        .forEach(k -> sending.execute(() -> close(k, SIGNED_OUT)));
   }
 
   /**
@@ -103,16 +116,21 @@ public class LiveHub extends TextWebSocketHandler {
     for (var k : List.copyOf(clients.values())) {
       var user = sessions.findById(k.user.sessionId());
       if (user.isEmpty()) {
-        close(k, SIGNED_OUT);
+        sending.execute(() -> close(k, SIGNED_OUT));
       } else if (!user.get().equals(k.user)) {
-        close(k, CloseStatus.SERVICE_RESTARTED);
+        sending.execute(() -> close(k, CloseStatus.SERVICE_RESTARTED));
       } else {
         // An office tablet stays signed in while it is on; a browser left
         // open does not, it needs someone using it.
         if (k.user.deviceId() != null) sessions.touch(k.user.sessionId());
-        send(k, new PingMessage());
+        sending.execute(() -> send(k, new PingMessage()));
       }
     }
+  }
+
+  @PreDestroy
+  void stop() {
+    sending.shutdown();
   }
 
   private void send(Client k, WebSocketMessage<?> message) {

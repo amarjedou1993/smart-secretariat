@@ -129,9 +129,59 @@ After a wanted change: `./mvnw test -Dtest=OpenApiTest -Dopenapi.write=true`.
 | `SMARTSEC_ALLOWED_ORIGINS` | Only if the web app is served from another address |
 | `SMARTSEC_FORWARD_HEADERS` | `native`, only behind a reverse proxy |
 
+## Backups
+
+Everything is in PostgreSQL: records, pictures, speeches, voice notes, audit
+log. `ops/backup.sh` copies it, reads the copy back, encrypts it and keeps every
+backup of 30 days, then one a month for 12 months. Needs `age` and the PostgreSQL
+tools (Ubuntu: `apt install age postgresql-client`).
+
+1. **On another computer than the server:** `age-keygen -o ministry-backup.key`.
+   Keep two copies of this file in two safes. Without it no backup can be opened.
+2. **On the server:** put this folder in `/opt/smartsec/ops`, and in
+   `/etc/smartsec/backup.env` (readable by root only):
+
+   ```sh
+   BACKUP_DIR=/var/backups/smartsec
+   # Another disk or machine:
+   BACKUP_COPY_DIR=/mnt/backup-disk/smartsec
+   # The PUBLIC key:
+   BACKUP_KEY=age1...
+   ```
+   Both folders must exist and belong to `postgres`. Then install
+   `ops/smartsec-backup.service` and `.timer` (twice a day: at most one working
+   half-day is lost).
+3. **Every month:** `ops/restore.sh --check BACKUP ministry-backup.key`, as
+   `postgres`. It restores the backup beside the real database and removes it.
+   A backup that was never restored is only a hope. `last-success` in the backup
+   folder says when the last good one was made.
+4. **After an accident:** stop the server, then `ops/restore.sh --replace BACKUP
+   ministry-backup.key`. The damaged database is renamed, not erased. Everyone
+   signs in again. Remove again any account or tablet removed since the backup.
+
+The `SMARTSEC_PEPPER` is not in the backups, on purpose. Keep it in the safe too:
+without it a restored server knows everyone but accepts no password or PIN.
+
+`ops/test.sh` proves all of this on a throwaway copy of `PGDATABASE`.
+
+## Many people at once
+
+`ops/load/load.mjs` plays 200 people on a demo server, `ops/load/data.sql` first
+adds three busy years of records and 500 agents (database for tests only):
+
+```sh
+psql smartsec_load -f ops/load/data.sql && node ops/load/load.mjs
+```
+
+On 4 shared cores with 1 GB for Java (December 2026): two changes a second and
+all 200 screens reading them again, 95 % of the answers under 0.12 s, and a tap
+shown on another screen within 0.1 s. When all 200 sign in within the same second
+the last one waits 8 s: checking a password is slow on purpose, and a tablet
+does it rarely.
+
 ## Left for when the ministry's machine is known
 
 HTTPS certificate (required: browsers only allow the microphone and secure
-cookies over HTTPS), installation as a service, backups and their restore test,
+cookies over HTTPS), installation as a service, the second backup disk,
 a separate PostgreSQL role that cannot alter the audit table, and moving the
-Android app from Firebase to this API.
+data from Firebase.
