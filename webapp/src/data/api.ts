@@ -6,20 +6,28 @@ import type {
   AppUser,
   AudienceRequest,
   AuditEntry,
+  CallSide,
+  CallStatus,
   Device,
   Directorate,
   Instruction,
   Meeting,
+  MeetingGuest,
+  MeetingResponse,
   Notice,
   OfficeId,
   Organ,
   Person,
+  PhotoRequest,
   Presence,
   Role,
   SignFolder,
   StaffCategory,
+  Summon,
+  SummonUrgency,
   Visit,
   VisitorCategory,
+  VoiceCall,
   FolderPriority,
 } from './models';
 
@@ -90,6 +98,62 @@ export interface AccountDraft {
   /** Tablets. */
   pin: string;
 }
+export interface InstructionDraft {
+  /** One record each, so everyone moves their own forward. */
+  to: Person[];
+  title: string;
+  details?: string;
+  priority: Instruction['priority'];
+  dueAt: Date | null;
+}
+
+export interface MeetingDraft {
+  title: string;
+  agenda: string;
+  location: string;
+  start: Date;
+  minutes: number;
+  invitees: Person[];
+  organIds: string[];
+  guests: MeetingGuest[];
+}
+
+export interface DecisionDraft {
+  text: string;
+  person: Person | null;
+  dueAt: Date | null;
+  /** Also sent to [person], to be followed like any other. */
+  asInstruction: boolean;
+}
+
+export interface RequestDraft {
+  kind: AudienceRequest['kind'];
+  host: OfficeId;
+  subject: string;
+  urgent: boolean;
+  minutes: number;
+  preferred: Date[];
+  organIds: string[];
+  attendeeIds: string[];
+}
+
+export type PersonDraft = Pick<
+  Person,
+  | 'fullName'
+  | 'titleFr'
+  | 'titleAr'
+  | 'categoryId'
+  | 'directorateId'
+  | 'photoUrl'
+  | 'office'
+  | 'extension'
+  | 'active'
+>;
+export type OrganDraft = Required<Pick<Organ, 'nameFr' | 'nameAr' | 'contacts' | 'active'>> &
+  Pick<Organ, 'shortName' | 'headName' | 'headTitle' | 'phone'>;
+
+export type CallDraft = Pick<VoiceCall, 'fromLine' | 'fromName' | 'toLine' | 'toName' | 'offer'>;
+
 export type CategoryDraft = Omit<VisitorCategory, 'id' | 'version'>;
 
 /**
@@ -107,13 +171,27 @@ export interface Api {
   visitorCategories(): Watch<VisitorCategory[]>;
   presence(): Watch<Record<string, Presence>>;
   appointments(host: OfficeId, from: Date, to: Date): Watch<Appointment[]>;
-  visits(host: OfficeId, day: Date): Watch<Visit[]>;
+  /** [days] calendar days from [from]. */
+  visits(host: OfficeId, from: Date, days?: number): Watch<Visit[]>;
   notices(audience: Role): Watch<Notice[]>;
   audiences(host: OfficeId): Watch<AudienceRequest[]>;
   folders(host: OfficeId): Watch<SignFolder[]>;
   instructions(host: OfficeId): Watch<Instruction[]>;
   meetings(host: OfficeId): Watch<Meeting[]>;
   organs(): Watch<Organ[]>;
+  /** Everyone's summons from that day on; an office shows its own. */
+  summons(from: Date, days?: number): Watch<Summon[]>;
+
+  /** What is addressed to one person of the ministry, or comes from them. */
+  myAudiences(uid: string): Watch<AudienceRequest[]>;
+  myInstructions(personId: string): Watch<Instruction[]>;
+  myMeetings(personId: string): Watch<Meeting[]>;
+  myFolders(directorateId: string): Watch<SignFolder[]>;
+  myPhoto(personId: string): Watch<PhotoRequest | null>;
+
+  /** Whoever keeps the directory: hidden people too, and new portraits. */
+  allPeople(): Watch<Person[]>;
+  photoRequests(): Watch<PhotoRequest[]>;
 
   /** Super-admin only, the four lists below. */
   accounts(): Watch<Account[]>;
@@ -159,7 +237,55 @@ export interface Api {
   reopenFolder(f: SignFolder): Promise<void>;
   handBackFolder(f: SignFolder): Promise<void>;
 
+  summon(host: OfficeId, p: Person, urgency: SummonUrgency, note: string): Promise<void>;
+  answerSummon(s: Summon, status: 'coming' | 'delayed' | 'unavailable', etaMinutes?: number): Promise<void>;
+  summonArrived(s: Summon): Promise<void>;
+  withdrawSummon(s: Summon): Promise<void>;
+
+  /** Returns the ids, in the order of [InstructionDraft.to]. */
+  sendInstruction(host: OfficeId, draft: InstructionDraft): Promise<string[]>;
+  reportInstruction(
+    i: Instruction,
+    status: 'acknowledged' | 'inProgress' | 'blocked' | 'done',
+    note: string,
+  ): Promise<void>;
   validateInstruction(i: Instruction): Promise<void>;
+  sendBackInstruction(i: Instruction, note: string): Promise<void>;
+  withdrawInstruction(i: Instruction): Promise<void>;
+
+  saveMeeting(host: OfficeId, draft: MeetingDraft, existing?: Meeting): Promise<void>;
+  cancelMeeting(m: Meeting): Promise<void>;
+  answerMeeting(m: Meeting, response: MeetingResponse, delegate?: string): Promise<void>;
+  addDecision(m: Meeting, draft: DecisionDraft): Promise<void>;
+  removeDecision(m: Meeting, id: string): Promise<void>;
+  closeMeeting(m: Meeting): Promise<void>;
+
+  setPresence(p: Presence): Promise<void>;
+  submitPhoto(me: Person, photo: string): Promise<void>;
+  withdrawPhoto(personId: string): Promise<void>;
+  approvePhoto(r: PhotoRequest): Promise<void>;
+  rejectPhoto(r: PhotoRequest): Promise<void>;
+  requestAudience(me: Person, draft: RequestDraft): Promise<void>;
+  /** The time the office proposed suits: it becomes an appointment. */
+  confirmAudience(r: AudienceRequest): Promise<void>;
+  askAnotherTime(r: AudienceRequest, start: Date, note: string): Promise<void>;
+  cancelAudience(r: AudienceRequest): Promise<void>;
+
+  savePerson(draft: PersonDraft, existing?: Person): Promise<void>;
+  /** Saves the given ones; a new one has an empty id. */
+  saveStaffCategories(all: StaffCategory[]): Promise<void>;
+  deleteStaffCategory(id: string): Promise<void>;
+  saveOrgan(draft: OrganDraft, id?: string): Promise<void>;
   delegate(host: OfficeId, title: string, link: string, note: string): Promise<void>;
   markNoticeRead(n: Notice): Promise<void>;
+
+  /** Every call since [from], newest first. */
+  calls(from: Date): Watch<VoiceCall[]>;
+  startCall(draft: CallDraft): Promise<VoiceCall>;
+  /** False: another device took it, or the caller hung up. */
+  answerCall(id: string, answer: RTCSessionDescriptionInit): Promise<boolean>;
+  /** Does nothing if the call is over already. */
+  closeCall(id: string, status: CallStatus): Promise<void>;
+  callCandidates(id: string, side: CallSide): Watch<(RTCIceCandidateInit & { id: string })[]>;
+  sendCandidate(id: string, side: CallSide, c: RTCIceCandidateInit): Promise<void>;
 }

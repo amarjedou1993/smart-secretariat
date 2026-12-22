@@ -1,5 +1,7 @@
 import { addDays, addMinutes, startOfDay } from '../lib/time';
 import { ApiError, type Auth } from './api';
+import { demoHistory } from './demoHistory';
+import { deskLine } from './lines';
 import { MemoryStore } from './memory';
 import type {
   Account,
@@ -9,13 +11,16 @@ import type {
   AuditArea,
   Instruction,
   Meeting,
+  MeetingResponse,
   OfficeId,
   Organ,
   Person,
   Role,
   SignFolder,
+  Summon,
   Visit,
   VisitorCategory,
+  VoiceCall,
 } from './models';
 import type { Doc } from './store';
 
@@ -87,8 +92,8 @@ const visitorCategories: VisitorCategory[] = [
 ];
 
 const organs: Organ[] = [
-  { id: 'org-presse', nameFr: 'Agence nationale de presse', nameAr: 'الوكالة الوطنية للصحافة', shortName: 'ANP', headName: 'Mohamed Vall Ould Sidi', headTitle: 'Directeur général' },
-  { id: 'org-biblio', nameFr: 'Bibliothèque nationale', nameAr: 'المكتبة الوطنية', shortName: 'BN', headName: 'Zeinabou Mint Mohamed', headTitle: 'Directrice' },
+  { id: 'org-presse', nameFr: 'Agence nationale de presse', nameAr: 'الوكالة الوطنية للصحافة', shortName: 'ANP', headName: 'Mohamed Vall Ould Sidi', headTitle: 'Directeur général', phone: '+222 00 00 00 01', contacts: [{ name: 'Oumou Mint Hamady', title: 'Rédactrice en chef', phone: '+222 00 00 00 02' }] },
+  { id: 'org-biblio', nameFr: 'Bibliothèque nationale', nameAr: 'المكتبة الوطنية', shortName: 'BN', headName: 'Zeinabou Mint Mohamed', headTitle: 'Directrice', phone: '+222 00 00 00 03' },
 ];
 
 function appointments(now: Date): Appointment[] {
@@ -117,7 +122,7 @@ function appointments(now: Date): Appointment[] {
     minutes,
     status: 'scheduled',
     createdBy: 'demo',
-    onWall: false,
+    onWall: ['a4', 'a6'].includes(id),
     seriesId: null,
   });
   return [
@@ -265,8 +270,40 @@ function instructions(now: Date): Instruction[] {
   ];
 }
 
+function summons(now: Date): Summon[] {
+  const s = (id: string, ago: number, toPersonId: string, extra: Partial<Summon>): Summon => ({
+    id,
+    hostId: 'minister',
+    toPersonId,
+    toName: people.find((x) => x.id === toPersonId)!.fullName,
+    fromName: 'Monsieur le Ministre',
+    urgency: 'normal',
+    // Today's, even just after midnight.
+    createdAt: new Date(Math.max(addMinutes(now, -ago).getTime(), startOfDay(now).getTime())),
+    status: 'sent',
+    ...extra,
+  });
+  return [
+    s('sum-d1', 4, 'p-ma', { urgency: 'urgent', status: 'coming', note: 'Avec le programme du festival.' }),
+    s('sum-d2', 11, 'p-fs', { status: 'delayed', etaMinutes: 10 }),
+    s('sum-d3', 95, 'p-sb', { status: 'arrived' }),
+  ];
+}
+
 function meetings(now: Date): Meeting[] {
   const ids = ['p-as', 'p-ma', 'p-sb', 'p-ca'];
+  const invite = (list: string[], responses: MeetingResponse[]) =>
+    list.map((id, i) => {
+      const p = people.find((x) => x.id === id)!;
+      return {
+        personId: id,
+        name: p.fullName,
+        titleFr: p.titleFr,
+        titleAr: p.titleAr,
+        response: responses[i],
+        delegate: responses[i] === 'represented' ? 'Aminata Mint Oumar' : null,
+      };
+    });
   return [
     {
       id: 'meet-d1',
@@ -277,15 +314,53 @@ function meetings(now: Date): Meeting[] {
       minutes: 60,
       createdAt: addDays(now, -2),
       createdBy: 'Monsieur le Ministre',
-      invitees: ids.map((id) => {
-        const p = people.find((x) => x.id === id)!;
-        return { personId: id, name: p.fullName, titleFr: p.titleFr, titleAr: p.titleAr, response: 'present' as const };
-      }),
+      invitees: invite(ids, ['present', 'present', 'pending', 'absent']),
       inviteeIds: ids,
       cancelled: false,
-      organIds: [],
-      guests: [],
+      organIds: ['org-presse'],
+      guests: [{ name: 'Oumou Mint Hamady', title: 'Agence nationale de presse' }],
+      agenda: 'Programme des trois soirées\nTransport des troupes\nBudget et partenaires',
     },
+    {
+      id: 'meet-d2',
+      hostId: 'minister',
+      title: 'Semaine du livre\u00a0: bilan et suites',
+      location: 'Salle de réunion du cabinet',
+      start: addMinutes(addDays(startOfDay(now), -1), 11 * 60),
+      minutes: 90,
+      createdAt: addDays(now, -5),
+      createdBy: 'Monsieur le Ministre',
+      invitees: invite(['p-ca', 'p-be', 'p-em'], ['present', 'represented', 'absent']),
+      inviteeIds: ['p-ca', 'p-be', 'p-em'],
+      cancelled: false,
+      organIds: ['org-biblio'],
+      guests: [],
+      decisions: [
+        { id: 'dec-1', text: 'Préparer le calendrier des lectures dans les écoles.', personId: 'p-ca', personName: 'Cheikh Ould Abdallahi', dueAt: addMinutes(addDays(startOfDay(now), 6), 17 * 60) },
+      ],
+    },
+  ];
+}
+
+function calls(now: Date): VoiceCall[] {
+  const c = (id: string, ago: number, extra: Partial<VoiceCall>): VoiceCall => ({
+    id,
+    fromUid: 'u-sg',
+    fromLine: 'p-as',
+    fromName: 'Ahmed Salem Ould Mohamed',
+    toLine: 'minister',
+    toName: 'Monsieur le Ministre',
+    createdAt: addMinutes(now, -ago),
+    status: 'ended',
+    answeredAt: addMinutes(now, -ago),
+    endedAt: addMinutes(now, 4.3 - ago),
+    ...extra,
+  });
+  return [
+    c('call-d1', 38, { status: 'missed', answeredAt: null }),
+    c('call-d2', 1500, { fromUid: 'u-minister', fromLine: 'minister', fromName: 'Monsieur le Ministre', toLine: deskLine('minister'), toName: 'Secrétariat du Ministre' }),
+    c('call-d3', 2990, {}),
+    c('call-d4', 55, { toLine: deskLine('minister'), toName: 'Secrétariat du Ministre' }),
   ];
 }
 
@@ -341,7 +416,7 @@ function devices(now: Date) {
   ];
 }
 
-/** Everyone who can sign in: the demo's own users, and the hall's screen. */
+/** Everyone who can sign in. */
 function accounts(): (Omit<Account, 'uid'> & { id: string })[] {
   return [
     ...Object.entries(demoUsers).map(([email, { uid, ...u }]) =>
@@ -349,11 +424,11 @@ function accounts(): (Omit<Account, 'uid'> & { id: string })[] {
         ? { ...u, id: uid, email: null, kind: 'device' as const, enrolmentCode: 'DEMO01' }
         : { ...u, id: uid, email, kind: 'dashboard' as const, enrolmentCode: null },
     ),
-    { id: 'u-wall', personId: '', displayName: "Écran d'accueil", initials: 'EA', role: 'wallScreen', email: 'ecran@demo.mr', kind: 'dashboard', enrolmentCode: null },
   ];
 }
 
 export function demoSeed(now: Date): Record<string, Doc[]> {
+  const past = demoHistory(now, people, directorates);
   const seed: Record<string, object[]> = {
     people,
     staffCategories,
@@ -361,11 +436,16 @@ export function demoSeed(now: Date): Record<string, Doc[]> {
     visitorCategories,
     organs,
     appointments: appointments(now),
-    visits: visits(now),
-    audiences: audiences(now),
-    folders: folders(now),
-    instructions: instructions(now),
+    visits: [...past.visits, ...visits(now)],
+    audiences: [...audiences(now), ...past.audiences],
+    folders: [...folders(now), ...past.folders],
+    instructions: [...instructions(now), ...past.instructions],
     meetings: meetings(now),
+    summons: [...summons(now), ...past.summons],
+    calls: calls(now),
+    photoRequests: [
+      { id: 'p-ac', personId: 'p-ac', personName: 'Aïchetou Mint Cheikh', photo: 'asset:assets/demo/p-ac.jpg', requestedAt: addMinutes(now, -70) },
+    ],
     users: accounts(),
     devices: devices(now),
     audit: audit(now),
@@ -380,7 +460,27 @@ export function demoSeed(now: Date): Record<string, Doc[]> {
   return seed as unknown as Record<string, Doc[]>;
 }
 
-export const demoStore = (now = new Date()) => new MemoryStore(demoSeed(now));
+/** [answers]: whoever is called picks up after three rings, to try a call. */
+export function demoStore(now = new Date(), answers = false) {
+  const store = new MemoryStore(demoSeed(now));
+  if (answers) {
+    const seen = new Set<string>();
+    store.watch({ collection: 'calls', where: [['status', '==', 'ringing']] }, (rows) => {
+      for (const { id } of rows) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        setTimeout(() => {
+          void store.change('calls', id, (c) =>
+            c.status === 'ringing'
+              ? { status: 'accepted', answer: { type: 'answer', sdp: 'fake' }, answeredAt: new Date() }
+              : null,
+          );
+        }, 4000);
+      }
+    });
+  }
+  return store;
+}
 
 /** Demo accounts; the Minister's has an e-mail here for review only. */
 export const demoUsers: Record<string, AppUser> = {
@@ -390,6 +490,7 @@ export const demoUsers: Record<string, AppUser> = {
   'secretariat.sg@demo.mr': { uid: 'u-sgsec', personId: 'secretariat-sg', displayName: 'Secrétariat du SG', initials: 'SG', role: 'sgSecretariat' },
   'accueil@demo.mr': { uid: 'u-hall', personId: 'hall', displayName: 'Accueil', initials: 'AC', role: 'reception' },
   'admin@demo.mr': { uid: 'u-admin', personId: 'admin', displayName: 'Super-administrateur', initials: 'SA', role: 'superAdmin', email: 'admin@demo.mr' },
+  'ecran@demo.mr': { uid: 'u-wall', personId: '', displayName: "Écran d'accueil", initials: 'EA', role: 'wallScreen' },
   'directeur@demo.mr': { uid: 'u-dir', personId: 'p-sb', displayName: 'Sidi Mohamed Ould Brahim', initials: 'SB', role: 'director' },
 };
 export const demoPassword = 'demo1234';

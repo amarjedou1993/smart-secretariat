@@ -1,7 +1,7 @@
 import type { Unsubscribe } from './api';
 
 /** One condition: always on a single field, so no composite index is needed. */
-export type Where = [field: string, op: '==' | '>=' | '<', value: unknown];
+export type Where = [field: string, op: '==' | '>=' | '<' | 'array-contains', value: unknown];
 
 export interface Query {
   collection: string;
@@ -31,6 +31,15 @@ export interface Store {
     next: (row: Doc | null) => void,
     fail: (e: unknown) => void,
   ): Unsubscribe;
+  /**
+   * Reads one record and changes it in one step, so two people answering at
+   * the same moment never erase each other. [change] returns null for nothing.
+   */
+  change(
+    collection: string,
+    id: string,
+    change: (row: Doc) => Record<string, unknown> | null,
+  ): Promise<void>;
   /** All or nothing. */
   commit(writes: Write[]): Promise<void>;
 }

@@ -19,6 +19,8 @@ import {
   type VisitorCategory,
 } from './models';
 import { adminCommands } from './clientAdmin';
+import { callCommands } from './clientCalls';
+import { staffCommands } from './clientStaff';
 import { rankBetween, rankForNewVisit } from './queue';
 import { deskOf, isPrincipal, principalOf } from './roles';
 import type { Doc, Query, Store, Write } from './store';
@@ -178,6 +180,8 @@ export function clientApi(
 
   return {
     ...adminCommands({ store, clock, list, audit, createIdentity }),
+    ...staffCommands({ store, clock, user, list, audit }),
+    ...callCommands({ store, clock, user, list }),
     settings: () => (next, fail) =>
       store.watchDoc(
         'meta',
@@ -211,11 +215,11 @@ export function clientApi(
         },
         (r) => r.filter((a) => a.hostId === host),
       ),
-    visits: (host, day) =>
+    visits: (host, from, days = 1) =>
       list<Visit>(
         {
           collection: 'visits',
-          where: range('arrivedAt', startOfDay(day), addDays(startOfDay(day), 1)),
+          where: range('arrivedAt', startOfDay(from), addDays(startOfDay(from), days)),
         },
         (r) => r.filter((v) => v.hostId === host).sort((a, b) => a.rank - b.rank),
       ),
@@ -251,7 +255,10 @@ export function clientApi(
             .filter((m) => (m.hostId ?? 'minister') === host)
             .sort((a, b) => a.start.getTime() - b.start.getTime()),
       ),
-    organs: () => list({ collection: 'organs' }),
+    organs: () =>
+      list<Organ>({ collection: 'organs' }, (r) =>
+        r.filter((o) => o.active !== false).sort((a, b) => a.nameFr.localeCompare(b.nameFr)),
+      ),
 
     setAvailable: (host, available) =>
       store.commit([

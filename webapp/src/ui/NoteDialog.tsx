@@ -12,6 +12,7 @@ export function NoteDialog({
   icon,
   danger,
   done,
+  required,
   onSend,
   onClose,
 }: {
@@ -22,11 +23,15 @@ export function NoteDialog({
   icon: Icon;
   danger?: boolean;
   done?: string;
+  /** What to say when it is left empty; without it the word is optional. */
+  required?: string;
   onSend: (note: string) => Promise<void>;
   onClose: () => void;
 }) {
   const { t } = useI18n();
   const [note, setNote] = useState('');
+  const [tried, setTried] = useState(false);
+  const missing = required && !note.trim() ? required : undefined;
   const { busy, submit } = useSubmit(onClose);
   return (
     <Dialog
@@ -42,14 +47,17 @@ export function NoteDialog({
             kind={danger ? 'danger' : 'primary'}
             icon={icon}
             busy={busy}
-            onClick={() => void submit(() => onSend(note), done)}
+            onClick={() => {
+              setTried(true);
+              if (!missing) void submit(() => onSend(note), done);
+            }}
           >
             {action}
           </Button>
         </>
       }
     >
-      <Field multiline maxLength={500} label={label} placeholder={hint} value={note} onChange={setNote} />
+      <Field multiline maxLength={500} label={label} placeholder={hint} value={note} onChange={setNote} error={tried ? missing : undefined} />
     </Dialog>
   );
 }

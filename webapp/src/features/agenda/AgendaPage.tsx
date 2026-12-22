@@ -22,6 +22,7 @@ import { Button, categoryTone, Loaded, Menu, RoundButton, Segmented } from '../.
 import { PageHeader, useHijri } from '../../ui/tools';
 import { AppointmentDetail } from './AppointmentDetail';
 import { AppointmentEditor } from './AppointmentEditor';
+import { ProtocolLine } from '../protocol';
 import { DaySheet } from './DaySheet';
 import { DaySummary, MiniMonth, MonthView } from './MonthView';
 import { PhoneDay } from './PhoneDay';
@@ -155,6 +156,7 @@ export function AgendaPage() {
           </>
         )}
       </div>
+      {view === 'day' && !phone && <ProtocolLine day={day} />}
       <Loaded live={live}>
         {() =>
           view === 'month' ? (

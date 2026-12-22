@@ -1,17 +1,19 @@
 import {
   CalendarBlankIcon,
+  ClipboardTextIcon,
   HandWavingIcon,
   type Icon,
   MagnifyingGlassIcon,
   SignatureIcon,
   UserIcon,
+  UsersThreeIcon,
 } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
 import { Dialog } from '../ui/kit';
-import { useAudiences, useFolders, usePeople, useTodayAppointments } from './data';
+import { useAudiences, useFolders, useInstructions, useMeetings, usePeople, useTodayAppointments } from './data';
 import { usePages } from './pages';
 
 interface Hit {
@@ -35,6 +37,8 @@ export function Finder({ onClose }: { onClose: () => void }) {
   const people = usePeople().data ?? [];
   const folders = useFolders().data ?? [];
   const audiences = useAudiences().data ?? [];
+  const instructions = useInstructions().data ?? [];
+  const meetings = useMeetings().data ?? [];
   const today = useTodayAppointments().data ?? [];
 
   const all: Hit[] = [
@@ -76,6 +80,22 @@ export function Finder({ onClose }: { onClose: () => void }) {
       title: r.subject,
       detail: r.fromName,
       to: `/audiences?id=${r.id}`,
+    })),
+    ...instructions.map((i) => ({
+      key: i.id,
+      group: 'navInstructions',
+      icon: ClipboardTextIcon,
+      title: i.title,
+      detail: i.toName,
+      to: `/instructions?id=${i.id}`,
+    })),
+    ...meetings.map((m) => ({
+      key: m.id,
+      group: 'navMeetings',
+      icon: UsersThreeIcon,
+      title: m.title,
+      detail: m.location ?? undefined,
+      to: `/meetings?id=${m.id}`,
     })),
   ];
   const q = query.trim();

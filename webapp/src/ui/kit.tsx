@@ -558,6 +558,7 @@ export function Dialog({
   children,
   foot,
   narrow,
+  wide,
   bare,
 }: {
   title: string;
@@ -565,6 +566,8 @@ export function Dialog({
   children: ReactNode;
   foot?: ReactNode;
   narrow?: boolean;
+  /** A document to read. */
+  wide?: boolean;
   /** No title bar: the content brings its own first field. */
   bare?: boolean;
 }) {
@@ -580,7 +583,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={narrow ? 'narrow' : ''}
+      className={narrow ? 'narrow' : wide ? 'wide' : ''}
       aria-labelledby={bare ? undefined : id}
       aria-label={bare ? title : undefined}
       onCancel={(e) => {
@@ -599,7 +602,7 @@ export function Dialog({
               <XIcon size={20} weight="bold" aria-hidden />
             </button>
           </div>
-          <div className="dlg-body">{children}</div>
+          <div className="dlg-body" tabIndex={wide ? 0 : undefined}>{children}</div>
           {foot && <div className="dlg-foot">{foot}</div>}
         </>
       )}

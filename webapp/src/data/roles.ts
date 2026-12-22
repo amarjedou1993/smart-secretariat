@@ -28,6 +28,10 @@ export const seesDirectory = (r: Role) => !onlyMySpace(r) && r !== 'wallScreen';
 export const handlesAudiences = (r: Role) =>
   isPrincipal(r) || isDesk(r) || r === 'superAdmin';
 
+/** Calls people of the ministry to the office. */
+export const canSummon = (r: Role) => isPrincipal(r) || isDesk(r) || r === 'superAdmin';
+export const canManageDirectory = (r: Role) => r === 'secretariat' || r === 'superAdmin';
+
 export const deskOf = (o: OfficeId): Role =>
   o === 'sg' ? 'sgSecretariat' : 'secretariat';
 export const principalOf = (o: OfficeId): Role =>

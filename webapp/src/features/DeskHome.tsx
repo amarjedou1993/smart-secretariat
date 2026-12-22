@@ -19,7 +19,7 @@ import {
   useWaitingFolders,
 } from '../app/data';
 import { type Page, usePages } from '../app/pages';
-import { useUser } from '../app/session';
+import { useSession, useUser } from '../app/session';
 import type { InstructionStatus } from '../data/models';
 import { useI18n } from '../i18n';
 import { CategoryPill, Empty, Loaded, Tile, type Tone } from '../ui/kit';
@@ -32,6 +32,9 @@ const quick: Record<string, [string, Tone]> = {
   '/visitors': ['quickVisitorsBody', 'muted'],
   '/audiences': ['quickAudiencesBody', 'info'],
   '/folders': ['foldersSubtitle', 'accent'],
+  '/summons': ['quickSummonsBody', 'accent'],
+  '/instructions': ['quickInstructionsBody', 'info'],
+  '/meetings': ['meetingsSubtitle', 'violet'],
   '/directory': ['quickDirectoryBody', 'ok'],
 };
 
@@ -54,7 +57,7 @@ export function DeskHome() {
         <Stat icon={CouchIcon} n={waiting} label="statWaiting" to="/visitors" />
         {on('audiences') && <Stat icon={HandWavingIcon} n={requests} label="statPendingAudiences" to="/audiences" />}
         {on('folders') && <Stat icon={SignatureIcon} n={folders} label="homeToSign" to="/folders" />}
-        {on('instructions') && <Stat icon={ClockIcon} n={instructions} label="statOpenInstructions" />}
+        {on('instructions') && <Stat icon={ClockIcon} n={instructions} label="statOpenInstructions" to="/instructions" />}
       </section>
       <Programme />
       <section className="box">
@@ -71,21 +74,14 @@ export function DeskHome() {
   );
 }
 
-function Stat({ icon: I, n, label, to }: { icon: Icon; n: number; label: string; to?: string }) {
+function Stat({ icon: I, n, label, to }: { icon: Icon; n: number; label: string; to: string }) {
   const { t } = useI18n();
-  const inside = (
-    <>
+  return (
+    <Link className="inner stat" to={to}>
       <I size={22} weight="bold" aria-hidden />
       <strong>{n}</strong>
       <span>{t(label)}</span>
-    </>
-  );
-  return to ? (
-    <Link className="inner stat" to={to}>
-      {inside}
     </Link>
-  ) : (
-    <div className="inner stat">{inside}</div>
   );
 }
 
@@ -140,13 +136,15 @@ function Programme() {
 
 function Quick({ page }: { page: Page }) {
   const { t } = useI18n();
+  const { office } = useSession();
+  const head = t(office === 'sg' ? 'headSg' : 'headMinister');
   const [body, tone] = quick[page.path];
   return (
     <Link className="inner" to={page.path}>
       <Tile icon={page.icon} tone={tone} />
       <div>
         <b>{t(page.label)}</b>
-        <small>{t(body)}</small>
+        <small>{t(body, { head })}</small>
       </div>
       <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
     </Link>

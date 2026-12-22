@@ -13,6 +13,8 @@ import { Dialog } from '../ui/kit';
 import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
 import { type NavCount, useNavCounts, useSettings } from './data';
 import { Finder } from './Finder';
+import { CallLayer } from '../features/calls';
+import { SummonAlert } from '../features/summons';
 import { type Page, phoneTabs, usePages } from './pages';
 import { useSession, useUser } from './session';
 
@@ -44,7 +46,7 @@ function NavItem({ page, count, iconOnly, onGo }: { page: Page; count?: NavCount
   );
 }
 
-/** The menu; the super-admin's longer one is cut in named groups. */
+/** The menu; a long one is cut in named groups. */
 function Pages({ iconOnly, onGo }: { iconOnly?: boolean; onGo?: () => void }) {
   const { t } = useI18n();
   const pages = usePages();
@@ -98,6 +100,12 @@ function Sidebar({ onFind }: { onFind: () => void }) {
   useEffect(() => {
     document.querySelector('.frame')?.classList.toggle('folded', folded);
   }, [folded]);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    // A long menu scrolls: the page on screen stays in sight.
+    document.querySelector('.side .nav [aria-current=page]')?.scrollIntoView?.({ block: 'nearest' });
+  }, [pathname]);
+  const alone = usePages().length < 2;
   const label = t(folded ? 'sidebarExpand' : 'sidebarCollapse');
   return (
     <header className="side">
@@ -125,15 +133,17 @@ function Sidebar({ onFind }: { onFind: () => void }) {
           <SidebarSimpleIcon size={19} weight="bold" className="flip" aria-hidden />
         </button>
       </div>
-      <button type="button" className="find" aria-label={t('searchButton')} onClick={onFind}>
-        <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
-        {!folded && (
-          <>
-            {t('searchButton')}
-            <kbd>Ctrl K</kbd>
-          </>
-        )}
-      </button>
+      {!alone && (
+        <button type="button" className="find" aria-label={t('searchButton')} onClick={onFind}>
+          <MagnifyingGlassIcon size={18} weight="bold" aria-hidden />
+          {!folded && (
+            <>
+              {t('searchButton')}
+              <kbd>Ctrl K</kbd>
+            </>
+          )}
+        </button>
+      )}
       {!folded && <OfficeSwitch />}
       <nav className="nav" aria-label={t('webMainNav')} style={folded ? undefined : { marginBlockStart: 4 }}>
         <Pages iconOnly={folded} />
@@ -154,6 +164,8 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
   const tabs = phoneTabs(pages, user.role);
+  // One page needs no bar: the way out is in its header.
+  if (pages.length < 2) return null;
   const away = !tabs.some((p) => p.path === pathname);
   return (
     <>
@@ -249,6 +261,8 @@ export function Shell() {
         <Outlet />
       </main>
       <PhoneTabs onFind={() => setFinding(true)} />
+      <SummonAlert />
+      <CallLayer />
       {finding && <Finder onClose={() => setFinding(false)} />}
     </div>
   );

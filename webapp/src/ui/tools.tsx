@@ -2,6 +2,7 @@ import {
   ArrowLeftIcon,
   ArrowsLeftRightIcon,
   BellIcon,
+  CameraIcon,
   CalendarXIcon,
   ChecksIcon,
   CircleHalfIcon,
@@ -17,7 +18,7 @@ import {
 import { type ReactNode, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
-import { useAudiences, useInstructions, useNotices, useSettings } from '../app/data';
+import { useAudiences, useInstructions, useNotices, usePhotoRequests, useSettings } from '../app/data';
 import { type LookMode, lookModes, useLook } from '../app/look';
 import { useSession } from '../app/session';
 import { noticeText } from '../app/words';
@@ -108,8 +109,9 @@ export function Bell() {
   const notices = useNotices().data ?? [];
   const requests = (useAudiences().data ?? []).filter((r) => r.status === 'pending');
   const done = (useInstructions().data ?? []).filter((i) => i.status === 'done');
+  const photos = usePhotoRequests().data ?? [];
   const unread = notices.filter((n) => !n.read);
-  const count = unread.length + requests.length + done.length;
+  const count = unread.length + requests.length + done.length + photos.length;
 
   const row = (
     key: string,
@@ -197,8 +199,11 @@ export function Bell() {
                   `${t('notifInstructionDone', { name: i.toName })} · ${i.title}`,
                   i.updatedAt ?? i.createdAt,
                   true,
-                  open('/'),
+                  open(`/instructions?id=${i.id}`),
                 ),
+              )}
+              {photos.map((p) =>
+                row(p.id, CameraIcon, 'accent', t('notifPhoto', { name: p.personName }), p.requestedAt, true, open('/manage')),
               )}
               {notices
                 .slice(0, 30)
@@ -230,12 +235,15 @@ export function PageHeader({
   subtitle,
   back,
   home,
+  extra,
 }: {
   title: string;
   subtitle?: string;
   back?: boolean;
   /** The first page: the browser tab says « Accueil ». */
   home?: boolean;
+  /** One more tool, at the end. */
+  extra?: ReactNode;
 }): ReactNode {
   const { t, hm, fullDay } = useI18n();
   const now = useNow();
@@ -262,6 +270,7 @@ export function PageHeader({
         </p>
         <LookButton />
         <Bell />
+        {extra}
       </div>
     </header>
   );

@@ -8,6 +8,7 @@ import {
   RepeatIcon,
   XIcon,
 } from '@phosphor-icons/react';
+import { HolidayNote } from '../protocol';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
@@ -141,6 +142,7 @@ function MoveDialog({ appointment: a, onClose }: { appointment: Appointment; onC
             {error}
           </p>
         )}
+        <HolidayNote start={start} />
       </div>
     </Dialog>
   );

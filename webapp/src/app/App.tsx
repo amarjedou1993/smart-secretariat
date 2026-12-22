@@ -1,31 +1,42 @@
-import { HourglassMediumIcon } from '@phosphor-icons/react';
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router';
 import type { Auth } from '../data/api';
-import { isPrincipal } from '../data/roles';
+import { isPrincipal, onlyMySpace } from '../data/roles';
 import type { Store } from '../data/store';
 import { AccountsPage } from '../features/admin/AccountsPage';
 import { AdminHome } from '../features/admin/AdminHome';
 import { AuditPage } from '../features/admin/AuditPage';
 import { CategoriesPage } from '../features/admin/CategoriesPage';
 import { DevicesPage } from '../features/admin/DevicesPage';
+import { ManageDirectory } from '../features/admin/ManageDirectory';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { AgendaPage } from '../features/agenda/AgendaPage';
+import { BriefPage } from '../features/BriefPage';
+import { CallsPage } from '../features/CallsPage';
 import { AudiencesPage } from '../features/AudiencesPage';
 import { DecidePage } from '../features/Decide';
 import { DeskHome } from '../features/DeskHome';
 import { DirectoryPage } from '../features/DirectoryPage';
 import { FoldersPage } from '../features/folders/FoldersPage';
+import { InstructionsPage } from '../features/InstructionsPage';
 import { type DemoAccounts, Login } from '../features/Login';
+import { MeetingsPage } from '../features/meetings/MeetingsPage';
+import { MySpace } from '../features/MySpace';
+import { OrgansPage } from '../features/OrgansPage';
+import { PerformancePage } from '../features/PerformancePage';
 import { PrincipalHome } from '../features/PrincipalHome';
+import { ProtocolAdmin, ProtocolPage } from '../features/ProtocolPage';
+import { SummonsPage } from '../features/SummonsPage';
 import { VisitorsPage } from '../features/VisitorsPage';
+import { WallPage } from '../features/WallPage';
 import { I18nProvider, useI18n } from '../i18n';
-import { Button, Empty, ToastProvider } from '../ui/kit';
-import { LanguageSwitch } from '../ui/tools';
+import type { OpenMedia } from '../lib/callMedia';
+import { Button, ToastProvider } from '../ui/kit';
 import { LookProvider } from './look';
+import { CallProvider } from './calls';
 import { usePages } from './pages';
 import { SessionProvider, useSession, useUser } from './session';
-import { Shell, useSignOut } from './Shell';
+import { Shell } from './Shell';
 
 const elements: Record<string, () => ReactNode> = {
   '/': Home,
@@ -35,48 +46,50 @@ const elements: Record<string, () => ReactNode> = {
   '/audiences': AudiencesPage,
   '/folders': FoldersPage,
   '/directory': DirectoryPage,
+  '/me': MySpace,
+  '/brief': BriefPage,
+  '/performance': PerformancePage,
+  '/calls': CallsPage,
+  '/protocol': ProtocolPage,
+  '/summons': SummonsPage,
+  '/instructions': InstructionsPage,
+  '/meetings': MeetingsPage,
+  '/manage': ManageDirectory,
+  '/organs': OrgansPage,
   '/admin/accounts': AccountsPage,
   '/admin/devices': DevicesPage,
   '/admin/audit': AuditPage,
   '/admin/categories': CategoriesPage,
+  '/admin/protocol': ProtocolAdmin,
   '/admin/settings': SettingsPage,
 };
 
 function Home() {
   const { role } = useUser();
   if (role === 'superAdmin') return <AdminHome />;
+  if (onlyMySpace(role)) return <MySpace />;
   return isPrincipal(role) ? <PrincipalHome /> : <DeskHome />;
-}
-
-/** Accounts whose own space still lives in the Flutter app. */
-function NotYet() {
-  const { t } = useI18n();
-  const signOut = useSignOut();
-  return (
-    <main className="login-form">
-      <div className="box pad">
-        <Empty icon={HourglassMediumIcon}>
-          <strong>{t('webNotYet')}</strong>
-          {'\n'}
-          {t('webNotYetBody')}
-        </Empty>
-        <LanguageSwitch wide />
-        <Button kind="ghost" wide onClick={signOut} style={{ marginBlockStart: 10 }}>
-          {t('signOut')}
-        </Button>
-      </div>
-    </main>
-  );
 }
 
 function SignedIn() {
   const pages = usePages();
   const { user } = useSession();
-  if (!pages.length) return <NotYet />;
+  const wall = pages.some((p) => p.path === '/wall');
   return (
     <Routes>
+      {/* The hall's screen: nothing around it. */}
+      {wall && (
+        <Route
+          path="/wall"
+          element={
+            <Boundary>
+              <WallPage />
+            </Boundary>
+          }
+        />
+      )}
       <Route element={<Shell />}>
-        {pages.map(({ path }) => {
+        {pages.filter((p) => p.path !== '/wall').map(({ path }) => {
           const Page = elements[path];
           return (
             <Route
@@ -97,7 +110,7 @@ function SignedIn() {
   );
 }
 
-function Gate({ demo }: { demo?: DemoAccounts }) {
+function Gate({ media, demo }: { media: OpenMedia; demo?: DemoAccounts }) {
   const { t } = useI18n();
   const { user } = useSession();
   if (user === undefined) {
@@ -110,7 +123,12 @@ function Gate({ demo }: { demo?: DemoAccounts }) {
       </p>
     );
   }
-  return user ? <SignedIn /> : <Login demo={demo} />;
+  if (!user) return <Login demo={demo} />;
+  return (
+    <CallProvider key={user.uid} media={media}>
+      <SignedIn />
+    </CallProvider>
+  );
 }
 
 function Crash() {
@@ -132,7 +150,17 @@ class Boundary extends Component<{ children: ReactNode }, { broken: boolean }> {
   }
 }
 
-export function App({ auth, store, demo }: { auth: Auth; store: Store; demo?: DemoAccounts }) {
+export function App({
+  auth,
+  store,
+  media,
+  demo,
+}: {
+  auth: Auth;
+  store: Store;
+  media: OpenMedia;
+  demo?: DemoAccounts;
+}) {
   // The review file is opened from disk, where only a # address works.
   const Router = import.meta.env.MODE === 'singlefile' ? HashRouter : BrowserRouter;
   return (
@@ -142,7 +170,7 @@ export function App({ auth, store, demo }: { auth: Auth; store: Store; demo?: De
           <Boundary>
             <SessionProvider auth={auth} store={store}>
               <Router>
-                <Gate demo={demo} />
+                <Gate media={media} demo={demo} />
               </Router>
             </SessionProvider>
           </Boundary>
