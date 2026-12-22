@@ -249,18 +249,21 @@ class _Counts extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final tiles = [
       ToneTile(
+        narrow: true,
         label: l.toValidate,
         tone: BoxTone.instructions,
         icon: PhosphorIconsFill.checkCircle,
         value: toValidate,
       ),
       ToneTile(
+        narrow: true,
         label: l.lateSection,
         tone: BoxTone.agenda,
         icon: PhosphorIconsFill.clock,
         value: late,
       ),
       ToneTile(
+        narrow: true,
         label: l.openSection,
         tone: BoxTone.progress,
         icon: PhosphorIconsFill.paperPlaneTilt,

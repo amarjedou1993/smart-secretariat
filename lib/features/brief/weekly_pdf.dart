@@ -47,8 +47,8 @@ class _Fonts {
     Future<pw.Font> f(String name) async =>
         pw.Font.ttf(await rootBundle.load('assets/fonts/$name'));
     return _Fonts(
-      await f('PlusJakartaSans-600.ttf'),
-      await f('PlusJakartaSans-400.ttf'),
+      await f('Inter-600.ttf'),
+      await f('Inter-400.ttf'),
       await f('NotoKufiArabic-400.ttf'),
     );
   }

@@ -73,8 +73,8 @@ const _pages = {
 Future<void> _fonts() async {
   for (final (family, files) in [
     (
-      'PlusJakartaSans',
-      ['PlusJakartaSans-400', 'PlusJakartaSans-600', 'PlusJakartaSans-700'],
+      'Inter',
+      ['Inter-400', 'Inter-600', 'Inter-700'],
     ),
     ('NotoKufiArabic', ['NotoKufiArabic-400', 'NotoKufiArabic-600']),
     ('EBGaramond', ['EBGaramond-500']),

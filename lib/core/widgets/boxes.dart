@@ -175,7 +175,11 @@ class BoxSection extends StatelessWidget {
     this.gap = Space.m,
     this.footer,
     this.rows = false,
+    this.tallHeading = false,
   });
+
+  /// The heading holds a 48 px link, which brings its own air.
+  final bool tallHeading;
 
   /// The box holds a list of [GroupedItem]s: on phones they run edge to
   /// edge in the box (their own padding is the inset), Apple-list style.
@@ -208,7 +212,12 @@ class BoxSection extends StatelessWidget {
       decoration: cardDecoration(context),
       child: Padding(
         padding: flush
-            ? const EdgeInsets.fromLTRB(0, Space.m, 0, Space.xs)
+            ? EdgeInsets.fromLTRB(
+                0,
+                tallHeading ? Space.xs : Space.m,
+                0,
+                Space.xs,
+              )
             : EdgeInsets.fromLTRB(pad, pad + Space.xs, pad, pad),
         child: BoxLevel(
           level: BoxLevel.of(context) + 1,
@@ -223,7 +232,7 @@ class BoxSection extends StatelessWidget {
                 ),
                 child: heading,
               ),
-              SizedBox(height: flush ? Space.xs : Space.sm),
+              SizedBox(height: flush ? (tallHeading ? 0 : Space.xs) : Space.sm),
               child,
               ?footer,
             ],
@@ -340,7 +349,15 @@ class ToneTitle extends StatelessWidget {
           ),
         ),
       ),
-      if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
+      if (trailing != null) ...[
+        const SizedBox(width: Space.s),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width * .4,
+          ),
+          child: trailing,
+        ),
+      ],
     ],
   );
 }
@@ -361,7 +378,11 @@ class ToneTile extends StatelessWidget {
     this.detail,
     this.side,
     this.onTap,
+    this.narrow = false,
   });
+
+  /// Three tiles on a row: less air at the sides.
+  final bool narrow;
   final String label;
   final BoxTone tone;
   final IconData icon;
@@ -400,7 +421,7 @@ class ToneTile extends StatelessWidget {
       ),
     );
     final box = Container(
-      padding: const EdgeInsets.all(Space.sm),
+      padding: EdgeInsets.all(narrow ? Space.sm : Space.m),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -59,17 +59,27 @@ flutter:
           weight: 600
     # Static weights cut from the variable fonts (fontTools instancer):
     # Flutter picks a file per weight, so titles really are semibold.
-    - family: PlusJakartaSans
+    - family: Inter
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-300.ttf
+        - asset: assets/fonts/Inter-300.ttf
           weight: 300
-        - asset: assets/fonts/PlusJakartaSans-400.ttf
+        - asset: assets/fonts/Inter-400.ttf
           weight: 400
-        - asset: assets/fonts/PlusJakartaSans-500.ttf
+        - asset: assets/fonts/Inter-500.ttf
           weight: 500
-        - asset: assets/fonts/PlusJakartaSans-600.ttf
+        - asset: assets/fonts/Inter-600.ttf
           weight: 600
-        - asset: assets/fonts/PlusJakartaSans-700.ttf
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    - family: InterDisplay
+      fonts:
+        - asset: assets/fonts/InterDisplay-400.ttf
+          weight: 400
+        - asset: assets/fonts/InterDisplay-500.ttf
+          weight: 500
+        - asset: assets/fonts/InterDisplay-600.ttf
+          weight: 600
+        - asset: assets/fonts/InterDisplay-700.ttf
           weight: 700
     - family: NotoKufiArabic
       fonts:

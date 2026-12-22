@@ -1127,7 +1127,7 @@ class _Faces extends StatelessWidget {
     label: visits.map((v) => v.visitorName).join(', '),
     excludeSemantics: true,
     child: SizedBox(
-      height: 32,
+      height: 28,
       child: Stack(
         children: [
           for (final (i, v) in visits.indexed)
@@ -1135,7 +1135,7 @@ class _Faces extends StatelessWidget {
               start: i * 24.0,
               child: GoldAvatar(
                 initials: initialsOf(v.visitorName),
-                size: 32,
+                size: 28,
                 photo: photoProvider(v.photo),
               ),
             ),
@@ -1153,9 +1153,9 @@ class _Ring extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
-      dimension: 64,
+      dimension: 56,
       child: Padding(
-        padding: const EdgeInsets.all(Space.s),
+        padding: const EdgeInsets.all(Space.xs),
         child: CircularProgressIndicator(
           value: part,
           strokeWidth: 8,
@@ -1187,6 +1187,7 @@ class _ProgrammeBox extends ConsumerWidget {
     final shown = items.take(3).toList();
     return BoxSection(
       rows: true,
+      tallHeading: true,
       heading: _SectionTitle(
         title: l.upNext,
         tone: BoxTone.agenda,
@@ -1357,6 +1358,9 @@ class _InstructionsBox extends ConsumerWidget {
                 tone: BoxTone.instructions,
                 trailing: Text(
                   l.homeDueWeek,
+                  textAlign: TextAlign.end,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: text.bodySmall?.copyWith(color: Palette.muted),
                 ),
                 icon: PhosphorIconsFill.clipboardText,

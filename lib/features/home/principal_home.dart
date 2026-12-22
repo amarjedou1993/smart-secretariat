@@ -958,6 +958,7 @@ class _TodaySection extends ConsumerWidget {
     );
     return BoxSection(
       rows: true,
+      tallHeading: true,
       heading: _Heading(
         tone: BoxTone.agenda,
         icon: PhosphorIconsFill.calendarBlank,

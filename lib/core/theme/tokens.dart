@@ -218,10 +218,12 @@ const lookBoxed = bool.fromEnvironment('LOOK_BOXED', defaultValue: true);
 
 abstract final class Fonts {
   /// Display serif for titles, times and names.
-  static const serif = lookSansTitles ? 'PlusJakartaSans' : 'EBGaramond';
+  static const serif = lookSansTitles ? 'InterDisplay' : 'EBGaramond';
 
-  /// Interface text.
-  static const sans = 'PlusJakartaSans';
+  /// Interface text. Inter is the open font closest to Apple's SF Pro,
+  /// whose licence does not allow it in an Android or web app; the
+  /// Display cut above is for large sizes, as SF Pro Display is.
+  static const sans = 'Inter';
 
   /// Arabic text.
   static const arabic = 'NotoKufiArabic';
