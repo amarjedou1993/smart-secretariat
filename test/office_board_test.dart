@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -376,6 +377,34 @@ void main() {
       });
     }
   }
+
+  testWidgets('scrolled boxes go under the top bar, not over it', (
+    tester,
+  ) async {
+    final c = await pump(tester, const Size(1280, 800));
+    c.read(officeBoardProvider(wide).notifier).set([
+      for (final (i, b) in OfficeBox.values.indexed) BoxSpot(b, 0, i * 3, 6, 3),
+    ]);
+    await tester.pumpAndSettle();
+    final scroll = find
+        .descendant(
+          of: find.byType(OfficeBoardScreen),
+          matching: find.byType(SingleChildScrollView),
+        )
+        .first;
+    final clip = tester.renderObject<RenderClipRect>(
+      find.ancestor(of: scroll, matching: find.byType(ClipRect)).first,
+    );
+    double top() => clip.clipper!.getClip(clip.size).top;
+    // At rest the shadows are free to spread.
+    expect(top(), lessThan(0));
+    await tester.drag(scroll, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(top(), 0);
+    await tester.tap(findText('Modifier'));
+    await tester.pumpAndSettle();
+    expect(findText('Terminé'), findsOneWidget);
+  });
 
   testWidgets('the other pages open from the big screen', (tester) async {
     final c = await pump(tester, const Size(1920, 1080));

@@ -572,7 +572,7 @@ class _People extends ConsumerWidget {
                 .copyWith(scrollbars: false),
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(Space.s, 0, Space.s, Space.s),
-              child: BringIn(list: list),
+              child: BringIn(list: list, dense: true),
             ),
           );
         },

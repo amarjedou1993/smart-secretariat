@@ -21,7 +21,10 @@ String deskNameOf(AppLocalizations l, Office o) =>
 /// or the Directeur de Cabinet with one tap, no form. The button then shows
 /// the answer, and takes the call back.
 class BringIn extends ConsumerWidget {
-  const BringIn({super.key, this.list = false});
+  const BringIn({super.key, this.list = false, this.dense = false});
+
+  /// Three on a row even in a small box of the big screen.
+  final bool dense;
 
   /// One under the other, whatever the width (a narrow box).
   final bool list;
@@ -39,7 +42,10 @@ class BringIn extends ConsumerWidget {
         final columns = list
             ? 1
             : tall
-            ? targets.length.clamp(2, (box.maxWidth / 96).floor().clamp(2, 4))
+            ? targets.length.clamp(
+                2,
+                (box.maxWidth / (dense ? 84 : 96)).floor().clamp(2, 4),
+              )
             : targets.length;
         final width = ((box.maxWidth - gap * (columns - 1)) / columns)
             .floorToDouble();
