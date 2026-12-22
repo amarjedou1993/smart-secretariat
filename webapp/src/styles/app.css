@@ -8,7 +8,7 @@ body {
   background: var(--page);
   color: var(--text);
   font: 400 0.9375rem/1.45 'Inter', 'Noto Kufi Arabic', system-ui, sans-serif;
-  letter-spacing: -0.011em;
+  letter-spacing: -0.016em;
   -webkit-font-smoothing: antialiased;
 }
 html[lang='ar'] body { line-height: 1.6; letter-spacing: 0; }
@@ -121,7 +121,7 @@ dialog:has(.menu-tiles) { background: var(--page); }
 /* ---- Page header ---- */
 .head { display: flex; align-items: flex-start; gap: 16px; margin-block-end: 20px; min-height: 46px; }
 .head-text { flex: 1; min-width: 0; }
-.head h1 { font-size: 2.125rem; font-weight: 700; letter-spacing: -0.025em; }
+.head h1 { font-size: 2.375rem; font-weight: 700; letter-spacing: -0.013em; }
 .head-text .kicker { margin: 0 0 2px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
 .head-text p { color: var(--muted); font-size: 0.9375rem; margin-block-start: 3px; }
 .tools { display: flex; align-items: center; gap: 10px; flex: none; }
@@ -133,7 +133,7 @@ dialog:has(.menu-tiles) { background: var(--page); }
 .round .dot-badge { inset-block-start: -4px; inset-inline-end: -4px; }
 .hello { margin-block-end: 26px; align-items: flex-start; }
 .hello .date { color: var(--muted); font-size: 1rem; margin: 0; }
-.hello h1 { font-size: 2.375rem; letter-spacing: -0.028em; font-weight: 700; margin-block: 4px 14px; line-height: 1.22; }
+.hello h1 { font-size: 2.375rem; letter-spacing: -0.013em; font-weight: 700; margin-block: 4px 14px; line-height: 1.22; }
 .hello.principal h1 { font-weight: 700; line-height: 1.12; margin-block-start: 8px; }
 .hello h1 .soft { color: var(--muted); font-weight: 500; display: block; }
 .hello .clock time { font-size: 3rem; }
@@ -257,11 +257,10 @@ button.avail { min-height: 44px; padding-inline: 12px 16px; }
 .portrait i { position: absolute; inset-block-end: -1px; inset-inline-end: -1px; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid var(--card); background: var(--ok); }
 .portrait i.meeting { background: var(--accent); }
 .portrait i.away { background: var(--urgent); }
-.seg { display: inline-flex; background: color-mix(in srgb, var(--text) 7%, transparent); border-radius: 14px; padding: 3px; position: relative; }
+.seg { display: inline-flex; background: var(--track); border-radius: 14px; padding: 3px; position: relative; }
 .seg.wide { display: flex; }
 .seg > button { flex: 1; min-height: 38px; padding-inline: 16px; border-radius: 11px; font-size: 0.875rem; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; transition: background 0.2s, color 0.2s; }
-.seg > button[aria-checked='true'], .seg > button[aria-selected='true'] { background: var(--card); color: var(--text); font-weight: 600; box-shadow: var(--shadow-thumb); }
-:root[data-look='nuit'] .seg > button:is([aria-checked='true'], [aria-selected='true']) { background: var(--border); }
+.seg > button[aria-checked='true'], .seg > button[aria-selected='true'] { background: var(--thumb); color: var(--text); font-weight: 600; box-shadow: var(--shadow-thumb); }
 .switch { width: 44px; height: 26px; border-radius: 99px; background: var(--placeholder); position: relative; transition: background 0.2s; flex: none; }
 .switch::after { content: ''; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); transition: transform 0.25s var(--spring); }
 [aria-checked='true'] > .switch { background: var(--ok); }
@@ -407,7 +406,7 @@ a.figure-tile:active { transform: scale(0.985); }
 .week-bars .track > i { width: 100%; min-height: 4px; border-radius: 5px; overflow: hidden; display: flex; align-items: flex-end; background: color-mix(in srgb, var(--fill) 28%, transparent); }
 .week-bars .track > i > i { width: 100%; background: var(--fill); }
 .initials { display: flex; margin-block-start: 8px; }
-.initials .avatar { width: 34px; height: 34px; font-size: 0.6875rem; border: 2px solid var(--card); margin-inline-end: -9px; }
+.initials .avatar { width: 34px; height: 34px; font-size: 0.6875rem; border: 2px solid var(--card); margin-inline-end: -5px; }
 .desk { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 14px; align-items: stretch; margin-block-end: var(--gap); }
 .desk > .box { margin: 0; }
 @media (max-width: 1099px) { .desk { grid-template-columns: minmax(0, 1fr); } }
