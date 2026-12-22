@@ -1,5 +1,5 @@
 import { initialsOf } from '../lib/names';
-import { type Api, ApiError, type Auth, type Watch } from './api';
+import { type Api, ApiError, type CreateIdentity, type Watch } from './api';
 import type { Account, AuditArea, AuditEntry, Device } from './models';
 import type { Query, Store } from './store';
 
@@ -8,7 +8,7 @@ interface Tools {
   clock: () => Date;
   list: <T>(q: Query, shape?: (rows: T[]) => T[]) => Watch<T[]>;
   audit: (area: AuditArea, action: string, target: string, detail?: string | null) => void;
-  createIdentity: Auth['createIdentity'];
+  createIdentity: CreateIdentity;
 }
 
 /** No I, O, 0 or 1: read aloud and typed on a tablet without a mistake. */
@@ -32,6 +32,7 @@ export function adminCommands({ store, clock, list, audit, createIdentity }: Too
   | 'devices'
   | 'audit'
   | 'lastBackup'
+  | 'minPassword'
   | 'createAccount'
   | 'setRole'
   | 'revokeAccount'
@@ -59,6 +60,7 @@ export function adminCommands({ store, clock, list, audit, createIdentity }: Too
     lastBackup: () => (next, fail) =>
       store.watchDoc('meta', 'backup', (d) => next((d?.at as Date | undefined) ?? null), fail),
 
+    minPassword: 8,
     async createAccount(d) {
       const tablet = d.kind === 'device';
       const personId = d.person?.id ?? (tablet ? `wall-${clock().getTime()}` : '');

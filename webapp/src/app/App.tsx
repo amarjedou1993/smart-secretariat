@@ -1,8 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router';
-import type { Auth } from '../data/api';
+import type { Auth, OpenApi } from '../data/api';
 import { isPrincipal, onlyMySpace } from '../data/roles';
-import type { Store } from '../data/store';
 import { AccountsPage } from '../features/admin/AccountsPage';
 import { AdminHome } from '../features/admin/AdminHome';
 import { AuditPage } from '../features/admin/AuditPage';
@@ -157,12 +156,12 @@ class Boundary extends Component<{ children: ReactNode }, { broken: boolean }> {
 
 export function App({
   auth,
-  store,
+  openApi,
   media,
   demo,
 }: {
   auth: Auth;
-  store: Store;
+  openApi: OpenApi;
   media: OpenMedia;
   demo?: DemoAccounts;
 }) {
@@ -173,7 +172,7 @@ export function App({
       <LookProvider>
         <ToastProvider>
           <Boundary>
-            <SessionProvider auth={auth} store={store}>
+            <SessionProvider auth={auth} openApi={openApi}>
               <Router>
                 <Gate media={media} demo={demo} />
               </Router>

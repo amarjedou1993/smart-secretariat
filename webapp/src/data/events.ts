@@ -31,6 +31,7 @@ export const sharedAppointment = (a: Appointment, editable = false): SharedEvent
   notes: a.notes,
   speechWanted: !!a.speechWanted,
   editable,
+  version: a.version,
 });
 export const sharedMeeting = (m: Meeting): SharedEvent => ({
   id: m.id,

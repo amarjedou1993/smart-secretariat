@@ -11,12 +11,12 @@ import type {
   Organ,
   Person,
   PhotoRequest,
-  Role,
   SignFolder,
   Summon,
   SummonUrgency,
 } from './models';
 import { storeFile } from './clientSpeeches';
+import { roleForCategory } from './roles';
 import type { Query, Store, Write } from './store';
 
 interface Tools {
@@ -28,12 +28,6 @@ interface Tools {
 }
 
 const blank = (s?: string | null) => s?.trim() || null;
-
-/** A new person's role follows the category (roleForCategory in Flutter). */
-const roleForCategory = (id: string): Role =>
-  ({ sg: 'secretaryGeneral', director: 'director', deputy: 'deputyDirector', mission: 'chargeDeMission' } as const)[
-    id as 'sg'
-  ] ?? 'adviser';
 
 /**
  * What passes between an office and the people of the ministry: summons,

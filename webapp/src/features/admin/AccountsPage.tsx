@@ -4,7 +4,9 @@ import {
   DeviceTabletIcon,
   DotsThreeIcon,
   KeyIcon,
+  LockKeyIcon,
   MagnifyingGlassIcon,
+  PasswordIcon,
   PlusIcon,
   UserMinusIcon,
   UsersIcon,
@@ -19,6 +21,7 @@ import { matches } from '../../lib/search';
 import { Button, Dialog, Empty, Loaded, Menu, Select, useAct, useSubmit } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { GrantsDialog } from './GrantsDialog';
+import { CodeDialog, ResetSecret } from './AccountKeys';
 import { CreateAccount } from './CreateAccount';
 
 export function useRoleOptions() {
@@ -88,6 +91,8 @@ function AccountRow({ account: a }: { account: Account }) {
   const roles = useRoleOptions();
   const [revoking, setRevoking] = useState(false);
   const [granting, setGranting] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [renewed, setRenewed] = useState<Account | null>(null);
   // Only staff are entrusted with more; the offices have it by function.
   const card = usePeople().data?.find((p) => p.id === a.personId);
   const person = onlyMySpace(a.role) ? card : undefined;
@@ -156,6 +161,24 @@ function AccountRow({ account: a }: { account: Account }) {
                 ]
               : []),
             ...(person ? [{ label: t('grantsTitle'), icon: KeyIcon, onPick: () => setGranting(true) }] : []),
+            ...(tablet && api.newEnrolmentCode
+              ? [
+                  {
+                    label: t('newEnrolmentCode'),
+                    icon: DeviceTabletIcon,
+                    onPick: () => void act(async () => setRenewed(await api.newEnrolmentCode!(a))),
+                  },
+                ]
+              : []),
+            ...(api.resetSecret
+              ? [
+                  {
+                    label: t(tablet ? 'newPin' : 'newPassword'),
+                    icon: tablet ? PasswordIcon : LockKeyIcon,
+                    onPick: () => setResetting(true),
+                  },
+                ]
+              : []),
             { label: t('revoke'), icon: UserMinusIcon, danger: true, onPick: () => setRevoking(true) },
           ]}
           button={(p) => (
@@ -166,6 +189,8 @@ function AccountRow({ account: a }: { account: Account }) {
         />
       )}
       {granting && person && <GrantsDialog person={person} onClose={() => setGranting(false)} />}
+      {resetting && <ResetSecret account={a} onClose={() => setResetting(false)} />}
+      {renewed && <CodeDialog account={renewed} onClose={() => setRenewed(null)} />}
       {revoking && <Revoke account={a} onClose={() => setRevoking(false)} />}
     </li>
   );

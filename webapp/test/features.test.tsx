@@ -4,7 +4,7 @@ import { App } from '../src/app/App';
 import { pagesOf } from '../src/app/pages';
 import type { Api, Watch } from '../src/data/api';
 import { clientApi } from '../src/data/clientApi';
-import { demoAuth, demoPassword, demoStore, demoUsers } from '../src/data/demo';
+import { demoApi, demoAuth, demoPassword, demoStore, demoUsers } from '../src/data/demo';
 import { type AppUser, defaultSounds, type SharedEvent } from '../src/data/models';
 import { fakeMedia } from '../src/lib/callMedia';
 import { addDays, startOfDay } from '../src/lib/time';
@@ -130,7 +130,7 @@ describe('on screen', () => {
   async function enter(mail: string, path = '/') {
     history.replaceState(null, '', path);
     const auth = demoAuth();
-    render(<App media={fakeMedia} auth={auth} store={demoStore()} />);
+    render(<App media={fakeMedia} auth={auth} openApi={demoApi()} />);
     await act(async () => auth.signIn(`${mail}@demo.mr`, demoPassword));
     await act(async () => {});
   }

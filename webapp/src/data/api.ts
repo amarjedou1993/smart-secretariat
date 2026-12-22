@@ -57,9 +57,11 @@ export interface Auth {
   signOut(): Promise<void>;
   /** Sends a link to choose a new password. Never says whether the account exists. */
   resetPassword(email: string, lang: 'fr' | 'ar'): Promise<void>;
-  /** A new sign-in, without leaving one's own session. Returns its uid. */
-  createIdentity(email: string, password: string): Promise<string>;
+  /** The ministry's server only: one's own password. */
+  changeSecret?(current: string, next: string): Promise<void>;
 }
+/** A new sign-in, without leaving one's own session. Returns its uid. */
+export type CreateIdentity = (email: string, password: string) => Promise<string>;
 
 export interface VisitDraft {
   visitorName: string;
@@ -189,9 +191,9 @@ export type CategoryDraft = Omit<VisitorCategory, 'id' | 'version'>;
 /**
  * Everything the screens need. Reads are live lists; writes are commands
  * (« admit », « sign »), as on the ministry's server, which alone decides who
- * may run them. Today's implementation is clientApi.ts over Firestore (or
- * over memory for demos); the server's will be a second one, and no screen
- * changes.
+ * may run them. Two implementations, and the screens do not know which:
+ * clientApi.ts over Firestore (or over memory for demos), and server/ over
+ * the ministry's own server.
  */
 export interface Api {
   settings(): Watch<AppSettings>;
@@ -249,9 +251,15 @@ export interface Api {
   /** null: this installation reports no backup. */
   lastBackup(): Watch<Date | null>;
 
+  /** The shortest password accepted. */
+  readonly minPassword: number;
   createAccount(draft: AccountDraft): Promise<Account>;
   setRole(a: Account, role: Role): Promise<void>;
   revokeAccount(a: Account): Promise<void>;
+  /** The ministry's server only: another code for the person's next tablet. */
+  newEnrolmentCode?(a: Account): Promise<Account>;
+  /** The ministry's server only: a new password, or a new PIN for a tablet. */
+  resetSecret?(a: Account, secret: string): Promise<void>;
   /** Only the given settings change. */
   saveSettings(s: Partial<AppSettings>): Promise<void>;
   saveVisitorCategory(draft: CategoryDraft, id?: string): Promise<void>;
@@ -339,3 +347,6 @@ export interface Api {
   callCandidates(id: string, side: CallSide): Watch<(RTCIceCandidateInit & { id: string })[]>;
   sendCandidate(id: string, side: CallSide, c: RTCIceCandidateInit): Promise<void>;
 }
+
+/** Opens the data for whoever is signed in, asked at each command. */
+export type OpenApi = (me: () => AppUser | null) => Api;

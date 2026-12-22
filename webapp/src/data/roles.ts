@@ -37,6 +37,12 @@ export const deskOf = (o: OfficeId): Role =>
 export const principalOf = (o: OfficeId): Role =>
   o === 'sg' ? 'secretaryGeneral' : 'minister';
 
+/** A new person's role follows the category (roleForCategory in Flutter). */
+export const roleForCategory = (id: string): Role =>
+  ({ sg: 'secretaryGeneral', director: 'director', deputy: 'deputyDirector', mission: 'chargeDeMission' } as const)[
+    id as 'sg'
+  ] ?? 'adviser';
+
 export const roleKey: Record<Role, string> = {
   minister: 'roleMinister',
   secretariat: 'roleSecretariat',

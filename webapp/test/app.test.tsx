@@ -2,13 +2,13 @@ import { fakeMedia } from '../src/lib/callMedia';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
-import { demoAuth, demoPassword, demoStore } from '../src/data/demo';
+import { demoApi, demoAuth, demoPassword } from '../src/data/demo';
 
 async function enter(mail: string, path = '/', lang?: 'fr' | 'ar') {
   if (lang) localStorage.setItem('ss.lang', lang);
   history.replaceState(null, '', path);
   const auth = demoAuth();
-  render(<App media={fakeMedia} auth={auth} store={demoStore()} />);
+  render(<App media={fakeMedia} auth={auth} openApi={demoApi()} />);
   await act(async () => auth.signIn(`${mail}@demo.mr`, demoPassword));
   await act(async () => {});
 }
@@ -19,7 +19,7 @@ const nav = () =>
 
 describe('sign-in', () => {
   it('names what is missing, then refuses a wrong password', async () => {
-    render(<App media={fakeMedia} auth={demoAuth()} store={demoStore()} />);
+    render(<App media={fakeMedia} auth={demoAuth()} openApi={demoApi()} />);
     const go = await screen.findByRole('button', { name: 'Se connecter' });
     fireEvent.click(go);
     expect(screen.getByText("Saisissez l'adresse e-mail.")).toBeTruthy();
@@ -35,7 +35,7 @@ describe('sign-in', () => {
 
 describe('forgotten password', () => {
   it('asks for the address first, then answers the same for everyone', async () => {
-    render(<App media={fakeMedia} auth={demoAuth()} store={demoStore()} />);
+    render(<App media={fakeMedia} auth={demoAuth()} openApi={demoApi()} />);
     const link = await screen.findByRole('button', { name: 'Mot de passe oublié ?' });
     fireEvent.click(link);
     expect(screen.getByText(/Saisissez d'abord votre e-mail/)).toBeTruthy();

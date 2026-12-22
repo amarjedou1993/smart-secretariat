@@ -3,6 +3,12 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 
+const toServer = process.env.VITE_BACKEND === 'server';
+/** The ministry's server beside this page, while developing. */
+const proxy = toServer
+  ? { '/api': { target: process.env.SERVER_URL ?? 'http://127.0.0.1:8080', ws: true } }
+  : undefined;
+
 const root = fileURLToPath(new URL('.', import.meta.url));
 
 /** Flutter's .arb files are the one source of the French and Arabic words. */
@@ -22,11 +28,16 @@ function arb(): Plugin {
 }
 
 /**
- * Content-Security-Policy of the built page: only our own files and the
- * Firebase demo project. The ministry's server will send the same policy as
- * a header, without the Google hosts.
+ * Content-Security-Policy of the built page: only our own files, and the
+ * Firebase demo project for the online demo. The page for the ministry's
+ * server only talks to the address it came from.
  */
 function csp(): Plugin {
+  const google = [
+    'https://firestore.googleapis.com',
+    'https://identitytoolkit.googleapis.com',
+    'https://securetoken.googleapis.com',
+  ];
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
@@ -36,7 +47,7 @@ function csp(): Plugin {
     // A speech is a PDF read inside the page.
     "frame-src blob:",
     "font-src 'self'",
-    "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
+    ["connect-src 'self'", ...(toServer ? [] : google)].join(' '),
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
@@ -63,7 +74,8 @@ export default defineConfig(({ mode }) => {
       react(),
       ...(single ? [viteSingleFile()] : [csp()]),
     ],
-    server: { fs: { allow: ['..'] } },
+    server: { fs: { allow: ['..'] }, proxy },
+    preview: { proxy },
     build: single
       ? { outDir: 'dist-demo', copyPublicDir: false, assetsInlineLimit: 10_000_000 }
       : { outDir: 'dist', chunkSizeWarningLimit: 700 },

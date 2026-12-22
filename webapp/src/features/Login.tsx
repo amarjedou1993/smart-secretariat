@@ -22,6 +22,7 @@ const messages: Record<string, string> = {
   network: 'networkError',
   locked: 'webLocked',
   'not-authorized': 'notAuthorized',
+  'ask-admin': 'resetAskAdmin',
 };
 
 /** The review build's accounts, all with one public password. */

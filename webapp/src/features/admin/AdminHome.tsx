@@ -39,7 +39,7 @@ export function AdminHome() {
   const [creating, setCreating] = useState(false);
 
   const waiting = accounts?.filter(
-    (a) => a.kind === 'device' && a.enrolmentCode && !devices?.some((d) => d.id === a.uid),
+    (a) => a.kind === 'device' && (a.codeWaits ?? (a.enrolmentCode && !devices?.some((d) => d.id === a.uid))),
   ).length;
   const quiet = devices?.filter((d) => !isOnline(d, now)) ?? [];
   const online = (devices?.length ?? 0) - quiet.length;

@@ -31,6 +31,8 @@ export interface AppUser {
   role: Role;
   /** Sign-in address of a dashboard account. */
   email?: string | null;
+  /** The super-admin chose this password: the person should change it. */
+  secretProvisional?: boolean;
 }
 
 /** How someone signs in: a tablet with a PIN, or the web with an e-mail. */
@@ -40,6 +42,8 @@ export interface Account extends AppUser {
   kind: AccountKind;
   /** Typed once on a tablet to give it to this person. */
   enrolmentCode?: string | null;
+  /** A code was given and not used yet, even when it can no longer be shown. */
+  codeWaits?: boolean;
 }
 
 /** An office tablet, as it last reported itself (its account's uid). */
@@ -178,6 +182,8 @@ export interface Visit extends Stored {
   /** Lower comes first. */
   rank: number;
   registeredBy?: string | null;
+  /** The number of the day, when the server gives it. */
+  ticket?: number;
   categoryDetail?: string | null;
   /** Cannot wait: said loudly, whatever the category. The rank stays the same. */
   urgent?: boolean | null;
@@ -539,6 +545,8 @@ export interface SharedEvent {
   speechWanted?: boolean;
   /** This person added it, and may change it. */
   editable?: boolean;
+  /** Set by the ministry's server; an edit sends it back. */
+  version?: number;
 }
 
 /** The kinds of alert, and the sound each has until the person chooses. */

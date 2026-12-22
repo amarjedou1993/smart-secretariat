@@ -11,25 +11,33 @@ const root = createRoot(document.getElementById('root')!);
 // Each build carries only its own data source: the demo never holds a server
 // address, and the real build never holds the demo accounts.
 if (import.meta.env.VITE_BACKEND === 'demo') {
-  const { demoAuth, demoPassword, demoStore, demoUsers } = await import('./data/demo');
+  const { demoApi, demoAuth, demoPassword, demoStore, demoUsers } = await import('./data/demo');
   root.render(
     <StrictMode>
       <App
         auth={demoAuth()}
-        store={demoStore(new Date(), true)}
+        openApi={demoApi(demoStore(new Date(), true))}
         media={fakeMedia}
         demo={{ password: demoPassword, users: demoUsers }}
       />
     </StrictMode>,
   );
+} else if (import.meta.env.VITE_BACKEND === 'server') {
+  const { server } = await import('./data/server');
+  root.render(
+    <StrictMode>
+      {/* Both devices are on the ministry's network: nobody helps them meet. */}
+      <App {...server()} media={webRtcMedia([])} />
+    </StrictMode>,
+  );
 } else {
-  const { firebaseAuth, firebaseStore } = await import('./data/firebase');
+  const { firebaseApi, firebaseAuth } = await import('./data/firebase');
   // Two devices of the online demo find each other through a public STUN
   // server, which sees their addresses only. The ministry's network needs none.
   const media = webRtcMedia([{ urls: 'stun:stun.l.google.com:19302' }]);
   root.render(
     <StrictMode>
-      <App auth={firebaseAuth} store={firebaseStore} media={media} />
+      <App auth={firebaseAuth} openApi={firebaseApi} media={media} />
     </StrictMode>,
   );
 }

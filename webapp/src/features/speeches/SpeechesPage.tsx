@@ -313,4 +313,5 @@ const appointmentOf = (e: SharedEvent): Appointment => ({
   urgent: e.urgent,
   speechWanted: e.speechWanted,
   notes: e.notes,
+  version: e.version,
 });
