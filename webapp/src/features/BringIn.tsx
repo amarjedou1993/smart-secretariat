@@ -5,7 +5,7 @@ import { useCallTargets } from '../app/entrusted';
 import { useSession } from '../app/session';
 import { isSummonOpen, type Person } from '../data/models';
 import { useI18n } from '../i18n';
-import { Portrait, Tile, useAct } from '../ui/kit';
+import { Portrait, Tile, useAct, BoxTitle } from '../ui/kit';
 import { NewInstruction } from './instructions';
 import { summonState } from './summons';
 
@@ -23,7 +23,7 @@ export function BringIn() {
   return (
     <section className="box bring">
       <div className="box-head">
-        <h2>{t('bringIn')}</h2>
+        <BoxTitle icon={BellRingingIcon} tone="progress">{t('bringIn')}</BoxTitle>
         {spoken && (
           <button type="button" className="link end" onClick={() => setSpeaking(true)}>
             <MicrophoneIcon size={18} weight="bold" aria-hidden />

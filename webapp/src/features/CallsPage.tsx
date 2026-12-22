@@ -1,4 +1,4 @@
-import { PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon } from '@phosphor-icons/react';
+import { PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon, ClockIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { useCallEngine } from '../app/calls';
 import { useNow } from '../app/clock';
@@ -8,7 +8,7 @@ import { deskLine, isMissedBy, lineOf } from '../data/lines';
 import type { VoiceCall } from '../data/models';
 import { useI18n } from '../i18n';
 import { addDays, sameDay } from '../lib/time';
-import { Empty, Loaded, Portrait } from '../ui/kit';
+import { Empty, Loaded, Portrait, BoxTitle } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { clockOf, useLines } from './calls';
 
@@ -36,7 +36,7 @@ export function CallsPage() {
       <PageHeader back title={t('navCalls')} subtitle={t('callsSubtitle')} />
       <section className="box">
         <div className="box-head">
-          <h2>{t('callsQuick')}</h2>
+          <BoxTitle icon={PhoneIcon} tone="ok">{t('callsQuick')}</BoxTitle>
         </div>
         <ul className="call-lines">
           {quick.map((line) => {
@@ -65,7 +65,7 @@ export function CallsPage() {
       </section>
       <section className="box">
         <div className="box-head">
-          <h2>{t('callsRecent')}</h2>
+          <BoxTitle icon={ClockIcon} tone="muted">{t('callsRecent')}</BoxTitle>
           {!!live.data?.length && <span className="count">{live.data.length}</span>}
         </div>
         <Loaded live={live}>

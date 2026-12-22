@@ -9,6 +9,10 @@ import {
   SignatureIcon,
   SunHorizonIcon,
   UsersThreeIcon,
+  CalendarBlankIcon,
+  CalendarStarIcon,
+  CrownIcon,
+  ClockIcon,
 } from '@phosphor-icons/react';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
@@ -29,7 +33,8 @@ import { protocolBetween } from '../data/protocol';
 import { isPrincipal } from '../data/roles';
 import { useI18n } from '../i18n';
 import { minuteOfDay, startOfDay } from '../lib/time';
-import { Button, Empty, Tile, type Tone } from '../ui/kit';
+import { Button, Empty, Tile, type Tone, BoxTitle } from '../ui/kit';
+import { FigureTile } from '../ui/figures';
 import { PageHeader, useHijri } from '../ui/tools';
 import { priorityTone } from './folders/folder';
 import { greeting } from './home';
@@ -166,26 +171,21 @@ function Hero({ brief: b }: { brief: Brief }) {
 function Figures({ brief: b }: { brief: Brief }) {
   const { t } = useI18n();
   const on = useModules();
-  const all: [string, number, string, Tone | null, boolean][] = [
-    ['briefFactAppointments', b.appointments, '/agenda', null, true],
-    ['briefFactVip', b.vip, '/agenda', b.vip ? 'violet' : null, true],
-    ['briefFactMeetings', b.meetings, '/meetings', null, on('meetings')],
-    ['briefFactDecide', b.toDecide, '/audiences', b.toDecide ? 'accent' : null, on('audiences')],
-    ['briefFactSign', b.folders.length, '/folders', b.folders.length ? 'accent' : null, on('folders')],
-    ['briefFactLate', b.late.length, '/instructions', b.late.length ? 'urgent' : null, on('instructions')],
+  const all: [string, number, string, Icon, Tone, boolean][] = [
+    ['briefFactAppointments', b.appointments, '/agenda', CalendarBlankIcon, 'agenda', true],
+    ['briefFactVip', b.vip, '/agenda', CrownIcon, 'people', true],
+    ['briefFactMeetings', b.meetings, '/meetings', UsersThreeIcon, 'progress', on('meetings')],
+    ['briefFactDecide', b.toDecide, '/audiences', HandWavingIcon, 'people', on('audiences')],
+    ['briefFactSign', b.folders.length, '/folders', SignatureIcon, 'folders', on('folders')],
+    ['briefFactLate', b.late.length, '/instructions', ClockIcon, 'instructions', on('instructions')],
   ];
   return (
-    <section className="box" aria-label={t('briefSubtitle')}>
-      <div className="brief-facts">
-        {all
-          .filter((f) => f[4])
-          .map(([label, n, path, tone]) => (
-            <Link key={label} to={path} className={`inner ${tone ? `tone-${tone}` : ''}`}>
-              <strong>{n}</strong>
-              <span>{t(label)}</span>
-            </Link>
-          ))}
-      </div>
+    <section className="tiles six" aria-label={t('briefSubtitle')}>
+      {all
+        .filter((f) => f[5])
+        .map(([label, n, path, icon, tone]) => (
+          <FigureTile key={label} to={path} icon={icon} tone={tone} label={t(label)} value={n} />
+        ))}
     </section>
   );
 }
@@ -198,7 +198,7 @@ function Programme({ items, onReport }: { items: ProgrammeItem[]; onReport: () =
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('briefProgramme')}</h2>
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('briefProgramme')}</BoxTitle>
         {items.length > 0 && <span className="count">{items.length}</span>}
         <Button kind="ghost" icon={FileTextIcon} className="end small" onClick={onReport}>
           {t('reportButton')}
@@ -252,6 +252,8 @@ interface Row {
 }
 /** A short list; the page behind it holds the rest. */
 function Panel({
+  icon,
+  tone,
   title,
   count,
   more,
@@ -259,6 +261,8 @@ function Panel({
   empty,
   hint,
 }: {
+  icon: Icon;
+  tone: Tone;
   title: string;
   count?: number;
   more?: string;
@@ -270,7 +274,9 @@ function Panel({
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{title}</h2>
+        <BoxTitle icon={icon} tone={tone}>
+          {title}
+        </BoxTitle>
         {!!count && <span className="count">{count}</span>}
         {more && rows.length > 0 && (
           <Link className="link end" to={more} aria-label={`${t('seeAll')} · ${title}`}>
@@ -311,6 +317,8 @@ function Folders({ brief: b }: { brief: Brief }) {
   const now = useNow();
   return (
     <Panel
+      icon={SignatureIcon}
+      tone="folders"
       title={t('briefFolders')}
       count={b.folders.length}
       more="/folders"
@@ -364,7 +372,7 @@ function ToDecide({ brief: b }: { brief: Brief }) {
       meta: [decision.personName, meeting.title].filter(Boolean).join(' · '),
     })),
   ];
-  return <Panel title={t('briefToDecide')} count={b.toDecide} rows={rows} empty={t('briefDecideCount', { count: 0 })} />;
+  return <Panel icon={HandWavingIcon} tone="people" title={t('briefToDecide')} count={b.toDecide} rows={rows} empty={t('briefDecideCount', { count: 0 })} />;
 }
 
 function FollowUp({ brief: b }: { brief: Brief }) {
@@ -374,6 +382,8 @@ function FollowUp({ brief: b }: { brief: Brief }) {
   const days = (d: Date) => Math.round((startOfDay(now).getTime() - startOfDay(d).getTime()) / 86_400_000);
   return (
     <Panel
+      icon={ClipboardTextIcon}
+      tone="instructions"
       title={t('briefFollowUp')}
       count={b.late.length + b.dueToday.length}
       more="/instructions"
@@ -413,6 +423,8 @@ function Coming() {
   const page = user.role === 'superAdmin' ? '/admin/protocol' : '/protocol';
   return (
     <Panel
+      icon={CalendarStarIcon}
+      tone="agenda"
       title={t('briefProtocol')}
       hint={t('briefProtocolHint')}
       more={page}

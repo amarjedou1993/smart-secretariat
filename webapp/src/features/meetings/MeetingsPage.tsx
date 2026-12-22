@@ -1,4 +1,4 @@
-import { CalendarPlusIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import { CalendarPlusIcon, UsersThreeIcon, BroadcastIcon, ClockIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useMeetings } from '../../app/data';
@@ -29,9 +29,9 @@ export function MeetingsPage() {
         {(all) => (
           <Split
             sections={[
-              { label: t('liveNow'), items: all.filter((m) => isMeetingLive(m, now)) },
-              { label: t('upcomingMeetings'), items: all.filter((m) => !past(m) && m.start > now), empty },
-              { label: t('pastMeetings'), items: all.filter(past).reverse() },
+              { label: t('liveNow'), icon: BroadcastIcon, tone: 'agenda', items: all.filter((m) => isMeetingLive(m, now)) },
+              { label: t('upcomingMeetings'), icon: UsersThreeIcon, tone: 'people', items: all.filter((m) => !past(m) && m.start > now), empty },
+              { label: t('pastMeetings'), icon: ClockIcon, tone: 'muted', items: all.filter(past).reverse() },
             ]}
             title={t('webMeeting')}
             card={(m, on, open) => <MeetingCard key={m.id} meeting={m} on={on} onOpen={open} />}

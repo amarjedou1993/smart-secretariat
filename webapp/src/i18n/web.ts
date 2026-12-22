@@ -1,6 +1,12 @@
 /** Words only the web app needs; everything else comes from lib/l10n. */
 export const webWords = {
   fr: {
+    webVisitorsWord: '{count, plural, =1{visiteur} other{visiteurs}}',
+    webUrgentOf: '{count, plural, =0{aucun urgent} =1{dont 1 urgent} other{dont {count} urgents}}',
+    webDoneOf: 'sur {total} faites',
+    webInsDetail: '{late} en retard · {validate} à valider',
+    webDueWeek: 'Échéances de la semaine',
+    webDueDay: '{day} : {done} sur {total}',
     webChangePassword: 'Changer mon mot de passe',
     webPasswordFirst: "Votre mot de passe a été choisi par le super-administrateur. Choisissez le vôtre : vous seul le connaîtrez.",
     webPasswordNow: 'Mot de passe actuel',
@@ -104,6 +110,12 @@ export const webWords = {
     webRequestMeetingBody: 'Avec des collègues ou des organismes, à une date proposée.',
   },
   ar: {
+    webVisitorsWord: '{count, plural, =1{زائر} two{زائران} few{زوار} other{زائرًا}}',
+    webUrgentOf: '{count, plural, =0{لا عاجل} =1{منها 1 عاجل} other{منها {count} عاجلة}}',
+    webDoneOf: 'من {total} منجزة',
+    webInsDetail: '{late} متأخرة · {validate} للمصادقة',
+    webDueWeek: 'مواعيد هذا الأسبوع',
+    webDueDay: '{day}: {done} من {total}',
     webChangePassword: 'تغيير كلمة المرور',
     webPasswordFirst: 'اختار المشرف العام كلمة مرورك الحالية. اختر كلمة خاصة بك لا يعرفها سواك.',
     webPasswordNow: 'كلمة المرور الحالية',

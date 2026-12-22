@@ -8,6 +8,7 @@ import {
   SignInIcon,
   SignOutIcon,
   UserPlusIcon,
+  CheckCircleIcon,
 } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { useNow } from '../app/clock';
@@ -18,7 +19,7 @@ import type { Visit } from '../data/models';
 import { ticketOf } from '../data/queue';
 import { canManageAgenda, canReceiveVisitors } from '../data/roles';
 import { useI18n } from '../i18n';
-import { Button, CategoryPill, Empty, Loaded, Menu, useAct } from '../ui/kit';
+import { Button, CategoryPill, Empty, Loaded, Menu, useAct, BoxTitle } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { AppointmentEditor } from './agenda/AppointmentEditor';
 import { UrgentPill } from './events';
@@ -161,7 +162,7 @@ function Queue({ day }: { day: Visit[] }) {
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('waitingNow')}</h2>
+        <BoxTitle icon={CouchIcon} tone="waiting">{t('waitingNow')}</BoxTitle>
         {shown.length > 0 && <span className="count">{shown.length}</span>}
         {shown.length > 1 && <span className="muted end drag-hint">{t('dragToReorder')}</span>}
       </div>
@@ -313,7 +314,7 @@ function Received({ done }: { done: Visit[] }) {
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('receivedToday')}</h2>
+        <BoxTitle icon={CheckCircleIcon} tone="ok">{t('receivedToday')}</BoxTitle>
         {done.length > 0 && <span className="count">{done.length}</span>}
       </div>
       {done.length ? (

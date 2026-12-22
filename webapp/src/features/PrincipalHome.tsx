@@ -1,4 +1,4 @@
-import { ArrowRightIcon, SunHorizonIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, SunHorizonIcon, UsersThreeIcon, TrayIcon, CalendarBlankIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
 import { useMeetings, useVisitorCategories } from '../app/data';
@@ -6,7 +6,7 @@ import { useSession } from '../app/session';
 import { endOf } from '../data/models';
 import { useI18n } from '../i18n';
 import { addMinutes, sameDay } from '../lib/time';
-import { Empty, Loaded } from '../ui/kit';
+import { Empty, Loaded, BoxTitle } from '../ui/kit';
 import { BringIn } from './BringIn';
 import { DecideList, DecideMore, useDecideItems } from './Decide';
 import { lookOf } from './events';
@@ -28,7 +28,7 @@ export function PrincipalHome() {
       <div className="cols" style={{ marginBlockStart: 'var(--gap)' }}>
         <section className="box">
           <div className="box-head">
-            <h2>{t('homeDecide')}</h2>
+            <BoxTitle icon={TrayIcon} tone="instructions">{t('homeDecide')}</BoxTitle>
             {items.length > 0 && <span className="count">{items.length}</span>}
           </div>
           <DecideList items={items.slice(0, shownItems)} />
@@ -58,6 +58,7 @@ function Today() {
         title: a.visitorName,
         icon: look.icon,
         kind: look.name,
+        tone: look.tone,
         urgent: !!a.urgent,
         live: isNow(a),
         past: a.status === 'done' || endOf(a) <= now,
@@ -73,6 +74,7 @@ function Today() {
         title: m.title,
         icon: UsersThreeIcon,
         kind: t('homeMeeting'),
+        tone: 'info' as const,
         urgent: !!m.urgent,
         live: m.start <= now && now < end,
         past: end <= now,
@@ -82,7 +84,7 @@ function Today() {
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('homeToday')}</h2>
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('homeToday')}</BoxTitle>
         {rows.length > 0 && <span className="count">{rows.length}</span>}
         <Link className="link end" to="/agenda">
           {t('seeAll')}
@@ -95,7 +97,7 @@ function Today() {
             <ul className="inner rows day-list">
               {rows.map((r) => (
                 <li key={r.id}>
-                  <Link className={`day-row ${r.live ? 'live' : r.past ? 'past' : ''}`} to={r.to}>
+                  <Link className={`day-row tone-${r.tone} ${r.live ? 'live' : r.past ? 'past' : ''}`} to={r.to}>
                     <time dateTime={r.start.toISOString()}>{hm(r.start)}</time>
                     <span>
                       <b dir="auto">{r.title}</b>

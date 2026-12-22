@@ -1,4 +1,4 @@
-import { BellRingingIcon, SignOutIcon, TicketIcon, XIcon } from '@phosphor-icons/react';
+import { BellRingingIcon, CalendarBlankIcon, CouchIcon, type Icon, SignOutIcon, TicketIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
@@ -10,7 +10,7 @@ import { wallBoard } from '../data/wall';
 import { translate, useI18n } from '../i18n';
 import { play } from '../lib/sounds';
 import { hijriLabel, timeValue } from '../lib/time';
-import { Button, Dialog, Portrait } from '../ui/kit';
+import { Button, Dialog, Portrait, Square, type Tone } from '../ui/kit';
 import { usePageTitle } from '../ui/tools';
 import { protocolIcon } from './protocol';
 
@@ -164,7 +164,7 @@ export function WallPage() {
         </section>
 
         <section className="wall-box">
-          <Both k="wallProgramme" as="h2" />
+          <WallTitle icon={CalendarBlankIcon} tone="agenda" k="wallProgramme" />
           {board.programme.length ? (
             <ul className="wall-list">
               {board.programme.map((a) => (
@@ -183,7 +183,7 @@ export function WallPage() {
         </section>
 
         <section className="wall-box">
-          <Both k="wallNext" as="h2" />
+          <WallTitle icon={CouchIcon} tone="waiting" k="wallNext" />
           {board.next.map(({ office, tickets }) => (
             <div key={office} className="wall-queue">
               <Both k={officeKey[office]} />
@@ -204,6 +204,13 @@ export function WallPage() {
     </main>
   );
 }
+
+const WallTitle = ({ icon, tone, k }: { icon: Icon; tone: Tone; k: string }) => (
+  <div className={`wall-title tone-${tone}`}>
+    <Square icon={icon} tone={tone} />
+    <Both k={k} as="h2" />
+  </div>
+);
 
 const WallPortrait = ({ person }: { person: Person }) => (
   <span className="wall-portrait">

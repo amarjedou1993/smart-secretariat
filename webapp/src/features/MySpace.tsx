@@ -8,8 +8,10 @@ import {
   MegaphoneSimpleIcon,
   UsersFourIcon,
   UsersThreeIcon,
+  SignatureIcon,
+  ClipboardTextIcon,
 } from '@phosphor-icons/react';
-import { type ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNow } from '../app/clock';
 import {
   useMe,
@@ -38,8 +40,20 @@ import { onlyMySpace } from '../data/roles';
 import { useI18n } from '../i18n';
 import { portraitOf } from '../lib/image';
 import { useMedia } from '../lib/media';
-import { Dialog, Empty, Loaded, Pill, Portrait, presenceKey, Segmented, Tile, type Tone, useAct } from '../ui/kit';
-import { More } from '../ui/Split';
+import {
+  Dialog,
+  Empty,
+  Loaded,
+  Pill,
+  Portrait,
+  presenceKey,
+  Segmented,
+  Tile,
+  type Tone,
+  useAct,
+  BoxTitle,
+} from '../ui/kit';
+import { More, Group } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { greeting } from './home';
 import { InstructionCard, InstructionDetail } from './instructions';
@@ -79,14 +93,14 @@ export function MySpace() {
     </div>
   );
   const myMeetings = on('meetings') && (
-    <Mine title={t('myMeetings')} count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}>
+    <Group icon={UsersThreeIcon} tone="people" label={t('myMeetings')} count={(meetings.data ?? []).filter((m) => endOf(m) > now && !m.cancelled).length}>
       <Loaded live={meetings}>
         {(all) => <Meetings all={all.filter((m) => endOf(m) > now)} />}
       </Loaded>
-    </Mine>
+    </Group>
   );
   const myTasks = on('instructions') && (
-    <Mine title={t('myInstructions')} count={todo}>
+    <Group icon={ClipboardTextIcon} tone="instructions" label={t('myInstructions')} count={todo}>
       <Loaded live={instructions}>
         {(all) => (
           <Tasks
@@ -94,12 +108,12 @@ export function MySpace() {
           />
         )}
       </Loaded>
-    </Mine>
+    </Group>
   );
   const myRequests = on('audiences') && (
-    <Mine title={t('myRequests')} count={requests.data?.length ?? 0}>
+    <Group icon={HandWavingIcon} tone="people" label={t('myRequests')} count={requests.data?.length ?? 0}>
       <Loaded live={requests}>{(all) => <Requests all={all} now={now} />}</Loaded>
-    </Mine>
+    </Group>
   );
   const folderBox = folders.length > 0 && <Folders all={folders} />;
 
@@ -247,7 +261,7 @@ function Calls() {
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('myCalls')}</h2>
+        <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">{t('myCalls')}</BoxTitle>
       </div>
       {calls.length ? (
         <ul className="inner rows">
@@ -278,17 +292,6 @@ function Ask({ icon, title, body, primary, onClick }: { icon: Icon; title: strin
       </span>
       <ArrowRightIcon size={20} weight="bold" className="flip" aria-hidden />
     </button>
-  );
-}
-
-function Mine({ title, count, children }: { title: string; count: number; children: ReactNode }) {
-  return (
-    <section className="card-list">
-      <h2 className="group">
-        {title} {count > 0 && <span className="count">{count}</span>}
-      </h2>
-      {children}
-    </section>
   );
 }
 
@@ -336,9 +339,7 @@ function Requests({ all, now }: { all: AudienceRequest[]; now: Date }) {
 }
 
 const Nothing = ({ icon, children }: { icon: Icon; children: string }) => (
-  <div className="box">
-    <Empty icon={icon}>{children}</Empty>
-  </div>
+  <Empty icon={icon}>{children}</Empty>
 );
 
 const folderState: Record<SignFolder['status'], [string, Tone]> = {
@@ -355,7 +356,7 @@ function Folders({ all }: { all: SignFolder[] }) {
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('myFoldersTitle')}</h2>
+        <BoxTitle icon={SignatureIcon} tone="folders">{t('myFoldersTitle')}</BoxTitle>
         <span className="count">{all.length}</span>
       </div>
       <ul className="inner rows">

@@ -38,6 +38,7 @@ import {
   seesVisitors,
 } from '../data/roles';
 import { canPlaceCalls } from '../data/lines';
+import type { Tone } from '../ui/kit';
 import { useModules } from './data';
 import { type Rights, useRights } from './entrusted';
 import { useUser } from './session';
@@ -48,9 +49,40 @@ export interface Page {
   /** Under the icon, on phones. */
   short: string;
   icon: Icon;
+  /** Its colour, in the menu and on its boxes. */
+  tone: Tone;
   /** Heading above it, in a long menu. */
   group?: string;
 }
+
+/** The same colours as the Android app's menu. */
+export const toneOf: Record<string, Tone> = {
+  '/': 'muted',
+  '/decide': 'instructions',
+  '/me': 'people',
+  '/brief': 'agenda',
+  '/agenda': 'agenda',
+  '/programme': 'agenda',
+  '/protocol': 'agenda',
+  '/speeches': 'folders',
+  '/folders': 'folders',
+  '/visitors': 'waiting',
+  '/wall': 'waiting',
+  '/audiences': 'people',
+  '/meetings': 'people',
+  '/directory': 'people',
+  '/summons': 'progress',
+  '/performance': 'progress',
+  '/manage': 'progress',
+  '/calls': 'ok',
+  '/instructions': 'instructions',
+  '/organs': 'waiting',
+  '/admin/accounts': 'progress',
+  '/admin/devices': 'waiting',
+  '/admin/audit': 'instructions',
+  '/admin/categories': 'people',
+  '/admin/protocol': 'agenda',
+};
 
 /**
  * The pages this person has, in the menu's order; [rights]: what they were
@@ -66,6 +98,7 @@ export function pagesOf(user: AppUser, on: (m: AppModule) => boolean, rights: Ri
     label,
     short,
     icon,
+    tone: toneOf[path] ?? 'muted',
     group: group && `navGroup${group}`,
   });
   // The television of the hall shows the wall, and nothing else.

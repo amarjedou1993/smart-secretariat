@@ -1,11 +1,14 @@
+import type { Icon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useI18n } from '../i18n';
 import { useMedia, useOpened } from '../lib/media';
-import { Button, Dialog } from './kit';
+import { BoxTitle, Button, Dialog, type Tone } from './kit';
 
 export interface Section<T> {
   label: string;
+  icon: Icon;
+  tone: Tone;
   items: T[];
   /** Shown in place of the cards; without it an empty section is left out. */
   empty?: ReactNode;
@@ -59,11 +62,23 @@ export function Split<T extends { id: string }>({
 
 function Part<T extends { id: string }>({ section: s, card }: { section: Section<T>; card: (i: T) => ReactNode }) {
   return (
-    <section className="card-list">
-      <h2 className="group">
-        {s.label} {s.items.length > 0 && <span className="count">{s.items.length}</span>}
-      </h2>
-      {s.items.length ? <More items={s.items} row={card} size={pageSize} /> : <div className="box">{s.empty}</div>}
+    <Group icon={s.icon} tone={s.tone} label={s.label} count={s.items.length}>
+      {s.items.length ? <More items={s.items} row={card} size={pageSize} /> : s.empty}
+    </Group>
+  );
+}
+
+/** A named box of cards, one under the other. */
+export function Group({ icon, tone, label, count, children }: { icon: Icon; tone: Tone; label: string; count: number; children: ReactNode }) {
+  return (
+    <section className="box group-box">
+      <div className="box-head">
+        <BoxTitle icon={icon} tone={tone}>
+          {label}
+        </BoxTitle>
+        {count > 0 && <span className="count">{count}</span>}
+      </div>
+      {children}
     </section>
   );
 }

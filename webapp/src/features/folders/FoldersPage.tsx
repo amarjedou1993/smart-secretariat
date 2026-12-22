@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n';
 import { useMedia, useOpened } from '../../lib/media';
 import { addDays } from '../../lib/time';
 import { Button, Dialog, Empty, Loaded, Segmented, useAct } from '../../ui/kit';
+import { Group } from '../../ui/Split';
 import { PageHeader } from '../../ui/tools';
 import {
   FolderDetail,
@@ -113,15 +114,17 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
               const group = list.filter((f) => f.priority === level);
               if (!group.length) return null;
               return (
-                <section key={level} className="card-list">
-                  <h2 className={`kicker group tone-${priorityTone[level]}`}>
-                    <LightningIcon size={15} weight={level === 'veryUrgent' ? 'fill' : 'bold'} aria-hidden />
-                    {t(priorityKey[level])} · {group.length}
-                  </h2>
+                <Group
+                  key={level}
+                  icon={level === 'normal' ? SignatureIcon : LightningIcon}
+                  tone={level === 'normal' ? 'folders' : priorityTone[level]}
+                  label={t(priorityKey[level])}
+                  count={group.length}
+                >
                   {group.map((f) => (
                     <FolderCard key={f.id} folder={f} on={!narrow && f === current} onOpen={() => open(f.id)} />
                   ))}
-                </section>
+                </Group>
               );
             })}
           </div>

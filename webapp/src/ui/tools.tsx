@@ -19,10 +19,11 @@ import {
   SunIcon,
 } from '@phosphor-icons/react';
 import { type ReactNode, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { useAudiences, useInstructions, useNotices, usePhotoRequests, useSettings } from '../app/data';
 import { type LookMode, lookModes, useLook } from '../app/look';
+import { usePages } from '../app/pages';
 import { useSession } from '../app/session';
 import { instructionName, noticeText } from '../app/words';
 import type { Notice, NoticeKind } from '../data/models';
@@ -273,6 +274,8 @@ export function PageHeader({
   const now = useNow();
   const go = useNavigate();
   usePageTitle(home ? t('navHome') : title);
+  const { pathname } = useLocation();
+  const group = usePages().find((p) => p.path === pathname)?.group;
   return (
     <header className="head">
       {back && (
@@ -284,6 +287,7 @@ export function PageHeader({
         />
       )}
       <div className="head-text">
+        {group && <p className="kicker">{t(group)}</p>}
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>

@@ -53,6 +53,8 @@ function makeI18n(lang: Lang, setLang: (l: Lang) => void) {
   const shortDay = f({ weekday: 'short', day: 'numeric', month: 'short' });
   const month = f({ month: 'long', year: 'numeric' });
   const weekday = f({ weekday: 'short' });
+  /** Arabic has no short form: its short days are whole words. */
+  const dayMark = lang === 'ar' ? f({ weekday: 'narrow' }) : weekday;
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const t = (key: string, args?: Args) => translate(lang, key, args);
   return {
@@ -70,6 +72,7 @@ function makeI18n(lang: Lang, setLang: (l: Lang) => void) {
     dayTime: (d: Date) => `${shortDay.format(d)} · ${timeValue(d)}`,
     month: (d: Date) => cap(month.format(d)),
     weekday: (d: Date) => weekday.format(d),
+    dayMark: (d: Date) => dayMark.format(d),
     /** « 45 min », « 1 h 30 ». */
     duration: (minutes: number) => {
       const m = Math.max(1, Math.round(minutes));

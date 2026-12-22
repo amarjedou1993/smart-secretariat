@@ -16,7 +16,8 @@ import { useUser } from '../../app/session';
 import { appModules, type Device, isOnline } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { sameDay } from '../../lib/time';
-import { Button, Empty, Loaded } from '../../ui/kit';
+import { FigureTile } from '../../ui/figures';
+import { BoxTitle, Button, Empty, Loaded, type Tone } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { greeting } from '../home';
 import { CreateAccount } from './CreateAccount';
@@ -51,10 +52,11 @@ export function AdminHome() {
         title={`${greeting(i18n, now)}${ar ? '،' : ','} ${user.displayName}`}
         subtitle={t('webAdminSubtitle')}
       />
-      <section className="box stats sys" aria-label={t('today')}>
+      <section className="tiles four" aria-label={t('today')}>
         <Stat
           to="/admin/accounts"
           icon={UsersIcon}
+          tone="progress"
           n={accounts?.length ?? '–'}
           label={t('webActiveAccounts')}
           hint={waiting ? t('webAwaitingCode', { count: waiting }) : t('webAllActive')}
@@ -62,6 +64,7 @@ export function AdminHome() {
         <Stat
           to="/admin/devices"
           icon={DevicesIcon}
+          tone="waiting"
           n={devices ? `${online} / ${devices.length}` : '–'}
           label={t('webDevicesOnline')}
           hint={
@@ -77,6 +80,7 @@ export function AdminHome() {
         <Stat
           to="/admin/settings"
           icon={ToggleRightIcon}
+          tone="people"
           n={`${appModules.length - off.length} / ${appModules.length}`}
           label={t('webModulesOn')}
           hint={
@@ -89,6 +93,7 @@ export function AdminHome() {
         />
         <Stat
           icon={ShieldIcon}
+          tone="ok"
           n={backup ? hm(backup) : '–'}
           label={t('webLastBackup')}
           hint={backup ? (sameDay(backup, now) ? t('webBackupToday') : shortDay(backup)) : t('webBackupNone')}
@@ -97,7 +102,7 @@ export function AdminHome() {
       <div className="admin-cols">
         <section className="box">
           <div className="box-head">
-            <h2>{t('webActivity')}</h2>
+            <BoxTitle icon={ClipboardTextIcon} tone="instructions">{t('webActivity')}</BoxTitle>
             <Link className="link end" to="/admin/audit">
               {t('webFullLog')}
               <ArrowRightIcon size={15} weight="bold" className="flip" aria-hidden />
@@ -119,7 +124,7 @@ export function AdminHome() {
         </section>
         <section className="box">
           <div className="box-head">
-            <h2>{t('navDevices')}</h2>
+            <BoxTitle icon={DevicesIcon} tone="waiting">{t('navDevices')}</BoxTitle>
             {!!devices?.length && (
               <span className="count end" dir="ltr">
                 {online} / {devices.length}
@@ -164,20 +169,10 @@ function Post({ device: d }: { device: Device }) {
   );
 }
 
-function Stat({ icon: I, n, label, hint, to }: { icon: Icon; n: number | string; label: string; hint: string; to?: string }) {
-  const inside = (
-    <>
-      <I size={22} weight="bold" aria-hidden />
-      <strong dir="ltr">{n}</strong>
-      <span>{label}</span>
+function Stat({ hint, n, ...tile }: { icon: Icon; tone: Tone; n: number | string; label: string; hint: string; to?: string }) {
+  return (
+    <FigureTile {...tile} value={<bdi dir="ltr">{n}</bdi>}>
       <small>{hint}</small>
-    </>
-  );
-  return to ? (
-    <Link className="inner stat" to={to}>
-      {inside}
-    </Link>
-  ) : (
-    <div className="inner stat">{inside}</div>
+    </FigureTile>
   );
 }

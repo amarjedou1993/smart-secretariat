@@ -1,4 +1,4 @@
-import { MagnifyingGlassIcon, MegaphoneSimpleIcon, PhoneIcon, UsersIcon } from '@phosphor-icons/react';
+import { MagnifyingGlassIcon, MegaphoneSimpleIcon, PhoneIcon, UsersIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useCallEngine } from '../app/calls';
 import { useDirectorates, usePeople, usePresence, useStaffCategories } from '../app/data';
@@ -6,7 +6,7 @@ import type { Person } from '../data/models';
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
-import { Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
+import { Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey, BoxTitle } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { useMayCall } from './calls';
 import { SummonDialog, useMaySummon } from './summons';
@@ -90,7 +90,7 @@ function People({ all }: { all: Person[] }) {
         groups.map(({ c, people }) => (
           <section key={c.id} className="box">
             <div className="box-head">
-              <h2>{pick(c.nameFr, c.nameAr)}</h2>
+              <BoxTitle icon={UsersThreeIcon} tone="people">{pick(c.nameFr, c.nameAr)}</BoxTitle>
               <span className="count">{people.length}</span>
             </div>
             <div className="people">

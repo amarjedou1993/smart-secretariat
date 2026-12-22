@@ -16,7 +16,7 @@ import { useRights, useSpeechEvents, useUpcoming } from '../../app/entrusted';
 import { type Appointment, endOf, type OfficeId, type SharedEvent, type Speech } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { atMinute, addDays, sameDay } from '../../lib/time';
-import { Button, Dialog, Empty, Loaded, Segmented } from '../../ui/kit';
+import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { AppointmentEditor } from '../agenda/AppointmentEditor';
 import { KindPill, UrgentPill } from '../events';
@@ -58,7 +58,7 @@ function OfficeSpeeches({ office, named }: { office: OfficeId; named: boolean })
               {parts.map((p) => (
                 <section key={p.label} className="box">
                   <div className="box-head">
-                    <h2>{t(p.label)}</h2>
+                    <BoxTitle icon={MicrophoneStageIcon} tone="folders">{t(p.label)}</BoxTitle>
                     <span className="count">{p.items.length}</span>
                   </div>
                   <Days
@@ -115,7 +115,7 @@ export function ProgrammePage() {
           return (
             <section className="box readable">
               <div className="box-head">
-                <h2>{t('navAgenda')}</h2>
+                <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('navAgenda')}</BoxTitle>
                 <span className="count">{ahead.filter((e) => e.title !== undefined).length}</span>
               </div>
               {ahead.length ? (

@@ -3,7 +3,7 @@
    file may write a raw colour (test/tokens.test.ts). */
 :root {
   color-scheme: light;
-  --page: #fafaf9;
+  --page: #f1efec;
   --card: #ffffff;
   --inner: #f5f5f4;
   --inner-high: #edebe9;
@@ -20,7 +20,7 @@
   --urgent: #b91c1c;
   --urgent-soft: #fee2e2;
   --ok: #166534;
-  --ok-soft: #e8f0eb;
+  --ok-soft: #dcfce7;
   --info: #1d4ed8;
   --violet: #6d28d9;
   /* The dark band of a hero, in both looks. */
@@ -32,15 +32,36 @@
   --badge: #b91c1c;
   --on-badge: #ffffff;
   --scrim: rgb(28 25 23 / 0.4);
-  --chip: #ffffff;
-  /* The boards' own box shadow, to the pixel. */
-  --shadow-card: 0 6px 20px rgb(0 0 0 / 0.06);
+  --chip: #f1efec;
+  /* A subject's colour: its icon square (always under white) and its title. */
+  --agenda: #c42b30;
+  --agenda-fill: #e5484d;
+  --waiting: #0a7a6d;
+  --waiting-fill: #0e8f80;
+  --folders: #4b4bc4;
+  --folders-fill: #5b5bd6;
+  --instructions: #9a5b06;
+  --instructions-fill: #b87002;
+  --progress: #2160d6;
+  --progress-fill: #2f6feb;
+  --people: #7a3db0;
+  --people-fill: #8e4ec6;
+  --done: #166534;
+  --done-fill: #2b8a4b;
+  --past: #57534e;
+  --past-fill: #78716c;
+  --on-fill: #ffffff;
+  --box-edge: transparent;
+  --lifted: #ffffff;
+  /* A crisp line of contact, then one soft shade: no grey halo. */
+  --shadow-card: 0 1px 3px rgb(28 25 23 / 0.06), 0 8px 24px -6px rgb(28 25 23 / 0.06);
+  --shadow-inner: 0 1px 2px rgb(28 25 23 / 0.06), 0 4px 12px -4px rgb(28 25 23 / 0.08);
   --shadow-lift: 0 2px 6px rgb(28 25 23 / 0.06), 0 18px 40px rgb(28 25 23 / 0.14);
   --shadow-button: 0 1px 2px rgb(28 25 23 / 0.08), 0 6px 14px rgb(28 25 23 / 0.1);
   --shadow-thumb: 0 1px 2px rgb(28 25 23 / 0.08), 0 2px 6px rgb(28 25 23 / 0.08);
 
   --r-box: 24px;
-  --r-inner: 14px;
+  --r-inner: 16px;
   --r-button: 12px;
   --gap: 20px;
   --spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -73,7 +94,18 @@
   --on-badge: #1c1917;
   --scrim: rgb(0 0 0 / 0.6);
   --chip: #35322e;
+  --agenda: #f2877a;
+  --waiting: #5cc9b8;
+  --folders: #a9a9f5;
+  --instructions: #e2a93b;
+  --progress: #8ab2f5;
+  --people: #c3a1f0;
+  --done: #63c98f;
+  --past: #ada7a1;
+  --box-edge: #33302c;
+  --lifted: #262422;
   --shadow-card: 0 8px 20px rgb(0 0 0 / 0.3);
+  --shadow-inner: 0 2px 8px rgb(0 0 0 / 0.25);
   --shadow-lift: 0 20px 40px rgb(0 0 0 / 0.5);
   --shadow-button: 0 6px 14px rgb(0 0 0 / 0.3);
   --shadow-thumb: 0 1px 4px rgb(0 0 0 / 0.4);

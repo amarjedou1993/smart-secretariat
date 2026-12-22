@@ -6,6 +6,7 @@ import {
   PlusIcon,
   TelevisionIcon,
   TranslateIcon,
+  DevicesIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
@@ -14,7 +15,7 @@ import { type Device, isOnline } from '../../data/models';
 import { roleKey } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { sameDay } from '../../lib/time';
-import { Button, Empty, Fact, Loaded, Tile } from '../../ui/kit';
+import { Button, Empty, Fact, Loaded, Tile, BoxTitle } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { CreateAccount } from './CreateAccount';
 
@@ -57,7 +58,7 @@ export function DevicesPage() {
             return all.length ? (
               <>
                 <div className="box-head">
-                  <h2>{t('webDevicesOnline')}</h2>
+                  <BoxTitle icon={DevicesIcon} tone="waiting">{t('webDevicesOnline')}</BoxTitle>
                   <span className="count">{t('webDevicesOfTotal', { online: online.length, total: all.length })}</span>
                 </div>
                 <ul className="devices">

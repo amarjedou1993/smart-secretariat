@@ -9,6 +9,7 @@ import {
   type Icon,
   MegaphoneSimpleIcon,
   SignatureIcon,
+  BuildingsIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../app/clock';
@@ -29,7 +30,7 @@ import { asHandledBy, type Average, type DirectorateLine, type Figures, figuresO
 import { useI18n } from '../i18n';
 import { useMedia } from '../lib/media';
 import { addDays, startOfDay } from '../lib/time';
-import { Empty, Loaded, Segmented, Tile } from '../ui/kit';
+import { BoxTitle, Empty, Loaded, Segmented, type Tone } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 
 type Tab = 'figures' | 'wait' | 'directorates';
@@ -119,13 +120,14 @@ function Cards({ now: n, before: b }: { now: Figures; before: Figures }) {
   const { t } = useI18n();
   const on = useModules();
   const span = useSpan();
-  const cards: [AppModule | null, Icon, string, Average, Average, 'rate' | 'time', string][] = [
-    ['instructions', ClipboardTextIcon, 'perfOnTime', n.onTime, b.onTime, 'rate', t('perfOnTimeSub', { done: n.done, late: n.lateNow })],
-    [null, HourglassMediumIcon, 'perfWait', n.wait, b.wait, 'time', t('perfWaitSub', { visitors: n.visitors, long: n.longWaits })],
-    [null, MegaphoneSimpleIcon, 'perfSummons', n.summonAnswer, b.summonAnswer, 'time', t('perfSummonsSub', { count: n.summons })],
+  const cards: [AppModule | null, Icon, Tone, string, Average, Average, 'rate' | 'time', string][] = [
+    ['instructions', ClipboardTextIcon, 'instructions', 'perfOnTime', n.onTime, b.onTime, 'rate', t('perfOnTimeSub', { done: n.done, late: n.lateNow })],
+    [null, HourglassMediumIcon, 'waiting', 'perfWait', n.wait, b.wait, 'time', t('perfWaitSub', { visitors: n.visitors, long: n.longWaits })],
+    [null, MegaphoneSimpleIcon, 'progress', 'perfSummons', n.summonAnswer, b.summonAnswer, 'time', t('perfSummonsSub', { count: n.summons })],
     [
       'audiences',
       HandWavingIcon,
+      'people',
       'perfRequests',
       n.requestsRate,
       b.requestsRate,
@@ -134,27 +136,26 @@ function Cards({ now: n, before: b }: { now: Figures; before: Figures }) {
         ? t('perfRequestsSubNone', { answered: n.answered, total: n.requests })
         : t('perfRequestsSub', { answered: n.answered, total: n.requests, time: span(n.requestAnswer) }),
     ],
-    ['folders', SignatureIcon, 'perfSign', n.signTime, b.signTime, 'time', t('perfSignSub', { received: n.foldersReceived, decided: n.foldersDecided })],
-    ['meetings', CheckSquareIcon, 'perfDecisions', n.decisionsRate, b.decisionsRate, 'rate', t('perfDecisionsSub', { done: n.decisionsDone, total: n.decisions })],
+    ['folders', SignatureIcon, 'folders', 'perfSign', n.signTime, b.signTime, 'time', t('perfSignSub', { received: n.foldersReceived, decided: n.foldersDecided })],
+    ['meetings', CheckSquareIcon, 'ok', 'perfDecisions', n.decisionsRate, b.decisionsRate, 'rate', t('perfDecisionsSub', { done: n.decisionsDone, total: n.decisions })],
   ];
   return (
-    <section className="box" aria-label={t('perfTabFigures')}>
+    <section aria-label={t('perfTabFigures')}>
       <ul className="perf-cards">
         {cards
           .filter(([m]) => !m || on(m))
-          .map(([, icon, label, value, before, kind, sub]) => (
-            <li key={label} className="inner">
-              <div className="perf-top">
-                <Tile icon={icon} />
-                <Trend now={value} before={before} kind={kind} />
-              </div>
-              <h2>{t(label)}</h2>
+          .map(([, icon, tone, label, value, before, kind, sub]) => (
+            <li key={label} className="box pad">
+              <BoxTitle icon={icon} tone={tone}>
+                {t(label)}
+              </BoxTitle>
               {value === null ? (
                 <p className="muted">{t('perfNoData')}</p>
               ) : (
                 <>
                   <strong>{kind === 'rate' ? `${value} %` : span(value)}</strong>
                   <small>{sub}</small>
+                  <Trend now={value} before={before} kind={kind} />
                 </>
               )}
             </li>
@@ -213,7 +214,7 @@ function WaitChart({ days, average }: { days: Figures['days']; average: Average 
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('perfWaitChart')}</h2>
+        <BoxTitle icon={HourglassMediumIcon} tone="waiting">{t('perfWaitChart')}</BoxTitle>
         {average !== null && <span className="muted end avg-word">{t('perfAverage', { time: span(average) })}</span>}
       </div>
       <p className="muted panel-hint">{t('perfWaitChartHint')}</p>
@@ -285,7 +286,7 @@ function Directorates({ lines }: { lines: DirectorateLine[] }) {
   return (
     <section className="box">
       <div className="box-head">
-        <h2>{t('perfByDirectorate')}</h2>
+        <BoxTitle icon={BuildingsIcon} tone="progress">{t('perfByDirectorate')}</BoxTitle>
       </div>
       {lines.length ? (
         <ul className="inner rows perf-dirs">

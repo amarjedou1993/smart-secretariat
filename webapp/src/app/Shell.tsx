@@ -10,7 +10,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { roleKey } from '../data/roles';
 import { useI18n } from '../i18n';
 import { readPref, writePref } from '../lib/prefs';
-import { Dialog } from '../ui/kit';
+import { Dialog, Square } from '../ui/kit';
 import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
 import { type NavCount, useNavCounts, useSettings } from './data';
 import { Finder } from './Finder';
@@ -37,13 +37,9 @@ function NavItem({ page, count, iconOnly, onGo }: { page: Page; count?: NavCount
   return (
     <li>
       <NavLink to={page.path} end title={iconOnly ? t(page.label) : undefined} onClick={onGo}>
-        {({ isActive }) => (
-          <>
-            <page.icon size={20} weight={isActive ? 'fill' : 'bold'} aria-hidden />
-            <span className={iconOnly ? 'sr' : ''}>{t(page.label)}</span>
-            <Count count={count} />
-          </>
-        )}
+        <Square icon={page.icon} tone={page.tone} />
+        <span className={iconOnly ? 'sr' : ''}>{t(page.label)}</span>
+        <Count count={count} />
       </NavLink>
     </li>
   );
@@ -223,7 +219,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
             {t('searchButton')}
           </button>
           <OfficeSwitch />
-          <nav className="nav" aria-label={t('webMenuAll')} style={{ marginBlock: 10 }}>
+          <nav className="nav menu-tiles" aria-label={t('webMenuAll')}>
             <Pages onGo={() => setMenu(false)} />
           </nav>
           <div className="side-foot">

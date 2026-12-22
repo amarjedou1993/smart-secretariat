@@ -10,6 +10,8 @@ import {
   UserPlusIcon,
   UsersIcon,
   XIcon,
+  UsersThreeIcon,
+  TagIcon,
 } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { useNow } from '../../app/clock';
@@ -20,7 +22,20 @@ import type { Person, StaffCategory } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { portraitOf } from '../../lib/image';
 import { matches } from '../../lib/search';
-import { Button, Dialog, Empty, Field, Loaded, Portrait, Segmented, Select, SwitchRow, useAct, useSubmit } from '../../ui/kit';
+import {
+  Button,
+  Dialog,
+  Empty,
+  Field,
+  Loaded,
+  Portrait,
+  Segmented,
+  Select,
+  SwitchRow,
+  useAct,
+  useSubmit,
+  BoxTitle,
+} from '../../ui/kit';
 import { More } from '../../ui/Split';
 import { PageHeader } from '../../ui/tools';
 
@@ -60,7 +75,7 @@ function Photos() {
   return (
     <section className="box" style={{ marginBlockEnd: 'var(--gap)' }}>
       <div className="box-head">
-        <h2>{t('webPhotosToApprove')}</h2>
+        <BoxTitle icon={CameraIcon} tone="instructions">{t('webPhotosToApprove')}</BoxTitle>
         <span className="count">{requests.length}</span>
       </div>
       <ul className="photos">
@@ -129,7 +144,7 @@ function People() {
           return (
             <section className="box">
               <div className="box-head">
-                <h2>{t('peopleTab')}</h2>
+                <BoxTitle icon={UsersThreeIcon} tone="people">{t('peopleTab')}</BoxTitle>
                 <span className="count">{found.length}</span>
               </div>
               {found.length ? (
@@ -307,7 +322,7 @@ function Categories() {
       </div>
       <section className="box">
         <div className="box-head">
-          <h2>{t('categoriesTab')}</h2>
+          <BoxTitle icon={TagIcon} tone="waiting">{t('categoriesTab')}</BoxTitle>
           <span className="count">{list.length}</span>
         </div>
         <ul className="inner rows">

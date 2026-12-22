@@ -29,7 +29,20 @@ import { initialsOf } from '../lib/names';
 import { photoUrl } from './photos';
 import { refusalOf } from './refusals';
 
-export type Tone = 'accent' | 'urgent' | 'info' | 'ok' | 'violet' | 'muted';
+/** What it means, or, for the last six, the subject of a page and its boxes. */
+export type Tone =
+  | 'accent'
+  | 'urgent'
+  | 'info'
+  | 'ok'
+  | 'violet'
+  | 'muted'
+  | 'agenda'
+  | 'waiting'
+  | 'folders'
+  | 'instructions'
+  | 'progress'
+  | 'people';
 
 // ---- Buttons -----------------------------------------------------------------
 
@@ -151,8 +164,25 @@ export function Fact({ icon: I, tone, children }: { icon: Icon; tone?: Tone; chi
 export function Tile({ icon: I, tone = 'muted', big }: { icon: Icon; tone?: Tone; big?: boolean }) {
   return (
     <span className={`tile tone-${tone} ${big ? 'big' : ''}`} aria-hidden>
-      <I size={big ? 24 : 20} weight="bold" />
+      <I size={big ? 28 : 22} weight="fill" />
     </span>
+  );
+}
+
+/** The small square of a subject, under its white icon. */
+export const Square = ({ icon: I, tone }: { icon: Icon; tone: Tone }) => (
+  <span className={`square tone-${tone}`} aria-hidden>
+    <I weight="fill" />
+  </span>
+);
+
+/** The title of a box, in its subject's colour. */
+export function BoxTitle({ icon, tone, children }: { icon: Icon; tone: Tone; children: ReactNode }) {
+  return (
+    <h2 className={`box-title tone-${tone}`}>
+      <Square icon={icon} tone={tone} />
+      <span>{children}</span>
+    </h2>
   );
 }
 
@@ -484,7 +514,7 @@ function keepOnScreen(root: HTMLElement) {
   const up = panel.offsetHeight > below && above > below;
   panel.classList.toggle('up', up);
   // A phone held sideways: what does not fit scrolls inside.
-  const room = Math.max(up ? above : below, 160);
+  const room = Math.max(up ? above : below, 140);
   if (panel.offsetHeight > room) panel.style.maxHeight = `${room}px`;
 }
 

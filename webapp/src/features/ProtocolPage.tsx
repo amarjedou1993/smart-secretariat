@@ -4,6 +4,7 @@ import {
   MagnifyingGlassIcon,
   PlusIcon,
   TrashIcon,
+  CalendarStarIcon,
 } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useSettings, useToday } from '../app/data';
@@ -18,7 +19,19 @@ import {
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
 import { hijriMonthNames, hijriOf } from '../lib/time';
-import { Button, Chips, Dialog, Empty, Field, Pill, Segmented, Select, useAct, useSubmit } from '../ui/kit';
+import {
+  Button,
+  Chips,
+  Dialog,
+  Empty,
+  Field,
+  Pill,
+  Segmented,
+  Select,
+  useAct,
+  useSubmit,
+  BoxTitle,
+} from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { protocolIcon, protocolKindKey, protocolTone } from './protocol';
 
@@ -101,7 +114,7 @@ function Calendar({ editable }: { editable?: boolean }) {
         {months.map((m) => (
           <section key={m} className="box">
             <div className="box-head">
-              <h2>{m}</h2>
+              <BoxTitle icon={CalendarStarIcon} tone="agenda">{m}</BoxTitle>
             </div>
             <ul className="protocol-days">
               {rows
