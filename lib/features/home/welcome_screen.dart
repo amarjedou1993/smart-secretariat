@@ -298,47 +298,42 @@ class WelcomeScreen extends ConsumerWidget {
                   // One row when each tile keeps its label whole; on a portrait
                   // tablet, two balanced rows (3 + 2) instead of broken words.
                   // Mockup: the figures sit together in one box.
-                  Container(
-                    padding: const EdgeInsets.all(Space.sm),
-                    decoration: cardDecoration(context),
-                    child: BoxLevel.inside(
-                      context,
-                      Column(
-                        children: [
-                          for (final row in _statRows(
-                            stats.length,
-                            page.maxWidth >= 900 ? stats.length : 3,
-                          )) ...[
-                            if (row.first > 0) SizedBox(height: Space.s),
-                            Row(
-                              children: [
-                                for (final i in row) ...[
-                                  if (i != row.first) SizedBox(width: Space.s),
-                                  Expanded(
-                                    child: Reveal(
-                                      index: 1 + i,
-                                      child: _StatTile(
-                                        icon: stats[i].$1,
-                                        value: stats[i].$2,
-                                        label: stats[i].$3,
-                                        accent: _accents[i % _accents.length],
-                                        onTap: () => context.go(stats[i].$4),
-                                      ),
-                                    ),
+                  Column(
+                    children: [
+                      for (final row in _statRows(
+                        stats.length,
+                        page.maxWidth >= 900 ? stats.length : 3,
+                      )) ...[
+                        if (row.first > 0) SizedBox(height: Space.sm),
+                        Row(
+                          children: [
+                            for (final i in row) ...[
+                              if (i != row.first) SizedBox(width: Space.sm),
+                              Expanded(
+                                child: Reveal(
+                                  index: 1 + i,
+                                  child: _StatTile(
+                                    icon: stats[i].$1,
+                                    value: stats[i].$2,
+                                    label: stats[i].$3,
+                                    tone: toneOfPage(stats[i].$4),
+                                    onTap: () => context.go(stats[i].$4),
                                   ),
-                                ],
-                              ],
-                            ),
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
                 if (upcoming != null && !phone) ...[
                   SizedBox(height: Space.xl),
                   BoxSection(
                     heading: _SectionTitle(
                       title: l.upNext,
+                      tone: BoxTone.agenda,
+                      icon: PhosphorIconsFill.calendarBlank,
                       action: l.seeAll,
                       onAction: () => context.go('/agenda'),
                     ),
@@ -403,7 +398,11 @@ class WelcomeScreen extends ConsumerWidget {
                 if (!phone) ...[
                   const SizedBox(height: Space.xl),
                   BoxSection(
-                    heading: _SectionTitle(title: l.quickAccess),
+                    heading: _SectionTitle(
+                      title: l.quickAccess,
+                      tone: BoxTone.past,
+                      icon: PhosphorIconsFill.squaresFour,
+                    ),
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final cols = box.maxWidth >= 1100
@@ -424,7 +423,7 @@ class WelcomeScreen extends ConsumerWidget {
                                     icon: quick[i].$1,
                                     title: quick[i].$2,
                                     body: quick[i].$3,
-                                    accent: _accents[i % _accents.length],
+                                    tone: toneOfPage(quick[i].$4),
                                     compact: phone,
                                     onTap: () => context.go(quick[i].$4),
                                   ),
@@ -519,15 +518,6 @@ class WelcomeScreen extends ConsumerWidget {
 }
 
 /// Accent tones that give each tile its own colour, all in the palette.
-List<Color> get _accents => [
-  Palette.gold,
-  Palette.muted, // sage
-  Palette.accent, // sand
-  Palette.info, // desert sky
-  Palette.urgent, // dune rose
-  Palette.ok, // acacia
-];
-
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({
     required this.title,
@@ -595,14 +585,14 @@ class _StatTile extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.label,
-    required this.accent,
+    required this.tone,
     required this.onTap,
   });
 
   final IconData icon;
   final int value;
   final String label;
-  final Color accent;
+  final BoxTone tone;
   final VoidCallback onTap;
 
   @override
@@ -616,8 +606,7 @@ class _StatTile extends StatelessWidget {
         decoration: boxed(
           context,
           BoxDecoration(
-            // Plain white tile (an inner grey box when it sits in a
-            // box): colour lives in the small icon only.
+            // White tile: the subject's colour on its icon and name.
             borderRadius: BorderRadius.circular(Radii.card),
             border: Border.all(color: Palette.border),
             color: Palette.card,
@@ -630,14 +619,14 @@ class _StatTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 22, color: Palette.muted),
+                ToneIcon(icon, tone, size: 32),
                 const Spacer(),
                 CountUp(
                   value,
                   style: TextStyle(
                     fontFamily: Fonts.serif,
                     fontSize: 38,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -.8,
                     height: 1,
                     color: Palette.text,
@@ -660,8 +649,8 @@ class _StatTile extends StatelessWidget {
                       child: Text(
                         label,
                         style: text.bodyMedium?.copyWith(
-                          color: Palette.text,
-                          fontWeight: FontWeight.w500,
+                          color: tone.ink,
+                          fontWeight: FontWeight.w700,
                           height: 1.25,
                         ),
                         maxLines: 2,
@@ -809,7 +798,7 @@ class _QuickCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.body,
-    required this.accent,
+    required this.tone,
     required this.compact,
     required this.onTap,
   });
@@ -817,7 +806,7 @@ class _QuickCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String body;
-  final Color accent;
+  final BoxTone tone;
   final bool compact;
   final VoidCallback onTap;
 
@@ -842,7 +831,7 @@ class _QuickCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            IconBadge(icon, color: accent, size: compact ? 40 : 44),
+            ToneIcon(icon, tone, size: compact ? 36 : 40),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(

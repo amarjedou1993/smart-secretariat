@@ -53,7 +53,9 @@ class Segmented<T> extends StatelessWidget {
     final still = MediaQuery.disableAnimationsOf(context);
     return Container(
       decoration: BoxDecoration(
-        color: Palette.inner,
+        // Apple's segmented control: a grey track one step off the page,
+        // and a thumb lighter than it by day and by night.
+        color: Scheme.current.isDark ? Palette.inner : Palette.innerHigh,
         borderRadius: BorderRadius.circular(Radii.button + 1),
         border: Border.all(color: Palette.border),
       ),
@@ -75,7 +77,9 @@ class Segmented<T> extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Radii.button - 2),
-                      color: Palette.card,
+                      color: Scheme.current.isDark
+                          ? Palette.thumb
+                          : Palette.card,
                       boxShadow: Elevation.card,
                     ),
                   ),

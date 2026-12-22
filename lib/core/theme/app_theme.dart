@@ -64,7 +64,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     displaySmall: t(
       display,
       38,
-      bigWeight,
+      isArabic ? FontWeight.w600 : FontWeight.w700,
       height: 1.1,
       spacing: displaySpacing,
     ),

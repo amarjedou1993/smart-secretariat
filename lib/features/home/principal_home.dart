@@ -21,6 +21,7 @@ import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/office_text.dart' show instructionName;
@@ -444,16 +445,16 @@ class _Calling extends ConsumerWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ToneIcon(
+                ToneIcon(
                   PhosphorIconsFill.bellRinging,
                   BoxTone.people,
-                  size: 22,
+                  size: isPhoneWidth(context) ? 22 : 28,
                 ),
                 const SizedBox(width: Space.s),
                 Text(
                   l.bringIn,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontSize: 14,
+                    fontSize: isPhoneWidth(context) ? 14 : 17,
                     fontWeight: FontWeight.w700,
                     color: BoxTone.people.ink,
                   ),

@@ -356,7 +356,7 @@ class SectionHeading extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: lookQuiet ? Palette.surfaceHigh : Palette.selected,
+                    color: lookQuiet ? Palette.innerHigh : Palette.selected,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
+import 'modal.dart' show isPhoneWidth;
 
 export '../theme/scheme.dart' show BoxTone;
 
@@ -51,10 +52,9 @@ bool groupedRows(BuildContext context) =>
     (context.dependOnInheritedWidgetOfExactType<BoxLevel>()?.rows ?? false) &&
     MediaQuery.sizeOf(context).width < 600;
 
-/// Phones and tablets: a card inside a box is a small white card with its
-/// own edge and shade. Desktop windows keep the mockups' quiet grey.
-bool _liftedInner(BuildContext context) =>
-    isInnerBox(context) && MediaQuery.sizeOf(context).width < 1000;
+/// A card inside a box is a small white card with its own edge and shade,
+/// on every screen (look A).
+bool _liftedInner(BuildContext context) => isInnerBox(context);
 
 bool _frameless(BuildContext context) =>
     tonedTitles(context) && !Scheme.current.isDark;
@@ -118,7 +118,7 @@ class GroupedItem extends StatelessWidget {
 double cardRadius(BuildContext context, [double fallback = Radii.card]) {
   if (!lookBoxed) return fallback;
   if (isInnerBox(context)) return Radii.inner;
-  return tonedTitles(context) ? Radii.boxPhone : Radii.box;
+  return isPhoneWidth(context) ? Radii.boxPhone : Radii.box;
 }
 
 /// The fill, edge and shadow of a card. In the boxed look a card on the
@@ -137,7 +137,7 @@ BoxDecoration cardDecoration(
     return BoxDecoration(
       color: inner ? _innerFill(context) : Palette.boxOuter,
       borderRadius: BorderRadius.circular(cardRadius(context)),
-      // Phones by day: the shade alone draws the box, as in the preview.
+      // By day the shade alone draws the box, as in the preview.
       border:
           borderColor == null &&
               (inner ? !_liftedInner(context) : _frameless(context))
@@ -304,7 +304,7 @@ class ToneIcon extends StatelessWidget {
 }
 
 /// Title of a box in its subject's colour, with its icon: « Programme du
-/// jour » in red, « Attente » in teal. Phones only; see [tonedTitles].
+/// jour » in red, « Attente » in teal. See [tonedTitles].
 class ToneTitle extends StatelessWidget {
   const ToneTitle({
     super.key,
@@ -334,7 +334,7 @@ class ToneTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      ToneIcon(icon, tone, size: 22),
+      ToneIcon(icon, tone, size: isPhoneWidth(context) ? 22 : 28),
       const SizedBox(width: Space.s),
       Expanded(
         child: Semantics(
@@ -342,7 +342,9 @@ class ToneTitle extends StatelessWidget {
           child: _fit(
             label,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: small ? 13 : 14,
+              fontSize: isPhoneWidth(context)
+                  ? (small ? 13 : 14)
+                  : (small ? 15 : 17),
               fontWeight: FontWeight.w700,
               color: tone.ink,
             ),
@@ -362,9 +364,8 @@ class ToneTitle extends StatelessWidget {
   );
 }
 
-/// True where boxes carry their subject's colour (phones).
-bool tonedTitles(BuildContext context) =>
-    lookBoxed && MediaQuery.sizeOf(context).width < 600;
+/// True where boxes carry their subject's colour.
+bool tonedTitles(BuildContext context) => lookBoxed;
 
 /// A small box with one big figure, that opens its page.
 class ToneTile extends StatelessWidget {

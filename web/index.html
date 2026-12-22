@@ -42,14 +42,14 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>Smart Secretariat</title>
-  <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.json">
   <!-- pdf.js served by the app itself (weekly report preview): works on
        the ministry's network without internet. -->
   <script>window.dartPdfJsBaseUrl = new URL('pdfjs/', document.baseURI).href;</script>
 </head>
-<body style="margin:0;background:#FAFAF9;min-height:100vh">
+<body style="margin:0;background:#F2F2F7;min-height:100vh">
   <!-- Ivoire splash: the app's ink monogram on ivory (night: on charcoal),
        so the first frame matches the page that follows. -->
   <div id="splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;transition:opacity .4s">
@@ -59,7 +59,7 @@
   <style>
     .mono{width:72px;height:72px;border-radius:22px;background:#1C1917;color:#FFF;display:flex;align-items:center;justify-content:center;font:700 32px/1 system-ui,-apple-system,"Segoe UI",sans-serif;animation:pulse 1.8s ease-in-out infinite}
     .name{font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#57534E;letter-spacing:.01em}
-    @media (prefers-color-scheme: dark){body{background:#121110!important}.mono{background:#F5F5F4;color:#1C1917}.name{color:#A8A29E}}
+    @media (prefers-color-scheme: dark){body{background:#000000!important}.mono{background:#F5F5F4;color:#1C1917}.name{color:#A8A29E}}
     @media (prefers-reduced-motion: reduce){.mono{animation:none}}
     @keyframes pulse{0%,100%{opacity:.8;transform:scale(.98)}50%{opacity:1;transform:scale(1)}}
   </style>

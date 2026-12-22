@@ -918,7 +918,7 @@ class _PageState extends State<_Page> {
     final text = Theme.of(context).textTheme;
     final compact = widget.compact;
     final folded = compact && _collapsed;
-    final phone = compact && tonedTitles(context);
+    final phone = compact && tonedTitles(context) && isPhoneWidth(context);
     final pad = phone ? Space.m : (compact ? 20.0 : Space.xl);
     // Phones: a page's single main action is a round button on the top
     // line; several stay a row of buttons under the title.
@@ -1447,11 +1447,8 @@ class _NavItem extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Icon(
-                  selected ? dest.selectedIcon : dest.icon,
-                  size: 20,
-                  color: selected ? Palette.gold : Palette.muted,
-                ),
+                // Its page's colour, as in Apple's Settings sidebar.
+                ToneIcon(dest.selectedIcon, toneOfPage(dest.path), size: 26),
                 const SizedBox(width: 12),
                 // Always one line: a long label shrinks a little rather
                 // than wrap ("Catégories de visiteurs").
@@ -1468,7 +1465,7 @@ class _NavItem extends ConsumerWidget {
                         fontWeight: selected
                             ? FontWeight.w600
                             : FontWeight.w500,
-                        color: selected ? Palette.text : Palette.muted,
+                        color: Palette.text,
                       ),
                     ),
                   ),
@@ -2867,23 +2864,16 @@ class _RailItem extends ConsumerWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  color: selected
-                      ? Palette.gold.withValues(alpha: .16)
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: selected
-                        ? Palette.gold.withValues(alpha: .35)
-                        : Colors.transparent,
-                  ),
+                  color: selected ? Palette.innerHigh : Colors.transparent,
                 ),
                 child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    Icon(
-                      selected ? dest.selectedIcon : dest.icon,
-                      size: 22,
-                      color: selected ? Palette.gold : Palette.muted,
+                    ToneIcon(
+                      dest.selectedIcon,
+                      toneOfPage(dest.path),
+                      size: 30,
                     ),
                     if (count != null && count.count > 0)
                       PositionedDirectional(
@@ -2978,9 +2968,9 @@ class BuildTag extends StatelessWidget {
   );
 }
 
-/// A page keeps one colour everywhere on phones: its menu tile, its box on
+/// A page keeps one colour everywhere: its menu entry, its box on
 /// the home and its titles.
-BoxTone _toneOf(String path) => switch (path) {
+BoxTone toneOfPage(String path) => switch (path) {
   '/agenda' || '/brief' || '/programme' || '/protocol' => BoxTone.agenda,
   '/visitors' || '/wall' => BoxTone.waiting,
   '/folders' || '/speeches' => BoxTone.folders,
@@ -3015,7 +3005,7 @@ Widget _menuGrid(List<NavDest> dests, List<NavDest> all, String here) =>
                 child: _MenuTile(
                   dest: d,
                   selected: d.path == here,
-                  tone: _toneOf(d.path),
+                  tone: toneOfPage(d.path),
                 ),
               ),
           ],

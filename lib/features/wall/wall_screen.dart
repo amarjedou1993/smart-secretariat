@@ -393,7 +393,12 @@ class _Board extends ConsumerWidget {
                   height: 168,
                   child: FittedBox(
                     alignment: AlignmentDirectional.centerStart,
-                    child: _Fr(_hm(now), size: 72, serif: true),
+                    child: _Fr(
+                      _hm(now),
+                      size: 72,
+                      serif: true,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: Space.s),
@@ -507,48 +512,70 @@ class _Board extends ConsumerWidget {
 
 /// Two-language card title: « Programme du jour · برنامج اليوم ».
 class _Heading extends StatelessWidget {
-  const _Heading(this.fr, this.ar, {this.icon, this.color});
+  const _Heading(this.fr, this.ar, {this.icon, this.color, this.tone});
   final String fr;
   final String ar;
   final IconData? icon;
 
-  /// Amber by default; the call's ink band passes its own.
+  /// The subject's colour; the call's ink band passes [color] instead.
+  final BoxTone? tone;
   final Color? color;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
       if (icon != null) ...[
-        Icon(icon, size: 24, color: color ?? Palette.gold),
+        if (tone != null)
+          ToneIcon(icon!, tone!, size: 48)
+        else
+          Icon(icon, size: 24, color: color ?? Palette.gold),
         const SizedBox(width: Space.sm),
       ],
-      Expanded(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              flex: 3,
-              child: _Fr(
-                fr.toUpperCase(),
-                size: 14,
-                color: color ?? Palette.gold,
-                weight: FontWeight.w600,
+      if (tone != null)
+        // One language under the other: neither is ever cut.
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Fr(
+                fr,
+                size: 21,
+                color: tone!.ink,
+                weight: FontWeight.w700,
                 maxLines: 1,
               ),
-            ),
-            const SizedBox(width: Space.s),
-            Flexible(
-              flex: 2,
-              child: _Ar(
-                ar,
-                size: 15,
-                color: color ?? Palette.gold,
-                maxLines: 1,
+              _Ar(ar, size: 16, color: tone!.ink, maxLines: 1),
+            ],
+          ),
+        )
+      else
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                flex: 3,
+                child: _Fr(
+                  fr.toUpperCase(),
+                  size: 14,
+                  color: color ?? Palette.gold,
+                  weight: FontWeight.w600,
+                  maxLines: 1,
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: Space.s),
+              Flexible(
+                flex: 2,
+                child: _Ar(
+                  ar,
+                  size: 15,
+                  color: color ?? Palette.gold,
+                  maxLines: 1,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
     ],
   );
 }
@@ -778,7 +805,8 @@ class _Programme extends StatelessWidget {
         _Heading(
           _fr.wallProgramme,
           _ar.wallProgramme,
-          icon: PhosphorIconsBold.calendarStar,
+          icon: PhosphorIconsFill.calendarBlank,
+          tone: BoxTone.agenda,
         ),
         const SizedBox(height: Space.m),
         if (items.isEmpty)
@@ -806,8 +834,8 @@ class _Programme extends StatelessWidget {
                         child: _Fr(
                           _hm(a.start),
                           size: 24,
-                          weight: FontWeight.w600,
-                          color: Palette.accent,
+                          weight: FontWeight.w700,
+                          color: BoxTone.agenda.ink,
                         ),
                       ),
                       Expanded(
@@ -853,7 +881,12 @@ class _Next extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Heading(_fr.wallNext, _ar.wallNext, icon: PhosphorIconsBold.ticket),
+          _Heading(
+            _fr.wallNext,
+            _ar.wallNext,
+            icon: PhosphorIconsFill.armchair,
+            tone: BoxTone.waiting,
+          ),
           const SizedBox(height: Space.m),
           Expanded(
             child: _Fit(
@@ -924,7 +957,7 @@ class _Next extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(Radii.field),
                               color: i == 0 ? Palette.ink : Palette.inner,
                             ),
-                            constraints: const BoxConstraints(minWidth: 88),
+                            constraints: const BoxConstraints(minWidth: 80),
                             child: _Fr(
                               '$n',
                               align: TextAlign.center,
@@ -1055,18 +1088,7 @@ class _ArchPortrait extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.vertical(top: Radius.circular(width / 2)),
-          boxShadow: [
-            BoxShadow(
-              color: Palette.gold.withValues(alpha: .18),
-              blurRadius: 40,
-              spreadRadius: 2,
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
-              blurRadius: 24,
-              offset: Offset(0, 12),
-            ),
-          ],
+          boxShadow: Elevation.card,
         ),
         child: CustomPaint(
           foregroundPainter: const _ArchFrame(),

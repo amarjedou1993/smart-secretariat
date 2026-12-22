@@ -25,6 +25,10 @@ abstract final class Palette {
   // ---- Ivoire & encre roles ----
   static Color get page => _s.page;
   static Color get pageDeep => _s.pageDeep;
+
+  /// The moving part of a segmented control at night (Apple's 636366,
+  /// a touch darker so its label keeps its contrast).
+  static const thumb = Color(0xFF545456);
   static Color get card => _s.card;
 
   /// Amber readable on an ink surface (the other look's amber).
@@ -105,12 +109,12 @@ abstract final class Elevation {
       // 22 Dec).
       : const [
           BoxShadow(
-            color: Color(0x0F1C1917),
+            color: Color(0x0F1C1C1E),
             blurRadius: 3,
             offset: Offset(0, 1),
           ),
           BoxShadow(
-            color: Color(0x0F1C1917),
+            color: Color(0x0F1C1C1E),
             blurRadius: 24,
             offset: Offset(0, 8),
             spreadRadius: -6,
@@ -129,12 +133,12 @@ abstract final class Elevation {
         ]
       : const [
           BoxShadow(
-            color: Color(0x0F1C1917),
+            color: Color(0x0F1C1C1E),
             blurRadius: 2,
             offset: Offset(0, 1),
           ),
           BoxShadow(
-            color: Color(0x141C1917),
+            color: Color(0x141C1C1E),
             blurRadius: 12,
             offset: Offset(0, 4),
             spreadRadius: -4,
@@ -150,12 +154,12 @@ abstract final class Elevation {
         ]
       : const [
           BoxShadow(
-            color: Color(0x1F1C1917),
+            color: Color(0x1F1C1C1E),
             blurRadius: 40,
             offset: Offset(0, 18),
           ),
           BoxShadow(
-            color: Color(0x0F1C1917),
+            color: Color(0x0F1C1C1E),
             blurRadius: 6,
             offset: Offset(0, 2),
           ),
@@ -170,7 +174,7 @@ abstract final class Elevation {
         ]
       : const [
           BoxShadow(
-            color: Color(0x141C1917),
+            color: Color(0x141C1C1E),
             blurRadius: 24,
             offset: Offset(0, 8),
           ),

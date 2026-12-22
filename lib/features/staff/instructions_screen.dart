@@ -800,9 +800,8 @@ class _Note extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: Colors.black.withValues(alpha: 0.15),
+      color: Palette.inner,
       borderRadius: BorderRadius.circular(14),
-      border: BorderDirectional(start: BorderSide(color: color, width: 3)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,

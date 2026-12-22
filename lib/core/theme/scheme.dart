@@ -91,22 +91,25 @@ class Scheme {
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// Ivory by day: warm white page, white boxes, ink text and buttons.
+  /// By day: Apple's grouped backgrounds (systemGroupedBackground F2F2F7
+  /// under white boxes, system greys for edges), ink text and buttons.
+  /// Small grey text is darker than Apple's secondaryLabel, which would
+  /// fall under 4.5:1 here.
   static const ivoire = Scheme(
     name: 'ivoire',
     brightness: Brightness.light,
-    page: Color(0xFFFAFAF9),
-    pageDeep: Color(0xFFF1EFEC),
+    page: Color(0xFFF2F2F7),
+    pageDeep: Color(0xFFF2F2F7),
     card: Color(0xFFFFFFFF),
-    inner: Color(0xFFF5F5F4),
-    innerHigh: Color(0xFFEDEBE9),
-    border: Color(0xFFE7E5E4),
-    line: Color(0xFFEEECEA),
-    text: Color(0xFF1C1917),
-    muted: Color(0xFF57534E),
-    placeholder: Color(0xFF78716C),
-    ink: Color(0xFF1C1917),
-    inkHover: Color(0xFF44403C),
+    inner: Color(0xFFF2F2F7),
+    innerHigh: Color(0xFFE5E5EA),
+    border: Color(0xFFE5E5EA),
+    line: Color(0xFFE5E5EA),
+    text: Color(0xFF1C1C1E),
+    muted: Color(0xFF55555B),
+    placeholder: Color(0xFF6E6E73),
+    ink: Color(0xFF1C1C1E),
+    inkHover: Color(0xFF3A3A3C),
     onInk: Color(0xFFFFFFFF),
     accent: brandAccent,
     accentSoft: Color(0xFFFEF3C7),
@@ -117,28 +120,27 @@ class Scheme {
     info: Color(0xFF1D4ED8),
     infoSoft: Color(0xFFDBEAFE),
     violet: Color(0xFF6D28D9),
-    shadow: Color(0x0F1C1917),
-    scrim: Color(0x661C1917),
+    shadow: Color(0x0F1C1C1E),
+    scrim: Color(0x661C1C1E),
   );
 
-  /// Ink by night: warm charcoal page, lifted boxes, ivory text and
-  /// buttons, the same amber made a touch brighter to hold on dark.
+  /// By night: Apple's black page, 1C1C1E boxes and 2C2C2E inner boxes, the same amber made a touch brighter to hold on dark.
   static const nuit = Scheme(
     name: 'nuit',
     brightness: Brightness.dark,
-    page: Color(0xFF121110),
-    pageDeep: Color(0xFF0B0A09),
-    card: Color(0xFF1C1B19),
-    inner: Color(0xFF262422),
-    innerHigh: Color(0xFF2F2C29),
-    border: Color(0xFF33302C),
-    line: Color(0xFF2A2724),
-    text: Color(0xFFF5F3EF),
-    muted: Color(0xFFADA7A1),
-    placeholder: Color(0xFF8F8983),
-    ink: Color(0xFFF5F3EF),
-    inkHover: Color(0xFFD6D3D1),
-    onInk: Color(0xFF1C1917),
+    page: Color(0xFF000000),
+    pageDeep: Color(0xFF000000),
+    card: Color(0xFF1C1C1E),
+    inner: Color(0xFF2C2C2E),
+    innerHigh: Color(0xFF3A3A3C),
+    border: Color(0xFF38383A),
+    line: Color(0xFF38383A),
+    text: Color(0xFFF5F5F7),
+    muted: Color(0xFFAEAEB2),
+    placeholder: Color(0xFF98989D),
+    ink: Color(0xFFF5F5F7),
+    inkHover: Color(0xFFD1D1D6),
+    onInk: Color(0xFF1C1C1E),
     accent: Color(0xFFE2A93B),
     accentSoft: Color(0xFF3A2D14),
     urgent: Color(0xFFF2877A),

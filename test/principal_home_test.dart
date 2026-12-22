@@ -54,7 +54,7 @@ void main() {
     expect(find.byType(PrincipalHome), findsOneWidget);
     // The home heading, and the « À décider » entry of the simple mode.
     expect(findText('À décider'), findsWidgets);
-    expect(findText("Aujourd'hui"), findsWidgets);
+    expect(find.textContaining("Aujourd'hui"), findsWidgets);
     final before = c.read(waitingFoldersProvider).length;
     expect(before, greaterThan(0));
     await tester.tap(findText('Marquer signé').first);
