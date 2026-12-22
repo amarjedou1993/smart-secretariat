@@ -18,6 +18,7 @@ import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/split.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
@@ -1532,7 +1533,10 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
           dueAt: _due,
           photo: _photo,
           note: _note.text,
-        );
+        )
+        .whenRefused(() {
+          if (mounted) setState(() => _busy = false);
+        });
     HapticFeedback.mediumImpact();
     if (!mounted) return;
     Navigator.of(context).pop();

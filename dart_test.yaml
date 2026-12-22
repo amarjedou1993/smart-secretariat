@@ -1,0 +1,3 @@
+tags:
+  # Needs a running server: see test/server/server_test.dart.
+  server:

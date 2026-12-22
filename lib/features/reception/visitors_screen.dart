@@ -479,7 +479,10 @@ class VisitCard extends ConsumerWidget {
                               spacing: Space.s,
                               runSpacing: 6,
                               children: [
-                                CategoryPill(category: category),
+                                CategoryPill(
+                                  category: category,
+                                  detail: v.categoryDetail,
+                                ),
                                 if (appointment != null)
                                   Pill(
                                     label: l.appointmentAt(
@@ -562,7 +565,11 @@ class VisitCard extends ConsumerWidget {
                                           [
                                             if (v.organisation != null)
                                               isolate(v.organisation!),
-                                            categoryName(context, category),
+                                            categoryName(
+                                              context,
+                                              category,
+                                              detail: v.categoryDetail,
+                                            ),
                                           ].join('  ·  '),
                                           // Two lines: a long organisation
                                           // would otherwise be cut mid-word.
@@ -766,7 +773,7 @@ class _VisitDetails extends ConsumerWidget {
             spacing: Space.s,
             runSpacing: Space.s,
             children: [
-              CategoryPill(category: category),
+              CategoryPill(category: category, detail: v.categoryDetail),
               if (appointment != null)
                 Pill(
                   label: l.appointmentAt(hm(context, appointment.start)),
@@ -1116,7 +1123,7 @@ class _Inside extends ConsumerWidget {
           runSpacing: Space.s,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            CategoryPill(category: category),
+            CategoryPill(category: category, detail: visit.categoryDetail),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

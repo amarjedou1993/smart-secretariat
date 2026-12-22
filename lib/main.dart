@@ -1,4 +1,7 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,10 +9,18 @@ import 'app/calls.dart' show lineOf;
 import 'app/app.dart';
 import 'app/providers.dart';
 import 'app/reception.dart';
+import 'app/server_address.dart';
+import 'core/photo.dart' show serverPhoto;
+import 'core/refusal.dart';
+import 'core/server_photo.dart';
+import 'core/theme/phosphor.dart';
 import 'core/widgets/app_shell.dart' show PrincipalNavPref, SidebarPref;
 import 'features/agenda/agenda_screen.dart' show AgendaPref;
 import 'data/models.dart';
 import 'data/fake/fake_repositories.dart';
+import 'data/repositories.dart' show ServerFailure;
+import 'features/reception/reception_ui.dart' show toast;
+import 'l10n/app_localizations.dart';
 import 'firebase_options.dart';
 
 /// `--dart-define=BACKEND=fake` forces the in-memory demo data.
@@ -21,15 +32,50 @@ Future<void> main() async {
   await SidebarPref.load();
   await PrincipalNavPref.load();
   await AgendaPref.load();
+  _sayRefusals();
+  await _start();
+}
+
+/// An action the server refused, or could not receive, ends here when no
+/// screen handles it: it must never look done.
+void _sayRefusals() {
+  final before = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (error, trace) {
+    final messenger = appMessengerKey.currentState;
+    if (error is! ServerFailure || messenger == null) {
+      return before?.call(error, trace) ?? false;
+    }
+    toast(
+      messenger.context,
+      refusalText(AppLocalizations.of(messenger.context), error),
+      icon: PhosphorIconsBold.warningCircle,
+    );
+    return true;
+  };
+}
+
+ProviderContainer? _running;
+
+/// Opens the app on the server chosen on this device, on the online demo,
+/// or on the in-memory data. Called again when another server is chosen.
+Future<void> _start() async {
   var backend = Backend.fake;
+  final server = _backendDefine == 'fake' ? null : await ServerAddress.saved();
   final options = DefaultFirebaseOptions.currentPlatform;
-  if (_backendDefine != 'fake' && options != null) {
-    await Firebase.initializeApp(options: options);
+  if (server != null) {
+    backend = Backend.server;
+  } else if (_backendDefine != 'fake' && options != null) {
+    if (Firebase.apps.isEmpty) await Firebase.initializeApp(options: options);
     backend = Backend.firebase;
   }
   // Design review builds only: `--dart-define=BACKEND=fake --dart-define=AUTOLOGIN=admin@demo.mr`.
   const autologin = String.fromEnvironment('AUTOLOGIN');
-  final overrides = [backendProvider.overrideWithValue(backend)];
+  final overrides = [
+    backendProvider.overrideWithValue(backend),
+    if (server != null) serverAddressProvider.overrideWithValue(server),
+    if (!kIsWeb && backend != Backend.fake)
+      restartProvider.overrideWithValue(_start),
+  ];
   if (backend == Backend.fake && autologin.isNotEmpty) {
     final auth = FakeAuthRepository();
     if (autologin == 'minister') {
@@ -46,12 +92,24 @@ Future<void> main() async {
     overrides.add(authRepositoryProvider.overrideWithValue(auth));
   }
   final container = ProviderContainer(overrides: overrides);
+  if (server != null) {
+    final api = container.read(serverApiProvider);
+    serverPhoto = (path) => ServerPhoto(api, path);
+  } else {
+    serverPhoto = null;
+  }
+  final before = _running;
+  _running = container;
   runApp(
     UncontrolledProviderScope(
+      key: ObjectKey(container),
       container: container,
       child: const SmartSecretariatApp(),
     ),
   );
+  if (before != null) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => before.dispose());
+  }
   // Design review only: `--dart-define=DEMO_ARRIVAL=diplomat` registers a
   // visitor of that category a few seconds after start.
   const arrival = String.fromEnvironment('DEMO_ARRIVAL');

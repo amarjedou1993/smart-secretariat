@@ -251,6 +251,48 @@ class WorkflowTest extends ApiTest {
   }
 
   @Test
+  void aVisaAndAHandBackCanBeUndone() {
+    var path = "/api/folders/" + as(SG_DESK).post("/api/folders", folder("sg", "heritage")).ok().text("id");
+    as(SG).post(path + "/recall").refused(409, "wrong-state");
+    as(SG).post(path + "/visa").ok();
+    as(DESK).post(path + "/recall").refused(403, "not-authorized");
+    as(HERITAGE).post(path + "/recall").refused(403, "not-authorized");
+    var back = as(SG).post(path + "/recall").ok();
+    assertThat(back.text("hostId")).isEqualTo("sg");
+    assertThat(back.body().path("visaAt").isNull()).isTrue();
+    as(DESK).get(path + "/history").refused(404, "not-found");
+
+    // Once the Minister has asked for it, it is his.
+    as(SG).post(path + "/visa").ok();
+    as(MINISTER).post(path + "/want").ok();
+    as(SG).post(path + "/recall").refused(409, "wrong-state");
+
+    as(MINISTER).post(path + "/return", Map.of("remark", "Article 3")).ok();
+    as(DESK).post(path + "/take-back").refused(409, "wrong-state");
+    as(DESK).post(path + "/hand-back").ok();
+    as(SG_DESK).post(path + "/take-back").refused(403, "not-authorized");
+    var again = as(DESK).post(path + "/take-back").ok();
+    assertThat(again.text("status")).isEqualTo("returned");
+    assertThat(again.text("remark")).isEqualTo("Article 3");
+  }
+
+  @Test
+  void theOfficeMarksAnAppointmentDone() {
+    var start = now.instant().plusSeconds(3600).toString();
+    var form =
+        Map.of(
+            "hostId", "minister", "visitorName", "Mme Diallo", "categoryId", "citizen", "kind", "visit",
+            "urgent", false, "start", start, "minutes", 30, "speechWanted", false, "onWall", false);
+    var body = new java.util.HashMap<String, Object>(form);
+    body.put("version", 0);
+    var path = "/api/appointments/" + as(DESK).post("/api/appointments", body).ok().text("id");
+    as(HERITAGE).post(path + "/done").refused(404, "not-found");
+    as(RECEPTION).post(path + "/done").refused(404, "not-found");
+    assertThat(as(DESK).post(path + "/done").ok().text("status")).isEqualTo("done");
+    as(DESK).post(path + "/done").refused(409, "wrong-state");
+  }
+
+  @Test
   void aCallConcernsOnlyItsTwoSides() {
     var minister = as(MINISTER);
     var director = as(HERITAGE);

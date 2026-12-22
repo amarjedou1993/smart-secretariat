@@ -258,6 +258,50 @@ public class Folders {
         null);
   }
 
+  /** Undoes the SG's visa, as long as the Minister's side has not touched the folder. */
+  @PostMapping("/{id}/recall")
+  public SignFolder recall(@AuthenticationPrincipal User me, @PathVariable String id) {
+    var f = db.get(SignFolder.class, id);
+    if (!f.visibleTo(me)) throw ApiException.notFound();
+    me.mustBeInCabinet(Office.sg);
+    return traced(
+        me,
+        AuditAction.folderReopened,
+        db.update(SignFolder.class, id)
+            .whenStatus(Status.waiting)
+            .when(
+                "host_id = 'minister' and visa_at is not null"
+                    + " and wanted_at is null and brought_at is null")
+            .set("hostId", Office.sg)
+            .set("visaAt", null)
+            .set("visaBy", null)
+            .run(),
+        null);
+  }
+
+  /** Undoes a hand-back: the folder is again signed, or returned, at the secretariat. */
+  @PostMapping("/{id}/take-back")
+  public SignFolder takeBack(@AuthenticationPrincipal User me, @PathVariable String id) {
+    desk(me, id);
+    var decision =
+        db.first(
+                Step.class,
+                "where folder_id = ? and action in ('folderSigned', 'folderReturned')"
+                    + " order by id desc",
+                id)
+            .map(Step::action)
+            .orElse(AuditAction.folderSigned);
+    return traced(
+        me,
+        AuditAction.folderReopened,
+        db.update(SignFolder.class, id)
+            .whenStatus(Status.handedBack)
+            .set("status", decision == AuditAction.folderReturned ? Status.returned : Status.signed)
+            .set("handedBackAt", null)
+            .run(),
+        null);
+  }
+
   private Db.Change<SignFolder> waiting(User me, String id) {
     var f = office(me, id);
     // The office is checked again in the statement: the SG may have just sent it on.

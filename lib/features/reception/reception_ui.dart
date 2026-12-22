@@ -30,8 +30,12 @@ IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
 bool isArabic(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar';
 
-String categoryName(BuildContext context, VisitorCategory? c) =>
-    c == null ? '' : (isArabic(context) ? c.nameAr : c.nameFr);
+/// [detail]: what was typed when « Autre » was chosen.
+String categoryName(
+  BuildContext context,
+  VisitorCategory? c, {
+  String? detail,
+}) => c == null ? '' : detail ?? (isArabic(context) ? c.nameAr : c.nameFr);
 
 String _locale(BuildContext context) =>
     Localizations.localeOf(context).languageCode;
@@ -74,16 +78,45 @@ String statusLabel(AppLocalizations l, Appointment a, DateTime now) =>
 
 /// Coloured label of a visitor category.
 class CategoryPill extends StatelessWidget {
-  const CategoryPill({super.key, required this.category});
+  const CategoryPill({super.key, required this.category, this.detail});
   final VisitorCategory? category;
+
+  /// Typed for « Autre »: shown instead of the category's name.
+  final String? detail;
 
   @override
   Widget build(BuildContext context) => Pill(
-    label: categoryName(context, category),
+    label: categoryName(context, category, detail: detail),
     color: categoryColor(category),
     icon: categoryIcon(category),
     filled: category?.alert == AlertStyle.special,
   );
+}
+
+/// « Autre »: who the visitor is, typed when the category asks for it.
+class CategoryDetailField extends StatelessWidget {
+  const CategoryDetailField({super.key, required this.controller});
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.m),
+      child: TextFormField(
+        controller: controller,
+        maxLength: 200,
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          labelText: l.categoryDetailLabel,
+          hintText: l.categoryDetailHint,
+          counterText: '',
+        ),
+        validator: (v) =>
+            (v == null || v.trim().isEmpty) ? l.categoryDetailLabel : null,
+      ),
+    );
+  }
 }
 
 /// Round icon button with a gold hairline, used in toolbars.

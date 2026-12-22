@@ -11,11 +11,27 @@ class AuthFailure implements Exception {
   const AuthFailure(this.code);
 
   /// 'wrong-pin', 'wrong-credentials', 'wrong-code', 'not-authorized',
-  /// 'email-in-use', 'weak-password', 'locked', 'network'.
+  /// 'email-in-use', 'weak-password', 'locked', 'network', and 'ask-admin'
+  /// where no e-mail can be sent.
   final String code;
 
   @override
   String toString() => 'AuthFailure($code)';
+}
+
+/// The ministry's server refused an action, or could not be reached.
+class ServerFailure implements Exception {
+  const ServerFailure(this.code, [this.status = 0]);
+
+  /// 'network', 'certificate', or the server's own code: 'stale' (someone
+  /// changed it meanwhile), 'wrong-state', 'not-authorized', 'not-found'…
+  final String code;
+
+  /// The HTTP status; 0 when there was no answer.
+  final int status;
+
+  @override
+  String toString() => 'ServerFailure [$code]';
 }
 
 abstract interface class AuthRepository {
@@ -96,6 +112,17 @@ abstract interface class AccountRepository {
   Future<void> revoke(String uid);
 }
 
+/// Keys the super-admin renews by hand, where no e-mail can be sent.
+abstract interface class AccountKeys {
+  /// A code works once and is shown once: a tablet that is replaced needs a
+  /// new one.
+  Future<Account> newEnrolmentCode(String uid);
+
+  /// A forgotten password or PIN. Throws [AuthFailure] ('weak-password',
+  /// 'weak-pin', 'network').
+  Future<void> resetSecret(String uid, String secret);
+}
+
 /// The agenda of a host (the minister in the pilot).
 abstract interface class AgendaRepository {
   /// Appointments of [hostId] starting in [from, to), sorted by start.
@@ -112,6 +139,19 @@ abstract interface class AgendaRepository {
 
   /// Moves the appointment and keeps its previous start time.
   Future<void> reschedule(Appointment appointment, DateTime newStart);
+}
+
+/// An agenda that changes a whole repeated series in one step (the
+/// ministry's server); otherwise it is done one appointment at a time.
+abstract interface class SeriesAgenda {
+  /// [first] at each of [starts], as one series. Returns the first one.
+  Future<Appointment> saveSeries(Appointment first, List<DateTime> starts);
+
+  /// The details (not the time) of [edited] for it and the later ones.
+  Future<void> saveLater(Appointment edited);
+
+  /// Cancels [a] and the later ones; returns what was cancelled.
+  Future<List<Appointment>> cancelLater(Appointment a);
 }
 
 /// Visitors at reception.
@@ -193,6 +233,17 @@ abstract interface class AudienceRepository {
   );
 }
 
+/// Accepts a meeting request in one step: the meeting is convened and the
+/// request answered together, or neither.
+abstract interface class MeetingRequests {
+  Future<Meeting> acceptMeeting(
+    AudienceRequest request,
+    DateTime start, {
+    String? note,
+    String? location,
+  });
+}
+
 /// Instructions from the minister to staff.
 abstract interface class InstructionRepository {
   /// All instructions, newest first (minister and secretariat).
@@ -232,6 +283,17 @@ abstract interface class MeetingRepository {
 
   /// One invitee's answer, without touching the rest.
   Future<void> respond(String meetingId, MeetingInvitee answer);
+}
+
+/// Records a decision and sends it as an instruction in one step.
+abstract interface class MeetingDecisions {
+  Future<void> addDecision(
+    Meeting meeting, {
+    required String text,
+    String? personId,
+    DateTime? dueAt,
+    required bool asInstruction,
+  });
 }
 
 /// Audit log: written by every action that matters, read by the

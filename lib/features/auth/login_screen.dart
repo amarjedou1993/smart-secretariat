@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/phosphor.dart';
 
 import '../../app/providers.dart';
+import 'server_address_sheet.dart' show showServerAddress;
 import '../../core/theme/tokens.dart';
 import '../../core/validation.dart';
 import '../../core/widgets/ui.dart';
@@ -22,15 +23,42 @@ import '../../l10n/app_localizations.dart';
 /// Wide screens (Ivoire, Dec 21): a showcase panel on one side (what the
 /// app does, drawn from its own cards) and a calm form on the other.
 /// Phones: brand, title and form on the page, no card around it.
-class LoginScreen extends ConsumerWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  /// On the ministry's server a tablet may also sign in with an e-mail: the
+  /// super-admin's first one has nobody to give it a code.
+  bool _byEmail = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final onServer = ref.watch(backendProvider) == Backend.server;
     final surface = ref.watch(surfaceProvider);
     final profile = ref.watch(deviceProfileProvider);
 
     final Widget form = switch ((surface, profile)) {
+      (Surface.device, AsyncData(value: null)) when onServer => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _byEmail ? const EmailSignInForm() : const EnrolForm(),
+          const SizedBox(height: Space.s),
+          TextButton(
+            onPressed: () => setState(() => _byEmail = !_byEmail),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: Palette.text,
+            ),
+            child: Text(_byEmail ? l.signInWithCode : l.signInWithEmail),
+          ),
+        ],
+      ),
       (Surface.device, AsyncData(value: final DeviceProfile p)) => PinPad(
         profile: p,
       ),
@@ -185,15 +213,19 @@ class _TopBar extends StatelessWidget {
 }
 
 /// « Connexion chiffrée » with a lock: security stated plainly.
-class _SecureLine extends StatelessWidget {
+class _SecureLine extends ConsumerWidget {
   const _SecureLine({this.center = false});
   final bool center;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final server = ref.watch(backendProvider) == Backend.server
+        ? ref.watch(serverAddressProvider)
+        : null;
+    final plain = server != null && server.scheme != 'https';
     // One centred run: the lock stays beside the words when they wrap.
-    return Text.rich(
+    final line = Text.rich(
       TextSpan(
         children: [
           WidgetSpan(
@@ -201,18 +233,45 @@ class _SecureLine extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.only(end: Space.s),
               child: Icon(
-                PhosphorIconsBold.lockSimple,
+                plain
+                    ? PhosphorIconsBold.lockSimpleOpen
+                    : PhosphorIconsBold.lockSimple,
                 size: 15,
-                color: Palette.muted,
+                color: plain ? Palette.alert : Palette.muted,
               ),
             ),
           ),
-          TextSpan(text: l.loginSecure),
+          TextSpan(text: plain ? l.serverUnencrypted : l.loginSecure),
         ],
       ),
       textAlign: center ? TextAlign.center : TextAlign.start,
       style: Theme.of(context).textTheme.bodySmall
           ?.copyWith(color: Palette.muted),
+    );
+    // Browsers open the ministry's own page; a tablet is told the address.
+    if (ref.watch(surfaceProvider) != Surface.device ||
+        ref.watch(restartProvider) == null) {
+      return line;
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: center
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        line,
+        TextButton(
+          onPressed: () => showServerAddress(context),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: Palette.text,
+          ),
+          child: Text(
+            server == null ? l.serverAddress : server.authority,
+            textDirection: server == null ? null : TextDirection.ltr,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -831,9 +890,11 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
     } on AuthFailure catch (e) {
       if (mounted) {
         setState(
-          () => _error = e.code == 'too-many'
-              ? (l) => l.tooManyTries
-              : (l) => l.networkError,
+          () => _error = switch (e.code) {
+            'too-many' => (l) => l.tooManyTries,
+            'ask-admin' => (l) => l.resetAskAdmin,
+            _ => (l) => l.networkError,
+          },
         );
       }
     } finally {
@@ -873,6 +934,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
           () => _error = switch (e.code) {
             'not-authorized' => (l) => l.notAuthorized,
             'network' => (l) => l.networkError,
+            'locked' => (l) => l.tooManyTries,
             _ => (l) => l.signInError,
           },
         );
@@ -1006,9 +1068,11 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
     } on AuthFailure catch (e) {
       if (mounted) {
         setState(
-          () => _error = e.code == 'network'
-              ? (l) => l.networkError
-              : (l) => l.wrongCode,
+          () => _error = switch (e.code) {
+            'network' => (l) => l.networkError,
+            'locked' => (l) => l.tooManyTries,
+            _ => (l) => l.wrongCode,
+          },
         );
       }
     } finally {

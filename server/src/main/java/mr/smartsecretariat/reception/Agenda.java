@@ -299,6 +299,19 @@ public class Agenda {
     return a;
   }
 
+  /** The office marks it done, for an appointment without a visit at the desk. */
+  @PostMapping("/{id}/done")
+  public Appointment done(@AuthenticationPrincipal User me, @PathVariable String id) {
+    mine(me, id);
+    var a =
+        db.update(Appointment.class, id)
+            .whenStatus(Status.scheduled)
+            .set("status", Status.done)
+            .run();
+    changed(a);
+    return a;
+  }
+
   /** The visitor has been received. */
   void finished(String id) {
     db.update(Appointment.class, id)

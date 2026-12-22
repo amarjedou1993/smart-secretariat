@@ -18,6 +18,7 @@ import '../../core/widgets/split.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
@@ -1138,7 +1139,10 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             ],
             organIds: [..._organIds],
             guests: [..._guests],
-          );
+          )
+          .whenRefused(() {
+            if (mounted) setState(() => _busy = false);
+          });
       HapticFeedback.mediumImpact();
       if (!context.mounted) return;
       Navigator.of(context).pop();
@@ -1437,7 +1441,10 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
                         person: person,
                         dueAt: _due,
                         asInstruction: _asInstruction,
-                      );
+                      )
+                      .whenRefused(() {
+                        if (mounted) setState(() => _busy = false);
+                      });
                   HapticFeedback.mediumImpact();
                   if (context.mounted) Navigator.of(context).pop();
                 },

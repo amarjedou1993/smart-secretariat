@@ -6316,6 +6316,228 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Trop d\'essais. Réessayez dans quelques minutes.'**
   String get tooManyTries;
+
+  /// No description provided for @roleCabinetDirector.
+  ///
+  /// In fr, this message translates to:
+  /// **'Directeur de Cabinet'**
+  String get roleCabinetDirector;
+
+  /// No description provided for @auditAppointmentRestored.
+  ///
+  /// In fr, this message translates to:
+  /// **'a rétabli un rendez-vous'**
+  String get auditAppointmentRestored;
+
+  /// No description provided for @auditSpeechAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'a ajouté un discours'**
+  String get auditSpeechAdded;
+
+  /// No description provided for @auditSpeechRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré un discours'**
+  String get auditSpeechRemoved;
+
+  /// No description provided for @auditDecisionRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré une décision'**
+  String get auditDecisionRemoved;
+
+  /// No description provided for @auditFolderEdited.
+  ///
+  /// In fr, this message translates to:
+  /// **'a modifié un parapheur'**
+  String get auditFolderEdited;
+
+  /// No description provided for @auditFolderReopened.
+  ///
+  /// In fr, this message translates to:
+  /// **'a remis un parapheur à signer'**
+  String get auditFolderReopened;
+
+  /// No description provided for @auditFolderBrought.
+  ///
+  /// In fr, this message translates to:
+  /// **'a apporté un parapheur'**
+  String get auditFolderBrought;
+
+  /// No description provided for @auditPermissionsChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'a changé des autorisations'**
+  String get auditPermissionsChanged;
+
+  /// No description provided for @auditSecretChanged.
+  ///
+  /// In fr, this message translates to:
+  /// **'a changé son code ou son mot de passe'**
+  String get auditSecretChanged;
+
+  /// No description provided for @auditSecretReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'a donné un nouveau code ou mot de passe'**
+  String get auditSecretReset;
+
+  /// No description provided for @auditEnrolmentCodeCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'a créé un code de tablette'**
+  String get auditEnrolmentCodeCreated;
+
+  /// No description provided for @auditDeviceEnrolled.
+  ///
+  /// In fr, this message translates to:
+  /// **'a activé une tablette'**
+  String get auditDeviceEnrolled;
+
+  /// No description provided for @auditDeviceRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'a retiré une tablette'**
+  String get auditDeviceRemoved;
+
+  /// No description provided for @categoryDetailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisez la catégorie'**
+  String get categoryDetailLabel;
+
+  /// No description provided for @categoryDetailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple : entrepreneur, voisin…'**
+  String get categoryDetailHint;
+
+  /// No description provided for @resetAskAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez un nouveau mot de passe au super-administrateur.'**
+  String get resetAskAdmin;
+
+  /// No description provided for @refusedStale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelqu\'un vient de modifier cet élément. Voici la version à jour, réessayez.'**
+  String get refusedStale;
+
+  /// No description provided for @refusedState.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action n\'est plus possible : l\'élément a changé.'**
+  String get refusedState;
+
+  /// No description provided for @refusedRights.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte ne permet pas cette action.'**
+  String get refusedRights;
+
+  /// No description provided for @refusedOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le serveur a refusé cette action. Rien n\'a été enregistré.'**
+  String get refusedOther;
+
+  /// No description provided for @certificateError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le certificat de ce serveur n\'est pas reconnu. Prévenez l\'informatique.'**
+  String get certificateError;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse du serveur'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnée par l\'informatique du ministère. Vide : la démonstration en ligne.'**
+  String get serverAddressHelp;
+
+  /// No description provided for @serverAddressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'secretariat.culture.lan'**
+  String get serverAddressHint;
+
+  /// No description provided for @serverNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun serveur Smart Secretariat à cette adresse.'**
+  String get serverNotFound;
+
+  /// No description provided for @serverNotPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une adresse hors du réseau du ministère doit commencer par https.'**
+  String get serverNotPrivate;
+
+  /// No description provided for @serverUnencrypted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion non chiffrée : pour les essais seulement.'**
+  String get serverUnencrypted;
+
+  /// No description provided for @serverConnect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter à ce serveur'**
+  String get serverConnect;
+
+  /// No description provided for @newEnrolmentCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code de tablette'**
+  String get newEnrolmentCode;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPassword;
+
+  /// No description provided for @newPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code PIN'**
+  String get newPin;
+
+  /// No description provided for @secretReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code enregistré. Donnez-le à la personne.'**
+  String get secretReset;
+
+  /// No description provided for @weakPin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code trop simple. Évitez 1234 ou 0000.'**
+  String get weakPin;
+
+  /// No description provided for @signInWithEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter avec un e-mail'**
+  String get signInWithEmail;
+
+  /// No description provided for @signInWithCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser un code de tablette'**
+  String get signInWithCode;
+
+  /// No description provided for @accountKeys.
+  ///
+  /// In fr, this message translates to:
+  /// **'Codes et mot de passe'**
+  String get accountKeys;
 }
 
 class _AppLocalizationsDelegate

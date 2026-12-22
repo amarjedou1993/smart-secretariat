@@ -1536,7 +1536,10 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                 color: Palette.ok,
                                 size: 20,
                               )
-                            : CategoryPill(category: widget.category),
+                            : CategoryPill(
+                                category: widget.category,
+                                detail: a.categoryDetail,
+                              ),
                       ),
                   ],
                 );
@@ -1888,7 +1891,10 @@ class AppointmentDetails extends ConsumerWidget {
                     spacing: Space.s,
                     runSpacing: 6,
                     children: [
-                      CategoryPill(category: category),
+                      CategoryPill(
+                        category: category,
+                        detail: a.categoryDetail,
+                      ),
                       if (a.seriesId != null)
                         Pill(
                           label: l.seriesBadge,
@@ -2341,7 +2347,10 @@ class _DayCard extends StatelessWidget {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: CategoryPill(category: category),
+                                    child: CategoryPill(
+                                      category: category,
+                                      detail: a.categoryDetail,
+                                    ),
                                   ),
                                   if (live) ...[
                                     const SizedBox(width: Space.s),

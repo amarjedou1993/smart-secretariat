@@ -14,6 +14,7 @@ import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
+import '../reception/reception_ui.dart' show toast;
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/modal.dart';
 
@@ -83,7 +84,14 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
             TCol(l.colType, flex: 3, minWidth: 700),
             TCol(l.colCode, flex: 2, minWidth: 900),
             TCol(l.colRole, flex: 3, minWidth: 520),
-            TCol(l.colActions, flex: 1, end: true),
+            TCol(
+              l.colActions,
+              flex: ref.watch(accountRepositoryProvider) is AccountKeys
+                  // Two buttons, whole on the narrowest phone.
+                  ? (isPhoneWidth(context) ? 3 : 2)
+                  : 1,
+              end: true,
+            ),
           ],
           rowCount: accounts.length,
           // Phones hide the role column: a tap on the row changes it.
@@ -206,15 +214,30 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                   onChanged: (r) => _setRole(ref, a, r),
                 );
               default:
-                return IconButton(
-                  tooltip: l.revoke,
-                  icon: Icon(
-                    PhosphorIconsBold.userMinus,
-                    color: isMe ? Palette.ghost : Palette.alert,
-                  ),
-                  onPressed: isMe
-                      ? null
-                      : () => _confirmRevoke(context, ref, a),
+                final keys = ref.watch(accountRepositoryProvider);
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (keys is AccountKeys)
+                      IconButton(
+                        tooltip: l.accountKeys,
+                        icon: const Icon(PhosphorIconsBold.key),
+                        onPressed: () => showAppDialog<void>(
+                          context: context,
+                          builder: (_) => _KeysDialog(account: a),
+                        ),
+                      ),
+                    IconButton(
+                      tooltip: l.revoke,
+                      icon: Icon(
+                        PhosphorIconsBold.userMinus,
+                        color: isMe ? Palette.ghost : Palette.alert,
+                      ),
+                      onPressed: isMe
+                          ? null
+                          : () => _confirmRevoke(context, ref, a),
+                    ),
+                  ],
                 );
             }
           },
@@ -257,6 +280,133 @@ Future<void> _confirmRevoke(
   if (ok ?? false) {
     await ref.read(accountRepositoryProvider).revoke(a.uid);
     ref.read(auditProvider).record(AuditAction.accountRevoked, a.displayName);
+  }
+}
+
+/// On the ministry's server, where no e-mail can be sent: a new code for a
+/// tablet, a new PIN or password for someone who forgot theirs.
+class _KeysDialog extends ConsumerStatefulWidget {
+  const _KeysDialog({required this.account});
+  final Account account;
+
+  @override
+  ConsumerState<_KeysDialog> createState() => _KeysDialogState();
+}
+
+class _KeysDialogState extends ConsumerState<_KeysDialog> {
+  final _secret = TextEditingController();
+  late String? _code = widget.account.enrolmentCode;
+  // Kept as a lookup, not a sentence, so it follows a language switch.
+  String Function(AppLocalizations)? _error;
+  bool _busy = false;
+
+  bool get _device => widget.account.kind == AccountKind.device;
+
+  @override
+  void dispose() {
+    _secret.dispose();
+    super.dispose();
+  }
+
+  Future<void> _do(Future<void> Function(AccountKeys keys) action) async {
+    final keys = ref.read(accountRepositoryProvider) as AccountKeys;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await action(keys);
+    } on AuthFailure catch (e) {
+      if (!mounted) return;
+      setState(
+        () => _error = switch (e.code) {
+          'weak-password' => (l) => l.weakPassword,
+          'weak-pin' => (l) => l.weakPin,
+          'network' => (l) => l.networkError,
+          _ => (l) => l.refusedOther,
+        },
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _newCode() => _do((keys) async {
+    final a = await keys.newEnrolmentCode(widget.account.uid);
+    if (mounted) setState(() => _code = a.enrolmentCode);
+  });
+
+  Future<void> _reset() => _do((keys) async {
+    await keys.resetSecret(widget.account.uid, _secret.text);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    toast(context, AppLocalizations.of(context).secretReset);
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return FormDialog(
+      title: widget.account.displayName,
+      icon: PhosphorIconsBold.key,
+      maxWidth: 460,
+      actions: [
+        PillButton(
+          label: l.close,
+          kind: PillKind.ghost,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        PillButton(
+          label: l.save,
+          onPressed: _busy || _secret.text.isEmpty ? null : _reset,
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_device) ...[
+            if (_code != null) ...[
+              SelectableText(
+                _code!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 38,
+                  letterSpacing: 10,
+                  color: Palette.gold,
+                ),
+              ),
+              Text(
+                l.enrolmentHelp,
+                textAlign: TextAlign.center,
+                style: text.bodyMedium,
+              ),
+              const SizedBox(height: Space.m),
+            ],
+            PillButton(
+              label: l.newEnrolmentCode,
+              icon: const Icon(PhosphorIconsBold.deviceTablet, size: 18),
+              onPressed: _busy ? null : _newCode,
+            ),
+            const SizedBox(height: Space.l),
+          ],
+          TextField(
+            controller: _secret,
+            obscureText: !_device,
+            keyboardType: _device ? TextInputType.number : null,
+            maxLength: _device ? 4 : 128,
+            onChanged: (_) => setState(() => _error = null),
+            decoration: InputDecoration(
+              labelText: _device ? l.newPin : l.newPassword,
+              counterText: '',
+              errorText: _error?.call(l),
+              errorMaxLines: 3,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -349,6 +499,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
         () => _error = switch (e.code) {
           'email-in-use' => (l) => l.emailInUse,
           'weak-password' => (l) => l.weakPassword,
+          'weak-pin' => (l) => l.weakPin,
           'invalid-email' => (l) => l.invalidEmail,
           'network' => (l) => l.networkError,
           _ => (l) => l.accountFailed,

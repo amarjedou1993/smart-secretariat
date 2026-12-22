@@ -1819,6 +1819,32 @@
         }
       }
     },
+    "/api/folders/{id}/take-back" : {
+      "post" : {
+        "tags" : [ "folders" ],
+        "operationId" : "takeBack",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignFolder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/folders/{id}/sign" : {
       "post" : {
         "tags" : [ "folders" ],
@@ -1885,6 +1911,32 @@
       "post" : {
         "tags" : [ "folders" ],
         "operationId" : "reopen",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignFolder"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/folders/{id}/recall" : {
+      "post" : {
+        "tags" : [ "folders" ],
+        "operationId" : "recall",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -2731,6 +2783,32 @@
           },
           "required" : true
         },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Appointment"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}/done" : {
+      "post" : {
+        "tags" : [ "agenda" ],
+        "operationId" : "done",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "responses" : {
           "200" : {
             "description" : "OK",

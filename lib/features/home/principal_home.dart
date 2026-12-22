@@ -245,7 +245,11 @@ class _NowCard extends ConsumerWidget {
         l.homeInAudience,
         inside.map((v) => v.visitorName).map(isolate).join(' · '),
         inside.first.organisation ??
-            categoryName(context, cats[inside.first.categoryId]),
+            categoryName(
+              context,
+              cats[inside.first.categoryId],
+              detail: inside.first.categoryDetail,
+            ),
         duration(l, now.difference(inside.first.admittedAt ?? now)),
         Palette.muted,
         PhosphorIconsBold.doorOpen,
@@ -267,7 +271,11 @@ class _NowCard extends ConsumerWidget {
         l.homeNextVisitor,
         waiting.first.visitorName,
         facts([
-          categoryName(context, cats[waiting.first.categoryId]),
+          categoryName(
+            context,
+            cats[waiting.first.categoryId],
+            detail: waiting.first.categoryDetail,
+          ),
           waiting.first.organisation,
         ]),
         duration(l, now.difference(waiting.first.arrivedAt)),
@@ -862,7 +870,11 @@ class _TodaySection extends ConsumerWidget {
                 a.start,
                 a.end,
                 a.visitorName,
-                categoryName(context, cats[a.categoryId]),
+                categoryName(
+                  context,
+                  cats[a.categoryId],
+                  detail: a.categoryDetail,
+                ),
                 categoryColor(cats[a.categoryId]),
                 categoryIcon(cats[a.categoryId]),
                 () => showAppointmentDetails(context, a, canEdit: true),

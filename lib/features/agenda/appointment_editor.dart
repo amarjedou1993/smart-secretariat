@@ -10,7 +10,9 @@ import '../../app/reception.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/refusal.dart';
 import '../../data/models.dart';
+import '../../data/repositories.dart' show ServerFailure;
 import '../../l10n/app_localizations.dart';
 
 import 'package:flutter/services.dart';
@@ -62,6 +64,11 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     text: widget.existing?.subject ?? widget.fromVisit?.purpose,
   );
   late final TextEditingController _location;
+  late final _detail = TextEditingController(
+    text: widget.existing?.categoryDetail ?? widget.fromVisit?.categoryDetail,
+  );
+  bool get _detailWanted =>
+      ref.read(visitorCategoryMapProvider)[_category]?.needsDetail ?? false;
   late String? _category =
       widget.existing?.categoryId ?? widget.fromVisit?.categoryId;
   late DateTime _start = widget.start;
@@ -99,7 +106,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 
   @override
   void dispose() {
-    for (final c in [_name, _org, _subject, _location]) {
+    for (final c in [_name, _org, _subject, _location, _detail]) {
       c.dispose();
     }
     super.dispose();
@@ -131,11 +138,9 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       rescheduledFrom: base?.rescheduledFrom,
       createdBy: base?.createdBy,
       onWall: _onWall,
-      seriesId:
-          base?.seriesId ??
-          (_repeat == 'none'
-              ? null
-              : 's${DateTime.now().microsecondsSinceEpoch}'),
+      seriesId: base?.seriesId,
+      version: base?.version,
+      categoryDetail: _detailWanted ? _detail.text.trim() : null,
     );
     final Appointment saved;
     final Future<Appointment> work;
@@ -153,18 +158,19 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
         await service.reschedule(kept, _start);
         return kept.copyWith(start: _start);
       } else {
-        final first = await service.saveAppointment(a);
-        // The copies, one by one: working days skip the weekend.
+        if (_repeat == 'none') return service.saveAppointment(a);
+        // Working days skip the weekend.
+        final starts = [_start];
         var at = _start;
-        for (var n = 1; _repeat != 'none' && n < _times; n++) {
+        for (var n = 1; n < _times; n++) {
           do {
             at = at.add(Duration(days: _repeat == 'weekly' ? 7 : 1));
           } while (_repeat == 'daily' &&
               (at.weekday == DateTime.saturday ||
                   at.weekday == DateTime.sunday));
-          await service.saveAppointment(a.copyWith(start: at));
+          starts.add(at);
         }
-        return first;
+        return service.saveSeries(a, starts);
       }
     }();
     try {
@@ -179,6 +185,10 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
       // never let the appointment look saved and vanish on refresh.
       if (!mounted) return;
       setState(() => _saving = false);
+      if (e is ServerFailure) {
+        toast(context, refusalText(AppLocalizations.of(context), e));
+        return;
+      }
       final code = e is TimeoutException
           ? 'timeout'
           : RegExp(r'\[([\w/-]+)\]').firstMatch('$e')?.group(1) ?? '$e';
@@ -264,6 +274,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 _categoryError = false;
               }),
             ),
+            if (_detailWanted) CategoryDetailField(controller: _detail),
             const SizedBox(height: Space.l),
             _DateTimeField(
               value: _start,

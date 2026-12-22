@@ -82,6 +82,23 @@ After a wanted change: `./mvnw test -Dtest=OpenApiTest -Dopenapi.write=true`.
 - **Sounds and boxes:** `/api/preferences`, and one layout per screen under
   `/api/preferences/layouts/{screen}` (per tablet, or per account in a browser).
 
+## The Android app on this server
+
+- On the sign-in page, « Adresse du serveur » takes the server's name or
+  address (`10.0.0.5:8080`), checks that a Smart Secretariat server answers and
+  remembers it. Empty: the online demo. A build can carry it instead:
+  `--dart-define=SERVER=https://...`.
+- Plain `http` is accepted only for private addresses, with a warning on the
+  sign-in page: for tests. The pilot needs `https`. The app does not use
+  certificates installed by hand on a tablet, so the ministry's certificate must
+  come from a recognised authority or be built into the app.
+- `lib/data/server/` holds the whole connection. Its tests run on a demo server:
+  `SERVER_URL=http://localhost:8080 flutter test test/server` (use an empty
+  database first; add `SHOTS=folder` for a picture of each page).
+- **Undoing a tap:** `POST /api/folders/{id}/recall` (the SG takes back a visa
+  the Minister's side has not used yet) and `/take-back` (a hand-back);
+  `POST /api/appointments/{id}/done` marks an appointment as held.
+
 ## Security, in short
 
 - Signed-in people are read from the database at each request: a role or a

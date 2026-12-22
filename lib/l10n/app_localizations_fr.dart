@@ -3628,4 +3628,124 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tooManyTries => 'Trop d\'essais. Réessayez dans quelques minutes.';
+
+  @override
+  String get roleCabinetDirector => 'Directeur de Cabinet';
+
+  @override
+  String get auditAppointmentRestored => 'a rétabli un rendez-vous';
+
+  @override
+  String get auditSpeechAdded => 'a ajouté un discours';
+
+  @override
+  String get auditSpeechRemoved => 'a retiré un discours';
+
+  @override
+  String get auditDecisionRemoved => 'a retiré une décision';
+
+  @override
+  String get auditFolderEdited => 'a modifié un parapheur';
+
+  @override
+  String get auditFolderReopened => 'a remis un parapheur à signer';
+
+  @override
+  String get auditFolderBrought => 'a apporté un parapheur';
+
+  @override
+  String get auditPermissionsChanged => 'a changé des autorisations';
+
+  @override
+  String get auditSecretChanged => 'a changé son code ou son mot de passe';
+
+  @override
+  String get auditSecretReset => 'a donné un nouveau code ou mot de passe';
+
+  @override
+  String get auditEnrolmentCodeCreated => 'a créé un code de tablette';
+
+  @override
+  String get auditDeviceEnrolled => 'a activé une tablette';
+
+  @override
+  String get auditDeviceRemoved => 'a retiré une tablette';
+
+  @override
+  String get categoryDetailLabel => 'Précisez la catégorie';
+
+  @override
+  String get categoryDetailHint => 'Exemple : entrepreneur, voisin…';
+
+  @override
+  String get resetAskAdmin =>
+      'Demandez un nouveau mot de passe au super-administrateur.';
+
+  @override
+  String get refusedStale =>
+      'Quelqu\'un vient de modifier cet élément. Voici la version à jour, réessayez.';
+
+  @override
+  String get refusedState =>
+      'Cette action n\'est plus possible : l\'élément a changé.';
+
+  @override
+  String get refusedRights => 'Votre compte ne permet pas cette action.';
+
+  @override
+  String get refusedOther =>
+      'Le serveur a refusé cette action. Rien n\'a été enregistré.';
+
+  @override
+  String get certificateError =>
+      'Le certificat de ce serveur n\'est pas reconnu. Prévenez l\'informatique.';
+
+  @override
+  String get serverAddress => 'Adresse du serveur';
+
+  @override
+  String get serverAddressHelp =>
+      'Donnée par l\'informatique du ministère. Vide : la démonstration en ligne.';
+
+  @override
+  String get serverAddressHint => 'secretariat.culture.lan';
+
+  @override
+  String get serverNotFound =>
+      'Aucun serveur Smart Secretariat à cette adresse.';
+
+  @override
+  String get serverNotPrivate =>
+      'Une adresse hors du réseau du ministère doit commencer par https.';
+
+  @override
+  String get serverUnencrypted =>
+      'Connexion non chiffrée : pour les essais seulement.';
+
+  @override
+  String get serverConnect => 'Se connecter à ce serveur';
+
+  @override
+  String get newEnrolmentCode => 'Nouveau code de tablette';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String get newPin => 'Nouveau code PIN';
+
+  @override
+  String get secretReset => 'Nouveau code enregistré. Donnez-le à la personne.';
+
+  @override
+  String get weakPin => 'Code trop simple. Évitez 1234 ou 0000.';
+
+  @override
+  String get signInWithEmail => 'Se connecter avec un e-mail';
+
+  @override
+  String get signInWithCode => 'Utiliser un code de tablette';
+
+  @override
+  String get accountKeys => 'Codes et mot de passe';
 }
