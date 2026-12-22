@@ -1,4 +1,4 @@
-import { CaretRightIcon, CheckIcon, LightningIcon, PlusIcon, SignatureIcon } from '@phosphor-icons/react';
+import { CaretRightIcon, CheckIcon, FileTextIcon, type Icon, LightningIcon, PlusIcon, SignatureIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useFolders } from '../../app/data';
@@ -9,21 +9,23 @@ import { isPrincipal } from '../../data/roles';
 import { useI18n } from '../../i18n';
 import { useMedia, useOpened } from '../../lib/media';
 import { addDays } from '../../lib/time';
-import { Button, Dialog, Empty, Loaded, Segmented, useAct } from '../../ui/kit';
+import { BoxTitle, Button, Dialog, Empty, Loaded, RoundButton, Segmented, type Tone, useAct } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import {
   FolderDetail,
   FolderFacts,
-  FolderPriorityPill,
   priorityKey,
-  priorityTone,
   SheetThumb,
   useDecideFolder,
 } from './folder';
 import { FolderEditor } from './FolderEditor';
 
 type Tab = 'sign' | 'back' | 'done';
-const levels: FolderPriority[] = ['veryUrgent', 'urgent', 'normal'];
+const levels: [FolderPriority, Icon, Tone][] = [
+  ['veryUrgent', LightningIcon, 'agenda'],
+  ['urgent', LightningIcon, 'instructions'],
+  ['normal', FileTextIcon, 'progress'],
+];
 
 export function FoldersPage() {
   const { t } = useI18n();
@@ -32,12 +34,18 @@ export function FoldersPage() {
   const user = useUser();
   const [adding, setAdding] = useState(false);
   const chief = isPrincipal(user.role);
+  const phone = useMedia('(max-width: 599px)');
   return (
     <>
-      <PageHeader back title={t('navFolders')} subtitle={t('foldersSubtitle')} />
+      <PageHeader
+        back
+        title={t('navFolders')}
+        subtitle={t('foldersSubtitle')}
+        extra={!chief && phone && <RoundButton solid icon={PlusIcon} label={t('folderNew')} onClick={() => setAdding(true)} />}
+      />
       <Loaded live={live}>
         {(all) => (
-          <Folders key={office} all={all} onAdd={chief ? undefined : () => setAdding(true)} />
+          <Folders key={office} all={all} onAdd={chief || phone ? undefined : () => setAdding(true)} />
         )}
       </Loaded>
       {adding && <FolderEditor onClose={() => setAdding(false)} />}
@@ -53,6 +61,7 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
   const chief = isPrincipal(useUser().role);
   const [opened, open] = useOpened();
   const narrow = useMedia('(max-width: 1099px)');
+  const phone = useMedia('(max-width: 599px)');
 
   const waiting = all.filter((f) => f.status === 'waiting' && f.hostId === office).sort(compareFolders);
   const back = all.filter((f) => (f.status === 'signed' || f.status === 'returned') && f.hostId === office);
@@ -73,7 +82,7 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
   return (
     <>
       <div className="toolbar">
-        <div className="grow" style={{ minWidth: 'min(100%, 380px)' }}>
+        <div className="page-tabs">
           <Segmented
             wide
             label={t('navFolders')}
@@ -108,16 +117,18 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
       ) : (
         <div className="split">
           <div className="card-list">
-            {tab === 'sign' && <Summary waiting={waiting} />}
-            {levels.map((level) => {
+            {tab === 'sign' && !phone && <Summary waiting={waiting} />}
+            {levels.map(([level, icon, tone]) => {
               const group = list.filter((f) => f.priority === level);
               if (!group.length) return null;
               return (
-                <section key={level} className="card-list">
-                  <h2 className={`kicker group tone-${priorityTone[level]}`}>
-                    <LightningIcon size={15} weight={level === 'veryUrgent' ? 'fill' : 'bold'} aria-hidden />
-                    {t(priorityKey[level])} · {group.length}
-                  </h2>
+                <section key={level} className="free-group">
+                  <div className="box-head">
+                    <BoxTitle icon={icon} tone={tone}>
+                      {t(priorityKey[level])}
+                    </BoxTitle>
+                    <span className="count">{group.length}</span>
+                  </div>
                   {group.map((f) => (
                     <FolderCard key={f.id} folder={f} on={!narrow && f === current} onOpen={() => open(f.id)} />
                   ))}
@@ -184,12 +195,11 @@ function FolderCard({ folder: f, on, onOpen }: { folder: SignFolder; on: boolean
   const chief = isPrincipal(useUser().role);
   const decide = useDecideFolder();
   return (
-    <article className={`item-card ${on ? 'on' : isFolderLate(f, now) ? 'late' : ''}`}>
+    <article className={`item-card ${on ? 'on' : isFolderLate(f, now) ? 'late' : ''} folder`}>
       <div className="top">
         <SheetThumb folder={f} />
         <div>
-          <FolderPriorityPill folder={f} />
-          <h3 dir="auto" style={{ marginBlockStart: 8 }}>
+          <h3 dir="auto">
             <button type="button" aria-current={on || undefined} onClick={onOpen}>
               {f.subject}
             </button>

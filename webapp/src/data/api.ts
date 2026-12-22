@@ -175,6 +175,7 @@ export type PersonDraft = Pick<
   | 'titleAr'
   | 'categoryId'
   | 'directorateId'
+  | 'postId'
   | 'photoUrl'
   | 'office'
   | 'extension'

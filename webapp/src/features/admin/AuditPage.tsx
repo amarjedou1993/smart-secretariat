@@ -1,4 +1,4 @@
-import { ClipboardTextIcon, MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { ClipboardTextIcon, MagnifyingGlassIcon, ScrollIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useAudit } from '../../app/data';
@@ -6,7 +6,7 @@ import { type AuditArea, auditAreas, type AuditEntry } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { matches } from '../../lib/search';
 import { addDays, sameDay } from '../../lib/time';
-import { Button, Empty, Loaded } from '../../ui/kit';
+import { Button, Empty, Loaded, BoxTitle } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { areaIcons, areaKey, auditDetail, auditVerb, LogRow } from './log';
 
@@ -96,7 +96,7 @@ function Log({ all }: { all: AuditEntry[] }) {
       {days.map(({ day, entries }) => (
         <section key={day.toDateString()} className="box">
           <div className="box-head">
-            <h2>{name(day)}</h2>
+            <BoxTitle icon={ScrollIcon} tone="instructions">{name(day)}</BoxTitle>
             <span className="count">{entries.length}</span>
           </div>
           <ul className="inner rows log">

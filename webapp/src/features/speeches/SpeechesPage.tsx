@@ -1,6 +1,7 @@
 import {
   CalendarBlankIcon,
   CaretRightIcon,
+  CheckCircleIcon,
   ClockIcon,
   type Icon,
   LockSimpleIcon,
@@ -16,7 +17,7 @@ import { useRights, useSpeechEvents, useUpcoming } from '../../app/entrusted';
 import { type Appointment, endOf, type OfficeId, type SharedEvent, type Speech } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { atMinute, addDays, sameDay } from '../../lib/time';
-import { Button, Dialog, Empty, Loaded, Segmented } from '../../ui/kit';
+import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle } from '../../ui/kit';
 import { PageHeader } from '../../ui/tools';
 import { AppointmentEditor } from '../agenda/AppointmentEditor';
 import { KindPill, UrgentPill } from '../events';
@@ -50,15 +51,15 @@ function OfficeSpeeches({ office, named }: { office: OfficeId; named: boolean })
       <Loaded live={live}>
         {(all) => {
           const parts = [
-            { label: 'speechesToCome', items: all.filter((x) => !x.speech) },
-            { label: 'speechesReady', items: all.filter((x) => x.speech) },
+            { label: 'speechesToCome', icon: MicrophoneStageIcon, tone: 'instructions' as const, items: all.filter((x) => !x.speech) },
+            { label: 'speechesReady', icon: CheckCircleIcon, tone: 'ok' as const, items: all.filter((x) => x.speech) },
           ].filter((p) => p.items.length);
           return parts.length ? (
             <div className={parts.length > 1 ? 'cols even' : ''}>
               {parts.map((p) => (
                 <section key={p.label} className="box">
                   <div className="box-head">
-                    <h2>{t(p.label)}</h2>
+                    <BoxTitle icon={p.icon} tone={p.tone}>{t(p.label)}</BoxTitle>
                     <span className="count">{p.items.length}</span>
                   </div>
                   <Days
@@ -95,27 +96,27 @@ export function ProgrammePage() {
   const [adding, setAdding] = useState(false);
   return (
     <>
-      <PageHeader title={t('programmeOf', { head: t(headKey(office)) })} />
-      <div className="toolbar">
-        <Button icon={PlusIcon} onClick={() => setAdding(true)}>
-          {t('programmeAdd')}
-        </Button>
-        {adds.length > 1 && (
+      <PageHeader
+        title={t('programmeOf', { head: t(headKey(office)) })}
+        action={{ icon: PlusIcon, label: t('programmeAdd'), onClick: () => setAdding(true) }}
+      />
+      {adds.length > 1 && (
+        <div className="toolbar">
           <Segmented
             label={t('officeSwitch')}
             value={office}
             onChange={setPicked}
             options={adds.map((o) => ({ value: o, label: t(headKey(o)) }))}
           />
-        )}
-      </div>
+        </div>
+      )}
       <Loaded live={live}>
         {(all) => {
           const ahead = all.filter((e) => endOf(e) > now);
           return (
             <section className="box readable">
               <div className="box-head">
-                <h2>{t('navAgenda')}</h2>
+                <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('navAgenda')}</BoxTitle>
                 <span className="count">{ahead.filter((e) => e.title !== undefined).length}</span>
               </div>
               {ahead.length ? (
@@ -152,7 +153,7 @@ function Days({
   speechKnown?: boolean;
   office: OfficeId;
 }) {
-  const { t, longDay } = useI18n();
+  const { t, dayWords } = useI18n();
   const now = useNow();
   const [opened, open] = useState<string | null>(null);
   // Kept live: a new version or a new time shows at once.
@@ -174,7 +175,7 @@ function Days({
         }
         return (
           <section key={day[0].start.getTime()}>
-            <h3>{[sameDay(day[0].start, now) && t('today'), longDay(day[0].start)].filter(Boolean).join(' · ')}</h3>
+            <h3 className="group-title">{[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}</h3>
             <ul>
               {runs.map((run) => (
                 <li key={run[0].id}>
@@ -202,7 +203,7 @@ function Days({
 function Busy({ events }: { events: SharedEvent[] }) {
   const { t, range } = useI18n();
   return (
-    <p className="busy">
+    <p className="busy-line">
       <span className="muted">
         <LockSimpleIcon size={16} weight="bold" aria-hidden />
         {t('programmeBusy')}

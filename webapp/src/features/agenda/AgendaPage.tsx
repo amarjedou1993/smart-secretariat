@@ -5,7 +5,6 @@ import {
   CaretRightIcon,
   ColumnsIcon,
   FunnelSimpleIcon,
-  MoonStarsIcon,
   PlusIcon,
   PrinterIcon,
   RowsIcon,
@@ -19,7 +18,7 @@ import { useI18n } from '../../i18n';
 import { useMedia } from '../../lib/media';
 import { addDays, dateValue, fromValues, mondayOf, monthGridStart, sameDay } from '../../lib/time';
 import { Button, categoryTone, Loaded, Menu, RoundButton, Segmented } from '../../ui/kit';
-import { PageHeader, useHijri } from '../../ui/tools';
+import { HijriLine, PageHeader, useHijri } from '../../ui/tools';
 import { AppointmentDetail } from './AppointmentDetail';
 import { AppointmentEditor } from './AppointmentEditor';
 import { ProtocolLine } from '../protocol';
@@ -32,7 +31,7 @@ type View = 'day' | 'week' | 'month';
 
 /** The view, the day and the opened appointment live in the address. */
 export function AgendaPage() {
-  const { t, pick, longDay, shortDay, month } = useI18n();
+  const { t, pick, fullDay, shortDay, month } = useI18n();
   const head = useHead();
   const today = useToday();
   const hijri = useHijri();
@@ -43,7 +42,7 @@ export function AgendaPage() {
   const { list } = useVisitorCategories();
 
   const asked = params.get('v') as View | null;
-  const wanted: View = asked && ['day', 'week', 'month'].includes(asked) ? asked : phone ? 'day' : 'week';
+  const wanted: View = asked && ['day', 'week', 'month'].includes(asked) ? asked : 'day';
   const view = phone && wanted === 'week' ? 'day' : wanted;
   const day = fromValues(params.get('d') ?? '', '00:00') ?? today;
   const opened = params.get('id');
@@ -79,9 +78,11 @@ export function AgendaPage() {
   const title =
     view === 'month'
       ? month(day)
-      : view === 'week' || phone
+      : phone && monday.getMonth() === addDays(monday, 6).getMonth()
+        ? `${monday.getDate()} – ${shortDay(addDays(monday, 6)).replace(/^\S+\s/, '')}`
+        : view === 'week' || phone
         ? `${shortDay(monday).replace(/^\S+\s/, '')} – ${shortDay(addDays(monday, 6)).replace(/^\S+\s/, '')}`
-        : longDay(day);
+        : fullDay(day);
   const names: Record<View, [string, string]> = {
     day: ['previousDay', 'nextDay'],
     week: ['previousWeek', 'nextWeek'],
@@ -116,11 +117,6 @@ export function AgendaPage() {
         <RoundButton icon={CaretRightIcon} flip label={t(after)} onClick={() => step(1)} />
         <h2 className="agenda-title grow">
           {title}
-          {!phone && hijri(day) && view !== 'month' && (
-            <small title={t('webHijri')}>
-              <MoonStarsIcon size={14} weight="bold" aria-hidden /> {hijri(day)}
-            </small>
-          )}
         </h2>
         {phone ? (
           <>
@@ -156,6 +152,7 @@ export function AgendaPage() {
           </>
         )}
       </div>
+      {!phone && view !== 'month' && hijri(day) && <HijriLine date={hijri(day)!} />}
       {view === 'day' && !phone && <ProtocolLine day={day} />}
       <Loaded live={live}>
         {() =>

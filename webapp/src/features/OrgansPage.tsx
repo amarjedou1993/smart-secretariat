@@ -27,31 +27,18 @@ export function OrgansPage() {
   const current = live.data?.find((o) => o.id === opened);
   return (
     <>
-      <PageHeader back title={t('organsTitle')} subtitle={t('organsSubtitle')} />
-      {manage && (
-        <div className="toolbar">
-          <Button icon={PlusIcon} onClick={() => setEditing('new')}>
-            {t('addOrgan')}
-          </Button>
-        </div>
-      )}
+      <PageHeader
+        title={t('organsTitle')}
+        subtitle={t('organsSubtitle')}
+        action={manage ? { icon: PlusIcon, label: t('addOrgan'), onClick: () => setEditing('new') } : undefined}
+      />
       <Loaded live={live}>
         {(all) =>
           all.length ? (
             <section className="box">
               <div className="quick">
                 {all.map((o) => (
-                  <button key={o.id} type="button" className="inner organ" onClick={() => open(o.id)}>
-                    <span className="mono-tile" aria-hidden>
-                      {monogram(o)}
-                    </span>
-                    <span>
-                      <b>{pick(o.nameFr, o.nameAr)}</b>
-                      <small dir="auto">{[o.headName, o.headTitle].filter(Boolean).join(' · ')}</small>
-                      <small>{t('organPeople', { count: peopleOf(o).length })}</small>
-                    </span>
-                    <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
-                  </button>
+                  <OrganCard key={o.id} organ={o} onOpen={() => open(o.id)} />
                 ))}
               </div>
             </section>
@@ -99,6 +86,23 @@ export function OrgansPage() {
       )}
       {editing && <OrganEditor existing={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
+  );
+}
+
+export function OrganCard({ organ: o, onOpen }: { organ: Organ; onOpen: () => void }) {
+  const { t, pick } = useI18n();
+  return (
+    <button type="button" className="inner organ" onClick={onOpen}>
+      <span className="mono-tile" aria-hidden>
+        {monogram(o)}
+      </span>
+      <span>
+        <b>{pick(o.nameFr, o.nameAr)}</b>
+        <small dir="auto">{[o.headName, o.headTitle].filter(Boolean).join(' · ')}</small>
+        <small>{t('organPeople', { count: peopleOf(o).length })}</small>
+      </span>
+      <CaretRightIcon size={18} weight="bold" className="flip" aria-hidden />
+    </button>
   );
 }
 

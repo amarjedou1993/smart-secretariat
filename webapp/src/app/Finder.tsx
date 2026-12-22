@@ -6,7 +6,7 @@ import {
   MagnifyingGlassIcon,
   SignatureIcon,
   UserIcon,
-  UsersThreeIcon,
+  UsersFourIcon,
 } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -94,7 +94,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
     ...meetings.map((m) => ({
       key: m.id,
       group: 'navMeetings',
-      icon: UsersThreeIcon,
+      icon: UsersFourIcon,
       title: m.title,
       detail: m.location ?? undefined,
       to: `/meetings?id=${m.id}`,

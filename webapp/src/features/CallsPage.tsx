@@ -1,4 +1,4 @@
-import { PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon } from '@phosphor-icons/react';
+import { HeadsetIcon, PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon, ClockIcon } from '@phosphor-icons/react';
 import { useEffect } from 'react';
 import { useCallEngine } from '../app/calls';
 import { useNow } from '../app/clock';
@@ -8,7 +8,7 @@ import { deskLine, isMissedBy, lineOf } from '../data/lines';
 import type { VoiceCall } from '../data/models';
 import { useI18n } from '../i18n';
 import { addDays, sameDay } from '../lib/time';
-import { Empty, Loaded, Portrait } from '../ui/kit';
+import { Empty, Loaded, Portrait, BoxTitle } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 import { clockOf, useLines } from './calls';
 
@@ -36,7 +36,7 @@ export function CallsPage() {
       <PageHeader back title={t('navCalls')} subtitle={t('callsSubtitle')} />
       <section className="box">
         <div className="box-head">
-          <h2>{t('callsQuick')}</h2>
+          <BoxTitle icon={PhoneIcon} tone="people">{t('callsQuick')}</BoxTitle>
         </div>
         <ul className="call-lines">
           {quick.map((line) => {
@@ -50,7 +50,7 @@ export function CallsPage() {
                   aria-disabled={!!state}
                   onClick={() => void engine.start(line, l.name)}
                 >
-                  <Portrait person={l.person} name={l.name} />
+                  <Portrait person={l.person} name={l.name} icon={HeadsetIcon} />
                   <b dir="auto">{l.name}</b>
                   <span className="call-word">
                     <PhoneIcon size={16} weight="fill" aria-hidden />
@@ -65,8 +65,8 @@ export function CallsPage() {
       </section>
       <section className="box">
         <div className="box-head">
-          <h2>{t('callsRecent')}</h2>
-          {!!live.data?.length && <span className="count">{live.data.length}</span>}
+          <BoxTitle icon={ClockIcon} tone="progress">{t('callsRecent')}</BoxTitle>
+          <span className="count">{live.data?.length ?? 0}</span>
         </div>
         <Loaded live={live}>
           {(calls) =>
@@ -104,7 +104,7 @@ function CallRow({ call: c }: { call: VoiceCall }) {
   const talked = c.answeredAt && c.endedAt ? clockOf(c.endedAt.getTime() - c.answeredAt.getTime()) : null;
   return (
     <li className="call-row">
-      <Portrait person={other.person} name={other.name} />
+      <Portrait person={other.person} name={other.name} icon={other.person ? undefined : HeadsetIcon} />
       <div>
         <b dir="auto" className={missed ? 'tone-urgent' : undefined}>
           {other.name}
