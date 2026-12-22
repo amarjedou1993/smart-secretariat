@@ -305,7 +305,6 @@ class SummonAlert extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final service = ref.read(summonServiceProvider);
     final color = urgencyColor(summon.urgency);
     Future<void> reply(SummonStatus st, {int? eta}) async {
@@ -320,14 +319,12 @@ class SummonAlert extends ConsumerWidget {
           '${l.summonAlertTitle(headOfHost(l, summon.hostId))} · '
           '${urgencyName(l, summon.urgency)}',
       title: l.summonAlertBody(headOfHost(l, summon.hostId)),
-      subtitle: summon.fromName.isEmpty
-          ? null
-          : l.summonFrom(officeName(l, summon.fromName)),
-      body: [
+      subtitle: [
+        if (summon.fromName.isNotEmpty)
+          l.summonFrom(officeName(l, summon.fromName)),
         l.sentAt(hm(context, summon.createdAt)),
-        if (summon.note != null) '« ${summon.note} »',
-      ].join('\n'),
-      titleStyle: text.headlineMedium,
+      ].map(isolate).join(' · '),
+      facts: [?summon.note],
       actions: [
         PillButton(
           label: l.replyComing,

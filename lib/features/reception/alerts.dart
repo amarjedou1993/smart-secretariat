@@ -28,6 +28,7 @@ import '../folders/folders_screen.dart'
     show folderPriorityColor, folderPriorityIcon;
 import '../../core/device_presence.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -1401,10 +1402,7 @@ class SpecialArrival extends ConsumerWidget {
       kicker: l.arrivalTitle(categoryName(context, category)),
       title: v.visitorName,
       subtitle: v.organisation,
-      body: [
-        l.arrivedAt(hm(context, v.arrivedAt)),
-        ?v.purpose,
-      ].map(isolate).join(' · '),
+      facts: [l.arrivedAt(hm(context, v.arrivedAt)), ?v.purpose],
       image: photoProvider(v.photo),
       footer: v.delegation.isEmpty
           ? null
@@ -1437,8 +1435,7 @@ class AlertStage extends StatefulWidget {
     required this.title,
     required this.actions,
     this.subtitle,
-    this.body,
-    this.titleStyle,
+    this.facts = const [],
     this.image,
     this.footer,
   });
@@ -1454,8 +1451,9 @@ class AlertStage extends StatefulWidget {
   final String kicker;
   final String title;
   final String? subtitle;
-  final String? body;
-  final TextStyle? titleStyle;
+
+  /// Set apart in a white box, a line each.
+  final List<String> facts;
   final List<Widget> actions;
 
   @override
@@ -1496,6 +1494,8 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
     final text = Theme.of(context).textTheme;
     final color = widget.color;
     final curve = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
+    // A phone on its side: who on one half, the answers on the other.
+    final low = isLowScreen(context);
 
     // Like an incoming call on an iPhone: the whole screen is given to it,
     // who it is in the middle, the answers within the thumb's reach.
@@ -1510,8 +1510,8 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
               child: child,
             ),
             child: Container(
-              width: 120,
-              height: 120,
+              width: low ? 72 : 120,
+              height: low ? 72 : 120,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -1525,47 +1525,57 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
               ),
               child: widget.image != null
                   ? null
-                  : Icon(widget.icon, color: color, size: 52),
+                  : Icon(widget.icon, color: color, size: low ? 34 : 52),
             ),
           ),
         ),
-        const SizedBox(height: Space.xl),
+        SizedBox(height: low ? Space.sm : Space.xl),
         Text(
           widget.kicker,
           textAlign: TextAlign.center,
           style: text.titleSmall?.copyWith(
+            fontSize: 16,
             color: color,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: Space.s),
+        const SizedBox(height: Space.xs),
         Text(
-          widget.title,
+          isolate(widget.title),
           textAlign: TextAlign.center,
-          style: widget.titleStyle ?? text.headlineLarge,
+          style: text.headlineLarge?.copyWith(
+            fontSize: low ? 21 : 30,
+            height: 1.2,
+            letterSpacing: -.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         if (widget.subtitle != null) ...[
           const SizedBox(height: Space.xs),
           Text(
-            widget.subtitle!,
+            isolate(widget.subtitle!),
             textAlign: TextAlign.center,
             style: text.bodyLarge?.copyWith(color: Palette.muted),
           ),
         ],
-        if (widget.body != null) ...[
-          const SizedBox(height: Space.l),
-          DecoratedBox(
+        if (widget.facts.isNotEmpty) ...[
+          SizedBox(height: low ? Space.sm : Space.card),
+          Container(
+            width: double.infinity,
             decoration: cardDecoration(context),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.card,
-                vertical: Space.m,
-              ),
-              child: Text(
-                widget.body!,
-                textAlign: TextAlign.center,
-                style: text.bodyLarge,
-              ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.card,
+              vertical: Space.m,
+            ),
+            child: Column(
+              children: [
+                for (final f in widget.facts)
+                  Text(
+                    isolate(f),
+                    textAlign: TextAlign.center,
+                    style: text.bodyLarge,
+                  ),
+              ],
             ),
           ),
         ],
@@ -1576,6 +1586,45 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
       ],
     );
 
+    final centred = LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: Space.l),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(0, box.maxHeight - 2 * Space.l),
+          ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: ScaleTransition(
+                scale: Tween(begin: .94, end: 1.0).animate(curve),
+                // The rings have room to spread.
+                child: Padding(
+                  padding: EdgeInsets.only(top: low ? Space.m : Space.l),
+                  child: who,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final answers = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: QuietButtons(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, a) in widget.actions.indexed) ...[
+              if (i > 0) const SizedBox(height: Space.sm),
+              a,
+            ],
+          ],
+        ),
+      ),
+    );
+
     return Material(
       type: MaterialType.transparency,
       child: FadeTransition(
@@ -1583,50 +1632,29 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
         child: ColoredBox(
           color: Palette.page,
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, box) => SingleChildScrollView(
-                padding: const EdgeInsets.all(Space.l),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: math.max(0, box.maxHeight - 2 * Space.l),
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Space.xl2,
-                              ),
-                              child: ScaleTransition(
-                                scale: Tween(
-                                  begin: .94,
-                                  end: 1.0,
-                                ).animate(curve),
-                                child: who,
-                              ),
+            child: Semantics(
+              liveRegion: true,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.card),
+                child: low
+                    ? Row(
+                        children: [
+                          Expanded(child: centred),
+                          const SizedBox(width: Space.xl),
+                          Expanded(
+                            child: Center(
+                              child: SingleChildScrollView(child: answers),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final (i, a)
-                                    in widget.actions.indexed) ...[
-                                  if (i > 0) const SizedBox(height: Space.sm),
-                                  a,
-                                ],
-                              ],
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          Expanded(child: centred),
+                          answers,
+                          const SizedBox(height: Space.l),
+                        ],
                       ),
-                    ),
-                  ),
-                ),
               ),
             ),
           ),
