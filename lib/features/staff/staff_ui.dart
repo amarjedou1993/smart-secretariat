@@ -917,11 +917,18 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(r.fromName, style: text.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            r.subject,
-            style: text.bodyMedium?.copyWith(color: Palette.muted),
+          PageHeading(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(r.fromName, style: text.titleLarge),
+                const SizedBox(height: 4),
+                Text(
+                  r.subject,
+                  style: text.bodyMedium?.copyWith(color: Palette.muted),
+                ),
+              ],
+            ),
           ),
           if (needsTime) ...[
             const SizedBox(height: Space.l),

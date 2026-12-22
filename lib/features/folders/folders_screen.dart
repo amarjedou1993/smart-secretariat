@@ -1066,7 +1066,7 @@ class _WantedBanner extends ConsumerWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
         color: Palette.card,
-        border: Border.all(color: Palette.accent, width: 1.5),
+        border: boxEdge(),
       ),
       child: Row(
         children: [

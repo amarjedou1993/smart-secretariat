@@ -1878,8 +1878,8 @@ class _NextCard extends StatelessWidget {
           padding: const EdgeInsets.all(Space.m),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Palette.accent, width: 1.5),
-            color: Palette.card,
+            border: boxEdge(),
+            color: Palette.inner,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

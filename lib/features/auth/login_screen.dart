@@ -502,10 +502,13 @@ class _Labelled extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium
-            ?.copyWith(fontWeight: FontWeight.w600),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.m),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(fontWeight: FontWeight.w600),
+        ),
       ),
       const SizedBox(height: Space.s),
       FocusHalo(child: child),

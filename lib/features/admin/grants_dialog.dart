@@ -82,60 +82,54 @@ class _GrantsDialogState extends ConsumerState<_GrantsDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l.grantsFor(isolate(widget.person.fullName)),
-            style: text.bodyMedium,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: Text(
+              l.grantsFor(isolate(widget.person.fullName)),
+              style: text.bodyMedium,
+            ),
           ),
           for (final o in offices) ...[
             const SizedBox(height: Space.m),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: Palette.inner,
-                borderRadius: BorderRadius.circular(Radii.inner),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.m,
-                  vertical: Space.sm,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(headOf(l, o), style: text.titleSmall),
-                    for (final (p, icon, title, hint) in [
-                      (
-                        Permission.protocol,
-                        AppIcons.flag,
-                        l.grantProtocol,
-                        l.grantProtocolHint,
+            DetailBox(
+              title: headOf(l, o),
+              rows: [
+                for (final (p, icon, title, hint) in [
+                  (
+                    Permission.protocol,
+                    AppIcons.flag,
+                    l.grantProtocol,
+                    l.grantProtocolHint,
+                  ),
+                  (
+                    Permission.speeches,
+                    AppIcons.microphoneStage,
+                    l.grantSpeeches,
+                    l.grantSpeechesHint,
+                  ),
+                ])
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchRow(
+                      secondary: Icon(icon, color: Palette.text),
+                      title: Text(title, style: text.titleSmall),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Space.m,
+                        vertical: Space.sm,
                       ),
-                      (
-                        Permission.speeches,
-                        AppIcons.microphoneStage,
-                        l.grantSpeeches,
-                        l.grantSpeechesHint,
-                      ),
-                    ])
-                      Material(
-                        type: MaterialType.transparency,
-                        child: SwitchRow(
-                          secondary: Icon(icon, color: Palette.text),
-                          title: Text(title, style: text.titleSmall),
-                          subtitle: Text(hint, style: text.bodySmall),
-                          value: grants.contains(Grant(p, o)),
-                          onChanged: !all.hasValue || _busy
-                              ? null
-                              : (on) => setState(() {
-                                  final g = Grant(p, o);
-                                  _edited = on
-                                      ? {...grants, g}
-                                      : grants.difference({g});
-                                }),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                      subtitle: Text(hint, style: text.bodySmall),
+                      value: grants.contains(Grant(p, o)),
+                      onChanged: !all.hasValue || _busy
+                          ? null
+                          : (on) => setState(() {
+                              final g = Grant(p, o);
+                              _edited = on
+                                  ? {...grants, g}
+                                  : grants.difference({g});
+                            }),
+                    ),
+                  ),
+              ],
             ),
           ],
         ],

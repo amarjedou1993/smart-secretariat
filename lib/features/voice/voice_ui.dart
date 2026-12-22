@@ -216,11 +216,11 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
     height: size,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: _on ? Palette.urgent : Palette.ink,
+      color: _on ? Palette.redFill : Palette.ink,
     ),
     child: Icon(
       _on ? AppIconsFill.stop : AppIconsFill.microphone,
-      color: _on ? Palette.card : Palette.onInk,
+      color: _on ? Palette.onRed : Palette.onInk,
       size: size * .45,
     ),
   );
