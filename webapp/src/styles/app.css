@@ -909,6 +909,16 @@ a.figure-tile:active { transform: scale(0.985); }
   .photo .portrait > img { object-position: 50% 20%; }
   .on-photo { font-size: 0.75rem; padding-inline: 9px; }
 }
+.open-count { margin-block: 18px 10px; font-size: 0.875rem; }
+.people-group > h2 + .open-count { margin-block-start: -8px; }
+.open-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.box.open-post { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border-radius: 18px; }
+.open-post > svg { flex: none; color: var(--placeholder); }
+.open-post > div { flex: 1; min-width: 0; }
+.open-post b { display: block; font-size: 0.9375rem; font-weight: 550; line-height: 1.3; }
+.open-post small { display: block; color: var(--muted); font-size: 0.8125rem; margin-block-start: 2px; }
+.open-post .pill { flex: none; font-size: 0.75rem; padding-inline: 10px; }
+.open-posts > .btn { grid-column: 1 / -1; justify-self: center; }
 .profile { display: grid; justify-items: center; text-align: center; gap: 4px; }
 .profile .portrait { width: 128px; height: 128px; margin-block-end: 12px; font-size: 2.25rem; }
 .profile .portrait i { width: 22px; height: 22px; border-width: 4px; inset-block-end: 4px; inset-inline-end: 4px; }

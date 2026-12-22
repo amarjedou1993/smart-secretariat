@@ -112,6 +112,25 @@ describe('screens', () => {
     await act(async () => fireEvent.click(screen.getByText('Rétablir')));
     expect(document.querySelectorAll('.item-card')).toHaveLength(before);
   });
+  it('gives an official post to a new person, who then holds it', async () => {
+    await enter('secretariat', '/directory');
+    const open = () => screen.queryAllByText('Directeur de la Culture').length;
+    expect(open()).toBe(1);
+    cleanup();
+    await enter('secretariat', '/manage');
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une personne' }));
+    const form = within(screen.getByRole('dialog'));
+    fireEvent.change(form.getByLabelText(/Nom complet/), { target: { value: 'Zeinebou Mint Test' } });
+    const post = form.getByLabelText('Poste officiel') as HTMLSelectElement;
+    fireEvent.change(post, {
+      target: { value: [...post.options].find((o) => o.text === 'Directeur de la Culture')!.value },
+    });
+    expect((form.getByLabelText('Fonction (français)') as HTMLInputElement).value).toBe('Directeur de la Culture');
+    await act(async () => fireEvent.click(form.getByText('Enregistrer')));
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter une personne' }));
+    const again = within(screen.getByRole('dialog')).getByLabelText('Poste officiel') as HTMLSelectElement;
+    expect([...again.options].some((o) => o.text === 'Directeur de la Culture')).toBe(false);
+  });
   it('shows a hostile name as plain text', async () => {
     await enter('secretariat', '/visitors');
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer un visiteur' }));

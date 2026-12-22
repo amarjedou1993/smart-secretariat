@@ -4,6 +4,7 @@ import {
   MegaphoneSimpleIcon,
   PhoneIcon,
   SignOutIcon,
+  UserCircleDashedIcon,
   UserFocusIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
@@ -11,11 +12,12 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useCallEngine } from '../app/calls';
 import { useDirectorates, useOrgans, usePeople, usePresence, useStaffCategories } from '../app/data';
-import type { Organ, Person, Presence } from '../data/models';
+import { type OpenPost, openPosts, type Organ, type Person, type Presence } from '../data/models';
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
 import { Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
+import { More } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { useMayCall } from './calls';
 import { OrganCard } from './OrgansPage';
@@ -31,13 +33,13 @@ export function DirectoryPage() {
     <>
       <PageHeader title={t('directoryTitle')} subtitle={t('directorySubtitle')} />
       <Loaded live={live}>
-        {(all) => <People all={all.filter((p) => p.role !== 'minister' && p.active !== false)} />}
+        {(all) => <People everyone={all} all={all.filter((p) => p.role !== 'minister' && p.active !== false)} />}
       </Loaded>
     </>
   );
 }
 
-function People({ all }: { all: Person[] }) {
+function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
   const { t, pick } = useI18n();
   const presence = usePresence();
   const categories = useStaffCategories().data ?? [];
@@ -58,9 +60,17 @@ function People({ all }: { all: Person[] }) {
   };
   const matching = all.filter((p) => matches(query.trim(), p.fullName, p.titleFr, p.titleAr, p.extension, sector(p)));
   const found = matching.filter((p) => !only || p.categoryId === only);
+  const posts = openPosts(directorates, everyone).filter((o) =>
+    matches(query.trim(), o.post.titleFr, o.post.titleAr, pick(o.directorate.nameFr, o.directorate.nameAr)),
+  );
   const groups = categories
-    .map((c) => ({ c, people: found.filter((p) => p.categoryId === c.id) }))
-    .filter((g) => g.people.length);
+    .filter((c) => !only || c.id === only)
+    .map((c) => ({
+      c,
+      people: found.filter((p) => p.categoryId === c.id),
+      open: posts.filter((o) => o.post.categoryId === c.id),
+    }))
+    .filter((g) => g.people.length || g.open.length);
   const wanted = (list: Organ[]) =>
     list.filter((o) => matches(query.trim(), o.nameFr, o.nameAr, o.shortName, o.headName));
   const bodies = wanted(organs);
@@ -95,29 +105,41 @@ function People({ all }: { all: Person[] }) {
         {chip(null, t('allCategories'), matching.length)}
         {organs.length > 0 && chip(organsId, t('organsTitle'), bodies.length)}
         {categories
-          .filter((c) => all.some((p) => p.categoryId === c.id))
+          .filter((c) => all.some((p) => p.categoryId === c.id) || posts.some((o) => o.post.categoryId === c.id))
           .map((c) => chip(c.id, pick(c.nameFr, c.nameAr), matching.filter((p) => p.categoryId === c.id).length))}
       </div>
       <p className="sr" role="status">
         {t('peopleCount', { count: found.length })}
       </p>
-      {groups.map(({ c, people }) => (
+      {groups.map(({ c, people, open: free }) => (
         <section key={c.id} className="people-group">
           <h2>
             {pick(c.nameFr, c.nameAr)} <span className="count">{people.length}</span>
           </h2>
-          <ul className="people">
-            {people.map((p) => (
-              <li key={p.id}>
-                <button type="button" className="person" onClick={() => open(p.id)}>
-                  <Photo person={p} presence={presence[p.id]} />
-                  <b dir="auto">{p.fullName}</b>
-                  <span>{pick(p.titleFr, p.titleAr)}</span>
-                  <small>{sector(p) || '\u00a0'}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
+          {people.length > 0 && (
+            <ul className="people">
+              {people.map((p) => (
+                <li key={p.id}>
+                  <button type="button" className="person" onClick={() => open(p.id)}>
+                    <Photo person={p} presence={presence[p.id]} />
+                    <b dir="auto">{p.fullName}</b>
+                    <span>{pick(p.titleFr, p.titleAr)}</span>
+                    <small>{sector(p) || '\u00a0'}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {free.length > 0 && (
+            <>
+              <p className="muted open-count">
+                {t('postsToConfirm', { count: free.reduce((n, o) => n + o.seats, 0) })}
+              </p>
+              <div className="open-posts">
+                <More items={free} size={6} row={(o) => <OpenPostCard key={o.post.id} open={o} />} />
+              </div>
+            </>
+          )}
         </section>
       ))}
       {showBodies && (
@@ -194,6 +216,24 @@ function People({ all }: { all: Person[] }) {
       )}
       {calling && <SummonDialog person={calling} onClose={() => setCalling(null)} />}
     </>
+  );
+}
+
+/** A post of the official structure, until the ministry names who holds it. */
+function OpenPostCard({ open: { post, directorate, seats } }: { open: OpenPost }) {
+  const { t, pick } = useI18n();
+  return (
+    <div className="box open-post">
+      <UserCircleDashedIcon size={34} aria-hidden />
+      <div>
+        <b>
+          {pick(post.titleFr, post.titleAr)}
+          {seats > 1 && <span className="muted"> × {seats}</span>}
+        </b>
+        <small>{pick(directorate.nameFr, directorate.nameAr)}</small>
+      </div>
+      <Pill>{t('postToConfirm')}</Pill>
+    </div>
   );
 }
 

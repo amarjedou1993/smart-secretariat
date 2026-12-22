@@ -18,7 +18,7 @@ import { useNow } from '../../app/clock';
 import { useAllPeople, useDirectorates, useModules, usePhotoRequests, useStaffCategories } from '../../app/data';
 import { useSession } from '../../app/session';
 import type { PersonDraft } from '../../data/api';
-import type { Person, StaffCategory } from '../../data/models';
+import { openPosts, type Person, type StaffCategory } from '../../data/models';
 import { useI18n } from '../../i18n';
 import { portraitOf } from '../../lib/image';
 import { matches } from '../../lib/search';
@@ -187,6 +187,9 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
   const { api } = useSession();
   const categories = useStaffCategories().data ?? [];
   const directorates = useDirectorates().data ?? [];
+  const everyone = useAllPeople().data ?? [];
+  // The posts still free, and the one this person already holds.
+  const posts = openPosts(directorates, everyone.filter((x) => x.id !== p?.id));
   const sgOffice = useModules()('sgOffice');
   const { busy, submit } = useSubmit(onClose);
   const input = useRef<HTMLInputElement>(null);
@@ -198,6 +201,7 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
     titleAr: p?.titleAr ?? '',
     categoryId: p?.categoryId ?? '',
     directorateId: p?.directorateId ?? null,
+    postId: p?.postId ?? null,
     photoUrl: p?.photoUrl ?? null,
     office: p?.office ?? '',
     extension: p?.extension ?? '',
@@ -206,6 +210,21 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
   });
   const set = (change: Partial<PersonDraft>) => setDraft((x) => ({ ...x, ...change }));
   const missing = (v: string, word: string) => (tried && !v.trim() ? t(word) : undefined);
+  /** The official post brings its title, its category and its directorate. */
+  const pickPost = (id: string) => {
+    const o = posts.find((x) => x.post.id === id);
+    set(
+      o
+        ? {
+            postId: id,
+            titleFr: o.post.titleFr,
+            titleAr: o.post.titleAr,
+            categoryId: o.post.categoryId,
+            directorateId: o.directorate.id,
+          }
+        : { postId: null },
+    );
+  };
   const pickPhoto = async (file?: File) => {
     if (!file) return;
     const photoUrl = await portraitOf(file);
@@ -262,6 +281,17 @@ function PersonEditor({ existing: p, onClose }: { existing?: Person; onClose: ()
           </p>
         )}
         <Field label={t('fullNameLabel')} maxLength={120} value={d.fullName} error={missing(d.fullName, 'errFullName')} onChange={(fullName) => set({ fullName })} />
+        {posts.length > 0 && (
+          <Select
+            label={t('postLabel')}
+            value={d.postId ?? ''}
+            onChange={pickPost}
+            options={[
+              { value: '', label: t('noneOption') },
+              ...posts.map(({ post }) => ({ value: post.id, label: pick(post.titleFr, post.titleAr) })),
+            ]}
+          />
+        )}
         <Field label={t('titleFrLabel')} maxLength={160} value={d.titleFr} error={missing(d.titleFr, 'errTitleFr')} onChange={(titleFr) => set({ titleFr })} />
         <Field label={t('titleArLabel')} maxLength={160} value={d.titleAr} error={missing(d.titleAr, 'errTitleAr')} onChange={(titleAr) => set({ titleAr })} />
         <div className="two">
