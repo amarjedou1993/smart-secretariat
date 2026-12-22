@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/calls.dart' show lineOf;
 import 'app/app.dart';
+import 'app/office_board.dart' show OfficeBoardPref;
 import 'app/providers.dart';
 import 'app/reception.dart';
 import 'app/server_address.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   await SidebarPref.load();
   await PrincipalNavPref.load();
   await AgendaPref.load();
+  await OfficeBoardPref.load();
   _sayRefusals();
   await _start();
 }

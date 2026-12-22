@@ -33,6 +33,8 @@ import '../agenda/agenda_screen.dart' show showAppointmentDetails;
 import '../folders/folders_screen.dart'
     show showFolderSheet, signFolder, visaFolder, waitedFor;
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
+import '../office/office_board_screen.dart';
+import '../office/office_boxes.dart' show BoardEditing;
 import '../reception/availability.dart';
 import '../reception/reception_ui.dart';
 import '../staff/instructions_screen.dart'
@@ -48,6 +50,8 @@ class PrincipalHome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The big screen of the office, with its boxes to arrange.
+    if (boardShown(context, ref)) return const OfficeBoardScreen();
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
     final now = ref.watch(minuteProvider);
@@ -80,7 +84,7 @@ class PrincipalHome extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: phone ? Space.m : Space.xl2),
-              const Reveal(index: 1, child: _NowCard()),
+              const Reveal(index: 1, child: HomeNowCard()),
               SizedBox(height: phone ? Space.sm : Space.xl2),
               const Reveal(index: 2, child: _Calling()),
               SizedBox(height: phone ? Space.sm : Space.xl),
@@ -173,12 +177,15 @@ class _Top extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: Space.l),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              HeaderTools(),
-              SizedBox(height: Space.l),
-              HeaderClock(showDate: false),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [BigScreenButton(), HeaderTools()],
+              ),
+              const SizedBox(height: Space.l),
+              const HeaderClock(showDate: false),
             ],
           ),
         ],
@@ -202,8 +209,12 @@ typedef _NowData = (
 
 /// The one thing that matters this minute: the audience under way, the
 /// visitor waiting, the next appointment, or a calm line.
-class _NowCard extends ConsumerWidget {
-  const _NowCard();
+class HomeNowCard extends ConsumerWidget {
+  const HomeNowCard({super.key, this.fill = false});
+
+  /// On the big screen: fills its box, the name larger, the action at the
+  /// bottom.
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -314,6 +325,17 @@ class _NowCard extends ConsumerWidget {
     };
 
     final (kicker, title, subtitle, since, accent, icon, action, onTap) = data;
+    if (fill) {
+      return _NowFill(
+        kicker: since == null ? kicker : '$kicker · $since',
+        title: title,
+        subtitle: subtitle,
+        accent: accent,
+        icon: icon,
+        action: action,
+        onTap: onTap,
+      );
+    }
     final body = Row(
       children: [
         Container(
@@ -424,6 +446,119 @@ class _NowCard extends ConsumerWidget {
   }
 }
 
+/// [HomeNowCard] on the big screen: who, in letters one reads from the desk.
+class _NowFill extends StatelessWidget {
+  const _NowFill({
+    required this.kicker,
+    required this.title,
+    required this.subtitle,
+    required this.accent,
+    required this.icon,
+    required this.action,
+    required this.onTap,
+  });
+  final String kicker;
+  final String title;
+  final String? subtitle;
+  final Color accent;
+  final IconData icon;
+  final Widget? action;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        NameText(
+          title,
+          maxLines: 2,
+          style: text.displaySmall?.copyWith(fontSize: 30, height: 1.15),
+        ),
+        if (subtitle != null && subtitle!.isNotEmpty) ...[
+          const SizedBox(height: Space.xs),
+          Text(
+            subtitle!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodyLarge?.copyWith(color: Palette.muted),
+          ),
+        ],
+      ],
+    );
+    final body = LayoutBuilder(
+      builder: (context, box) {
+        final beside = box.maxWidth >= 420;
+        return Padding(
+          padding: const EdgeInsets.all(Space.card),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Opacity(
+                    opacity: BoardEditing.of(context) ? 0 : 1,
+                    child: IconBadge(icon, color: accent, size: 36),
+                  ),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: Text(
+                      kicker,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium?.copyWith(color: accent),
+                    ),
+                  ),
+                ],
+              ),
+              // The name takes the room there is, and shrinks before it is
+              // cut.
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.bottomStart,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, room) => FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.bottomStart,
+                            child: SizedBox(width: room.maxWidth, child: words),
+                          ),
+                        ),
+                      ),
+                      if (action != null && beside) ...[
+                        const SizedBox(width: Space.m),
+                        action!,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (action != null && !beside) ...[
+                const SizedBox(height: Space.sm),
+                action!,
+              ],
+            ],
+          ),
+        );
+      },
+    );
+    return Semantics(
+      container: true,
+      child: onTap == null
+          ? body
+          : Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: onTap, child: body),
+            ),
+    );
+  }
+}
+
 // ---- « Faire venir » ----------------------------------------------------------
 
 /// The spoken instruction, then the people one tap away.
@@ -464,8 +599,8 @@ class _Calling extends ConsumerWidget {
 // ---- To decide ----------------------------------------------------------------
 
 /// One thing waiting for the head of the office, from any page.
-class _Item {
-  const _Item({
+class DecideItem {
+  const DecideItem({
     required this.id,
     required this.rank,
     required this.icon,
@@ -498,16 +633,16 @@ class _Item {
 /// Everything that waits for the head of the office, most pressing first:
 /// folders to sign (or visa), audience and meeting requests, finished
 /// instructions to validate. Shared by the home and the « À décider » page.
-List<_Item> decideItems(BuildContext context, WidgetRef ref) {
+List<DecideItem> decideItems(BuildContext context, WidgetRef ref) {
   final l = AppLocalizations.of(context);
   final now = ref.watch(minuteProvider);
   final sg = ref.watch(officeProvider) == Office.sg;
   final ar = isArabic(context);
   final off = ref.watch(modulesOffProvider);
-  return <_Item>[
+  return <DecideItem>[
     if (!off.contains(AppModule.folders))
       for (final f in ref.watch(waitingFoldersProvider))
-        _Item(
+        DecideItem(
           id: 'f-${f.id}',
           rank: switch (f.priority) {
             FolderPriority.veryUrgent => 0,
@@ -534,7 +669,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
         ),
     if (!off.contains(AppModule.audiences))
       for (final r in ref.watch(pendingAudiencesProvider))
-        _Item(
+        DecideItem(
           id: 'a-${r.id}',
           rank: r.urgent ? 1 : 4,
           icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
@@ -550,7 +685,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
     if (!off.contains(AppModule.instructions))
       for (final i in ref.watch(instructionsProvider).value ?? const [])
         if (i.status == InstructionStatus.done)
-          _Item(
+          DecideItem(
             id: 'i-${i.id}',
             rank: 5,
             icon: AppIcons.clipboardText,
@@ -582,7 +717,11 @@ class DelegatedItems extends Notifier<Set<String>> {
 }
 
 /// « Confier au secrétariat »: an optional word, then the desk is told.
-Future<void> _delegate(BuildContext context, WidgetRef ref, _Item it) async {
+Future<void> _delegate(
+  BuildContext context,
+  WidgetRef ref,
+  DecideItem it,
+) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final note = await askNote(
@@ -692,7 +831,7 @@ class _DecideNone extends StatelessWidget {
 /// One card holding the rows; a decided row folds away.
 class _DecideList extends StatelessWidget {
   const _DecideList({required this.items, this.footer});
-  final List<_Item> items;
+  final List<DecideItem> items;
   final Widget? footer;
 
   @override
@@ -726,7 +865,7 @@ class _DecideList extends StatelessWidget {
                           endIndent: Space.m,
                           color: Palette.stroke,
                         ),
-                      _DecideRow(item: items[i]),
+                      DecideRow(item: items[i]),
                     ],
                   ),
               ],
@@ -776,16 +915,19 @@ class DecideScreen extends ConsumerWidget {
   }
 }
 
-class _DecideRow extends ConsumerWidget {
-  const _DecideRow({required this.item});
-  final _Item item;
+class DecideRow extends ConsumerWidget {
+  const DecideRow({super.key, required this.item, this.narrow});
+  final DecideItem item;
+
+  /// The buttons under the words, for a narrow box; by default on phones.
+  final bool? narrow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final it = item;
-    final phone = MediaQuery.sizeOf(context).width < 600;
+    final phone = narrow ?? MediaQuery.sizeOf(context).width < 600;
     final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
     final action = phone
         ? CapsuleButton(label: it.action, onPressed: it.onAction)
@@ -874,6 +1016,51 @@ class _DecideRow extends ConsumerWidget {
 
 // ---- Today --------------------------------------------------------------------
 
+typedef DayEntry = (
+  DateTime,
+  DateTime,
+  String,
+  String?,
+  Color,
+  IconData,
+  VoidCallback,
+);
+
+/// Appointments and meetings of today, in order.
+List<DayEntry> todayEntries(BuildContext context, WidgetRef ref) {
+  final l = AppLocalizations.of(context);
+  final now = ref.watch(minuteProvider);
+  final cats = ref.watch(visitorCategoryMapProvider);
+  final today = DateTime(now.year, now.month, now.day);
+  bool isToday(DateTime t) =>
+      t.year == today.year && t.month == today.month && t.day == today.day;
+  return <DayEntry>[
+    for (final a
+        in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
+      if (a.isActive || a.status == AppointmentStatus.done)
+        (
+          a.start,
+          a.end,
+          a.visitorName,
+          appointmentTypeName(context, a, cats[a.categoryId]),
+          appointmentColor(a, cats[a.categoryId]),
+          appointmentIcon(a, cats[a.categoryId]),
+          () => showAppointmentDetails(context, a, canEdit: true),
+        ),
+    for (final m in ref.watch(meetingsProvider).value ?? const <Meeting>[])
+      if (!m.cancelled && isToday(m.start))
+        (
+          m.start,
+          m.end,
+          m.title,
+          m.location ?? l.homeMeeting,
+          Palette.info,
+          AppIcons.usersFour,
+          () => showMeetingSheet(context, m),
+        ),
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
+}
+
 class _TodaySection extends ConsumerWidget {
   const _TodaySection();
 
@@ -882,37 +1069,7 @@ class _TodaySection extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final now = ref.watch(minuteProvider);
-    final cats = ref.watch(visitorCategoryMapProvider);
-    final today = DateTime(now.year, now.month, now.day);
-    bool isToday(DateTime t) =>
-        t.year == today.year && t.month == today.month && t.day == today.day;
-    final entries =
-        <(DateTime, DateTime, String, String?, Color, IconData, VoidCallback)>[
-          for (final a
-              in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
-            if (a.isActive || a.status == AppointmentStatus.done)
-              (
-                a.start,
-                a.end,
-                a.visitorName,
-                appointmentTypeName(context, a, cats[a.categoryId]),
-                appointmentColor(a, cats[a.categoryId]),
-                appointmentIcon(a, cats[a.categoryId]),
-                () => showAppointmentDetails(context, a, canEdit: true),
-              ),
-          for (final m
-              in ref.watch(meetingsProvider).value ?? const <Meeting>[])
-            if (!m.cancelled && isToday(m.start))
-              (
-                m.start,
-                m.end,
-                m.title,
-                m.location ?? l.homeMeeting,
-                Palette.info,
-                AppIcons.usersFour,
-                () => showMeetingSheet(context, m),
-              ),
-        ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final entries = todayEntries(context, ref);
 
     final timeline = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -924,7 +1081,7 @@ class _TodaySection extends ConsumerWidget {
           )
         else
           for (var i = 0; i < entries.length; i++)
-            _TimelineRow(
+            TimelineRow(
               start: entries[i].$1,
               end: entries[i].$2,
               title: entries[i].$3,
@@ -969,8 +1126,9 @@ class _TodaySection extends ConsumerWidget {
   }
 }
 
-class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({
+class TimelineRow extends StatelessWidget {
+  const TimelineRow({
+    super.key,
     required this.start,
     required this.end,
     required this.title,

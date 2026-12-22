@@ -194,7 +194,18 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
     // Opens downwards, or upwards when the field sits low on the screen.
     final box = this.context.findRenderObject() as RenderBox?;
     final screen = MediaQuery.sizeOf(context);
-    final top = box?.localToGlobal(Offset.zero).dy ?? 0;
+    final top =
+        box
+            ?.localToGlobal(
+              Offset.zero,
+              // The screen as laid out, before a wall screen enlarges it.
+              ancestor: Overlay.of(
+                context,
+                rootOverlay: true,
+              ).context.findRenderObject(),
+            )
+            .dy ??
+        0;
     final fieldHeight = box?.size.height ?? 56;
     final below = screen.height - top - fieldHeight - 16;
     final up = below < 260 && top > below;

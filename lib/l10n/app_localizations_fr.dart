@@ -4312,4 +4312,156 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nextYear => 'Année suivante';
+
+  @override
+  String get bigScreen => 'Grand écran';
+
+  @override
+  String get bigScreenHint => 'Des boîtes que vous placez vous-même';
+
+  @override
+  String get bigScreenLeave => 'Accueil habituel';
+
+  @override
+  String get bigScreenLeaveHint => 'Avec le menu sur le côté';
+
+  @override
+  String get boardEdit => 'Modifier';
+
+  @override
+  String get boardEditTitle => 'Modifier l\'écran';
+
+  @override
+  String get boardEditHint =>
+      'Glissez une boîte pour la déplacer. Tirez son coin pour changer sa taille.';
+
+  @override
+  String get boardDone => 'Terminé';
+
+  @override
+  String get boardAdd => 'Ajouter';
+
+  @override
+  String get boardAddTitle => 'Ajouter une boîte';
+
+  @override
+  String get boardShown => 'Affichée';
+
+  @override
+  String get boardUndo => 'Revenir en arrière';
+
+  @override
+  String get boardReset => 'Disposition d\'origine';
+
+  @override
+  String get boardMore => 'Autres actions';
+
+  @override
+  String get boardPages => 'Toutes les pages';
+
+  @override
+  String boardMenu(String name) {
+    return 'Options de la boîte $name';
+  }
+
+  @override
+  String get boardHide => 'Retirer de l\'écran';
+
+  @override
+  String boardHideNamed(String name) {
+    return 'Retirer $name';
+  }
+
+  @override
+  String boardResize(String name) {
+    return 'Changer la taille de $name';
+  }
+
+  @override
+  String get boardSmall => 'Petite';
+
+  @override
+  String get boardMedium => 'Moyenne';
+
+  @override
+  String get boardLarge => 'Grande';
+
+  @override
+  String get boardLeft => 'Déplacer à gauche';
+
+  @override
+  String get boardRight => 'Déplacer à droite';
+
+  @override
+  String get boardUp => 'Monter';
+
+  @override
+  String get boardDown => 'Descendre';
+
+  @override
+  String get boardEmpty => 'L\'écran est vide. Ajoutez une première boîte.';
+
+  @override
+  String boardOpen(String name) {
+    return 'Ouvrir $name';
+  }
+
+  @override
+  String get boxNow => 'Maintenant';
+
+  @override
+  String get boxNowAbout =>
+      'La personne reçue, le prochain visiteur ou le prochain rendez-vous';
+
+  @override
+  String get boxDecideAbout => 'Ce qui attend votre signature ou votre réponse';
+
+  @override
+  String get boxToday => 'Programme du jour';
+
+  @override
+  String get boxTodayAbout => 'Les rendez-vous et réunions d\'aujourd\'hui';
+
+  @override
+  String get boxWaitingAbout => 'Qui attend, et depuis quand';
+
+  @override
+  String get boxWaitingNone => 'Personne n\'attend.';
+
+  @override
+  String get boxPeopleAbout => 'Appeler un collaborateur dans votre bureau';
+
+  @override
+  String get boxVoiceAbout => 'Dicter une instruction à voix haute';
+
+  @override
+  String get boxClock => 'Horloge';
+
+  @override
+  String get boxClockAbout => 'L\'heure et la date, lisibles de loin';
+
+  @override
+  String get boxNext => 'Jours à venir';
+
+  @override
+  String get boxNextAbout => 'Ce qui vous attend après aujourd\'hui';
+
+  @override
+  String get boxNextNone => 'Rien de prévu pour l\'instant.';
+
+  @override
+  String get boxMonth => 'Mois';
+
+  @override
+  String get boxMonthAbout => 'Le calendrier du mois, avec les jours chargés';
+
+  @override
+  String get boxInstructions => 'Instructions en cours';
+
+  @override
+  String get boxInstructionsAbout =>
+      'Où en sont vos instructions, les retards d\'abord';
+
+  @override
+  String get boxInstructionsNone => 'Aucune instruction en cours.';
 }

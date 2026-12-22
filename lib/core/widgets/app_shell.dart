@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/office_board.dart';
 import '../../app/speeches.dart' show entrustedPagesProvider;
 import '../../app/admin.dart';
 import '../../app/calls.dart' show canPlaceCalls;
@@ -686,7 +687,11 @@ class NavFrame extends ConsumerWidget {
         clock: ref.watch(clockProvider),
         child: Row(
           children: [
-            _Sidebar(dests: dests, selected: selected),
+            // The big screen of the office is all boxes.
+            if (location == '/' && ref.watch(officeBoardOnProvider))
+              const SizedBox.shrink()
+            else
+              _Sidebar(dests: dests, selected: selected),
             Expanded(child: _FrameScope(wide: true, child: child)),
           ],
         ),

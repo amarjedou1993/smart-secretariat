@@ -296,7 +296,15 @@ class ToneTitle extends StatelessWidget {
     required this.icon,
     this.trailing,
     this.small = false,
+    this.size,
+    this.iconShown = true,
   });
+
+  /// False: its place stays, empty.
+  final bool iconShown;
+
+  /// Letters of another size than usual.
+  final double? size;
   final String label;
   final BoxTone tone;
   final IconData icon;
@@ -317,7 +325,10 @@ class ToneTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      ToneIcon(icon, tone, size: isPhoneWidth(context) ? 24 : 32),
+      Opacity(
+        opacity: iconShown ? 1 : 0,
+        child: ToneIcon(icon, tone, size: isPhoneWidth(context) ? 24 : 32),
+      ),
       const SizedBox(width: Space.s),
       Expanded(
         child: Semantics(
@@ -325,7 +336,7 @@ class ToneTitle extends StatelessWidget {
           child: _fit(
             label,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: boxTitleSize(context, small: small),
+              fontSize: size ?? boxTitleSize(context, small: small),
               letterSpacing: Directionality.of(context) == TextDirection.rtl
                   ? 0
                   : -.3,
