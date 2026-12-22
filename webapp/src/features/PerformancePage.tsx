@@ -32,7 +32,7 @@ import { asHandledBy, type Average, type DirectorateLine, type Figures, figuresO
 import { useI18n } from '../i18n';
 import { useMedia } from '../lib/media';
 import { addDays, startOfDay } from '../lib/time';
-import { BoxTitle, Empty, Loaded, Segmented } from '../ui/kit';
+import { BoxTitle, Empty, Loaded, Segmented, type Tone } from '../ui/kit';
 import { PageHeader } from '../ui/tools';
 
 type Tab = 'figures' | 'wait' | 'directorates';
@@ -121,13 +121,14 @@ function Cards({ now: n, before: b }: { now: Figures; before: Figures }) {
   const { t } = useI18n();
   const on = useModules();
   const span = useSpan();
-  const cards: [AppModule | null, Icon, string, Average, Average, 'rate' | 'time', string][] = [
-    ['instructions', ClipboardTextIcon, 'perfOnTime', n.onTime, b.onTime, 'rate', t('perfOnTimeSub', { done: n.done, late: n.lateNow })],
-    [null, ArmchairIcon, 'perfWait', n.wait, b.wait, 'time', t('perfWaitSub', { visitors: n.visitors, long: n.longWaits })],
-    [null, MegaphoneSimpleIcon, 'perfSummons', n.summonAnswer, b.summonAnswer, 'time', t('perfSummonsSub', { count: n.summons })],
+  const cards: [AppModule | null, Icon, Tone, string, Average, Average, 'rate' | 'time', string][] = [
+    ['instructions', ClipboardTextIcon, 'instructions', 'perfOnTime', n.onTime, b.onTime, 'rate', t('perfOnTimeSub', { done: n.done, late: n.lateNow })],
+    [null, ArmchairIcon, 'waiting', 'perfWait', n.wait, b.wait, 'time', t('perfWaitSub', { visitors: n.visitors, long: n.longWaits })],
+    [null, MegaphoneSimpleIcon, 'progress', 'perfSummons', n.summonAnswer, b.summonAnswer, 'time', t('perfSummonsSub', { count: n.summons })],
     [
       'audiences',
       HandWavingIcon,
+      'people',
       'perfRequests',
       n.requestsRate,
       b.requestsRate,
@@ -136,17 +137,17 @@ function Cards({ now: n, before: b }: { now: Figures; before: Figures }) {
         ? t('perfRequestsSubNone', { answered: n.answered, total: n.requests })
         : t('perfRequestsSub', { answered: n.answered, total: n.requests, time: span(n.requestAnswer) }),
     ],
-    ['folders', SignatureIcon, 'perfSign', n.signTime, b.signTime, 'time', t('perfSignSub', { received: n.foldersReceived, decided: n.foldersDecided })],
-    ['meetings', CheckSquareIcon, 'perfDecisions', n.decisionsRate, b.decisionsRate, 'rate', t('perfDecisionsSub', { done: n.decisionsDone, total: n.decisions })],
+    ['folders', SignatureIcon, 'folders', 'perfSign', n.signTime, b.signTime, 'time', t('perfSignSub', { received: n.foldersReceived, decided: n.foldersDecided })],
+    ['meetings', CheckSquareIcon, 'ok', 'perfDecisions', n.decisionsRate, b.decisionsRate, 'rate', t('perfDecisionsSub', { done: n.decisionsDone, total: n.decisions })],
   ];
   return (
     <section aria-label={t('perfTabFigures')}>
       <ul className="perf-cards">
         {cards
           .filter(([m]) => !m || on(m))
-          .map(([, icon, label, value, before, kind, sub]) => (
+          .map(([, icon, tone, label, value, before, kind, sub]) => (
             <li key={label} className="box pad">
-              <BoxTitle icon={icon} tone="muted" soft>
+              <BoxTitle icon={icon} tone={tone}>
                 {t(label)}
               </BoxTitle>
               {value === null ? (

@@ -32,7 +32,7 @@
 .speech-office > h2 { font-size: 1.125rem; margin-block-end: 12px; }
 .readable { max-width: 860px; }
 .event-days { display: grid; gap: 22px; padding: 4px 4px 6px; }
-.event-days > section > h3 { font-size: 0.875rem; font-weight: 500; margin: 0 8px 10px; }
+.event-days > section > h3 { margin: 0 8px 10px; }
 .event-days > section > ul { display: grid; gap: 8px; }
 .event-row { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px; transition: background 0.15s; }
 .event-row:hover { background: var(--inner); }
@@ -68,7 +68,6 @@
 .target .words b { display: block; font-weight: 550; line-height: 1.3; }
 .target .words small { color: var(--muted); font-size: 0.8125rem; }
 .target.open .words small { color: color-mix(in srgb, var(--tone) 80%, var(--text)); font-weight: 600; }
-.target .short { display: none; }
 .target .ring-ico { flex: none; }
 .target .dots { margin-inline-end: 6px; }
 @media (max-width: 699px) {
@@ -80,7 +79,6 @@
   .target .words { order: 2; }
   .target .words { flex: none; width: 100%; }
   .target .words b { font-size: 0.875rem; overflow-wrap: anywhere; }
-  .target .short { display: inline; }
   .target .long { display: none; }
   .target .dots { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; }
 }

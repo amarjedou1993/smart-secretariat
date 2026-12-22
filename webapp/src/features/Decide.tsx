@@ -20,6 +20,7 @@ import {
   type SignFolder,
 } from '../data/models';
 import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import { Button, Dialog, Empty, Tile, type Tone, useAct } from '../ui/kit';
 import { NoteDialog } from '../ui/NoteDialog';
 import { PageHeader } from '../ui/tools';
@@ -116,6 +117,7 @@ export function useDecideItems(): Item[] {
 export function DecideList({ items }: { items: Item[] }) {
   const { t } = useI18n();
   const { api, office } = useSession();
+  const phone = useMedia('(max-width: 599px)');
   const [opened, setOpened] = useState<string | null>(null);
   const [handing, setHanding] = useState<Item | null>(null);
   const [handed, setHanded] = useState<ReadonlySet<string>>(new Set());
@@ -140,7 +142,7 @@ export function DecideList({ items }: { items: Item[] }) {
               </p>
             </div>
             <div className="acts">
-              <Button kind="outline" onClick={it.run ?? (() => setOpened(it.id))}>
+              <Button kind={phone ? 'soft' : 'outline'} onClick={it.run ?? (() => setOpened(it.id))}>
                 {it.action}
               </Button>
               <button

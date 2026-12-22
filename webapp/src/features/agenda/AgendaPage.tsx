@@ -31,7 +31,7 @@ type View = 'day' | 'week' | 'month';
 
 /** The view, the day and the opened appointment live in the address. */
 export function AgendaPage() {
-  const { t, pick, longDay, fullDay, shortDay, month } = useI18n();
+  const { t, pick, fullDay, shortDay, month } = useI18n();
   const head = useHead();
   const today = useToday();
   const hijri = useHijri();
@@ -78,9 +78,11 @@ export function AgendaPage() {
   const title =
     view === 'month'
       ? month(day)
-      : view === 'week' || phone
+      : phone && monday.getMonth() === addDays(monday, 6).getMonth()
+        ? `${monday.getDate()} – ${shortDay(addDays(monday, 6)).replace(/^\S+\s/, '')}`
+        : view === 'week' || phone
         ? `${shortDay(monday).replace(/^\S+\s/, '')} – ${shortDay(addDays(monday, 6)).replace(/^\S+\s/, '')}`
-        : phone ? longDay(day) : fullDay(day);
+        : fullDay(day);
   const names: Record<View, [string, string]> = {
     day: ['previousDay', 'nextDay'],
     week: ['previousWeek', 'nextWeek'],

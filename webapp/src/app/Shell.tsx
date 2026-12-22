@@ -12,8 +12,8 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { roleKey } from '../data/roles';
 import { useI18n } from '../i18n';
 import { readPref, writePref } from '../lib/prefs';
-import { Dialog, Square } from '../ui/kit';
-import { LanguageSwitch, OfficeSwitch } from '../ui/tools';
+import { Dialog, Segmented, Square } from '../ui/kit';
+import { LanguageSwitch, LookSwitch, OfficeSwitch } from '../ui/tools';
 import { type NavCount, useNavCounts } from './counts';
 import { useSettings } from './data';
 import { Finder } from './Finder';
@@ -50,23 +50,54 @@ function NavItem({ page, count, iconOnly, onGo }: { page: Page; count?: NavCount
 }
 
 /** The menu; a long one is cut in named groups. */
-function Pages({ iconOnly, onGo }: { iconOnly?: boolean; onGo?: () => void }) {
+function Pages({ iconOnly, onGo, tabs }: { iconOnly?: boolean; onGo?: () => void; tabs?: Page[] }) {
   const { t } = useI18n();
-  const pages = useNavPages();
+  const pages = useNavPages().filter((p) => !tabs?.some((tab) => tab.path === p.path));
   const counts = useNavCounts();
   const groups = [...new Set(pages.map((p) => p.group))];
+  // In the phone's menu each group is a box of its own, under its title; the
+  // pages of the tab bar are not said twice.
+  const boxed = !!tabs;
+  const Part = boxed ? 'section' : Fragment;
+  const title = (g?: string) => g ?? (boxed && groups.length > 1 ? 'navGroupToday' : undefined);
   return groups.map((g) => (
-    <Fragment key={g ?? ''}>
-      {g && (iconOnly ? <hr /> : <h2 className="kicker" id={`nav-${g}`}>{t(g)}</h2>)}
-      <ul aria-labelledby={g && !iconOnly ? `nav-${g}` : undefined}>
+    <Part key={g ?? ''}>
+      {title(g) &&
+        (iconOnly ? (
+          <hr />
+        ) : (
+          <h2 className={boxed ? 'group-title' : 'kicker'} id={`nav-${g}`}>
+            {t(title(g)!)}
+          </h2>
+        ))}
+      <ul aria-labelledby={title(g) && !iconOnly ? `nav-${g}` : undefined}>
         {pages
           .filter((p) => p.group === g)
           .map((p) => (
             <NavItem key={p.path} page={p} count={counts[p.path]} iconOnly={iconOnly} onGo={onGo} />
           ))}
       </ul>
-    </Fragment>
+    </Part>
   ));
+}
+
+/** The same choice, laid out in the phone's menu. */
+function ModeSwitch() {
+  const { t } = useI18n();
+  const { may, simple, toggle } = useSimpleMode();
+  if (!may) return null;
+  return (
+    <Segmented
+      wide
+      label={`${t('navSimpleMode')} · ${t('navShowAll')}`}
+      value={simple ? 'simple' : 'all'}
+      onChange={(v) => (v === 'simple') !== simple && toggle()}
+      options={[
+        { value: 'simple', label: t('navSimpleMode') },
+        { value: 'all', label: t('navShowAll') },
+      ]}
+    />
+  );
 }
 
 /** « Tout afficher » or « Mode simple », under the menu of a principal. */
@@ -240,6 +271,7 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
       </nav>
       {menu && (
         <Dialog title={t('menu')} onClose={() => setMenu(false)}>
+          <Me />
           <button
             type="button"
             className="find"
@@ -252,14 +284,12 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
             {t('searchButton')}
           </button>
           <OfficeSwitch />
+          <ModeSwitch />
           <nav className="nav menu-tiles" aria-label={t('webMenuAll')}>
-            <Pages onGo={() => setMenu(false)} />
+            <Pages tabs={tabs} onGo={() => setMenu(false)} />
           </nav>
-          <ModeRow />
-          <div className="side-foot">
-            <LanguageSwitch wide />
-            <Me />
-          </div>
+          <LookSwitch />
+          <LanguageSwitch wide />
         </Dialog>
       )}
     </>

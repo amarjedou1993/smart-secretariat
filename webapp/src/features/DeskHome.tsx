@@ -222,6 +222,7 @@ function NextCards() {
 /** The instructions that count: how many are done, and what this week expects. */
 function Orders() {
   const { t, longDay, dayMark } = useI18n();
+  const phone = useMedia('(max-width: 599px)');
   const now = useNow();
   const all = (useInstructions().data ?? []).filter((i) => i.status !== 'cancelled');
   const isDone = (i: Instruction) => !isInstructionOpen(i);
@@ -245,7 +246,7 @@ function Orders() {
       value={all.filter(isDone).length}
       unit={t('webDoneOf', { total: all.length })}
       to="/instructions"
-      corner={t('webDueWeek')}
+      corner={phone ? undefined : t('webDueWeek')}
       end={<WeekBars label={t('webDueWeek')} days={days} tone="instructions" />}
     >
       <small>

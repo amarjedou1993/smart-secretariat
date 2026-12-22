@@ -175,7 +175,7 @@ function Days({
         }
         return (
           <section key={day[0].start.getTime()}>
-            <h3>{[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}</h3>
+            <h3 className="group-title">{[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}</h3>
             <ul>
               {runs.map((run) => (
                 <li key={run[0].id}>

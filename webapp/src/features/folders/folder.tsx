@@ -87,7 +87,7 @@ export function FolderFacts({ folder: f, due }: { folder: SignFolder; due?: bool
   const late = isFolderLate(f, now);
   return (
     <p className="facts">
-      {f.status === 'waiting' && !due && (
+      {f.status === 'waiting' && !due && !f.dueAt && (
         <Fact icon={HourglassIcon}>{t('folderWaitingSince', { time: waited(f.receivedAt, now) })}</Fact>
       )}
       {f.status !== 'waiting' && (

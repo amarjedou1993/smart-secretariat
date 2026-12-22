@@ -204,16 +204,8 @@ export const Square = ({ icon: I, tone }: { icon: Icon; tone: Tone }) => (
   </span>
 );
 
-/** The title of a box, in its subject's colour; [soft]: in ink, beside a pale tile. */
-export function BoxTitle({ icon, tone, soft, children }: { icon: Icon; tone: Tone; soft?: boolean; children: ReactNode }) {
-  if (soft) {
-    return (
-      <h2 className="box-title soft">
-        <Tile icon={icon} tone={tone} />
-        <span>{children}</span>
-      </h2>
-    );
-  }
+/** The title of a box, in its subject's colour. */
+export function BoxTitle({ icon, tone, children }: { icon: Icon; tone: Tone; children: ReactNode }) {
   return (
     <h2 className={`box-title tone-${tone}`}>
       <Square icon={icon} tone={tone} />

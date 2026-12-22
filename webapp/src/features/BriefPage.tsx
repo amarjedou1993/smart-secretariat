@@ -2,6 +2,7 @@ import {
   ArrowRightIcon,
   CheckCircleIcon,
   ClipboardTextIcon,
+  FlagBannerIcon,
   FileTextIcon,
   HandWavingIcon,
   type Icon,
@@ -10,9 +11,7 @@ import {
   SunHorizonIcon,
   UsersFourIcon,
   CalendarBlankIcon,
-  CalendarStarIcon,
   CrownIcon,
-  CalendarCheckIcon,
   CaretRightIcon,
   HourglassMediumIcon,
   LightningIcon,
@@ -21,7 +20,6 @@ import {
 } from '@phosphor-icons/react';
 import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
-import { isPrincipal } from '../data/roles';
 import { useNow } from '../app/clock';
 import {
   useAudiences,
@@ -37,6 +35,7 @@ import { useSession, useUser } from '../app/session';
 import { type Brief, buildBrief, type ProgrammeItem } from '../data/brief';
 import { protocolBetween } from '../data/protocol';
 import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import { minuteOfDay, startOfDay } from '../lib/time';
 import { BoxTitle, Empty, Pill, Tile, type Tone } from '../ui/kit';
 import { PageHeader, useHijri } from '../ui/tools';
@@ -47,6 +46,8 @@ import { useDaysAway } from './ProtocolPage';
 import { ReportDialog } from './WeeklyReport';
 import { instructionName } from '../app/words';
 import { lookOf } from './events';
+
+const usePhone = () => useMedia('(max-width: 599px)');
 
 function useBrief(): Brief {
   const { office } = useSession();
@@ -66,14 +67,13 @@ export function BriefPage() {
   const now = useNow();
   const on = useModules();
   const brief = useBrief();
-  const user = useUser();
+  const narrow = useMedia('(max-width: 899px), (max-width: 1099px) and (pointer: coarse)');
   const [report, setReport] = useState(false);
   // The week ends on Thursday at noon: the report is worth reading then.
   const ready = now.getDay() === 5 || (now.getDay() === 4 && now.getHours() >= 12);
   return (
     <>
       <PageHeader
-        back={!isPrincipal(user.role)}
         title={t('navBrief')}
         subtitle={t('briefSubtitle')}
         action={{ icon: NewspaperIcon, label: t('reportButton'), onClick: () => setReport(true), quiet: true }}
@@ -89,15 +89,26 @@ export function BriefPage() {
         </p>
       )}
       <Figures brief={brief} />
-      <div className="cols brief-cols">
-        <Programme items={brief.programme} />
-        <div className="stack">
+      {narrow ? (
+        // One column: what waits for an answer comes before the hours.
+        <div className="stack brief-cols">
           {on('folders') && <Folders brief={brief} />}
           <ToDecide brief={brief} />
+          <Programme items={brief.programme} />
           {on('instructions') && <FollowUp brief={brief} />}
           <Coming />
         </div>
-      </div>
+      ) : (
+        <div className="cols brief-cols">
+          <Programme items={brief.programme} />
+          <div className="stack">
+            {on('folders') && <Folders brief={brief} />}
+            <ToDecide brief={brief} />
+            {on('instructions') && <FollowUp brief={brief} />}
+            <Coming />
+          </div>
+        </div>
+      )}
       {report && <ReportDialog onClose={() => setReport(false)} />}
     </>
   );
@@ -114,6 +125,7 @@ function Hero({ brief: b }: { brief: Brief }) {
   const now = useNow();
   const s = useSettings();
   const hijri = useHijri()(now);
+  const phone = usePhone();
   const next = b.programme.find((p) => p.start > now);
   // Whoever opens it: the page is written for the head of the office.
   const name = t(office === 'sg' ? 'sgAddress' : 'ministerAddress');
@@ -128,9 +140,11 @@ function Hero({ brief: b }: { brief: Brief }) {
         .join(' · ');
   return (
     <section className="hero" aria-label={t('briefOpen')}>
-      <p className="kicker">
-        {t('navBrief')} · {pick(s.ministryFr, s.ministryAr)}
-      </p>
+      {!phone && (
+        <p className="kicker">
+          {t('navBrief')} · {pick(s.ministryFr, s.ministryAr)}
+        </p>
+      )}
       <h2>
         {greeting(i18n, now)}
         {ar ? '،' : ','} {name}
@@ -167,9 +181,7 @@ function Hero({ brief: b }: { brief: Brief }) {
           </b>
         </p>
       )}
-      <p className="hero-sum">
-        {summary}
-      </p>
+      {(!phone || b.calm) && <p className="hero-sum">{summary}</p>}
     </section>
   );
 }
@@ -207,10 +219,11 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
   const { t, hm } = i18n;
   const now = useNow();
   const cats = useVisitorCategories().byId;
+  const phone = usePhone();
   return (
     <section className="box">
       <div className="box-head">
-        <BoxTitle icon={CalendarCheckIcon} tone="muted" soft>
+        <BoxTitle icon={CalendarBlankIcon} tone="agenda">
           {t('briefProgramme')}
         </BoxTitle>
         <Link className="link end" to="/agenda">
@@ -237,10 +250,13 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
                       {(p.vip || meeting) && <look.icon size={16} weight="bold" aria-hidden />}
                       <bdi>{meeting ? p.item.title : p.item.visitorName}</bdi>
                     </b>
-                    <small dir="auto">{[look.name, about].filter(Boolean).join(' · ')}</small>
+                    <small dir="auto">
+                      {phone && p.item.urgent && <em className="tone-urgent">{t('urgentPill')} · </em>}
+                      {[phone && live && t('briefNow'), look.name, about].filter(Boolean).join(' · ')}
+                    </small>
                   </span>
-                  {p.item.urgent && <Pill tone="urgent">{t('urgentPill')}</Pill>}
-                  {(live || past) && <Pill>{t(live ? 'briefNow' : 'briefDone')}</Pill>}
+                  {!phone && p.item.urgent && <Pill tone="urgent">{t('urgentPill')}</Pill>}
+                  {!phone && (live || past) && <Pill>{t(live ? 'briefNow' : 'briefDone')}</Pill>}
                 </Link>
               </li>
             );
@@ -286,10 +302,11 @@ function Panel({
   hint?: string;
 }) {
   const { t } = useI18n();
+  const phone = usePhone();
   return (
     <section className="box">
       <div className="box-head">
-        <BoxTitle icon={icon} tone={tone} soft>
+        <BoxTitle icon={icon} tone={tone}>
           {title}
         </BoxTitle>
         {!!count && !(more && rows.length > 0) && <span className="count">{count}</span>}
@@ -312,9 +329,12 @@ function Panel({
                 <span>
                   {r.kind && <small className={`kicker tone-${r.tone}`}>{r.kind}</small>}
                   <b dir="auto">{r.title}</b>
-                  <small>{r.meta}</small>
+                  <small>
+                    {phone && r.pill && <em className={`tone-${r.tone}`}>{r.pill} · </em>}
+                    {r.meta}
+                  </small>
                 </span>
-                {r.pill && <Pill tone={r.tone}>{r.pill}</Pill>}
+                {!phone && r.pill && <Pill tone={r.tone}>{r.pill}</Pill>}
                 <CaretRightIcon size={18} weight="bold" className="flip muted" aria-hidden />
               </Link>
             </li>
@@ -337,8 +357,8 @@ function Folders({ brief: b }: { brief: Brief }) {
   return (
     <Panel
       icon={SignatureIcon}
-      tone={b.folders.some((f) => f.priority === 'veryUrgent') ? 'urgent' : 'muted'}
-      title={t('briefFolders')}
+      tone="folders"
+      title={t('briefFactSign')}
       count={b.folders.length}
       more="/folders"
       empty={t('briefNothingToSign')}
@@ -392,7 +412,7 @@ function ToDecide({ brief: b }: { brief: Brief }) {
       meta: [decision.personName, meeting.title].filter(Boolean).join(' · '),
     })),
   ];
-  return <Panel icon={ScalesIcon} tone="accent" title={t('briefToDecide')} count={b.toDecide} rows={rows} empty={t('briefDecideCount', { count: 0 })} />;
+  return <Panel icon={ScalesIcon} tone="instructions" title={t('briefToDecide')} count={b.toDecide} rows={rows} empty={t('briefDecideCount', { count: 0 })} />;
 }
 
 function FollowUp({ brief: b }: { brief: Brief }) {
@@ -403,7 +423,7 @@ function FollowUp({ brief: b }: { brief: Brief }) {
   return (
     <Panel
       icon={ClipboardTextIcon}
-      tone={b.late.length ? 'urgent' : 'muted'}
+      tone={b.late.length ? 'agenda' : 'ok'}
       title={t('briefFollowUp')}
       count={b.late.length + b.dueToday.length}
       more="/instructions"
@@ -443,8 +463,8 @@ function Coming() {
   const page = user.role === 'superAdmin' ? '/admin/protocol' : '/protocol';
   return (
     <Panel
-      icon={CalendarStarIcon}
-      tone="muted"
+      icon={FlagBannerIcon}
+      tone="people"
       title={t('briefProtocol')}
       hint={t('briefProtocolHint')}
       more={page}

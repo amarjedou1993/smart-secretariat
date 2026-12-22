@@ -69,7 +69,6 @@ function Target({ person: p }: { person: Person | null }) {
           ) : (
             <>
               <span className="long">{status}</span>
-              <span className="short">{t('bringInShort')}</span>
             </>
           )}
         </small>

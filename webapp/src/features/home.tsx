@@ -20,7 +20,7 @@ export const greeting = ({ t }: I18n, now: Date) =>
 /** The date, who is greeted, the live clock and the tools. */
 export function Hello({ principal, name }: { principal?: boolean; name: string }) {
   const i18n = useI18n();
-  const { t, ar, dayWords, longDay, fullDay, hm } = i18n;
+  const { t, ar, dayWords, fullDay, hm } = i18n;
   const phone = useMedia('(max-width: 599px)');
   const now = useNow();
   const hijri = useHijri()(now);
@@ -30,7 +30,7 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
     <header className={`head hello ${principal ? 'principal' : ''}`}>
       <div className="head-text">
         <p className="date">
-          <span>{phone ? longDay(now) : principal ? dayWords(now) : fullDay(now)}</span>
+          <span>{phone || principal ? dayWords(now) : fullDay(now)}</span>
           {hijri && (
             <>
               <i aria-hidden> · </i>
@@ -39,13 +39,9 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
           )}
         </p>
         <h1>
-          {principal || phone ? (
+          {principal && !phone ? (
             <>
-              <span className="soft">
-                {hi}
-                {phone && (ar ? '،' : ',')}
-              </span>{' '}
-              {name}
+              <span className="soft">{hi}</span> {name}
             </>
           ) : (
             `${hi}${ar ? '،' : ','} ${name}`

@@ -27,6 +27,7 @@ import type { Visit } from '../data/models';
 import { ticketOf } from '../data/queue';
 import { canManageAgenda, canReceiveVisitors } from '../data/roles';
 import { useI18n } from '../i18n';
+import { useMedia } from '../lib/media';
 import {
   BoxTitle,
   Button,
@@ -89,10 +90,11 @@ function WithHost({ inside }: { inside: Visit[] }) {
   const now = useNow();
   const head = useHead();
   const on = useAvailable();
+  const phone = useMedia('(max-width: 599px)');
   return (
     <section className={`box with-host ${inside.length ? 'busy' : ''}`}>
       <div className="with-top">
-        <h2 className="kicker">
+        <h2 className="group-title">
           <i aria-hidden />
           {t('withMinister', { head })}
         </h2>
@@ -109,7 +111,7 @@ function WithHost({ inside }: { inside: Visit[] }) {
           </div>
         ))
       ) : (
-        <b className="nobody">{t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', { head })}</b>
+        !(phone && on) && <b className="nobody">{t(on ? 'nobodyWithMinister' : 'ministerUnavailableLine', { head })}</b>
       )}
     </section>
   );
@@ -311,7 +313,6 @@ function VisitorRow({
         {index + 1}
       </button>
       <div className="who">
-        {first && <p className="kicker tone-accent">{t('queueFirst')}</p>}
         <h3 dir="auto">
           <button type="button" onClick={() => setShown(true)}>
             {v.visitorName}

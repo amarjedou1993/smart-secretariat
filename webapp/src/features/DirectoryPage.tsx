@@ -113,7 +113,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
       </p>
       {groups.map(({ c, people, open: free }) => (
         <section key={c.id} className="people-group">
-          <h2>
+          <h2 className="group-title">
             {pick(c.nameFr, c.nameAr)} <span className="count">{people.length}</span>
           </h2>
           {people.length > 0 && (
@@ -122,7 +122,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
                 <li key={p.id}>
                   <button type="button" className="person" onClick={() => open(p.id)}>
                     <Photo person={p} presence={presence[p.id]} />
-                    <b dir="auto">{p.fullName}</b>
+                    <b className="clip" dir="auto">{p.fullName}</b>
                     <span>{pick(p.titleFr, p.titleAr)}</span>
                     <small>{sector(p) || '\u00a0'}</small>
                   </button>
@@ -144,7 +144,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
       ))}
       {showBodies && (
         <section className="people-group">
-          <h2>
+          <h2 className="group-title">
             {t('organsTitle')} <span className="count">{bodies.length}</span>
           </h2>
           <div className="quick">

@@ -55,7 +55,7 @@ export function PhoneDay({
       </div>
       {hijri && <HijriLine date={hijri} />}
       <div className="day-title">
-        <h2>{longDay(day)}</h2>
+        <h2 className="group-title">{longDay(day)}</h2>
         <span className="muted">{t('appointmentsCount', { count: items.length })}</span>
         {filter}
       </div>

@@ -51,13 +51,13 @@
   --past: #57534e;
   --past-fill: #78716c;
   --on-fill: #ffffff;
-  --box-edge: transparent;
-  --track: #f2f2f7;
+  --box-edge: #dcdce3;
+  --track: #e5e5ea;
   --thumb: #ffffff;
   --lifted: #ffffff;
   /* A crisp line of contact, then one soft shade: no grey halo. */
-  --shadow-card: 0 1px 3px rgb(28 28 30 / 0.06), 0 8px 24px -6px rgb(28 28 30 / 0.06);
-  --shadow-inner: 0 1px 2px rgb(28 28 30 / 0.06), 0 4px 12px -4px rgb(28 28 30 / 0.08);
+  --shadow-card: 0 1px 3px rgb(28 28 30 / 0.1), 0 8px 20px -6px rgb(28 28 30 / 0.14);
+  --shadow-inner: 0 1px 2px rgb(28 28 30 / 0.08), 0 4px 10px -4px rgb(28 28 30 / 0.15);
   --shadow-lift: 0 2px 6px rgb(28 28 30 / 0.06), 0 18px 40px rgb(28 28 30 / 0.14);
   --shadow-button: 0 1px 2px rgb(28 28 30 / 0.08), 0 6px 14px rgb(28 28 30 / 0.1);
   --shadow-thumb: 0 1px 2px rgb(28 28 30 / 0.08), 0 2px 6px rgb(28 28 30 / 0.08);
@@ -106,7 +106,7 @@
   --people: #c3a1f0;
   --done: #63c98f;
   --past: #ada7a1;
-  --box-edge: #38383a;
+  --box-edge: #3e3e42;
   --track: #2c2c2e;
   --thumb: #545456;
   --lifted: #2c2c2e;
@@ -123,4 +123,11 @@
     --muted: var(--text);
     --placeholder: var(--text);
   }
+}
+/* At night the brief's band turns white, as the app's ink does. */
+:root[data-look='nuit'] .hero {
+  --hero: #f5f5f7;
+  --on-hero: #1c1c1e;
+  --on-hero-soft: #55555b;
+  --hero-accent: #9a5b06;
 }

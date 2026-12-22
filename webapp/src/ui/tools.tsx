@@ -24,7 +24,6 @@ import { useLocation, useNavigate } from 'react-router';
 import { useNow } from '../app/clock';
 import { useAudiences, useInstructions, useNotices, usePhotoRequests, useSettings } from '../app/data';
 import { type LookMode, lookModes, useLook } from '../app/look';
-import { usePages } from '../app/pages';
 import { useNavPages } from '../app/simple';
 import { useSession } from '../app/session';
 import { instructionName, noticeText } from '../app/words';
@@ -63,6 +62,25 @@ export function LookButton() {
       }))}
       button={(p) => <RoundButton icon={night ? MoonIcon : SunIcon} label={t('lookTitle')} {...p} />}
     />
+  );
+}
+
+/** The same choice, laid out in the phone's menu. */
+export function LookSwitch() {
+  const { t } = useI18n();
+  const { mode, setMode } = useLook();
+  return (
+    <section className="look-switch">
+      <h2>{t('lookTitle')}</h2>
+      <Segmented
+        wide
+        label={t('lookTitle')}
+        value={mode}
+        onChange={setMode}
+        options={lookModes.map((m) => ({ value: m, label: t(lookNames[m]), icon: lookIcons[m] }))}
+      />
+      <p className="muted">{t(`${lookNames[mode]}Hint`)}</p>
+    </section>
   );
 }
 
@@ -290,11 +308,7 @@ export function PageHeader({
   const go = useNavigate();
   usePageTitle(home ? t('navHome') : title);
   const { pathname } = useLocation();
-  const every = usePages();
   const pages = useNavPages();
-  const here = [...pages, ...every].find((p) => p.path === pathname);
-  // The first pages stand above the named groups: they are the day's.
-  const kicker = here && (here.group ?? (every.some((p) => p.group) && !home ? 'navGroupToday' : null));
   return (
     <>
     <header className="head">
@@ -307,7 +321,6 @@ export function PageHeader({
         />
       )}
       <div className="head-text">
-        {kicker && <p className="kicker">{t(kicker)}</p>}
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </div>
