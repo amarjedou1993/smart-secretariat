@@ -1,14 +1,27 @@
-import { CheckIcon, DeskIcon, MegaphoneSimpleIcon, ClockIcon } from '../ui/icons';
-import { useNavigate } from 'react-router';
-import { useNow } from '../app/clock';
-import { usePeople, usePresence, useSummons } from '../app/data';
-import { useSession } from '../app/session';
-import { useHead } from '../app/words';
-import { isSummonOpen, type Summon } from '../data/models';
-import { useI18n } from '../i18n';
-import { Button, Empty, Loaded, Portrait, Tile, useAct, BoxTitle } from '../ui/kit';
-import { PageHeader } from '../ui/tools';
-import { SummonStatusPill, UrgencyPill } from './summons';
+import {
+  CheckIcon,
+  DeskIcon,
+  MegaphoneSimpleIcon,
+  ClockIcon,
+} from "../ui/icons";
+import { useNavigate } from "react-router";
+import { useNow } from "../app/clock";
+import { usePeople, usePresence, useSummons } from "../app/data";
+import { useSession } from "../app/session";
+import { useHead } from "../app/words";
+import { isSummonOpen, type Summon } from "../data/models";
+import { useI18n } from "../i18n";
+import {
+  Button,
+  Empty,
+  Loaded,
+  Portrait,
+  Tile,
+  useAct,
+  BoxTitle,
+} from "../ui/kit";
+import { PageHeader } from "../ui/tools";
+import { SummonStatusPill, UrgencyPill } from "./summons";
 
 /** Who was called to the office today, and what they answered, live. */
 export function SummonsPage() {
@@ -18,9 +31,13 @@ export function SummonsPage() {
   return (
     <>
       <PageHeader
-        title={t('summonsTitle')}
-        subtitle={t('summonsSubtitle', { head: useHead() })}
-        action={{ icon: MegaphoneSimpleIcon, label: t('summon'), onClick: () => void go('/directory') }}
+        title={t("summonsTitle")}
+        subtitle={t("summonsSubtitle", { head: useHead() })}
+        action={{
+          icon: MegaphoneSimpleIcon,
+          label: t("summon"),
+          onClick: () => void go("/directory"),
+        }}
       />
       <Loaded live={live}>{(all) => <Board all={all ?? []} />}</Loaded>
     </>
@@ -33,33 +50,41 @@ function Board({ all }: { all: Summon[] }) {
   const past = all.filter((s) => !isSummonOpen(s));
   return (
     <>
-      <section className="box">
+      <section className="part">
         <div className="box-head">
-          <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">{t('openSummons')}</BoxTitle>
+          <BoxTitle icon={MegaphoneSimpleIcon} tone="progress">
+            {t("openSummons")}
+          </BoxTitle>
           <span className="count">{open.length}</span>
         </div>
-        {open.length ? (
-          <div className="queue">
-            {open.map((s, i) => (
-              <Open key={s.id} summon={s} first={i === 0} />
-            ))}
-          </div>
-        ) : (
-          <Empty icon={MegaphoneSimpleIcon} hint={t('summonFromDirectory')}>
-            {t('noSummons')}
-          </Empty>
-        )}
+        <div className="box">
+          {open.length ? (
+            <div className="queue">
+              {open.map((s, i) => (
+                <Open key={s.id} summon={s} first={i === 0} />
+              ))}
+            </div>
+          ) : (
+            <Empty icon={MegaphoneSimpleIcon} hint={t("summonFromDirectory")}>
+              {t("noSummons")}
+            </Empty>
+          )}
+        </div>
       </section>
       {past.length > 0 && (
-        <section className="box">
+        <section className="part">
           <div className="box-head">
-            <BoxTitle icon={ClockIcon} tone="muted">{t('pastSummons')}</BoxTitle>
+            <BoxTitle icon={ClockIcon} tone="muted">
+              {t("pastSummons")}
+            </BoxTitle>
             <span className="count">{past.length}</span>
           </div>
-          <div className="inner rows">
-            {past.map((s) => (
-              <Past key={s.id} summon={s} />
-            ))}
+          <div className="box">
+            <div className="inner rows">
+              {past.map((s) => (
+                <Past key={s.id} summon={s} />
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -75,17 +100,23 @@ function Open({ summon: s, first }: { summon: Summon; first: boolean }) {
   const person = usePeople().data?.find((p) => p.id === s.toPersonId);
   const presence = usePresence()[s.toPersonId];
   return (
-    <article className={`summon ${first ? 'focus-card' : 'inner'}`}>
-      {s.toDesk ? <Tile icon={DeskIcon} big /> : <Portrait person={person} name={s.toName} presence={presence} />}
+    <article className={`summon ${first ? "focus-card" : "inner"}`}>
+      {s.toDesk ? (
+        <Tile icon={DeskIcon} big />
+      ) : (
+        <Portrait person={person} name={s.toName} presence={presence} />
+      )}
       <div className="who">
         <h3 dir="auto">{s.toName}</h3>
-        {person && <p className="org">{pick(person.titleFr, person.titleAr)}</p>}
+        {person && (
+          <p className="org">{pick(person.titleFr, person.titleAr)}</p>
+        )}
         <p className="chips">
           <UrgencyPill urgency={s.urgency} />
           <SummonStatusPill summon={s} />
         </p>
         <p className="why">
-          {t('sentAt', { time: hm(s.createdAt) })} · {waited(s.createdAt, now)}
+          {t("sentAt", { time: hm(s.createdAt) })} · {waited(s.createdAt, now)}
         </p>
         {s.note && (
           <p className="quote" dir="auto">
@@ -94,11 +125,17 @@ function Open({ summon: s, first }: { summon: Summon; first: boolean }) {
         )}
       </div>
       <div className="acts">
-        <Button icon={CheckIcon} onClick={() => void act(() => api.summonArrived(s))}>
-          {t('markArrived')}
+        <Button
+          icon={CheckIcon}
+          onClick={() => void act(() => api.summonArrived(s))}
+        >
+          {t("markArrived")}
         </Button>
-        <Button kind="ghost" onClick={() => void act(() => api.withdrawSummon(s))}>
-          {t('withdrawSummon')}
+        <Button
+          kind="ghost"
+          onClick={() => void act(() => api.withdrawSummon(s))}
+        >
+          {t("withdrawSummon")}
         </Button>
       </div>
     </article>
@@ -110,7 +147,11 @@ function Past({ summon: s }: { summon: Summon }) {
   const person = usePeople().data?.find((p) => p.id === s.toPersonId);
   return (
     <div className="received">
-      {s.toDesk ? <Tile icon={DeskIcon} /> : <Portrait person={person} name={s.toName} />}
+      {s.toDesk ? (
+        <Tile icon={DeskIcon} />
+      ) : (
+        <Portrait person={person} name={s.toName} />
+      )}
       <b className="clip" dir="auto">
         {s.toName}
       </b>

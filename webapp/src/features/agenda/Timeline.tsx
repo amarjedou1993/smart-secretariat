@@ -1,14 +1,23 @@
-import { MosqueIcon, WarningCircleIcon } from '../../ui/icons';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { useNow } from '../../app/clock';
-import { useSettings, useVisitorCategories } from '../../app/data';
-import { useSession } from '../../app/session';
-import { type Appointment, endOf } from '../../data/models';
-import { useI18n } from '../../i18n';
-import { lanes } from '../../lib/lanes';
-import { addDays, addMinutes, atMinute, fridayPrayer, minuteOfDay, prayerClash, sameDay } from '../../lib/time';
-import { useAct } from '../../ui/kit';
-import { AppointmentPill, lookOf } from '../events';
+import { MosqueIcon, WarningCircleIcon } from "../../ui/icons";
+import { useLayoutEffect, useRef, useState } from "react";
+import { useNow } from "../../app/clock";
+import { useSettings, useVisitorCategories } from "../../app/data";
+import { useSession } from "../../app/session";
+import { type Appointment, endOf } from "../../data/models";
+import { useI18n } from "../../i18n";
+import { useMedia } from "../../lib/media";
+import { lanes } from "../../lib/lanes";
+import {
+  addDays,
+  addMinutes,
+  atMinute,
+  fridayPrayer,
+  minuteOfDay,
+  prayerClash,
+  sameDay,
+} from "../../lib/time";
+import { useAct } from "../../ui/kit";
+import { AppointmentPill, lookOf } from "../events";
 
 const snap = 15;
 const gutter = 64;
@@ -41,22 +50,32 @@ export function Timeline({
   const act = useAct();
   const now = useNow();
   /** Pixels: one day alone has room for its names. */
-  const hour = days.length > 1 ? 64 : 96;
+  const phone = useMedia("(max-width: 767px)");
+  const hour = days.length > 1 ? 64 : phone ? 76 : 96;
   const scroll = useRef<HTMLDivElement>(null);
   const [moving, setMoving] = useState<Moving | null>(null);
   const [slot, setSlot] = useState<Date | null>(null);
   /** A drag ends with a click on the same block: that one opens nothing. */
   const dragged = useRef(false);
 
-  const shown = items.map((a) => (moving?.id === a.id ? { ...a, ...moving } : a));
+  const shown = items.map((a) =>
+    moving?.id === a.id ? { ...a, ...moving } : a,
+  );
   const first = Math.min(7, ...shown.map((a) => a.start.getHours()));
-  const last = Math.max(20, ...shown.map((a) => (sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24)));
+  const last = Math.max(
+    20,
+    ...shown.map((a) =>
+      sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24,
+    ),
+  );
   const top = (d: Date) => ((minuteOfDay(d) - first * 60) / 60) * hour;
   const week = days.length > 1;
   const columns = `${gutter}px repeat(${days.length}, minmax(${week ? 104 : 0}px, 1fr))`;
 
   const firstDay = days[0].getTime();
-  const lead = shown.length ? Math.min(...shown.map((a) => minuteOfDay(a.start))) : 9 * 60;
+  const lead = shown.length
+    ? Math.min(...shown.map((a) => minuteOfDay(a.start)))
+    : 9 * 60;
   const aim = useRef(0);
   aim.current = Math.max(0, ((lead - 60 - first * 60) / 60) * hour);
   useLayoutEffect(() => {
@@ -66,9 +85,10 @@ export function Timeline({
 
   function drag(e: React.PointerEvent<HTMLElement>, a: Appointment) {
     dragged.current = false;
-    if (e.button !== 0 || e.pointerType === 'touch' || a.status !== 'scheduled') return;
+    if (e.button !== 0 || e.pointerType === "touch" || a.status !== "scheduled")
+      return;
     const block = e.currentTarget;
-    const resize = !!(e.target as HTMLElement).closest('.grip');
+    const resize = !!(e.target as HTMLElement).closest(".grip");
     const col = block.parentElement!.getBoundingClientRect().width;
     const box = scroll.current!;
     const from = { x: e.clientX, y: e.clientY, scroll: box.scrollTop };
@@ -81,18 +101,30 @@ export function Timeline({
       dragged.current = true;
       const delta = Math.round(((dy / hour) * 60) / snap) * snap;
       if (resize) {
-        next = { ...next, minutes: Math.max(snap, Math.min(a.minutes + delta, 24 * 60 - minuteOfDay(a.start))) };
+        next = {
+          ...next,
+          minutes: Math.max(
+            snap,
+            Math.min(a.minutes + delta, 24 * 60 - minuteOfDay(a.start)),
+          ),
+        };
       } else {
-        const to = Math.max(0, Math.min(days.length - 1, at + Math.round(dx / col)));
-        const minute = Math.max(first * 60, Math.min(minuteOfDay(a.start) + delta, last * 60 - a.minutes));
+        const to = Math.max(
+          0,
+          Math.min(days.length - 1, at + Math.round(dx / col)),
+        );
+        const minute = Math.max(
+          first * 60,
+          Math.min(minuteOfDay(a.start) + delta, last * 60 - a.minutes),
+        );
         next = { ...next, start: atMinute(days[to], minute) };
       }
       setMoving(next);
     };
     const stop = () => {
-      removeEventListener('pointermove', onMove);
-      removeEventListener('pointerup', drop);
-      removeEventListener('pointercancel', cancel);
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerup", drop);
+      removeEventListener("pointercancel", cancel);
       // After the click that ends this drag.
       setTimeout(() => (dragged.current = false));
     };
@@ -106,22 +138,33 @@ export function Timeline({
       if (!moved) return;
       const clash = prayerClash(next.start, next.minutes, settings);
       if (clash) {
-        await act(async () => {}, t('errPrayerClash', { start: hm(clash.start), end: hm(clash.end) }));
-      } else if (next.start.getTime() !== a.start.getTime() || next.minutes !== a.minutes) {
+        await act(
+          async () => {},
+          t("errPrayerClash", { start: hm(clash.start), end: hm(clash.end) }),
+        );
+      } else if (
+        next.start.getTime() !== a.start.getTime() ||
+        next.minutes !== a.minutes
+      ) {
         await act(
           () => api.reschedule(a, next.start, next.minutes),
           resize
-            ? t('appointmentResized', { duration: duration(next.minutes) })
-            : t('appointmentMovedTo', { time: dayTime(next.start) }),
-          () => api.reschedule({ ...a, start: next.start, minutes: next.minutes }, a.start, a.minutes),
+            ? t("appointmentResized", { duration: duration(next.minutes) })
+            : t("appointmentMovedTo", { time: dayTime(next.start) }),
+          () =>
+            api.reschedule(
+              { ...a, start: next.start, minutes: next.minutes },
+              a.start,
+              a.minutes,
+            ),
         );
       }
       setMoving(null);
     };
     // On the window: the block itself is redrawn when it changes day.
-    addEventListener('pointermove', onMove);
-    addEventListener('pointerup', drop);
-    addEventListener('pointercancel', cancel);
+    addEventListener("pointermove", onMove);
+    addEventListener("pointerup", drop);
+    addEventListener("pointercancel", cancel);
   }
 
   const slotAt = (e: React.MouseEvent<HTMLElement>, day: Date) => {
@@ -131,7 +174,13 @@ export function Timeline({
 
   return (
     <div className="box cal">
-      <div className="cal-scroll" ref={scroll} tabIndex={0} role="region" aria-label={t('navAgenda')}>
+      <div
+        className="cal-scroll"
+        ref={scroll}
+        tabIndex={0}
+        role="region"
+        aria-label={t("navAgenda")}
+      >
         {week && (
           <div className="cal-days" style={{ gridTemplateColumns: columns }}>
             <span />
@@ -139,7 +188,7 @@ export function Timeline({
               <button
                 key={d.getTime()}
                 type="button"
-                className={sameDay(d, now) ? 'today' : ''}
+                className={sameDay(d, now) ? "today" : ""}
                 aria-label={longDay(d)}
                 onClick={() => onDay(d)}
               >
@@ -151,7 +200,12 @@ export function Timeline({
         )}
         <div
           className="cal-grid"
-          style={{ gridTemplateColumns: columns, height: (last - first) * hour + 24, paddingBlockStart: 12, ['--hour' as string]: `${hour}px` }}
+          style={{
+            gridTemplateColumns: columns,
+            height: (last - first) * hour + 24,
+            paddingBlockStart: 12,
+            ["--hour" as string]: `${hour}px`,
+          }}
         >
           <div className="cal-hours" aria-hidden>
             {Array.from({ length: last - first }, (_, i) => (
@@ -164,30 +218,51 @@ export function Timeline({
             const today = sameDay(d, now);
             const prayer = fridayPrayer(d, settings);
             const placed = lanes(
-              shown.filter((a) => sameDay(a.start, d)).map((a) => ({ a, start: a.start, end: endOf(a) })),
+              shown
+                .filter((a) => sameDay(a.start, d))
+                .map((a) => ({ a, start: a.start, end: endOf(a) })),
             );
             return (
               <div
                 key={d.getTime()}
-                className={`cal-col ${today && week ? 'today' : ''}`}
+                className={`cal-col ${today && week ? "today" : ""}`}
                 onPointerMove={(e) =>
-                  setSlot(e.target === e.currentTarget && e.pointerType === 'mouse' && !moving ? slotAt(e, d) : null)
+                  setSlot(
+                    e.target === e.currentTarget &&
+                      e.pointerType === "mouse" &&
+                      !moving
+                      ? slotAt(e, d)
+                      : null,
+                  )
                 }
                 onPointerLeave={() => setSlot(null)}
-                onClick={(e) => e.target === e.currentTarget && !dragged.current && onAdd(slotAt(e, d))}
+                onClick={(e) =>
+                  e.target === e.currentTarget &&
+                  !dragged.current &&
+                  onAdd(slotAt(e, d))
+                }
               >
                 {prayer && (
                   <div
                     className="prayer"
-                    style={{ insetBlockStart: top(prayer.start), height: top(prayer.end) - top(prayer.start) }}
-                    title={t('fridayPrayer')}
+                    style={{
+                      insetBlockStart: top(prayer.start),
+                      height: top(prayer.end) - top(prayer.start),
+                    }}
+                    title={t("fridayPrayer")}
                   >
                     <MosqueIcon size={17} aria-hidden />
-                    <span className={week ? 'sr' : ''}>{t('fridayPrayer')}</span>
+                    <span className={week ? "sr" : ""}>
+                      {t("fridayPrayer")}
+                    </span>
                   </div>
                 )}
                 {slot && sameDay(slot, d) && (
-                  <div className="cal-add" style={{ insetBlockStart: top(slot) + 1 }} aria-hidden>
+                  <div
+                    className="cal-add"
+                    style={{ insetBlockStart: top(slot) + 1 }}
+                    aria-hidden
+                  >
                     + {hm(slot)}
                   </div>
                 )}
@@ -195,13 +270,13 @@ export function Timeline({
                   const height = Math.max(24, (a.minutes / 60) * hour - 3);
                   const c = cats.get(a.categoryId);
                   const look = lookOf(a, c, i18n);
-                  const tiny = height < 50;
+                  const tiny = height < (week ? 40 : 50);
                   return (
                     <button
                       key={a.id}
                       type="button"
-                      className={`event tone-${look.tone} ${tiny ? 'tiny' : ''} ${a.status === 'done' ? 'done' : ''} ${
-                        moving?.id === a.id ? 'moving' : ''
+                      className={`event tone-${look.tone} ${tiny ? "tiny" : ""} ${a.status === "done" ? "done" : ""} ${
+                        moving?.id === a.id ? "moving" : ""
                       }`}
                       style={{
                         insetBlockStart: top(a.start) + 1,
@@ -212,25 +287,45 @@ export function Timeline({
                       onPointerDown={(e) => drag(e, a)}
                       onClick={() => !dragged.current && onOpen(a)}
                     >
-                      <time>{week ? hm(a.start) : range(a.start, endOf(a))}</time>
                       <b className="clip" dir="auto">
                         {a.urgent && (
-                          <WarningCircleIcon size={14} weight="fill" className="urgent-mark" aria-label={t('urgentPill')} />
+                          <WarningCircleIcon
+                            size={14}
+                            weight="fill"
+                            className="urgent-mark"
+                            aria-label={t("urgentPill")}
+                          />
                         )}
                         {a.visitorName}
                       </b>
-                      {!week && height >= 60 && of === 1 && (
+                      {!(week && tiny) && (
+                        <time>
+                          {week || tiny
+                            ? hm(a.start)
+                            : range(a.start, endOf(a))}
+                        </time>
+                      )}
+                      {!week && !phone && height >= 60 && of === 1 && (
                         <span className="ev-pills">
                           <AppointmentPill appointment={a} category={c} />
                         </span>
                       )}
-                      {a.status === 'scheduled' && <span className="grip" aria-hidden />}
+                      {a.status === "scheduled" && (
+                        <span className="grip" aria-hidden />
+                      )}
                     </button>
                   );
                 })}
-                {today && minuteOfDay(now) >= first * 60 && minuteOfDay(now) < last * 60 && (
-                  <div className="nowline" style={{ insetBlockStart: top(now) }} aria-hidden />
-                )}
+                {today &&
+                  minuteOfDay(now) >= first * 60 &&
+                  minuteOfDay(now) < last * 60 && (
+                    <div
+                      className={`nowline ${week ? "" : "timed"}`}
+                      data-time={hm(now)}
+                      style={{ insetBlockStart: top(now) }}
+                      aria-hidden
+                    />
+                  )}
               </div>
             );
           })}
@@ -240,6 +335,9 @@ export function Timeline({
   );
 }
 
-export const weekOf = (monday: Date) => Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+export const weekOf = (monday: Date) =>
+  Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 export const freeBetween = (a: Appointment, b: Appointment) =>
-  Math.round((b.start.getTime() - addMinutes(a.start, a.minutes).getTime()) / 60_000);
+  Math.round(
+    (b.start.getTime() - addMinutes(a.start, a.minutes).getTime()) / 60_000,
+  );

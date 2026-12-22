@@ -6,20 +6,34 @@ import {
   MicrophoneStageIcon,
   PencilSimpleIcon,
   PlusIcon,
-} from '../../ui/icons';
-import { useState } from 'react';
-import { useNow } from '../../app/clock';
-import { useRights, useSpeechEvents, useUpcoming } from '../../app/entrusted';
-import { type Appointment, endOf, type OfficeId, type SharedEvent, type Speech } from '../../data/models';
-import { useI18n } from '../../i18n';
-import { atMinute, addDays, sameDay } from '../../lib/time';
-import { Button, Dialog, Empty, Loaded, Segmented, BoxTitle, FactBox } from '../../ui/kit';
-import { PageHeader } from '../../ui/tools';
-import { AppointmentEditor } from '../agenda/AppointmentEditor';
-import { KindPill, UrgentPill } from '../events';
-import { SpeechBox, SpeechPill } from './speech';
+} from "../../ui/icons";
+import { useState } from "react";
+import { useNow } from "../../app/clock";
+import { useRights, useSpeechEvents, useUpcoming } from "../../app/entrusted";
+import {
+  type Appointment,
+  endOf,
+  type OfficeId,
+  type SharedEvent,
+  type Speech,
+} from "../../data/models";
+import { useI18n } from "../../i18n";
+import { atMinute, addDays, sameDay } from "../../lib/time";
+import {
+  Button,
+  Dialog,
+  Empty,
+  Loaded,
+  Segmented,
+  BoxTitle,
+  FactBox,
+} from "../../ui/kit";
+import { PageHeader } from "../../ui/tools";
+import { AppointmentEditor } from "../agenda/AppointmentEditor";
+import { KindPill, UrgentPill } from "../events";
+import { SpeechBox, SpeechPill } from "./speech";
 
-const headKey = (o: OfficeId) => (o === 'sg' ? 'headSg' : 'headMinister');
+const headKey = (o: OfficeId) => (o === "sg" ? "headSg" : "headMinister");
 
 /** « Discours »: what is still to write first, then what is ready to read. */
 export function SpeechesPage() {
@@ -28,8 +42,12 @@ export function SpeechesPage() {
   return (
     <>
       <PageHeader
-        title={t('navSpeeches')}
-        subtitle={reads.length === 1 ? t('speechesSubtitle', { head: t(headKey(reads[0])) }) : undefined}
+        title={t("navSpeeches")}
+        subtitle={
+          reads.length === 1
+            ? t("speechesSubtitle", { head: t(headKey(reads[0])) })
+            : undefined
+        }
       />
       {reads.map((o) => (
         <OfficeSpeeches key={o} office={o} named={reads.length > 1} />
@@ -38,29 +56,52 @@ export function SpeechesPage() {
   );
 }
 
-function OfficeSpeeches({ office, named }: { office: OfficeId; named: boolean }) {
+function OfficeSpeeches({
+  office,
+  named,
+}: {
+  office: OfficeId;
+  named: boolean;
+}) {
   const { t } = useI18n();
   const live = useSpeechEvents(office);
   return (
-    <section className="speech-office" aria-label={named ? t(headKey(office)) : t('navSpeeches')}>
+    <section
+      className="speech-office"
+      aria-label={named ? t(headKey(office)) : t("navSpeeches")}
+    >
       {named && <h2>{t(headKey(office))}</h2>}
       <Loaded live={live}>
         {(all) => {
           const parts = [
-            { label: 'speechesToCome', icon: MicrophoneStageIcon, tone: 'instructions' as const, items: all.filter((x) => !x.speech) },
-            { label: 'speechesReady', icon: CheckCircleIcon, tone: 'ok' as const, items: all.filter((x) => x.speech) },
+            {
+              label: "speechesToCome",
+              icon: MicrophoneStageIcon,
+              tone: "instructions" as const,
+              items: all.filter((x) => !x.speech),
+            },
+            {
+              label: "speechesReady",
+              icon: CheckCircleIcon,
+              tone: "ok" as const,
+              items: all.filter((x) => x.speech),
+            },
           ].filter((p) => p.items.length);
           return parts.length ? (
-            <div className={parts.length > 1 ? 'cols even' : ''}>
+            <div className={parts.length > 1 ? "cols even" : ""}>
               {parts.map((p) => (
                 <section key={p.label} className="box open">
                   <div className="box-head">
-                    <BoxTitle icon={p.icon} tone={p.tone}>{t(p.label)}</BoxTitle>
+                    <BoxTitle icon={p.icon} tone={p.tone}>
+                      {t(p.label)}
+                    </BoxTitle>
                     <span className="count">{p.items.length}</span>
                   </div>
                   <Days
                     events={p.items.map((x) => x.event)}
-                    speechOf={(id) => p.items.find((x) => x.event.id === id)?.speech}
+                    speechOf={(id) =>
+                      p.items.find((x) => x.event.id === id)?.speech
+                    }
                     office={office}
                   />
                 </section>
@@ -68,7 +109,7 @@ function OfficeSpeeches({ office, named }: { office: OfficeId; named: boolean })
             </div>
           ) : (
             <div className="box">
-              <Empty icon={MicrophoneStageIcon}>{t('speechesNone')}</Empty>
+              <Empty icon={MicrophoneStageIcon}>{t("speechesNone")}</Empty>
             </div>
           );
         }}
@@ -93,13 +134,17 @@ export function ProgrammePage() {
   return (
     <>
       <PageHeader
-        title={t('programmeOf', { head: t(headKey(office)) })}
-        action={{ icon: PlusIcon, label: t('programmeAdd'), onClick: () => setAdding(true) }}
+        title={t("programmeOf", { head: t(headKey(office)) })}
+        action={{
+          icon: PlusIcon,
+          label: t("programmeAdd"),
+          onClick: () => setAdding(true),
+        }}
       />
       {adds.length > 1 && (
         <div className="toolbar">
           <Segmented
-            label={t('officeSwitch')}
+            label={t("officeSwitch")}
             value={office}
             onChange={setPicked}
             options={adds.map((o) => ({ value: o, label: t(headKey(o)) }))}
@@ -112,25 +157,35 @@ export function ProgrammePage() {
           return (
             <section className="box open readable">
               <div className="box-head">
-                <BoxTitle icon={CalendarBlankIcon} tone="agenda">{t('navAgenda')}</BoxTitle>
-                <span className="count">{ahead.filter((e) => e.title !== undefined).length}</span>
+                <BoxTitle icon={CalendarBlankIcon} tone="agenda">
+                  {t("navAgenda")}
+                </BoxTitle>
+                <span className="count">
+                  {ahead.filter((e) => e.title !== undefined).length}
+                </span>
               </div>
               {ahead.length ? (
                 <Days
                   events={ahead}
-                  speechOf={(id) => speeches?.find((x) => x.event.id === id)?.speech}
+                  speechOf={(id) =>
+                    speeches?.find((x) => x.event.id === id)?.speech
+                  }
                   speechKnown={reads.includes(office)}
                   office={office}
                 />
               ) : (
-                <Empty icon={CalendarBlankIcon}>{t('programmeEmpty')}</Empty>
+                <Empty icon={CalendarBlankIcon}>{t("programmeEmpty")}</Empty>
               )}
             </section>
           );
         }}
       </Loaded>
       {adding && (
-        <AppointmentEditor eventsFor={office} start={atMinute(addDays(now, 1), 10 * 60)} onClose={() => setAdding(false)} />
+        <AppointmentEditor
+          eventsFor={office}
+          start={atMinute(addDays(now, 1), 10 * 60)}
+          onClose={() => setAdding(false)}
+        />
       )}
     </>
   );
@@ -166,12 +221,20 @@ function Days({
         const runs: SharedEvent[][] = [];
         for (const e of day) {
           const last = runs.at(-1);
-          if (e.title === undefined && last && last[0].title === undefined) last.push(e);
+          if (e.title === undefined && last && last[0].title === undefined)
+            last.push(e);
           else runs.push([e]);
         }
         return (
           <section key={day[0].start.getTime()}>
-            <h3 className="group-title">{[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}</h3>
+            <h3 className="group-title">
+              {[
+                sameDay(day[0].start, now) && t("today"),
+                dayWords(day[0].start),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </h3>
             <ul>
               {runs.map((run) => (
                 <li key={run[0].id}>
@@ -202,7 +265,7 @@ function Busy({ events }: { events: SharedEvent[] }) {
     <p className="busy-line">
       <span className="muted">
         <LockSimpleIcon size={16} aria-hidden />
-        {t('programmeBusy')}
+        {t("programmeBusy")}
       </span>
       {events.map((e) => (
         <time key={e.id} className="pill grey">
@@ -244,7 +307,9 @@ function EventRow({
         )}
         <p className="chips">
           <KindPill kind={e.meeting ? undefined : e.kind} />
-          {speechKnown && (speech || e.speechWanted) && <SpeechPill speech={speech} />}
+          {speechKnown && (speech || e.speechWanted) && (
+            <SpeechPill speech={speech} />
+          )}
           {(e.urgent || speech?.urgent) && <UrgentPill />}
         </p>
       </div>
@@ -254,20 +319,38 @@ function EventRow({
 }
 
 /** The details of an event for the people entrusted with it. */
-function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => void }) {
+function EventSheet({
+  event: e,
+  onClose,
+}: {
+  event: SharedEvent;
+  onClose: () => void;
+}) {
   const { t, longDay, range } = useI18n();
   const { adds } = useRights();
   const [editing, setEditing] = useState(false);
-  const edits = !e.meeting && e.editable && e.kind !== 'visit' && adds.includes(e.hostId);
-  if (editing) return <AppointmentEditor eventsFor={e.hostId} existing={appointmentOf(e)} onClose={onClose} />;
+  const edits =
+    !e.meeting && e.editable && e.kind !== "visit" && adds.includes(e.hostId);
+  if (editing)
+    return (
+      <AppointmentEditor
+        eventsFor={e.hostId}
+        existing={appointmentOf(e)}
+        onClose={onClose}
+      />
+    );
   return (
     <Dialog
-      title={e.title ?? t('programmeBusy')}
+      title={e.title ?? t("programmeBusy")}
       onClose={onClose}
       foot={
         edits && (
-          <Button kind="outline" icon={PencilSimpleIcon} onClick={() => setEditing(true)}>
-            {t('edit')}
+          <Button
+            kind="outline"
+            icon={PencilSimpleIcon}
+            onClick={() => setEditing(true)}
+          >
+            {t("edit")}
           </Button>
         )
       }
@@ -278,9 +361,12 @@ function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => 
       </p>
       <FactBox
         facts={[
-          [t('meetingWhen'), `${longDay(e.start)} · ${range(e.start, endOf(e))}`],
-          [t('locationLabel'), e.location],
-          [t('eventNotes'), e.notes],
+          [
+            t("meetingWhen"),
+            `${longDay(e.start)} · ${range(e.start, endOf(e))}`,
+          ],
+          [t("locationLabel"), e.location],
+          [t("eventNotes"), e.notes],
         ]}
       />
       <SpeechBox event={e} />
@@ -292,12 +378,12 @@ function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose: () => 
 const appointmentOf = (e: SharedEvent): Appointment => ({
   id: e.id,
   hostId: e.hostId,
-  visitorName: e.title ?? '',
-  categoryId: '',
+  visitorName: e.title ?? "",
+  categoryId: "",
   location: e.location,
   start: e.start,
   minutes: e.minutes,
-  status: 'scheduled',
+  status: "scheduled",
   kind: e.kind,
   urgent: e.urgent,
   speechWanted: e.speechWanted,

@@ -1,12 +1,12 @@
-import { BellRingingIcon, DeskIcon, XIcon } from '../ui/icons';
-import { useState } from 'react';
-import { usePresence, useSummons } from '../app/data';
-import { useCallTargets } from '../app/entrusted';
-import { useSession } from '../app/session';
-import { isSummonOpen, type Person } from '../data/models';
-import { useI18n } from '../i18n';
-import { Portrait, Tile, useAct, BoxTitle } from '../ui/kit';
-import { summonState } from './summons';
+import { BellRingingIcon, DeskIcon, XIcon } from "../ui/icons";
+import { useState } from "react";
+import { usePresence, useSummons } from "../app/data";
+import { useCallTargets } from "../app/entrusted";
+import { useSession } from "../app/session";
+import { isSummonOpen, type Person } from "../data/models";
+import { useI18n } from "../i18n";
+import { Portrait, Tile, useAct, BoxTitle } from "../ui/kit";
+import { summonState } from "./summons";
 
 /**
  * « Faire venir »: the head of the office calls their secretariat, the SG or
@@ -20,11 +20,13 @@ export function BringIn() {
   return (
     <section className="box open bring">
       <div className="box-head">
-        <BoxTitle icon={BellRingingIcon} tone="people">{t('bringIn')}</BoxTitle>
+        <BoxTitle icon={BellRingingIcon} tone="people">
+          {t("bringIn")}
+        </BoxTitle>
       </div>
-      <ul style={{ '--n': targets.length } as React.CSSProperties}>
+      <ul style={{ "--n": targets.length } as React.CSSProperties}>
         {targets.map((p) => (
-          <Target key={p?.id ?? 'desk'} person={p} />
+          <Target key={p?.id ?? "desk"} person={p} />
         ))}
       </ul>
     </section>
@@ -38,22 +40,36 @@ function Target({ person: p }: { person: Person | null }) {
   const presence = usePresence();
   const [sending, setSending] = useState(false);
   // Who it is matters more than their name: the function leads.
-  const title = p ? pick(p.titleFr, p.titleAr) : t('bringInDesk');
-  const open = (useSummons().data ?? []).find((s) => isSummonOpen(s) && (p ? s.toPersonId === p.id : s.toDesk));
-  const [word, tone] = open ? summonState(open) : ['', 'muted'];
-  const status = open ? t(word, { minutes: open.etaMinutes ?? 10 }) : t('bringInHint');
+  const title = p ? pick(p.titleFr, p.titleAr) : t("bringInDesk");
+  const open = (useSummons().data ?? []).find(
+    (s) => isSummonOpen(s) && (p ? s.toPersonId === p.id : s.toDesk),
+  );
+  const [word, tone] = open ? summonState(open) : ["", "muted"];
+  const status = open
+    ? t(word, { minutes: open.etaMinutes ?? 10 })
+    : t("bringInHint");
   const call = async () => {
     if (sending) return;
     setSending(true);
-    await act(() => api.callIn(office, p, t(office === 'sg' ? 'callDeskSg' : 'callDeskMinister')));
+    await act(() =>
+      api.callIn(
+        office,
+        p,
+        t(office === "sg" ? "callDeskSg" : "callDeskMinister"),
+      ),
+    );
     setSending(false);
   };
   const words = (
     <>
-      {p ? <Portrait person={p} name={p.fullName} presence={presence[p.id]} /> : <Tile icon={DeskIcon} />}
+      {p ? (
+        <Portrait person={p} name={p.fullName} presence={presence[p.id]} />
+      ) : (
+        <Tile icon={DeskIcon} />
+      )}
       <span className="words">
         <b>{title}</b>
-        <small role={open ? 'status' : undefined}>
+        <small role={open ? "status" : undefined}>
           {open ? (
             status
           ) : (
@@ -66,22 +82,28 @@ function Target({ person: p }: { person: Person | null }) {
     </>
   );
   return (
-    <li className={`target inner tone-${tone} ${open ? 'open' : ''}`}>
+    <li className={`target inner tone-${tone} ${open ? "open" : ""}`}>
       {open ? (
         <>
           <div className="call">{words}</div>
           <button
             type="button"
             className="dots"
-            aria-label={`${t('bringInCancel')} · ${title}`}
-            title={t('bringInCancel')}
+            aria-label={`${t("bringInCancel")} · ${title}`}
+            title={t("bringInCancel")}
             onClick={() => void act(() => api.withdrawSummon(open))}
           >
             <XIcon size={18} aria-hidden />
           </button>
         </>
       ) : (
-        <button type="button" className="call" aria-label={t('bringInPerson', { name: title })} aria-busy={sending || undefined} onClick={() => void call()}>
+        <button
+          type="button"
+          className="call"
+          aria-label={t("bringInPerson", { name: title })}
+          aria-busy={sending || undefined}
+          onClick={() => void call()}
+        >
           {words}
           <BellRingingIcon size={20} className="ring-ico" aria-hidden />
         </button>

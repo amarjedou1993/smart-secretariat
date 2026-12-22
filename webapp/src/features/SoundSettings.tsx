@@ -1,4 +1,4 @@
-import type { Icon } from '../ui/glyph';
+import type { Icon } from "../ui/glyph";
 import {
   BellIcon,
   CaretDownIcon,
@@ -11,34 +11,39 @@ import {
   SpeakerSlashIcon,
   UsersFourIcon,
   WarningCircleIcon,
-} from '../ui/icons';
-import { useState } from 'react';
-import { useSounds } from '../app/entrusted';
-import { useSession, useUser } from '../app/session';
-import { type AlertType, alertTypes, type SoundName, soundNames } from '../data/models';
-import { useI18n } from '../i18n';
-import { hush, play } from '../lib/sounds';
-import { Chips, Dialog, Tile, useAct } from '../ui/kit';
+} from "../ui/icons";
+import { useState } from "react";
+import { useSounds } from "../app/entrusted";
+import { useSession, useUser } from "../app/session";
+import {
+  type AlertType,
+  alertTypes,
+  type SoundName,
+  soundNames,
+} from "../data/models";
+import { useI18n } from "../i18n";
+import { hush, play } from "../lib/sounds";
+import { Chips, Dialog, Tile, useAct } from "../ui/kit";
 
 const alerts: Record<AlertType, [string, Icon]> = {
-  vip: ['alertVip', CrownIcon],
-  urgent: ['alertUrgent', WarningCircleIcon],
-  meeting: ['alertMeeting', UsersFourIcon],
-  protocol: ['alertProtocol', FlagIcon],
-  summons: ['alertSummons', MegaphoneSimpleIcon],
-  call: ['alertCall', PhoneIcon],
-  folder: ['alertFolder', SignatureIcon],
-  update: ['alertUpdate', BellIcon],
+  vip: ["alertVip", CrownIcon],
+  urgent: ["alertUrgent", WarningCircleIcon],
+  meeting: ["alertMeeting", UsersFourIcon],
+  protocol: ["alertProtocol", FlagIcon],
+  summons: ["alertSummons", MegaphoneSimpleIcon],
+  call: ["alertCall", PhoneIcon],
+  folder: ["alertFolder", SignatureIcon],
+  update: ["alertUpdate", BellIcon],
 };
 const names: Record<SoundName, string> = {
-  soft: 'soundSoft',
-  crystal: 'soundCrystal',
-  marimba: 'soundMarimba',
-  carillon: 'soundCarillon',
-  strings: 'soundStrings',
-  call: 'soundCall',
-  urgent: 'soundUrgent',
-  silent: 'soundSilent',
+  soft: "soundSoft",
+  crystal: "soundCrystal",
+  marimba: "soundMarimba",
+  carillon: "soundCarillon",
+  strings: "soundStrings",
+  call: "soundCall",
+  urgent: "soundUrgent",
+  silent: "soundSilent",
 };
 
 /** One line per kind of alert. A tap opens its sounds; each plays as it is chosen. */
@@ -54,14 +59,18 @@ export function SoundSettings({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Dialog icon={SpeakerHighIcon} tone="instructions" title={t('soundsTitle')} onClose={close}>
-      <p className="muted">{t('soundsSubtitle')}</p>
+    <Dialog title={t("soundsTitle")} onClose={close}>
+      <p className="muted">{t("soundsSubtitle")}</p>
       <ul className="sounds">
         {alertTypes.map((a) => {
           const [word, icon] = alerts[a];
           return (
             <li key={a} className="inner">
-              <button type="button" aria-expanded={open === a} onClick={() => setOpen(open === a ? null : a)}>
+              <button
+                type="button"
+                aria-expanded={open === a}
+                onClick={() => setOpen(open === a ? null : a)}
+              >
                 <Tile icon={icon} />
                 <span>
                   <b>{t(word)}</b>
@@ -72,7 +81,7 @@ export function SoundSettings({ onClose }: { onClose: () => void }) {
               {open === a && (
                 <Chips
                   hideLabel
-                  label={t('soundsOf', { alert: t(word) })}
+                  label={t("soundsOf", { alert: t(word) })}
                   value={sounds[a]}
                   onChange={(s) => {
                     play(s);
@@ -81,7 +90,7 @@ export function SoundSettings({ onClose }: { onClose: () => void }) {
                   options={soundNames.map((s) => ({
                     value: s,
                     label: t(names[s]),
-                    icon: s === 'silent' ? SpeakerSlashIcon : SpeakerHighIcon,
+                    icon: s === "silent" ? SpeakerSlashIcon : SpeakerHighIcon,
                   }))}
                 />
               )}

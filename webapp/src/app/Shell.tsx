@@ -7,7 +7,7 @@ import {
   SignOutIcon,
   SquaresFourIcon,
 } from '../ui/icons';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { roleKey } from '../data/roles';
 import { useI18n } from '../i18n';
@@ -240,10 +240,16 @@ function PhoneTabs({ onFind }: { onFind: () => void }) {
   const more = pages.some((p) => counts[p.path]?.count && !tabs.includes(p));
   // One page needs no bar: the way out is in its header.
   if (pages.length < 2) return null;
-  const away = !tabs.some((p) => p.path === pathname);
+  const at = tabs.findIndex((p) => p.path === pathname);
+  const away = at < 0;
   return (
     <>
-      <nav className="tabs" aria-label={t('webMainNav')}>
+      <nav
+        className="tabs"
+        aria-label={t('webMainNav')}
+        style={{ '--n': tabs.length + 1, '--at': away ? tabs.length : at } as CSSProperties}
+      >
+        <i className="glider" aria-hidden />
         {tabs.map((p) => (
           <NavLink key={p.path} to={p.path} end>
             {({ isActive }) => (

@@ -1,9 +1,8 @@
-import type { Icon } from '../ui/glyph';
+import type { Icon } from "../ui/glyph";
 import {
   ArrowBendUpLeftIcon,
   CalendarBlankIcon,
   CaretRightIcon,
-  ChatCircleTextIcon,
   CheckCircleIcon,
   CheckIcon,
   ClipboardTextIcon,
@@ -11,54 +10,80 @@ import {
   FlagBannerIcon,
   HandPalmIcon,
   HourglassMediumIcon,
-  PaperPlaneTiltIcon,
   SealCheckIcon,
   MicrophoneIcon,
   WarningIcon,
   XIcon,
-} from '../ui/icons';
-import { type ReactNode, useState } from 'react';
-import { useNow } from '../app/clock';
-import { usePeople } from '../app/data';
-import { useSession } from '../app/session';
-import { instructionName, useOfficeName } from '../app/words';
-import type { VoiceNote } from '../data/api';
-import { type Instruction, type InstructionStatus, isInstructionLate, isInstructionOpen, recordingsOf } from '../data/models';
-import { useI18n } from '../i18n';
-import { useMedia } from '../lib/media';
-import { dateValue, fromValues } from '../lib/time';
-import { Button, Chips, Dialog, Fact, Field, Pill, Portrait, Tile, type Tone, useAct, useSubmit } from '../ui/kit';
-import { NoteDialog } from '../ui/NoteDialog';
-import { PeoplePicker, useColleagues } from '../ui/PeoplePicker';
-import { clockOf } from './calls';
-import { InstructionVoice, VoiceBox } from './voice';
-import { MomentField } from '../ui/moment';
+} from "../ui/icons";
+import { type ReactNode, useState } from "react";
+import { useNow } from "../app/clock";
+import { usePeople } from "../app/data";
+import { useSession } from "../app/session";
+import { instructionName, useOfficeName } from "../app/words";
+import type { VoiceNote } from "../data/api";
+import {
+  type Instruction,
+  type InstructionStatus,
+  isInstructionLate,
+  isInstructionOpen,
+  recordingsOf,
+} from "../data/models";
+import { useI18n } from "../i18n";
+import { useMedia } from "../lib/media";
+import { dateValue, fromValues } from "../lib/time";
+import {
+  Button,
+  Chips,
+  Dialog,
+  Fact,
+  Field,
+  Pill,
+  Portrait,
+  Tile,
+  type Tone,
+  useAct,
+  useSubmit,
+  FactBox,
+} from "../ui/kit";
+import { NoteDialog } from "../ui/NoteDialog";
+import { PeoplePicker, useColleagues } from "../ui/PeoplePicker";
+import { clockOf } from "./calls";
+import { InstructionVoice, VoiceBox } from "./voice";
+import { MomentField } from "../ui/moment";
 
 const statuses: Record<InstructionStatus, [string, Tone, Icon]> = {
-  sent: ['insSent', 'muted', ClockCountdownIcon],
-  acknowledged: ['insAcknowledged', 'info', CheckIcon],
-  inProgress: ['insInProgress', 'accent', HourglassMediumIcon],
-  blocked: ['insBlocked', 'urgent', HandPalmIcon],
-  done: ['insDone', 'accent', CheckCircleIcon],
-  validated: ['insValidated', 'ok', SealCheckIcon],
-  cancelled: ['insCancelled', 'muted', XIcon],
+  sent: ["insSent", "muted", ClockCountdownIcon],
+  acknowledged: ["insAcknowledged", "info", CheckIcon],
+  inProgress: ["insInProgress", "accent", HourglassMediumIcon],
+  blocked: ["insBlocked", "urgent", HandPalmIcon],
+  done: ["insDone", "accent", CheckCircleIcon],
+  validated: ["insValidated", "ok", SealCheckIcon],
+  cancelled: ["insCancelled", "muted", XIcon],
 };
-const priorities: Record<Instruction['priority'], [string, Tone]> = {
-  normal: ['priorityNormal', 'muted'],
-  high: ['priorityHigh', 'accent'],
-  urgent: ['priorityUrgent', 'urgent'],
+const priorities: Record<Instruction["priority"], [string, Tone]> = {
+  normal: ["priorityNormal", "muted"],
+  high: ["priorityHigh", "accent"],
+  urgent: ["priorityUrgent", "urgent"],
 };
 
 /** How long the recordings last together, or null when nothing was spoken. */
 const spokenFor = (i: Instruction) => {
   const all = recordingsOf(i);
-  return all.length ? clockOf(all.reduce((sum, r) => sum + r.seconds, 0) * 1000) : null;
+  return all.length
+    ? clockOf(all.reduce((sum, r) => sum + r.seconds, 0) * 1000)
+    : null;
 };
 
-export function InstructionPill({ instruction: i }: { instruction: Instruction }) {
+export function InstructionPill({
+  instruction: i,
+}: {
+  instruction: Instruction;
+}) {
   const { t } = useI18n();
   const late = isInstructionLate(i, useNow());
-  const [word, tone, icon] = late ? (['late', 'urgent', WarningIcon] as const) : statuses[i.status];
+  const [word, tone, icon] = late
+    ? (["late", "urgent", WarningIcon] as const)
+    : statuses[i.status];
   return (
     <Pill tone={tone} icon={icon}>
       {t(word)}
@@ -67,7 +92,13 @@ export function InstructionPill({ instruction: i }: { instruction: Instruction }
 }
 
 /** Who received it, or, for that person, who sent it. */
-function Who({ instruction: i, mine }: { instruction: Instruction; mine?: boolean }) {
+function Who({
+  instruction: i,
+  mine,
+}: {
+  instruction: Instruction;
+  mine?: boolean;
+}) {
   const officeName = useOfficeName();
   const person = usePeople().data?.find((p) => p.id === i.toPersonId);
   return (
@@ -84,23 +115,29 @@ function Who({ instruction: i, mine }: { instruction: Instruction; mine?: boolea
   );
 }
 
-function Facts({ instruction: i, pill }: { instruction: Instruction; pill?: boolean }) {
+function Facts({
+  instruction: i,
+  pill,
+}: {
+  instruction: Instruction;
+  pill?: boolean;
+}) {
   const { t, dayTime } = useI18n();
   const late = isInstructionLate(i, useNow());
   const [word, tone] = priorities[i.priority];
   const spoken = spokenFor(i);
   return (
-    <p className="facts" style={{ alignItems: 'center', marginBlockStart: 10 }}>
+    <p className="facts" style={{ alignItems: "center", marginBlockStart: 10 }}>
       {pill && <InstructionPill instruction={i} />}
       {spoken && <Fact icon={MicrophoneIcon}>{spoken}</Fact>}
-      {i.priority !== 'normal' && (
+      {i.priority !== "normal" && (
         <Fact icon={FlagBannerIcon} tone={tone} filled>
           {t(word)}
         </Fact>
       )}
       {i.dueAt && (
-        <Fact icon={CalendarBlankIcon} tone={late ? 'urgent' : undefined} dark>
-          {t('dueOn', { when: dayTime(i.dueAt) })}
+        <Fact icon={CalendarBlankIcon} tone={late ? "urgent" : undefined} dark>
+          {t("dueOn", { when: dayTime(i.dueAt) })}
         </Fact>
       )}
     </p>
@@ -122,19 +159,29 @@ export function InstructionCard({
   const { t, shortDue } = i18n;
   const { api } = useSession();
   const act = useAct();
-  const phone = useMedia('(max-width: 599px)');
+  const phone = useMedia("(max-width: 599px)");
   const [returning, setReturning] = useState(false);
   const person = usePeople().data?.find((p) => p.id === i.toPersonId);
   const late = isInstructionLate(i, useNow());
-  const report = !mine && i.status === 'done';
+  const report = !mine && i.status === "done";
   const spoken = spokenFor(i);
   const quick: ReactNode = report ? (
-    <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
-      {t('validate')}
+    <Button
+      icon={CheckIcon}
+      onClick={() =>
+        void act(() => api.validateInstruction(i), t("insValidated"))
+      }
+    >
+      {t("validate")}
     </Button>
-  ) : mine && i.status === 'sent' ? (
-    <Button icon={CheckIcon} onClick={() => void act(() => api.reportInstruction(i, 'acknowledged', ''))}>
-      {t('acknowledge')}
+  ) : mine && i.status === "sent" ? (
+    <Button
+      icon={CheckIcon}
+      onClick={() =>
+        void act(() => api.reportInstruction(i, "acknowledged", ""))
+      }
+    >
+      {t("acknowledge")}
     </Button>
   ) : null;
   const title = (
@@ -145,7 +192,7 @@ export function InstructionCard({
     </h3>
   );
   // The state says something the section does not.
-  const pill = mine || ['blocked', 'cancelled'].includes(i.status);
+  const pill = mine || ["blocked", "cancelled"].includes(i.status);
   if (phone && !mine) {
     // One row of a list, as in a mail box.
     return (
@@ -156,13 +203,17 @@ export function InstructionCard({
             <span className="clip" dir="auto">
               {i.toName}
             </span>
-            {i.dueAt && <time className={late ? 'tone-urgent' : ''}>{shortDue(i.dueAt)}</time>}
+            {i.dueAt && (
+              <time className={late ? "tone-urgent" : ""}>
+                {shortDue(i.dueAt)}
+              </time>
+            )}
           </p>
           {title}
-          {(pill || spoken || i.priority !== 'normal') && (
+          {(pill || spoken || i.priority !== "normal") && (
             <p className="chips">
               {pill && <InstructionPill instruction={i} />}
-              {i.priority !== 'normal' && (
+              {i.priority !== "normal" && (
                 <Pill tone={priorities[i.priority][1]} dot>
                   {t(priorities[i.priority][0])}
                 </Pill>
@@ -174,17 +225,19 @@ export function InstructionCard({
             <div className="acts">
               {quick}
               <Button kind="soft" onClick={() => setReturning(true)}>
-                {t('sendBack')}
+                {t("sendBack")}
               </Button>
             </div>
           )}
         </div>
-        {returning && <SendBack instruction={i} onClose={() => setReturning(false)} />}
+        {returning && (
+          <SendBack instruction={i} onClose={() => setReturning(false)} />
+        )}
       </article>
     );
   }
   return (
-    <article className={`item-card ${on ? 'on' : ''}`}>
+    <article className={`item-card ${on ? "on" : ""}`}>
       <Who instruction={i} mine={mine} />
       {title}
       <Facts instruction={i} pill={pill} />
@@ -198,16 +251,22 @@ export function InstructionCard({
   );
 }
 
-type Asking = 'inProgress' | 'blocked' | 'done' | 'back';
+type Asking = "inProgress" | "blocked" | "done" | "back";
 
-export function InstructionDetail({ instruction: i, mine }: { instruction: Instruction; mine?: boolean }) {
+export function InstructionDetail({
+  instruction: i,
+  mine,
+}: {
+  instruction: Instruction;
+  mine?: boolean;
+}) {
   const i18n = useI18n();
   const { t } = i18n;
   const { api } = useSession();
   const act = useAct();
   const [asking, setAsking] = useState<Asking | null>(null);
   const open = isInstructionOpen(i);
-  const head = t(i.hostId === 'sg' ? 'headSg' : 'headMinister');
+  const head = t(i.hostId === "sg" ? "headSg" : "headMinister");
   return (
     <div>
       <div className="who-line">
@@ -217,71 +276,94 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
       <h3 dir="auto" className="detail-title">
         {instructionName(i, i18n)}
       </h3>
-      <InstructionVoice instruction={i} />
-      {i.details && (
-        <p className="muted pre" dir="auto">
-          {i.details}
-        </p>
-      )}
       <Facts instruction={i} />
-      {i.reviewNote && i.status === 'inProgress' && (
+      <InstructionVoice instruction={i} />
+      <FactBox
+        facts={[
+          [t("instructionDetails"), i.details],
+          [t("progressNoteTitle"), i.progressNote],
+        ]}
+      />
+      {i.reviewNote && i.status === "inProgress" && (
         <p className="note tone-urgent" style={{ marginBlockStart: 14 }}>
           <ArrowBendUpLeftIcon size={18} className="flip" aria-hidden />
-          <span dir="auto">{t('sentBackLabel', { note: i.reviewNote })}</span>
-        </p>
-      )}
-      {i.progressNote && (
-        <p className="note grey" style={{ marginBlockStart: 14 }}>
-          <ChatCircleTextIcon size={18} aria-hidden />
-          <span dir="auto">{i.progressNote}</span>
+          <span dir="auto">{t("sentBackLabel", { note: i.reviewNote })}</span>
         </p>
       )}
       <div className="detail-acts row">
-        {!mine && i.status === 'done' && (
+        {!mine && i.status === "done" && (
           <>
-            <Button icon={CheckIcon} onClick={() => void act(() => api.validateInstruction(i), t('insValidated'))}>
-              {t('validate')}
+            <Button
+              icon={CheckIcon}
+              onClick={() =>
+                void act(() => api.validateInstruction(i), t("insValidated"))
+              }
+            >
+              {t("validate")}
             </Button>
-            <Button kind="outline" icon={ArrowBendUpLeftIcon} flip onClick={() => setAsking('back')}>
-              {t('sendBack')}
+            <Button
+              kind="outline"
+              icon={ArrowBendUpLeftIcon}
+              flip
+              onClick={() => setAsking("back")}
+            >
+              {t("sendBack")}
             </Button>
           </>
         )}
         {!mine && open && (
-          <Button wide kind="danger" onClick={() => void act(() => api.withdrawInstruction(i), t('insCancelled'))}>
-            {t('withdrawInstruction')}
+          <Button
+            wide
+            kind="danger"
+            onClick={() =>
+              void act(() => api.withdrawInstruction(i), t("insCancelled"))
+            }
+          >
+            {t("withdrawInstruction")}
           </Button>
         )}
-        {mine && i.status === 'sent' && (
-          <Button wide icon={CheckIcon} onClick={() => void act(() => api.reportInstruction(i, 'acknowledged', ''))}>
-            {t('acknowledge')}
+        {mine && i.status === "sent" && (
+          <Button
+            wide
+            icon={CheckIcon}
+            onClick={() =>
+              void act(() => api.reportInstruction(i, "acknowledged", ""))
+            }
+          >
+            {t("acknowledge")}
           </Button>
         )}
-        {mine && open && i.status !== 'sent' && (
+        {mine && open && i.status !== "sent" && (
           <>
-            <Button wide icon={CheckIcon} onClick={() => setAsking('done')}>
-              {t('webMarkDone')}
+            <Button wide icon={CheckIcon} onClick={() => setAsking("done")}>
+              {t("webMarkDone")}
             </Button>
-            {i.status !== 'inProgress' && (
-              <Button wide kind="outline" onClick={() => setAsking('inProgress')}>
-                {t('markInProgress')}
+            {i.status !== "inProgress" && (
+              <Button
+                wide
+                kind="outline"
+                onClick={() => setAsking("inProgress")}
+              >
+                {t("markInProgress")}
               </Button>
             )}
-            {i.status !== 'blocked' && (
-              <Button wide kind="ghost" onClick={() => setAsking('blocked')}>
-                {t('markBlocked')}
+            {i.status !== "blocked" && (
+              <Button wide kind="ghost" onClick={() => setAsking("blocked")}>
+                {t("markBlocked")}
               </Button>
             )}
           </>
         )}
       </div>
-      {asking === 'back' ? (
+      {asking === "back" ? (
         <SendBack instruction={i} onClose={() => setAsking(null)} />
       ) : (
         asking && (
           <NoteDialog
-            title={t(asking === 'blocked' ? 'blockedReason' : 'progressNoteTitle')}
-            label={t('progressNoteHint', { head })}
+            title={t(
+              asking === "blocked" ? "blockedReason" : "progressNoteTitle",
+            )}
+            label={t("progressNoteHint", { head })}
             action={t(statuses[asking][0])}
             icon={statuses[asking][2]}
             onSend={(note) => api.reportInstruction(i, asking, note)}
@@ -293,14 +375,20 @@ export function InstructionDetail({ instruction: i, mine }: { instruction: Instr
   );
 }
 
-function SendBack({ instruction: i, onClose }: { instruction: Instruction; onClose: () => void }) {
+function SendBack({
+  instruction: i,
+  onClose,
+}: {
+  instruction: Instruction;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
   const { api } = useSession();
   return (
     <NoteDialog
-      title={t('sendBackTitle')}
-      label={t('reason')}
-      action={t('sendBack')}
+      title={t("sendBackTitle")}
+      label={t("reason")}
+      action={t("sendBack")}
       icon={ArrowBendUpLeftIcon}
       onSend={(note) => api.sendBackInstruction(i, note)}
       onClose={onClose}
@@ -320,11 +408,11 @@ export function NewInstruction({
   const { api, office } = useSession();
   const now = useNow();
   const people = useColleagues();
-  const [title, setTitle] = useState('');
-  const [details, setDetails] = useState('');
+  const [title, setTitle] = useState("");
+  const [details, setDetails] = useState("");
   const [to, setTo] = useState<string[]>([]);
-  const [priority, setPriority] = useState<Instruction['priority']>('normal');
-  const [due, setDue] = useState('');
+  const [priority, setPriority] = useState<Instruction["priority"]>("normal");
+  const [due, setDue] = useState("");
   const [voices, setVoices] = useState<VoiceNote[]>([]);
   const [recording, setRecording] = useState(false);
   const [tried, setTried] = useState(false);
@@ -344,76 +432,94 @@ export function NewInstruction({
             details,
             voices,
             priority,
-            dueAt: due ? fromValues(due, '17:00') : null,
+            dueAt: due ? fromValues(due, "17:00") : null,
           })
           .then(() => {}),
-      t('instructionSent'),
+      t("instructionSent"),
     );
   };
   const picker = (
     <PeoplePicker
-      label={t('recipients')}
+      label={t("recipients")}
       value={to}
       onChange={setTo}
-      error={tried && !to.length ? t('webErrRecipients') : undefined}
+      error={tried && !to.length ? t("webErrRecipients") : undefined}
     />
   );
   return (
     <Dialog
-      icon={spoken ? MicrophoneIcon : ClipboardTextIcon}
-      tone="instructions"
-      title={t(spoken ? 'voiceInstruction' : 'newInstruction')}
+      title={t(spoken ? "voiceInstruction" : "newInstruction")}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={PaperPlaneTiltIcon} busy={busy} disabled={recording} onClick={send}>
-            {t('send')}
-          </Button>
-        </>
+        <Button busy={busy} disabled={recording} onClick={send}>
+          {t("send")}
+        </Button>
       }
     >
       <div className="form">
         <div>
-          <VoiceBox notes={voices} onChange={setVoices} onRecording={setRecording} large={spoken} />
+          <VoiceBox
+            notes={voices}
+            onChange={setVoices}
+            onRecording={setRecording}
+            large={spoken}
+          />
           {heavy && (
             <p className="err" role="alert">
-              {t('webVoiceTooLong')}
+              {t("webVoiceTooLong")}
             </p>
           )}
           {tried && spoken && nothing && (
             <p className="err" role="alert">
-              {t('webErrVoice')}
+              {t("webErrVoice")}
             </p>
           )}
         </div>
         {spoken && picker}
         <Field
-          label={t(spoken || voices.length ? 'instructionTitleOptional' : 'instructionTitle')}
-          placeholder={t('instructionTitleHint')}
+          label={t(
+            spoken || voices.length
+              ? "instructionTitleOptional"
+              : "instructionTitle",
+          )}
+          placeholder={t("instructionTitleHint")}
           maxLength={200}
           value={title}
           onChange={setTitle}
-          error={tried && !spoken && nothing ? t('webErrInstruction') : undefined}
+          error={
+            tried && !spoken && nothing ? t("webErrInstruction") : undefined
+          }
         />
         {!spoken && (
           <>
-            <Field multiline label={t('instructionDetails')} maxLength={1000} value={details} onChange={setDetails} />
+            <Field
+              multiline
+              label={t("instructionDetails")}
+              maxLength={1000}
+              value={details}
+              onChange={setDetails}
+            />
             {picker}
           </>
         )}
         <Chips
-          label={t('priorityLabel')}
+          label={t("priorityLabel")}
           value={priority}
           onChange={setPriority}
-          options={(Object.keys(priorities) as Instruction['priority'][]).map((p) => ({
-            value: p,
-            label: t(priorities[p][0]),
-          }))}
+          options={(Object.keys(priorities) as Instruction["priority"][]).map(
+            (p) => ({
+              value: p,
+              label: t(priorities[p][0]),
+            }),
+          )}
         />
-        <MomentField label={t('dueDate')} min={dateValue(now)} optional date={due} onDate={setDue} />
+        <MomentField
+          label={t("dueDate")}
+          min={dateValue(now)}
+          optional
+          date={due}
+          onDate={setDue}
+        />
       </div>
     </Dialog>
   );

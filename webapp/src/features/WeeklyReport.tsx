@@ -1,7 +1,6 @@
-import { PrinterIcon } from '../ui/icons';
-import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useNow } from '../app/clock';
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useNow } from "../app/clock";
 import {
   useAppointments,
   useAudiences,
@@ -12,28 +11,30 @@ import {
   useSummonsSince,
   useVisitorCategories,
   useVisitsSince,
-} from '../app/data';
-import { useSession } from '../app/session';
-import { asHandledBy, type Average, type Week, weekOf } from '../data/figures';
-import { translate, useI18n } from '../i18n';
-import { dateValue, mondayOf, startOfDay, timeValue } from '../lib/time';
-import { Button, Dialog } from '../ui/kit';
-import { isVisit } from '../data/events';
-import { kinds } from './events';
+} from "../app/data";
+import { useSession } from "../app/session";
+import { asHandledBy, type Average, type Week, weekOf } from "../data/figures";
+import { translate, useI18n } from "../i18n";
+import { dateValue, mondayOf, startOfDay, timeValue } from "../lib/time";
+import { Button, Dialog } from "../ui/kit";
+import { isVisit } from "../data/events";
+import { kinds } from "./events";
 
 type Args = Record<string, string | number>;
-const fr = (key: string, args?: Args) => translate('fr', key, args);
-const ar = (key: string, args?: Args) => translate('ar', key, args);
-const date = (d: Date) => dateValue(d).split('-').reverse().join('/');
+const fr = (key: string, args?: Args) => translate("fr", key, args);
+const ar = (key: string, args?: Args) => translate("ar", key, args);
+const date = (d: Date) => dateValue(d).split("-").reverse().join("/");
 const dateTime = (d: Date) => `${date(d)} ${timeValue(d)}`;
-const daysSince = (a: Date, b: Date) => Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / 86_400_000);
+const daysSince = (a: Date, b: Date) =>
+  Math.round((startOfDay(b).getTime() - startOfDay(a).getTime()) / 86_400_000);
 
 /** « 45 min », « 1 h 30 », « 2 j 5 h »: the same in both columns. */
 function span(m: Average) {
-  if (m === null) return '—';
+  if (m === null) return "—";
   const n = Math.round(m);
   if (n < 60) return `${n} min`;
-  if (n < 1440) return `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, '0')}`;
+  if (n < 1440)
+    return `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, "0")}`;
   return `${Math.floor(n / 1440)} j ${Math.floor((n % 1440) / 60)} h`;
 }
 
@@ -58,14 +59,22 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
     summons &&
     agenda &&
     weekOf(
-      { now, visits, summons, instructions, audiences, meetings, folders: asHandledBy(folders, office) },
+      {
+        now,
+        visits,
+        summons,
+        instructions,
+        audiences,
+        meetings,
+        folders: asHandledBy(folders, office),
+      },
       agenda,
       categories,
     );
   const print = () => {
     // The browser proposes the page's title as the name of the PDF.
     const before = document.title;
-    document.title = `${t('reportFile')}-${dateValue(monday)}`;
+    document.title = `${t("reportFile")}-${dateValue(monday)}`;
     window.print();
     document.title = before;
   };
@@ -73,22 +82,19 @@ export function ReportDialog({ onClose }: { onClose: () => void }) {
     <>
       <Dialog
         wide
-        title={t('reportTitle')}
+        title={t("reportTitle")}
         onClose={onClose}
-        foot={
-          week && (
-            <Button icon={PrinterIcon} onClick={print}>
-              {t('reportPrint')} · PDF
-            </Button>
-          )
-        }
+        foot={week && <Button onClick={print}>{t("reportPrint")} · PDF</Button>}
       >
         {week ? (
           <Report week={week} />
         ) : (
           <div role="status">
-            <p className="muted">{t('reportPreparing')}</p>
-            <div className="skeleton" style={{ minHeight: 320, marginBlockStart: 12 }} />
+            <p className="muted">{t("reportPreparing")}</p>
+            <div
+              className="skeleton"
+              style={{ minHeight: 320, marginBlockStart: 12 }}
+            />
           </div>
         )}
       </Dialog>
@@ -122,8 +128,8 @@ function Table({ heads, rows }: { heads: string[]; rows: ReactNode[][] }) {
   if (!rows.length) {
     return (
       <p className="nothing">
-        <span>{fr('reportNone')}</span>
-        <Ar>{ar('reportNone')}</Ar>
+        <span>{fr("reportNone")}</span>
+        <Ar>{ar("reportNone")}</Ar>
       </p>
     );
   }
@@ -160,26 +166,26 @@ function Report({ week: w }: { week: Week }) {
   const s = useSettings();
   const { office } = useSession();
   const cats = useVisitorCategories().byId;
-  const rate = (n: number | null) => (n === null ? '—' : `${n} %`);
+  const rate = (n: number | null) => (n === null ? "—" : `${n} %`);
   const figures: [string, string | number, boolean?][] = [
-    ['reportAppointments', w.held],
-    ['reportVip', w.vip],
-    ['reportVisitors', w.visitors],
-    ['reportWait', span(w.wait)],
-    ['reportMeetingsHeld', w.meetings.length],
-    ['reportDecisions', w.decisions],
-    ['reportGiven', w.given],
-    ['reportDone', w.done],
-    ['reportOnTime', rate(w.onTime)],
-    ['reportLateCount', w.late.length, w.late.length > 0],
-    ['reportRequests', `${w.requests} / ${w.answered}`],
-    ['reportSummons', w.summons],
-    ['reportSummonAnswer', span(w.summonAnswer)],
-    ['reportFolders', `${w.foldersReceived} / ${w.foldersSigned}`],
-    ['reportSignTime', span(w.signTime)],
+    ["reportAppointments", w.held],
+    ["reportVip", w.vip],
+    ["reportVisitors", w.visitors],
+    ["reportWait", span(w.wait)],
+    ["reportMeetingsHeld", w.meetings.length],
+    ["reportDecisions", w.decisions],
+    ["reportGiven", w.given],
+    ["reportDone", w.done],
+    ["reportOnTime", rate(w.onTime)],
+    ["reportLateCount", w.late.length, w.late.length > 0],
+    ["reportRequests", `${w.requests} / ${w.answered}`],
+    ["reportSummons", w.summons],
+    ["reportSummonAnswer", span(w.summonAnswer)],
+    ["reportFolders", `${w.foldersReceived} / ${w.foldersSigned}`],
+    ["reportSignTime", span(w.signTime)],
   ];
   const range = { from: date(w.from), to: date(w.to) };
-  const officeKey = office === 'sg' ? 'wallOfficeSg' : 'wallOfficeMinister';
+  const officeKey = office === "sg" ? "wallOfficeSg" : "wallOfficeMinister";
   return (
     <article className="report" lang="fr" dir="ltr">
       <header>
@@ -188,22 +194,22 @@ function Report({ week: w }: { week: Week }) {
           <Ar>{s.ministryAr}</Ar>
         </p>
         <h2>
-          <span>{fr('reportTitle')}</span>
-          <Ar>{ar('reportTitle')}</Ar>
+          <span>{fr("reportTitle")}</span>
+          <Ar>{ar("reportTitle")}</Ar>
         </h2>
         <p>
           <span>
-            {fr(officeKey)} · {fr('reportWeek', range)}
+            {fr(officeKey)} · {fr("reportWeek", range)}
           </span>
           <Ar>
-            {ar(officeKey)} · {ar('reportWeek', range)}
+            {ar(officeKey)} · {ar("reportWeek", range)}
           </Ar>
         </p>
       </header>
       <Title k="reportKeyFigures" />
       <dl>
         {figures.map(([k, v, alert]) => (
-          <div key={k} className={alert ? 'alert' : undefined}>
+          <div key={k} className={alert ? "bad" : undefined}>
             <dt>
               <span>{fr(k)}</span>
               <Ar>{ar(k)}</Ar>
@@ -214,7 +220,12 @@ function Report({ week: w }: { week: Week }) {
       </dl>
       <Title k="reportWeekMeetings" />
       <Table
-        heads={['reportColDate', 'reportColSubject', 'reportColPeople', 'reportColDecisions']}
+        heads={[
+          "reportColDate",
+          "reportColSubject",
+          "reportColPeople",
+          "reportColDecisions",
+        ]}
         rows={w.meetings.map((m) => [
           dateTime(m.start),
           m.title,
@@ -224,13 +235,18 @@ function Report({ week: w }: { week: Week }) {
       />
       <Title k="reportLate" />
       <Table
-        heads={['reportColSubject', 'reportColOwner', 'reportColDue', 'reportColLate']}
+        heads={[
+          "reportColSubject",
+          "reportColOwner",
+          "reportColDue",
+          "reportColLate",
+        ]}
         rows={w.late.map((i) => [
-          i.title || fr('voiceInstruction'),
+          i.title || fr("voiceInstruction"),
           i.toName,
           date(i.dueAt!),
           <b key="late" className="alert">
-            {fr('reportDays', { days: daysSince(i.dueAt!, w.to) })}
+            {fr("reportDays", { days: daysSince(i.dueAt!, w.to) })}
           </b>,
         ])}
       />
@@ -238,13 +254,18 @@ function Report({ week: w }: { week: Week }) {
         <>
           <Title k="reportOldFolders" />
           <Table
-            heads={['reportColSubject', 'reportColOwner', 'reportColDate', 'reportColLate']}
+            heads={[
+              "reportColSubject",
+              "reportColOwner",
+              "reportColDate",
+              "reportColLate",
+            ]}
             rows={w.oldFolders.map((f) => [
               f.subject,
               f.fromNameFr,
               date(f.receivedAt),
               <b key="late" className="alert">
-                {fr('reportDays', { days: daysSince(f.receivedAt, w.to) })}
+                {fr("reportDays", { days: daysSince(f.receivedAt, w.to) })}
               </b>,
             ])}
           />
@@ -252,17 +273,24 @@ function Report({ week: w }: { week: Week }) {
       )}
       <Title k="reportUpcoming" />
       <Table
-        heads={['reportColDate', 'reportColVisitor', 'reportColCategory', 'reportColSubject']}
+        heads={[
+          "reportColDate",
+          "reportColVisitor",
+          "reportColCategory",
+          "reportColSubject",
+        ]}
         rows={w.upcoming.map((a) => [
           dateTime(a.start),
           a.visitorName,
-          isVisit(a) ? a.categoryDetail || (cats.get(a.categoryId)?.nameFr ?? '') : fr(kinds[a.kind!][0]),
-          a.subject ?? a.notes ?? '',
+          isVisit(a)
+            ? a.categoryDetail || (cats.get(a.categoryId)?.nameFr ?? "")
+            : fr(kinds[a.kind!][0]),
+          a.subject ?? a.notes ?? "",
         ])}
       />
       <footer>
-        <span>{fr('reportFooter', { date: dateTime(w.to) })}</span>
-        <Ar>{ar('reportFooter', { date: dateTime(w.to) })}</Ar>
+        <span>{fr("reportFooter", { date: dateTime(w.to) })}</span>
+        <Ar>{ar("reportFooter", { date: dateTime(w.to) })}</Ar>
       </footer>
     </article>
   );

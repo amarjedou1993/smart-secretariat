@@ -1,11 +1,22 @@
-import { CalendarDotsIcon, CheckIcon, WarningIcon } from '../../ui/icons';
-import { useState } from 'react';
-import { useNow } from '../../app/clock';
-import { useAppointments, useModules, useSettings, useVisitorCategories } from '../../app/data';
-import { useUpcoming } from '../../app/entrusted';
-import { useSession } from '../../app/session';
-import { type Appointment, endOf, type EventKind, eventKinds, type OfficeId } from '../../data/models';
-import { useI18n } from '../../i18n';
+import { WarningIcon } from "../../ui/icons";
+import { useState } from "react";
+import { useNow } from "../../app/clock";
+import {
+  useAppointments,
+  useModules,
+  useSettings,
+  useVisitorCategories,
+} from "../../app/data";
+import { useUpcoming } from "../../app/entrusted";
+import { useSession } from "../../app/session";
+import {
+  type Appointment,
+  endOf,
+  type EventKind,
+  eventKinds,
+  type OfficeId,
+} from "../../data/models";
+import { useI18n } from "../../i18n";
 import {
   addMinutes,
   dateValue,
@@ -14,14 +25,23 @@ import {
   prayerClash,
   repeatDates,
   timeValue,
-} from '../../lib/time';
-import { Button, Chips, Dialog, Field, FieldGroup, SwitchRow, categoryIcon, useSubmit } from '../../ui/kit';
-import { CategoryDetail, kinds, SpeechSwitch, UrgencyChoice } from '../events';
-import { HolidayNote } from '../protocol';
-import { MomentField } from '../../ui/moment';
+} from "../../lib/time";
+import {
+  Button,
+  Chips,
+  Dialog,
+  Field,
+  FieldGroup,
+  SwitchRow,
+  categoryIcon,
+  useSubmit,
+} from "../../ui/kit";
+import { CategoryDetail, kinds, SpeechSwitch, UrgencyChoice } from "../events";
+import { HolidayNote } from "../protocol";
+import { MomentField } from "../../ui/moment";
 
 const durations = [15, 30, 45, 60, 90];
-type Every = 'none' | 'daily' | 'weekly';
+type Every = "none" | "daily" | "weekly";
 
 export interface AppointmentPreset {
   visitorName: string;
@@ -50,57 +70,76 @@ export function AppointmentEditor({
   const { api, office } = useSession();
   const settings = useSettings();
   const on = useModules();
-  const wall = on('wall');
+  const wall = on("wall");
   const now = useNow();
   const { list } = useVisitorCategories();
   const initial = a?.start ?? suggested ?? nextSlot(now);
-  const [name, setName] = useState(a?.visitorName ?? preset?.visitorName ?? '');
-  const [organisation, setOrganisation] = useState(a?.organisation ?? preset?.organisation ?? '');
-  const [categoryId, setCategory] = useState<string | null>(a?.categoryId ?? preset?.categoryId ?? null);
-  const [kind, setKind] = useState<EventKind>(a?.kind ?? (eventsFor ? 'mission' : 'visit'));
-  const [detail, setDetail] = useState(a?.categoryDetail ?? preset?.categoryDetail ?? '');
+  const [name, setName] = useState(a?.visitorName ?? preset?.visitorName ?? "");
+  const [organisation, setOrganisation] = useState(
+    a?.organisation ?? preset?.organisation ?? "",
+  );
+  const [categoryId, setCategory] = useState<string | null>(
+    a?.categoryId ?? preset?.categoryId ?? null,
+  );
+  const [kind, setKind] = useState<EventKind>(
+    a?.kind ?? (eventsFor ? "mission" : "visit"),
+  );
+  const [detail, setDetail] = useState(
+    a?.categoryDetail ?? preset?.categoryDetail ?? "",
+  );
   const [urgent, setUrgent] = useState(!!(a?.urgent ?? preset?.urgent));
   const [speechWanted, setSpeechWanted] = useState(!!a?.speechWanted);
-  const [notes, setNotes] = useState(a?.notes ?? '');
-  const visit = kind === 'visit';
-  const needsDetail = visit && !!list.find((c) => c.id === categoryId)?.needsDetail;
-  const [subject, setSubject] = useState(a?.subject ?? preset?.subject ?? '');
-  const [place, setPlace] = useState(a?.location ?? '');
+  const [notes, setNotes] = useState(a?.notes ?? "");
+  const visit = kind === "visit";
+  const needsDetail =
+    visit && !!list.find((c) => c.id === categoryId)?.needsDetail;
+  const [subject, setSubject] = useState(a?.subject ?? preset?.subject ?? "");
+  const [place, setPlace] = useState(a?.location ?? "");
   const [date, setDate] = useState(dateValue(initial));
   const [time, setTime] = useState(timeValue(initial));
   const [minutes, setMinutes] = useState(a?.minutes ?? 30);
   const [onWall, setOnWall] = useState(a?.onWall ?? false);
-  const [every, setEvery] = useState<Every>('none');
+  const [every, setEvery] = useState<Every>("none");
   const [times, setTimes] = useState(4);
   const [tried, setTried] = useState(false);
   const { busy, submit } = useSubmit(onClose);
 
   const start = fromValues(date, time);
   const starts = start ? repeatDates(start, every, times) : [];
-  const clash = starts.map((s) => prayerClash(s, minutes, settings)).find(Boolean);
+  const clash = starts
+    .map((s) => prayerClash(s, minutes, settings))
+    .find(Boolean);
   const own = useAppointments(start ?? now, 1, !eventsFor).data ?? [];
   const shared = useUpcoming(eventsFor ?? office).data ?? [];
   const taken = eventsFor
     ? shared
-    : own.filter((o) => o.status === 'scheduled').map((o) => ({ ...o, title: o.visitorName }));
+    : own
+        .filter((o) => o.status === "scheduled")
+        .map((o) => ({ ...o, title: o.visitorName }));
   const other =
-    start && taken.find((o) => o.id !== a?.id && o.start < addMinutes(start, minutes) && endOf(o) > start);
+    start &&
+    taken.find(
+      (o) =>
+        o.id !== a?.id &&
+        o.start < addMinutes(start, minutes) &&
+        endOf(o) > start,
+    );
   const whenError = !start
-    ? t('webErrTime')
+    ? t("webErrTime")
     : clash
-      ? t('errPrayerClash', { start: hm(clash.start), end: hm(clash.end) })
+      ? t("errPrayerClash", { start: hm(clash.start), end: hm(clash.end) })
       : undefined;
 
-  const speeches = on('speeches');
+  const speeches = on("speeches");
   const title = visit
     ? a
-      ? 'editAppointment'
+      ? "editAppointment"
       : preset
-        ? 'giveAppointment'
-        : 'newAppointment'
+        ? "giveAppointment"
+        : "newAppointment"
     : a
-      ? 'eventEdit'
-      : 'eventNew';
+      ? "eventEdit"
+      : "eventNew";
 
   const save = () => {
     setTried(true);
@@ -115,61 +154,71 @@ export function AppointmentEditor({
       urgent,
       speechWanted: speeches && speechWanted,
       // What belongs to the other kind is not kept by mistake.
-      organisation: visit ? organisation : '',
-      categoryId: (visit && categoryId) || '',
-      categoryDetail: needsDetail ? detail : '',
-      subject: visit ? subject : '',
-      notes: visit ? '' : notes,
+      organisation: visit ? organisation : "",
+      categoryId: (visit && categoryId) || "",
+      categoryDetail: needsDetail ? detail : "",
+      subject: visit ? subject : "",
+      notes: visit ? "" : notes,
       onWall: visit && onWall,
     };
     void submit(
-      () => (a ? api.editAppointment(a, draft) : api.createAppointments(draft, starts)),
-      starts.length > 1 ? t('repeatCreated', { n: starts.length }) : t('saved'),
+      () =>
+        a
+          ? api.editAppointment(a, draft)
+          : api.createAppointments(draft, starts),
+      starts.length > 1 ? t("repeatCreated", { n: starts.length }) : t("saved"),
     );
   };
 
   return (
     <Dialog
-      icon={CalendarDotsIcon}
-      tone="agenda"
       title={t(title)}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button icon={CheckIcon} busy={busy} onClick={save}>
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} onClick={save}>
+          {t("save")}
+        </Button>
       }
     >
       <div className="form">
         {!preset && (
           <Chips
-            label={t('kindLabel')}
+            label={t("kindLabel")}
             value={kind}
             onChange={(k) => {
               setKind(k);
-              if (k !== 'visit') setEvery('none');
+              if (k !== "visit") setEvery("none");
             }}
             options={eventKinds
-              .filter((k) => k !== 'visit' || !eventsFor)
-              .map((k) => ({ value: k, label: t(kinds[k][0]), icon: kinds[k][1] }))}
+              .filter((k) => k !== "visit" || !eventsFor)
+              .map((k) => ({
+                value: k,
+                label: t(kinds[k][0]),
+                icon: kinds[k][1],
+              }))}
           />
         )}
         <Field
-          label={t(visit ? 'visitorNameLabel' : 'eventTitleLabel')}
+          label={t(visit ? "visitorNameLabel" : "eventTitleLabel")}
           maxLength={120}
           autoComplete="off"
           value={name}
           onChange={setName}
-          error={tried && !name.trim() ? t(visit ? 'errVisitorName' : 'errEventTitle') : undefined}
+          error={
+            tried && !name.trim()
+              ? t(visit ? "errVisitorName" : "errEventTitle")
+              : undefined
+          }
         />
-        <MomentField label={t('meetingWhen')} date={date} onDate={setDate} time={time} onTime={setTime} />
+        <MomentField
+          label={t("meetingWhen")}
+          date={date}
+          onDate={setDate}
+          time={time}
+          onTime={setTime}
+        />
         <Chips
-          label={t('durationLabel')}
+          label={t("durationLabel")}
           value={minutes}
           onChange={setMinutes}
           options={[...new Set([...durations, minutes])]
@@ -187,56 +236,105 @@ export function AppointmentEditor({
           <p className="note tone-accent" role="status">
             <WarningIcon size={18} aria-hidden />
             {other.title === undefined
-              ? t('agendaConflictBusy', { time: range(other.start, endOf(other)) })
-              : t('agendaConflict', { name: other.title, time: range(other.start, endOf(other)) })}
+              ? t("agendaConflictBusy", {
+                  time: range(other.start, endOf(other)),
+                })
+              : t("agendaConflict", {
+                  name: other.title,
+                  time: range(other.start, endOf(other)),
+                })}
           </p>
         )}
         <UrgencyChoice urgent={urgent} onChange={setUrgent} />
         {visit && (
           <>
             <Chips
-              label={t('visitorCategoryLabel')}
+              label={t("visitorCategoryLabel")}
               value={categoryId}
               onChange={setCategory}
-              error={tried && !categoryId ? t('chooseCategory') : undefined}
-              options={list.map((c) => ({ value: c.id, label: pick(c.nameFr, c.nameAr), icon: categoryIcon(c) }))}
+              error={tried && !categoryId ? t("chooseCategory") : undefined}
+              options={list.map((c) => ({
+                value: c.id,
+                label: pick(c.nameFr, c.nameAr),
+                icon: categoryIcon(c),
+              }))}
             />
-            {needsDetail && <CategoryDetail value={detail} onChange={setDetail} />}
+            {needsDetail && (
+              <CategoryDetail value={detail} onChange={setDetail} />
+            )}
           </>
         )}
         <FieldGroup>
           {visit && (
             <>
-              <Field label={t('organisationLabel')} maxLength={120} autoComplete="off" value={organisation} onChange={setOrganisation} />
-              <Field label={t('subjectLabel')} maxLength={200} autoComplete="off" value={subject} onChange={setSubject} />
+              <Field
+                label={t("organisationLabel")}
+                maxLength={120}
+                autoComplete="off"
+                value={organisation}
+                onChange={setOrganisation}
+              />
+              <Field
+                label={t("subjectLabel")}
+                maxLength={200}
+                autoComplete="off"
+                value={subject}
+                onChange={setSubject}
+              />
             </>
           )}
-          <Field label={t('locationLabel')} maxLength={120} autoComplete="off" value={place} onChange={setPlace} />
+          <Field
+            label={t("locationLabel")}
+            maxLength={120}
+            autoComplete="off"
+            value={place}
+            onChange={setPlace}
+          />
         </FieldGroup>
-        {!visit && <Field multiline label={t('eventNotesLabel')} maxLength={1000} value={notes} onChange={setNotes} />}
-        {speeches && <SpeechSwitch on={speechWanted} onChange={setSpeechWanted} />}
+        {!visit && (
+          <Field
+            multiline
+            label={t("eventNotesLabel")}
+            maxLength={1000}
+            value={notes}
+            onChange={setNotes}
+          />
+        )}
+        {speeches && (
+          <SpeechSwitch on={speechWanted} onChange={setSpeechWanted} />
+        )}
         {!a && visit && (
           <Chips
-            label={t('repeatLabel')}
+            label={t("repeatLabel")}
             value={every}
             onChange={setEvery}
             options={[
-              { value: 'none', label: t('repeatNone') },
-              { value: 'daily', label: t('repeatDaily') },
-              { value: 'weekly', label: t('repeatWeekly') },
+              { value: "none", label: t("repeatNone") },
+              { value: "daily", label: t("repeatDaily") },
+              { value: "weekly", label: t("repeatWeekly") },
             ]}
           />
         )}
-        {every !== 'none' && (
+        {every !== "none" && (
           <Chips
             hideLabel
-            label={t('repeatLabel')}
+            label={t("repeatLabel")}
             value={times}
             onChange={setTimes}
-            options={[2, 4, 8, 12].map((n) => ({ value: n, label: t('repeatTimes', { n }) }))}
+            options={[2, 4, 8, 12].map((n) => ({
+              value: n,
+              label: t("repeatTimes", { n }),
+            }))}
           />
         )}
-        {wall && visit && <SwitchRow label={t('wallShow')} hint={t('wallShowHint')} on={onWall} onChange={setOnWall} />}
+        {wall && visit && (
+          <SwitchRow
+            label={t("wallShow")}
+            hint={t("wallShowHint")}
+            on={onWall}
+            onChange={setOnWall}
+          />
+        )}
       </div>
     </Dialog>
   );

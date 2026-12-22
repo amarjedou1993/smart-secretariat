@@ -1,16 +1,23 @@
-import { HeadsetIcon, PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon, ClockIcon } from '../ui/icons';
-import { useEffect } from 'react';
-import { useCallEngine } from '../app/calls';
-import { useNow } from '../app/clock';
-import { markCallsSeen, useCalls, useModules, usePeople } from '../app/data';
-import { useUser } from '../app/session';
-import { deskLine, isMissedBy, lineOf } from '../data/lines';
-import type { VoiceCall } from '../data/models';
-import { useI18n } from '../i18n';
-import { addDays, sameDay } from '../lib/time';
-import { Empty, Loaded, Portrait, BoxTitle } from '../ui/kit';
-import { PageHeader } from '../ui/tools';
-import { clockOf, useLines } from './calls';
+import {
+  HeadsetIcon,
+  PhoneIcon,
+  PhoneIncomingIcon,
+  PhoneOutgoingIcon,
+  PhoneSlashIcon,
+  ClockIcon,
+} from "../ui/icons";
+import { useEffect } from "react";
+import { useCallEngine } from "../app/calls";
+import { useNow } from "../app/clock";
+import { markCallsSeen, useCalls, useModules, usePeople } from "../app/data";
+import { useUser } from "../app/session";
+import { deskLine, isMissedBy, lineOf } from "../data/lines";
+import type { VoiceCall } from "../data/models";
+import { useI18n } from "../i18n";
+import { addDays, sameDay } from "../lib/time";
+import { Empty, Loaded, Portrait, BoxTitle } from "../ui/kit";
+import { PageHeader } from "../ui/tools";
+import { clockOf, useLines } from "./calls";
 
 /** The cabinet's lines in one tap, and the calls of the week. */
 export function CallsPage() {
@@ -26,63 +33,75 @@ export function CallsPage() {
   useEffect(() => markCallsSeen(user.uid, last), [user.uid, last]);
   const head = (role: string) => people.find((p) => p.role === role)?.id;
   const quick = [
-    head('minister'),
-    on('sgOffice') && head('secretaryGeneral'),
-    deskLine('minister'),
-    on('sgOffice') && deskLine('sg'),
+    head("minister"),
+    on("sgOffice") && head("secretaryGeneral"),
+    deskLine("minister"),
+    on("sgOffice") && deskLine("sg"),
   ].filter((l): l is string => !!l && l !== lineOf(user));
   return (
     <>
-      <PageHeader back title={t('navCalls')} subtitle={t('callsSubtitle')} />
-      <section className="box contacts">
+      <PageHeader back title={t("navCalls")} subtitle={t("callsSubtitle")} />
+      <section className="part">
         <div className="box-head">
-          <BoxTitle icon={PhoneIcon} tone="people">{t('callsQuick')}</BoxTitle>
+          <BoxTitle icon={PhoneIcon} tone="people">
+            {t("callsQuick")}
+          </BoxTitle>
         </div>
-        <ul>
-          {quick.map((line) => {
-            const l = lines(line, '');
-            return (
-              <li key={line} className="contact-row">
-                <button
-                  type="button"
-                  aria-label={`${t('callAction')} · ${l.name}`}
-                  aria-disabled={!!state}
-                  onClick={() => void engine.start(line, l.name)}
-                >
-                  <Portrait person={l.person} name={l.name} icon={HeadsetIcon} />
-                  <span>
-                    <b dir="auto">{l.name}</b>
+        <div className="box contacts">
+          <ul>
+            {quick.map((line) => {
+              const l = lines(line, "");
+              return (
+                <li key={line} className="contact-row">
+                  <button
+                    type="button"
+                    aria-label={`${t("callAction")} · ${l.name}`}
+                    aria-disabled={!!state}
+                    onClick={() => void engine.start(line, l.name)}
+                  >
+                    <Portrait
+                      person={l.person}
+                      name={l.name}
+                      icon={HeadsetIcon}
+                    />
+                    <span>
+                      <b dir="auto">{l.name}</b>
+                    </span>
+                  </button>
+                  <span className="call-round" aria-hidden>
+                    <span>
+                      <PhoneIcon size={18} weight="fill" />
+                    </span>
                   </span>
-                </button>
-                <span className="call-round" aria-hidden>
-                  <span>
-                    <PhoneIcon size={18} weight="fill" />
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="muted panel-hint">{t('callsHint')}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <p className="muted panel-hint">{t("callsHint")}</p>
       </section>
-      <section className="box">
+      <section className="part">
         <div className="box-head">
-          <BoxTitle icon={ClockIcon} tone="progress">{t('callsRecent')}</BoxTitle>
+          <BoxTitle icon={ClockIcon} tone="progress">
+            {t("callsRecent")}
+          </BoxTitle>
           <span className="count">{live.data?.length ?? 0}</span>
         </div>
-        <Loaded live={live}>
-          {(calls) =>
-            calls.length ? (
-              <ul className="inner rows">
-                {calls.map((c) => (
-                  <CallRow key={c.id} call={c} />
-                ))}
-              </ul>
-            ) : (
-              <Empty icon={PhoneIcon}>{t('callsEmpty')}</Empty>
-            )
-          }
-        </Loaded>
+        <div className="box">
+          <Loaded live={live}>
+            {(calls) =>
+              calls.length ? (
+                <ul className="inner rows">
+                  {calls.map((c) => (
+                    <CallRow key={c.id} call={c} />
+                  ))}
+                </ul>
+              ) : (
+                <Empty icon={PhoneIcon}>{t("callsEmpty")}</Empty>
+              )
+            }
+          </Loaded>
+        </div>
       </section>
     </>
   );
@@ -97,40 +116,63 @@ function CallRow({ call: c }: { call: VoiceCall }) {
   const line = incoming ? c.fromLine : c.toLine;
   const other = useLines()(line, incoming ? c.fromName : c.toName);
   const missed = isMissedBy(c, user);
-  const I = missed ? PhoneSlashIcon : incoming ? PhoneIncomingIcon : PhoneOutgoingIcon;
+  const I = missed
+    ? PhoneSlashIcon
+    : incoming
+      ? PhoneIncomingIcon
+      : PhoneOutgoingIcon;
   const day = sameDay(c.createdAt, now)
-    ? t('today')
+    ? t("today")
     : sameDay(c.createdAt, addDays(now, -1))
-      ? t('webYesterday')
+      ? t("webYesterday")
       : longDay(c.createdAt);
-  const talked = c.answeredAt && c.endedAt ? clockOf(c.endedAt.getTime() - c.answeredAt.getTime()) : null;
+  const talked =
+    c.answeredAt && c.endedAt
+      ? clockOf(c.endedAt.getTime() - c.answeredAt.getTime())
+      : null;
   return (
     <li className="call-row">
-      <Portrait person={other.person} name={other.name} icon={other.person ? undefined : HeadsetIcon} />
+      <Portrait
+        person={other.person}
+        name={other.name}
+        icon={other.person ? undefined : HeadsetIcon}
+      />
       <div>
-        <b dir="auto" className={missed ? 'tone-urgent' : undefined}>
+        <b dir="auto" className={missed ? "tone-urgent" : undefined}>
           {other.name}
         </b>
         <small>
-          <I size={15} className={missed ? 'tone-urgent' : undefined} aria-hidden />
+          <I
+            size={15}
+            className={missed ? "tone-urgent" : undefined}
+            aria-hidden
+          />
           {[
-            t(missed ? 'callMissedShort' : incoming ? 'callIncomingShort' : 'callOutgoing'),
+            t(
+              missed
+                ? "callMissedShort"
+                : incoming
+                  ? "callIncomingShort"
+                  : "callOutgoing",
+            ),
             `${day} ${hm(c.createdAt)}`,
             talked,
           ]
             .filter(Boolean)
-            .join(' · ')}
+            .join(" · ")}
         </small>
       </div>
       <button
         type="button"
-        className="round call-back"
-        aria-label={`${t('callBack')} · ${other.name}`}
-        title={t('callBack')}
+        className="call-round"
+        aria-label={`${t("callBack")} · ${other.name}`}
+        title={t("callBack")}
         aria-disabled={!!state}
         onClick={() => void engine.start(line, other.name)}
       >
-        <PhoneIcon size={18} weight="fill" aria-hidden />
+        <span>
+          <PhoneIcon size={18} weight="fill" aria-hidden />
+        </span>
       </button>
     </li>
   );

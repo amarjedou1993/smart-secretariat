@@ -1,26 +1,35 @@
-import { DesktopIcon, DeviceTabletIcon } from '../../ui/icons';
-import { useState } from 'react';
-import { usePeople } from '../../app/data';
-import { useSession } from '../../app/session';
-import type { AccountDraft } from '../../data/api';
-import { isWeakPin } from '../../data/clientAdmin';
-import type { Account, AccountKind, Role } from '../../data/models';
-import { useI18n } from '../../i18n';
-import { Button, Dialog, Field, FieldGroup, Portrait, Segmented } from '../../ui/kit';
-import { CodeDialog } from './AccountKeys';
-import { useRoleOptions } from './AccountsPage';
-import { Select } from '../../ui/select';
+import { DesktopIcon, DeviceTabletIcon } from "../../ui/icons";
+import { useState } from "react";
+import { usePeople } from "../../app/data";
+import { useSession } from "../../app/session";
+import type { AccountDraft } from "../../data/api";
+import { isWeakPin } from "../../data/clientAdmin";
+import type { Account, AccountKind, Role } from "../../data/models";
+import { useI18n } from "../../i18n";
+import {
+  Button,
+  Dialog,
+  Field,
+  FieldGroup,
+  Portrait,
+  Segmented,
+} from "../../ui/kit";
+import { CodeDialog } from "./AccountKeys";
+import { useRoleOptions } from "./AccountsPage";
+import { Select } from "../../ui/select";
 
 /** What the server may refuse, said plainly. */
 const refusals: Record<string, string> = {
-  'email-in-use': 'emailInUse',
-  'weak-password': 'weakPassword',
-  'weak-pin': 'webWeakPin',
-  'invalid-email': 'invalidEmail',
-  network: 'networkError',
+  "email-in-use": "emailInUse",
+  "weak-password": "weakPassword",
+  "weak-pin": "webWeakPin",
+  "invalid-email": "invalidEmail",
+  network: "networkError",
 };
 
-type Errors = Partial<Record<'person' | 'name' | 'email' | 'password' | 'pin' | 'all', string>>;
+type Errors = Partial<
+  Record<"person" | "name" | "email" | "password" | "pin" | "all", string>
+>;
 
 /** A tablet with its PIN, or a web account with an e-mail. */
 export function CreateAccount({ onClose }: { onClose: () => void }) {
@@ -28,17 +37,24 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
   const { api } = useSession();
   const roles = useRoleOptions();
   const people = usePeople().data ?? [];
-  const [kind, setKind] = useState<AccountKind>('device');
-  const [role, setRole] = useState<Role>('minister');
-  const [personId, setPersonId] = useState('');
-  const [text, setText] = useState({ name: '', email: '', password: '', pin: '' });
+  const [kind, setKind] = useState<AccountKind>("device");
+  const [role, setRole] = useState<Role>("minister");
+  const [personId, setPersonId] = useState("");
+  const [text, setText] = useState({
+    name: "",
+    email: "",
+    password: "",
+    pin: "",
+  });
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState<Account | null>(null);
-  const tablet = kind === 'device';
+  const tablet = kind === "device";
   // The hall's screen is nobody from the directory.
-  const nobody = role === 'wallScreen';
-  const person = nobody ? null : (people.find((p) => p.id === personId) ?? null);
+  const nobody = role === "wallScreen";
+  const person = nobody
+    ? null
+    : (people.find((p) => p.id === personId) ?? null);
 
   const type = (field: keyof typeof text) => (v: string) => {
     setText({ ...text, [field]: v });
@@ -47,20 +63,29 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
 
   async function save() {
     if (busy) return;
-    const name = nobody && !text.name.trim() ? t('roleWallScreen') : text.name.trim();
+    const name =
+      nobody && !text.name.trim() ? t("roleWallScreen") : text.name.trim();
     const wrong: Errors = tablet
       ? {
-          person: !person && !nobody ? 'errDevicePerson' : undefined,
-          pin: !/^\d{4}$/.test(text.pin) ? 'pinFormat' : isWeakPin(text.pin) ? 'webWeakPin' : undefined,
+          person: !person && !nobody ? "errDevicePerson" : undefined,
+          pin: !/^\d{4}$/.test(text.pin)
+            ? "pinFormat"
+            : isWeakPin(text.pin)
+              ? "webWeakPin"
+              : undefined,
         }
       : {
-          name: name ? undefined : 'errDisplayName',
+          name: name ? undefined : "errDisplayName",
           email: !text.email.trim()
-            ? 'errEmailEmpty'
+            ? "errEmailEmpty"
             : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.email.trim())
               ? undefined
-              : 'invalidEmail',
-          password: !text.password ? 'errPasswordEmpty' : text.password.length < api.minPassword ? 'weakPassword' : undefined,
+              : "invalidEmail",
+          password: !text.password
+            ? "errPasswordEmpty"
+            : text.password.length < api.minPassword
+              ? "weakPassword"
+              : undefined,
         };
     setErrors(wrong);
     if (Object.values(wrong).some(Boolean)) return;
@@ -69,9 +94,13 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
       const draft: AccountDraft = { kind, role, person, ...text, name };
       setMade(await api.createAccount(draft));
     } catch (e) {
-      const code = (e as { code?: string }).code ?? '';
-      const word = refusals[code] ?? 'accountFailed';
-      setErrors(code.startsWith('email') || code === 'invalid-email' ? { email: word } : { all: word });
+      const code = (e as { code?: string }).code ?? "";
+      const word = refusals[code] ?? "accountFailed";
+      setErrors(
+        code.startsWith("email") || code === "invalid-email"
+          ? { email: word }
+          : { all: word },
+      );
     } finally {
       setBusy(false);
     }
@@ -80,24 +109,17 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
   if (made) return <CodeDialog account={made} onClose={onClose} />;
 
   const err = (k: keyof Errors) => {
-    const word = errors[k] === 'weakPassword' ? 'webPasswordMin' : errors[k];
+    const word = errors[k] === "weakPassword" ? "webPasswordMin" : errors[k];
     return word && t(word, { n: api.minPassword });
   };
   return (
     <Dialog
-      icon={tablet ? DeviceTabletIcon : DesktopIcon}
-      tone="progress"
-      title={t('addAccount')}
+      title={t("addAccount")}
       onClose={onClose}
       foot={
-        <>
-          <Button kind="ghost" onClick={onClose}>
-            {t('cancel')}
-          </Button>
-          <Button busy={busy} type="submit" form="new-account">
-            {t('save')}
-          </Button>
-        </>
+        <Button busy={busy} type="submit" form="new-account">
+          {t("save")}
+        </Button>
       }
     >
       <form
@@ -111,26 +133,36 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
       >
         <Segmented
           wide
-          label={t('colType')}
+          label={t("colType")}
           value={kind}
           options={[
-            { value: 'device', label: t('accountKindDevice'), icon: DeviceTabletIcon },
-            { value: 'dashboard', label: t('accountKindDashboard'), icon: DesktopIcon },
+            {
+              value: "device",
+              label: t("accountKindDevice"),
+              icon: DeviceTabletIcon,
+            },
+            {
+              value: "dashboard",
+              label: t("accountKindDashboard"),
+              icon: DesktopIcon,
+            },
           ]}
           onChange={(k) => {
             setKind(k);
-            setRole(person?.role ?? (k === 'device' ? 'minister' : 'secretariat'));
+            setRole(
+              person?.role ?? (k === "device" ? "minister" : "secretariat"),
+            );
             setErrors({});
           }}
         />
         <FieldGroup>
           {!nobody && (
             <Select
-              label={t('personLabel')}
+              label={t("personLabel")}
               value={personId}
-              error={err('person')}
+              error={err("person")}
               options={[
-                ...(tablet ? [] : [{ value: '', label: t('noneOption') }]),
+                ...(tablet ? [] : [{ value: "", label: t("noneOption") }]),
                 ...people.map((p) => ({
                   value: p.id,
                   label: p.fullName,
@@ -149,37 +181,57 @@ export function CreateAccount({ onClose }: { onClose: () => void }) {
               }}
             />
           )}
-          <Select label={t('roleLabel')} value={role} options={roles} onChange={setRole} />
+          <Select
+            label={t("roleLabel")}
+            value={role}
+            options={roles}
+            onChange={setRole}
+          />
         </FieldGroup>
         {tablet ? (
           <Field
-            label={t('pinLabel')}
+            label={t("pinLabel")}
             value={text.pin}
-            error={err('pin')}
+            error={err("pin")}
             type="password"
             inputMode="numeric"
             autoComplete="new-password"
             maxLength={4}
-            onChange={(v) => type('pin')(v.replace(/\D/g, ''))}
+            onChange={(v) => type("pin")(v.replace(/\D/g, ""))}
           />
         ) : (
           <FieldGroup>
-            <Field label={t('displayNameLabel')} value={text.name} error={err('name')} maxLength={80} autoComplete="off" onChange={type('name')} />
-            <Field label={t('emailLabel')} value={text.email} error={err('email')} type="email" maxLength={120} autoComplete="off" onChange={type('email')} />
             <Field
-              label={t('temporaryPasswordLabel')}
+              label={t("displayNameLabel")}
+              value={text.name}
+              error={err("name")}
+              maxLength={80}
+              autoComplete="off"
+              onChange={type("name")}
+            />
+            <Field
+              label={t("emailLabel")}
+              value={text.email}
+              error={err("email")}
+              type="email"
+              maxLength={120}
+              autoComplete="off"
+              onChange={type("email")}
+            />
+            <Field
+              label={t("temporaryPasswordLabel")}
               value={text.password}
-              error={err('password')}
+              error={err("password")}
               type="password"
               maxLength={128}
               autoComplete="new-password"
-              onChange={type('password')}
+              onChange={type("password")}
             />
           </FieldGroup>
         )}
         {errors.all && (
           <p className="err" role="alert">
-            {err('all')}
+            {err("all")}
           </p>
         )}
       </form>

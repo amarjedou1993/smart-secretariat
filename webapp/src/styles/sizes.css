@@ -28,7 +28,7 @@
 dialog:has(.menu-tiles) .dlg-body { display: grid; grid: auto-flow max-content / minmax(0, 1fr); gap: 14px; padding: 4px 16px calc(20px + env(safe-area-inset-bottom)); align-content: start; }
 dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
 .menu-tiles.nav { display: grid; grid-template-columns: minmax(0, 1fr); min-height: auto; gap: 14px; margin: 0; padding: 0; overflow: visible; }
-.menu-tiles section, .menu-tiles > ul { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-box); box-shadow: var(--shadow-card); padding: 12px 8px 8px; }
+.menu-tiles section, .menu-tiles > ul { background: var(--card); border: 1px solid var(--box-edge); border-radius: var(--r-box); padding: 12px 8px 8px; }
 .menu-tiles.nav .group-title { padding: 0 6px 10px; }
 .menu-tiles ul { margin: 0; gap: 8px; }
 .menu-tiles.nav a { min-height: 84px; font-size: 0.8125rem; }

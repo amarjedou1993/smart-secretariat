@@ -1,4 +1,4 @@
-import type { Icon } from '../../ui/glyph';
+import type { Icon } from "../../ui/glyph";
 import {
   AddressBookIcon,
   CalendarBlankIcon,
@@ -10,11 +10,11 @@ import {
   SignatureIcon,
   UsersFourIcon,
   UsersIcon,
-} from '../../ui/icons';
-import type { AuditArea, AuditEntry, Role } from '../../data/models';
-import { roleKey } from '../../data/roles';
-import { allWords, type I18n, useI18n } from '../../i18n';
-import { Tile } from '../../ui/kit';
+} from "../../ui/icons";
+import type { AuditArea, AuditEntry, Role } from "../../data/models";
+import { roleKey } from "../../data/roles";
+import { allWords, type I18n, useI18n } from "../../i18n";
+import { Tile } from "../../ui/kit";
 
 export const areaIcons: Record<AuditArea, Icon> = {
   agenda: CalendarBlankIcon,
@@ -39,8 +39,10 @@ export function auditVerb(e: AuditEntry, { t }: I18n) {
 }
 
 export function auditDetail(e: AuditEntry, { t }: I18n) {
-  if (!e.detail || e.action === 'accountCreated') return null;
-  return e.action === 'roleChanged' ? t(roleKey[e.detail as Role] ?? e.detail) : e.detail;
+  if (!e.detail || e.action === "accountCreated") return null;
+  return e.action === "roleChanged"
+    ? t(roleKey[e.detail as Role] ?? e.detail)
+    : e.detail;
 }
 
 export function LogRow({ entry: e }: { entry: AuditEntry }) {
@@ -53,11 +55,11 @@ export function LogRow({ entry: e }: { entry: AuditEntry }) {
       <p className="what">
         <b>
           <bdi>{e.actorName}</bdi>
-        </b>{' '}
+        </b>{" "}
         {auditVerb(e, i18n)}
         {about.map((x) => (
           <span key={x}>
-            {' · '}
+            {" · "}
             <bdi>{x}</bdi>
           </span>
         ))}

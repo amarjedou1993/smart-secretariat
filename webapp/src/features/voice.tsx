@@ -1,12 +1,23 @@
-import { MicrophoneIcon, PauseIcon, PlayIcon, StopIcon, TrashIcon } from '../ui/icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSession } from '../app/session';
-import type { VoiceNote } from '../data/api';
-import { type Instruction, recordingsOf } from '../data/models';
-import { useI18n } from '../i18n';
-import { maxRecordings, maxVoiceSeconds, record, type Recording } from '../lib/recorder';
-import { Button } from '../ui/kit';
-import { clockOf } from './calls';
+import {
+  MicrophoneIcon,
+  PauseIcon,
+  PlayIcon,
+  StopIcon,
+  TrashIcon,
+} from "../ui/icons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "../app/session";
+import type { VoiceNote } from "../data/api";
+import { type Instruction, recordingsOf } from "../data/models";
+import { useI18n } from "../i18n";
+import {
+  maxRecordings,
+  maxVoiceSeconds,
+  record,
+  type Recording,
+} from "../lib/recorder";
+import { Button } from "../ui/kit";
+import { clockOf } from "./calls";
 
 /** Bars across the live drawing: the last four seconds. */
 const liveBars = 40;
@@ -37,7 +48,9 @@ export function VoiceBox({
   large?: boolean;
 }) {
   const { t } = useI18n();
-  const [state, setState] = useState<'idle' | 'opening' | 'on' | 'refused'>('idle');
+  const [state, setState] = useState<"idle" | "opening" | "on" | "refused">(
+    "idle",
+  );
   const [levels, setLevels] = useState<number[]>([]);
   const [ms, setMs] = useState(0);
   const live = useRef<Recording | null>(null);
@@ -56,9 +69,9 @@ export function VoiceBox({
     try {
       taken = await r.stop();
     } catch (e) {
-      console.warn('voice', e);
+      console.warn("voice", e);
     }
-    setState('idle');
+    setState("idle");
     onRecording(false);
     if (taken) onChange([...notes, taken]);
   }, [notes, onChange, onRecording]);
@@ -68,18 +81,18 @@ export function VoiceBox({
   }, [stop]);
 
   const start = async () => {
-    if (live.current || state === 'opening') return;
+    if (live.current || state === "opening") return;
     const mine = ++turn.current;
     // The microphone must not hear what is being played.
     take(null);
     setDeleted(null);
-    setState('opening');
+    setState("opening");
     let r: Recording;
     try {
       r = await record();
     } catch (e) {
-      console.warn('voice', e);
-      if (mine === turn.current) setState('refused');
+      console.warn("voice", e);
+      if (mine === turn.current) setState("refused");
       return;
     }
     if (mine !== turn.current) return r.cancel();
@@ -87,7 +100,7 @@ export function VoiceBox({
     const since = Date.now();
     setLevels([]);
     setMs(0);
-    setState('on');
+    setState("on");
     onRecording(true);
     timer.current = setInterval(() => {
       setLevels((all) => [...all.slice(1 - liveBars), r.level()]);
@@ -107,8 +120,8 @@ export function VoiceBox({
     [],
   );
 
-  const on = state === 'on';
-  const opening = state === 'opening';
+  const on = state === "on";
+  const opening = state === "opening";
   const remove = (i: number) => {
     setDeleted([i, notes[i]]);
     onChange(notes.filter((_, n) => n !== i));
@@ -120,7 +133,13 @@ export function VoiceBox({
     onChange([...notes.slice(0, at), note, ...notes.slice(at)]);
   };
   const dot = (size: number) => (
-    <i className="voice-dot">{on ? <StopIcon size={size} weight="fill" aria-hidden /> : <MicrophoneIcon size={size} weight="fill" aria-hidden />}</i>
+    <i className="voice-dot">
+      {on ? (
+        <StopIcon size={size} weight="fill" aria-hidden />
+      ) : (
+        <MicrophoneIcon size={size} weight="fill" aria-hidden />
+      )}
+    </i>
   );
   const wave = (
     <span className="bars live" aria-hidden>
@@ -132,8 +151,8 @@ export function VoiceBox({
   const time = <time dir="ltr">{clockOf(ms)}</time>;
   const words = (
     <span>
-      <b>{t('voiceStart')}</b>
-      <small>{t('voiceStartHint')}</small>
+      <b>{t("voiceStart")}</b>
+      <small>{t("voiceStartHint")}</small>
     </span>
   );
   const big = large && !notes.length;
@@ -146,13 +165,19 @@ export function VoiceBox({
               <VoiceBar
                 number={notes.length > 1 ? i + 1 : undefined}
                 seconds={n.seconds}
-                load={async () => new Blob([n.data as BlobPart], { type: n.mime })}
+                load={async () =>
+                  new Blob([n.data as BlobPart], { type: n.mime })
+                }
               />
               <button
                 type="button"
                 className="dots"
-                aria-label={notes.length > 1 ? `${t('voiceDiscard')} (${i + 1})` : t('voiceDiscard')}
-                title={t('voiceDiscard')}
+                aria-label={
+                  notes.length > 1
+                    ? `${t("voiceDiscard")} (${i + 1})`
+                    : t("voiceDiscard")
+                }
+                title={t("voiceDiscard")}
                 disabled={on || opening}
                 onClick={() => remove(i)}
               >
@@ -164,17 +189,23 @@ export function VoiceBox({
       )}
       {deleted && (
         <p className="voice-undo" role="status">
-          {t('voiceDeleted')}{' '}
-          <button key={ids(deleted[1])} type="button" className="link" autoFocus onClick={restore}>
-            {t('undo')}
+          {t("voiceDeleted")}{" "}
+          <button
+            key={ids(deleted[1])}
+            type="button"
+            className="link"
+            autoFocus
+            onClick={restore}
+          >
+            {t("undo")}
           </button>
         </p>
       )}
       {on || !notes.length ? (
         <button
           type="button"
-          className={`voice ${big ? 'big' : 'inner'} ${on ? 'on' : ''}`}
-          aria-label={on ? t('voiceStop') : undefined}
+          className={`voice ${big ? "big" : "inner"} ${on ? "on" : ""}`}
+          aria-label={on ? t("voiceStop") : undefined}
           aria-busy={opening || undefined}
           onClick={() => void (on ? stop() : start())}
         >
@@ -190,14 +221,20 @@ export function VoiceBox({
         </button>
       ) : (
         notes.length < maxRecordings && (
-          <Button kind="ghost" wide icon={MicrophoneIcon} busy={opening} onClick={() => void start()}>
-            {t('voiceAdd')}
+          <Button
+            kind="ghost"
+            wide
+            icon={MicrophoneIcon}
+            busy={opening}
+            onClick={() => void start()}
+          >
+            {t("voiceAdd")}
           </Button>
         )
       )}
-      {state === 'refused' && (
+      {state === "refused" && (
         <p className="err" role="alert">
-          {t('webMicRefused')}
+          {t("webMicRefused")}
         </p>
       )}
     </div>
@@ -215,7 +252,8 @@ const ids = (n: VoiceNote) => {
 /** A calm drawing of a voice: decorative, the real levels are not stored. */
 const shape = (seed: number, n = 48) =>
   Array.from({ length: n }, (_, i) => {
-    const noise = Math.abs(Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453) % 1;
+    const noise =
+      Math.abs(Math.sin((i + 1) * 12.9898 + seed * 78.233) * 43758.5453) % 1;
     return 0.2 + 0.35 * Math.abs(Math.sin(i * 0.55 + seed)) + 0.45 * noise;
   });
 
@@ -231,14 +269,16 @@ export function VoiceBar({
   load: () => Promise<Blob>;
 }) {
   const { t } = useI18n();
-  const [state, setState] = useState<'idle' | 'loading' | 'playing' | 'paused' | 'failed'>('idle');
+  const [state, setState] = useState<
+    "idle" | "loading" | "playing" | "paused" | "failed"
+  >("idle");
   const [at, setAt] = useState(0);
   const player = useRef<HTMLAudioElement | null>(null);
   const gone = useRef(false);
   const turn = useRef({
     pause: () => {
       player.current?.pause();
-      setState((s) => (s === 'playing' ? 'paused' : s));
+      setState((s) => (s === "playing" ? "paused" : s));
     },
   });
   useEffect(() => {
@@ -256,69 +296,83 @@ export function VoiceBar({
   }, []);
 
   const tap = async () => {
-    if (state === 'loading') return;
-    if (state === 'playing') {
+    if (state === "loading") return;
+    if (state === "playing") {
       player.current?.pause();
-      return setState('paused');
+      return setState("paused");
     }
     take(turn.current);
     try {
       if (!player.current) {
-        setState('loading');
+        setState("loading");
         const blob = await load();
         if (gone.current) return;
         // Something else was started while it loaded.
-        if (heard !== turn.current) return setState('idle');
+        if (heard !== turn.current) return setState("idle");
         const p = new Audio(URL.createObjectURL(blob));
-        p.addEventListener('timeupdate', () => setAt(p.currentTime));
-        p.addEventListener('ended', () => {
+        p.addEventListener("timeupdate", () => setAt(p.currentTime));
+        p.addEventListener("ended", () => {
           setAt(0);
-          setState('idle');
+          setState("idle");
         });
         player.current = p;
       }
       await player.current.play();
-      if (!gone.current) setState('playing');
+      if (!gone.current) setState("playing");
     } catch (e) {
-      console.warn('voice', e);
+      console.warn("voice", e);
       if (gone.current) return;
       if (player.current) URL.revokeObjectURL(player.current.src);
       player.current = null;
-      setState('failed');
+      setState("failed");
     }
   };
-  const playing = state === 'playing';
+  const playing = state === "playing";
   const bars = shape(seconds + (number ?? 0));
   const reached = (at / Math.max(1, seconds)) * bars.length;
   return (
     <button
       type="button"
       className="voice-bar"
-      aria-label={`${number ? `${t('voiceNumber', { n: number })}, ` : ''}${t(playing ? 'voicePause' : 'voiceListen')}, ${clockOf(seconds * 1000)}`}
-      aria-busy={state === 'loading' || undefined}
+      aria-label={`${number ? `${t("voiceNumber", { n: number })}, ` : ""}${t(playing ? "voicePause" : "voiceListen")}, ${clockOf(seconds * 1000)}`}
+      aria-busy={state === "loading" || undefined}
       onClick={() => void tap()}
     >
       <i className="voice-dot small">
-        {playing ? <PauseIcon size={18} weight="fill" aria-hidden /> : <PlayIcon size={18} weight="fill" aria-hidden />}
+        {playing ? (
+          <PauseIcon size={18} weight="fill" aria-hidden />
+        ) : (
+          <PlayIcon size={18} weight="fill" aria-hidden />
+        )}
       </i>
-      {state === 'failed' ? (
+      {state === "failed" ? (
         <span className="err" role="alert">
-          {t('voiceFailed')}
+          {t("voiceFailed")}
         </span>
       ) : (
         <span className="bars" aria-hidden>
           {bars.map((v, i) => (
-            <i key={i} className={i < reached ? 'heard' : ''} style={{ height: `${v * 100}%` }} />
+            <i
+              key={i}
+              className={i < reached ? "heard" : ""}
+              style={{ height: `${v * 100}%` }}
+            />
           ))}
         </span>
       )}
-      <time dir="ltr">{clockOf((playing || state === 'paused' ? at : seconds) * 1000)}</time>
+      <time dir="ltr">
+        {clockOf((playing || state === "paused" ? at : seconds) * 1000)}
+      </time>
     </button>
   );
 }
 
 /** The recordings of an instruction that was sent. */
-export function InstructionVoice({ instruction }: { instruction: Instruction }) {
+export function InstructionVoice({
+  instruction,
+}: {
+  instruction: Instruction;
+}) {
   const { api } = useSession();
   const all = recordingsOf(instruction);
   if (!all.length) return null;
@@ -326,7 +380,11 @@ export function InstructionVoice({ instruction }: { instruction: Instruction }) 
     <ul className="box voice-list sent">
       {all.map((r, i) => (
         <li key={r.file}>
-          <VoiceBar number={all.length > 1 ? i + 1 : undefined} seconds={r.seconds} load={() => api.readFile(r.file)} />
+          <VoiceBar
+            number={all.length > 1 ? i + 1 : undefined}
+            seconds={r.seconds}
+            load={() => api.readFile(r.file)}
+          />
         </li>
       ))}
     </ul>
