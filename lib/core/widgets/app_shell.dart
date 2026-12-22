@@ -2170,7 +2170,9 @@ class SearchField extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(
         // Beside a switch, on the one line of a phone on its side.
-        maxWidth: width.isFinite && isLowScreen(context) ? 200 : width,
+        maxWidth: width.isFinite && isLowScreen(context) && width > 280
+            ? 280
+            : width,
       ),
       // Apple's search field: a capsule 44 high, white with a hairline on
       // the grey page, grey on a white sheet, never a shadow.
@@ -2398,7 +2400,11 @@ class _TableFrameState extends State<TableFrame> {
           ),
         );
         return low
-            ? SingleChildScrollView(child: table)
+            ? SingleChildScrollView(
+                // The last row and the pages clear the tab bar.
+                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                child: table,
+              )
             : Align(alignment: Alignment.topCenter, child: table);
       },
     );

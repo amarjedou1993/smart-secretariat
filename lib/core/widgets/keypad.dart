@@ -42,7 +42,12 @@ class PadKey extends StatelessWidget {
             dimension: size,
             // Air around the letters, so the disc never cuts them.
             child: Padding(
-              padding: EdgeInsets.all(size * .12),
+              padding: EdgeInsets.fromLTRB(
+                size * .12,
+                size * .08,
+                size * .12,
+                size * .18,
+              ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(

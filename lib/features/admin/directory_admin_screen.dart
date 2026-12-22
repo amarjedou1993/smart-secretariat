@@ -87,7 +87,8 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
           SearchField(
             controller: _search,
             hint: l.filterSearchPeople,
-            width: 340,
+            // Beside the switch, on the one line of a phone on its side.
+            width: isLowScreen(context) ? 160 : 340,
             onChanged: (_) => setState(() {}),
           ),
         if (_tab == 0)

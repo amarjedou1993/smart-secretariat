@@ -100,7 +100,11 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
         : null;
 
     final low = isLowScreen(context);
-    final size = low ? 50.0 : 72.0;
+    // The keys shrink on a short phone, so the green one stays above the tab
+    // bar: what is left under the number and the names, shared by five rows.
+    final media = MediaQuery.of(context);
+    final room = media.size.height - media.viewPadding.vertical;
+    final size = low ? 50.0 : ((room - 440) / 5).clamp(56.0, 72.0);
     final gap = low ? Space.s : Space.sm;
 
     final number = SizedBox(
@@ -134,23 +138,26 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
             textAlign: TextAlign.center,
             style: text.bodyMedium?.copyWith(color: Palette.muted),
           )
-        : Wrap(
-            alignment: WrapAlignment.center,
-            spacing: Space.s,
-            children: [
-              for (final p in people3)
-                TextButton(
-                  onPressed: () => _call(p),
-                  child: Text(
-                    p.extension == null
-                        ? p.fullName
-                        : '${isolate(p.fullName)} · ${p.extension}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleSmall?.copyWith(color: Palette.link),
+        // One line that slides, so the keys never move under the finger.
+        : SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final p in people3)
+                  TextButton(
+                    onPressed: () => _call(p),
+                    child: Text(
+                      p.extension == null
+                          ? p.fullName
+                          : '${isolate(p.fullName)} · ${p.extension}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall?.copyWith(color: Palette.link),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           );
 
     Widget row(List<Widget> keys) => Row(
