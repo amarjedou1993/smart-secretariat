@@ -2,11 +2,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 
+export '../theme/scheme.dart' show BoxTone;
+
 /// How deep a widget sits in the boxed look: 0 on the page, 1 inside a
 /// box, 2 inside a box inside a box.
 class BoxLevel extends InheritedWidget {
-  const BoxLevel({super.key, required this.level, required super.child});
+  const BoxLevel({
+    super.key,
+    required this.level,
+    this.rows = false,
+    required super.child,
+  });
   final int level;
+
+  /// The box holds plain rows rather than cards (see [groupedRows]).
+  final bool rows;
 
   static int of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<BoxLevel>()?.level ?? 0;
@@ -16,7 +26,8 @@ class BoxLevel extends InheritedWidget {
       lookBoxed ? BoxLevel(level: of(context) + 1, child: child) : child;
 
   @override
-  bool updateShouldNotify(BoxLevel old) => old.level != level;
+  bool updateShouldNotify(BoxLevel old) =>
+      old.level != level || old.rows != rows;
 }
 
 /// True when this card sits inside a box (boxed look only).
@@ -33,10 +44,81 @@ TextStyle? boxTitleStyle(BuildContext context) {
   );
 }
 
+/// Phones show a box's list like Apple Mail / Settings: plain rows on the
+/// white box, split by hairlines, rather than grey boxes inside the box.
+bool groupedRows(BuildContext context) =>
+    lookBoxed &&
+    (context.dependOnInheritedWidgetOfExactType<BoxLevel>()?.rows ?? false) &&
+    MediaQuery.sizeOf(context).width < 600;
+
+/// Phones and tablets: a card inside a box is a small white card with its
+/// own edge and shade. Desktop windows keep the mockups' quiet grey.
+bool _liftedInner(BuildContext context) =>
+    isInnerBox(context) && MediaQuery.sizeOf(context).width < 1000;
+
+bool _frameless(BuildContext context) =>
+    tonedTitles(context) && !Scheme.current.isDark;
+
+Color _innerFill(BuildContext context) =>
+    _liftedInner(context) && !Scheme.current.isDark
+    ? Palette.card
+    : Palette.boxInner;
+
+/// The flat row look for an inner card on phones; a coloured edge (the
+/// current item, an urgent one) becomes a faint tint of that colour.
+BoxDecoration _rowDecoration(Color? edge) => BoxDecoration(
+  color: edge?.withValues(alpha: .07),
+  borderRadius: BorderRadius.circular(Radii.inner),
+);
+
+/// One item of a list inside a box. On phones a hairline (inset from the
+/// start, as in Apple Mail) splits it from the item before; elsewhere it
+/// keeps the usual gap below.
+class GroupedItem extends StatelessWidget {
+  const GroupedItem({
+    super.key,
+    required this.index,
+    required this.child,
+    this.gap = Space.m,
+    this.gapAbove = false,
+  });
+
+  final int index;
+  final Widget child;
+  final double gap;
+
+  /// The gap goes above every item but the first (lists that end flush).
+  final bool gapAbove;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!groupedRows(context)) {
+      return Padding(
+        padding: gapAbove
+            ? EdgeInsets.only(top: index == 0 ? 0 : gap)
+            : EdgeInsets.only(bottom: gap),
+        child: child,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (index > 0)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            child: Divider(height: 1, thickness: 1, color: Palette.border),
+          ),
+        child,
+      ],
+    );
+  }
+}
+
 /// Corner radius of a card at this place.
 double cardRadius(BuildContext context, [double fallback = Radii.card]) {
   if (!lookBoxed) return fallback;
-  return isInnerBox(context) ? Radii.inner : Radii.box;
+  if (isInnerBox(context)) return Radii.inner;
+  return tonedTitles(context) ? Radii.boxPhone : Radii.box;
 }
 
 /// The fill, edge and shadow of a card. In the boxed look a card on the
@@ -51,16 +133,24 @@ BoxDecoration cardDecoration(
 }) {
   if (lookBoxed) {
     final inner = isInnerBox(context);
+    if (groupedRows(context)) return _rowDecoration(borderColor);
     return BoxDecoration(
-      color: inner ? Palette.boxInner : Palette.boxOuter,
-      borderRadius: BorderRadius.circular(inner ? Radii.inner : Radii.box),
-      border: inner && borderColor == null
+      color: inner ? _innerFill(context) : Palette.boxOuter,
+      borderRadius: BorderRadius.circular(cardRadius(context)),
+      // Phones by day: the shade alone draws the box, as in the preview.
+      border:
+          borderColor == null &&
+              (inner ? !_liftedInner(context) : _frameless(context))
           ? null
           : Border.all(
               color: borderColor ?? Palette.stroke,
               width: borderWidth,
             ),
-      boxShadow: inner || !shadow ? null : Elevation.card,
+      boxShadow: !shadow
+          ? null
+          : inner
+          ? (_liftedInner(context) ? Elevation.inner : null)
+          : Elevation.card,
     );
   }
   return BoxDecoration(
@@ -84,7 +174,12 @@ class BoxSection extends StatelessWidget {
     required this.child,
     this.gap = Space.m,
     this.footer,
+    this.rows = false,
   });
+
+  /// The box holds a list of [GroupedItem]s: on phones they run edge to
+  /// edge in the box (their own padding is the inset), Apple-list style.
+  final bool rows;
 
   final Widget heading;
   final Widget child;
@@ -108,23 +203,27 @@ class BoxSection extends StatelessWidget {
     }
     final phone = MediaQuery.sizeOf(context).width < 600;
     final pad = phone ? Space.s : Space.m;
+    final flush = rows && phone;
     return DecoratedBox(
       decoration: cardDecoration(context),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(pad, pad + Space.xs, pad, pad),
+        padding: flush
+            ? const EdgeInsets.fromLTRB(0, Space.m, 0, Space.xs)
+            : EdgeInsets.fromLTRB(pad, pad + Space.xs, pad, pad),
         child: BoxLevel(
           level: BoxLevel.of(context) + 1,
+          rows: rows,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: Space.xs,
-                  end: Space.xs,
+                padding: EdgeInsetsDirectional.only(
+                  start: flush ? Space.m : Space.xs,
+                  end: flush ? Space.m : Space.xs,
                 ),
                 child: heading,
               ),
-              const SizedBox(height: Space.sm),
+              SizedBox(height: flush ? Space.xs : Space.sm),
               child,
               ?footer,
             ],
@@ -141,6 +240,18 @@ class BoxSection extends StatelessWidget {
 BoxDecoration boxed(BuildContext context, BoxDecoration d) {
   if (!lookBoxed) return d;
   final inner = isInnerBox(context);
+  final plainFill0 = d.gradient == null || d.gradient == Elevation.fill;
+  if (groupedRows(context)) {
+    final e = d.border is Border ? (d.border! as Border).top.color : null;
+    final plain = e == null || e == Palette.border || e == Palette.stroke;
+    return plainFill0
+        ? _rowDecoration(plain ? null : e)
+        : BoxDecoration(
+            gradient: d.gradient,
+            color: d.color,
+            borderRadius: BorderRadius.circular(Radii.inner),
+          );
+  }
   final plainFill = d.gradient == null || d.gradient == Elevation.fill;
   // Inside a box, a plain grey hairline is dropped (mockups: inner rows
   // have no frame); a coloured edge stays.
@@ -148,12 +259,215 @@ BoxDecoration boxed(BuildContext context, BoxDecoration d) {
   final plainEdge =
       edge == null || edge == Palette.border || edge == Palette.stroke;
   return BoxDecoration(
-    borderRadius: BorderRadius.circular(inner ? Radii.inner : Radii.box),
-    border: inner && plainEdge ? null : d.border,
+    borderRadius: BorderRadius.circular(cardRadius(context)),
+    border: inner && plainEdge
+        ? (_liftedInner(context) ? Border.all(color: Palette.border) : null)
+        : (plainEdge && _frameless(context) ? null : d.border),
     color: inner || plainFill
-        ? (inner ? Palette.boxInner : Palette.boxOuter)
+        ? (inner ? _innerFill(context) : Palette.boxOuter)
         : null,
     gradient: inner || plainFill ? null : d.gradient,
-    boxShadow: inner ? null : d.boxShadow,
+    boxShadow: inner
+        ? (_liftedInner(context) ? Elevation.inner : null)
+        : d.boxShadow,
   );
+}
+
+/// The coloured squircle of a subject, with its white icon.
+class ToneIcon extends StatelessWidget {
+  const ToneIcon(this.icon, this.tone, {super.key, this.size = 28});
+  final IconData icon;
+  final BoxTone tone;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: ShapeDecoration(
+      color: tone.fill,
+      shape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(size * .34),
+      ),
+    ),
+    child: Icon(icon, size: size * .6, color: BoxTone.onFill),
+  );
+}
+
+/// Title of a box in its subject's colour, with its icon: « Programme du
+/// jour » in red, « Attente » in teal. Phones only; see [tonedTitles].
+class ToneTitle extends StatelessWidget {
+  const ToneTitle({
+    super.key,
+    required this.label,
+    required this.tone,
+    required this.icon,
+    this.trailing,
+    this.small = false,
+  });
+  final String label;
+  final BoxTone tone;
+  final IconData icon;
+  final Widget? trailing;
+
+  /// For narrow tiles.
+  final bool small;
+
+  /// Narrow tiles shrink a long title a little rather than cut it.
+  Widget _fit(String label, {TextStyle? style}) => small
+      ? FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(label, maxLines: 1, style: style),
+        )
+      : Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: style);
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      ToneIcon(icon, tone, size: 22),
+      const SizedBox(width: Space.s),
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: _fit(
+            label,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontSize: small ? 13 : 14,
+              fontWeight: FontWeight.w700,
+              color: tone.ink,
+            ),
+          ),
+        ),
+      ),
+      if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
+    ],
+  );
+}
+
+/// True where boxes carry their subject's colour (phones).
+bool tonedTitles(BuildContext context) =>
+    lookBoxed && MediaQuery.sizeOf(context).width < 600;
+
+/// A small box with one big figure, that opens its page.
+class ToneTile extends StatelessWidget {
+  const ToneTile({
+    super.key,
+    required this.label,
+    required this.tone,
+    required this.icon,
+    required this.value,
+    this.unit,
+    this.detail,
+    this.side,
+    this.onTap,
+  });
+  final String label;
+  final BoxTone tone;
+  final IconData icon;
+  final int value;
+  final String? unit;
+
+  /// Under the figure.
+  final Widget? detail;
+
+  /// Beside the figure (a ring).
+  final Widget? side;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final figure = Text.rich(
+      TextSpan(
+        text: '$value',
+        style: text.displaySmall?.copyWith(
+          fontSize: 34,
+          height: 1.1,
+          fontWeight: FontWeight.w700,
+          color: Palette.text,
+        ),
+        children: [
+          if (unit != null)
+            TextSpan(
+              text: ' $unit',
+              style: text.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Palette.muted,
+              ),
+            ),
+        ],
+      ),
+    );
+    final box = Container(
+      padding: const EdgeInsets.all(Space.sm),
+      decoration: cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ToneTitle(label: label, tone: tone, icon: icon, small: true),
+          const SizedBox(height: Space.sm),
+          if (side == null) ...[
+            figure,
+            if (detail != null) ...[const SizedBox(height: Space.xs), detail!],
+          ] else
+            Row(
+              children: [
+                side!,
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [figure, ?detail],
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+    return onTap == null
+        ? box
+        : Semantics(
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: box,
+            ),
+          );
+  }
+}
+
+/// [ToneTile]s side by side at one height; two per row (or one) when large
+/// letters leave no room.
+class ToneTileRow extends StatelessWidget {
+  const ToneTileRow({super.key, required this.tiles, this.perRow = 2});
+  final List<Widget> tiles;
+  final int perRow;
+
+  @override
+  Widget build(BuildContext context) {
+    final big = MediaQuery.textScalerOf(context).scale(10) > 11.5;
+    final n = big ? 1 : perRow;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var r = 0; r < tiles.length; r += n) ...[
+          if (r > 0) const SizedBox(height: Space.sm),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = r; i < tiles.length && i < r + n; i++) ...[
+                  if (i > r) const SizedBox(width: Space.sm),
+                  Expanded(child: tiles[i]),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }

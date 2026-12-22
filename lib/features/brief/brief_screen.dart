@@ -484,10 +484,7 @@ class _FactTile extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(Space.m),
         // A soft grey tile, as in the mockups' figures box.
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.inner),
-          color: Palette.inner,
-        ),
+        decoration: cardDecoration(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

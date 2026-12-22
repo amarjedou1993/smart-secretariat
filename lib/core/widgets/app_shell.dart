@@ -442,6 +442,7 @@ class AppShell extends ConsumerWidget {
           body: SafeArea(
             left: false,
             child: _Page(
+              kicker: null,
               title: title,
               subtitle: subtitle,
               actions: actions,
@@ -465,7 +466,12 @@ class AppShell extends ConsumerWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               final wide = box.maxWidth >= 1000;
+              final group = dests
+                  .where((d) => d.path == location)
+                  .firstOrNull
+                  ?.group;
               final page = _Page(
+                kicker: group == null ? null : navGroupName(l, group),
                 title: title,
                 subtitle: subtitle,
                 actions: actions,
@@ -582,7 +588,15 @@ class PrincipalFullNav extends Notifier<bool> {
 /// « Tout afficher » / « Mode simple » for the minister and SG: one quiet
 /// row under the navigation.
 class ModeSwitchLink extends ConsumerWidget {
-  const ModeSwitchLink({super.key, this.compact = false, this.menu = false});
+  const ModeSwitchLink({
+    super.key,
+    this.compact = false,
+    this.menu = false,
+    this.onSwitched,
+  });
+
+  /// Called right after the switch (the phone menu closes itself).
+  final VoidCallback? onSwitched;
 
   /// Icon only (folded sidebar).
   final bool compact;
@@ -605,12 +619,13 @@ class ModeSwitchLink extends ConsumerWidget {
     void go() {
       HapticFeedback.selectionClick();
       ref.read(principalFullNavProvider.notifier).toggle();
+      onSwitched?.call();
     }
 
     if (menu) {
       return Padding(
         padding: const EdgeInsets.only(top: Space.s),
-        child: ModeSwitchLink(compact: compact),
+        child: ModeSwitchLink(compact: compact, onSwitched: onSwitched),
       );
     }
     if (compact) {
@@ -738,8 +753,126 @@ class _FrameScope extends InheritedWidget {
   bool updateShouldNotify(_FrameScope old) => old.wide != wide;
 }
 
+/// What the page is painted on (a shade deeper on phones).
+Color _pageColor(BuildContext context) =>
+    tonedTitles(context) ? Palette.pageDeep : Palette.page;
+
+/// Phones: back, tools and the page's main action on one line; under it a
+/// small kicker and the bold title, which has the whole width and so never
+/// breaks inside a word. On scroll all of it folds into the first line.
+class _PhoneHeader extends StatelessWidget {
+  const _PhoneHeader({
+    required this.kicker,
+    required this.title,
+    required this.folded,
+    required this.action,
+  });
+  final String? kicker;
+  final String title;
+  final bool folded;
+  final PillButton? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    const motion = Duration(milliseconds: 220);
+    Widget heading(double size, {int lines = 1}) => Text(
+      title,
+      maxLines: lines,
+      overflow: TextOverflow.ellipsis,
+      style: text.displaySmall?.copyWith(
+        fontSize: size,
+        height: 1.15,
+        fontWeight: FontWeight.w700,
+        letterSpacing: rtl ? null : -.6,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const _BackArrow(),
+            Expanded(
+              child: AnimatedOpacity(
+                duration: motion,
+                opacity: folded ? 1 : 0,
+                child: ExcludeSemantics(
+                  child: folded ? heading(18) : const SizedBox(height: 24),
+                ),
+              ),
+            ),
+            const HeaderTools(),
+            if (action != null) ...[
+              const SizedBox(width: Space.s),
+              Semantics(
+                button: true,
+                enabled: action!.onPressed != null,
+                label: action!.label,
+                excludeSemantics: true,
+                onTap: action!.onPressed,
+                child: Tooltip(
+                  message: action!.label,
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: Material(
+                      color: Palette.ink,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: action!.onPressed,
+                        child: IconTheme(
+                          data: IconThemeData(color: Palette.onInk, size: 20),
+                          child: Center(child: action!.icon),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        AnimatedSize(
+          duration: motion,
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: folded
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.xs,
+                    Space.sm,
+                    Space.xs,
+                    0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (kicker != null)
+                        Text(
+                          kicker!.toUpperCase(),
+                          style: text.labelMedium?.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: rtl ? 0 : .6,
+                            color: Palette.muted,
+                          ),
+                        ),
+                      Semantics(header: true, child: heading(32, lines: 2)),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 class _Page extends StatefulWidget {
   const _Page({
+    required this.kicker,
     required this.title,
     required this.subtitle,
     required this.actions,
@@ -748,6 +881,8 @@ class _Page extends StatefulWidget {
     required this.child,
   });
 
+  /// Phones: the small line above the title (« SUIVI »).
+  final String? kicker;
   final bool showHeader;
   final String title;
   final String? subtitle;
@@ -783,7 +918,15 @@ class _PageState extends State<_Page> {
     final text = Theme.of(context).textTheme;
     final compact = widget.compact;
     final folded = compact && _collapsed;
-    final pad = compact ? 20.0 : Space.xl;
+    final phone = compact && tonedTitles(context);
+    final pad = phone ? Space.m : (compact ? 20.0 : Space.xl);
+    // Phones: a page's single main action is a round button on the top
+    // line; several stay a row of buttons under the title.
+    final sole = widget.actions.length == 1 ? widget.actions.first : null;
+    final round = phone && sole is PillButton && sole.icon is Icon
+        ? sole
+        : null;
+    final actions = round == null ? widget.actions : const <Widget>[];
     const motion = Duration(milliseconds: 220);
     // Long phone titles step down a size so they hold on one line.
     final long = widget.title.characters.length > 16;
@@ -796,7 +939,14 @@ class _PageState extends State<_Page> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.showHeader) ...[
+          if (widget.showHeader && phone)
+            _PhoneHeader(
+              kicker: widget.kicker,
+              title: widget.title,
+              folded: folded,
+              action: round,
+            )
+          else if (widget.showHeader) ...[
             Row(
               crossAxisAlignment: folded
                   ? CrossAxisAlignment.center
@@ -837,7 +987,7 @@ class _PageState extends State<_Page> {
               ],
             ),
           ],
-          if (widget.actions.isNotEmpty) ...[
+          if (actions.isNotEmpty) ...[
             AnimatedContainer(
               duration: motion,
               height: folded ? Space.s : Space.l,
@@ -846,7 +996,7 @@ class _PageState extends State<_Page> {
               spacing: Space.s,
               runSpacing: Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
-              children: widget.actions,
+              children: actions,
             ),
           ],
           AnimatedContainer(
@@ -879,9 +1029,8 @@ class _PageState extends State<_Page> {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      daylightAt(DateTime.now()).base,
-                                      daylightAt(DateTime.now()).base
-                                          .withValues(alpha: 0),
+                                      _pageColor(context),
+                                      _pageColor(context).withValues(alpha: 0),
                                     ],
                                   ),
                                 ),
@@ -1560,7 +1709,8 @@ class _BottomNav extends ConsumerWidget {
     String here,
   ) => showAppSheet<void>(
     context: context,
-    backgroundColor: Palette.surfaceLow,
+    // The page's shade, so the white boxes stand out as they do there.
+    backgroundColor: Palette.pageDeep,
     isScrollControlled: true,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
@@ -1585,67 +1735,99 @@ class _BottomNav extends ConsumerWidget {
           for (final d in phoneTabsFor(all, role, simple: simple)) d.path,
         };
         final overflow = all.where((d) => !tabs.contains(d.path)).toList();
+        void close() => Navigator.of(context).pop();
         return SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.l),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Palette.line,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                SizedBox(height: Space.l),
-                _UserCard(),
-                SizedBox(height: Space.m),
-                OfficeSwitch(),
-                if (overflow.isNotEmpty) ...[
-                  SizedBox(height: Space.m),
-                  // Shortcut tiles, two per row, like an app's home grid.
-                  // Boxed look: one box per group of pages.
-                  if (lookBoxed) ...[
-                    for (final g in NavGroup.values)
-                      if (overflow.any((d) => d.group == g))
-                        Padding(
-                          padding: EdgeInsets.only(bottom: Space.sm),
-                          child: BoxSection(
-                            heading: Text(
-                              navGroupName(
-                                AppLocalizations.of(context),
-                                g,
-                              ).toUpperCase(),
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    color: Palette.muted,
-                                    letterSpacing: 1.1,
-                                  ),
-                            ),
-                            child: _menuGrid(
-                              [
-                                for (final d in overflow)
-                                  if (d.group == g) d,
-                              ],
-                              overflow,
-                              here,
-                            ),
+          // Pulling down at the top closes the menu, like any sheet: the
+          // list would otherwise swallow the drag.
+          child: NotificationListener<OverscrollNotification>(
+            onNotification: (n) {
+              if (n.dragDetails != null &&
+                  n.overscroll < -6 &&
+                  n.metrics.pixels <= n.metrics.minScrollExtent) {
+                close();
+                return true;
+              }
+              return false;
+            },
+            child: SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.l),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: 48,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: Palette.placeholder.withValues(alpha: .5),
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
-                  ] else
-                    _menuGrid(overflow, overflow, here),
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: RoundIconButton(
+                            icon: PhosphorIconsBold.x,
+                            tooltip: MaterialLocalizations.of(context)
+                                .closeButtonTooltip,
+                            onPressed: close,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: Space.s),
+                  _UserCard(),
+                  // Simple / full mode first: no scrolling to find it, and
+                  // the menu closes so the new tabs show at once.
+                  ModeSwitchLink(menu: true, onSwitched: close),
+                  SizedBox(height: Space.s),
+                  OfficeSwitch(),
+                  if (overflow.isNotEmpty) ...[
+                    SizedBox(height: Space.m),
+                    // Shortcut tiles, two per row, like an app's home grid.
+                    // Boxed look: one box per group of pages.
+                    if (lookBoxed) ...[
+                      for (final g in NavGroup.values)
+                        if (overflow.any((d) => d.group == g))
+                          Padding(
+                            padding: EdgeInsets.only(bottom: Space.sm),
+                            child: BoxSection(
+                              heading: Text(
+                                navGroupName(
+                                  AppLocalizations.of(context),
+                                  g,
+                                ).toUpperCase(),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
+                                      color: Palette.muted,
+                                      letterSpacing: 1.1,
+                                    ),
+                              ),
+                              child: _menuGrid(
+                                [
+                                  for (final d in overflow)
+                                    if (d.group == g) d,
+                                ],
+                                overflow,
+                                here,
+                              ),
+                            ),
+                          ),
+                    ] else
+                      _menuGrid(overflow, overflow, here),
+                  ],
+                  SizedBox(height: Space.s),
+                  const _LookToggle(),
+                  const SizedBox(height: Space.m),
+                  const _LanguageToggle(),
+                  const BuildTag(),
                 ],
-                ModeSwitchLink(menu: true),
-                SizedBox(height: Space.m),
-                const _LookToggle(),
-                const SizedBox(height: Space.m),
-                const _LanguageToggle(),
-                const BuildTag(),
-              ],
+              ),
             ),
           ),
         );
@@ -2741,7 +2923,7 @@ class _BackArrow extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Palette.surfaceHigh,
+              color: Palette.card,
               border: Border.all(color: Palette.stroke),
               boxShadow: Elevation.card,
             ),
@@ -2796,22 +2978,33 @@ class BuildTag extends StatelessWidget {
   );
 }
 
-/// Tints of the phone menu tiles, from the scheme's meaning colours.
-List<Color> get _menuAccents => [
-  Palette.accent,
-  Palette.ok,
-  Palette.urgent,
-  Palette.info,
-  Palette.violet,
-  Palette.text,
-];
+/// A page keeps one colour everywhere on phones: its menu tile, its box on
+/// the home and its titles.
+BoxTone _toneOf(String path) => switch (path) {
+  '/agenda' || '/brief' || '/programme' || '/protocol' => BoxTone.agenda,
+  '/visitors' || '/wall' => BoxTone.waiting,
+  '/folders' || '/speeches' => BoxTone.folders,
+  '/instructions' || '/decide' => BoxTone.instructions,
+  '/calls' || '/admin/protocol' => BoxTone.done,
+  '/summons' || '/performance' || '/admin/directory' => BoxTone.progress,
+  '/audiences' || '/meetings' || '/directory' || '/me' => BoxTone.people,
+  '/admin/organs' || '/admin/visitor-categories' => BoxTone.waiting,
+  _ => BoxTone.past,
+};
 
 /// One page in the phone menu: a tinted tile with its icon and name.
 Widget _menuGrid(List<NavDest> dests, List<NavDest> all, String here) =>
     LayoutBuilder(
       builder: (context, box) {
         final gap = lookBoxed ? Space.s : 12.0;
-        final w = (box.maxWidth - gap) / 2;
+        // Three per row on phones (an app-home grid), so the whole menu
+        // fits on about one screen; two when very narrow or large text.
+        final cols =
+            box.maxWidth >= 300 &&
+                MediaQuery.textScalerOf(context).scale(1) <= 1.3
+            ? 3
+            : 2;
+        final w = ((box.maxWidth - gap * (cols - 1)) / cols).floorToDouble();
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -2822,7 +3015,7 @@ Widget _menuGrid(List<NavDest> dests, List<NavDest> all, String here) =>
                 child: _MenuTile(
                   dest: d,
                   selected: d.path == here,
-                  accent: _menuAccents[all.indexOf(d) % _menuAccents.length],
+                  tone: _toneOf(d.path),
                 ),
               ),
           ],
@@ -2834,12 +3027,12 @@ class _MenuTile extends ConsumerWidget {
   const _MenuTile({
     required this.dest,
     required this.selected,
-    required this.accent,
+    required this.tone,
   });
 
   final NavDest dest;
   final bool selected;
-  final Color accent;
+  final BoxTone tone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2853,64 +3046,48 @@ class _MenuTile extends ConsumerWidget {
         Navigator.of(context).pop();
         router.go(dest.path);
       },
-      child: Container(
-        // At least 96 px; grows with large system text instead of clipping.
-        constraints: const BoxConstraints(minHeight: 96),
-        padding: const EdgeInsets.all(16),
-        decoration: boxed(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        // At least 88 px; grows with large system text instead of clipping.
+        constraints: const BoxConstraints(minHeight: 88),
+        padding: const EdgeInsets.fromLTRB(
+          Space.xs,
+          Space.sm,
+          Space.xs,
+          Space.sm,
+        ),
+        decoration: cardDecoration(
           context,
-          BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? accent.withValues(alpha: .6) : Palette.stroke,
-            ),
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                Color.alphaBlend(
-                  accent.withValues(alpha: .16),
-                  Palette.surface,
-                ),
-                Palette.surface,
-              ],
-            ),
-            boxShadow: Elevation.card,
-          ),
+          borderColor: selected ? tone.fill : null,
+          borderWidth: selected ? 1.5 : 1,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: accent,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(dest.selectedIcon, size: 16, color: Palette.night),
-            ),
-            const SizedBox(height: Space.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Stack(
+              clipBehavior: Clip.none,
               children: [
-                Expanded(
-                  // Two lines rather than « Calendrier pro… ».
-                  child: Text(
-                    dest.label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.titleSmall?.copyWith(
-                      fontSize: 15,
-                      height: 1.15,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? accent : Palette.text,
-                    ),
+                ToneIcon(dest.selectedIcon, tone, size: 40),
+                if (count != null && count.count > 0)
+                  PositionedDirectional(
+                    top: -6,
+                    end: -10,
+                    child: NavBadge(count: count, compact: true),
                   ),
-                ),
-                if (count != null && count.count > 0) NavBadge(count: count),
               ],
+            ),
+            const SizedBox(height: Space.s),
+            Text(
+              dest.short ?? dest.label,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: text.labelLarge?.copyWith(
+                fontSize: 13,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
+                color: Palette.text,
+              ),
             ),
           ],
         ),

@@ -181,17 +181,7 @@ class Person {
 
   /// Initials shown until a photo is uploaded: first letters of the first
   /// and last words, ignoring "Ould" / "Mint" particles.
-  String get initials {
-    const particles = {'ould', 'mint', 'ben', 'bint', 'el', 'al'};
-    final words = fullName
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty && !particles.contains(w.toLowerCase()))
-        .toList();
-    if (words.isEmpty) return '?';
-    final first = words.first[0];
-    final last = words.length > 1 ? words.last[0] : '';
-    return (first + last).toUpperCase();
-  }
+  String get initials => initialsOf(fullName);
 
   Person copyWith({
     String? photoUrl,
@@ -2687,4 +2677,17 @@ Map<AlertType, String> soundsFrom(Object? stored) {
       if (types[e.key] case final t? when known.contains(e.value))
         t: e.value as String,
   };
+}
+
+/// First letters of a name's first and last words, without particles.
+String initialsOf(String fullName) {
+  const particles = {'ould', 'mint', 'ben', 'bint', 'el', 'al'};
+  final words = fullName
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty && !particles.contains(w.toLowerCase()))
+      .toList();
+  if (words.isEmpty) return '?';
+  final first = words.first[0];
+  final last = words.length > 1 ? words.last[0] : '';
+  return (first + last).toUpperCase();
 }

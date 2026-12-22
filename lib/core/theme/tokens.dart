@@ -100,25 +100,44 @@ abstract final class Elevation {
             offset: Offset(0, 8),
           ),
         ]
-      // Three soft layers, as on Apple's and Airbnb's cards: a contact
-      // line, a near shade and a wide, very light halo (Amar, 21 Dec).
+      // Apple-style: a crisp contact line under the edge and one soft,
+      // tight shade (no wide grey halo, which smudged on phones; Amar,
+      // 22 Dec).
       : const [
           BoxShadow(
-            color: Color(0x0D1C1917),
+            color: Color(0x0F1C1917),
+            blurRadius: 3,
+            offset: Offset(0, 1),
+          ),
+          BoxShadow(
+            color: Color(0x0F1C1917),
+            blurRadius: 24,
+            offset: Offset(0, 8),
+            spreadRadius: -6,
+          ),
+        ];
+
+  /// A box inside a box: its own small shade, so it reads as a card and
+  /// not as a grey patch.
+  static List<BoxShadow> get inner => _dark
+      ? const [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x0F1C1917),
             blurRadius: 2,
             offset: Offset(0, 1),
           ),
-          // The mockups' box shadow, 0 6 20 at 6 %, a touch firmer.
           BoxShadow(
             color: Color(0x141C1917),
-            blurRadius: 20,
-            offset: Offset(0, 6),
-          ),
-          BoxShadow(
-            color: Color(0x0D1C1917),
-            blurRadius: 40,
-            offset: Offset(0, 18),
-            spreadRadius: -8,
+            blurRadius: 12,
+            offset: Offset(0, 4),
+            spreadRadius: -4,
           ),
         ];
   static List<BoxShadow> get lifted => _dark
@@ -169,7 +188,11 @@ abstract final class Elevation {
 /// 11 label, 13 small, 14 body, 15 button, 16 title/body large, 18, 21 card
 /// title, 24, 30 headline and big numbers, 38, 46, 72 display.
 /// test/scale_test.dart fails on any other fontSize.
-const typeScale = <double>[11, 13, 14, 15, 16, 18, 21, 24, 30, 38, 46, 72];
+const typeScale = <double>[
+  11, 13, 14, 15, 16, 18, 21, 24, 30, //
+  32, 34, // phone titles, figures of the coloured boxes
+  38, 46, 72,
+];
 
 /// Identity, chosen by Amar on 2026-12-10 (« A + B »): French titles in
 /// the interface sans, as Arabic screens already were, and a plain page
@@ -230,6 +253,9 @@ abstract final class Radii {
   /// minus the box padding, so the corners stay concentric).
   static const box = 24.0;
   static const inner = 16.0;
+
+  /// Boxes on phones.
+  static const boxPhone = 22.0;
 }
 
 /// Minimum interactive size (accessibility).

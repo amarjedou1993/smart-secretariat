@@ -67,7 +67,11 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
         children: [
           if (canCall) ...[
             BoxSection(
-              heading: SectionHeading(label: l.callsQuick),
+              heading: SectionHeading(
+                label: l.callsQuick,
+                tone: BoxTone.people,
+                icon: PhosphorIconsFill.phone,
+              ),
               footer: Padding(
                 padding: const EdgeInsetsDirectional.only(
                   top: Space.s,
@@ -107,7 +111,13 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
             SizedBox(height: lookBoxed ? Space.l : Space.xl2),
           ],
           BoxSection(
-            heading: SectionHeading(label: l.callsRecent, count: calls.length),
+            rows: true,
+            heading: SectionHeading(
+              label: l.callsRecent,
+              count: calls.length,
+              tone: BoxTone.progress,
+              icon: PhosphorIconsFill.clock,
+            ),
             child: calls.isEmpty
                 ? EmptyState(
                     icon: PhosphorIconsBold.phone,
@@ -118,8 +128,10 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final (i, c) in calls.indexed)
-                        Padding(
-                          padding: EdgeInsets.only(top: i == 0 ? 0 : Space.s),
+                        GroupedItem(
+                          index: i,
+                          gap: Space.s,
+                          gapAbove: true,
                           child: _CallRow(call: c, mine: mine),
                         ),
                     ],

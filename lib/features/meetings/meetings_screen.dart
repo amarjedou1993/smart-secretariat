@@ -88,15 +88,26 @@ class MeetingsScreen extends ConsumerWidget {
     ];
 
     final first = [...live, ...upcoming, ...past].firstOrNull;
-    Widget section(String label, List<Meeting> items, {Color? dot}) => Padding(
+    Widget section(
+      String label,
+      List<Meeting> items,
+      BoxTone tone,
+      IconData icon,
+    ) => Padding(
       padding: const EdgeInsets.only(bottom: Space.l),
       child: BoxSection(
-        heading: SectionHeading(label: label, count: items.length),
+        rows: true,
+        heading: SectionHeading(
+          label: label,
+          count: items.length,
+          tone: tone,
+          icon: icon,
+        ),
         child: ShowMore<Meeting>(
           items: items,
           pageSize: 6,
-          builder: (context, m, i) => Padding(
-            padding: const EdgeInsets.only(bottom: Space.m),
+          builder: (context, m, i) => GroupedItem(
+            index: i,
             child: Reveal(
               index: i,
               child: SplitSelectable(
@@ -145,9 +156,26 @@ class MeetingsScreen extends ConsumerWidget {
                         art: EmptyArt.dawn,
                       )
                     else ...[
-                      if (live.isNotEmpty) section(l.liveNow, live),
-                      section(l.upcomingMeetings, upcoming),
-                      if (past.isNotEmpty) section(l.pastMeetings, past),
+                      if (live.isNotEmpty)
+                        section(
+                          l.liveNow,
+                          live,
+                          BoxTone.agenda,
+                          PhosphorIconsFill.broadcast,
+                        ),
+                      section(
+                        l.upcomingMeetings,
+                        upcoming,
+                        BoxTone.people,
+                        PhosphorIconsFill.usersThree,
+                      ),
+                      if (past.isNotEmpty)
+                        section(
+                          l.pastMeetings,
+                          past,
+                          BoxTone.past,
+                          PhosphorIconsFill.clock,
+                        ),
                     ],
                   ],
                 ),

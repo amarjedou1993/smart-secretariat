@@ -26,6 +26,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner">
+        <!-- Status-bar icon of the « connected » foreground notification. -->
+        <meta-data
+            android:name="mr.smartsecretariat.STAT_ICON"
+            android:resource="@drawable/ic_stat_s" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

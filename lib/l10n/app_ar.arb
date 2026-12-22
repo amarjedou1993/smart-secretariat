@@ -1194,5 +1194,11 @@
   "moduleSpeechesBody": "الخطابات بصيغة PDF، مرفقة بأحداث البرنامج.",
   "bringInShort": "استدعاء",
   "programmeBusyAt": "مشغول، {range}",
-  "agendaConflictBusy": "هذا الوقت محجوز ({time})."
+  "agendaConflictBusy": "هذا الوقت محجوز ({time}).",
+  "homeVisitors": "{count, plural, one{زائر} two{زائران} few{زوار} other{زائرًا}}",
+  "homeUrgentOf": "{count, plural, =0{لا عاجل} one{منها 1 عاجل} other{منها {count} عاجلة}}",
+  "homeDoneOf": "من {total} منجزة",
+  "homeInsDetail": "{late} متأخرة · {validate} للمصادقة",
+  "homeDueWeek": "مواعيد هذا الأسبوع",
+  "homeAppointments": "{count, plural, =0{الأجندة} one{موعد واحد} two{موعدان} few{{count} مواعيد} other{{count} موعدًا}}"
 }

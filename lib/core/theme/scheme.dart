@@ -108,7 +108,7 @@ class Scheme {
     ink: Color(0xFF1C1917),
     inkHover: Color(0xFF44403C),
     onInk: Color(0xFFFFFFFF),
-    accent: Color(0xFF9A5B06),
+    accent: brandAccent,
     accentSoft: Color(0xFFFEF3C7),
     urgent: Color(0xFFB91C1C),
     urgentSoft: Color(0xFFFEE2E2),
@@ -155,4 +155,32 @@ class Scheme {
   /// The scheme every [Palette] getter reads. Set by [ThemeModeController]
   /// (lib/app/theme_mode.dart), which then rebuilds the whole tree.
   static Scheme current = ivoire;
+}
+
+/// The day accent as a constant, for places that need one at compile time
+/// (Android notification tint).
+const brandAccent = Color(0xFF9A5B06);
+
+/// The colour of a subject (agenda, waiting room, folders…), carried by the
+/// icon and title of its box on phones (Amar's pick, 22 Dec). [fill] is the
+/// icon square, always under a white icon; [ink] is the title and holds
+/// 4.5:1 on a box, by day and by night.
+enum BoxTone {
+  agenda(Color(0xFFE5484D), Color(0xFFC42B30), Color(0xFFF2877A)),
+  waiting(Color(0xFF0E8F80), Color(0xFF0A7A6D), Color(0xFF5CC9B8)),
+  folders(Color(0xFF5B5BD6), Color(0xFF4B4BC4), Color(0xFFA9A9F5)),
+  instructions(Color(0xFFB87002), Color(0xFF9A5B06), Color(0xFFE2A93B)),
+  progress(Color(0xFF2F6FEB), Color(0xFF2160D6), Color(0xFF8AB2F5)),
+  people(Color(0xFF8E4EC6), Color(0xFF7A3DB0), Color(0xFFC3A1F0)),
+  done(Color(0xFF2B8A4B), Color(0xFF166534), Color(0xFF63C98F)),
+  past(Color(0xFF78716C), Color(0xFF57534E), Color(0xFFADA7A1));
+
+  const BoxTone(this.fill, this._day, this._night);
+  final Color fill;
+  final Color _day;
+  final Color _night;
+
+  Color get ink => Scheme.current.isDark ? _night : _day;
+
+  static const onFill = Color(0xFFFFFFFF);
 }

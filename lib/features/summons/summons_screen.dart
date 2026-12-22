@@ -57,7 +57,13 @@ class SummonsScreen extends ConsumerWidget {
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           BoxSection(
-            heading: SectionHeading(label: l.openSummons, count: open.length),
+            rows: true,
+            heading: SectionHeading(
+              label: l.openSummons,
+              count: open.length,
+              tone: BoxTone.progress,
+              icon: PhosphorIconsFill.megaphoneSimple,
+            ),
             child: open.isEmpty
                 ? EmptyState(
                     icon: PhosphorIconsBold.megaphoneSimple,
@@ -68,8 +74,9 @@ class SummonsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = 0; i < open.length; i++)
-                        Padding(
-                          padding: EdgeInsets.only(top: i == 0 ? 0 : Space.m),
+                        GroupedItem(
+                          index: i,
+                          gapAbove: true,
                           child: Reveal(
                             key: ValueKey(open[i].id),
                             index: i,
@@ -82,13 +89,21 @@ class SummonsScreen extends ConsumerWidget {
           if (past.isNotEmpty) ...[
             const SizedBox(height: Space.l),
             BoxSection(
-              heading: SectionHeading(label: l.pastSummons, count: past.length),
+              rows: true,
+              heading: SectionHeading(
+                label: l.pastSummons,
+                count: past.length,
+                tone: BoxTone.past,
+                icon: PhosphorIconsFill.clock,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, s) in past.indexed)
-                    Padding(
-                      padding: EdgeInsets.only(top: i == 0 ? 0 : Space.s),
+                    GroupedItem(
+                      index: i,
+                      gap: Space.s,
+                      gapAbove: true,
                       child: SummonCard(summon: s, compact: true),
                     ),
                 ],

@@ -5,6 +5,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'theme/scheme.dart' show brandAccent;
+
 /// Office tablets run the app all day ("always on", chosen for the trial
 /// network without internet): the screen stays on while the app is open, and
 /// if someone leaves the app, alerts still show as system notifications with
@@ -20,6 +22,10 @@ class DevicePresence {
     'alerts',
     'Alertes du cabinet',
     channelDescription: 'Convocations et arrivées de visiteurs',
+    // Android draws only the alpha of a status-bar icon: a white « S » on
+    // transparent, never the full launcher square (a black blob).
+    icon: '@drawable/ic_stat_s',
+    color: brandAccent,
     importance: Importance.max,
     priority: Priority.max,
     category: AndroidNotificationCategory.call,
@@ -37,7 +43,7 @@ class DevicePresence {
       await WakelockPlus.enable();
       await _notifications.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_stat_s'),
         ),
       );
       await _notifications
@@ -83,6 +89,10 @@ class DevicePresence {
         serviceTypes: const [ForegroundServiceTypes.remoteMessaging],
         notificationTitle: 'Smart Secretariat',
         notificationText: 'Connecté : appels et alertes actifs',
+        notificationIcon: const NotificationIcon(
+          metaDataName: 'mr.smartsecretariat.STAT_ICON',
+          backgroundColor: brandAccent,
+        ),
       );
     } on Object {
       // Not fatal: alerts still ring while the app is open.

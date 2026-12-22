@@ -852,7 +852,7 @@ class SwipeAction extends StatelessWidget {
 /// Placeholder shapes with a soft light sweeping across, shown while the
 /// first data arrives, instead of an empty page that then jumps.
 class Shimmer extends StatefulWidget {
-  Shimmer({super.key, required this.child});
+  const Shimmer({super.key, required this.child});
   final Widget child;
 
   @override
@@ -1120,4 +1120,53 @@ class _LinkButtonState extends State<LinkButton> {
       ),
     );
   }
+}
+
+/// The small capsule buttons of a row in a box: ink for the main action,
+/// soft grey for the other. 36 px to the eye, 48 to the finger.
+class CapsuleButton extends StatelessWidget {
+  const CapsuleButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.main = false,
+  });
+
+  /// The same action as [b], in the row's shape.
+  factory CapsuleButton.of(PillButton b) => CapsuleButton(
+    label: b.label,
+    onPressed: b.onPressed,
+    icon: b.kind == PillKind.gold ? b.icon : null,
+    main: b.kind == PillKind.gold,
+  );
+
+  final String label;
+  final VoidCallback? onPressed;
+  final Widget? icon;
+  final bool main;
+
+  @override
+  Widget build(BuildContext context) => FilledButton(
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      backgroundColor: main ? Palette.ink : Palette.inner,
+      foregroundColor: main ? Palette.onInk : Palette.text,
+      elevation: 0,
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: Space.m),
+      shape: const StadiumBorder(),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
+      textStyle: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[icon!, const SizedBox(width: Space.xs)],
+        Flexible(child: Text(label)),
+      ],
+    ),
+  );
 }
