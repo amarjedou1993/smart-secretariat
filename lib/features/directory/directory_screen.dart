@@ -422,7 +422,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       actions: [
         SearchField(
           controller: _search,
-          hint: l.searchHint,
+          hint: l.searchPeople,
           width: 520,
           onChanged: (_) => setState(() {}),
         ),

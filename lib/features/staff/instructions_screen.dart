@@ -1031,31 +1031,19 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
             ],
           ),
           const SizedBox(height: Space.l),
-          Text(l.dueDate, style: text.labelMedium),
-          const SizedBox(height: Space.s),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: InputChip(
-              avatar: Icon(
-                PhosphorIconsBold.calendarBlank,
-                size: 16,
-                color: Palette.gold,
-              ),
-              label: Text(_due == null ? l.setDueDate : when(context, _due!)),
-              onPressed: () async {
-                final now = ref.read(clockProvider)();
-                final t = await pickDateTime(
-                  context,
-                  initial:
-                      _due ?? DateTime(now.year, now.month, now.day + 2, 12),
-                  first: now,
-                );
-                if (t != null) setState(() => _due = t);
-              },
-              onDeleted: _due == null
-                  ? null
-                  : () => setState(() => _due = null),
-            ),
+          DateTimeField(
+            label: l.dueDate,
+            value: _due,
+            onClear: () => setState(() => _due = null),
+            onTap: () async {
+              final now = ref.read(clockProvider)();
+              final t = await pickDateTime(
+                context,
+                initial: _due ?? DateTime(now.year, now.month, now.day + 2, 12),
+                first: now,
+              );
+              if (t != null) setState(() => _due = t);
+            },
           ),
           if (widget.spoken) ...[const SizedBox(height: Space.l), ...written],
         ],

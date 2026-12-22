@@ -754,3 +754,46 @@ class FieldGroup extends StatelessWidget {
     );
   }
 }
+
+/// A switch of a form in its own white box, as in Apple's Settings.
+class SwitchBox extends StatelessWidget {
+  const SwitchBox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.title,
+    this.subtitle,
+    this.icon,
+  });
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      decoration: cardDecoration(context)
+          .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: Space.m,
+            vertical: Space.xs,
+          ),
+          value: value,
+          onChanged: onChanged,
+          secondary: icon == null ? null : Icon(icon, color: Palette.text),
+          title: Text(title, style: text.titleSmall),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle!, style: text.bodySmall),
+        ),
+      ),
+    );
+  }
+}

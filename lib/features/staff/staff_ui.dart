@@ -710,7 +710,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final m in const [15, 30, 45, 60])
                 ChoiceChip(
@@ -730,7 +730,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final t in _times)
@@ -945,7 +945,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
-              runSpacing: Space.s,
+              runSpacing: 0,
               children: [
                 if (d == AudienceStatus.accepted)
                   for (final t in r.preferred)
@@ -1215,21 +1215,14 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             const SizedBox(height: Space.l),
             Text(l.bodiesLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),
-            Wrap(
-              spacing: Space.s,
-              runSpacing: Space.s,
-              children: [
-                for (final o in organs)
-                  OrganChip(
-                    organ: o,
-                    selected: _organIds.contains(o.id),
-                    onTap: () => setState(
-                      () => _organIds.contains(o.id)
-                          ? _organIds.remove(o.id)
-                          : _organIds.add(o.id),
-                    ),
-                  ),
-              ],
+            OrgansPick(
+              organs: organs,
+              selected: _organIds,
+              onToggle: (o) => setState(
+                () => _organIds.contains(o.id)
+                    ? _organIds.remove(o.id)
+                    : _organIds.add(o.id),
+              ),
             ),
           ],
           const SizedBox(height: Space.l),
@@ -1254,7 +1247,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final m in const [30, 60, 90, 120])
                 ChoiceChip(
@@ -1274,7 +1267,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final t in _times)

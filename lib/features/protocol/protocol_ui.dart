@@ -881,7 +881,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
         children: [
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final k in ProtocolKind.values)
                 ChoiceChip(
@@ -927,7 +927,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
           const SizedBox(height: Space.l),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final h in [false, true])
                 ChoiceChip(

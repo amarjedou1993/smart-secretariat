@@ -641,10 +641,12 @@ class _DecideSection extends ConsumerWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              l.homeDecideMore(more),
-                              style: text.labelLarge?.copyWith(
-                                color: Palette.gold,
+                            Flexible(
+                              child: Text(
+                                l.homeDecideMore(more),
+                                style: text.labelLarge?.copyWith(
+                                  color: Palette.gold,
+                                ),
                               ),
                             ),
                             SizedBox(width: Space.xs),

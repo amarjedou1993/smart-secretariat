@@ -4018,6 +4018,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get voiceStop => 'Arrêter l\'enregistrement';
 
   @override
+  String get clearDate => 'Effacer la date';
+
+  @override
+  String get searchPeople => 'Rechercher une personne';
+
+  @override
   String get voiceDiscard => 'Effacer l\'enregistrement';
 
   @override

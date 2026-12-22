@@ -2648,7 +2648,6 @@ class _PhoneBar extends StatelessWidget {
         arrow(false),
         const SizedBox(width: Space.xs),
         AppMenu(
-          width: 220,
           items: [
             for (final (v, name) in [
               ('day', l.agendaViewDay),

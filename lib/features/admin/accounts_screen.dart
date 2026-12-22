@@ -174,16 +174,8 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                 );
               case 1:
                 return a.kind == AccountKind.device
-                    ? Pill(
-                        label: l.accountKindDevice,
-                        icon: PhosphorIconsBold.deviceTablet,
-                        color: Palette.accent,
-                      )
-                    : Pill(
-                        label: l.accountKindDashboard,
-                        icon: PhosphorIconsBold.desktop,
-                        color: Palette.muted,
-                      );
+                    ? Pill(label: l.accountKindDevice, color: Palette.accent)
+                    : Pill(label: l.accountKindDashboard, color: Palette.muted);
               case 2:
                 if (a.enrolmentCode == null) {
                   return Text('—', style: text.bodySmall);
@@ -563,16 +555,8 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
           children: [
             Segmented<AccountKind>(
               segments: [
-                Segment(
-                  AccountKind.device,
-                  l.accountKindDevice,
-                  icon: PhosphorIconsBold.deviceTablet,
-                ),
-                Segment(
-                  AccountKind.dashboard,
-                  l.accountKindDashboard,
-                  icon: PhosphorIconsBold.desktop,
-                ),
+                Segment(AccountKind.device, l.accountKindDevice),
+                Segment(AccountKind.dashboard, l.accountKindDashboard),
               ],
               value: _kind,
               onChanged: (k) => setState(() {
@@ -588,7 +572,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 label: l.personLabel,
                 initialValue: _personId,
                 icon: PhosphorIconsBold.userCircle,
-                searchHint: l.searchHint,
+                searchHint: l.searchPeople,
                 options: [
                   if (_kind == AccountKind.dashboard)
                     SelectOption(value: null, label: l.noneOption),
@@ -695,19 +679,23 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               ),
             ],
             const SizedBox(height: Space.l),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: Space.s,
-              runSpacing: Space.s,
+            Row(
               children: [
-                PillButton(
-                  label: l.cancel,
-                  kind: PillKind.ghost,
-                  onPressed: () => Navigator.of(context).pop(),
+                Expanded(
+                  flex: 2,
+                  child: PillButton(
+                    label: l.cancel,
+                    kind: PillKind.ghost,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
-                PillButton(
-                  label: l.save,
-                  onPressed: _busy ? null : () => _save(people),
+                const SizedBox(width: Space.s),
+                Expanded(
+                  flex: 3,
+                  child: PillButton(
+                    label: l.save,
+                    onPressed: _busy ? null : () => _save(people),
+                  ),
                 ),
               ],
             ),

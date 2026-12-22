@@ -1718,7 +1718,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final (k, label) in [
                 (_Due.none, l.folderDueNone),

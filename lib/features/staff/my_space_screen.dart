@@ -13,6 +13,7 @@ import '../../core/theme/phosphor.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../app/admin.dart' show moduleOnProvider;
@@ -422,12 +423,12 @@ class _ProfileCard extends ConsumerWidget {
                 ],
               ),
             ),
-          Container(
-            margin: const EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, Space.sm),
-            padding: const EdgeInsets.all(Space.sm),
-            decoration: BoxDecoration(
-              color: Palette.inner,
-              borderRadius: BorderRadius.circular(Radii.inner),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Space.m,
+              Space.xs,
+              Space.m,
+              Space.m,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,84 +438,20 @@ class _ProfileCard extends ConsumerWidget {
                   style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: Space.s),
-                Row(
-                  children: [
-                    for (final p in Presence.values) ...[
-                      if (p != Presence.office) const SizedBox(width: Space.s),
-                      Expanded(
-                        child: _PresenceOption(
-                          presence: p,
-                          selected: presence == p,
-                          onTap: me == null
-                              ? null
-                              : () {
-                                  HapticFeedback.selectionClick();
-                                  service.setPresence(p);
-                                },
-                        ),
-                      ),
-                    ],
+                Segmented<Presence?>(
+                  value: presence,
+                  onChanged: (p) {
+                    if (me != null) service.setPresence(p!);
+                  },
+                  segments: [
+                    for (final p in Presence.values)
+                      Segment(p, presenceName(l, p), icon: presenceIcon(p)),
                   ],
                 ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PresenceOption extends StatelessWidget {
-  const _PresenceOption({
-    required this.presence,
-    required this.selected,
-    required this.onTap,
-  });
-  final Presence presence;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final c = presenceColor(presence);
-    return Pressable(
-      radius: 18,
-      onTap: onTap,
-      semanticLabel: presenceName(l, presence),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        height: 72,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          // The chosen one lifts as a white box framed in its colour.
-          color: selected ? Palette.card : null,
-          border: selected ? Border.all(color: c, width: 1.5) : null,
-          boxShadow: selected ? Elevation.card : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              presenceIcon(presence),
-              color: selected ? c : Palette.muted,
-              size: 22,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              presenceName(l, presence),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? Palette.text : Palette.muted,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -632,18 +569,16 @@ class _Calls extends ConsumerWidget {
         if (s.toPersonId == personId) s,
     ];
     return GlassCard(
-      padding: EdgeInsets.all(Space.l),
+      padding: const EdgeInsets.all(Space.m),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              IconBadge(PhosphorIconsBold.megaphoneSimple, size: 40),
-              const SizedBox(width: Space.m),
-              Expanded(child: Text(l.myCalls, style: text.titleLarge)),
-            ],
+          ToneTitle(
+            label: l.myCalls,
+            tone: BoxTone.progress,
+            icon: PhosphorIconsFill.megaphoneSimple,
           ),
-          SizedBox(height: Space.m),
+          SizedBox(height: Space.sm),
           if (calls.isEmpty)
             Text(
               l.noCallsToday,

@@ -6989,6 +6989,18 @@ abstract class AppLocalizations {
   /// **'Arrêter l\'enregistrement'**
   String get voiceStop;
 
+  /// No description provided for @clearDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la date'**
+  String get clearDate;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une personne'**
+  String get searchPeople;
+
   /// No description provided for @voiceDiscard.
   ///
   /// In fr, this message translates to:

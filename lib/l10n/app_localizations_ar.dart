@@ -4026,6 +4026,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceStop => 'إيقاف التسجيل';
 
   @override
+  String get clearDate => 'مسح التاريخ';
+
+  @override
+  String get searchPeople => 'البحث عن شخص';
+
+  @override
   String get voiceDiscard => 'حذف التسجيل';
 
   @override

@@ -9,6 +9,7 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../organs/organs_ui.dart' show OrganMonogram;
 
 /// Chooses several people, as Apple's « Add people »: a white box with one
 /// line per person, their portrait first and a round tick last.
@@ -44,6 +45,7 @@ class _PeoplePickState extends State<PeoplePick> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final ar = Directionality.of(context) == TextDirection.rtl;
     bool matches(Person p) =>
         _query.isEmpty ||
         '${p.fullName} ${p.titleFr} ${p.titleAr}'.toLowerCase().contains(
@@ -62,7 +64,7 @@ class _PeoplePickState extends State<PeoplePick> {
           SearchField(
             controller: _search,
             width: double.infinity,
-            hint: l.searchHint,
+            hint: l.searchPeople,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
           const SizedBox(height: Space.sm),
@@ -94,8 +96,14 @@ class _PeoplePickState extends State<PeoplePick> {
                         color: Palette.line,
                         indent: Space.m + 40 + Space.sm,
                       ),
-                    _PersonLine(
-                      person: p,
+                    _PickLine(
+                      leading: GoldAvatar(
+                        initials: p.initials,
+                        size: 40,
+                        photo: photoProvider(p.photoUrl),
+                      ),
+                      title: p.fullName,
+                      detail: ar ? p.titleAr : p.titleFr,
                       selected: widget.selected.contains(p.id),
                       onTap: () {
                         HapticFeedback.selectionClick();
@@ -112,20 +120,23 @@ class _PeoplePickState extends State<PeoplePick> {
   }
 }
 
-class _PersonLine extends StatelessWidget {
-  const _PersonLine({
-    required this.person,
+class _PickLine extends StatelessWidget {
+  const _PickLine({
+    required this.leading,
+    required this.title,
+    this.detail,
     required this.selected,
     required this.onTap,
   });
-  final Person person;
+  final Widget leading;
+  final String title;
+  final String? detail;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final ar = Directionality.of(context) == TextDirection.rtl;
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -135,34 +146,33 @@ class _PersonLine extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: Space.m,
-              vertical: Space.s,
+              vertical: Space.sm,
             ),
             child: Row(
               children: [
-                GoldAvatar(
-                  initials: person.initials,
-                  size: 40,
-                  photo: photoProvider(person.photoUrl),
-                ),
+                leading,
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      NameText(
-                        person.fullName,
+                      Text(
+                        isolate(title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: text.titleMedium?.copyWith(
                           fontSize: 15,
                           height: 1.3,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Text(
-                        ar ? person.titleAr : person.titleFr,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(height: 1.3),
-                      ),
+                      if (detail != null)
+                        Text(
+                          detail!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(height: 1.3),
+                        ),
                     ],
                   ),
                 ),
@@ -170,6 +180,55 @@ class _PersonLine extends StatelessWidget {
                 RoundTick(on: selected),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chooses bodies under supervision, in the same box of lines.
+class OrgansPick extends StatelessWidget {
+  const OrgansPick({
+    super.key,
+    required this.organs,
+    required this.selected,
+    required this.onToggle,
+  });
+  final List<Organ> organs;
+  final Set<String> selected;
+  final ValueChanged<Organ> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Directionality.of(context) == TextDirection.rtl;
+    return Container(
+      decoration: cardDecoration(context),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ShowMore(
+          items: organs,
+          pageSize: 6,
+          builder: (context, o, i) => Column(
+            children: [
+              if (i > 0)
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: Palette.line,
+                  indent: Space.m + 40 + Space.sm,
+                ),
+              _PickLine(
+                leading: OrganMonogram(organ: o, size: 40),
+                title: o.name(ar),
+                selected: selected.contains(o.id),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onToggle(o);
+                },
+              ),
+            ],
           ),
         ),
       ),

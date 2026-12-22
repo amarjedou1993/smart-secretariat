@@ -2213,6 +2213,8 @@
   "voiceStart": "Dicter l'instruction",
   "voiceStartHint": "Touchez, parlez, touchez encore. Trois minutes au plus.",
   "voiceStop": "Arrêter l'enregistrement",
+  "clearDate": "Effacer la date",
+  "searchPeople": "Rechercher une personne",
   "voiceDiscard": "Effacer l'enregistrement",
   "voiceRefused": "Le micro n'est pas autorisé. Autorisez-le dans les réglages de l'appareil.",
   "voiceListen": "Écouter",

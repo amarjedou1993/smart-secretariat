@@ -216,16 +216,20 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
     ),
+    // Apple's switch: a white knob on a track that turns ink; the track
+    // stays dark enough to be seen when off.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Palette.night : Palette.muted,
+        (s) => s.contains(WidgetState.selected) ? Palette.onInk : Palette.card,
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected)
-            ? Palette.gold
-            : Palette.surfaceHigh,
+            ? Palette.ink
+            : Palette.placeholder,
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      // One size of knob, on or off.
+      thumbIcon: const WidgetStatePropertyAll(Icon(null)),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: Palette.gold,

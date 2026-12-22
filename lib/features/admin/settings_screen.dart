@@ -240,7 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       children: [
         Wrap(
           spacing: Space.s,
-          runSpacing: Space.s,
+          runSpacing: 0,
           children: [
             for (final (p, label) in [
               (ModulePack.essential, l.packEssential),
@@ -370,7 +370,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SizedBox(height: Space.sm),
         Wrap(
           spacing: Space.s,
-          runSpacing: Space.s,
+          runSpacing: 0,
           children: [
             for (final d in const [-2, -1, 0, 1, 2])
               ChoiceChip(
@@ -509,7 +509,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: Space.sm),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: Space.s,
+                  runSpacing: 0,
                   children: [
                     for (final r in _rooms)
                       InputChip(
@@ -548,7 +548,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: Space.s,
+                  runSpacing: 0,
                   children: [
                     for (final m in const [5, 10, 15, 30])
                       ChoiceChip(

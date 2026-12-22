@@ -296,7 +296,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
-                runSpacing: Space.s,
+                runSpacing: 0,
                 children: [
                   for (final k in EventKind.values)
                     if (!k.isVisit || widget.eventsFor == null)
@@ -348,7 +348,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               onChanged: (v) => setState(() => _urgent = v),
             ),
             const SizedBox(height: Space.l),
-            _DateTimeField(
+            DateTimeField(
               value: _start,
               onTap: () async {
                 final t = await pickDateTime(context, initial: _start);
@@ -367,7 +367,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
             const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
-              runSpacing: Space.s,
+              runSpacing: 0,
               children: [
                 for (final m in _durations)
                   _chip(
@@ -381,16 +381,12 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
+                child: SwitchBox(
                   value: _wholeSeries,
                   onChanged: (v) => setState(() => _wholeSeries = v),
-                  secondary: Icon(
-                    PhosphorIconsBold.repeat,
-                    color: Palette.text,
-                  ),
-                  title: Text(l.seriesApplyAll, style: text.titleSmall),
-                  subtitle: Text(l.seriesApplyAllHint, style: text.bodySmall),
+                  title: l.seriesApplyAll,
+                  subtitle: l.seriesApplyAllHint,
+                  icon: PhosphorIconsBold.repeat,
                 ),
               ),
             ],
@@ -413,7 +409,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
-                  runSpacing: Space.s,
+                  runSpacing: 0,
                   children: [
                     for (final n in const [2, 4, 8, 12])
                       _chip(
@@ -463,44 +459,17 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
+                child: SwitchBox(
                   value: _onWall,
                   onChanged: (v) => setState(() => _onWall = v),
-                  secondary: Icon(
-                    PhosphorIconsBold.television,
-                    color: Palette.gold,
-                  ),
-                  title: Text(l.wallShow, style: text.titleSmall),
-                  subtitle: Text(l.wallShowHint, style: text.bodySmall),
+                  title: l.wallShow,
+                  subtitle: l.wallShowHint,
+                  icon: PhosphorIconsBold.television,
                 ),
               ),
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _DateTimeField extends StatelessWidget {
-  const _DateTimeField({required this.value, required this.onTap});
-  final DateTime value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.field),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: '${l.dateLabel} · ${l.timeLabel}',
-          prefixIcon: const Icon(PhosphorIconsBold.calendarBlank, size: 20),
-          suffixIcon: Icon(PhosphorIconsBold.caretDown, color: Palette.muted),
-        ),
-        child: Text(dayAndTime(context, value)),
       ),
     );
   }
@@ -529,7 +498,7 @@ class CategoryChoice extends StatelessWidget {
       children: [
         Wrap(
           spacing: Space.s,
-          runSpacing: Space.s,
+          runSpacing: 0,
           children: [
             for (final c in categories)
               Builder(
@@ -585,16 +554,14 @@ class SpeechWantedSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return Material(
       type: MaterialType.transparency,
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
+      child: SwitchBox(
         value: value,
         onChanged: onChanged,
-        secondary: Icon(PhosphorIconsBold.microphoneStage, color: Palette.gold),
-        title: Text(l.speechWanted, style: text.titleSmall),
-        subtitle: Text(l.speechWantedHint, style: text.bodySmall),
+        title: l.speechWanted,
+        subtitle: l.speechWantedHint,
+        icon: PhosphorIconsBold.microphoneStage,
       ),
     );
   }

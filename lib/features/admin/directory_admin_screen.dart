@@ -560,7 +560,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 label: l.postLabel,
                 initialValue: _post,
                 icon: PhosphorIconsBold.treeStructure,
-                searchHint: l.searchHint,
+                searchHint: l.searchPeople,
                 options: [
                   SelectOption(value: null, label: l.noneOption),
                   for (final p in posts)
@@ -616,7 +616,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                     label: l.directorateLabel,
                     initialValue: _directorate,
                     icon: PhosphorIconsBold.buildings,
-                    searchHint: l.searchHint,
+                    searchHint: l.searchPeople,
                     options: [
                       SelectOption(value: null, label: l.noneOption),
                       for (final d in directorates)
@@ -660,16 +660,12 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 padding: const EdgeInsets.only(top: Space.s),
                 child: Material(
                   type: MaterialType.transparency,
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
+                  child: SwitchBox(
                     value: _withSg,
                     onChanged: (v) => setState(() => _withSg = v),
-                    secondary: Icon(
-                      PhosphorIconsBold.userCircleGear,
-                      color: Palette.text,
-                    ),
-                    title: Text(l.attachedSg, style: text.titleSmall),
-                    subtitle: Text(l.attachedSgHint, style: text.bodySmall),
+                    title: l.attachedSg,
+                    subtitle: l.attachedSgHint,
+                    icon: PhosphorIconsBold.userCircleGear,
                   ),
                 ),
               ),

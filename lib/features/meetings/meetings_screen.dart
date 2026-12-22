@@ -607,8 +607,7 @@ class _AnswerButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.s),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.button),
-        color: on ? Palette.ink : Palette.card,
-        border: Border.all(color: on ? Palette.ink : Palette.border),
+        color: on ? Palette.ink : Palette.fill,
       ),
       child: Center(
         child: FittedBox(
@@ -1234,34 +1233,25 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           ),
           const SizedBox(height: Space.m),
           // When: one chip opens the date and time picker.
-          Text(l.meetingWhen, style: text.labelMedium),
-          const SizedBox(height: Space.s),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: InputChip(
-              avatar: Icon(
-                PhosphorIconsBold.calendarBlank,
-                size: 16,
-                color: Palette.gold,
-              ),
-              label: Text(when(context, _start)),
-              onPressed: () async {
-                final now = ref.read(clockProvider)();
-                final t = await pickDateTime(
-                  context,
-                  initial: _start,
-                  first: now,
-                );
-                if (t != null) setState(() => _start = t);
-              },
-            ),
+          DateTimeField(
+            label: l.meetingWhen,
+            value: _start,
+            onTap: () async {
+              final now = ref.read(clockProvider)();
+              final t = await pickDateTime(
+                context,
+                initial: _start,
+                first: now,
+              );
+              if (t != null) setState(() => _start = t);
+            },
           ),
           const SizedBox(height: Space.m),
           Text(l.durationLabel, style: text.labelMedium),
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final m in _durations)
                 ChoiceChip(
@@ -1304,17 +1294,10 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             const SizedBox(height: Space.l),
             Text(l.bodiesLabel, style: text.labelMedium),
             const SizedBox(height: Space.s),
-            Wrap(
-              spacing: Space.s,
-              runSpacing: Space.s,
-              children: [
-                for (final o in organs)
-                  OrganChip(
-                    organ: o,
-                    selected: _organIds.contains(o.id),
-                    onTap: () => _toggleOrgan(o),
-                  ),
-              ],
+            OrgansPick(
+              organs: organs,
+              selected: _organIds,
+              onToggle: _toggleOrgan,
             ),
           ],
           const SizedBox(height: Space.l),
@@ -1328,7 +1311,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
           const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
-            runSpacing: Space.s,
+            runSpacing: 0,
             children: [
               for (final p in places)
                 ActionChip(
@@ -1439,7 +1422,6 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final m = widget.meeting;
     final all = _peopleById(ref);
@@ -1509,7 +1491,7 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
                 label: l.decisionOwner,
                 initialValue: _personId,
                 icon: PhosphorIconsBold.userCircle,
-                searchHint: l.searchHint,
+                searchHint: l.searchPeople,
                 options: [
                   SelectOption(value: null, label: l.noneOption),
                   for (final p in people)
@@ -1537,51 +1519,28 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: Space.m),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: InputChip(
-                          avatar: Icon(
-                            PhosphorIconsBold.calendarBlank,
-                            size: 16,
-                            color: Palette.gold,
-                          ),
-                          label: Text(
-                            _due == null ? l.setDueDate : when(context, _due!),
-                          ),
-                          onPressed: () async {
-                            final now = ref.read(clockProvider)();
-                            final t = await pickDateTime(
-                              context,
-                              initial:
-                                  _due ??
-                                  DateTime(
-                                    now.year,
-                                    now.month,
-                                    now.day + 7,
-                                    12,
-                                  ),
-                              first: now,
-                            );
-                            if (t != null) setState(() => _due = t);
-                          },
-                          onDeleted: _due == null
-                              ? null
-                              : () => setState(() => _due = null),
-                        ),
+                      DateTimeField(
+                        label: l.dueDate,
+                        value: _due,
+                        onClear: () => setState(() => _due = null),
+                        onTap: () async {
+                          final now = ref.read(clockProvider)();
+                          final t = await pickDateTime(
+                            context,
+                            initial:
+                                _due ??
+                                DateTime(now.year, now.month, now.day + 7, 12),
+                            first: now,
+                          );
+                          if (t != null) setState(() => _due = t);
+                        },
                       ),
                       const SizedBox(height: Space.s),
-                      SwitchListTile(
+                      SwitchBox(
                         value: _asInstruction,
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          l.sendAsInstruction,
-                          style: text.bodyMedium,
-                        ),
-                        secondary: Icon(
-                          PhosphorIconsBold.paperPlaneTilt,
-                          color: Palette.gold,
-                        ),
                         onChanged: (v) => setState(() => _asInstruction = v),
+                        title: l.sendAsInstruction,
+                        icon: PhosphorIconsBold.paperPlaneTilt,
                       ),
                     ],
                   ),
@@ -1610,7 +1569,12 @@ class MyMeetings extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: Space.xl),
-        SectionHeading(label: l.myMeetings, count: mine.length),
+        SectionHeading(
+          label: l.myMeetings,
+          count: mine.length,
+          tone: BoxTone.people,
+          icon: PhosphorIconsFill.usersThree,
+        ),
         const SizedBox(height: Space.m),
         ShowMore<Meeting>(
           items: mine,

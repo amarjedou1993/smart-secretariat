@@ -1763,7 +1763,10 @@ class _BottomNav extends ConsumerWidget {
                           for (final g in NavGroup.values)
                             if (overflow.any((d) => d.group == g))
                               Padding(
-                                padding: EdgeInsets.only(bottom: Space.sm),
+                                padding: EdgeInsets.only(
+                                  top: Space.xs,
+                                  bottom: Space.m,
+                                ),
                                 child: BoxSection(
                                   heading: GroupTitle(
                                     navGroupName(

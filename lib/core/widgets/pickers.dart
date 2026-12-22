@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/reception/reception_ui.dart' show dayAndTime;
 import '../../l10n/app_localizations.dart';
 import '../theme/phosphor.dart';
 import '../theme/tokens.dart';
@@ -335,4 +336,60 @@ class _WheelState extends State<_Wheel> {
       ),
     ),
   );
+}
+
+/// A date and time as a field of a form; a tap opens [pickDateTime].
+class DateTimeField extends StatelessWidget {
+  const DateTimeField({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.label,
+    this.onClear,
+  });
+  final DateTime? value;
+  final VoidCallback onTap;
+  final String? label;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final v = value;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Radii.field),
+        child: InputDecorator(
+          isEmpty: v == null,
+          decoration: InputDecoration(
+            labelText: label ?? '${l.dateLabel} · ${l.timeLabel}',
+            prefixIcon: const Icon(PhosphorIconsBold.calendarBlank, size: 20),
+            suffixIcon: v != null && onClear != null
+                ? IconButton(
+                    tooltip: l.clearDate,
+                    onPressed: onClear,
+                    icon: Icon(
+                      PhosphorIconsBold.x,
+                      size: 16,
+                      color: Palette.muted,
+                    ),
+                  )
+                : Icon(
+                    PhosphorIconsBold.caretDown,
+                    size: 18,
+                    color: Palette.muted,
+                  ),
+          ),
+          child: v == null
+              ? const SizedBox(height: 24)
+              : Text(
+                  dayAndTime(context, v),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+        ),
+      ),
+    );
+  }
 }
