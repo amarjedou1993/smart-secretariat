@@ -223,8 +223,9 @@ button.avail { min-height: 44px; padding-inline: 12px 16px; }
 
 /* ---- Menus, windows, messages ---- */
 .pop { position: relative; }
-.pop-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 8px); inset-inline-end: 0; min-width: 230px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-lift); padding: 6px; animation: pop 0.22s var(--spring); }
-.pop-panel button.item { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding-inline: 12px; border-radius: 12px; text-align: start; font-weight: 500; }
+.pop-panel { position: absolute; z-index: 30; inset-block-start: calc(100% + 8px); inset-inline-end: 0; width: max-content; min-width: 230px; max-width: min(320px, calc(100vw - 24px)); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-lift); padding: 6px; animation: pop 0.22s var(--spring); }
+.pop-panel.up { inset-block: auto calc(100% + 8px); }
+.pop-panel button.item { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; text-align: start; font-weight: 500; }
 .pop-panel button.item:is(:hover, :focus-visible) { background: var(--inner); }
 .pop-panel button.item.danger { color: var(--urgent); }
 .pop-panel button.item .end { margin-inline-start: auto; }
@@ -826,7 +827,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 }
 
 /* ---- Notifications ---- */
-.notices { width: min(400px, calc(100vw - 32px)); max-height: 70dvh; overflow-y: auto; padding: 14px; }
+.notices { width: min(400px, calc(100vw - 32px)); max-width: none; max-height: 70dvh; overflow-y: auto; padding: 14px; }
 .notices header { display: flex; align-items: center; gap: 8px; margin-block-end: 8px; }
 .notices header h2 { font-size: 1.125rem; }
 .notice { display: flex; gap: 12px; padding: 12px; width: 100%; text-align: start; border-radius: 14px; }
