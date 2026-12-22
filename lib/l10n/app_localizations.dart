@@ -6292,6 +6292,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Série'**
   String get seriesBadge;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si un compte existe pour {email}, un lien pour choisir un nouveau mot de passe vient d\'y être envoyé.'**
+  String resetSent(String email);
+
+  /// No description provided for @resetNeedsEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez d\'abord votre e-mail, puis touchez « Mot de passe oublié ? ».'**
+  String get resetNeedsEmail;
+
+  /// No description provided for @tooManyTries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop d\'essais. Réessayez dans quelques minutes.'**
+  String get tooManyTries;
 }
 
 class _AppLocalizationsDelegate

@@ -3613,4 +3613,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seriesBadge => 'Série';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String resetSent(String email) {
+    return 'Si un compte existe pour $email, un lien pour choisir un nouveau mot de passe vient d\'y être envoyé.';
+  }
+
+  @override
+  String get resetNeedsEmail =>
+      'Saisissez d\'abord votre e-mail, puis touchez « Mot de passe oublié ? ».';
+
+  @override
+  String get tooManyTries => 'Trop d\'essais. Réessayez dans quelques minutes.';
 }

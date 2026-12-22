@@ -42,6 +42,11 @@ abstract interface class AuthRepository {
   /// Web dashboard sign-in. Throws [AuthFailure] ('wrong-credentials').
   Future<AppUser> signInWithEmail(String email, String password);
 
+  /// Sends a reset link to [email]. Says nothing about whether an account
+  /// exists, so the form cannot be used to find addresses. Throws
+  /// [AuthFailure] ('network', 'too-many').
+  Future<void> sendPasswordReset(String email, {String languageCode = 'fr'});
+
   Future<void> signOut();
 }
 

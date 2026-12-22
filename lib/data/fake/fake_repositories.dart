@@ -89,6 +89,15 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> forgetDevice() async => profile = null;
 
+  /// Addresses a reset link was sent to (tests read it).
+  final resetsSent = <String>[];
+
+  @override
+  Future<void> sendPasswordReset(
+    String email, {
+    String languageCode = 'fr',
+  }) async => resetsSent.add(email.trim().toLowerCase());
+
   @override
   Future<AppUser> signInWithEmail(String email, String password) async {
     final account = DemoData.emailAccounts[email.trim().toLowerCase()];
