@@ -7,7 +7,7 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../app/staff.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -172,9 +172,7 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
           groupId: _group,
           child: RoundIconButton(
             bare: widget.bare,
-            icon: count > 0
-                ? PhosphorIconsBold.bellRinging
-                : PhosphorIconsBold.bell,
+            icon: count > 0 ? AppIcons.bellRinging : AppIcons.bell,
             tooltip: l.notifCount(count),
             badge: count,
             onPressed: _toggle,
@@ -345,7 +343,7 @@ class NotificationList extends ConsumerWidget {
                 key: ValueKey('notif-${i.notice?.id ?? i.time}'),
                 enabled: !dense && i.notice != null,
                 label: l.markRead,
-                icon: PhosphorIconsBold.checks,
+                icon: AppIcons.checks,
                 onSwipe: () =>
                     ref.read(receptionProvider).markNoticeRead(i.notice!),
                 child: _NotifRow(
@@ -370,7 +368,7 @@ class NotificationList extends ConsumerWidget {
                 await service.markNoticeRead(i.notice!);
               }
             },
-            icon: const Icon(PhosphorIconsBold.checks, size: 18),
+            icon: const Icon(AppIcons.checks, size: 18),
             label: Text(l.markAllRead),
             style: TextButton.styleFrom(foregroundColor: Palette.link),
           );
@@ -408,7 +406,7 @@ class NotificationList extends ConsumerWidget {
             ),
             const SizedBox(height: Space.m),
             EmptyState(
-              icon: PhosphorIconsBold.bell,
+              icon: AppIcons.bell,
               message: l.notifAllClear,
               art: EmptyArt.night,
             ),
@@ -444,7 +442,7 @@ class _SoundsButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    const icon = Icon(PhosphorIconsBold.speakerHigh, size: 18);
+    const icon = Icon(AppIcons.speakerHigh, size: 18);
     void open() => showSoundSettings(context);
     return iconOnly
         ? IconButton(
@@ -523,12 +521,12 @@ class _NotifRow extends ConsumerWidget {
       NotifKind.notice => (
         IconBadge(
           switch (i.notice!.kind) {
-            NoticeKind.cancelled => PhosphorIconsBold.calendarX,
-            NoticeKind.delegated => PhosphorIconsBold.arrowBendUpRight,
-            NoticeKind.rescheduled => PhosphorIconsBold.clockClockwise,
-            NoticeKind.added => PhosphorIconsBold.calendarPlus,
-            NoticeKind.speechAdded => PhosphorIconsBold.filePdf,
-            NoticeKind.speechMissing => PhosphorIconsBold.fileDashed,
+            NoticeKind.cancelled => AppIcons.calendarX,
+            NoticeKind.delegated => AppIcons.arrowBendUpRight,
+            NoticeKind.rescheduled => AppIcons.clockClockwise,
+            NoticeKind.added => AppIcons.calendarPlus,
+            NoticeKind.speechAdded => AppIcons.filePdf,
+            NoticeKind.speechMissing => AppIcons.fileDashed,
           },
           color: i.notice!.urgent || i.notice!.kind == NoticeKind.speechMissing
               ? Palette.urgent
@@ -609,7 +607,7 @@ class _NotifRow extends ConsumerWidget {
                           PillButton(
                             label: l.approve,
                             height: 36,
-                            icon: const Icon(PhosphorIconsBold.check, size: 16),
+                            icon: const Icon(AppIcons.check, size: 16),
                             onPressed: () => service.approvePhoto(i.photo!),
                           ),
                           const SizedBox(width: Space.s),

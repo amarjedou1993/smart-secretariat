@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/speeches.dart';
 import '../../app/summons.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -104,7 +104,7 @@ class _TargetState extends ConsumerState<_Target> {
         ? (widget.tall ? l.bringInShort : l.bringInHint)
         : summonStatusName(l, open);
     final face = p == null
-        ? IconBadge(PhosphorIconsBold.desk, size: widget.tall ? 40 : 44)
+        ? IconBadge(AppIcons.desk, size: widget.tall ? 40 : 44)
         : GoldAvatar(
             initials: p.initials,
             // Its ring adds 4 on each side.
@@ -149,17 +149,13 @@ class _TargetState extends ConsumerState<_Target> {
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(
-                      PhosphorIconsBold.bellRinging,
-                      size: 20,
-                      color: Palette.text,
-                    ),
+                  : Icon(AppIcons.bellRinging, size: 20, color: Palette.text),
             ),
           )
         : IconButton(
             tooltip: l.bringInCancel,
             onPressed: () => ref.read(summonServiceProvider).withdraw(open),
-            icon: Icon(PhosphorIconsBold.x, size: 18, color: Palette.text),
+            icon: Icon(AppIcons.x, size: 18, color: Palette.text),
           );
     return Pressable(
       radius: Radii.inner,

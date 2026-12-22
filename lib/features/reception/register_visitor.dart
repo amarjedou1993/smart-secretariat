@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/boxes.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import '../../app/admin.dart' show moduleOnProvider;
@@ -116,7 +116,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
       wall
           ? l.visitorRegisteredTicket(v.ticket ?? ticket)
           : l.visitorRegistered,
-      icon: PhosphorIconsBold.userCheck,
+      icon: AppIcons.userCheck,
     );
   }
 
@@ -144,7 +144,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
 
     return FormDialog(
       title: l.registerVisitor,
-      icon: PhosphorIconsBold.userPlus,
+      icon: AppIcons.userPlus,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -297,33 +297,31 @@ class _MoreToggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    type: MaterialType.transparency,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.field),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: [
-            AnimatedRotation(
-              turns: open ? .5 : 0,
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                PhosphorIconsBold.caretDown,
-                size: 18,
-                color: Palette.text,
+  Widget build(BuildContext context) => Container(
+    decoration: cardDecoration(context),
+    clipBehavior: Clip.antiAlias,
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
               ),
-            ),
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: Palette.text),
+              AnimatedRotation(
+                turns: open ? .5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(AppIcons.caretDown, size: 18, color: Palette.muted),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -377,7 +375,7 @@ class _AppointmentTile extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      PhosphorIconsBold.user,
+                      AppIcons.user,
                       color: selected ? Palette.text : Palette.muted,
                     ),
                     const SizedBox(height: 8),

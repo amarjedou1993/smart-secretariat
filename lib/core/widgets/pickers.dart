@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/reception/reception_ui.dart' show dayAndTime;
 import '../../l10n/app_localizations.dart';
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'app_shell.dart' show FormDialog;
 import 'boxes.dart';
@@ -54,7 +54,7 @@ class _WhenSheetState extends State<_WhenSheet> {
     if (first.isAfter(_day)) first = _day;
     return FormDialog(
       title: l.meetingWhen,
-      icon: PhosphorIconsBold.calendarBlank,
+      icon: AppIcons.calendarBlank,
       maxWidth: 420,
       actions: [
         PillButton(
@@ -109,7 +109,7 @@ class _TimeSheetState extends State<_TimeSheet> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: widget.title,
-      icon: PhosphorIconsBold.clock,
+      icon: AppIcons.clock,
       maxWidth: 360,
       actions: [
         PillButton(
@@ -382,11 +382,7 @@ class DateTimeField extends StatelessWidget {
                   ),
                   const SizedBox(width: Space.s),
                   if (v == null)
-                    Icon(
-                      PhosphorIconsBold.calendarBlank,
-                      size: 20,
-                      color: Palette.gold,
-                    )
+                    Icon(AppIcons.calendarBlank, size: 20, color: Palette.gold)
                   else
                     ValuePill(dayAndTime(context, v)),
                   if (v == null) const SizedBox(width: Space.xs),
@@ -395,7 +391,7 @@ class DateTimeField extends StatelessWidget {
                       tooltip: l.clearDate,
                       onPressed: onClear,
                       icon: Icon(
-                        PhosphorIconsFill.xCircle,
+                        AppIconsFill.xCircle,
                         size: 20,
                         color: Palette.muted,
                       ),

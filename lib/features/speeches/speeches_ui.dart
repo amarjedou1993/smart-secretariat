@@ -9,7 +9,7 @@ import '../../app/reception.dart' show minuteProvider;
 import '../../app/speeches.dart';
 import '../../core/refusal.dart';
 import '../../core/theme/app_theme.dart' show serifFeatures;
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
@@ -53,12 +53,12 @@ class SpeechPill extends StatelessWidget {
     return speech == null
         ? Pill(
             label: l.speechWanted,
-            icon: PhosphorIconsBold.fileDashed,
+            icon: AppIcons.fileDashed,
             color: Palette.accent,
           )
         : Pill(
             label: '${l.speechReady} · v${speech!.number}',
-            icon: PhosphorIconsBold.filePdf,
+            icon: AppIcons.filePdf,
             color: Palette.ok,
           );
   }
@@ -133,7 +133,7 @@ class SpeechBox extends ConsumerWidget {
                 PillButton(
                   label: l.speechRead,
                   height: 48,
-                  icon: const Icon(PhosphorIconsBold.bookOpenText, size: 18),
+                  icon: const Icon(AppIcons.bookOpenText, size: 18),
                   onPressed: () => openSpeech(context, current),
                 ),
               if (sends)
@@ -141,7 +141,7 @@ class SpeechBox extends ConsumerWidget {
                   label: current == null ? l.speechSend : l.speechSendVersion,
                   kind: current == null ? PillKind.gold : PillKind.outline,
                   height: 48,
-                  icon: const Icon(PhosphorIconsBold.uploadSimple, size: 18),
+                  icon: const Icon(AppIcons.uploadSimple, size: 18),
                   onPressed: () => showSpeechUpload(context, event),
                 ),
             ]),
@@ -181,7 +181,7 @@ class _VersionRow extends ConsumerWidget {
       if (ok != true) return;
       await ref.read(speechServiceProvider).remove(s);
       if (context.mounted) {
-        toast(context, l.speechRemoved, icon: PhosphorIconsBold.trash);
+        toast(context, l.speechRemoved, icon: AppIcons.trash);
       }
     }
 
@@ -201,7 +201,7 @@ class _VersionRow extends ConsumerWidget {
                 child: Row(
                   children: [
                     Icon(
-                      PhosphorIconsBold.filePdf,
+                      AppIcons.filePdf,
                       size: 20,
                       color: current ? Palette.text : Palette.muted,
                     ),
@@ -245,7 +245,7 @@ class _VersionRow extends ConsumerWidget {
           IconButton(
             tooltip: l.speechRemove,
             onPressed: remove,
-            icon: Icon(PhosphorIconsBold.trash, size: 18, color: Palette.muted),
+            icon: Icon(AppIcons.trash, size: 18, color: Palette.muted),
           ),
       ],
     );
@@ -322,7 +322,7 @@ class _UploadState extends ConsumerState<_Upload> {
     HapticFeedback.mediumImpact();
     if (!mounted) return;
     Navigator.of(context).pop();
-    toast(context, l.speechSent, icon: PhosphorIconsBold.checkCircle);
+    toast(context, l.speechSent, icon: AppIcons.checkCircle);
   }
 
   @override
@@ -339,7 +339,7 @@ class _UploadState extends ConsumerState<_Upload> {
     };
     return FormDialog(
       title: l.speechSend,
-      icon: PhosphorIconsBold.uploadSimple,
+      icon: AppIcons.uploadSimple,
       actions: [
         PillButton(
           label: l.cancel,
@@ -348,7 +348,7 @@ class _UploadState extends ConsumerState<_Upload> {
         ),
         PillButton(
           label: _busy ? l.speechSending : l.send,
-          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
+          icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
           onPressed: f == null || _busy ? null : _send,
         ),
       ],
@@ -387,9 +387,7 @@ class _UploadState extends ConsumerState<_Upload> {
                   child: Row(
                     children: [
                       IconBadge(
-                        f == null
-                            ? PhosphorIconsBold.fileArrowUp
-                            : PhosphorIconsBold.filePdf,
+                        f == null ? AppIcons.fileArrowUp : AppIcons.filePdf,
                         size: 48,
                         color: f == null ? null : Palette.ok,
                       ),
@@ -495,8 +493,8 @@ class EventRow extends StatelessWidget {
     );
     final caret = Icon(
       Directionality.of(context) == TextDirection.rtl
-          ? PhosphorIconsBold.caretLeft
-          : PhosphorIconsBold.caretRight,
+          ? AppIcons.caretLeft
+          : AppIcons.caretRight,
       size: 18,
       color: Palette.muted,
     );
@@ -596,11 +594,7 @@ class BusyRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                PhosphorIconsBold.lockSimple,
-                size: 16,
-                color: Palette.muted,
-              ),
+              Icon(AppIcons.lockSimple, size: 16, color: Palette.muted),
               const SizedBox(width: Space.s),
               Text(l.programmeBusy, style: text.bodyMedium),
             ],
@@ -644,9 +638,9 @@ class EventDay extends ConsumerWidget {
     final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(day));
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        Space.xs,
+        Space.m,
         first ? 0 : Space.m,
-        Space.xs,
+        Space.m,
         Space.s,
       ),
       child: Text(
@@ -707,7 +701,7 @@ class _EventSheet extends ConsumerWidget {
           PillButton(
             label: l.edit,
             kind: PillKind.outline,
-            icon: const Icon(PhosphorIconsBold.pencilSimple, size: 18),
+            icon: const Icon(AppIcons.pencilSimple, size: 18),
             onPressed: () => showAppointmentEditor(
               context,
               existing: appointmentOf(e),
@@ -733,15 +727,14 @@ class _EventSheet extends ConsumerWidget {
             indent: 48,
             rows: [
               fact(
-                PhosphorIconsBold.clock,
+                AppIcons.clock,
                 facts([
                   shortDay(context, e.start),
                   hmRange(context, e.start, e.end),
                 ]),
               ),
-              if (e.location != null)
-                fact(PhosphorIconsBold.mapPin, e.location!),
-              if (e.notes != null) fact(PhosphorIconsBold.note, e.notes!),
+              if (e.location != null) fact(AppIcons.mapPin, e.location!),
+              if (e.notes != null) fact(AppIcons.note, e.notes!),
             ],
           ),
           SpeechBox(event: e, top: Space.m),

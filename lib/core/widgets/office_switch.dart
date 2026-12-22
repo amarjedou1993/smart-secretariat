@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,8 +6,10 @@ import '../../app/providers.dart';
 import '../../app/reception.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
+import 'boxes.dart';
+import 'segmented.dart';
 
 /// « Ministre | Secrétaire général »: which office the screens show. Only
 /// for those who work for both (super-admin, reception); hidden otherwise.
@@ -30,77 +31,20 @@ class OfficeSwitch extends ConsumerWidget {
     }
     final l = AppLocalizations.of(context);
     final office = ref.watch(officeProvider);
-    Widget option(Office o, IconData icon, String text) {
-      final on = office == o;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: on,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              if (on) return;
-              HapticFeedback.selectionClick();
-              ref.read(officeProvider.notifier).set(o);
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: Space.s),
-              decoration: BoxDecoration(
-                color: on ? Palette.ink : Colors.transparent,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: on ? Palette.onInk : Palette.muted,
-                  ),
-                  const SizedBox(width: Space.xs),
-                  Flexible(
-                    child: Text(
-                      text,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: on ? Palette.onInk : Palette.text,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final pill = Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Palette.surface.withValues(alpha: .7),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Palette.stroke),
-      ),
-      child: Row(
-        children: [
-          option(Office.minister, PhosphorIconsBold.crown, l.officeMinister),
-          option(Office.sg, PhosphorIconsBold.briefcase, l.officeSgShort),
-        ],
-      ),
+    final pill = Segmented<Office>(
+      value: office,
+      segments: [
+        Segment(Office.minister, l.officeMinister, icon: AppIcons.crown),
+        Segment(Office.sg, l.officeSgShort, icon: AppIcons.briefcase),
+      ],
+      onChanged: (o) => ref.read(officeProvider.notifier).set(o),
     );
     final caption = label;
     if (caption == null) return pill;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(caption, style: Theme.of(context).textTheme.labelMedium),
+        FormLabel(caption),
         const SizedBox(height: Space.s),
         pill,
       ],

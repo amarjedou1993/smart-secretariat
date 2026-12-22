@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart' show fileRepositoryProvider;
 import '../../app/staff.dart' show VoiceNote;
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/boxes.dart';
 import '../../core/widgets/modal.dart';
@@ -191,7 +191,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
           PillButton(
             label: l.voiceAdd,
             kind: PillKind.ghost,
-            icon: const Icon(PhosphorIconsBold.microphone, size: 18),
+            icon: const Icon(AppIcons.microphone, size: 18),
             onPressed: _busy ? null : _start,
           ),
         if (_refused)
@@ -219,7 +219,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
       color: _on ? Palette.urgent : Palette.ink,
     ),
     child: Icon(
-      _on ? PhosphorIconsFill.stop : PhosphorIconsFill.microphone,
+      _on ? AppIconsFill.stop : AppIconsFill.microphone,
       color: _on ? Palette.card : Palette.onInk,
       size: size * .45,
     ),
@@ -555,8 +555,8 @@ class _VoiceBarState extends ConsumerState<VoiceBar> {
                               )
                             : Icon(
                                 playing
-                                    ? PhosphorIconsFill.pause
-                                    : PhosphorIconsFill.play,
+                                    ? AppIconsFill.pause
+                                    : AppIconsFill.play,
                                 size: 18,
                                 color: Palette.onInk,
                               ),
@@ -607,7 +607,7 @@ class _VoiceBarState extends ConsumerState<VoiceBar> {
                 ? l.voiceDiscard
                 : '${l.voiceDiscard} (${widget.number})',
             onPressed: widget.onDelete,
-            icon: const Icon(PhosphorIconsBold.trash, size: 20),
+            icon: const Icon(AppIcons.trash, size: 20),
             color: Palette.muted,
           ),
       ],
@@ -684,7 +684,7 @@ class VoiceInstructionCard extends StatelessWidget {
                   color: Palette.ink,
                 ),
                 child: Icon(
-                  PhosphorIconsFill.microphone,
+                  AppIconsFill.microphone,
                   size: phone ? 24 : 28,
                   color: Palette.onInk,
                 ),

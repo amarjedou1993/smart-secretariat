@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import '../../app/reception.dart';
@@ -238,9 +238,9 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             body: noticeText(ctx, n),
             color: n.urgent ? Palette.urgent : Palette.gold,
             icon: switch (n.kind) {
-              NoticeKind.cancelled => PhosphorIconsBold.calendarX,
-              NoticeKind.rescheduled => PhosphorIconsBold.clockClockwise,
-              _ => PhosphorIconsBold.calendarPlus,
+              NoticeKind.cancelled => AppIcons.calendarX,
+              NoticeKind.rescheduled => AppIcons.clockClockwise,
+              _ => AppIcons.calendarPlus,
             },
           ),
           seconds: 10,
@@ -254,8 +254,8 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           body: '${noticeText(ctx, n)} ${l.noticeInformVisitor}',
           color: Palette.accent,
           icon: n.kind == NoticeKind.cancelled
-              ? PhosphorIconsBold.calendarX
-              : PhosphorIconsBold.clockClockwise,
+              ? AppIcons.calendarX
+              : AppIcons.clockClockwise,
         ),
         seconds: 14,
       );
@@ -378,9 +378,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           title: title,
           body: body,
           color: r.urgent ? Palette.alert : Palette.gold,
-          icon: r.isMeeting
-              ? PhosphorIconsBold.usersFour
-              : PhosphorIconsBold.handWaving,
+          icon: r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
         ),
         seconds: special ? 40 : 14,
       );
@@ -455,7 +453,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
               title: l.dueSoonAlert,
               body: soon.map((i) => instructionName(l, i)).join('\n'),
               color: Palette.alert,
-              icon: PhosphorIconsBold.hourglassMedium,
+              icon: AppIcons.hourglassMedium,
             ),
             seconds: 12,
           );
@@ -492,7 +490,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           color: i.priority == InstructionPriority.urgent
               ? Palette.alert
               : Palette.gold,
-          icon: PhosphorIconsBold.clipboardText,
+          icon: AppIcons.clipboardText,
         ),
         seconds: 20,
       );
@@ -545,10 +543,10 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
                     ? Palette.ok
                     : Palette.info),
           icon: r.status == AudienceStatus.accepted
-              ? PhosphorIconsBold.calendarCheck
+              ? AppIcons.calendarCheck
               : (r.status == AudienceStatus.declined
-                    ? PhosphorIconsBold.prohibit
-                    : PhosphorIconsBold.clockClockwise),
+                    ? AppIcons.prohibit
+                    : AppIcons.clockClockwise),
         ),
         seconds: 20,
       );
@@ -595,9 +593,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           title: title,
           body: body,
           color: m.cancelled ? Palette.alert : Palette.gold,
-          icon: m.cancelled
-              ? PhosphorIconsBold.calendarX
-              : PhosphorIconsBold.usersFour,
+          icon: m.cancelled ? AppIcons.calendarX : AppIcons.usersFour,
         ),
         seconds: 20,
       );
@@ -641,7 +637,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: l.meetingAnswerAlert,
             body: body,
             color: responseColor(i.response),
-            icon: PhosphorIconsBold.usersFour,
+            icon: AppIcons.usersFour,
           ),
           seconds: 12,
         );
@@ -802,7 +798,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         title: l.speechMissing,
         body: body,
         color: Palette.urgent,
-        icon: PhosphorIconsBold.fileDashed,
+        icon: AppIcons.fileDashed,
       ),
       seconds: 60,
     );
@@ -828,7 +824,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         title: l.navSpeeches,
         body: body,
         color: n.urgent ? Palette.urgent : Palette.ok,
-        icon: PhosphorIconsBold.filePdf,
+        icon: AppIcons.filePdf,
       ),
       seconds: n.urgent ? 40 : 12,
     );
@@ -907,7 +903,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: l.alertFolderWanted(headOfHost(l, f.hostId)),
             body: body,
             color: Palette.gold,
-            icon: PhosphorIconsBold.handGrabbing,
+            icon: AppIcons.handGrabbing,
           ),
           seconds: 40,
         );
@@ -925,9 +921,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: title,
             body: f.remark == null ? body : '$body\n« ${f.remark} »',
             color: signed ? Palette.ok : Palette.gold,
-            icon: signed
-                ? PhosphorIconsBold.signature
-                : PhosphorIconsBold.arrowUUpLeft,
+            icon: signed ? AppIcons.signature : AppIcons.arrowUUpLeft,
           ),
           seconds: 14,
         );
@@ -967,9 +961,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
           title: title,
           body: body,
           color: signed ? Palette.ok : Palette.gold,
-          icon: signed
-              ? PhosphorIconsBold.signature
-              : PhosphorIconsBold.arrowUUpLeft,
+          icon: signed ? AppIcons.signature : AppIcons.arrowUUpLeft,
         ),
         seconds: 14,
       );
@@ -999,7 +991,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
         title: title,
         body: body,
         color: folderPriorityColor(FolderPriority.urgent),
-        icon: PhosphorIconsBold.signature,
+        icon: AppIcons.signature,
       ),
       seconds: 60,
     );
@@ -1356,7 +1348,7 @@ class _BannerCardState extends State<_BannerCard>
                         PillButton(
                           label: l.admit,
                           height: 48,
-                          icon: const Icon(PhosphorIconsBold.signIn, size: 16),
+                          icon: const Icon(AppIcons.signIn, size: 16),
                           onPressed: widget.onAdmit,
                         ),
                       ],
@@ -1372,11 +1364,7 @@ class _BannerCardState extends State<_BannerCard>
                   excludeSemantics: true,
                   child: IconButton(
                     onPressed: widget.onClose,
-                    icon: Icon(
-                      PhosphorIconsBold.x,
-                      size: 18,
-                      color: Palette.muted,
-                    ),
+                    icon: Icon(AppIcons.x, size: 18, color: Palette.muted),
                   ),
                 ),
               ],
@@ -1424,7 +1412,7 @@ class SpecialArrival extends ConsumerWidget {
         PillButton(
           label: l.admit,
           height: 56,
-          icon: const Icon(PhosphorIconsBold.signIn),
+          icon: const Icon(AppIcons.signIn),
           onPressed: onAdmit,
         ),
         PillButton(

@@ -16,7 +16,7 @@ import '../../core/announcer.dart';
 import '../../core/nav_history.dart';
 import '../../core/photo.dart';
 import '../../core/theme/daylight.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show latinDigits;
 import '../../core/widgets/modal.dart' show AlertAction, showAppAlert;
@@ -108,7 +108,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
     toast(
       context,
       on ? l.wallOpenAtStartOn : l.wallOpenAtStartOff,
-      icon: PhosphorIconsBold.pushPin,
+      icon: AppIcons.pushPin,
     );
   }
 
@@ -207,10 +207,7 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                           IconButton(
                             tooltip: AppLocalizations.of(context).wallSignOut,
                             onPressed: _signOut,
-                            icon: Icon(
-                              PhosphorIconsBold.signOut,
-                              color: Palette.muted,
-                            ),
+                            icon: Icon(AppIcons.signOut, color: Palette.muted),
                           )
                         else ...[
                           IconButton(
@@ -218,22 +215,16 @@ class _WallScreenState extends ConsumerState<WallScreen> {
                                 .wallOpenAtStart,
                             isSelected: WallStart.enabled,
                             onPressed: _togglePin,
-                            icon: Icon(
-                              PhosphorIconsBold.pushPin,
-                              color: Palette.muted,
-                            ),
+                            icon: Icon(AppIcons.pushPin, color: Palette.muted),
                             selectedIcon: Icon(
-                              PhosphorIconsFill.pushPin,
+                              AppIconsFill.pushPin,
                               color: Palette.brand,
                             ),
                           ),
                           IconButton(
                             tooltip: AppLocalizations.of(context).wallExit,
                             onPressed: _leave,
-                            icon: Icon(
-                              PhosphorIconsBold.x,
-                              color: Palette.muted,
-                            ),
+                            icon: Icon(AppIcons.x, color: Palette.muted),
                           ),
                         ],
                       ],
@@ -595,11 +586,7 @@ class _CallCard extends ConsumerWidget {
             color: Palette.accentSoft,
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            PhosphorIconsBold.ticket,
-            color: Palette.accent,
-            size: 32,
-          ),
+          child: Icon(AppIcons.ticket, color: Palette.accent, size: 32),
         ),
         const SizedBox(height: Space.m),
         // Whole sentence, never « vous serez appelé par votre num… ».
@@ -685,7 +672,7 @@ class _CallCard extends ConsumerWidget {
                               _Heading(
                                 _fr.wallCalling,
                                 _ar.wallCalling,
-                                icon: PhosphorIconsBold.bellRinging,
+                                icon: AppIcons.bellRinging,
                                 color: Palette.accentOnInk,
                               ),
                               const SizedBox(height: Space.l),
@@ -794,7 +781,7 @@ class _Programme extends StatelessWidget {
         _Heading(
           _fr.wallProgramme,
           _ar.wallProgramme,
-          icon: PhosphorIconsFill.calendarBlank,
+          icon: AppIconsFill.calendarBlank,
           tone: BoxTone.agenda,
         ),
         const SizedBox(height: Space.m),
@@ -873,7 +860,7 @@ class _Next extends ConsumerWidget {
           _Heading(
             _fr.wallNext,
             _ar.wallNext,
-            icon: PhosphorIconsFill.armchair,
+            icon: AppIconsFill.armchair,
             tone: BoxTone.waiting,
           ),
           const SizedBox(height: Space.m),

@@ -4,7 +4,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/performance.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
@@ -64,7 +64,7 @@ class _PerfBodyState extends State<_PerfBody> {
     final r = widget.report;
     final note = Row(
       children: [
-        Icon(PhosphorIconsBold.info, size: 16, color: Palette.muted),
+        Icon(AppIcons.info, size: 16, color: Palette.muted),
         const SizedBox(width: Space.s),
         Expanded(
           child: Text(
@@ -219,7 +219,7 @@ class _Figures extends StatelessWidget {
     num? mins(Duration? d) => d?.inMinutes;
     final figures = [
       _Figure(
-        icon: PhosphorIconsFill.clipboardText,
+        icon: AppIconsFill.clipboardText,
         tone: BoxTone.instructions,
         label: l.perfOnTime,
         value: c.onTimeRate == null ? null : '${c.onTimeRate} %',
@@ -229,7 +229,7 @@ class _Figures extends StatelessWidget {
         isRate: true,
       ),
       _Figure(
-        icon: PhosphorIconsFill.armchair,
+        icon: AppIconsFill.armchair,
         tone: BoxTone.waiting,
         label: l.perfWait,
         value: c.averageWait == null ? null : perfDuration(l, c.averageWait!),
@@ -239,7 +239,7 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsFill.megaphoneSimple,
+        icon: AppIconsFill.megaphoneSimple,
         tone: BoxTone.progress,
         label: l.perfSummons,
         value: c.averageSummonAnswer == null
@@ -251,7 +251,7 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsFill.handWaving,
+        icon: AppIconsFill.handWaving,
         tone: BoxTone.people,
         label: l.perfRequests,
         value: c.requestsRate == null ? null : '${c.requestsRate} %',
@@ -267,7 +267,7 @@ class _Figures extends StatelessWidget {
         isRate: true,
       ),
       _Figure(
-        icon: PhosphorIconsFill.signature,
+        icon: AppIconsFill.signature,
         tone: BoxTone.folders,
         label: l.perfSign,
         value: c.averageSignTime == null
@@ -279,7 +279,7 @@ class _Figures extends StatelessWidget {
         good: _Good.down,
       ),
       _Figure(
-        icon: PhosphorIconsFill.checkSquare,
+        icon: AppIconsFill.checkSquare,
         tone: BoxTone.done,
         label: l.perfDecisions,
         value: c.decisionsRate == null ? null : '${c.decisionsRate} %',
@@ -414,10 +414,10 @@ class _Trend extends StatelessWidget {
         ? _better
         : Palette.alert;
     final icon = same
-        ? PhosphorIconsBold.equals
+        ? AppIcons.equals
         : diff > 0
-        ? PhosphorIconsBold.trendUp
-        : PhosphorIconsBold.trendDown;
+        ? AppIcons.trendUp
+        : AppIcons.trendDown;
     final words = same
         ? l.perfSame
         : better
@@ -485,7 +485,7 @@ class _WaitChartState extends State<_WaitChart> {
         children: [
           Row(
             children: [
-              IconBadge(PhosphorIconsBold.chartBar, size: 40),
+              IconBadge(AppIcons.chartBar, size: 40),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Column(
@@ -650,7 +650,7 @@ class _Directorates extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconBadge(PhosphorIconsBold.buildings, size: 40),
+              IconBadge(AppIcons.buildings, size: 40),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(l.perfByDirectorate, style: text.titleLarge),
@@ -697,7 +697,7 @@ class _DirectorateRow extends StatelessWidget {
             ),
             const SizedBox(width: Space.s),
             if (weak) ...[
-              Icon(PhosphorIconsBold.warning, size: 16, color: Palette.alert),
+              Icon(AppIcons.warning, size: 16, color: Palette.alert),
               const SizedBox(width: Space.xs),
             ],
             Text(

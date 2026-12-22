@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/sounds.dart';
 import '../../core/announcer.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
@@ -24,14 +24,14 @@ String alertTypeName(AppLocalizations l, AlertType t) => switch (t) {
 };
 
 IconData alertTypeIcon(AlertType t) => switch (t) {
-  AlertType.vip => PhosphorIconsBold.crown,
-  AlertType.urgent => PhosphorIconsBold.warningCircle,
-  AlertType.meeting => PhosphorIconsBold.usersFour,
-  AlertType.protocol => PhosphorIconsBold.flag,
-  AlertType.summons => PhosphorIconsBold.megaphoneSimple,
-  AlertType.call => PhosphorIconsBold.phone,
-  AlertType.folder => PhosphorIconsBold.signature,
-  AlertType.update => PhosphorIconsBold.bell,
+  AlertType.vip => AppIcons.crown,
+  AlertType.urgent => AppIcons.warningCircle,
+  AlertType.meeting => AppIcons.usersFour,
+  AlertType.protocol => AppIcons.flag,
+  AlertType.summons => AppIcons.megaphoneSimple,
+  AlertType.call => AppIcons.phone,
+  AlertType.folder => AppIcons.signature,
+  AlertType.update => AppIcons.bell,
 };
 
 String soundName(AppLocalizations l, String s) => switch (s) {
@@ -88,9 +88,7 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
         checked: on,
         child: ChoiceChip(
           avatar: Icon(
-            s == silentSound
-                ? PhosphorIconsBold.speakerSlash
-                : PhosphorIconsBold.speakerHigh,
+            s == silentSound ? AppIcons.speakerSlash : AppIcons.speakerHigh,
             size: 16,
             color: on ? Palette.onInk : Palette.muted,
           ),
@@ -109,7 +107,7 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
 
     return FormDialog(
       title: l.soundsTitle,
-      icon: PhosphorIconsBold.speakerHigh,
+      icon: AppIcons.speakerHigh,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -161,7 +159,7 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                                     milliseconds: still ? 0 : 200,
                                   ),
                                   child: Icon(
-                                    PhosphorIconsBold.caretDown,
+                                    AppIcons.caretUpDown,
                                     size: 18,
                                     color: Palette.muted,
                                   ),

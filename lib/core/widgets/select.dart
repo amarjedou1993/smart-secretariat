@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_shell.dart' show SearchField;
@@ -129,7 +129,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
         suffixIcon: AnimatedRotation(
           turns: open ? .5 : 0,
           duration: const Duration(milliseconds: 200),
-          child: const Icon(PhosphorIconsBold.caretUpDown, size: 18),
+          child: const Icon(AppIcons.caretUpDown, size: 18),
         ),
         contentPadding: widget.dense
             ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
@@ -417,8 +417,7 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                   ],
                 ),
               ),
-              if (on)
-                Icon(PhosphorIconsBold.check, size: 18, color: Palette.gold),
+              if (on) Icon(AppIcons.check, size: 18, color: Palette.gold),
             ],
           ),
         ),

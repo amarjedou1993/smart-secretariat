@@ -5,7 +5,7 @@ import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider, officeProvider;
 import '../../app/speeches.dart';
 import '../../core/office_text.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
@@ -74,7 +74,7 @@ class SpeechesScreen extends ConsumerWidget {
         children: [
           if (offices.isEmpty)
             EmptyState(
-              icon: PhosphorIconsBold.microphoneStage,
+              icon: AppIcons.microphoneStage,
               message: l.speechesNone,
               art: EmptyArt.night,
             ),
@@ -137,7 +137,7 @@ class _OfficeSpeeches extends ConsumerWidget {
           const SkeletonList(count: 3, height: 112)
         else if (all.isEmpty)
           EmptyState(
-            icon: PhosphorIconsBold.microphoneStage,
+            icon: AppIcons.microphoneStage,
             message: l.speechesNone,
             art: EmptyArt.night,
           )
@@ -150,14 +150,14 @@ class _OfficeSpeeches extends ConsumerWidget {
                     l.speechesToCome,
                     todo,
                     BoxTone.instructions,
-                    PhosphorIconsFill.microphoneStage,
+                    AppIconsFill.microphoneStage,
                   ),
                 if (ready.isNotEmpty)
                   section(
                     l.speechesReady,
                     ready,
                     BoxTone.done,
-                    PhosphorIconsFill.checkCircle,
+                    AppIconsFill.checkCircle,
                   ),
               ];
               if (box.maxWidth >= 880 && parts.length > 1) {
@@ -272,7 +272,7 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
         if (office != null)
           PillButton(
             label: l.programmeAdd,
-            icon: const Icon(PhosphorIconsBold.plus, size: 20),
+            icon: const Icon(AppIcons.plus, size: 20),
             onPressed: () => showAppointmentEditor(
               context,
               start: DateTime(now.year, now.month, now.day + 1, 10),
@@ -296,7 +296,7 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
             const SkeletonList(count: 4, height: 96)
           else if (events.isEmpty)
             EmptyState(
-              icon: PhosphorIconsBold.calendarBlank,
+              icon: AppIcons.calendarBlank,
               message: l.programmeEmpty,
               art: EmptyArt.night,
             )
@@ -304,7 +304,7 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
             BoxSection(
               heading: SectionHeading(
                 tone: BoxTone.agenda,
-                icon: PhosphorIconsFill.calendarBlank,
+                icon: AppIconsFill.calendarBlank,
                 label: l.navAgenda,
                 count: events.where((e) => !e.isBusyOnly).length,
               ),

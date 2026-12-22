@@ -24,7 +24,11 @@ void main() {
         w.text.visitChildren((span) {
           if (span is TextSpan && (span.text ?? '').trim().isNotEmpty) {
             final size = span.style?.fontSize ?? w.text.style?.fontSize ?? 0;
-            final icon = (span.style?.fontFamily ?? '').contains('Phosphor');
+            final icon = const {
+              'Phosphor',
+              'PhosphorFill',
+              'CupertinoIcons',
+            }.contains(span.style?.fontFamily);
             if (!icon && !figure.hasMatch(span.text!) && size > best.$1) {
               best = (size, span.text!);
             }

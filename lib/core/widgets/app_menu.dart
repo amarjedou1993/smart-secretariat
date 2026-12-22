@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show Motion;
 
@@ -304,11 +304,7 @@ class _MenuLine extends StatelessWidget {
                   SizedBox(
                     width: 18,
                     child: (item.checked ?? false)
-                        ? Icon(
-                            PhosphorIconsBold.check,
-                            size: 16,
-                            color: Palette.text,
-                          )
+                        ? Icon(AppIcons.check, size: 16, color: Palette.text)
                         : null,
                   ),
                   const SizedBox(width: Space.sm),

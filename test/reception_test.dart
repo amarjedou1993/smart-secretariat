@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_secretariat/core/theme/phosphor.dart';
+import 'package:smart_secretariat/core/theme/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
@@ -127,7 +127,7 @@ void main() {
       );
       expect(findText('Rendez-vous annulé'), findsOneWidget);
       // Cancelled ones are kept at the end of the « Liste » view.
-      await tester.tap(find.byIcon(PhosphorIconsBold.rows).first);
+      await tester.tap(find.byIcon(AppIcons.rows).first);
       await tester.pumpAndSettle();
       await tester.tap(findText('Liste'));
       await tester.pumpAndSettle();
@@ -355,7 +355,7 @@ void main() {
     await tester.tap(findText('العربية'));
     await tester.pumpAndSettle();
     expect(container.read(localeProvider).languageCode, 'ar');
-    await tester.tap(find.byIcon(PhosphorIconsBold.signOut));
+    await tester.tap(find.byIcon(AppIcons.signOut));
     await tester.pumpAndSettle();
     expect(container.read(authRepositoryProvider).currentUser, isNull);
   });

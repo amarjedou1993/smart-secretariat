@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import '../../app/reception.dart';
@@ -48,7 +48,7 @@ class SummonsScreen extends ConsumerWidget {
       actions: [
         PillButton(
           label: l.summon,
-          icon: const Icon(PhosphorIconsBold.megaphoneSimple, size: 20),
+          icon: const Icon(AppIcons.megaphoneSimple, size: 20),
           height: 44,
           onPressed: () => context.go('/directory'),
         ),
@@ -62,11 +62,11 @@ class SummonsScreen extends ConsumerWidget {
               label: l.openSummons,
               count: open.length,
               tone: BoxTone.progress,
-              icon: PhosphorIconsFill.megaphoneSimple,
+              icon: AppIconsFill.megaphoneSimple,
             ),
             child: open.isEmpty
                 ? EmptyState(
-                    icon: PhosphorIconsBold.megaphoneSimple,
+                    icon: AppIcons.megaphoneSimple,
                     message: '${l.noSummons}\n${l.summonFromDirectory}',
                     art: EmptyArt.night,
                   )
@@ -94,7 +94,7 @@ class SummonsScreen extends ConsumerWidget {
                 label: l.pastSummons,
                 count: past.length,
                 tone: BoxTone.past,
-                icon: PhosphorIconsFill.clock,
+                icon: AppIconsFill.clock,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -238,7 +238,7 @@ class SummonCard extends ConsumerWidget {
               PillButton(
                 label: l.markArrived,
                 height: 42,
-                icon: const Icon(PhosphorIconsBold.userCheck, size: 18),
+                icon: const Icon(AppIcons.userCheck, size: 18),
                 onPressed: () => service.arrived(s),
               ),
               PillButton(
@@ -290,7 +290,7 @@ class SummonAlert extends ConsumerWidget {
 
     return AlertStage(
       color: color,
-      icon: PhosphorIconsBold.megaphoneSimple,
+      icon: AppIcons.megaphoneSimple,
       kicker:
           '${l.summonAlertTitle(headOfHost(l, summon.hostId))} · '
           '${urgencyName(l, summon.urgency)}',
@@ -307,7 +307,7 @@ class SummonAlert extends ConsumerWidget {
         PillButton(
           label: l.replyComing,
           height: 56,
-          icon: const Icon(PhosphorIconsBold.personSimpleWalk),
+          icon: const Icon(AppIcons.personSimpleWalk),
           onPressed: () => reply(SummonStatus.coming),
         ),
         PillButton(

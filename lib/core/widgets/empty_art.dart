@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show Motion;
 
@@ -54,9 +54,9 @@ class EmptySpot extends StatelessWidget {
 
   Widget _scene() {
     final (badgeIcon, badgeColor) = switch (art) {
-      EmptyArt.night => (PhosphorIconsBold.check, Palette.ok),
-      EmptyArt.dawn => (PhosphorIconsBold.sun, Palette.accent),
-      EmptyArt.tea => (PhosphorIconsBold.coffee, Palette.accent),
+      EmptyArt.night => (AppIcons.check, Palette.ok),
+      EmptyArt.dawn => (AppIcons.sun, Palette.accent),
+      EmptyArt.tea => (AppIcons.coffee, Palette.accent),
       null => (null, Palette.accent),
     };
     return Stack(

@@ -13,7 +13,7 @@ import '../../app/admin.dart' show settingsProvider;
 import '../../app/providers.dart' show clockProvider;
 import '../../app/reception.dart' show visitorCategoryMapProvider;
 import '../../app/weekly_report.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/office_text.dart' show instructionName;
 import '../../core/widgets/urgency.dart' show eventKindName;
 import '../../core/theme/tokens.dart';
@@ -893,17 +893,14 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                     label: l.reportDownload,
                     kind: PillKind.ghost,
                     height: 44,
-                    icon: const Icon(
-                      PhosphorIconsBold.downloadSimple,
-                      size: 20,
-                    ),
+                    icon: const Icon(AppIcons.downloadSimple, size: 20),
                     onPressed: () => _share(fileName),
                   ),
                   const SizedBox(width: Space.s),
                 ],
                 if (phone)
                   RoundIconButton(
-                    icon: PhosphorIconsBold.printer,
+                    icon: AppIcons.printer,
                     tooltip: l.reportPrint,
                     onPressed: () => _print(fileName),
                   )
@@ -911,7 +908,7 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                   PillButton(
                     label: l.reportPrint,
                     height: 44,
-                    icon: const Icon(PhosphorIconsBold.printer, size: 20),
+                    icon: const Icon(AppIcons.printer, size: 20),
                     onPressed: () => _print(fileName),
                   ),
               ],

@@ -10,7 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/admin.dart';
 import '../../app/folders.dart';
@@ -100,30 +100,30 @@ class WelcomeScreen extends ConsumerWidget {
     final stats = [
       if (todayCount != null)
         (
-          PhosphorIconsFill.calendarBlank,
+          AppIconsFill.calendarBlank,
           todayCount,
           l.statAppointmentsToday,
           '/agenda',
         ),
       if (waitingCount != null)
-        (PhosphorIconsFill.armchair, waitingCount, l.statWaiting, '/visitors'),
+        (AppIconsFill.armchair, waitingCount, l.statWaiting, '/visitors'),
       if (role?.handlesAudiences ?? false)
         (
-          PhosphorIconsFill.handWaving,
+          AppIconsFill.handWaving,
           ref.watch(pendingAudiencesProvider).length,
           l.statPendingAudiences,
           '/audiences',
         ),
       if (role?.handlesAudiences ?? false)
         (
-          PhosphorIconsFill.signature,
+          AppIconsFill.signature,
           ref.watch(waitingFoldersProvider).length,
           l.homeToSign,
           '/folders',
         ),
       if (role?.handlesAudiences ?? false)
         (
-          PhosphorIconsFill.clipboardText,
+          AppIconsFill.clipboardText,
           (ref.watch(instructionsProvider).value ?? const [])
               .where((i) => i.isOpen)
               .length,
@@ -131,22 +131,17 @@ class WelcomeScreen extends ConsumerWidget {
           '/instructions',
         ),
       if (!(role?.handlesAudiences ?? false) || todayCount == null)
-        (
-          PhosphorIconsFill.usersThree,
-          people.length,
-          l.statPeople,
-          '/directory',
-        ),
+        (AppIconsFill.usersThree, people.length, l.statPeople, '/directory'),
       if (todayCount == null)
         (
-          PhosphorIconsFill.squaresFour,
+          AppIconsFill.squaresFour,
           categories.length,
           l.statCategories,
           canManage ? '/admin/directory' : '/directory',
         ),
       if (isAdmin && todayCount == null)
         (
-          PhosphorIconsFill.shieldStar,
+          AppIconsFill.shieldStar,
           accounts.length,
           l.statAccounts,
           '/admin/accounts',
@@ -154,56 +149,51 @@ class WelcomeScreen extends ConsumerWidget {
     ].where((x) => shown(x.$4)).toList();
     final quick = [
       if (role?.seesAgenda ?? false)
-        (
-          PhosphorIconsFill.calendarBlank,
-          l.navAgenda,
-          l.quickAgendaBody,
-          '/agenda',
-        ),
+        (AppIconsFill.calendarBlank, l.navAgenda, l.quickAgendaBody, '/agenda'),
       if (role?.seesVisitors ?? false)
         (
-          PhosphorIconsFill.armchair,
+          AppIconsFill.armchair,
           l.navVisitors,
           l.quickVisitorsBody,
           '/visitors',
         ),
       if (role?.canSummon ?? false)
         (
-          PhosphorIconsFill.megaphoneSimple,
+          AppIconsFill.megaphoneSimple,
           l.navSummons,
           l.quickSummonsBody(headOf(l, ref.watch(officeProvider))),
           '/summons',
         ),
       if (role?.handlesAudiences ?? false)
         (
-          PhosphorIconsFill.handWaving,
+          AppIconsFill.handWaving,
           l.navAudiences,
           l.quickAudiencesBody,
           '/audiences',
         ),
       if (role?.handlesAudiences ?? false)
         (
-          PhosphorIconsFill.clipboardText,
+          AppIconsFill.clipboardText,
           l.navInstructions,
           l.quickInstructionsBody(headOf(l, ref.watch(officeProvider))),
           '/instructions',
         ),
       (
-        PhosphorIconsFill.usersThree,
+        AppIconsFill.usersThree,
         l.navDirectory,
         l.quickDirectoryBody,
         '/directory',
       ),
       if (canManage)
         (
-          PhosphorIconsFill.notePencil,
+          AppIconsFill.notePencil,
           l.navManageDirectory,
           l.quickManageBody,
           '/admin/directory',
         ),
       if (isAdmin)
         (
-          PhosphorIconsFill.shieldCheck,
+          AppIconsFill.shieldCheck,
           l.navAccounts,
           l.quickAccountsBody,
           '/admin/accounts',
@@ -331,7 +321,7 @@ class WelcomeScreen extends ConsumerWidget {
                     heading: _SectionTitle(
                       title: l.upNext,
                       tone: BoxTone.agenda,
-                      icon: PhosphorIconsFill.calendarBlank,
+                      icon: AppIconsFill.calendarBlank,
                       action: l.seeAll,
                       onAction: () => context.go('/agenda'),
                     ),
@@ -340,7 +330,7 @@ class WelcomeScreen extends ConsumerWidget {
                             padding: EdgeInsets.all(Space.l),
                             child: Row(
                               children: [
-                                IconBadge(PhosphorIconsBold.coffee),
+                                IconBadge(AppIcons.coffee),
                                 const SizedBox(width: Space.m),
                                 Expanded(
                                   child: Text(
@@ -398,7 +388,7 @@ class WelcomeScreen extends ConsumerWidget {
                     heading: _SectionTitle(
                       title: l.quickAccess,
                       tone: BoxTone.past,
-                      icon: PhosphorIconsFill.squaresFour,
+                      icon: AppIconsFill.squaresFour,
                     ),
                     child: LayoutBuilder(
                       builder: (context, box) {
@@ -436,7 +426,7 @@ class WelcomeScreen extends ConsumerWidget {
                 BoxSection(
                   heading: _SectionTitle(
                     tone: BoxTone.people,
-                    icon: PhosphorIconsFill.usersThree,
+                    icon: AppIconsFill.usersThree,
                     title: l.recentlyAdded,
                     action: l.seeAll,
                     onAction: () => context.go('/directory'),
@@ -655,8 +645,8 @@ class _StatTile extends StatelessWidget {
                 ),
                 Icon(
                   Directionality.of(context) == TextDirection.rtl
-                      ? PhosphorIconsBold.arrowLeft
-                      : PhosphorIconsBold.arrowRight,
+                      ? AppIcons.arrowLeft
+                      : AppIcons.arrowRight,
                   size: 16,
                   color: Palette.muted,
                 ),
@@ -845,8 +835,8 @@ class _QuickCard extends StatelessWidget {
             const SizedBox(width: Space.s),
             Icon(
               Directionality.of(context) == TextDirection.rtl
-                  ? PhosphorIconsBold.caretLeft
-                  : PhosphorIconsBold.caretRight,
+                  ? AppIcons.caretLeft
+                  : AppIcons.caretRight,
               size: 16,
               color: Palette.muted,
             ),
@@ -1168,7 +1158,7 @@ class _ProgrammeBox extends ConsumerWidget {
       heading: _SectionTitle(
         title: l.upNext,
         tone: BoxTone.agenda,
-        icon: PhosphorIconsFill.calendarBlank,
+        icon: AppIconsFill.calendarBlank,
         quiet: true,
         action: l.homeAppointments(items.length),
         onAction: () => context.go('/agenda'),
@@ -1333,7 +1323,7 @@ class _InstructionsBox extends ConsumerWidget {
               ToneTitle(
                 label: l.navInstructions,
                 tone: BoxTone.instructions,
-                icon: PhosphorIconsFill.clipboardText,
+                icon: AppIconsFill.clipboardText,
               ),
               const SizedBox(height: Space.sm),
               Row(

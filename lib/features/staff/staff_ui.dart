@@ -8,7 +8,7 @@ import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/photo.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
@@ -36,10 +36,10 @@ Color presenceColor(Presence? p) => switch (p) {
 };
 
 IconData presenceIcon(Presence? p) => switch (p) {
-  Presence.office => PhosphorIconsFill.briefcase,
-  Presence.meeting => PhosphorIconsFill.usersThree,
-  Presence.away => PhosphorIconsFill.moon,
-  null => PhosphorIconsBold.question,
+  Presence.office => AppIconsFill.briefcase,
+  Presence.meeting => AppIconsFill.usersThree,
+  Presence.away => AppIconsFill.moon,
+  null => AppIcons.question,
 };
 
 String presenceName(AppLocalizations l, Presence? p) => switch (p) {
@@ -90,11 +90,11 @@ Color audienceColor(AudienceStatus s) => switch (s) {
 };
 
 IconData audienceIcon(AudienceStatus s) => switch (s) {
-  AudienceStatus.pending => PhosphorIconsBold.hourglassMedium,
-  AudienceStatus.accepted => PhosphorIconsBold.calendarCheck,
-  AudienceStatus.proposed => PhosphorIconsBold.clockClockwise,
-  AudienceStatus.declined => PhosphorIconsBold.prohibit,
-  AudienceStatus.cancelled => PhosphorIconsBold.arrowCounterClockwise,
+  AudienceStatus.pending => AppIcons.hourglassMedium,
+  AudienceStatus.accepted => AppIcons.calendarCheck,
+  AudienceStatus.proposed => AppIcons.clockClockwise,
+  AudienceStatus.declined => AppIcons.prohibit,
+  AudienceStatus.cancelled => AppIcons.arrowCounterClockwise,
 };
 
 String audienceStatusName(AppLocalizations l, AudienceStatus s) => switch (s) {
@@ -144,7 +144,7 @@ class AudienceCard extends ConsumerWidget {
           label: r.isMeeting ? l.convokeAction : l.accept,
           height: 44,
           icon: Icon(
-            r.isMeeting ? PhosphorIconsBold.usersFour : PhosphorIconsBold.check,
+            r.isMeeting ? AppIcons.usersFour : AppIcons.check,
             size: 18,
           ),
           onPressed: () =>
@@ -155,7 +155,7 @@ class AudienceCard extends ConsumerWidget {
             label: l.proposeTime,
             kind: PillKind.outline,
             height: 44,
-            icon: const Icon(PhosphorIconsBold.clockClockwise, size: 18),
+            icon: const Icon(AppIcons.clockClockwise, size: 18),
             onPressed: () =>
                 showAudienceDecision(context, r, AudienceStatus.proposed),
           ),
@@ -171,7 +171,7 @@ class AudienceCard extends ConsumerWidget {
         PillButton(
           label: l.confirmTime,
           height: 44,
-          icon: const Icon(PhosphorIconsBold.check, size: 18),
+          icon: const Icon(AppIcons.check, size: 18),
           onPressed: () async {
             await service.confirmProposal(r);
             if (context.mounted) toast(context, l.audienceAccepted);
@@ -208,8 +208,8 @@ class AudienceCard extends ConsumerWidget {
 
     final more = Icon(
       Directionality.of(context) == TextDirection.rtl
-          ? PhosphorIconsBold.caretLeft
-          : PhosphorIconsBold.caretRight,
+          ? AppIcons.caretLeft
+          : AppIcons.caretRight,
       size: 18,
       color: Palette.muted,
     );
@@ -283,9 +283,7 @@ class AudienceCard extends ConsumerWidget {
                 ),
               ] else ...[
                 IconBadge(
-                  r.isMeeting
-                      ? PhosphorIconsBold.usersFour
-                      : PhosphorIconsBold.handWaving,
+                  r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
                   color: color,
                   size: 40,
                 ),
@@ -309,11 +307,7 @@ class AudienceCard extends ConsumerWidget {
           if (r.isMeeting) ...[
             Row(
               children: [
-                Icon(
-                  PhosphorIconsBold.usersFour,
-                  size: 14,
-                  color: Palette.accent,
-                ),
+                Icon(AppIcons.usersFour, size: 14, color: Palette.accent),
                 const SizedBox(width: Space.xs),
                 Text(
                   l.meetingRequestBadge.toUpperCase(),
@@ -347,7 +341,7 @@ class AudienceCard extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        PhosphorIconsFill.lightning,
+                        AppIconsFill.lightning,
                         size: 14,
                         color: Palette.alert,
                       ),
@@ -361,11 +355,7 @@ class AudienceCard extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      PhosphorIconsBold.timer,
-                      size: 14,
-                      color: Palette.muted,
-                    ),
+                    Icon(AppIcons.timer, size: 14, color: Palette.muted),
                     const SizedBox(width: Space.xs),
                     Text(
                       duration(l, Duration(minutes: r.minutes)),
@@ -409,7 +399,7 @@ class AudienceCard extends ConsumerWidget {
                   r.scheduledStart != null)
                 Pill(
                   label: l.acceptedFor(when(context, r.scheduledStart!)),
-                  icon: PhosphorIconsFill.calendarCheck,
+                  icon: AppIconsFill.calendarCheck,
                   color: color,
                   filled: true,
                 )
@@ -417,7 +407,7 @@ class AudienceCard extends ConsumerWidget {
                   r.scheduledStart != null)
                 Pill(
                   label: l.proposedFor(when(context, r.scheduledStart!)),
-                  icon: PhosphorIconsBold.clockClockwise,
+                  icon: AppIcons.clockClockwise,
                   color: color,
                   filled: true,
                 )
@@ -435,7 +425,7 @@ class AudienceCard extends ConsumerWidget {
                               end: Space.xs,
                             ),
                             child: Icon(
-                              PhosphorIconsBold.calendarBlank,
+                              AppIcons.calendarBlank,
                               size: 16,
                               color: Palette.muted,
                             ),
@@ -646,7 +636,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
     final ready = _subject.text.trim().isNotEmpty && !_busy;
     return FormDialog(
       title: l.requestAudience,
-      icon: PhosphorIconsBold.handWaving,
+      icon: AppIcons.handWaving,
       actions: [
         PillButton(
           label: l.cancel,
@@ -655,7 +645,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         ),
         PillButton(
           label: l.sendRequest,
-          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
+          icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
           onPressed: ready
               ? () async {
                   setState(() => _busy = true);
@@ -678,7 +668,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   toast(
                     context,
                     l.requestSent(headOf(l, _to)),
-                    icon: PhosphorIconsBold.paperPlaneTilt,
+                    icon: AppIcons.paperPlaneTilt,
                   );
                 }
               : null,
@@ -739,16 +729,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
               for (final t in _times)
                 InputChip(
                   label: Text(when(context, t)),
-                  avatar: const Icon(PhosphorIconsBold.calendarBlank, size: 16),
+                  avatar: const Icon(AppIcons.calendarBlank, size: 16),
                   onDeleted: () => setState(() => _times.remove(t)),
                 ),
               if (_times.length < 2)
                 ActionChip(
-                  avatar: Icon(
-                    PhosphorIconsBold.plus,
-                    size: 16,
-                    color: Palette.gold,
-                  ),
+                  avatar: Icon(AppIcons.plus, size: 16, color: Palette.gold),
                   label: Text(l.addTime),
                   onPressed: _addTime,
                 ),
@@ -792,12 +778,8 @@ class WithWhom extends ConsumerWidget {
             value: value,
             onChanged: onChanged,
             segments: [
-              Segment(
-                Office.minister,
-                l.officeMinister,
-                icon: PhosphorIconsBold.crown,
-              ),
-              Segment(Office.sg, l.officeSg, icon: PhosphorIconsBold.briefcase),
+              Segment(Office.minister, l.officeMinister, icon: AppIcons.crown),
+              Segment(Office.sg, l.officeSg, icon: AppIcons.briefcase),
             ],
           ),
         ],
@@ -868,20 +850,20 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
     final (title, icon, label) = switch (d) {
       AudienceStatus.accepted when r.isMeeting => (
         l.acceptMeetingTitle,
-        PhosphorIconsBold.usersFour,
+        AppIcons.usersFour,
         l.convokeAction,
       ),
       AudienceStatus.accepted => (
         l.acceptAudienceTitle,
-        PhosphorIconsBold.calendarCheck,
+        AppIcons.calendarCheck,
         l.accept,
       ),
       AudienceStatus.proposed => (
         l.proposeAudienceTitle,
-        PhosphorIconsBold.clockClockwise,
+        AppIcons.clockClockwise,
         l.proposeTime,
       ),
-      _ => (l.declineAudienceTitle, PhosphorIconsBold.prohibit, l.decline),
+      _ => (l.declineAudienceTitle, AppIcons.prohibit, l.decline),
     };
     return FormDialog(
       title: title,
@@ -963,7 +945,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
                     ),
                 ActionChip(
                   avatar: Icon(
-                    PhosphorIconsBold.calendarBlank,
+                    AppIcons.calendarBlank,
                     size: 16,
                     color: Palette.gold,
                   ),
@@ -1024,7 +1006,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
     final l = AppLocalizations.of(context);
     return FormDialog(
       title: l.askAnotherTime,
-      icon: PhosphorIconsBold.clockClockwise,
+      icon: AppIcons.clockClockwise,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1050,7 +1032,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
             alignment: AlignmentDirectional.centerStart,
             child: ActionChip(
               avatar: Icon(
-                PhosphorIconsBold.calendarBlank,
+                AppIcons.calendarBlank,
                 size: 16,
                 color: Palette.gold,
               ),
@@ -1160,7 +1142,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
     toast(
       context,
       l.requestSent(headOf(l, _to)),
-      icon: PhosphorIconsBold.paperPlaneTilt,
+      icon: AppIcons.paperPlaneTilt,
     );
   }
 
@@ -1178,7 +1160,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
     final missing = _tried && _subject.text.trim().isEmpty;
     return FormDialog(
       title: l.requestMeeting,
-      icon: PhosphorIconsBold.usersFour,
+      icon: AppIcons.usersFour,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -1188,7 +1170,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
         ),
         PillButton(
           label: l.sendRequest,
-          icon: const Icon(PhosphorIconsBold.paperPlaneTilt, size: 18),
+          icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
           onPressed: _busy ? null : _send,
         ),
       ],
@@ -1274,16 +1256,12 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
               for (final t in _times)
                 InputChip(
                   label: Text(when(context, t)),
-                  avatar: const Icon(PhosphorIconsBold.calendarBlank, size: 16),
+                  avatar: const Icon(AppIcons.calendarBlank, size: 16),
                   onDeleted: () => setState(() => _times.remove(t)),
                 ),
               if (_times.length < 2)
                 ActionChip(
-                  avatar: Icon(
-                    PhosphorIconsBold.plus,
-                    size: 16,
-                    color: Palette.gold,
-                  ),
+                  avatar: Icon(AppIcons.plus, size: 16, color: Palette.gold),
                   label: Text(l.addTime),
                   onPressed: _addTime,
                 ),

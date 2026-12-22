@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import 'server_address_sheet.dart' show showServerAddress;
@@ -238,9 +238,7 @@ class _SecureLine extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.only(end: Space.s),
               child: Icon(
-                plain
-                    ? PhosphorIconsBold.lockSimpleOpen
-                    : PhosphorIconsBold.lockSimple,
+                plain ? AppIcons.lockSimpleOpen : AppIcons.lockSimple,
                 size: 15,
                 color: plain ? Palette.alert : Palette.muted,
               ),
@@ -321,7 +319,7 @@ class _Showcase extends StatelessWidget {
                               start: 48,
                             ),
                             child: _SampleRow(
-                              icon: PhosphorIconsBold.calendarCheck,
+                              icon: AppIcons.calendarCheck,
                               color: Palette.info,
                               label: l.loginSampleTime,
                             ),
@@ -330,7 +328,7 @@ class _Showcase extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsetsDirectional.only(end: 72),
                             child: _SampleRow(
-                              icon: PhosphorIconsBold.signature,
+                              icon: AppIcons.signature,
                               color: Palette.accent,
                               label: l.loginSampleSign,
                             ),
@@ -387,11 +385,7 @@ class _SampleNow extends StatelessWidget {
                   color: Palette.accentSoft,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
-                  PhosphorIconsBold.crown,
-                  color: Palette.accent,
-                  size: 22,
-                ),
+                child: Icon(AppIcons.crown, color: Palette.accent, size: 22),
               ),
               const SizedBox(width: Space.m),
               Expanded(
@@ -420,7 +414,7 @@ class _SampleNow extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(PhosphorIconsBold.signIn, size: 18, color: Palette.onInk),
+                Icon(AppIcons.signIn, size: 18, color: Palette.onInk),
                 const SizedBox(width: Space.s),
                 Text(
                   l.admit,
@@ -532,11 +526,7 @@ class _ErrorBox extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            PhosphorIconsBold.warningCircle,
-            size: 18,
-            color: Palette.urgent,
-          ),
+          Icon(AppIcons.warningCircle, size: 18, color: Palette.urgent),
           const SizedBox(width: Space.s),
           Expanded(
             child: Text(
@@ -568,7 +558,7 @@ class _NoteBox extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(PhosphorIconsBold.envelopeSimple, size: 18, color: Palette.ok),
+          Icon(AppIcons.envelopeSimple, size: 18, color: Palette.ok),
           const SizedBox(width: Space.s),
           Expanded(
             child: Text(
@@ -774,7 +764,7 @@ class _PinPadState extends ConsumerState<PinPad>
                   const SizedBox.shrink(),
                   _Key(label: '0', onTap: () => _type('0')),
                   _Key(
-                    icon: PhosphorIconsBold.backspace,
+                    icon: AppIcons.backspace,
                     semantic: l.deletePinDigit,
                     onTap: _erase,
                   ),
@@ -986,9 +976,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
                 suffixIcon: IconButton(
                   tooltip: _hidden ? l.showPassword : l.hidePassword,
                   icon: Icon(
-                    _hidden
-                        ? PhosphorIconsBold.eye
-                        : PhosphorIconsBold.eyeSlash,
+                    _hidden ? AppIcons.eye : AppIcons.eyeSlash,
                     size: 20,
                   ),
                   onPressed: () => setState(() => _hidden = !_hidden),
@@ -1029,7 +1017,7 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
                       color: Palette.onInk,
                     ),
                   )
-                : const Icon(PhosphorIconsBold.arrowRight, size: 18),
+                : const Icon(AppIcons.arrowRight, size: 18),
           ),
         ],
       ),

@@ -32,7 +32,7 @@ import '../../l10n/app_localizations.dart';
 import '../frame_meter.dart';
 import '../nav_history.dart';
 import '../theme/daylight.dart';
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'animated_items.dart';
 import 'app_menu.dart';
@@ -96,281 +96,244 @@ bool simpleNavOf(WidgetRef ref, Role? role) =>
 /// The minister's and SG's simple mode: what is happening now, what waits
 /// for their decision, whom to call; the rest is the secretariat's work.
 List<NavDest> _navSimple(AppLocalizations l, Role role, Set<AppModule> off) => [
-  NavDest(
-    '/',
-    PhosphorIconsBold.squaresFour,
-    PhosphorIconsFill.squaresFour,
-    l.navNow,
-  ),
-  NavDest(
-    '/decide',
-    PhosphorIconsBold.tray,
-    PhosphorIconsFill.tray,
-    l.navDecide,
-  ),
+  NavDest('/', AppIcons.squaresFour, AppIconsFill.squaresFour, l.navNow),
+  NavDest('/decide', AppIcons.tray, AppIconsFill.tray, l.navDecide),
   if (canPlaceCalls(role) && !off.contains(AppModule.calls))
-    NavDest(
-      '/calls',
-      PhosphorIconsBold.phone,
-      PhosphorIconsFill.phone,
-      l.navCalls,
-    )
+    NavDest('/calls', AppIcons.phone, AppIconsFill.phone, l.navCalls)
   else if (role.canSummon)
     NavDest(
       '/summons',
-      PhosphorIconsBold.megaphoneSimple,
-      PhosphorIconsFill.megaphoneSimple,
+      AppIcons.megaphoneSimple,
+      AppIconsFill.megaphoneSimple,
       l.navSummons,
     ),
   if (role == Role.secretaryGeneral)
-    NavDest(
-      '/me',
-      PhosphorIconsBold.userCircle,
-      PhosphorIconsFill.userCircle,
-      l.navMySpace,
-    ),
+    NavDest('/me', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace),
   NavDest(
     '/agenda',
-    PhosphorIconsBold.calendarBlank,
-    PhosphorIconsFill.calendarBlank,
+    AppIcons.calendarBlank,
+    AppIconsFill.calendarBlank,
     l.navAgenda,
     group: NavGroup.cabinet,
   ),
   NavDest(
     '/speeches',
-    PhosphorIconsBold.microphoneStage,
-    PhosphorIconsFill.microphoneStage,
+    AppIcons.microphoneStage,
+    AppIconsFill.microphoneStage,
     l.navSpeeches,
     group: NavGroup.cabinet,
   ),
   NavDest(
     '/brief',
-    PhosphorIconsBold.sunHorizon,
-    PhosphorIconsFill.sunHorizon,
+    AppIcons.sunHorizon,
+    AppIconsFill.sunHorizon,
     l.navBrief,
     group: NavGroup.cabinet,
   ),
   NavDest(
     '/directory',
-    PhosphorIconsBold.usersThree,
-    PhosphorIconsFill.usersThree,
+    AppIcons.usersThree,
+    AppIconsFill.usersThree,
     l.navDirectory,
     group: NavGroup.resources,
   ),
 ];
 
-List<NavDest> _navAll(AppLocalizations l, Role? role, Set<String> entrusted) =>
-    [
-      if (role?.onlyMySpace ?? false)
-        NavDest(
-          '/',
-          PhosphorIconsBold.userCircle,
-          PhosphorIconsFill.userCircle,
-          l.navMySpace,
-        )
-      else
-        NavDest(
-          '/',
-          PhosphorIconsBold.squaresFour,
-          PhosphorIconsFill.squaresFour,
-          l.navHome,
-        ),
-      if (role == Role.secretaryGeneral)
-        NavDest(
-          '/me',
-          PhosphorIconsBold.userCircle,
-          PhosphorIconsFill.userCircle,
-          l.navMySpace,
-        ),
-      if (role?.handlesAudiences ?? false)
-        NavDest(
-          '/brief',
-          PhosphorIconsBold.sunHorizon,
-          PhosphorIconsFill.sunHorizon,
-          l.navBrief,
-        ),
-      if (role?.seesAgenda ?? false)
-        NavDest(
-          '/agenda',
-          PhosphorIconsBold.calendarBlank,
-          PhosphorIconsFill.calendarBlank,
-          l.navAgenda,
-          group: NavGroup.cabinet,
-        ),
-      if (entrusted.contains('/programme'))
-        NavDest(
-          '/programme',
-          PhosphorIconsBold.calendarBlank,
-          PhosphorIconsFill.calendarBlank,
-          l.navAgenda,
-          group: NavGroup.cabinet,
-        ),
-      if ((role?.canManageAgenda ?? false) || entrusted.contains('/speeches'))
-        NavDest(
-          '/speeches',
-          PhosphorIconsBold.microphoneStage,
-          PhosphorIconsFill.microphoneStage,
-          l.navSpeeches,
-          group: NavGroup.cabinet,
-        ),
-      if (role?.seesVisitors ?? false)
-        NavDest(
-          '/visitors',
-          PhosphorIconsBold.armchair,
-          PhosphorIconsFill.armchair,
-          l.navVisitors,
-          group: NavGroup.cabinet,
-          short: l.navVisitorsShort,
-        ),
-      if (role?.canSummon ?? false)
-        NavDest(
-          '/summons',
-          PhosphorIconsBold.megaphoneSimple,
-          PhosphorIconsFill.megaphoneSimple,
-          l.navSummons,
-          group: NavGroup.cabinet,
-        ),
-      if (role?.handlesAudiences ?? false)
-        NavDest(
-          '/audiences',
-          PhosphorIconsBold.handWaving,
-          PhosphorIconsFill.handWaving,
-          l.navAudiences,
-          group: NavGroup.cabinet,
-        ),
-      if (role != null && canPlaceCalls(role))
-        NavDest(
-          '/calls',
-          PhosphorIconsBold.phone,
-          PhosphorIconsFill.phone,
-          l.navCalls,
-          group: NavGroup.cabinet,
-        ),
-      if (role?.handlesAudiences ?? false)
-        NavDest(
-          '/folders',
-          PhosphorIconsBold.signature,
-          PhosphorIconsFill.signature,
-          l.navFolders,
-          group: NavGroup.follow,
-          short: l.navFoldersShort,
-        ),
-      if (role?.handlesAudiences ?? false)
-        NavDest(
-          '/performance',
-          PhosphorIconsBold.chartBar,
-          PhosphorIconsFill.chartBar,
-          l.navPerformance,
-          group: NavGroup.follow,
-        ),
-      if (role?.handlesAudiences ?? false)
-        NavDest(
-          '/meetings',
-          PhosphorIconsBold.usersFour,
-          PhosphorIconsFill.usersFour,
-          l.navMeetings,
-          group: NavGroup.follow,
-        ),
-      if (role?.handlesAudiences ?? false)
-        NavDest(
-          '/instructions',
-          PhosphorIconsBold.clipboardText,
-          PhosphorIconsFill.clipboardText,
-          l.navInstructions,
-          group: NavGroup.follow,
-        ),
-      if (role?.seesDirectory ?? true)
-        NavDest(
-          '/directory',
-          PhosphorIconsBold.usersThree,
-          PhosphorIconsFill.usersThree,
-          l.navDirectory,
-          group: NavGroup.resources,
-        ),
-      if (role?.canManageDirectory ?? false)
-        NavDest(
-          '/admin/directory',
-          PhosphorIconsBold.notePencil,
-          PhosphorIconsFill.notePencil,
-          l.navManageDirectory,
-          group: NavGroup.resources,
-        ),
-      if (role?.canManageDirectory ?? false)
-        NavDest(
-          '/admin/organs',
-          PhosphorIconsBold.buildings,
-          PhosphorIconsFill.buildings,
-          l.navOrgans,
-          group: NavGroup.resources,
-        ),
-      // The protocol calendar, read-only, for those who keep the agenda (the
-      // super-admin edits it under Administration).
-      if ((role?.seesAgenda ?? false) && role != Role.superAdmin)
-        NavDest(
-          '/protocol',
-          PhosphorIconsBold.calendarStar,
-          PhosphorIconsFill.calendarStar,
-          l.protocolCalendar,
-          group: NavGroup.resources,
-        ),
-      if ((role?.canReceiveVisitors ?? false) || role == Role.superAdmin)
-        NavDest(
-          '/wall',
-          PhosphorIconsBold.television,
-          PhosphorIconsFill.television,
-          l.navWall,
-          group: NavGroup.resources,
-        ),
-      if (role?.canManageVisitorCategories ?? false)
-        NavDest(
-          '/admin/visitor-categories',
-          PhosphorIconsBold.identificationBadge,
-          PhosphorIconsFill.identificationBadge,
-          l.navVisitorCategories,
-          group: NavGroup.admin,
-        ),
-      if (role == Role.superAdmin)
-        NavDest(
-          '/admin/accounts',
-          PhosphorIconsBold.shieldCheck,
-          PhosphorIconsFill.shieldCheck,
-          l.navAccounts,
-          group: NavGroup.admin,
-          short: l.navAccountsShort,
-        ),
-      if (role == Role.superAdmin)
-        NavDest(
-          '/admin/devices',
-          PhosphorIconsBold.deviceTablet,
-          PhosphorIconsFill.deviceTablet,
-          l.navDevices,
-          group: NavGroup.admin,
-        ),
-      if (role == Role.superAdmin)
-        NavDest(
-          '/admin/audit',
-          PhosphorIconsBold.clockCounterClockwise,
-          PhosphorIconsFill.clockCounterClockwise,
-          l.navAudit,
-          group: NavGroup.admin,
-        ),
-      if (role == Role.superAdmin)
-        NavDest(
-          '/admin/protocol',
-          PhosphorIconsBold.calendarStar,
-          PhosphorIconsFill.calendarStar,
-          l.protocolCalendar,
-          group: NavGroup.admin,
-        ),
-      if (role == Role.superAdmin)
-        NavDest(
-          '/admin/settings',
-          PhosphorIconsBold.gearSix,
-          PhosphorIconsFill.gearSix,
-          l.navSettings,
-          group: NavGroup.admin,
-        ),
-    ];
+List<NavDest> _navAll(
+  AppLocalizations l,
+  Role? role,
+  Set<String> entrusted,
+) => [
+  if (role?.onlyMySpace ?? false)
+    NavDest('/', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace)
+  else
+    NavDest('/', AppIcons.squaresFour, AppIconsFill.squaresFour, l.navHome),
+  if (role == Role.secretaryGeneral)
+    NavDest('/me', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace),
+  if (role?.handlesAudiences ?? false)
+    NavDest('/brief', AppIcons.sunHorizon, AppIconsFill.sunHorizon, l.navBrief),
+  if (role?.seesAgenda ?? false)
+    NavDest(
+      '/agenda',
+      AppIcons.calendarBlank,
+      AppIconsFill.calendarBlank,
+      l.navAgenda,
+      group: NavGroup.cabinet,
+    ),
+  if (entrusted.contains('/programme'))
+    NavDest(
+      '/programme',
+      AppIcons.calendarBlank,
+      AppIconsFill.calendarBlank,
+      l.navAgenda,
+      group: NavGroup.cabinet,
+    ),
+  if ((role?.canManageAgenda ?? false) || entrusted.contains('/speeches'))
+    NavDest(
+      '/speeches',
+      AppIcons.microphoneStage,
+      AppIconsFill.microphoneStage,
+      l.navSpeeches,
+      group: NavGroup.cabinet,
+    ),
+  if (role?.seesVisitors ?? false)
+    NavDest(
+      '/visitors',
+      AppIcons.armchair,
+      AppIconsFill.armchair,
+      l.navVisitors,
+      group: NavGroup.cabinet,
+      short: l.navVisitorsShort,
+    ),
+  if (role?.canSummon ?? false)
+    NavDest(
+      '/summons',
+      AppIcons.megaphoneSimple,
+      AppIconsFill.megaphoneSimple,
+      l.navSummons,
+      group: NavGroup.cabinet,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/audiences',
+      AppIcons.handWaving,
+      AppIconsFill.handWaving,
+      l.navAudiences,
+      group: NavGroup.cabinet,
+    ),
+  if (role != null && canPlaceCalls(role))
+    NavDest(
+      '/calls',
+      AppIcons.phone,
+      AppIconsFill.phone,
+      l.navCalls,
+      group: NavGroup.cabinet,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/folders',
+      AppIcons.signature,
+      AppIconsFill.signature,
+      l.navFolders,
+      group: NavGroup.follow,
+      short: l.navFoldersShort,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/performance',
+      AppIcons.chartBar,
+      AppIconsFill.chartBar,
+      l.navPerformance,
+      group: NavGroup.follow,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/meetings',
+      AppIcons.usersFour,
+      AppIconsFill.usersFour,
+      l.navMeetings,
+      group: NavGroup.follow,
+    ),
+  if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/instructions',
+      AppIcons.clipboardText,
+      AppIconsFill.clipboardText,
+      l.navInstructions,
+      group: NavGroup.follow,
+    ),
+  if (role?.seesDirectory ?? true)
+    NavDest(
+      '/directory',
+      AppIcons.usersThree,
+      AppIconsFill.usersThree,
+      l.navDirectory,
+      group: NavGroup.resources,
+    ),
+  if (role?.canManageDirectory ?? false)
+    NavDest(
+      '/admin/directory',
+      AppIcons.notePencil,
+      AppIconsFill.notePencil,
+      l.navManageDirectory,
+      group: NavGroup.resources,
+    ),
+  if (role?.canManageDirectory ?? false)
+    NavDest(
+      '/admin/organs',
+      AppIcons.buildings,
+      AppIconsFill.buildings,
+      l.navOrgans,
+      group: NavGroup.resources,
+    ),
+  // The protocol calendar, read-only, for those who keep the agenda (the
+  // super-admin edits it under Administration).
+  if ((role?.seesAgenda ?? false) && role != Role.superAdmin)
+    NavDest(
+      '/protocol',
+      AppIcons.calendarStar,
+      AppIconsFill.calendarStar,
+      l.protocolCalendar,
+      group: NavGroup.resources,
+    ),
+  if ((role?.canReceiveVisitors ?? false) || role == Role.superAdmin)
+    NavDest(
+      '/wall',
+      AppIcons.television,
+      AppIconsFill.television,
+      l.navWall,
+      group: NavGroup.resources,
+    ),
+  if (role?.canManageVisitorCategories ?? false)
+    NavDest(
+      '/admin/visitor-categories',
+      AppIcons.identificationBadge,
+      AppIconsFill.identificationBadge,
+      l.navVisitorCategories,
+      group: NavGroup.admin,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/accounts',
+      AppIcons.shieldCheck,
+      AppIconsFill.shieldCheck,
+      l.navAccounts,
+      group: NavGroup.admin,
+      short: l.navAccountsShort,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/devices',
+      AppIcons.deviceTablet,
+      AppIconsFill.deviceTablet,
+      l.navDevices,
+      group: NavGroup.admin,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/audit',
+      AppIcons.clockCounterClockwise,
+      AppIconsFill.clockCounterClockwise,
+      l.navAudit,
+      group: NavGroup.admin,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/protocol',
+      AppIcons.calendarStar,
+      AppIconsFill.calendarStar,
+      l.protocolCalendar,
+      group: NavGroup.admin,
+    ),
+  if (role == Role.superAdmin)
+    NavDest(
+      '/admin/settings',
+      AppIcons.gearSix,
+      AppIconsFill.gearSix,
+      l.navSettings,
+      group: NavGroup.admin,
+    ),
+];
 
 /// The phone tab bar: the pages each role opens all day, the rest in
 /// « Menu ». Pages the role cannot open are skipped.
@@ -602,9 +565,7 @@ class ModeSwitchLink extends ConsumerWidget {
     final full = ref.watch(principalFullNavProvider);
     final label = full ? l.navSimpleMode : l.navShowAll;
     final hint = full ? l.navSimpleHint : l.navShowAllHint;
-    final icon = full
-        ? PhosphorIconsBold.squaresFour
-        : PhosphorIconsBold.dotsNine;
+    final icon = full ? AppIcons.squaresFour : AppIcons.dotsNine;
     final text = Theme.of(context).textTheme;
     void go() {
       HapticFeedback.selectionClick();
@@ -1313,7 +1274,7 @@ class _FoldButton extends ConsumerWidget {
                   // The panel side of the glyph sits on the sidebar's side.
                   flipX: (towardsStart == rtl),
                   child: Icon(
-                    PhosphorIconsBold.sidebarSimple,
+                    AppIcons.sidebarSimple,
                     size: 18,
                     color: Palette.muted,
                   ),
@@ -1356,7 +1317,7 @@ class _Rail extends ConsumerWidget {
               message: '${l.searchButton} · Ctrl K',
               child: _RailButton(
                 label: l.searchButton,
-                icon: PhosphorIconsBold.magnifyingGlass,
+                icon: AppIcons.magnifyingGlass,
                 onTap: () => showCommandPalette(context),
               ),
             ),
@@ -1374,7 +1335,7 @@ class _Rail extends ConsumerWidget {
               const SizedBox(height: Space.xs),
               _RailButton(
                 label: l.signOut,
-                icon: PhosphorIconsBold.signOut,
+                icon: AppIcons.signOut,
                 onTap: () => ref.read(authRepositoryProvider).signOut(),
               ),
             ],
@@ -1545,11 +1506,7 @@ class _UserCard extends ConsumerWidget {
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             tooltip: l.signOut,
-            icon: Icon(
-              PhosphorIconsBold.signOut,
-              size: 20,
-              color: Palette.muted,
-            ),
+            icon: Icon(AppIcons.signOut, size: 20, color: Palette.muted),
             onPressed: () {
               Navigator.of(context).maybePop();
               ref.read(authRepositoryProvider).signOut();
@@ -1596,8 +1553,10 @@ class _BottomNav extends ConsumerWidget {
           dests.any((d) => d.path == e.key),
     );
 
-    // Airbnb-style tab: icon over label, the active tab in gold with a
-    // short bar above it; nothing else competes for attention.
+    // Apple's tab: icon over label, both blue on the chosen one, over the
+    // grey capsule that glides from tab to tab.
+    final at = shown.indexWhere((d) => d.path == here);
+    final chosen = at < 0 ? shown.length : at;
     Widget item({
       required IconData icon,
       required IconData selectedIcon,
@@ -1618,16 +1577,7 @@ class _BottomNav extends ConsumerWidget {
             HapticFeedback.selectionClick();
             onTap();
           },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              // From see-through grey, so nothing flashes black.
-              color: on
-                  ? Palette.innerHigh
-                  : Palette.innerHigh.withValues(alpha: 0),
-              borderRadius: BorderRadius.circular(Radii.chip),
-            ),
+          child: SizedBox.expand(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1711,24 +1661,49 @@ class _BottomNav extends ConsumerWidget {
               ),
               padding: const EdgeInsets.all(3),
               decoration: floatDecoration(shadow: Elevation.bar),
-              child: Row(
+              child: Stack(
                 children: [
-                  for (var i = 0; i < shown.length; i++)
-                    item(
-                      icon: shown[i].icon,
-                      selectedIcon: shown[i].selectedIcon,
-                      label: shown[i].short ?? shown[i].label,
-                      on: shown[i].path == here,
-                      count: counts[shown[i].path],
-                      onTap: () => context.go(shown[i].path),
+                  AnimatedAlign(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 380),
+                    curve: Motion.spring,
+                    alignment: AlignmentDirectional(
+                      shown.isEmpty ? 0 : chosen * 2 / shown.length - 1,
+                      0,
                     ),
-                  item(
-                    icon: PhosphorIconsBold.list,
-                    selectedIcon: PhosphorIconsBold.list,
-                    label: l.menu,
-                    on: overflowSelected,
-                    dot: menuWaits,
-                    onTap: () => _openAccountSheet(context, shownPaths, here),
+                    child: FractionallySizedBox(
+                      widthFactor: 1 / (shown.length + 1),
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Palette.innerHigh,
+                          borderRadius: BorderRadius.circular(Radii.chip),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (var i = 0; i < shown.length; i++)
+                        item(
+                          icon: shown[i].icon,
+                          selectedIcon: shown[i].selectedIcon,
+                          label: shown[i].short ?? shown[i].label,
+                          on: shown[i].path == here,
+                          count: counts[shown[i].path],
+                          onTap: () => context.go(shown[i].path),
+                        ),
+                      item(
+                        icon: AppIcons.list,
+                        selectedIcon: AppIcons.list,
+                        label: l.menu,
+                        on: overflowSelected,
+                        dot: menuWaits,
+                        onTap: () =>
+                            _openAccountSheet(context, shownPaths, here),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -1920,10 +1895,10 @@ class LookButton extends ConsumerWidget {
   final bool bare;
 
   static IconData iconOf(LookMode m) => switch (m) {
-    LookMode.auto => PhosphorIconsBold.circleHalf,
-    LookMode.light => PhosphorIconsBold.sun,
-    LookMode.night => PhosphorIconsBold.moon,
-    LookMode.device => PhosphorIconsBold.deviceMobile,
+    LookMode.auto => AppIcons.circleHalf,
+    LookMode.light => AppIcons.sun,
+    LookMode.night => AppIcons.moon,
+    LookMode.device => AppIcons.deviceMobile,
   };
 
   @override
@@ -1980,14 +1955,10 @@ class _LookToggle extends ConsumerWidget {
       iconsOnly: compact,
       onChanged: (m) => ref.read(lookModeProvider.notifier).set(m),
       segments: [
-        Segment(LookMode.auto, l.lookAuto, icon: PhosphorIconsBold.circleHalf),
-        Segment(LookMode.light, l.lookLight, icon: PhosphorIconsBold.sun),
-        Segment(LookMode.night, l.lookNight, icon: PhosphorIconsBold.moon),
-        Segment(
-          LookMode.device,
-          l.lookDevice,
-          icon: PhosphorIconsBold.deviceMobile,
-        ),
+        Segment(LookMode.auto, l.lookAuto, icon: AppIcons.circleHalf),
+        Segment(LookMode.light, l.lookLight, icon: AppIcons.sun),
+        Segment(LookMode.night, l.lookNight, icon: AppIcons.moon),
+        Segment(LookMode.device, l.lookDevice, icon: AppIcons.deviceMobile),
       ],
     );
     if (compact) return toggle;
@@ -2137,7 +2108,7 @@ class SearchField extends StatelessWidget {
           hintText: hint,
           hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
           prefixIcon: Icon(
-            PhosphorIconsBold.magnifyingGlass,
+            AppIcons.magnifyingGlass,
             color: Palette.text,
             size: 18,
           ),
@@ -2146,7 +2117,7 @@ class SearchField extends StatelessWidget {
               : IconButton(
                   tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
                   icon: Icon(
-                    PhosphorIconsFill.xCircle,
+                    AppIconsFill.xCircle,
                     size: 20,
                     color: Palette.muted,
                   ),
@@ -2409,7 +2380,7 @@ class Pager extends StatelessWidget {
             ),
           ),
           arrow(
-            rtl ? PhosphorIconsBold.caretRight : PhosphorIconsBold.caretLeft,
+            rtl ? AppIcons.caretRight : AppIcons.caretLeft,
             m.previousPageTooltip,
             page > 0 ? page - 1 : null,
           ),
@@ -2439,7 +2410,7 @@ class Pager extends StatelessWidget {
               ),
             ),
           arrow(
-            rtl ? PhosphorIconsBold.caretLeft : PhosphorIconsBold.caretRight,
+            rtl ? AppIcons.caretLeft : AppIcons.caretRight,
             m.nextPageTooltip,
             page < pages - 1 ? page + 1 : null,
           ),
@@ -2506,7 +2477,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
                 ),
                 kind: PillKind.outline,
                 height: 44,
-                icon: const Icon(PhosphorIconsBold.caretDown, size: 18),
+                icon: const Icon(AppIcons.caretDown, size: 18),
                 onPressed: () => setState(() => _shown += widget.pageSize),
               ),
             ),
@@ -2872,7 +2843,7 @@ class _BackArrow extends StatelessWidget {
             margin: const EdgeInsets.all(2),
             decoration: floatDecoration(),
             child: Icon(
-              rtl ? PhosphorIconsBold.caretRight : PhosphorIconsBold.caretLeft,
+              rtl ? AppIcons.caretRight : AppIcons.caretLeft,
               size: 20,
               color: Palette.text,
             ),
@@ -3053,10 +3024,10 @@ class NavBadge extends StatelessWidget {
     // Tab icons: a small red counter (mockups). Sidebar: a quiet grey
     // pill, red-tinted only when something is urgent.
     final fill = compact
-        ? Palette.urgent
+        ? Palette.redFill
         : (count.urgent ? Palette.urgentSoft : Palette.innerHigh);
     final ink = compact
-        ? Palette.onStatus
+        ? Palette.onRed
         : (count.urgent ? Palette.urgent : Palette.muted);
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),

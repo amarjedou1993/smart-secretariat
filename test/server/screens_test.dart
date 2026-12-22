@@ -75,7 +75,8 @@ Future<void> _fonts() async {
     ('Inter', ['Inter-400', 'Inter-600', 'Inter-700']),
     ('NotoKufiArabic', ['NotoKufiArabic-400', 'NotoKufiArabic-600']),
     ('EBGaramond', ['EBGaramond-500']),
-    ('PhosphorBold', ['phosphor/Phosphor-Bold']),
+    ('Phosphor', ['phosphor/Phosphor-Regular']),
+    ('CupertinoIcons', ['cupertino/CupertinoIcons']),
     ('PhosphorFill', ['phosphor/Phosphor-Fill']),
   ]) {
     final loader = FontLoader(family);

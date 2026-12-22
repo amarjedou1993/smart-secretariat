@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
@@ -24,9 +24,9 @@ Color categoryColor(VisitorCategory? c) => switch (c?.alert) {
 };
 
 IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
-  AlertStyle.special => PhosphorIconsBold.crown,
-  AlertStyle.priority => PhosphorIconsBold.flag,
-  _ => PhosphorIconsBold.user,
+  AlertStyle.special => AppIcons.crown,
+  AlertStyle.priority => AppIcons.flag,
+  _ => AppIcons.user,
 };
 
 bool isArabic(BuildContext context) =>
@@ -188,7 +188,7 @@ class RoundIconButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 5),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: Palette.urgent,
+              color: Palette.redFill,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Palette.page, width: 2),
             ),
@@ -197,7 +197,7 @@ class RoundIconButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: Palette.onStatus,
+                color: Palette.onRed,
                 height: 1,
               ),
             ),
@@ -268,7 +268,7 @@ class EmptyState extends StatelessWidget {
               label: action!,
               kind: PillKind.outline,
               height: 44,
-              icon: const Icon(PhosphorIconsBold.arrowClockwise, size: 18),
+              icon: const Icon(AppIcons.arrowClockwise, size: 18),
               onPressed: onAction,
             ),
           ],
@@ -288,7 +288,7 @@ class LoadError extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return EmptyState(
-      icon: PhosphorIconsBold.cloudSlash,
+      icon: AppIcons.cloudSlash,
       message: l.loadError,
       action: l.retry,
       onAction: onRetry,
@@ -373,7 +373,7 @@ void toast(BuildContext context, String message, {IconData? icon}) {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  icon ?? PhosphorIconsFill.checkCircle,
+                  icon ?? AppIconsFill.checkCircle,
                   size: 22,
                   color: Palette.accent,
                 ),
@@ -484,10 +484,7 @@ void showActionToast(
                       fontSize: 14,
                     ),
                   ),
-                  icon: const Icon(
-                    PhosphorIconsBold.arrowCounterClockwise,
-                    size: 16,
-                  ),
+                  icon: const Icon(AppIcons.arrowCounterClockwise, size: 16),
                   label: Text(action),
                 ),
             ],

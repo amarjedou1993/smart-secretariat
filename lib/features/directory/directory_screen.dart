@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/calls.dart' show callControllerProvider;
 import '../calls/call_ui.dart' show CallButton;
 import '../../app/structure.dart';
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 
 import '../../app/providers.dart';
 import '../../core/photo.dart';
@@ -100,7 +100,7 @@ class _OpenPosts extends StatelessWidget {
       heading: ToneTitle(
         label: l.postsToConfirm(_seats(posts)),
         tone: BoxTone.past,
-        icon: PhosphorIconsFill.userCirclePlus,
+        icon: AppIconsFill.userCirclePlus,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,7 +121,7 @@ class _OpenPosts extends StatelessWidget {
                   ),
                 _ContactRow(
                   avatar: Icon(
-                    PhosphorIconsBold.userCircleDashed,
+                    AppIcons.userCircleDashed,
                     size: 48,
                     color: Palette.placeholder,
                   ),
@@ -237,13 +237,13 @@ class _ContactRow extends StatelessWidget {
 
 /// A rank's colour and icon, from the subjects the app already uses.
 (BoxTone, IconData) _rankTone(String id) => switch (id) {
-  'sg' => (BoxTone.folders, PhosphorIconsFill.sealCheck),
-  'director' => (BoxTone.people, PhosphorIconsFill.usersThree),
-  'deputy' => (BoxTone.progress, PhosphorIconsFill.usersFour),
-  'adviser' => (BoxTone.instructions, PhosphorIconsFill.chatsCircle),
-  'mission' => (BoxTone.agenda, PhosphorIconsFill.airplaneTilt),
-  'inspection' => (BoxTone.waiting, PhosphorIconsFill.shieldCheck),
-  _ => (BoxTone.people, PhosphorIconsFill.briefcase),
+  'sg' => (BoxTone.folders, AppIconsFill.sealCheck),
+  'director' => (BoxTone.people, AppIconsFill.usersThree),
+  'deputy' => (BoxTone.progress, AppIconsFill.usersFour),
+  'adviser' => (BoxTone.instructions, AppIconsFill.chatsCircle),
+  'mission' => (BoxTone.agenda, AppIconsFill.airplaneTilt),
+  'inspection' => (BoxTone.waiting, AppIconsFill.shieldCheck),
+  _ => (BoxTone.people, AppIconsFill.briefcase),
 };
 
 /// A rank of the directory: its box with its title, then one line per
@@ -477,7 +477,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      PhosphorIconsBold.userFocus,
+                      AppIcons.userFocus,
                       size: 48,
                       color: Palette.cardBorder,
                     ),
@@ -518,7 +518,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ),
             if (open.isNotEmpty)
               SliverPadding(
-                padding: const EdgeInsets.only(top: Space.sm),
+                padding: const EdgeInsets.only(top: Space.l),
                 sliver: SliverToBoxAdapter(child: _OpenPosts(posts: open)),
               ),
           ],
@@ -528,7 +528,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               sliver: _RankBox(
                 title: l.organsTitle,
                 tone: BoxTone.waiting,
-                icon: PhosphorIconsFill.buildings,
+                icon: AppIconsFill.buildings,
                 count: organs.length,
                 length: organs.length,
                 itemBuilder: (context, i) {
@@ -628,8 +628,8 @@ class _Chevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Icon(
     Directionality.of(context) == TextDirection.rtl
-        ? PhosphorIconsBold.caretLeft
-        : PhosphorIconsBold.caretRight,
+        ? AppIcons.caretLeft
+        : AppIcons.caretRight,
     size: 16,
     color: Palette.placeholder,
   );
@@ -674,11 +674,7 @@ class PersonCard extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: Palette.okSoft,
                 ),
-                child: Icon(
-                  PhosphorIconsFill.phone,
-                  size: 18,
-                  color: Palette.ok,
-                ),
+                child: Icon(AppIconsFill.phone, size: 18, color: Palette.ok),
               ),
             )
           : const _Chevron(),
@@ -795,7 +791,7 @@ class _PersonDetails extends ConsumerWidget {
                 if (call)
                   Expanded(
                     child: _ActionTile(
-                      icon: PhosphorIconsFill.phone,
+                      icon: AppIconsFill.phone,
                       label: l.callAction,
                       tone: BoxTone.done,
                       onTap: () {
@@ -808,7 +804,7 @@ class _PersonDetails extends ConsumerWidget {
                 if (summon)
                   Expanded(
                     child: _ActionTile(
-                      icon: PhosphorIconsFill.megaphoneSimple,
+                      icon: AppIconsFill.megaphoneSimple,
                       label: l.summon,
                       tone: BoxTone.instructions,
                       onTap: () async {

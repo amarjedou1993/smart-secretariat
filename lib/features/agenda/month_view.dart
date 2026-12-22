@@ -244,7 +244,7 @@ class _DayCell extends StatelessWidget {
                       decoration: isToday && (isSelected || !compact)
                           ? BoxDecoration(
                               shape: BoxShape.circle,
-                              color: BoxTone.agenda.ink,
+                              color: Palette.redFill,
                             )
                           : isSelected && compact
                           ? BoxDecoration(
@@ -261,7 +261,7 @@ class _DayCell extends StatelessWidget {
                               : FontWeight.w500,
                           color:
                               (isToday && !compact) || (isSelected && compact)
-                              ? (isToday ? Palette.onStatus : Palette.onInk)
+                              ? (isToday ? Palette.onRed : Palette.onInk)
                               : isToday
                               ? BoxTone.agenda.ink
                               : (inMonth ? Palette.text : Palette.placeholder),
@@ -481,7 +481,7 @@ class _SmallMonth extends StatelessWidget {
       height: 20,
       alignment: Alignment.center,
       decoration: isToday
-          ? BoxDecoration(shape: BoxShape.circle, color: red)
+          ? BoxDecoration(shape: BoxShape.circle, color: Palette.redFill)
           : null,
       child: here
           ? Text(
@@ -493,7 +493,7 @@ class _SmallMonth extends StatelessWidget {
                 height: 1,
                 fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                 color: isToday
-                    ? Palette.onStatus
+                    ? Palette.onRed
                     : d.weekday >= DateTime.saturday
                     ? Palette.muted
                     : Palette.text,

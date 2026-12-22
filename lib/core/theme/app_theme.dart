@@ -156,7 +156,11 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     fontFamilyFallback: fallback,
     textTheme: textTheme,
     dividerColor: Palette.line,
-    splashFactory: InkSparkle.splashFactory,
+    // Apple's touch: the row greys at once under the finger, no ripple.
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Palette.text.withValues(alpha: .07),
+    hoverColor: Palette.text.withValues(alpha: .04),
     // Quiet look: text links in cream, gold stays for main actions.
     textButtonTheme: lookQuiet
         ? TextButtonThemeData(
@@ -166,8 +170,8 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
             ),
           )
         : null,
-    // Keyboard focus on the web dashboard: a visible gold wash.
-    focusColor: Palette.gold.withValues(alpha: .18),
+    // Keyboard focus on the web dashboard: a visible grey wash.
+    focusColor: Palette.text.withValues(alpha: .1),
     // Fields: white, a hairline frame that turns ink on focus (the frame
     // change is animated by the decorator), 48–50 px high, as on iOS.
     inputDecorationTheme: InputDecorationTheme(
@@ -441,6 +445,18 @@ class CellBorder extends InputBorder {
 /// rows only show it while they move, so they stay clean.
 class AppScrollBehavior extends MaterialScrollBehavior {
   const AppScrollBehavior();
+
+  /// Pages stretch past their end and spring back, on every device.
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
 
   @override
   Widget buildScrollbar(

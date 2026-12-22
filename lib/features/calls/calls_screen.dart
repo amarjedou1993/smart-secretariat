@@ -5,7 +5,7 @@ import '../../app/admin.dart' show moduleOnProvider;
 import '../../app/calls.dart';
 import '../../app/providers.dart';
 import '../../app/staff.dart' show staffPeopleProvider;
-import '../../core/theme/phosphor.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
@@ -72,25 +72,9 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
               heading: SectionHeading(
                 label: l.callsQuick,
                 tone: BoxTone.people,
-                icon: PhosphorIconsFill.phone,
+                icon: AppIconsFill.phone,
               ),
-              footer: Padding(
-                padding: phone
-                    ? const EdgeInsets.fromLTRB(
-                        Space.m,
-                        Space.s,
-                        Space.m,
-                        Space.sm,
-                      )
-                    : const EdgeInsetsDirectional.only(
-                        top: Space.s,
-                        start: Space.xs,
-                      ),
-                child: Text(
-                  l.callsHint,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
+              note: l.callsHint,
               // Phones: one line per person, as in Apple's Phone. Wider: a
               // grid that fills the width, up to four across.
               child: phone
@@ -139,11 +123,11 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
               label: l.callsRecent,
               count: calls.length,
               tone: BoxTone.progress,
-              icon: PhosphorIconsFill.clock,
+              icon: AppIconsFill.clock,
             ),
             child: calls.isEmpty
                 ? EmptyState(
-                    icon: PhosphorIconsBold.phone,
+                    icon: AppIcons.phone,
                     message: l.callsEmpty,
                     art: EmptyArt.night,
                   )
@@ -220,11 +204,7 @@ class _QuickLine extends ConsumerWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        PhosphorIconsFill.phone,
-                        size: 16,
-                        color: Palette.ok,
-                      ),
+                      Icon(AppIconsFill.phone, size: 16, color: Palette.ok),
                       const SizedBox(width: Space.s),
                       Text(
                         l.callAction,
@@ -293,11 +273,7 @@ class _QuickRow extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: Palette.okSoft,
                 ),
-                child: Icon(
-                  PhosphorIconsFill.phone,
-                  size: 20,
-                  color: Palette.ok,
-                ),
+                child: Icon(AppIconsFill.phone, size: 20, color: Palette.ok),
               ),
             ],
           ),
@@ -322,10 +298,10 @@ class _CallRow extends ConsumerWidget {
     final name = lineName(l, line, incoming ? c.fromName : c.toName);
     final missed = incoming && c.status == CallStatus.missed;
     final (icon, color, kind) = missed
-        ? (PhosphorIconsBold.phoneX, Palette.alert, l.callMissedShort)
+        ? (AppIcons.phoneX, Palette.alert, l.callMissedShort)
         : incoming
-        ? (PhosphorIconsBold.phoneIncoming, Palette.muted, l.callIncomingShort)
-        : (PhosphorIconsBold.phoneOutgoing, Palette.muted, l.callOutgoing);
+        ? (AppIcons.phoneIncoming, Palette.muted, l.callIncomingShort)
+        : (AppIcons.phoneOutgoing, Palette.muted, l.callOutgoing);
     final talked = c.talked;
     final busy = ref.watch(callControllerProvider.select((s) => s != null));
     return Container(
@@ -380,7 +356,7 @@ class _CallRow extends ConsumerWidget {
                 : () => ref
                       .read(callControllerProvider.notifier)
                       .call(line: line, name: name),
-            icon: Icon(PhosphorIconsFill.phone, color: Palette.ok),
+            icon: Icon(AppIconsFill.phone, color: Palette.ok),
           ),
         ],
       ),

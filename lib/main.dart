@@ -13,7 +13,7 @@ import 'app/server_address.dart';
 import 'core/photo.dart' show serverPhoto;
 import 'core/refusal.dart';
 import 'core/server_photo.dart';
-import 'core/theme/phosphor.dart';
+import 'core/theme/app_icons.dart';
 import 'core/widgets/app_shell.dart' show PrincipalNavPref, SidebarPref;
 import 'features/agenda/agenda_screen.dart' show AgendaPref;
 import 'data/models.dart';
@@ -48,7 +48,7 @@ void _sayRefusals() {
     toast(
       messenger.context,
       refusalText(AppLocalizations.of(messenger.context), error),
-      icon: PhosphorIconsBold.warningCircle,
+      icon: AppIcons.warningCircle,
     );
     return true;
   };

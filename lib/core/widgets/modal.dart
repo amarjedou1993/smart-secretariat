@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/phosphor.dart';
+import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'boxes.dart' show floatDecoration;
 
@@ -225,6 +225,9 @@ class _PullSheetState extends State<_PullSheet>
 /// The round ✕ of every window: white, 44 to the eye, 48 to the finger.
 class SheetClose extends StatelessWidget {
   const SheetClose({super.key, this.onPressed});
+
+  /// The white round; the finger gets 48.
+  static const size = 44.0;
   final VoidCallback? onPressed;
 
   @override
@@ -234,10 +237,10 @@ class SheetClose extends StatelessWidget {
     padding: EdgeInsets.zero,
     onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
     icon: Container(
-      width: 44,
-      height: 44,
+      width: size,
+      height: size,
       decoration: floatDecoration(),
-      child: Icon(PhosphorIconsBold.x, size: 18, color: Palette.text),
+      child: Icon(AppIcons.x, size: 18, color: Palette.text),
     ),
   );
 }
@@ -280,7 +283,7 @@ class SheetHeader extends StatelessWidget {
           ),
         ),
         // As wide as the ✕, so the title is in the true middle.
-        const SizedBox(width: 56),
+        const SizedBox(width: Space.sm + SheetClose.size),
       ],
     ),
   );
