@@ -322,32 +322,35 @@ class NotificationList extends ConsumerWidget {
       ],
     ];
 
+    final read = news.isEmpty
+        ? null
+        : TextButton.icon(
+            onPressed: () async {
+              HapticFeedback.selectionClick();
+              final service = ref.read(receptionProvider);
+              for (final i in news) {
+                await service.markNoticeRead(i.notice!);
+              }
+            },
+            icon: const Icon(PhosphorIconsBold.checks, size: 18),
+            label: Text(l.markAllRead),
+            style: TextButton.styleFrom(foregroundColor: Palette.link),
+          );
     final header = Padding(
       padding: EdgeInsets.fromLTRB(pad, dense ? Space.card : 0, pad, 0),
-      child: Row(
-        children: [
-          if (dense)
-            Expanded(child: Text(l.notices, style: text.headlineSmall))
-          else ...[
-            const _SoundsButton(),
-            const Spacer(),
-          ],
-          if (news.isNotEmpty)
-            TextButton.icon(
-              onPressed: () async {
-                HapticFeedback.selectionClick();
-                final service = ref.read(receptionProvider);
-                for (final i in news) {
-                  await service.markNoticeRead(i.notice!);
-                }
-              },
-              icon: const Icon(PhosphorIconsBold.checks, size: 18),
-              label: Text(l.markAllRead),
-              style: TextButton.styleFrom(foregroundColor: Palette.link),
+      child: dense
+          ? Row(
+              children: [
+                Expanded(child: Text(l.notices, style: text.headlineSmall)),
+                ?read,
+                const _SoundsButton(iconOnly: true),
+              ],
+            )
+          // On a narrow phone, or in large letters, one under the other.
+          : Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [const _SoundsButton(), ?read],
             ),
-          if (dense) const _SoundsButton(iconOnly: true),
-        ],
-      ),
     );
 
     if (items.isEmpty) {
