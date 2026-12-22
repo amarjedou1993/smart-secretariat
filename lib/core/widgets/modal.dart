@@ -73,29 +73,36 @@ class SheetFrame extends StatelessWidget {
     if (!isPhoneWidth(context)) {
       return Dialog(
         backgroundColor: Colors.transparent,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         insetPadding: const EdgeInsets.all(16),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: decorate
-              ? Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: Palette.card,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Palette.text.withValues(alpha: 0.08),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.4),
-                        blurRadius: 40,
-                        offset: Offset(0, 18),
+        // No rail lane in a window: it left a 14 px gap beside the card.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: decorate
+                ? Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: Palette.card,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: Palette.text.withValues(alpha: 0.08),
                       ),
-                    ],
-                  ),
-                  child: child,
-                )
-              : child,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          blurRadius: 40,
+                          offset: Offset(0, 18),
+                        ),
+                      ],
+                    ),
+                    child: child,
+                  )
+                : child,
+          ),
         ),
       );
     }
