@@ -1,0 +1,11 @@
+[Unit]
+Description=Smart Secretariat backup, at noon and every night
+
+[Timer]
+OnCalendar=*-*-* 12:30
+OnCalendar=*-*-* 22:00
+# The machine was off: do it as soon as it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

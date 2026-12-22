@@ -11,6 +11,7 @@ on:
       - 'assets/**'
       - 'pubspec.*'
       - 'server/src/main/**'
+      - 'server/ops/**'
       - '.github/workflows/app.yml'
 
 permissions:
@@ -62,6 +63,14 @@ jobs:
       - run: flutter test test/server
         env:
           SERVER_URL: http://localhost:8080
+      - name: Back up that ministry, lose it, restore it
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q age
+          server/ops/test.sh
+        env:
+          PGHOST: localhost
+          PGUSER: smartsec
+          PGPASSWORD: smartsec
       - if: failure()
         run: tail -100 /tmp/server.log
 
