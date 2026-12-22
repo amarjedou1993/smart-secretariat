@@ -1,5 +1,14 @@
 import type { Icon } from '../../ui/glyph';
-import { CaretRightIcon, CheckIcon, FileTextIcon, LightningIcon, PlusIcon, SignatureIcon } from '../../ui/icons';
+import {
+  ArrowUUpLeftIcon,
+  CaretRightIcon,
+  CheckIcon,
+  FileTextIcon,
+  LightningIcon,
+  PlusIcon,
+  SealCheckIcon,
+  SignatureIcon,
+} from '../../ui/icons';
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useFolders } from '../../app/data';
@@ -111,23 +120,33 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
         <div className="split">
           <div className="card-list">
             {tab === 'sign' && !phone && <Summary waiting={waiting} />}
-            {levels.map(([level, icon, tone]) => {
-              const group = list.filter((f) => f.priority === level);
-              if (!group.length) return null;
-              return (
-                <section key={level} className="free-group">
-                  <div className="box-head">
-                    <BoxTitle icon={icon} tone={tone}>
-                      {t(priorityKey[level])}
-                    </BoxTitle>
-                    <span className="count">{group.length}</span>
-                  </div>
-                  {group.map((f) => (
-                    <FolderCard key={f.id} folder={f} on={!narrow && f === current} onOpen={() => open(f.id)} />
+            {tab === 'done' && (
+              <div className="box">
+                <div className="rows">
+                  {list.map((f) => (
+                    <DoneRow key={f.id} folder={f} on={!narrow && f === current} onOpen={() => open(f.id)} />
                   ))}
-                </section>
-              );
-            })}
+                </div>
+              </div>
+            )}
+            {tab !== 'done' &&
+              levels.map(([level, icon, tone]) => {
+                const group = list.filter((f) => f.priority === level);
+                if (!group.length) return null;
+                return (
+                  <section key={level} className="free-group">
+                    <div className="box-head">
+                      <BoxTitle icon={icon} tone={tone}>
+                        {t(priorityKey[level])}
+                      </BoxTitle>
+                      <span className="count">{group.length}</span>
+                    </div>
+                    {group.map((f) => (
+                      <FolderCard key={f.id} folder={f} on={!narrow && f === current} onOpen={() => open(f.id)} />
+                    ))}
+                  </section>
+                );
+              })}
           </div>
           {!narrow && current && (
             <aside className="box beside">
@@ -177,6 +196,27 @@ function Summary({ waiting }: { waiting: SignFolder[] }) {
         </small>
       </div>
     </div>
+  );
+}
+
+/** A letter that went back: one line, as in the phone app. */
+function DoneRow({ folder: f, on, onOpen }: { folder: SignFolder; on: boolean; onOpen: () => void }) {
+  const { t, pick, dayTime } = useI18n();
+  const signed = !!f.decidedAt && !f.remark;
+  const I = signed ? SealCheckIcon : ArrowUUpLeftIcon;
+  return (
+    <button type="button" className={`done-row tone-${signed ? 'ok' : 'urgent'}`} aria-current={on || undefined} onClick={onOpen}>
+      <I size={20} aria-hidden />
+      <span>
+        <b className="clip" dir="auto">
+          {f.subject}
+        </b>
+        <small className="clip muted">
+          {pick(f.fromNameFr, f.fromNameAr)} · {dayTime(f.handedBackAt ?? f.receivedAt)}
+        </small>
+      </span>
+      <small className="muted">{t(signed ? 'folderEvSigned' : 'folderEvReturned')}</small>
+    </button>
   );
 }
 

@@ -22,7 +22,7 @@ import { canSummon } from '../data/roles';
 import { useI18n } from '../i18n';
 import { AlertStage } from './stage';
 import { hush } from '../lib/sounds';
-import { Button, Chips, Dialog, Field, Pill, Portrait, type Tone, useAct, useSubmit } from '../ui/kit';
+import { Button, Segmented, Dialog, Field, Pill, Portrait, type Tone, useAct, useSubmit } from '../ui/kit';
 
 const urgencies: Record<SummonUrgency, [string, Tone, Icon]> = {
   normal: ['urgencyNormal', 'muted', BellIcon],
@@ -98,14 +98,14 @@ export function SummonDialog({ person: p, onClose }: { person: Person; onClose: 
             })}
           </p>
         )}
-        <Chips
+        <Segmented
+          wide
           label={t('urgencyLabel')}
           value={urgency}
           onChange={setUrgency}
           options={(Object.keys(urgencies) as SummonUrgency[]).map((u) => ({
             value: u,
             label: t(urgencies[u][0]),
-            icon: urgencies[u][2],
           }))}
         />
         <Field multiline label={t('summonNote')} maxLength={300} value={note} onChange={setNote} />

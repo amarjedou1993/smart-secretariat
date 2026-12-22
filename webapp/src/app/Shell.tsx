@@ -326,6 +326,20 @@ export function Shell() {
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   }, []);
+  useEffect(() => {
+    // In a row that slides, the chosen chip moves to the middle.
+    const centre = (e: MouseEvent) => {
+      const chip = (e.target as Element).closest?.('.chip');
+      const row = chip?.parentElement;
+      if (!chip || !row || row.scrollWidth <= row.clientWidth + 1) return;
+      const a = chip.getBoundingClientRect();
+      const b = row.getBoundingClientRect();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollBy({ left: a.left + a.width / 2 - (b.left + b.width / 2), behavior: still ? 'auto' : 'smooth' });
+    };
+    document.addEventListener('click', centre);
+    return () => document.removeEventListener('click', centre);
+  }, []);
   return (
     <div className="frame">
       <a

@@ -8,7 +8,6 @@ import { type Appointment, endOf, type Visit } from '../data/models';
 import { canManageAgenda, isPrincipal } from '../data/roles';
 import { type I18n, useI18n } from '../i18n';
 import { useMedia } from '../lib/media';
-import { minuteOfDay } from '../lib/time';
 import { Button, categoryIcon, Tile, type Tone, useAct } from '../ui/kit';
 import { Bell, LookButton, useHijri, usePageTitle } from '../ui/tools';
 import { lookOf } from './events';
@@ -57,24 +56,10 @@ export function Hello({ principal, name }: { principal?: boolean; name: string }
           <UserMenu />
         </div>
         <p className="clock" aria-hidden>
-          {principal && <SunArc now={now} />}
           <time>{hm(now)}</time>
         </p>
       </div>
     </header>
-  );
-}
-
-/** Where the sun stands between six and seven in the evening. */
-function SunArc({ now }: { now: Date }) {
-  const part = Math.min(1, Math.max(0, (minuteOfDay(now) - 6 * 60) / (13 * 60)));
-  const x = 4 + part * 72;
-  const y = 26 - Math.sin(part * Math.PI) * 18;
-  return (
-    <svg className="sun-arc" viewBox="0 0 80 30">
-      <path d="M4 26 Q40 -10 76 26" />
-      <circle cx={x} cy={y} r="4" />
-    </svg>
   );
 }
 
