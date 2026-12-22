@@ -15,6 +15,7 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../agenda/appointment_editor.dart';
@@ -483,6 +484,7 @@ class VisitCard extends ConsumerWidget {
                                   category: category,
                                   detail: v.categoryDetail,
                                 ),
+                                if (v.urgent) const UrgentPill(),
                                 if (appointment != null)
                                   Pill(
                                     label: l.appointmentAt(
@@ -774,6 +776,7 @@ class _VisitDetails extends ConsumerWidget {
             runSpacing: Space.s,
             children: [
               CategoryPill(category: category, detail: v.categoryDetail),
+              if (v.urgent) const UrgentPill(),
               if (appointment != null)
                 Pill(
                   label: l.appointmentAt(hm(context, appointment.start)),
@@ -1124,6 +1127,7 @@ class _Inside extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             CategoryPill(category: category, detail: visit.categoryDetail),
+            if (visit.urgent) const UrgentPill(),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

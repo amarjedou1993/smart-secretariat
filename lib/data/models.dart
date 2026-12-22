@@ -150,6 +150,7 @@ class Person {
     required this.categoryId,
     required this.role,
     this.directorateId,
+    this.attachedTo,
     this.photoUrl,
     this.office,
     this.extension,
@@ -169,6 +170,9 @@ class Person {
   final String categoryId;
   final Role role;
   final String? directorateId;
+
+  /// The office an adviser works for ('minister' or 'sg').
+  final String? attachedTo;
   final String? photoUrl;
   final String? office;
   final String? extension;
@@ -196,6 +200,7 @@ class Person {
     String? titleAr,
     String? categoryId,
     String? directorateId,
+    String? attachedTo,
   }) => Person(
     id: id,
     fullName: fullName,
@@ -204,6 +209,7 @@ class Person {
     categoryId: categoryId ?? this.categoryId,
     role: role,
     directorateId: directorateId ?? this.directorateId,
+    attachedTo: attachedTo ?? this.attachedTo,
     photoUrl: photoUrl ?? this.photoUrl,
     office: office,
     extension: extension,
@@ -219,6 +225,7 @@ class Person {
     'categoryId': categoryId,
     'role': role.name,
     'directorateId': directorateId,
+    'attachedTo': ?attachedTo,
     'photoUrl': photoUrl,
     'office': office,
     'extension': extension,
@@ -234,6 +241,7 @@ class Person {
     categoryId: m['categoryId'] as String,
     role: Role.values.byName(m['role'] as String),
     directorateId: m['directorateId'] as String?,
+    attachedTo: m['attachedTo'] as String?,
     photoUrl: m['photoUrl'] as String?,
     office: m['office'] as String?,
     extension: m['extension'] as String?,
@@ -392,6 +400,18 @@ DateTime? _date(Object? v) => switch (v) {
   _ => (v as dynamic).toDate() as DateTime,
 };
 
+/// What is in the agenda. Everything but a visit is an event the head of
+/// the office goes to.
+enum EventKind {
+  visit,
+  mission,
+  protocol,
+  ceremony,
+  outsideMeeting;
+
+  bool get isVisit => this == visit;
+}
+
 enum AppointmentStatus { scheduled, done, cancelled }
 
 /// An appointment in the minister's agenda. Created by the secretariat or
@@ -416,6 +436,10 @@ class Appointment {
     this.seriesId,
     this.version,
     this.categoryDetail,
+    this.kind = EventKind.visit,
+    this.urgent = false,
+    this.speechWanted = false,
+    this.notes,
   });
 
   final String id;
@@ -423,6 +447,17 @@ class Appointment {
   /// Which state of the record this is, when the server counts them: an edit
   /// made on an old one is refused instead of undoing someone else's.
   final int? version;
+
+  /// A visit, or something the head of the office goes to: then
+  /// [visitorName] is its title and [categoryId] is empty.
+  final EventKind kind;
+  final bool urgent;
+
+  /// The head speaks there: the writer is expected to send the speech.
+  final bool speechWanted;
+
+  /// Practical notes for the office (convoy, dress, protocol).
+  final String? notes;
 
   /// Who the visitor is, typed when the category asks for it (« Autre »).
   final String? categoryDetail;
@@ -470,6 +505,10 @@ class Appointment {
     DateTime? rescheduledFrom,
     bool? onWall,
     String? seriesId,
+    EventKind? kind,
+    bool? urgent,
+    bool? speechWanted,
+    String? notes,
   }) => Appointment(
     id: id ?? this.id,
     seriesId: seriesId ?? this.seriesId,
@@ -488,6 +527,10 @@ class Appointment {
     onWall: onWall ?? this.onWall,
     version: version,
     categoryDetail: categoryDetail ?? this.categoryDetail,
+    kind: kind ?? this.kind,
+    urgent: urgent ?? this.urgent,
+    speechWanted: speechWanted ?? this.speechWanted,
+    notes: notes ?? this.notes,
   );
 
   Map<String, Object?> toMap() => {
@@ -506,6 +549,10 @@ class Appointment {
     'createdBy': createdBy,
     'audienceId': ?audienceId,
     'seriesId': ?seriesId,
+    if (kind != EventKind.visit) 'kind': kind.name,
+    if (urgent) 'urgent': true,
+    if (speechWanted) 'speechWanted': true,
+    'notes': ?notes,
   };
 
   factory Appointment.fromMap(String id, Map<String, Object?> m) => Appointment(
@@ -528,6 +575,10 @@ class Appointment {
     seriesId: m['seriesId'] as String?,
     version: (m['version'] as num?)?.toInt(),
     categoryDetail: m['categoryDetail'] as String?,
+    kind: EventKind.values.asNameMap()[m['kind']] ?? EventKind.visit,
+    urgent: m['urgent'] == true,
+    speechWanted: m['speechWanted'] == true,
+    notes: m['notes'] as String?,
   );
 }
 
@@ -553,6 +604,7 @@ class Visit {
     this.delegation = const [],
     this.categoryDetail,
     this.ticket,
+    this.urgent = false,
   });
 
   final String id;
@@ -561,6 +613,9 @@ class Visit {
 
   /// Who the visitor is, typed when the category asks for it (« Autre »).
   final String? categoryDetail;
+
+  /// Cannot wait: said loudly, whatever the category.
+  final bool urgent;
 
   /// The visitor's number of the day, when the server gives it.
   final int? ticket;
@@ -603,6 +658,7 @@ class Visit {
         delegation: delegation,
         categoryDetail: categoryDetail,
         ticket: ticket,
+        urgent: urgent,
       );
 
   Map<String, Object?> toMap() => {
@@ -620,6 +676,7 @@ class Visit {
     'admittedAt': admittedAt,
     'status': status.name,
     'rank': rank,
+    if (urgent) 'urgent': true,
     'registeredBy': registeredBy,
   };
 
@@ -639,6 +696,7 @@ class Visit {
     photo: m['photo'] as String?,
     categoryDetail: m['categoryDetail'] as String?,
     ticket: (m['ticket'] as num?)?.toInt(),
+    urgent: m['urgent'] == true,
     delegation: [
       for (final d in (m['delegation'] as List?) ?? const [])
         DelegationMember.fromMap(Map<String, Object?>.from(d as Map)),
@@ -659,6 +717,15 @@ enum NoticeKind {
   /// minister's or SG's agenda. Moves and cancellations by others reuse
   /// [rescheduled] and [cancelled], addressed to the principal.
   added,
+
+  /// A speech is ready for the event named by [Notice.visitorName];
+  /// [Notice.note] is the file's name.
+  speechAdded,
+
+  /// The event starts soon and its speech has not come.
+  speechMissing;
+
+  bool get isSpeech => this == speechAdded || this == speechMissing;
 }
 
 /// A message for a group of people shown in the bell panel, for example
@@ -678,6 +745,7 @@ class Notice {
     this.read = false,
     this.note,
     this.link,
+    this.urgent = false,
   });
 
   final String id;
@@ -697,6 +765,9 @@ class Notice {
   final DateTime? to;
   final bool read;
 
+  /// Rings; the others wait quietly in the bell.
+  final bool urgent;
+
   Map<String, Object?> toMap() => {
     'kind': kind.name,
     'audience': audience.name,
@@ -709,6 +780,7 @@ class Notice {
     'read': read,
     if (note != null) 'note': note,
     if (link != null) 'link': link,
+    if (urgent) 'urgent': true,
   };
 
   factory Notice.fromMap(String id, Map<String, Object?> m) => Notice(
@@ -724,6 +796,7 @@ class Notice {
     read: (m['read'] as bool?) ?? false,
     note: m['note'] as String?,
     link: m['link'] as String?,
+    urgent: m['urgent'] == true,
   );
 }
 
@@ -765,6 +838,7 @@ class Summon {
     this.status = SummonStatus.sent,
     this.respondedAt,
     this.etaMinutes,
+    this.toDesk = false,
   });
 
   final String id;
@@ -772,6 +846,10 @@ class Summon {
   /// Whose office it belongs to: 'minister' or 'sg'.
   final String hostId;
   final String toPersonId;
+
+  /// « Faire venir » the office's own secretariat: rings on the desk,
+  /// whoever sits there; [toPersonId] is then empty.
+  final bool toDesk;
   final String toName;
   final String fromName;
   final SummonUrgency urgency;
@@ -780,6 +858,13 @@ class Summon {
   final SummonStatus status;
   final DateTime? respondedAt;
   final int? etaMinutes;
+
+  /// Is it [me] who is called?
+  bool isFor(AppUser? me) =>
+      me != null &&
+      (toDesk
+          ? me.role.isDesk && me.role.office?.hostId == hostId
+          : toPersonId.isNotEmpty && toPersonId == me.personId);
 
   bool get isOpen =>
       status == SummonStatus.sent ||
@@ -797,12 +882,14 @@ class Summon {
     'status': status.name,
     'respondedAt': respondedAt,
     'etaMinutes': etaMinutes,
+    if (toDesk) 'toDesk': true,
   };
 
   factory Summon.fromMap(String id, Map<String, Object?> m) => Summon(
     id: id,
     hostId: (m['hostId'] as String?) ?? 'minister',
-    toPersonId: m['toPersonId'] as String,
+    toPersonId: (m['toPersonId'] as String?) ?? '',
+    toDesk: m['toDesk'] == true,
     toName: m['toName'] as String,
     fromName: (m['fromName'] as String?) ?? '',
     urgency: SummonUrgency.values.byName(m['urgency'] as String),
@@ -823,6 +910,7 @@ class Summon {
     id: id ?? this.id,
     hostId: hostId ?? this.hostId,
     toPersonId: toPersonId,
+    toDesk: toDesk,
     toName: toName,
     fromName: fromName,
     urgency: urgency,
@@ -1092,6 +1180,8 @@ class Instruction {
     this.progressNote,
     this.reviewNote,
     this.updatedAt,
+    this.voice,
+    this.voiceSeconds,
   });
 
   final String id;
@@ -1115,6 +1205,11 @@ class Instruction {
   /// Why it was sent back, from the minister or the secretariat.
   final String? reviewNote;
   final DateTime? updatedAt;
+
+  /// Address of the recording, when the instruction was spoken. [title] is
+  /// then optional (empty).
+  final String? voice;
+  final int? voiceSeconds;
 
   bool get isOpen =>
       status != InstructionStatus.validated &&
@@ -1146,6 +1241,8 @@ class Instruction {
     progressNote: progressNote ?? this.progressNote,
     reviewNote: reviewNote ?? this.reviewNote,
     updatedAt: updatedAt ?? this.updatedAt,
+    voice: voice,
+    voiceSeconds: voiceSeconds,
   );
 
   Map<String, Object?> toMap() => {
@@ -1163,13 +1260,15 @@ class Instruction {
     'progressNote': progressNote,
     'reviewNote': reviewNote,
     'updatedAt': updatedAt,
+    'voice': ?voice,
+    'voiceSeconds': ?voiceSeconds,
   };
 
   factory Instruction.fromMap(String id, Map<String, Object?> m) => Instruction(
     id: id,
     hostId: (m['hostId'] as String?) ?? 'minister',
     groupId: (m['groupId'] as String?) ?? id,
-    title: m['title'] as String,
+    title: (m['title'] as String?) ?? '',
     details: m['details'] as String?,
     toPersonId: m['toPersonId'] as String,
     toName: m['toName'] as String,
@@ -1183,6 +1282,8 @@ class Instruction {
     progressNote: m['progressNote'] as String?,
     reviewNote: m['reviewNote'] as String?,
     updatedAt: _date(m['updatedAt']),
+    voice: m['voice'] as String?,
+    voiceSeconds: (m['voiceSeconds'] as num?)?.toInt(),
   );
 }
 
@@ -1528,6 +1629,8 @@ class Meeting {
     this.guests = const [],
     this.requestId,
     this.version,
+    this.urgent = false,
+    this.speechWanted = false,
   });
 
   final String id;
@@ -1539,6 +1642,11 @@ class Meeting {
   /// Whose office it belongs to: 'minister' or 'sg'.
   final String hostId;
   final String title;
+
+  final bool urgent;
+
+  /// The head speaks there: the writer is expected to send the speech.
+  final bool speechWanted;
 
   /// Bodies under the ministry's supervision taking part.
   final List<String> organIds;
@@ -1590,6 +1698,8 @@ class Meeting {
     DateTime? closedAt,
     List<String>? organIds,
     List<MeetingGuest>? guests,
+    bool? urgent,
+    bool? speechWanted,
   }) => Meeting(
     id: id ?? this.id,
     hostId: hostId ?? this.hostId,
@@ -1608,6 +1718,8 @@ class Meeting {
     cancelled: cancelled ?? this.cancelled,
     closedAt: closedAt ?? this.closedAt,
     version: version,
+    urgent: urgent ?? this.urgent,
+    speechWanted: speechWanted ?? this.speechWanted,
   );
 
   Map<String, Object?> toMap() => {
@@ -1627,6 +1739,8 @@ class Meeting {
     'organIds': organIds,
     'guests': [for (final g in guests) g.toMap()],
     'requestId': requestId,
+    if (urgent) 'urgent': true,
+    if (speechWanted) 'speechWanted': true,
   };
 
   factory Meeting.fromMap(String id, Map<String, Object?> m) => Meeting(
@@ -1656,6 +1770,8 @@ class Meeting {
     ],
     requestId: m['requestId'] as String?,
     version: (m['version'] as num?)?.toInt(),
+    urgent: m['urgent'] == true,
+    speechWanted: m['speechWanted'] == true,
   );
 }
 
@@ -1969,6 +2085,9 @@ enum AppModule {
   /// The lobby's wall screen: programme of the day, calls by number.
   wall,
 
+  /// Speeches (PDF) attached to the events of the calendar.
+  speeches,
+
   /// Voice calls between office tablets, over the local network.
   calls;
 
@@ -1983,6 +2102,7 @@ enum AppModule {
     '/performance' => performance,
     '/admin/protocol' || '/protocol' => protocol,
     '/wall' => wall,
+    '/speeches' => speeches,
     '/calls' => calls,
     _ => null,
   };
@@ -2333,4 +2453,238 @@ class VoiceCall {
     offer: offer ?? this.offer,
     answer: answer ?? this.answer,
   );
+}
+
+// ---- Speeches, permissions, sounds ----------------------------------------
+
+/// What the super-admin entrusts to a named member of staff, for one office.
+enum Permission {
+  /// Puts missions, ceremonies and protocol events in the calendar.
+  protocol,
+
+  /// Sends the speeches.
+  speeches,
+}
+
+@immutable
+class Grant {
+  const Grant(this.permission, this.office);
+  final Permission permission;
+  final Office office;
+
+  /// How the demo project stores it ('speeches:minister').
+  String get key => '${permission.name}:${office.name}';
+
+  static Grant? parse(String key) {
+    final [p, ...rest] = key.split(':');
+    final permission = Permission.values.asNameMap()[p];
+    final office = Office.values.asNameMap()[rest.firstOrNull];
+    return permission == null || office == null
+        ? null
+        : Grant(permission, office);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Grant &&
+      other.permission == permission &&
+      other.office == office;
+  @override
+  int get hashCode => Object.hash(permission, office);
+}
+
+/// One version of the speech for an appointment or a meeting.
+@immutable
+class Speech {
+  const Speech({
+    required this.id,
+    required this.hostId,
+    this.appointmentId,
+    this.meetingId,
+    required this.file,
+    required this.name,
+    this.urgent = false,
+    this.number = 1,
+    required this.uploadedBy,
+    required this.uploadedByName,
+    required this.uploadedAt,
+  });
+
+  final String id;
+  final String hostId;
+  final String? appointmentId;
+  final String? meetingId;
+
+  /// Address of the PDF, for [FileRepository.read].
+  final String file;
+  final String name;
+  final bool urgent;
+
+  /// 1, 2, 3… for one event: the highest is the current version.
+  final int number;
+  final String uploadedBy;
+  final String uploadedByName;
+  final DateTime uploadedAt;
+
+  /// The event it belongs to.
+  String get eventId => appointmentId ?? meetingId ?? '';
+
+  Map<String, Object?> toMap() => {
+    'hostId': hostId,
+    'appointmentId': appointmentId,
+    'meetingId': meetingId,
+    'file': file,
+    'name': name,
+    'urgent': urgent,
+    'number': number,
+    'uploadedBy': uploadedBy,
+    'uploadedByName': uploadedByName,
+    'uploadedAt': uploadedAt,
+  };
+
+  factory Speech.fromMap(String id, Map<String, Object?> m) => Speech(
+    id: id,
+    hostId: (m['hostId'] as String?) ?? 'minister',
+    appointmentId: m['appointmentId'] as String?,
+    meetingId: m['meetingId'] as String?,
+    file: m['file'] as String,
+    name: (m['name'] as String?) ?? '',
+    urgent: m['urgent'] == true,
+    number: (m['number'] as num?)?.toInt() ?? 1,
+    uploadedBy: (m['uploadedBy'] as String?) ?? '',
+    uploadedByName: (m['uploadedByName'] as String?) ?? '',
+    uploadedAt: _date(m['uploadedAt'])!,
+  );
+}
+
+/// A line of an office's calendar as the people entrusted with its protocol
+/// or its speeches see it. No title: the head is busy, and that is all.
+@immutable
+class SharedEvent {
+  const SharedEvent({
+    required this.id,
+    required this.hostId,
+    required this.start,
+    required this.minutes,
+    this.meeting = false,
+    this.kind,
+    this.title,
+    this.location,
+    this.urgent = false,
+    this.notes,
+    this.speechWanted = false,
+    this.editable = false,
+    this.version,
+  });
+
+  final String id;
+  final String hostId;
+  final DateTime start;
+  final int minutes;
+  final bool meeting;
+
+  /// Null for a meeting, and for a busy time.
+  final EventKind? kind;
+  final String? title;
+  final String? location;
+  final bool urgent;
+  final String? notes;
+  final bool speechWanted;
+
+  /// This person added it, and may change it.
+  final bool editable;
+  final int? version;
+
+  DateTime get end => start.add(Duration(minutes: minutes));
+  bool get isBusyOnly => title == null;
+
+  factory SharedEvent.ofAppointment(Appointment a, {bool editable = false}) =>
+      SharedEvent(
+        id: a.id,
+        hostId: a.hostId,
+        start: a.start,
+        minutes: a.minutes,
+        kind: a.kind,
+        title: a.visitorName,
+        location: a.location,
+        urgent: a.urgent,
+        notes: a.notes,
+        speechWanted: a.speechWanted,
+        editable: editable,
+        version: a.version,
+      );
+
+  factory SharedEvent.ofMeeting(Meeting m) => SharedEvent(
+    id: m.id,
+    hostId: m.hostId,
+    start: m.start,
+    minutes: m.minutes,
+    meeting: true,
+    title: m.title,
+    location: m.location,
+    urgent: m.urgent,
+    speechWanted: m.speechWanted,
+    version: m.version,
+  );
+
+  /// Only the time.
+  SharedEvent get busy =>
+      SharedEvent(id: id, hostId: hostId, start: start, minutes: minutes);
+
+  factory SharedEvent.fromMap(String hostId, Map<String, Object?> m) =>
+      SharedEvent(
+        id: m['id'] as String,
+        hostId: hostId,
+        start: _date(m['start'])!,
+        minutes: (m['minutes'] as num?)?.toInt() ?? 30,
+        meeting: m['meeting'] == true,
+        kind: EventKind.values.asNameMap()[m['kind']],
+        title: m['title'] as String?,
+        location: m['location'] as String?,
+        urgent: m['urgent'] == true,
+        notes: m['notes'] as String?,
+        speechWanted: m['speechWanted'] == true,
+        editable: m['editable'] == true,
+        version: (m['version'] as num?)?.toInt(),
+      );
+}
+
+/// The kinds of alert that can have their own sound, and the sound each one
+/// has until the person chooses.
+enum AlertType {
+  vip('urgent'),
+  urgent('urgent'),
+  meeting('call'),
+  protocol('carillon'),
+  summons('urgent'),
+  call('call'),
+  folder('call'),
+  update('soft');
+
+  const AlertType(this.sound);
+  final String sound;
+}
+
+/// The sounds offered (assets/sounds/<name>.wav), from calm to pressing.
+/// [silentSound] is no sound at all.
+const alertSounds = [
+  'soft',
+  'crystal',
+  'marimba',
+  'carillon',
+  'strings',
+  'call',
+  'urgent',
+];
+const silentSound = 'silent';
+
+/// The sounds chosen, as stored; what this version does not know is left out.
+Map<AlertType, String> soundsFrom(Object? stored) {
+  final known = {silentSound, ...alertSounds};
+  final types = AlertType.values.asNameMap();
+  return {
+    for (final e in (stored as Map? ?? const {}).entries)
+      if (types[e.key] case final t? when known.contains(e.value))
+        t: e.value as String,
+  };
 }

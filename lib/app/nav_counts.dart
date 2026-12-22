@@ -5,6 +5,7 @@ import 'calls.dart';
 import 'folders.dart';
 import 'meetings.dart';
 import 'reception.dart';
+import 'speeches.dart' show missingSpeechesProvider;
 import 'staff.dart';
 import 'summons.dart';
 
@@ -43,6 +44,7 @@ final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
   final myOpen = myInstructions
       .where((i) => i.status == InstructionStatus.sent)
       .length;
+  final missing = ref.watch(missingSpeechesProvider);
   // The minister's single inbox: what the three lists above wait on him for.
   final decide = folders.length + audiences.length + toValidate;
   return {
@@ -69,6 +71,7 @@ final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
       urgent: false,
     ),
     '/meetings': (count: meetingsLeft, urgent: false),
+    '/speeches': (count: missing.length, urgent: missing.any((e) => e.urgent)),
     '/calls': (count: missed.length, urgent: missed.isNotEmpty),
     '/admin/directory': (count: photos.length, urgent: false),
     if (myOpen > 0) '/': (count: myOpen, urgent: false),

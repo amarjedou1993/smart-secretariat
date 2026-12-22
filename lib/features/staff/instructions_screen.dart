@@ -19,6 +19,7 @@ import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../reception/reception_ui.dart';
+import '../voice/voice_ui.dart';
 import 'staff_ui.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/split.dart';
@@ -387,10 +388,14 @@ class InstructionCard extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             NameText(
-              i.title,
+              instructionName(l, i),
               maxLines: compact ? 2 : null,
               style: text.titleLarge?.copyWith(height: 1.25),
             ),
+            if (i.voice case final v?) ...[
+              const SizedBox(height: Space.sm),
+              VoiceBar.stored(ref, address: v, seconds: i.voiceSeconds ?? 0),
+            ],
             if (i.details != null && !compact) ...[
               const SizedBox(height: 8),
               Text(
@@ -664,16 +669,21 @@ class _NoteDialogState extends State<_NoteDialog> {
   );
 }
 
-Future<void> showNewInstruction(BuildContext context, {Person? to}) =>
-    showAppDialog<void>(
-      context: context,
-      barrierColor: Palette.scrim,
-      builder: (_) => _NewInstruction(initial: to),
-    );
+/// [spoken]: opens on the microphone, already recording.
+Future<void> showNewInstruction(
+  BuildContext context, {
+  Person? to,
+  bool spoken = false,
+}) => showAppDialog<void>(
+  context: context,
+  barrierColor: Palette.scrim,
+  builder: (_) => _NewInstruction(initial: to, spoken: spoken),
+);
 
 class _NewInstruction extends ConsumerStatefulWidget {
-  const _NewInstruction({this.initial});
+  const _NewInstruction({this.initial, this.spoken = false});
   final Person? initial;
+  final bool spoken;
 
   @override
   ConsumerState<_NewInstruction> createState() => _NewInstructionState();
@@ -685,6 +695,8 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
   late final _to = <String>{?widget.initial?.id};
   var _priority = InstructionPriority.normal;
   DateTime? _due;
+  VoiceNote? _voice;
+  bool _recording = false;
   bool _busy = false;
 
   @override
@@ -702,10 +714,16 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
       for (final p in ref.watch(staffPeopleProvider).value ?? const <Person>[])
         if (p.role.isStaff) p,
     ];
-    final ready = _title.text.trim().isNotEmpty && _to.isNotEmpty && !_busy;
+    final ready =
+        (_title.text.trim().isNotEmpty || _voice != null) &&
+        _to.isNotEmpty &&
+        !_recording &&
+        !_busy;
     return FormDialog(
-      title: l.newInstruction,
-      icon: PhosphorIconsBold.clipboardText,
+      title: widget.spoken ? l.voiceInstruction : l.newInstruction,
+      icon: widget.spoken
+          ? PhosphorIconsBold.microphone
+          : PhosphorIconsBold.clipboardText,
       maxWidth: 620,
       actions: [
         PillButton(
@@ -730,6 +748,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
                         details: _details.text,
                         priority: _priority,
                         dueAt: _due,
+                        voice: _voice,
                       )
                       .whenRefused(() {
                         if (mounted) setState(() => _busy = false);
@@ -749,12 +768,21 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          VoiceBox(
+            note: _voice,
+            autoStart: widget.spoken,
+            onChanged: (n) => setState(() => _voice = n),
+            onRecording: (on) => setState(() => _recording = on),
+          ),
+          const SizedBox(height: Space.m),
           TextField(
             controller: _title,
-            autofocus: true,
+            autofocus: !widget.spoken,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: l.instructionTitle,
+              labelText: _voice == null
+                  ? l.instructionTitle
+                  : l.instructionTitleOptional,
               hintText: l.instructionTitleHint,
             ),
           ),

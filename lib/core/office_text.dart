@@ -9,3 +9,8 @@ String headOf(AppLocalizations l, Office office) =>
 /// The same, for a record's office id.
 String headOfHost(AppLocalizations l, String hostId) =>
     headOf(l, Office.fromHost(hostId));
+
+/// What an instruction says, or « Instruction vocale » when it was only
+/// spoken.
+String instructionName(AppLocalizations l, Instruction i) =>
+    i.title.isEmpty ? l.voiceInstruction : i.title;

@@ -220,14 +220,28 @@ class ServerApi {
   Future<String?> stored(String? photo, String kind, [String? hostId]) async {
     if (photo == null || photo.isEmpty) return null;
     if (!photo.startsWith('data:')) return photo;
-    final bytes = base64Decode(photo.substring(photo.indexOf(',') + 1));
+    return upload(
+      base64Decode(photo.substring(photo.indexOf(',') + 1)),
+      kind,
+      mime: 'image/jpeg',
+      hostId: hostId,
+    );
+  }
+
+  /// Sends a file (picture, speech, voice note); returns its address.
+  Future<String> upload(
+    List<int> bytes,
+    String kind, {
+    required String mime,
+    String? hostId,
+  }) async {
     final boundary = 'part-${Random.secure().nextInt(1 << 32)}-$kind';
     final body = BytesBuilder()
       ..add(
         ascii.encode(
           '--$boundary\r\n'
-          'Content-Disposition: form-data; name="file"; filename="photo.jpg"\r\n'
-          'Content-Type: image/jpeg\r\n\r\n',
+          'Content-Disposition: form-data; name="file"; filename="$kind"\r\n'
+          'Content-Type: $mime\r\n\r\n',
         ),
       )
       ..add(bytes)

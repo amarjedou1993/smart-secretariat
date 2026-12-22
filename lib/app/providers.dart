@@ -5,9 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/fake/fake_reception.dart';
 import '../data/fake/fake_repositories.dart';
+import '../data/fake/fake_speeches.dart';
 import '../data/fake/fake_staff.dart';
 import '../data/firebase/firebase_reception.dart';
 import '../data/firebase/firebase_repositories.dart';
+import '../data/firebase/firebase_speeches.dart';
 import '../data/firebase/firebase_staff.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
@@ -15,6 +17,7 @@ import '../data/server/server_admin.dart';
 import '../data/server/server_api.dart';
 import '../data/server/server_auth.dart';
 import '../data/server/server_reception.dart';
+import '../data/server/server_speeches.dart';
 import '../data/server/server_staff.dart';
 
 /// Which surface this build runs as. The web build is the administration
@@ -191,6 +194,59 @@ final meetingRepositoryProvider = Provider<MeetingRepository>(
     Backend.firebase => FirebaseMeetingRepository(),
     Backend.server => ServerMeetingRepository(ref.watch(serverApiProvider)),
     Backend.fake => FakeMeetingRepository(clock: ref.read(clockProvider)),
+  },
+);
+
+final fileRepositoryProvider = Provider<FileRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseFileRepository(
+      () => ref.read(currentUserProvider).value?.uid,
+    ),
+    Backend.server => ServerFileRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeFileRepository(),
+  },
+);
+
+final speechRepositoryProvider = Provider<SpeechRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseSpeechRepository(),
+    Backend.server => ServerSpeechRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeSpeechRepository(clock: ref.read(clockProvider)),
+  },
+);
+
+final sharedCalendarRepositoryProvider = Provider<SharedCalendarRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseSharedCalendarRepository(
+      ref.watch(agendaRepositoryProvider),
+      ref.watch(speechRepositoryProvider),
+      () => ref.read(currentUserProvider).value?.uid,
+    ),
+    Backend.server => ServerSharedCalendarRepository(
+      ref.watch(serverApiProvider),
+    ),
+    Backend.fake => FakeSharedCalendarRepository(
+      ref.watch(agendaRepositoryProvider),
+      ref.watch(meetingRepositoryProvider),
+      ref.watch(speechRepositoryProvider),
+      () => ref.read(currentUserProvider).value?.uid,
+    ),
+  },
+);
+
+final grantRepositoryProvider = Provider<GrantRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebaseGrantRepository(),
+    Backend.server => ServerGrantRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakeGrantRepository(),
+  },
+);
+
+final preferenceRepositoryProvider = Provider<PreferenceRepository>(
+  (ref) => switch (ref.watch(backendProvider)) {
+    Backend.firebase => FirebasePreferenceRepository(),
+    Backend.server => ServerPreferenceRepository(ref.watch(serverApiProvider)),
+    Backend.fake => FakePreferenceRepository(),
   },
 );
 

@@ -25,6 +25,7 @@ import '../features/folders/folders_screen.dart';
 import '../features/search/command_palette.dart';
 import '../features/reception/visitors_screen.dart';
 import 'reception.dart' show WallStart;
+import '../features/speeches/speeches_screen.dart';
 import '../features/summons/summons_screen.dart';
 import '../features/staff/audiences_screen.dart';
 import '../features/staff/instructions_screen.dart';
@@ -126,6 +127,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           !(role?.seesAgenda ?? false)) {
         return '/';
       }
+      // Staff have these two by permission; the page itself shows only what
+      // they are entrusted with, and the database refuses the rest.
+      if (path == '/speeches' &&
+          !((role?.canManageAgenda ?? false) || (role?.onlyMySpace ?? false))) {
+        return '/';
+      }
+      if (path == '/programme' && !(role?.onlyMySpace ?? false)) {
+        return (role?.seesAgenda ?? false) ? '/agenda' : '/';
+      }
       if (path == '/visitors' && !(role?.seesVisitors ?? false)) return '/';
       if (path == '/summons' && !(role?.canSummon ?? false)) return '/';
       if (path == '/calls' && !(role != null && canPlaceCalls(role))) {
@@ -198,6 +208,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/agenda',
             pageBuilder: (_, state) => _page(state, const AgendaScreen()),
+          ),
+          GoRoute(
+            path: '/speeches',
+            pageBuilder: (_, state) => _page(state, const SpeechesScreen()),
+          ),
+          GoRoute(
+            path: '/programme',
+            pageBuilder: (_, state) => _page(state, const ProgrammeScreen()),
           ),
           GoRoute(
             path: '/visitors',

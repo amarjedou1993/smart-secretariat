@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'models.dart';
 
 /// The data layer. Screens only talk to these interfaces, never to Firebase
@@ -350,4 +352,58 @@ abstract interface class CallRepository {
     String id, {
     required bool fromCaller,
   });
+}
+
+/// Speeches (PDF) and voice notes. Records only hold the address.
+abstract interface class FileRepository {
+  /// Largest file it takes, in bytes.
+  int get maxBytes;
+
+  /// Stores a speech (PDF) of [hostId]'s office; returns its address.
+  Future<String> storeSpeech(Uint8List pdf, String hostId);
+
+  /// Stores a voice note recorded as [mime].
+  Future<String> storeVoice(Uint8List sound, String mime, String hostId);
+
+  Future<Uint8List> read(String address);
+}
+
+/// The speeches of an office's events.
+abstract interface class SpeechRepository {
+  /// Every version, newest first.
+  Stream<List<Speech>> watch(String hostId);
+
+  /// The number, the author and the time are given on arrival.
+  Future<Speech> add(Speech speech);
+
+  /// A version sent by mistake; the previous one is current again.
+  Future<void> remove(Speech speech);
+}
+
+/// The calendar of an office for the people entrusted with its protocol or
+/// its speeches (not the office itself, which has [AgendaRepository]).
+abstract interface class SharedCalendarRepository {
+  Stream<List<SharedEvent>> watch(
+    String hostId,
+    DateTime from,
+    DateTime to, {
+    required Set<Grant> grants,
+  });
+}
+
+/// Permissions given to named members of staff.
+abstract interface class GrantRepository {
+  /// personId → permissions (super-admin).
+  Stream<Map<String, Set<Grant>>> watchAll();
+
+  /// Those of [personId], who is signed in.
+  Stream<Set<Grant>> watchMine(String personId);
+  Future<void> save(String personId, Set<Grant> grants);
+}
+
+/// What each account chose for itself.
+abstract interface class PreferenceRepository {
+  /// Only the sounds changed; the others are the defaults.
+  Stream<Map<AlertType, String>> watchSounds(String uid);
+  Future<void> saveSounds(String uid, Map<AlertType, String> sounds);
 }

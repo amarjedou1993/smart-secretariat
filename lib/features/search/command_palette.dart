@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/speeches.dart' show entrustedPagesProvider;
 import '../../app/folders.dart';
 import '../../app/meetings.dart';
 import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/photo.dart';
 import '../../core/theme/phosphor.dart';
+import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
@@ -201,7 +203,12 @@ class _PaletteState extends ConsumerState<_Palette> {
   List<_Hit> _all(AppLocalizations l, bool ar) {
     final role = ref.watch(currentUserProvider).value?.role;
     final now = ref.watch(clockProvider)();
-    final dests = navFor(l, role, off: ref.watch(modulesOffProvider));
+    final dests = navFor(
+      l,
+      role,
+      off: ref.watch(modulesOffProvider),
+      entrusted: ref.watch(entrustedPagesProvider),
+    );
     final people = (role?.seesDirectory ?? false)
         ? ref.watch(staffPeopleProvider).value ?? const <Person>[]
         : const <Person>[];
@@ -281,7 +288,7 @@ class _PaletteState extends ConsumerState<_Palette> {
         if (i.isOpen || i.status == InstructionStatus.done)
           _Hit(
             group: l.searchGroupInstructions,
-            title: i.title,
+            title: instructionName(l, i),
             subtitle: i.toName,
             icon: PhosphorIconsBold.clipboardText,
             color: i.isLate(now) ? Palette.alert : Palette.gold,

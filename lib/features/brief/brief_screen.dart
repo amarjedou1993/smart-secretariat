@@ -14,6 +14,8 @@ import '../../app/providers.dart' show currentUserProvider;
 import '../../app/reception.dart'
     show minuteProvider, visitorCategoryMapProvider;
 import '../../core/theme/phosphor.dart';
+import '../../core/office_text.dart' show instructionName;
+import '../../core/widgets/urgency.dart' show appointmentTypeName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
@@ -657,7 +659,7 @@ class _ProgrammeRow extends StatelessWidget {
     final title = appt?.visitorName ?? meeting!.title;
     final detail = appt != null
         ? [
-            categoryName(context, category, detail: appt.categoryDetail),
+            appointmentTypeName(context, appt, category),
             if (appt.subject != null) appt.subject!,
           ].where((s) => s.isNotEmpty).map(isolate).join(' · ')
         : [
@@ -812,7 +814,7 @@ class _DecideCard extends StatelessWidget {
         _LineRow(
           icon: PhosphorIconsBold.sealCheck,
           color: _calm,
-          title: i.title,
+          title: instructionName(l, i),
           detail: '${l.briefToValidate} · ${i.toName}',
           onTap: () => context.go('/instructions'),
         ),
@@ -885,7 +887,7 @@ class _FollowCard extends StatelessWidget {
         _LineRow(
           icon: PhosphorIconsBold.hourglassMedium,
           color: _late,
-          title: i.title,
+          title: instructionName(l, i),
           detail:
               '${i.toName} · ${l.briefLateBy(today.difference(DateTime(i.dueAt!.year, i.dueAt!.month, i.dueAt!.day)).inDays)}',
           onTap: () => context.go('/instructions'),
@@ -894,7 +896,7 @@ class _FollowCard extends StatelessWidget {
         _LineRow(
           icon: PhosphorIconsBold.clock,
           color: Palette.gold,
-          title: i.title,
+          title: instructionName(l, i),
           detail: '${i.toName} · ${l.briefDueAt(hm(context, i.dueAt!))}',
           onTap: () => context.go('/instructions'),
         ),

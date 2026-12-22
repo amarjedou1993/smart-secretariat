@@ -50,7 +50,8 @@ public class SettingsController {
     performance,
     protocol,
     wall,
-    calls
+    calls,
+    speeches
   }
 
   public enum ProtocolKind {

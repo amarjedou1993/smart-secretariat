@@ -7,6 +7,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/ui.dart' show isolate;
+import '../../core/widgets/urgency.dart' show appointmentColor;
 import '../reception/reception_ui.dart';
 
 /// Monday on or before the first of [month]: where the month grid starts.
@@ -243,7 +244,10 @@ class _DayCell extends StatelessWidget {
                               margin: const EdgeInsets.symmetric(horizontal: 1),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: categoryColor(categories[a.categoryId]),
+                                color: appointmentColor(
+                                  a,
+                                  categories[a.categoryId],
+                                ),
                               ),
                             ),
                         ],
@@ -254,7 +258,7 @@ class _DayCell extends StatelessWidget {
                       for (final a in items.take(shown))
                         _Chip(
                           appointment: a,
-                          color: categoryColor(categories[a.categoryId]),
+                          color: appointmentColor(a, categories[a.categoryId]),
                         ),
                       if (items.length > shown && shown >= 0)
                         Padding(

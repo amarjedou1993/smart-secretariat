@@ -14,6 +14,7 @@ import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../data/repositories.dart';
+import 'grants_dialog.dart';
 import '../reception/reception_ui.dart' show toast;
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/modal.dart';
@@ -106,6 +107,16 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                       icon: PhosphorIconsBold.identificationBadge,
                       maxWidth: 460,
                       actions: [
+                        if (_personOf(ref, a) case final p?
+                            when a.role.onlyMySpace)
+                          PillButton(
+                            label: l.grantsTitle,
+                            kind: PillKind.outline,
+                            onPressed: () {
+                              Navigator.of(dialogContext).pop();
+                              showGrants(context, p);
+                            },
+                          ),
                         PillButton(
                           label: l.revoke,
                           kind: PillKind.ghost,
@@ -207,6 +218,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               default:
                 if (isMe) return const SizedBox.square(dimension: kMinTouch);
                 final keys = ref.watch(accountRepositoryProvider);
+                final person = _personOf(ref, a);
                 return MenuAnchor(
                   menuChildren: [
                     if (keys is AccountKeys)
@@ -220,6 +232,15 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
                           builder: (_) => _KeysDialog(account: a),
                         ),
                         child: Text(l.accountKeys),
+                      ),
+                    if (person != null && a.role.onlyMySpace)
+                      MenuItemButton(
+                        leadingIcon: const Icon(
+                          PhosphorIconsBold.shieldCheck,
+                          size: 18,
+                        ),
+                        onPressed: () => showGrants(context, person),
+                        child: Text(l.grantsTitle),
                       ),
                     MenuItemButton(
                       leadingIcon: Icon(
@@ -250,6 +271,12 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
     );
   }
 }
+
+Person? _personOf(WidgetRef ref, Account a) => a.personId == null
+    ? null
+    : (ref.watch(_peopleProvider).value ?? const <Person>[])
+          .where((p) => p.id == a.personId)
+          .firstOrNull;
 
 Future<void> _confirmRevoke(
   BuildContext context,

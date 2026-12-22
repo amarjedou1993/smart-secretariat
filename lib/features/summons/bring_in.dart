@@ -1,0 +1,178 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/speeches.dart';
+import '../../app/summons.dart';
+import '../../core/photo.dart';
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/ui.dart';
+import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart' show isArabic;
+import 'summon_ui.dart';
+
+String deskNameOf(AppLocalizations l, Office o) =>
+    o == Office.sg ? l.callDeskSg : l.callDeskMinister;
+
+/// « Faire venir »: the head of the office calls their secretariat, the SG
+/// or the Directeur de Cabinet with one tap, no form. The button then shows
+/// the answer, and takes the call back.
+class BringIn extends ConsumerWidget {
+  const BringIn({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final targets = ref.watch(callTargetsProvider);
+    if (targets.isEmpty) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Phones: one under the other when they would not fit side by side.
+        final columns = box.maxWidth >= 220.0 * targets.length
+            ? targets.length
+            : (box.maxWidth >= 480 ? 2 : 1);
+        const gap = Space.s;
+        final width = (box.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final t in targets)
+              SizedBox(
+                width: width,
+                child: _Target(key: ValueKey(t.person?.id ?? 'desk'), t),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Target extends ConsumerStatefulWidget {
+  const _Target(this.target, {super.key});
+  final CallTarget target;
+
+  @override
+  ConsumerState<_Target> createState() => _TargetState();
+}
+
+class _TargetState extends ConsumerState<_Target> {
+  bool _sending = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final t = widget.target;
+    final p = t.person;
+    final desk = deskNameOf(l, t.office);
+    // Who it is matters more than their name: the function leads.
+    final title = p == null
+        ? l.bringInDesk
+        : (isArabic(context) ? p.titleAr : p.titleFr);
+    final open = (ref.watch(officeSummonsProvider).value ?? const <Summon>[])
+        .where((s) => s.isOpen && (p == null ? s.toDesk : s.toPersonId == p.id))
+        .firstOrNull;
+    final color = open == null
+        ? Palette.muted
+        : open.status == SummonStatus.coming
+        ? Palette.ok
+        : Palette.accent;
+
+    Future<void> call() async {
+      if (_sending) return;
+      setState(() => _sending = true);
+      HapticFeedback.heavyImpact();
+      try {
+        await ref.read(summonServiceProvider).call(p, deskName: desk);
+      } finally {
+        if (mounted) setState(() => _sending = false);
+      }
+    }
+
+    final status = open == null ? l.bringInHint : summonStatusName(l, open);
+    return Pressable(
+      radius: Radii.inner,
+      onTap: open == null && !_sending ? call : null,
+      semanticLabel: open == null ? l.bringInPerson(title) : '$title, $status',
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        constraints: const BoxConstraints(minHeight: 72),
+        padding: const EdgeInsets.all(Space.sm),
+        decoration: BoxDecoration(
+          color: Palette.inner,
+          borderRadius: BorderRadius.circular(Radii.inner),
+          border: Border.all(
+            color: open == null ? Palette.inner : color,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            if (p == null)
+              const IconBadge(PhosphorIconsBold.desk, size: 44)
+            else
+              GoldAvatar(
+                initials: p.initials,
+                size: 44,
+                photo: photoProvider(p.photoUrl),
+              ),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleSmall,
+                  ),
+                  Semantics(
+                    liveRegion: open != null,
+                    child: Text(
+                      status,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: open == null
+                            ? Palette.muted
+                            : Color.lerp(color, Palette.text, .25),
+                        fontWeight: open == null
+                            ? FontWeight.w400
+                            : FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (open == null)
+              Padding(
+                padding: const EdgeInsets.all(Space.s),
+                child: _sending
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(
+                        PhosphorIconsBold.bellRinging,
+                        size: 20,
+                        color: Palette.text,
+                      ),
+              )
+            else
+              IconButton(
+                tooltip: l.bringInCancel,
+                onPressed: () => ref.read(summonServiceProvider).withdraw(open),
+                icon: Icon(PhosphorIconsBold.x, size: 18, color: Palette.text),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

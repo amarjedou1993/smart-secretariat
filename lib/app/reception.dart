@@ -207,6 +207,9 @@ final noticesProvider = StreamProvider<List<Notice>>((ref) {
     Role.superAdmin ||
     Role.reception => office.desk,
     Role.minister || Role.secretaryGeneral => office.principal,
+    // On the ministry's server, the notices of the people entrusted with
+    // speeches; empty for the others.
+    final r? when r.onlyMySpace => r,
     _ => null,
   };
   if (audience == null) return Stream.value(const []);
@@ -268,6 +271,7 @@ class ReceptionService {
     String? photo,
     List<DelegationMember> delegation = const [],
     String? categoryDetail,
+    bool urgent = false,
   }) async {
     final categories = _ref.read(visitorCategoryMapProvider);
     final waiting = _ref.read(waitingVisitsProvider);
@@ -289,11 +293,13 @@ class ReceptionService {
             purpose: _blank(purpose),
             appointmentId: appointmentId,
             arrivedAt: _now(),
+            // Urgent rings louder; the order of the queue stays the desk's.
             rank: rankForNewVisit(waiting, priority, categories),
             registeredBy: _user?.uid,
             photo: photo,
             delegation: delegation,
             categoryDetail: _blank(categoryDetail),
+            urgent: urgent,
           ),
         );
   }
@@ -357,6 +363,10 @@ class ReceptionService {
                   onWall: a.onWall,
                   seriesId: a.seriesId,
                   categoryDetail: _blank(a.categoryDetail),
+                  kind: a.kind,
+                  urgent: a.urgent,
+                  speechWanted: a.speechWanted,
+                  notes: _blank(a.notes),
                 )
               : a,
         );
@@ -459,6 +469,10 @@ class ReceptionService {
               location: edited.location,
               minutes: edited.minutes,
               onWall: edited.onWall,
+              kind: edited.kind,
+              urgent: edited.urgent,
+              speechWanted: edited.speechWanted,
+              notes: edited.notes,
             ),
           );
     }
@@ -517,6 +531,7 @@ class ReceptionService {
               appointmentId: a.id,
               from: a.start,
               to: to,
+              urgent: a.urgent,
             ),
           );
     } on Object {

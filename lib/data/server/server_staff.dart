@@ -187,11 +187,7 @@ class ServerInstructionRepository implements InstructionRepository {
 
   Instruction _keep(Object? m) {
     final k = _api.keep(_kind, m);
-    return Instruction.fromMap(k['id'] as String, {
-      ...k,
-      // A recording without a title.
-      'title': k['title'] ?? '🎙',
-    });
+    return Instruction.fromMap(k['id'] as String, k);
   }
 
   @override
@@ -218,10 +214,12 @@ class ServerInstructionRepository implements InstructionRepository {
     final sent = await _api.post(_path, {
       'hostId': i.hostId,
       'toPersonIds': {for (final x in l) x.toPersonId}.toList(),
-      'title': i.title,
+      'title': i.title.isEmpty ? null : i.title,
       'details': i.details,
       'priority': i.priority,
       'dueAt': i.dueAt,
+      'voice': i.voice,
+      'voiceSeconds': i.voiceSeconds,
     });
     return [for (final m in sent as List) _keep(m)];
   }
@@ -367,7 +365,7 @@ class ServerMeetingRepository implements MeetingRepository, MeetingDecisions {
   Future<Meeting> save(Meeting m) async {
     final raw = _api.known(_kind, m.id);
     if (m.id.isEmpty || raw == null) {
-      return _keep(await _api.post(_path, _form(m, const {})));
+      return _keep(await _api.post(_path, _form(m)));
     }
     final path = '$_path/${m.id}';
     final before = Meeting.fromMap(m.id, raw);
@@ -387,10 +385,10 @@ class ServerMeetingRepository implements MeetingRepository, MeetingDecisions {
     if (removed.length == 1 && m.decisions.length < before.decisions.length) {
       return _keep(await _api.delete('$path/decisions/${removed.single}'));
     }
-    return _keep(await _api.put(path, _form(m, raw)));
+    return _keep(await _api.put(path, _form(m)));
   }
 
-  static Json _form(Meeting m, Json before) => {
+  static Json _form(Meeting m) => {
     'hostId': m.hostId,
     'title': m.title,
     'agenda': m.agenda,
@@ -400,8 +398,8 @@ class ServerMeetingRepository implements MeetingRepository, MeetingDecisions {
     'inviteeIds': m.inviteeIds,
     'organIds': m.organIds,
     'guests': [for (final g in m.guests) g.toMap()],
-    'urgent': before['urgent'] ?? false,
-    'speechWanted': before['speechWanted'] ?? false,
+    'urgent': m.urgent,
+    'speechWanted': m.speechWanted,
     'version': m.version ?? 0,
   };
 

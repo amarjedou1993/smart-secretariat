@@ -3819,4 +3819,349 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountKeys => 'Codes et mot de passe';
+
+  @override
+  String get urgentPill => 'Urgent';
+
+  @override
+  String get kindVisit => 'Visite';
+
+  @override
+  String get kindMission => 'Mission';
+
+  @override
+  String get kindProtocol => 'Protocole';
+
+  @override
+  String get kindCeremony => 'Cérémonie';
+
+  @override
+  String get kindOutsideMeeting => 'Réunion extérieure';
+
+  @override
+  String get kindMeeting => 'Réunion';
+
+  @override
+  String get kindLabel => 'Type d\'événement';
+
+  @override
+  String get eventNew => 'Nouvel événement';
+
+  @override
+  String get eventEdit => 'Modifier l\'événement';
+
+  @override
+  String get eventTitleLabel => 'Titre de l\'événement';
+
+  @override
+  String get errEventTitle => 'Indiquez le titre de l\'événement';
+
+  @override
+  String get eventNotesLabel => 'Notes pour le cabinet (cortège, tenue…)';
+
+  @override
+  String get eventNotes => 'Notes';
+
+  @override
+  String get speechWanted => 'Discours attendu';
+
+  @override
+  String get speechWantedHint =>
+      'Le rédacteur est prévenu, et le discours manquant est signalé.';
+
+  @override
+  String get moduleSpeeches => 'Discours';
+
+  @override
+  String get navSpeeches => 'Discours';
+
+  @override
+  String speechesSubtitle(String head) {
+    return 'Les prochains discours de $head, prêts ou attendus';
+  }
+
+  @override
+  String get speechesToCome => 'À préparer';
+
+  @override
+  String get speechesReady => 'Prêts';
+
+  @override
+  String get speechesNone =>
+      'Aucun discours attendu ces trois prochaines semaines';
+
+  @override
+  String get speechReady => 'Prêt';
+
+  @override
+  String speechVersion(int n) {
+    return 'Version $n';
+  }
+
+  @override
+  String get speechMissing => 'Discours manquant';
+
+  @override
+  String get speechRead => 'Lire le discours';
+
+  @override
+  String get speechSend => 'Déposer le discours';
+
+  @override
+  String get speechSendVersion => 'Déposer une nouvelle version';
+
+  @override
+  String speechBy(String name, String when) {
+    return '$name, $when';
+  }
+
+  @override
+  String get speechVersions => 'Versions';
+
+  @override
+  String get speechCurrent => 'Version actuelle';
+
+  @override
+  String get speechRemove => 'Retirer cette version';
+
+  @override
+  String speechRemoveConfirm(String name) {
+    return 'Retirer « $name » ? La version précédente redevient la version actuelle.';
+  }
+
+  @override
+  String get speechRemoved => 'Version retirée';
+
+  @override
+  String get speechNotPdf => 'Choisissez un fichier PDF.';
+
+  @override
+  String speechTooLarge(String max) {
+    return 'Ce fichier est trop lourd ($max au plus).';
+  }
+
+  @override
+  String get speechSent => 'Discours déposé. Le cabinet est prévenu.';
+
+  @override
+  String get speechSending => 'Envoi du discours…';
+
+  @override
+  String get speechPick => 'Choisir le PDF';
+
+  @override
+  String speechPickHint(String max) {
+    return 'Un fichier PDF, $max au plus';
+  }
+
+  @override
+  String get speechOpenFailed => 'Ce discours n\'a pas pu être ouvert.';
+
+  @override
+  String speechPage(int n, int total) {
+    return 'Page $n sur $total';
+  }
+
+  @override
+  String get speechPrint => 'Imprimer';
+
+  @override
+  String megabytes(String n) {
+    return '$n Mo';
+  }
+
+  @override
+  String kilobytes(int n) {
+    return '$n Ko';
+  }
+
+  @override
+  String programmeOf(String head) {
+    return 'Programme de $head';
+  }
+
+  @override
+  String get programmeAdd => 'Ajouter un événement';
+
+  @override
+  String get programmeBusy => 'Occupé';
+
+  @override
+  String get programmeEmpty => 'Rien de prévu ces trois prochaines semaines';
+
+  @override
+  String get voiceInstruction => 'Instruction vocale';
+
+  @override
+  String get voiceStart => 'Dicter l\'instruction';
+
+  @override
+  String get voiceStartHint =>
+      'Touchez, parlez, touchez encore. Trois minutes au plus.';
+
+  @override
+  String get voiceStop => 'Arrêter l\'enregistrement';
+
+  @override
+  String get voiceDiscard => 'Effacer l\'enregistrement';
+
+  @override
+  String get voiceRefused =>
+      'Le micro n\'est pas autorisé. Autorisez-le dans les réglages de l\'appareil.';
+
+  @override
+  String get voiceListen => 'Écouter';
+
+  @override
+  String get voicePause => 'Pause';
+
+  @override
+  String get voiceFailed => 'Enregistrement illisible. Touchez pour réessayer.';
+
+  @override
+  String get instructionTitleOptional => 'Instruction écrite (facultatif)';
+
+  @override
+  String get bringIn => 'Faire venir';
+
+  @override
+  String get bringInHint => 'Appeler tout de suite';
+
+  @override
+  String bringInPerson(String name) {
+    return 'Faire venir : $name';
+  }
+
+  @override
+  String get bringInCancel => 'Annuler l\'appel';
+
+  @override
+  String get bringInDesk => 'Votre secrétariat';
+
+  @override
+  String reminderIn(int n) {
+    return 'Dans $n min';
+  }
+
+  @override
+  String get reminderNow => 'C\'est l\'heure';
+
+  @override
+  String reminderUntil(String time) {
+    return '$time · début dans';
+  }
+
+  @override
+  String get reminderOk => 'Compris';
+
+  @override
+  String get reminderSnooze => 'Rappeler dans 5 min';
+
+  @override
+  String noticeSpeechAdded(String event, String when) {
+    return 'Discours déposé pour « $event », $when';
+  }
+
+  @override
+  String noticeSpeechMissing(String event, String when) {
+    return 'Le discours de « $event » n\'est pas arrivé, $when';
+  }
+
+  @override
+  String get soundsTitle => 'Sons des alertes';
+
+  @override
+  String get soundsSubtitle =>
+      'Un son pour chaque type d\'alerte. Ce choix vous suit sur tous vos appareils.';
+
+  @override
+  String soundsOf(String alert) {
+    return 'Son : $alert';
+  }
+
+  @override
+  String get soundTry => 'Essayer';
+
+  @override
+  String get alertVip => 'Diplomates et VIP';
+
+  @override
+  String get alertUrgent => 'Tout ce qui est urgent';
+
+  @override
+  String get alertMeeting => 'Rappel de réunion';
+
+  @override
+  String get alertProtocol => 'Missions et protocole';
+
+  @override
+  String get alertSummons => 'Faire venir et convocations';
+
+  @override
+  String get alertCall => 'Appels';
+
+  @override
+  String get alertFolder => 'Parapheurs';
+
+  @override
+  String get alertUpdate => 'Autres nouvelles';
+
+  @override
+  String get soundSoft => 'Doux';
+
+  @override
+  String get soundCrystal => 'Cristal';
+
+  @override
+  String get soundMarimba => 'Marimba';
+
+  @override
+  String get soundCarillon => 'Carillon';
+
+  @override
+  String get soundStrings => 'Cordes';
+
+  @override
+  String get soundCall => 'Sonnerie';
+
+  @override
+  String get soundUrgent => 'Pressant';
+
+  @override
+  String get soundSilent => 'Silencieux';
+
+  @override
+  String get grantsTitle => 'Autorisations';
+
+  @override
+  String grantsFor(String name) {
+    return 'Ce que $name peut faire en plus de sa fonction';
+  }
+
+  @override
+  String get grantProtocol => 'Missions et protocole';
+
+  @override
+  String get grantProtocolHint =>
+      'Ajoute des événements au programme. Voit les autres rendez-vous comme « Occupé ».';
+
+  @override
+  String get grantSpeeches => 'Discours';
+
+  @override
+  String get grantSpeechesHint =>
+      'Dépose et lit les discours. Ne voit que les événements qui en demandent un.';
+
+  @override
+  String get grantsSaved => 'Autorisations enregistrées';
+
+  @override
+  String get attachedSg => 'Travaille auprès du SG';
+
+  @override
+  String get attachedSgHint => 'Le SG peut le faire venir en un geste.';
+
+  @override
+  String get moduleSpeechesBody =>
+      'Les discours en PDF, attachés aux événements du programme.';
 }

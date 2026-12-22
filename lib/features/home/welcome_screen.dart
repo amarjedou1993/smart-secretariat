@@ -22,6 +22,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_home.dart';
@@ -659,9 +660,7 @@ class _UpcomingCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final a = appointment;
-    final color = categoryColor(category);
     final ongoing = !a.start.isAfter(now);
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     return cardHero(
       tag: appointmentHeroTag(a),
       child: Pressable(
@@ -735,12 +734,21 @@ class _UpcomingCard extends StatelessWidget {
                 style: text.bodySmall,
               ),
               const SizedBox(height: 12),
-              if (category != null)
-                Pill(
-                  label: ar ? category!.nameAr : category!.nameFr,
-                  color: color,
-                  icon: categoryIcon(category),
-                ),
+              Row(
+                children: [
+                  if (category != null || !a.kind.isVisit)
+                    Flexible(
+                      child: AppointmentPill(
+                        appointment: a,
+                        category: category,
+                      ),
+                    ),
+                  if (a.urgent) ...[
+                    const SizedBox(width: Space.s),
+                    const UrgentPill(),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

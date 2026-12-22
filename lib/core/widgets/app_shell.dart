@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../app/speeches.dart' show entrustedPagesProvider;
 import '../../app/admin.dart';
 import '../../app/calls.dart' show canPlaceCalls;
 import '../../app/folders.dart' show foldersProvider, myFoldersProvider;
@@ -70,17 +71,19 @@ class NavDest {
   final String? short;
 }
 
-/// The pages this role sees, minus switched-off modules.
+/// The pages this role sees, minus switched-off modules. [entrusted]: the
+/// pages a member of staff has by permission ([entrustedPagesProvider]).
 List<NavDest> navFor(
   AppLocalizations l,
   Role? role, {
   Set<AppModule> off = const {},
   bool simple = false,
+  Set<String> entrusted = const {},
 }) => [
   for (final d
       in (simple && (role?.isPrincipal ?? false))
           ? _navSimple(l, role!, off)
-          : _navAll(l, role))
+          : _navAll(l, role, entrusted))
     if (!off.contains(AppModule.ofPath(d.path))) d,
 ];
 
@@ -133,6 +136,13 @@ List<NavDest> _navSimple(AppLocalizations l, Role role, Set<AppModule> off) => [
     group: NavGroup.cabinet,
   ),
   NavDest(
+    '/speeches',
+    PhosphorIconsBold.microphoneStage,
+    PhosphorIconsFill.microphoneStage,
+    l.navSpeeches,
+    group: NavGroup.cabinet,
+  ),
+  NavDest(
     '/brief',
     PhosphorIconsBold.sunHorizon,
     PhosphorIconsFill.sunHorizon,
@@ -148,201 +158,218 @@ List<NavDest> _navSimple(AppLocalizations l, Role role, Set<AppModule> off) => [
   ),
 ];
 
-List<NavDest> _navAll(AppLocalizations l, Role? role) => [
-  if (role?.onlyMySpace ?? false)
-    NavDest(
-      '/',
-      PhosphorIconsBold.userCircle,
-      PhosphorIconsFill.userCircle,
-      l.navMySpace,
-    )
-  else
-    NavDest(
-      '/',
-      PhosphorIconsBold.squaresFour,
-      PhosphorIconsFill.squaresFour,
-      l.navHome,
-    ),
-  if (role == Role.secretaryGeneral)
-    NavDest(
-      '/me',
-      PhosphorIconsBold.userCircle,
-      PhosphorIconsFill.userCircle,
-      l.navMySpace,
-    ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/brief',
-      PhosphorIconsBold.sunHorizon,
-      PhosphorIconsFill.sunHorizon,
-      l.navBrief,
-    ),
-  if (role?.seesAgenda ?? false)
-    NavDest(
-      '/agenda',
-      PhosphorIconsBold.calendarBlank,
-      PhosphorIconsFill.calendarBlank,
-      l.navAgenda,
-      group: NavGroup.cabinet,
-    ),
-  if (role?.seesVisitors ?? false)
-    NavDest(
-      '/visitors',
-      PhosphorIconsBold.armchair,
-      PhosphorIconsFill.armchair,
-      l.navVisitors,
-      group: NavGroup.cabinet,
-      short: l.navVisitorsShort,
-    ),
-  if (role?.canSummon ?? false)
-    NavDest(
-      '/summons',
-      PhosphorIconsBold.megaphoneSimple,
-      PhosphorIconsFill.megaphoneSimple,
-      l.navSummons,
-      group: NavGroup.cabinet,
-    ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/audiences',
-      PhosphorIconsBold.handWaving,
-      PhosphorIconsFill.handWaving,
-      l.navAudiences,
-      group: NavGroup.cabinet,
-    ),
-  if (role != null && canPlaceCalls(role))
-    NavDest(
-      '/calls',
-      PhosphorIconsBold.phone,
-      PhosphorIconsFill.phone,
-      l.navCalls,
-      group: NavGroup.cabinet,
-    ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/folders',
-      PhosphorIconsBold.signature,
-      PhosphorIconsFill.signature,
-      l.navFolders,
-      group: NavGroup.follow,
-      short: l.navFoldersShort,
-    ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/performance',
-      PhosphorIconsBold.chartBar,
-      PhosphorIconsFill.chartBar,
-      l.navPerformance,
-      group: NavGroup.follow,
-    ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/meetings',
-      PhosphorIconsBold.usersFour,
-      PhosphorIconsFill.usersFour,
-      l.navMeetings,
-      group: NavGroup.follow,
-    ),
-  if (role?.handlesAudiences ?? false)
-    NavDest(
-      '/instructions',
-      PhosphorIconsBold.clipboardText,
-      PhosphorIconsFill.clipboardText,
-      l.navInstructions,
-      group: NavGroup.follow,
-    ),
-  if (role?.seesDirectory ?? true)
-    NavDest(
-      '/directory',
-      PhosphorIconsBold.usersThree,
-      PhosphorIconsFill.usersThree,
-      l.navDirectory,
-      group: NavGroup.resources,
-    ),
-  if (role?.canManageDirectory ?? false)
-    NavDest(
-      '/admin/directory',
-      PhosphorIconsBold.notePencil,
-      PhosphorIconsFill.notePencil,
-      l.navManageDirectory,
-      group: NavGroup.resources,
-    ),
-  if (role?.canManageDirectory ?? false)
-    NavDest(
-      '/admin/organs',
-      PhosphorIconsBold.buildings,
-      PhosphorIconsFill.buildings,
-      l.navOrgans,
-      group: NavGroup.resources,
-    ),
-  // The protocol calendar, read-only, for those who keep the agenda (the
-  // super-admin edits it under Administration).
-  if ((role?.seesAgenda ?? false) && role != Role.superAdmin)
-    NavDest(
-      '/protocol',
-      PhosphorIconsBold.calendarStar,
-      PhosphorIconsFill.calendarStar,
-      l.protocolCalendar,
-      group: NavGroup.resources,
-    ),
-  if ((role?.canReceiveVisitors ?? false) || role == Role.superAdmin)
-    NavDest(
-      '/wall',
-      PhosphorIconsBold.television,
-      PhosphorIconsFill.television,
-      l.navWall,
-      group: NavGroup.resources,
-    ),
-  if (role?.canManageVisitorCategories ?? false)
-    NavDest(
-      '/admin/visitor-categories',
-      PhosphorIconsBold.identificationBadge,
-      PhosphorIconsFill.identificationBadge,
-      l.navVisitorCategories,
-      group: NavGroup.admin,
-    ),
-  if (role == Role.superAdmin)
-    NavDest(
-      '/admin/accounts',
-      PhosphorIconsBold.shieldCheck,
-      PhosphorIconsFill.shieldCheck,
-      l.navAccounts,
-      group: NavGroup.admin,
-      short: l.navAccountsShort,
-    ),
-  if (role == Role.superAdmin)
-    NavDest(
-      '/admin/devices',
-      PhosphorIconsBold.deviceTablet,
-      PhosphorIconsFill.deviceTablet,
-      l.navDevices,
-      group: NavGroup.admin,
-    ),
-  if (role == Role.superAdmin)
-    NavDest(
-      '/admin/audit',
-      PhosphorIconsBold.clockCounterClockwise,
-      PhosphorIconsFill.clockCounterClockwise,
-      l.navAudit,
-      group: NavGroup.admin,
-    ),
-  if (role == Role.superAdmin)
-    NavDest(
-      '/admin/protocol',
-      PhosphorIconsBold.calendarStar,
-      PhosphorIconsFill.calendarStar,
-      l.protocolCalendar,
-      group: NavGroup.admin,
-    ),
-  if (role == Role.superAdmin)
-    NavDest(
-      '/admin/settings',
-      PhosphorIconsBold.gearSix,
-      PhosphorIconsFill.gearSix,
-      l.navSettings,
-      group: NavGroup.admin,
-    ),
-];
+List<NavDest> _navAll(AppLocalizations l, Role? role, Set<String> entrusted) =>
+    [
+      if (role?.onlyMySpace ?? false)
+        NavDest(
+          '/',
+          PhosphorIconsBold.userCircle,
+          PhosphorIconsFill.userCircle,
+          l.navMySpace,
+        )
+      else
+        NavDest(
+          '/',
+          PhosphorIconsBold.squaresFour,
+          PhosphorIconsFill.squaresFour,
+          l.navHome,
+        ),
+      if (role == Role.secretaryGeneral)
+        NavDest(
+          '/me',
+          PhosphorIconsBold.userCircle,
+          PhosphorIconsFill.userCircle,
+          l.navMySpace,
+        ),
+      if (role?.handlesAudiences ?? false)
+        NavDest(
+          '/brief',
+          PhosphorIconsBold.sunHorizon,
+          PhosphorIconsFill.sunHorizon,
+          l.navBrief,
+        ),
+      if (role?.seesAgenda ?? false)
+        NavDest(
+          '/agenda',
+          PhosphorIconsBold.calendarBlank,
+          PhosphorIconsFill.calendarBlank,
+          l.navAgenda,
+          group: NavGroup.cabinet,
+        ),
+      if (entrusted.contains('/programme'))
+        NavDest(
+          '/programme',
+          PhosphorIconsBold.calendarBlank,
+          PhosphorIconsFill.calendarBlank,
+          l.navAgenda,
+          group: NavGroup.cabinet,
+        ),
+      if ((role?.canManageAgenda ?? false) || entrusted.contains('/speeches'))
+        NavDest(
+          '/speeches',
+          PhosphorIconsBold.microphoneStage,
+          PhosphorIconsFill.microphoneStage,
+          l.navSpeeches,
+          group: NavGroup.cabinet,
+        ),
+      if (role?.seesVisitors ?? false)
+        NavDest(
+          '/visitors',
+          PhosphorIconsBold.armchair,
+          PhosphorIconsFill.armchair,
+          l.navVisitors,
+          group: NavGroup.cabinet,
+          short: l.navVisitorsShort,
+        ),
+      if (role?.canSummon ?? false)
+        NavDest(
+          '/summons',
+          PhosphorIconsBold.megaphoneSimple,
+          PhosphorIconsFill.megaphoneSimple,
+          l.navSummons,
+          group: NavGroup.cabinet,
+        ),
+      if (role?.handlesAudiences ?? false)
+        NavDest(
+          '/audiences',
+          PhosphorIconsBold.handWaving,
+          PhosphorIconsFill.handWaving,
+          l.navAudiences,
+          group: NavGroup.cabinet,
+        ),
+      if (role != null && canPlaceCalls(role))
+        NavDest(
+          '/calls',
+          PhosphorIconsBold.phone,
+          PhosphorIconsFill.phone,
+          l.navCalls,
+          group: NavGroup.cabinet,
+        ),
+      if (role?.handlesAudiences ?? false)
+        NavDest(
+          '/folders',
+          PhosphorIconsBold.signature,
+          PhosphorIconsFill.signature,
+          l.navFolders,
+          group: NavGroup.follow,
+          short: l.navFoldersShort,
+        ),
+      if (role?.handlesAudiences ?? false)
+        NavDest(
+          '/performance',
+          PhosphorIconsBold.chartBar,
+          PhosphorIconsFill.chartBar,
+          l.navPerformance,
+          group: NavGroup.follow,
+        ),
+      if (role?.handlesAudiences ?? false)
+        NavDest(
+          '/meetings',
+          PhosphorIconsBold.usersFour,
+          PhosphorIconsFill.usersFour,
+          l.navMeetings,
+          group: NavGroup.follow,
+        ),
+      if (role?.handlesAudiences ?? false)
+        NavDest(
+          '/instructions',
+          PhosphorIconsBold.clipboardText,
+          PhosphorIconsFill.clipboardText,
+          l.navInstructions,
+          group: NavGroup.follow,
+        ),
+      if (role?.seesDirectory ?? true)
+        NavDest(
+          '/directory',
+          PhosphorIconsBold.usersThree,
+          PhosphorIconsFill.usersThree,
+          l.navDirectory,
+          group: NavGroup.resources,
+        ),
+      if (role?.canManageDirectory ?? false)
+        NavDest(
+          '/admin/directory',
+          PhosphorIconsBold.notePencil,
+          PhosphorIconsFill.notePencil,
+          l.navManageDirectory,
+          group: NavGroup.resources,
+        ),
+      if (role?.canManageDirectory ?? false)
+        NavDest(
+          '/admin/organs',
+          PhosphorIconsBold.buildings,
+          PhosphorIconsFill.buildings,
+          l.navOrgans,
+          group: NavGroup.resources,
+        ),
+      // The protocol calendar, read-only, for those who keep the agenda (the
+      // super-admin edits it under Administration).
+      if ((role?.seesAgenda ?? false) && role != Role.superAdmin)
+        NavDest(
+          '/protocol',
+          PhosphorIconsBold.calendarStar,
+          PhosphorIconsFill.calendarStar,
+          l.protocolCalendar,
+          group: NavGroup.resources,
+        ),
+      if ((role?.canReceiveVisitors ?? false) || role == Role.superAdmin)
+        NavDest(
+          '/wall',
+          PhosphorIconsBold.television,
+          PhosphorIconsFill.television,
+          l.navWall,
+          group: NavGroup.resources,
+        ),
+      if (role?.canManageVisitorCategories ?? false)
+        NavDest(
+          '/admin/visitor-categories',
+          PhosphorIconsBold.identificationBadge,
+          PhosphorIconsFill.identificationBadge,
+          l.navVisitorCategories,
+          group: NavGroup.admin,
+        ),
+      if (role == Role.superAdmin)
+        NavDest(
+          '/admin/accounts',
+          PhosphorIconsBold.shieldCheck,
+          PhosphorIconsFill.shieldCheck,
+          l.navAccounts,
+          group: NavGroup.admin,
+          short: l.navAccountsShort,
+        ),
+      if (role == Role.superAdmin)
+        NavDest(
+          '/admin/devices',
+          PhosphorIconsBold.deviceTablet,
+          PhosphorIconsFill.deviceTablet,
+          l.navDevices,
+          group: NavGroup.admin,
+        ),
+      if (role == Role.superAdmin)
+        NavDest(
+          '/admin/audit',
+          PhosphorIconsBold.clockCounterClockwise,
+          PhosphorIconsFill.clockCounterClockwise,
+          l.navAudit,
+          group: NavGroup.admin,
+        ),
+      if (role == Role.superAdmin)
+        NavDest(
+          '/admin/protocol',
+          PhosphorIconsBold.calendarStar,
+          PhosphorIconsFill.calendarStar,
+          l.protocolCalendar,
+          group: NavGroup.admin,
+        ),
+      if (role == Role.superAdmin)
+        NavDest(
+          '/admin/settings',
+          PhosphorIconsBold.gearSix,
+          PhosphorIconsFill.gearSix,
+          l.navSettings,
+          group: NavGroup.admin,
+        ),
+    ];
 
 /// The phone tab bar: the pages each role opens all day, the rest in
 /// « Menu ». Pages the role cannot open are skipped.
@@ -398,6 +425,7 @@ class AppShell extends ConsumerWidget {
       user?.role,
       off: ref.watch(modulesOffProvider),
       simple: simpleNavOf(ref, user?.role),
+      entrusted: ref.watch(entrustedPagesProvider),
     );
     final selected = dests
         .indexWhere((d) => d.path == location)
@@ -660,6 +688,7 @@ class NavFrame extends ConsumerWidget {
       user?.role,
       off: ref.watch(modulesOffProvider),
       simple: simpleNavOf(ref, user?.role),
+      entrusted: ref.watch(entrustedPagesProvider),
     );
     final selected = dests
         .indexWhere((d) => d.path == location)
@@ -1548,6 +1577,7 @@ class _BottomNav extends ConsumerWidget {
           role,
           off: ref.watch(modulesOffProvider),
           simple: simple,
+          entrusted: ref.watch(entrustedPagesProvider),
         );
         // The tabs follow the mode too: recompute them here so the menu
         // stays right right after « Tout afficher ».

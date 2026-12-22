@@ -6640,6 +6640,612 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Codes et mot de passe'**
   String get accountKeys;
+
+  /// No description provided for @urgentPill.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgent'**
+  String get urgentPill;
+
+  /// No description provided for @kindVisit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visite'**
+  String get kindVisit;
+
+  /// No description provided for @kindMission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mission'**
+  String get kindMission;
+
+  /// No description provided for @kindProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Protocole'**
+  String get kindProtocol;
+
+  /// No description provided for @kindCeremony.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cérémonie'**
+  String get kindCeremony;
+
+  /// No description provided for @kindOutsideMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion extérieure'**
+  String get kindOutsideMeeting;
+
+  /// No description provided for @kindMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réunion'**
+  String get kindMeeting;
+
+  /// No description provided for @kindLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'événement'**
+  String get kindLabel;
+
+  /// No description provided for @eventNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel événement'**
+  String get eventNew;
+
+  /// No description provided for @eventEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'événement'**
+  String get eventEdit;
+
+  /// No description provided for @eventTitleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre de l\'événement'**
+  String get eventTitleLabel;
+
+  /// No description provided for @errEventTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le titre de l\'événement'**
+  String get errEventTitle;
+
+  /// No description provided for @eventNotesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes pour le cabinet (cortège, tenue…)'**
+  String get eventNotesLabel;
+
+  /// No description provided for @eventNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes'**
+  String get eventNotes;
+
+  /// No description provided for @speechWanted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours attendu'**
+  String get speechWanted;
+
+  /// No description provided for @speechWantedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le rédacteur est prévenu, et le discours manquant est signalé.'**
+  String get speechWantedHint;
+
+  /// No description provided for @moduleSpeeches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours'**
+  String get moduleSpeeches;
+
+  /// No description provided for @navSpeeches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours'**
+  String get navSpeeches;
+
+  /// No description provided for @speechesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les prochains discours de {head}, prêts ou attendus'**
+  String speechesSubtitle(String head);
+
+  /// No description provided for @speechesToCome.
+  ///
+  /// In fr, this message translates to:
+  /// **'À préparer'**
+  String get speechesToCome;
+
+  /// No description provided for @speechesReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêts'**
+  String get speechesReady;
+
+  /// No description provided for @speechesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun discours attendu ces trois prochaines semaines'**
+  String get speechesNone;
+
+  /// No description provided for @speechReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prêt'**
+  String get speechReady;
+
+  /// No description provided for @speechVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {n}'**
+  String speechVersion(int n);
+
+  /// No description provided for @speechMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours manquant'**
+  String get speechMissing;
+
+  /// No description provided for @speechRead.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lire le discours'**
+  String get speechRead;
+
+  /// No description provided for @speechSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposer le discours'**
+  String get speechSend;
+
+  /// No description provided for @speechSendVersion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déposer une nouvelle version'**
+  String get speechSendVersion;
+
+  /// No description provided for @speechBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name}, {when}'**
+  String speechBy(String name, String when);
+
+  /// No description provided for @speechVersions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Versions'**
+  String get speechVersions;
+
+  /// No description provided for @speechCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version actuelle'**
+  String get speechCurrent;
+
+  /// No description provided for @speechRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer cette version'**
+  String get speechRemove;
+
+  /// No description provided for @speechRemoveConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer « {name} » ? La version précédente redevient la version actuelle.'**
+  String speechRemoveConfirm(String name);
+
+  /// No description provided for @speechRemoved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version retirée'**
+  String get speechRemoved;
+
+  /// No description provided for @speechNotPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un fichier PDF.'**
+  String get speechNotPdf;
+
+  /// No description provided for @speechTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce fichier est trop lourd ({max} au plus).'**
+  String speechTooLarge(String max);
+
+  /// No description provided for @speechSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours déposé. Le cabinet est prévenu.'**
+  String get speechSent;
+
+  /// No description provided for @speechSending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi du discours…'**
+  String get speechSending;
+
+  /// No description provided for @speechPick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir le PDF'**
+  String get speechPick;
+
+  /// No description provided for @speechPickHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un fichier PDF, {max} au plus'**
+  String speechPickHint(String max);
+
+  /// No description provided for @speechOpenFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce discours n\'a pas pu être ouvert.'**
+  String get speechOpenFailed;
+
+  /// No description provided for @speechPage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Page {n} sur {total}'**
+  String speechPage(int n, int total);
+
+  /// No description provided for @speechPrint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get speechPrint;
+
+  /// No description provided for @megabytes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} Mo'**
+  String megabytes(String n);
+
+  /// No description provided for @kilobytes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{n} Ko'**
+  String kilobytes(int n);
+
+  /// No description provided for @programmeOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Programme de {head}'**
+  String programmeOf(String head);
+
+  /// No description provided for @programmeAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un événement'**
+  String get programmeAdd;
+
+  /// No description provided for @programmeBusy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Occupé'**
+  String get programmeBusy;
+
+  /// No description provided for @programmeEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de prévu ces trois prochaines semaines'**
+  String get programmeEmpty;
+
+  /// No description provided for @voiceInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction vocale'**
+  String get voiceInstruction;
+
+  /// No description provided for @voiceStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dicter l\'instruction'**
+  String get voiceStart;
+
+  /// No description provided for @voiceStartHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touchez, parlez, touchez encore. Trois minutes au plus.'**
+  String get voiceStartHint;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter l\'enregistrement'**
+  String get voiceStop;
+
+  /// No description provided for @voiceDiscard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer l\'enregistrement'**
+  String get voiceDiscard;
+
+  /// No description provided for @voiceRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le micro n\'est pas autorisé. Autorisez-le dans les réglages de l\'appareil.'**
+  String get voiceRefused;
+
+  /// No description provided for @voiceListen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter'**
+  String get voiceListen;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get voicePause;
+
+  /// No description provided for @voiceFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement illisible. Touchez pour réessayer.'**
+  String get voiceFailed;
+
+  /// No description provided for @instructionTitleOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Instruction écrite (facultatif)'**
+  String get instructionTitleOptional;
+
+  /// No description provided for @bringIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire venir'**
+  String get bringIn;
+
+  /// No description provided for @bringInHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler tout de suite'**
+  String get bringInHint;
+
+  /// No description provided for @bringInPerson.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire venir : {name}'**
+  String bringInPerson(String name);
+
+  /// No description provided for @bringInCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l\'appel'**
+  String get bringInCancel;
+
+  /// No description provided for @bringInDesk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre secrétariat'**
+  String get bringInDesk;
+
+  /// No description provided for @reminderIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans {n} min'**
+  String reminderIn(int n);
+
+  /// No description provided for @reminderNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est l\'heure'**
+  String get reminderNow;
+
+  /// No description provided for @reminderUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'{time} · début dans'**
+  String reminderUntil(String time);
+
+  /// No description provided for @reminderOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compris'**
+  String get reminderOk;
+
+  /// No description provided for @reminderSnooze.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappeler dans 5 min'**
+  String get reminderSnooze;
+
+  /// No description provided for @noticeSpeechAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours déposé pour « {event} », {when}'**
+  String noticeSpeechAdded(String event, String when);
+
+  /// No description provided for @noticeSpeechMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le discours de « {event} » n\'est pas arrivé, {when}'**
+  String noticeSpeechMissing(String event, String when);
+
+  /// No description provided for @soundsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sons des alertes'**
+  String get soundsTitle;
+
+  /// No description provided for @soundsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un son pour chaque type d\'alerte. Ce choix vous suit sur tous vos appareils.'**
+  String get soundsSubtitle;
+
+  /// No description provided for @soundsOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Son : {alert}'**
+  String soundsOf(String alert);
+
+  /// No description provided for @soundTry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayer'**
+  String get soundTry;
+
+  /// No description provided for @alertVip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Diplomates et VIP'**
+  String get alertVip;
+
+  /// No description provided for @alertUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout ce qui est urgent'**
+  String get alertUrgent;
+
+  /// No description provided for @alertMeeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappel de réunion'**
+  String get alertMeeting;
+
+  /// No description provided for @alertProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions et protocole'**
+  String get alertProtocol;
+
+  /// No description provided for @alertSummons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire venir et convocations'**
+  String get alertSummons;
+
+  /// No description provided for @alertCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appels'**
+  String get alertCall;
+
+  /// No description provided for @alertFolder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parapheurs'**
+  String get alertFolder;
+
+  /// No description provided for @alertUpdate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres nouvelles'**
+  String get alertUpdate;
+
+  /// No description provided for @soundSoft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Doux'**
+  String get soundSoft;
+
+  /// No description provided for @soundCrystal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cristal'**
+  String get soundCrystal;
+
+  /// No description provided for @soundMarimba.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marimba'**
+  String get soundMarimba;
+
+  /// No description provided for @soundCarillon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carillon'**
+  String get soundCarillon;
+
+  /// No description provided for @soundStrings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cordes'**
+  String get soundStrings;
+
+  /// No description provided for @soundCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sonnerie'**
+  String get soundCall;
+
+  /// No description provided for @soundUrgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pressant'**
+  String get soundUrgent;
+
+  /// No description provided for @soundSilent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Silencieux'**
+  String get soundSilent;
+
+  /// No description provided for @grantsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisations'**
+  String get grantsTitle;
+
+  /// No description provided for @grantsFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce que {name} peut faire en plus de sa fonction'**
+  String grantsFor(String name);
+
+  /// No description provided for @grantProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions et protocole'**
+  String get grantProtocol;
+
+  /// No description provided for @grantProtocolHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute des événements au programme. Voit les autres rendez-vous comme « Occupé ».'**
+  String get grantProtocolHint;
+
+  /// No description provided for @grantSpeeches.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discours'**
+  String get grantSpeeches;
+
+  /// No description provided for @grantSpeechesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépose et lit les discours. Ne voit que les événements qui en demandent un.'**
+  String get grantSpeechesHint;
+
+  /// No description provided for @grantsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisations enregistrées'**
+  String get grantsSaved;
+
+  /// No description provided for @attachedSg.
+  ///
+  /// In fr, this message translates to:
+  /// **'Travaille auprès du SG'**
+  String get attachedSg;
+
+  /// No description provided for @attachedSgHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le SG peut le faire venir en un geste.'**
+  String get attachedSgHint;
+
+  /// No description provided for @moduleSpeechesBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les discours en PDF, attachés aux événements du programme.'**
+  String get moduleSpeechesBody;
 }
 
 class _AppLocalizationsDelegate

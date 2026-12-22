@@ -12,6 +12,7 @@ import '../../core/theme/app_theme.dart' show serifFeatures;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -71,6 +72,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
       _purpose.text = a.subject ?? '';
       _category = a.categoryId.isEmpty ? null : a.categoryId;
       _detail.text = a.categoryDetail ?? '';
+      _urgent = a.urgent;
       _categoryError = false;
     }
   });
@@ -78,6 +80,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
   /// Organisation and purpose wait behind one tap: a busy desk registers
   /// a visitor with a name and a category.
   bool _more = false;
+  bool _urgent = false;
 
   Future<void> _save() async {
     final valid = _form.currentState!.validate();
@@ -98,6 +101,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
           photo: _vip ? _photo : null,
           delegation: _vip ? _delegation : const [],
           categoryDetail: _detail.text,
+          urgent: _urgent,
         )
         .whenRefused(() {
           if (mounted) setState(() => _saving = false);
@@ -128,7 +132,8 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
         [
           for (final a
               in ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
-            if (a.isActive && !arrived.contains(a.id)) a,
+            // Visitors only: nobody comes to the desk for a mission.
+            if (a.kind.isVisit && a.isActive && !arrived.contains(a.id)) a,
         ]..sort(
           (a, b) => a.start
               .difference(now)
@@ -207,6 +212,11 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
             if (ref.watch(visitorCategoryMapProvider)[_category]?.needsDetail ??
                 false)
               CategoryDetailField(controller: _detail),
+            const SizedBox(height: Space.l),
+            UrgencyChoice(
+              urgent: _urgent,
+              onChanged: (v) => setState(() => _urgent = v),
+            ),
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,

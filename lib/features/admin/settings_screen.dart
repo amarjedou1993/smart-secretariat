@@ -183,6 +183,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleInstructionsBody,
       ),
       (
+        AppModule.speeches,
+        PhosphorIconsBold.microphoneStage,
+        l.moduleSpeeches,
+        l.moduleSpeechesBody,
+      ),
+      (
         AppModule.meetings,
         PhosphorIconsBold.usersFour,
         l.navMeetings,

@@ -1108,6 +1108,8 @@ String noticeText(BuildContext context, Notice n) {
     ),
     NoticeKind.cancelled => l.noticeCancelled(head, n.visitorName, from),
     NoticeKind.delegated => l.noticeDelegated(head, n.visitorName),
+    NoticeKind.speechAdded => l.noticeSpeechAdded(n.visitorName, from),
+    NoticeKind.speechMissing => l.noticeSpeechMissing(n.visitorName, from),
   };
 }
 

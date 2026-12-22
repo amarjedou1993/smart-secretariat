@@ -21,6 +21,8 @@ import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
+import '../../core/widgets/urgency.dart';
+import '../../core/office_text.dart' show instructionName;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../agenda/agenda_screen.dart' show showAppointmentDetails;
@@ -29,7 +31,9 @@ import '../folders/folders_screen.dart'
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
 import '../reception/availability.dart';
 import '../reception/reception_ui.dart';
-import '../staff/instructions_screen.dart' show askNote, showInstructionSheet;
+import '../staff/instructions_screen.dart'
+    show askNote, showInstructionSheet, showNewInstruction;
+import '../summons/bring_in.dart';
 import '../staff/staff_ui.dart' show showAudienceSheet;
 
 /// Home of the head of an office (the minister, the SG). Airbnb's "Today":
@@ -73,6 +77,8 @@ class PrincipalHome extends ConsumerWidget {
               ),
               SizedBox(height: phone ? Space.l : Space.xl2),
               const Reveal(index: 1, child: _NowCard()),
+              SizedBox(height: phone ? Space.l : Space.xl2),
+              const Reveal(index: 2, child: _Calling()),
               SizedBox(height: phone ? Space.xl2 : Space.xl),
               if (wide)
                 Row(
@@ -302,8 +308,10 @@ class _NowCard extends ConsumerWidget {
           agenda.first.start.isAfter(now)
               ? l.homeNextIn(duration(l, agenda.first.start.difference(now)))
               : l.statusNow,
-          categoryColor(cats[agenda.first.categoryId]),
-          PhosphorIconsBold.calendarCheck,
+          appointmentColor(agenda.first, cats[agenda.first.categoryId]),
+          agenda.first.kind.isVisit
+              ? PhosphorIconsBold.calendarCheck
+              : eventKindIcon(agenda.first.kind),
           null,
           () {
             showAppointmentDetails(context, agenda.first, canEdit: true);
@@ -437,6 +445,34 @@ class _NowCard extends ConsumerWidget {
   }
 }
 
+// ---- « Faire venir » ----------------------------------------------------------
+
+/// The people one tap away, and the spoken instruction beside them.
+class _Calling extends ConsumerWidget {
+  const _Calling();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final spoken = !ref
+        .watch(modulesOffProvider)
+        .contains(AppModule.instructions);
+    return BoxSection(
+      heading: Row(
+        children: [
+          Expanded(child: Text(l.bringIn, style: boxTitleStyle(context))),
+          if (spoken)
+            LinkButton(
+              label: l.voiceInstruction,
+              onPressed: () => showNewInstruction(context, spoken: true),
+            ),
+        ],
+      ),
+      child: const BringIn(),
+    );
+  }
+}
+
 // ---- To decide ----------------------------------------------------------------
 
 /// One thing waiting for the head of the office, from any page.
@@ -534,7 +570,7 @@ List<_Item> decideItems(BuildContext context, WidgetRef ref) {
             icon: PhosphorIconsBold.clipboardText,
             color: Palette.muted,
             kind: l.homeKindInstruction,
-            title: i.title,
+            title: instructionName(l, i),
             meta: i.toName,
             action: l.validate,
             onAction: () {
@@ -870,13 +906,9 @@ class _TodaySection extends ConsumerWidget {
                 a.start,
                 a.end,
                 a.visitorName,
-                categoryName(
-                  context,
-                  cats[a.categoryId],
-                  detail: a.categoryDetail,
-                ),
-                categoryColor(cats[a.categoryId]),
-                categoryIcon(cats[a.categoryId]),
+                appointmentTypeName(context, a, cats[a.categoryId]),
+                appointmentColor(a, cats[a.categoryId]),
+                appointmentIcon(a, cats[a.categoryId]),
                 () => showAppointmentDetails(context, a, canEdit: true),
               ),
           for (final m

@@ -40,11 +40,19 @@ enum Cue {
   };
 }
 
-abstract interface class Announcer {
-  Future<void> chime([Tone tone = Tone.soft]);
+abstract class Announcer {
+  Future<void> chime([Tone tone = Tone.soft]) => play(tone.name);
 
-  /// The urgent chime, then the recorded phrase [times] times.
-  Future<void> say(Cue cue, {required String languageCode, int times = 2});
+  /// One of the sounds in assets/sounds, by name.
+  Future<void> play(String sound);
+
+  /// [sound], then the recorded phrase [times] times.
+  Future<void> say(
+    Cue cue, {
+    required String languageCode,
+    int times = 2,
+    String sound = 'urgent',
+  });
 
   /// Stops what is playing.
   Future<void> stop();
@@ -56,7 +64,7 @@ final announcerProvider = Provider<Announcer>((ref) {
   return a;
 });
 
-class DeviceAnnouncer implements Announcer {
+class DeviceAnnouncer extends Announcer {
   final _player = AudioPlayer();
   int _generation = 0;
   Set<String>? _clips;
@@ -106,9 +114,9 @@ class DeviceAnnouncer implements Announcer {
   }
 
   @override
-  Future<void> chime([Tone tone = Tone.soft]) async {
+  Future<void> play(String sound) async {
     try {
-      await _play('sounds/${tone.name}.wav');
+      await _play('sounds/$sound.wav');
     } on Object {
       // No audio output: the visual alert remains.
     }
@@ -119,6 +127,7 @@ class DeviceAnnouncer implements Announcer {
     Cue cue, {
     required String languageCode,
     int times = 2,
+    String sound = 'urgent',
   }) async {
     // A newer alert cancels the one still playing.
     final run = ++_generation;
@@ -130,10 +139,10 @@ class DeviceAnnouncer implements Announcer {
         .firstOrNull;
     try {
       if (clip == null) {
-        await _play('sounds/${Tone.urgent.name}.wav');
+        await _play('sounds/$sound.wav');
         return;
       }
-      await _playToEnd('sounds/${Tone.urgent.name}.wav');
+      await _playToEnd('sounds/$sound.wav');
       for (var i = 0; i < times && run == _generation; i++) {
         if (i > 0) {
           await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -163,18 +172,25 @@ class DeviceAnnouncer implements Announcer {
 }
 
 /// Silent announcer for tests and design-review builds.
-class SilentAnnouncer implements Announcer {
+class SilentAnnouncer extends Announcer {
   final spoken = <String>[];
+
+  /// The sounds rung without words, in order.
+  final played = <String>[];
   int chimes = 0;
 
   @override
-  Future<void> chime([Tone tone = Tone.soft]) async => chimes++;
+  Future<void> play(String sound) async {
+    chimes++;
+    played.add(sound);
+  }
 
   @override
   Future<void> say(
     Cue cue, {
     required String languageCode,
     int times = 2,
+    String sound = 'urgent',
   }) async => spoken.add('$languageCode:${cue.file}');
 
   @override

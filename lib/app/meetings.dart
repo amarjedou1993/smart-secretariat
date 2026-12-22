@@ -121,6 +121,8 @@ class MeetingService {
     List<MeetingGuest>? guests,
     String? requestId,
     String? hostId,
+    bool? urgent,
+    bool? speechWanted,
   }) {
     _log(
       existing == null
@@ -147,6 +149,8 @@ class MeetingService {
         organIds: organIds ?? existing?.organIds ?? const [],
         guests: guests ?? existing?.guests ?? const [],
         requestId: requestId ?? existing?.requestId,
+        urgent: urgent ?? existing?.urgent ?? false,
+        speechWanted: speechWanted ?? existing?.speechWanted ?? false,
         version: existing?.version,
       ),
     );

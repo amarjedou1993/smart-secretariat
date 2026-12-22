@@ -29,13 +29,10 @@ final officeSummonsProvider = Provider<AsyncValue<List<Summon>>>((ref) {
 
 /// Open summons addressed to the signed-in person.
 final mySummonsProvider = Provider<List<Summon>>((ref) {
-  final personId = ref.watch(
-    currentUserProvider.select((u) => u.value?.personId),
-  );
-  if (personId == null || personId.isEmpty) return const [];
+  final me = ref.watch(currentUserProvider).value;
   return [
     for (final s in ref.watch(todaySummonsProvider).value ?? const <Summon>[])
-      if (s.toPersonId == personId && s.isOpen) s,
+      if (s.isFor(me) && s.isOpen) s,
   ];
 });
 
@@ -65,6 +62,30 @@ class SummonService {
             fromName: user?.displayName ?? '',
             urgency: urgency,
             note: (note == null || note.trim().isEmpty) ? null : note.trim(),
+            createdAt: _now(),
+          ),
+        );
+  }
+
+  /// « Faire venir », one tap: at once, no form. Without a [person], the
+  /// office's own secretariat ([deskName] is how the lists show it).
+  Future<Summon> call(Person? person, {required String deskName}) {
+    if (person != null) {
+      return send(person, urgency: SummonUrgency.immediate);
+    }
+    final user = _ref.read(currentUserProvider).value;
+    _ref.read(auditProvider).record(AuditAction.summonSent, deskName);
+    return _ref
+        .read(summonRepositoryProvider)
+        .send(
+          Summon(
+            id: '',
+            hostId: _ref.read(hostIdProvider),
+            toPersonId: '',
+            toDesk: true,
+            toName: deskName,
+            fromName: user?.displayName ?? '',
+            urgency: SummonUrgency.immediate,
             createdAt: _now(),
           ),
         );

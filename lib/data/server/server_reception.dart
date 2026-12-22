@@ -73,24 +73,22 @@ class ServerAgendaRepository implements AgendaRepository, SeriesAgenda {
     ];
   }, empty: const []);
 
-  /// What the screens do not know of is sent back as it was.
   Json _form(Appointment a) {
     final before = _api.known(_kind, a.id);
-    final kind = before?['kind'] ?? 'visit';
     return {
       'hostId': a.hostId,
       'visitorName': a.visitorName,
       'organisation': a.organisation,
-      'categoryId': kind == 'visit' ? a.categoryId : null,
+      'categoryId': a.kind.isVisit ? a.categoryId : null,
       'categoryDetail': a.categoryDetail,
-      'kind': kind,
-      'urgent': before?['urgent'] ?? false,
+      'kind': a.kind,
+      'urgent': a.urgent,
       'subject': a.subject,
       'location': a.location,
       'start': a.start,
       'minutes': a.minutes,
-      'notes': before?['notes'],
-      'speechWanted': before?['speechWanted'] ?? false,
+      'notes': a.notes,
+      'speechWanted': a.speechWanted,
       'onWall': a.onWall,
       'version': a.version ?? before?['version'] ?? 0,
     };
@@ -225,7 +223,7 @@ class ServerVisitRepository implements VisitRepository {
       'organisation': v.organisation,
       'categoryId': v.categoryId,
       'categoryDetail': v.categoryDetail,
-      'urgent': false,
+      'urgent': v.urgent,
       'purpose': v.purpose,
       'appointmentId': v.appointmentId,
       'photo': await _api.stored(v.photo, 'visit', v.hostId),
@@ -275,21 +273,24 @@ class ServerNoticeRepository implements NoticeRepository {
   final ServerApi _api;
 
   @override
-  Stream<List<Notice>> watch(Role audience) =>
-      _api.watch({'notices'}, () async {
-        final kinds = NoticeKind.values.asNameMap();
-        return [
-          for (final m in await _api.list('/api/notices', {
-            'hostId': (audience.office ?? Office.minister).hostId,
-          }))
-            // Those about speeches wait for their own screens.
-            if (kinds.containsKey(m['kind']))
-              Notice.fromMap(m['id'] as String, {
-                ...m,
-                'audience': m['audience'] ?? audience.name,
-              }),
-        ];
-      }, empty: const []);
+  Stream<List<Notice>> watch(
+    Role audience,
+  ) => _api.watch({'notices'}, () async {
+    final kinds = NoticeKind.values.asNameMap();
+    // The people entrusted with speeches have notices of their own.
+    final personal = audience.onlyMySpace;
+    return [
+      for (final m in await _api.list(
+        personal ? '/api/notices/personal' : '/api/notices',
+        {if (!personal) 'hostId': (audience.office ?? Office.minister).hostId},
+      ))
+        if (kinds.containsKey(m['kind']))
+          Notice.fromMap(m['id'] as String, {
+            ...m,
+            'audience': m['audience'] ?? audience.name,
+          }),
+    ];
+  }, empty: const []);
 
   /// The server writes the notices of what it changes; only the words of
   /// the Minister or the SG to their secretariat come from here.
@@ -320,16 +321,7 @@ class ServerSummonRepository implements SummonRepository {
 
   static const _path = '/api/summons';
 
-  Summon _summon(Json m) => Summon.fromMap(m['id'] as String, {
-    ...m,
-    // « Faire venir » rings at the secretariat itself, whoever is there.
-    'toPersonId':
-        m['toPersonId'] ??
-        (_api.user?.role.office?.hostId == m['hostId'] &&
-                (_api.user?.role.isDesk ?? false)
-            ? _api.user!.personId
-            : ''),
-  });
+  Summon _summon(Json m) => Summon.fromMap(m['id'] as String, m);
 
   @override
   Future<List<Summon>> fetchRange(DateTime from, DateTime to) async =>
@@ -355,12 +347,17 @@ class ServerSummonRepository implements SummonRepository {
 
   @override
   Future<Summon> send(Summon s) async => _summon(
-    (await _api.post(_path, {
-      'hostId': s.hostId,
-      'toPersonId': s.toPersonId,
-      'urgency': s.urgency,
-      'note': s.note,
-    }) as Map).cast(),
+    // Without a person, « Faire venir » rings at the office's secretariat.
+    (await (s.toDesk
+                ? _api.post('$_path/call')
+                : _api.post(_path, {
+                    'hostId': s.hostId,
+                    'toPersonId': s.toPersonId,
+                    'urgency': s.urgency,
+                    'note': s.note,
+                  }))
+            as Map)
+        .cast(),
   );
 
   @override

@@ -1,0 +1,480 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/providers.dart' show fileRepositoryProvider;
+import '../../app/staff.dart' show VoiceNote;
+import '../../core/theme/phosphor.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/voice_recorder.dart';
+import '../../l10n/app_localizations.dart';
+
+String clock(Duration d) =>
+    '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+/// Records a spoken instruction: one big button, the voice drawn live, then
+/// the recording to listen to again before it leaves.
+class VoiceBox extends ConsumerStatefulWidget {
+  const VoiceBox({
+    super.key,
+    required this.note,
+    required this.onChanged,
+    this.onRecording,
+    this.autoStart = false,
+  });
+  final VoiceNote? note;
+  final ValueChanged<VoiceNote?> onChanged;
+
+  /// True while the microphone is open: the form cannot be sent then.
+  final ValueChanged<bool>? onRecording;
+
+  /// Starts at once (« Instruction vocale »).
+  final bool autoStart;
+
+  @override
+  ConsumerState<VoiceBox> createState() => _VoiceBoxState();
+}
+
+class _VoiceBoxState extends ConsumerState<VoiceBox> {
+  late final VoiceRecorder _recorder = ref.read(voiceRecorderProvider);
+  final _levels = <double>[];
+  StreamSubscription<double>? _sub;
+  Timer? _tick;
+  var _elapsed = Duration.zero;
+  bool _on = false;
+  bool _busy = false;
+  bool _refused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Kept alive with this box.
+    ref.listenManual(voiceRecorderProvider, (_, _) {});
+    if (widget.autoStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    }
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _tick?.cancel();
+    if (_on) unawaited(_recorder.cancel());
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    if (_busy || _on || !mounted) return;
+    setState(() {
+      _busy = true;
+      _refused = false;
+    });
+    var ok = false;
+    try {
+      ok = await _recorder.start();
+    } on Object {
+      ok = false;
+    }
+    if (!mounted) {
+      if (ok) unawaited(_recorder.cancel());
+      return;
+    }
+    if (!ok) {
+      setState(() {
+        _busy = false;
+        _refused = true;
+      });
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    _levels.clear();
+    _elapsed = Duration.zero;
+    _sub = _recorder.level.listen((v) => setState(() => _levels.add(v)));
+    final since = DateTime.now();
+    _tick = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      setState(() => _elapsed = DateTime.now().difference(since));
+      if (_elapsed.inSeconds >= maxVoiceSeconds) _stop();
+    });
+    setState(() {
+      _busy = false;
+      _on = true;
+    });
+    widget.onRecording?.call(true);
+  }
+
+  Future<void> _stop() async {
+    if (!_on) return;
+    _on = false;
+    _tick?.cancel();
+    unawaited(_sub?.cancel());
+    HapticFeedback.mediumImpact();
+    VoiceNote? note;
+    try {
+      note = await _recorder.stop();
+    } on Object {
+      note = null;
+    }
+    if (!mounted) return;
+    setState(() {});
+    widget.onRecording?.call(false);
+    widget.onChanged(note);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final note = widget.note;
+    if (note != null && !_on) {
+      return Row(
+        children: [
+          Expanded(
+            child: VoiceBar(
+              key: ObjectKey(note.bytes),
+              seconds: note.seconds,
+              load: () async => note.bytes,
+            ),
+          ),
+          const SizedBox(width: Space.s),
+          IconButton(
+            tooltip: l.voiceDiscard,
+            onPressed: () => widget.onChanged(null),
+            icon: Icon(PhosphorIconsBold.trash, color: Palette.muted),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          button: true,
+          label: _on ? l.voiceStop : l.voiceStart,
+          onTap: _on ? _stop : _start,
+          excludeSemantics: true,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: _busy ? null : (_on ? _stop : _start),
+              borderRadius: BorderRadius.circular(Radii.inner),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.all(Space.sm),
+                decoration: BoxDecoration(
+                  color: _on ? Palette.urgentSoft : Palette.inner,
+                  borderRadius: BorderRadius.circular(Radii.inner),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _on ? Palette.urgent : Palette.ink,
+                      ),
+                      child: Icon(
+                        _on
+                            ? PhosphorIconsFill.stop
+                            : PhosphorIconsFill.microphone,
+                        color: _on ? Palette.card : Palette.onInk,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: _on
+                          ? SizedBox(
+                              height: 36,
+                              child: CustomPaint(
+                                painter: _LivePainter(
+                                  [..._levels],
+                                  Palette.urgent,
+                                  rtl:
+                                      Directionality.of(context) ==
+                                      TextDirection.rtl,
+                                ),
+                              ),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l.voiceStart, style: text.titleSmall),
+                                Text(l.voiceStartHint, style: text.bodySmall),
+                              ],
+                            ),
+                    ),
+                    if (_on) ...[
+                      const SizedBox(width: Space.m),
+                      Text(
+                        clock(_elapsed),
+                        textDirection: TextDirection.ltr,
+                        style: text.titleSmall?.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_refused)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.s),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                l.voiceRefused,
+                style: text.bodySmall?.copyWith(color: Palette.urgent),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _LivePainter extends CustomPainter {
+  _LivePainter(this.levels, this.color, {required this.rtl});
+  final List<double> levels;
+  final Color color;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const step = 5.0;
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final n = min(levels.length, size.width ~/ step);
+    for (var i = 0; i < n; i++) {
+      final v = levels[levels.length - n + i];
+      final h = 3 + v * (size.height - 6);
+      final x = rtl ? size.width - i * step - 2 : i * step + 2;
+      canvas.drawLine(
+        Offset(x, (size.height - h) / 2),
+        Offset(x, (size.height + h) / 2),
+        p,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LivePainter old) => true;
+}
+
+/// A recording to listen to: play, how far it is, how long it lasts.
+class VoiceBar extends ConsumerStatefulWidget {
+  const VoiceBar({super.key, required this.seconds, required this.load});
+
+  /// The recording of an instruction that was sent.
+  factory VoiceBar.stored(
+    WidgetRef ref, {
+    required String address,
+    required int seconds,
+  }) => VoiceBar(
+    key: ValueKey(address),
+    seconds: seconds,
+    load: () => ref.read(fileRepositoryProvider).read(address),
+  );
+
+  final int seconds;
+  final Future<Uint8List> Function() load;
+
+  @override
+  ConsumerState<VoiceBar> createState() => _VoiceBarState();
+}
+
+enum _Play { idle, loading, playing, paused, failed }
+
+class _VoiceBarState extends ConsumerState<VoiceBar> {
+  VoicePlayer? _player;
+  final _subs = <StreamSubscription<void>>[];
+  var _state = _Play.idle;
+  var _at = Duration.zero;
+
+  @override
+  void dispose() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _player?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _tap() async {
+    HapticFeedback.selectionClick();
+    switch (_state) {
+      case _Play.loading:
+        return;
+      case _Play.playing:
+        await _player?.pause();
+        if (mounted) setState(() => _state = _Play.paused);
+      case _Play.paused:
+        await _player?.resume();
+        if (mounted) setState(() => _state = _Play.playing);
+      case _Play.idle || _Play.failed:
+        setState(() => _state = _Play.loading);
+        try {
+          final bytes = await widget.load();
+          if (!mounted) return;
+          var p = _player;
+          if (p == null) {
+            p = _player = ref.read(voicePlayerProvider)();
+            _subs
+              ..add(p.position.listen((d) => setState(() => _at = d)))
+              ..add(
+                p.ended.listen(
+                  (_) => setState(() {
+                    _state = _Play.idle;
+                    _at = Duration.zero;
+                  }),
+                ),
+              );
+          }
+          await p.play(bytes);
+          if (mounted) setState(() => _state = _Play.playing);
+        } on Object {
+          if (mounted) setState(() => _state = _Play.failed);
+        }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final total = Duration(seconds: widget.seconds);
+    final part = total.inMilliseconds == 0
+        ? 0.0
+        : (_at.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+    final playing = _state == _Play.playing;
+    final started = playing || _state == _Play.paused;
+    return Semantics(
+      button: true,
+      label: '${playing ? l.voicePause : l.voiceListen}, ${clock(total)}',
+      onTap: _tap,
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: _tap,
+          borderRadius: BorderRadius.circular(Radii.inner),
+          child: Ink(
+            padding: const EdgeInsets.all(Space.s),
+            decoration: BoxDecoration(
+              color: Palette.innerHigh,
+              borderRadius: BorderRadius.circular(Radii.inner),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Palette.ink,
+                  ),
+                  child: _state == _Play.loading
+                      ? Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Palette.onInk,
+                          ),
+                        )
+                      : Icon(
+                          playing
+                              ? PhosphorIconsFill.pause
+                              : PhosphorIconsFill.play,
+                          size: 18,
+                          color: Palette.onInk,
+                        ),
+                ),
+                const SizedBox(width: Space.sm),
+                Expanded(
+                  child: _state == _Play.failed
+                      ? Text(
+                          l.voiceFailed,
+                          style: text.bodySmall?.copyWith(
+                            color: Palette.urgent,
+                          ),
+                        )
+                      : SizedBox(
+                          height: 28,
+                          child: CustomPaint(
+                            painter: _BarPainter(
+                              part,
+                              Palette.text,
+                              Palette.placeholder,
+                              seed: widget.seconds,
+                              rtl:
+                                  Directionality.of(context) ==
+                                  TextDirection.rtl,
+                            ),
+                          ),
+                        ),
+                ),
+                const SizedBox(width: Space.sm),
+                Text(
+                  clock(started ? _at : total),
+                  textDirection: TextDirection.ltr,
+                  style: text.labelMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: Space.xs),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A calm drawing of a voice; the part heard is darker. The shape is
+/// decorative: the real levels are not stored.
+class _BarPainter extends CustomPainter {
+  _BarPainter(
+    this.part,
+    this.on,
+    this.off, {
+    required this.seed,
+    required this.rtl,
+  });
+  final double part;
+  final Color on;
+  final Color off;
+  final int seed;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const step = 5.0;
+    final n = size.width ~/ step;
+    final r = Random(seed);
+    for (var i = 0; i < n; i++) {
+      final wave = .35 + .3 * sin(i * .55 + seed).abs() + .35 * r.nextDouble();
+      final h = 4 + wave * (size.height - 6);
+      final x = rtl ? size.width - i * step - 2 : i * step + 2;
+      canvas.drawLine(
+        Offset(x, (size.height - h) / 2),
+        Offset(x, (size.height + h) / 2),
+        Paint()
+          ..color = i / n < part ? on : off
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) => old.part != part || old.on != on;
+}

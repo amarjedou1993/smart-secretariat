@@ -79,7 +79,7 @@ class ServerDirectoryRepository implements DirectoryRepository {
       'categoryId': p.categoryId,
       'role': p.role,
       'directorateId': p.directorateId,
-      'attachedTo': before?['attachedTo'],
+      'attachedTo': p.attachedTo ?? before?['attachedTo'],
       'photoUrl': await _api.stored(p.photoUrl, 'portrait'),
       'office': p.office,
       'extension': p.extension,
