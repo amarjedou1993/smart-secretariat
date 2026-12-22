@@ -1,0 +1,63 @@
+# Smart Secretariat · web app (React)
+
+The web version of Smart Secretariat, in the « Ivoire & encre » design (day and
+night, French and Arabic). Android stays on Flutter. This folder is separate
+from the live web demo: nothing here is deployed yet.
+
+## Run it
+
+```sh
+npm ci
+npm run dev                     # the shared Firebase demo project
+VITE_BACKEND=demo npm run dev   # fictional data in the page, no network
+```
+
+In demo mode the sign-in page offers one button per role.
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Production build in `dist/`, on Firebase |
+| `npm run build:demo` | One file, `dist-demo/index.html`, that opens from disk |
+| `npm run typecheck`, `npm run lint`, `npm test` | Checks |
+
+## How it is built
+
+- `src/data/` is the only part that knows where data lives. Screens use the
+  `Api` interface (`api.ts`). `clientApi.ts` and `clientAdmin.ts` implement it
+  over Firestore, or over memory for demos and tests. The ministry's server
+  (`server/`, Spring Boot) will be a second implementation; no screen changes.
+- `src/app/`: session, menu, live lists, look (automatic, device, day, night).
+- `src/ui/`: the shared parts (buttons, fields, windows, menus).
+- `src/features/`: one file or folder per page; `admin/` is the super-admin's.
+- `src/styles/tokens.css` holds every colour and size. A test refuses a raw
+  colour anywhere else and checks the contrast of each pair.
+- Words come from the Flutter app's `lib/l10n/*.arb`, so both apps say the
+  same thing. `src/i18n/web.ts` adds the few that only the web needs.
+
+## Security
+
+- Roles in the browser only decide what is shown. The server decides what is
+  allowed: `firestore.rules` today, the Spring Boot API later.
+- The page carries a strict Content-Security-Policy: no inline script, no
+  third-party script, connections only to Firebase.
+- Signing out closes every live list. PINs and passwords are never stored in a
+  record nor written to the activity log.
+- « Mot de passe oublié ? » answers the same whether or not the account exists.
+- `frame-ancestors`, HSTS and `nosniff` are HTTP headers: set them on the web
+  server that will serve `dist/`.
+
+## Calls
+
+`src/app/calls.tsx` holds the one call a page is in: ringing, answering, busy,
+missed. The records two devices exchange go through the `Api`; the sound goes
+straight from one to the other (WebRTC, `src/lib/callMedia.ts`). A microphone
+needs HTTPS. Demo mode and the tests use a stand-in without sound, and the
+person called « answers » after four seconds.
+
+## Not here yet
+
+- Changing a whole repeated series at once (cancelling it works).
+- Moving an appointment by dragging it with a finger; its window does the same.
+- Never tried on the real Firebase project: sign-in, writes, and the sound of a
+  call between two devices.
+- The ministry's server (`server/`): the second implementation of `Api`.

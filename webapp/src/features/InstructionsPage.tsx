@@ -1,0 +1,52 @@
+import { CheckCircleIcon, PlusIcon } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { useNow } from '../app/clock';
+import { useInstructions } from '../app/data';
+import { useHead } from '../app/words';
+import { type Instruction, isInstructionLate, isInstructionOpen } from '../data/models';
+import { useI18n } from '../i18n';
+import { Button, Empty, Loaded } from '../ui/kit';
+import { Split } from '../ui/Split';
+import { PageHeader } from '../ui/tools';
+import { InstructionCard, InstructionDetail, NewInstruction } from './instructions';
+
+/** What was asked, and where everyone stands. */
+export function InstructionsPage() {
+  const { t } = useI18n();
+  const live = useInstructions();
+  const now = useNow();
+  const [adding, setAdding] = useState(false);
+  const sections = (all: Instruction[]) => [
+    { label: t('toValidate'), items: all.filter((i) => i.status === 'done') },
+    { label: t('lateSection'), items: all.filter((i) => isInstructionLate(i, now)) },
+    {
+      label: t('openSection'),
+      items: all
+        .filter((i) => isInstructionOpen(i) && !isInstructionLate(i, now))
+        .sort((a, b) => (a.dueAt?.getTime() ?? Infinity) - (b.dueAt?.getTime() ?? Infinity) || 0),
+      empty: <Empty icon={CheckCircleIcon}>{t('noOpenInstructions')}</Empty>,
+    },
+    { label: t('closedSection'), items: all.filter((i) => i.status === 'validated') },
+  ];
+  return (
+    <>
+      <PageHeader back title={t('navInstructions')} subtitle={t('instructionsSubtitle', { head: useHead() })} />
+      <div className="toolbar">
+        <Button icon={PlusIcon} onClick={() => setAdding(true)}>
+          {t('newInstruction')}
+        </Button>
+      </div>
+      <Loaded live={live}>
+        {(all) => (
+          <Split
+            sections={sections(all)}
+            title={t('instructionTitle')}
+            card={(i, on, open) => <InstructionCard key={i.id} instruction={i} on={on} onOpen={open} />}
+            detail={(i) => <InstructionDetail instruction={i} />}
+          />
+        )}
+      </Loaded>
+      {adding && <NewInstruction onClose={() => setAdding(false)} />}
+    </>
+  );
+}
