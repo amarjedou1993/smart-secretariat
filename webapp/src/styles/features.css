@@ -83,6 +83,19 @@
   .target .dots { position: absolute; inset-block-start: 0; inset-inline-end: 0; margin: 0; }
 }
 
+/* The way in to a spoken instruction. */
+.voice-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; margin-block-start: var(--gap); text-align: start; transition: box-shadow 0.2s, transform 0.2s var(--spring); }
+.voice-card:hover { box-shadow: var(--shadow-lift); }
+.voice-card:active { transform: scale(0.985); }
+.voice-card .mic { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; flex: none; }
+.voice-card .mic svg { width: 50%; height: 50%; }
+.voice-card .words { flex: 1; min-width: 0; }
+.voice-card b { display: block; font-size: 1.3125rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; color: var(--tone); }
+.voice-card small { color: var(--muted); font-size: 0.8125rem; }
+.wave { display: flex; align-items: center; gap: 4px; padding-inline-end: 4px; }
+.wave i { width: 4px; border-radius: 2px; background: var(--fill); }
+@media (max-width: 599px) { .box.voice-card { padding: 12px; } .voice-card .mic { width: 48px; height: 48px; } .voice-card b { font-size: 1.125rem; } }
+
 /* A voice, being recorded, then to listen to. */
 .voice { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 16px; text-align: start; transition: background 0.18s; }
 .voice:hover { background: var(--inner); }

@@ -5,7 +5,7 @@
 /* ---- Titles ---- */
 .box-title, .group-title { font-size: 1.3125rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
 .group-title { display: flex; align-items: center; gap: 10px; color: var(--text); }
-.group-title .count { background: none; min-width: 0; padding: 0 4px; font-size: 0.9375rem; font-weight: 500; }
+.group-title .count { margin-inline-start: auto; background: none; min-width: 0; padding: 0 4px; font-size: 0.9375rem; font-weight: 500; }
 .box-title .square { width: 32px; height: 32px; border-radius: 10px; }
 .figure-tile .box-title { font-size: 1rem; }
 .figure-tile .box-title .square { width: 28px; height: 28px; border-radius: 9px; }
@@ -64,7 +64,7 @@ dialog:has(.menu-tiles) .find { margin: 0; background: var(--card); }
   /* Rows, then what is said about them. */
   .item-card h3, .decide h3, .visitor h3, .brief-row b, .line b, .phone-ev b, .notice p, .with-one b, .nobody,
   .person-line b, .summary b, .event-row h4, .call-row b, .protocol-day .about > b, .day-row b { font-size: 0.9375rem; }
-  .item-card :is(.muted, p), .decide .meta, .visitor .org, .person-line small, .day-title .muted, .open-count,
+  .item-card :is(.muted, p), .decide .meta, .visitor .org, .person-line small, .day-title .muted,
   .figure p, .small { font-size: 0.8125rem; }
   .btn { font-size: 0.875rem; }
   .item-card .btn, .detail-acts .btn { font-size: 0.875rem; }

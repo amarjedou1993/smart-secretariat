@@ -9,6 +9,7 @@ import { Empty, Loaded } from '../ui/kit';
 import { FigureTile } from '../ui/figures';
 import { Split } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
+import { VoiceCard } from './VoiceCard';
 import { InstructionCard, InstructionDetail, NewInstruction } from './instructions';
 
 /** What was asked, and where everyone stands. */
@@ -42,13 +43,16 @@ export function InstructionsPage() {
         {(all) => (
           <Split
             top={
-              <div className="tiles three">
-                {sections(all)
-                  .slice(0, 3)
-                  .map((s) => (
-                    <FigureTile key={s.label} icon={s.icon} tone={s.tone} label={s.label} value={s.items.length} />
-                  ))}
-              </div>
+              <>
+                <VoiceCard />
+                <div className="tiles three">
+                  {sections(all)
+                    .slice(0, 3)
+                    .map((s) => (
+                      <FigureTile key={s.label} icon={s.icon} tone={s.tone} label={s.label} value={s.items.length} />
+                    ))}
+                </div>
+              </>
             }
             sections={sections(all)}
             title={t('instructionTitle')}

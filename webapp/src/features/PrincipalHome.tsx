@@ -11,6 +11,7 @@ import { BringIn } from './BringIn';
 import { DecideList, DecideMore, useDecideItems } from './Decide';
 import { lookOf } from './events';
 import { Hello, NowCard, useProgramme } from './home';
+import { VoiceCard } from './VoiceCard';
 
 const shownItems = 5;
 
@@ -24,6 +25,7 @@ export function PrincipalHome() {
     <>
       <Hello principal name={t(office === 'sg' ? 'sgAddress' : 'ministerAddress')} />
       <NowCard />
+      <VoiceCard />
       <BringIn />
       <div className="cols" style={{ marginBlockStart: 'var(--gap)' }}>
         <section className="box">

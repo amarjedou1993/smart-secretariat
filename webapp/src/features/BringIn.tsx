@@ -1,42 +1,32 @@
-import { BellRingingIcon, DeskIcon, MicrophoneIcon, XIcon } from '@phosphor-icons/react';
+import { BellRingingIcon, DeskIcon, XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { useModules, usePresence, useSummons } from '../app/data';
+import { usePresence, useSummons } from '../app/data';
 import { useCallTargets } from '../app/entrusted';
 import { useSession } from '../app/session';
 import { isSummonOpen, type Person } from '../data/models';
 import { useI18n } from '../i18n';
 import { Portrait, Tile, useAct, BoxTitle } from '../ui/kit';
-import { NewInstruction } from './instructions';
 import { summonState } from './summons';
 
 /**
  * « Faire venir »: the head of the office calls their secretariat, the SG or
  * the Directeur de Cabinet with one tap, no form. The button then shows the
- * answer, and takes the call back. The spoken instruction is beside it.
+ * answer, and takes the call back.
  */
 export function BringIn() {
   const { t } = useI18n();
   const targets = useCallTargets();
-  const spoken = useModules()('instructions');
-  const [speaking, setSpeaking] = useState(false);
   if (!targets.length) return null;
   return (
     <section className="box bring">
       <div className="box-head">
         <BoxTitle icon={BellRingingIcon} tone="people">{t('bringIn')}</BoxTitle>
-        {spoken && (
-          <button type="button" className="link end" onClick={() => setSpeaking(true)}>
-            <MicrophoneIcon size={18} weight="bold" aria-hidden />
-            {t('voiceInstruction')}
-          </button>
-        )}
       </div>
       <ul style={{ '--n': targets.length } as React.CSSProperties}>
         {targets.map((p) => (
           <Target key={p?.id ?? 'desk'} person={p} />
         ))}
       </ul>
-      {speaking && <NewInstruction spoken onClose={() => setSpeaking(false)} />}
     </section>
   );
 }

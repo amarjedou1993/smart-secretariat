@@ -5,6 +5,7 @@ import {
   PhoneIcon,
   SignOutIcon,
   UserCircleDashedIcon,
+  UserCirclePlusIcon,
   UserFocusIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react';
@@ -16,12 +17,14 @@ import { type OpenPost, openPosts, type Organ, type Person, type Presence } from
 import { useI18n } from '../i18n';
 import { useOpened } from '../lib/media';
 import { matches } from '../lib/search';
-import { Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
+import { BoxTitle, Button, Dialog, Empty, Loaded, Pill, Portrait, presenceKey } from '../ui/kit';
 import { More } from '../ui/Split';
 import { PageHeader } from '../ui/tools';
 import { useMayCall } from './calls';
 import { OrganCard } from './OrgansPage';
 import { SummonDialog, useMaySummon } from './summons';
+
+const seatsOf = (posts: OpenPost[]) => posts.reduce((n, o) => n + o.seats, 0);
 
 /** The chip of the bodies under supervision, beside the staff's categories. */
 const organsId = 'organs';
@@ -102,11 +105,15 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
         />
       </label>
       <div className="chips line-chips" role="group" aria-label={t('categoryLabel')}>
-        {chip(null, t('allCategories'), matching.length)}
+        {chip(null, t('allCategories'), matching.length + seatsOf(posts))}
         {organs.length > 0 && chip(organsId, t('organsTitle'), bodies.length)}
         {categories
           .filter((c) => all.some((p) => p.categoryId === c.id) || posts.some((o) => o.post.categoryId === c.id))
-          .map((c) => chip(c.id, pick(c.nameFr, c.nameAr), matching.filter((p) => p.categoryId === c.id).length))}
+          .map((c) => chip(
+              c.id,
+              pick(c.nameFr, c.nameAr),
+              matching.filter((p) => p.categoryId === c.id).length + seatsOf(posts.filter((o) => o.post.categoryId === c.id)),
+            ))}
       </div>
       <p className="sr" role="status">
         {t('peopleCount', { count: found.length })}
@@ -114,7 +121,7 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
       {groups.map(({ c, people, open: free }) => (
         <section key={c.id} className="people-group">
           <h2 className="group-title">
-            {pick(c.nameFr, c.nameAr)} <span className="count">{people.length}</span>
+            {pick(c.nameFr, c.nameAr)} <span className="count">{people.length + seatsOf(free)}</span>
           </h2>
           {people.length > 0 && (
             <ul className="people">
@@ -123,22 +130,22 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
                   <button type="button" className="person" onClick={() => open(p.id)}>
                     <Photo person={p} presence={presence[p.id]} />
                     <b className="clip" dir="auto">{p.fullName}</b>
-                    <span>{pick(p.titleFr, p.titleAr)}</span>
-                    <small>{sector(p) || '\u00a0'}</small>
+                    <span className="clip">{pick(p.titleFr, p.titleAr)}</span>
+                    <small className="clip">{sector(p) || '\u00a0'}</small>
                   </button>
                 </li>
               ))}
             </ul>
           )}
           {free.length > 0 && (
-            <>
-              <p className="muted open-count">
-                {t('postsToConfirm', { count: free.reduce((n, o) => n + o.seats, 0) })}
-              </p>
-              <div className="open-posts">
-                <More items={free} size={6} row={(o) => <OpenPostCard key={o.post.id} open={o} />} />
+            <div className="box open-posts">
+              <div className="box-head">
+                <BoxTitle icon={UserCirclePlusIcon} tone="muted">
+                  {t('postsToConfirm', { count: seatsOf(free) })}
+                </BoxTitle>
               </div>
-            </>
+              <More items={free} size={4} row={(o) => <OpenPostRow key={o.post.id} open={o} />} />
+            </div>
           )}
         </section>
       ))}
@@ -220,19 +227,20 @@ function People({ everyone, all }: { everyone: Person[]; all: Person[] }) {
 }
 
 /** A post of the official structure, until the ministry names who holds it. */
-function OpenPostCard({ open: { post, directorate, seats } }: { open: OpenPost }) {
-  const { t, pick } = useI18n();
+function OpenPostRow({ open: { post, directorate, seats } }: { open: OpenPost }) {
+  const { pick } = useI18n();
   return (
-    <div className="box open-post">
-      <UserCircleDashedIcon size={34} aria-hidden />
+    <div className="open-post">
+      <UserCircleDashedIcon size={32} weight="bold" aria-hidden />
       <div>
-        <b>
-          {pick(post.titleFr, post.titleAr)}
-          {seats > 1 && <span className="muted"> × {seats}</span>}
-        </b>
+        <b>{pick(post.titleFr, post.titleAr)}</b>
         <small>{pick(directorate.nameFr, directorate.nameAr)}</small>
       </div>
-      <Pill>{t('postToConfirm')}</Pill>
+      {seats > 1 && (
+        <span className="muted" dir="ltr">
+          × {seats}
+        </span>
+      )}
     </div>
   );
 }
