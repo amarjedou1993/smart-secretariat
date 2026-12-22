@@ -7300,6 +7300,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{Agenda} one{1 rendez-vous} other{{count} rendez-vous}}'**
   String homeAppointments(int count);
+
+  /// No description provided for @postToConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'À confirmer'**
+  String get postToConfirm;
+
+  /// No description provided for @postsToConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{1 poste à confirmer} other{{count} postes à confirmer}}'**
+  String postsToConfirm(int count);
+
+  /// No description provided for @servicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Services'**
+  String get servicesTitle;
+
+  /// No description provided for @postLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poste officiel'**
+  String get postLabel;
 }
 
 class _AppLocalizationsDelegate

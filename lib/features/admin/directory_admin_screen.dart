@@ -5,6 +5,7 @@ import '../../core/theme/phosphor.dart';
 
 import '../../app/admin.dart';
 import '../../app/providers.dart';
+import '../../app/structure.dart';
 import '../../core/photo.dart';
 import '../staff/audiences_screen.dart' show PhotoApprovals;
 import '../../core/widgets/app_shell.dart';
@@ -359,6 +360,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
   late final _extension = TextEditingController(text: widget.person?.extension);
   late String? _category = widget.person?.categoryId;
   late String? _directorate = widget.person?.directorateId;
+  late String? _post = widget.person?.postId;
   late String? _photo = widget.person?.photoUrl;
   // Kept as a lookup, not a sentence, so it follows a language switch.
   String Function(AppLocalizations)? _photoError;
@@ -369,6 +371,16 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       (widget.person?.role ??
           (_category == null ? null : roleForCategory(_category!))) ==
       Role.adviser;
+
+  /// The official post brings its own words, category and directorate.
+  void _choosePost(OpenPost? p) => setState(() {
+    _post = p?.post.id;
+    if (p == null) return;
+    _titleFr.text = p.post.titleFr;
+    _titleAr.text = p.post.titleAr;
+    _category = p.post.categoryId;
+    _directorate = p.directorate.id;
+  });
 
   @override
   void dispose() {
@@ -406,6 +418,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       categoryId: _category!,
       role: old?.role ?? roleForCategory(_category!),
       directorateId: _directorate,
+      postId: _post,
       photoUrl: _photo,
       office: opt(_office),
       extension: opt(_extension),
@@ -432,6 +445,11 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final directorates =
         ref.watch(_directoratesProvider).value ?? const <Directorate>[];
+    // The posts still free, and the one this person already holds.
+    final posts = openPosts(directorates, [
+      for (final p in ref.watch(_allPeopleProvider).value ?? const <Person>[])
+        if (p.id != widget.person?.id) p,
+    ]);
     // Each field says what it is missing.
     String? Function(String?) need(String message) =>
         (v) => (v == null || v.trim().isEmpty) ? message : null;
@@ -534,6 +552,25 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               validator: need(l.errFullName),
               onChanged: (_) => setState(() {}),
             ),
+            if (posts.isNotEmpty) ...[
+              const SizedBox(height: Space.m),
+              AppSelect<String?>(
+                label: l.postLabel,
+                initialValue: _post,
+                icon: PhosphorIconsBold.treeStructure,
+                searchHint: l.searchHint,
+                options: [
+                  SelectOption(value: null, label: l.noneOption),
+                  for (final p in posts)
+                    SelectOption(
+                      value: p.post.id,
+                      label: ar ? p.post.titleAr : p.post.titleFr,
+                    ),
+                ],
+                onChanged: (v) =>
+                    _choosePost(posts.where((p) => p.post.id == v).firstOrNull),
+              ),
+            ],
             const SizedBox(height: Space.m),
             TextFormField(
               controller: _titleFr,
@@ -552,6 +589,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               children: [
                 Expanded(
                   child: AppSelect<String?>(
+                    key: ValueKey('category-$_post'),
                     label: l.categoryLabel,
                     initialValue: _category,
                     icon: PhosphorIconsBold.tag,
@@ -569,6 +607,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 const SizedBox(width: Space.m),
                 Expanded(
                   child: AppSelect<String?>(
+                    key: ValueKey('directorate-$_post'),
                     label: l.directorateLabel,
                     initialValue: _directorate,
                     icon: PhosphorIconsBold.buildings,

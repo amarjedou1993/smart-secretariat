@@ -351,7 +351,9 @@ class FirebaseDirectoryRepository implements DirectoryRepository {
       .collection('directorates')
       .snapshots()
       .map(
-        (s) => s.docs.map((d) => Directorate.fromMap(d.id, d.data())).toList(),
+        (s) =>
+            s.docs.map((d) => Directorate.fromMap(d.id, d.data())).toList()
+              ..sort((a, b) => a.order.compareTo(b.order)),
       );
 
   @override

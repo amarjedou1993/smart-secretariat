@@ -1,7 +1,9 @@
 import '../models.dart';
+import 'ministry_structure.dart';
 
-/// Fictional demo data. Every name here is invented; the real Ministry of
-/// Culture staff list replaces it in phase 5, with each person's consent.
+/// Fictional demo data. Every name here is invented; the posts and the
+/// directorates are the ministry's real ones ([ministryStructure]). The real
+/// staff list comes once the ministry has confirmed it.
 abstract final class DemoData {
   static const ministerProfile = DeviceProfile(
     personId: 'minister',
@@ -40,30 +42,21 @@ abstract final class DemoData {
       nameAr: 'المكلفون بمهمة',
       order: 4,
     ),
+    StaffCategory(
+      id: 'inspection',
+      nameFr: 'Inspection générale interne',
+      nameAr: 'المفتشية العامة الداخلية',
+      order: 5,
+    ),
+    StaffCategory(
+      id: 'cabinetStaff',
+      nameFr: 'Attachés et secrétariat du Cabinet',
+      nameAr: 'ملحقو وسكرتاريا الديوان',
+      order: 6,
+    ),
   ];
 
-  static const directorates = [
-    Directorate(
-      id: 'cabinet',
-      nameFr: 'Cabinet du Ministre',
-      nameAr: 'ديوان الوزير',
-    ),
-    Directorate(
-      id: 'heritage',
-      nameFr: 'Direction du Patrimoine culturel',
-      nameAr: 'مديرية التراث الثقافي',
-    ),
-    Directorate(
-      id: 'arts',
-      nameFr: 'Direction des Arts et du Spectacle',
-      nameAr: 'مديرية الفنون والعروض',
-    ),
-    Directorate(
-      id: 'books',
-      nameFr: 'Direction du Livre et de la Lecture',
-      nameAr: 'مديرية الكتاب والمطالعة',
-    ),
-  ];
+  static const directorates = ministryStructure;
 
   static const people = [
     Person(
@@ -85,7 +78,8 @@ abstract final class DemoData {
       titleAr: 'الأمين العام',
       categoryId: 'sg',
       role: Role.secretaryGeneral,
-      directorateId: 'cabinet',
+      directorateId: 'sg',
+      postId: 'sg-head',
       office: 'Bureau 201',
       extension: '1201',
     ),
@@ -104,11 +98,12 @@ abstract final class DemoData {
       id: 'p-sb',
       photoUrl: 'asset:assets/demo/p-sb.jpg',
       fullName: 'Sidi Mohamed Ould Brahim',
-      titleFr: 'Directeur du Patrimoine culturel',
-      titleAr: 'مدير التراث الثقافي',
+      titleFr: 'Conservateur national du patrimoine',
+      titleAr: 'المحافظ الوطني للتراث',
       categoryId: 'director',
       role: Role.director,
       directorateId: 'heritage',
+      postId: 'heritage-head',
       office: 'Bureau 214',
       extension: '1214',
     ),
@@ -116,11 +111,12 @@ abstract final class DemoData {
       id: 'p-ma',
       photoUrl: 'asset:assets/demo/p-ma.jpg',
       fullName: 'Mariem Mint Ahmed',
-      titleFr: 'Directrice des Arts et du Spectacle',
-      titleAr: 'مديرة الفنون والعروض',
+      titleFr: 'Directrice des Arts',
+      titleAr: 'مديرة الفنون',
       categoryId: 'director',
       role: Role.director,
       directorateId: 'arts',
+      postId: 'arts-head',
     ),
     Person(
       id: 'p-ca',
@@ -131,37 +127,41 @@ abstract final class DemoData {
       categoryId: 'director',
       role: Role.director,
       directorateId: 'books',
+      postId: 'books-head',
     ),
     Person(
       id: 'p-ac',
       photoUrl: 'asset:assets/demo/p-ac.jpg',
       fullName: 'Aïchetou Mint Cheikh',
-      titleFr: 'Directrice adjointe du Patrimoine',
-      titleAr: 'مديرة التراث المساعدة',
-      categoryId: 'deputy',
-      role: Role.deputyDirector,
+      titleFr: 'Cheffe du département de la promotion et de la valorisation du patrimoine',
+      titleAr: 'رئيسة قطاع ترقية وتثمين التراث',
+      categoryId: 'director',
+      role: Role.director,
       directorateId: 'heritage',
+      postId: 'heritage-promotion',
     ),
     Person(
       id: 'p-fs',
       photoUrl: 'asset:assets/demo/p-fs.jpg',
       fullName: 'Fatimetou Mint Sidi',
-      titleFr: 'Conseillère juridique',
-      titleAr: 'المستشارة القانونية',
+      titleFr: 'Conseillère technique chargée des affaires juridiques',
+      titleAr: 'المستشارة الفنية المكلفة بالشؤون القانونية',
       categoryId: 'adviser',
       role: Role.adviser,
       directorateId: 'cabinet',
+      postId: 'cabinet-ct-legal',
       attachedTo: 'sg',
     ),
     Person(
       id: 'p-be',
       photoUrl: 'asset:assets/demo/p-be.jpg',
       fullName: 'Brahim Ould Ely',
-      titleFr: 'Conseiller chargé de la communication',
-      titleAr: 'المستشار المكلف بالاتصال',
+      titleFr: 'Conseiller technique chargé de la Communication',
+      titleAr: 'المستشار الفني المكلف بالاتصال',
       categoryId: 'adviser',
       role: Role.adviser,
       directorateId: 'cabinet',
+      postId: 'cabinet-ct-communication',
     ),
     Person(
       id: 'p-km',
@@ -177,11 +177,12 @@ abstract final class DemoData {
       id: 'p-ml',
       photoUrl: 'asset:assets/demo/p-ml.jpg',
       fullName: 'Mohamed Lemine Ould Babe',
-      titleFr: 'Directeur adjoint des Arts et du Spectacle',
-      titleAr: 'المدير المساعد للفنون والعروض',
+      titleFr: 'Directeur adjoint des Arts',
+      titleAr: 'المدير المساعد للفنون',
       categoryId: 'deputy',
       role: Role.deputyDirector,
       directorateId: 'arts',
+      postId: 'arts-deputy',
       office: 'Bureau 118',
       extension: '1118',
     ),
@@ -203,7 +204,7 @@ abstract final class DemoData {
       titleAr: 'مكلف بمهمة',
       categoryId: 'mission',
       role: Role.chargeDeMission,
-      directorateId: 'books',
+      directorateId: 'cabinet',
     ),
   ];
 
@@ -503,8 +504,8 @@ abstract final class DemoData {
         fromUid: 'u-ma',
         fromPersonId: 'p-ma',
         fromName: 'Mariem Mint Ahmed',
-        fromTitleFr: 'Directrice des Arts et du Spectacle',
-        fromTitleAr: 'مديرة الفنون والعروض',
+        fromTitleFr: 'Directrice des Arts',
+        fromTitleAr: 'مديرة الفنون',
         subject: 'Recrutement des agents pour les festivals',
         minutes: 30,
         preferred: [tomorrow.add(const Duration(hours: 10, minutes: 30))],
@@ -515,8 +516,8 @@ abstract final class DemoData {
         fromUid: 'u-dir',
         fromPersonId: 'p-sb',
         fromName: 'Sidi Mohamed Ould Brahim',
-        fromTitleFr: 'Directeur du Patrimoine culturel',
-        fromTitleAr: 'مدير التراث الثقافي',
+        fromTitleFr: 'Conservateur national du patrimoine',
+        fromTitleAr: 'المحافظ الوطني للتراث',
         subject: 'Budget de restauration des manuscrits de Chinguetti',
         minutes: 45,
         preferred: [tomorrow.add(const Duration(hours: 10))],
@@ -693,14 +694,10 @@ abstract final class DemoData {
     );
     const heritage = (
       'heritage',
-      'Direction du Patrimoine culturel',
-      'مديرية التراث الثقافي',
+      'Conservation nationale du patrimoine',
+      'المحافظة الوطنية للتراث',
     );
-    const arts = (
-      'arts',
-      'Direction des Arts et du Spectacle',
-      'مديرية الفنون والعروض',
-    );
+    const arts = ('arts', 'Direction des Arts', 'مديرية الفنون');
     const books = (
       'books',
       'Direction du Livre et de la Lecture',
@@ -1013,7 +1010,7 @@ abstract final class DemoData {
     ),
     DeviceStatus(
       uid: 'u-dp-tab',
-      name: 'Direction du Patrimoine',
+      name: 'Conservation du patrimoine',
       role: Role.director,
       personId: 'p-sb',
       lastSeen: now.subtract(const Duration(hours: 3, minutes: 12)),

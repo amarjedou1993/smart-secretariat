@@ -2278,5 +2278,10 @@
   "@homeInsDetail": {"placeholders": {"late": {"type": "int"}, "validate": {"type": "int"}}},
   "homeDueWeek": "Échéances de la semaine",
   "homeAppointments": "{count, plural, =0{Agenda} one{1 rendez-vous} other{{count} rendez-vous}}",
-  "@homeAppointments": {"placeholders":{"count":{"type":"int"}}}
+  "@homeAppointments": {"placeholders":{"count":{"type":"int"}}},
+  "postToConfirm": "À confirmer",
+  "postsToConfirm": "{count, plural, one{1 poste à confirmer} other{{count} postes à confirmer}}",
+  "@postsToConfirm": {"placeholders":{"count":{"type":"int"}}},
+  "servicesTitle": "Services",
+  "postLabel": "Poste officiel"
 }
