@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon, UsersFourIcon } from '../ui/icons';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -179,7 +180,7 @@ export function DayRowFace({ row: r }: { row: DayRow }) {
         <b dir="auto">{r.title}</b>
         <small>
           <r.icon size={14} aria-hidden />
-          {[range(r.start, r.end), r.kind].join(' · ')}
+          {facts([range(r.start, r.end), r.kind])}
           {r.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
         </small>
       </span>
@@ -219,7 +220,7 @@ export function NowCard({ fill }: { fill?: boolean }) {
       <div className={`bx-now tone-${tone}`}>
         <p className="bx-now-top">
           <Tile icon={icon} tone={tone} />
-          <b>{[kicker, since].filter(Boolean).join(' · ')}</b>
+          <b>{facts([kicker, since])}</b>
         </p>
         <div className="bx-now-foot">
           <Shrunk>
@@ -245,14 +246,14 @@ export function NowCard({ fill }: { fill?: boolean }) {
     );
   const about = (v: Pick<Visit, 'categoryId' | 'categoryDetail' | 'organisation'>) => {
     const c = cats.get(v.categoryId);
-    return [v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ');
+    return facts([v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation]);
   };
 
   if (inside.length) {
     return card(
       t('homeInAudience'),
       waited(inside[0].admittedAt ?? now, now),
-      inside.map((v) => v.visitorName).join(' · '),
+      facts(inside.map((v) => v.visitorName)),
       about(inside[0]),
       categoryIcon(cats.get(inside[0].categoryId)),
       'accent',
@@ -293,7 +294,7 @@ export function NowCard({ fill }: { fill?: boolean }) {
           })
         : t('statusNow'),
       next.visitorName,
-      [look.name, next.organisation || next.location].filter(Boolean).join(' · '),
+      facts([look.name, next.organisation || next.location]),
       look.icon,
       look.tone,
       canManageAgenda(user.role) && (

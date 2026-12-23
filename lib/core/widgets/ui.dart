@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/scheduler.dart';
@@ -7,7 +8,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'modal.dart' show isPhoneWidth;
+import 'modal.dart' show isPhoneWidth, isRoomyScreen;
 import 'boxes.dart';
 export 'boxes.dart';
 export 'segmented.dart';
@@ -20,12 +21,16 @@ class GoldAvatar extends StatelessWidget {
     super.key,
     required this.initials,
     this.size = 48,
+    this.letters = 13,
     this.photo,
     this.semanticLabel,
   });
 
   final String initials;
   final double size;
+
+  /// Of the initials: the same on every portrait of a list.
+  final double letters;
   final ImageProvider? photo;
   final String? semanticLabel;
 
@@ -56,7 +61,7 @@ class GoldAvatar extends StatelessWidget {
                       initials,
                       style: TextStyle(
                         fontFamily: Fonts.sans,
-                        fontSize: size * .32,
+                        fontSize: letters,
                         fontWeight: FontWeight.w700,
                         color: BoxTone.onFill,
                       ),
@@ -95,10 +100,18 @@ class PillButton extends StatefulWidget {
     this.height = 52,
     this.expand = false,
     this.icon,
+    this.busy = false,
+    this.fontSize,
   });
 
+  /// Letters of another size than usual.
+  final double? fontSize;
   final String label;
   final VoidCallback? onPressed;
+
+  /// At work on the last tap: it keeps its colours, a small wheel turns in
+  /// place of its icon, and no tap counts until it is done.
+  final bool busy;
   final PillKind kind;
   final double height;
   final bool expand;
@@ -136,17 +149,24 @@ class _PillButtonState extends State<PillButton> {
   }
 
   String get label => widget.label;
-  VoidCallback? get onPressed => widget.onPressed;
+  VoidCallback? get onPressed => widget.busy ? null : widget.onPressed;
   PillKind get kind => widget.kind;
   double get height => widget.height;
   bool get expand => widget.expand;
-  Widget? get icon => widget.icon;
+  bool get busy => widget.busy;
 
   @override
   Widget build(BuildContext context) {
     // A button is 48 high at most; only the one that closes a window,
     // across its whole foot, keeps 52.
-    final height = !expand && this.height == 52 ? 48.0 : this.height;
+    // A big tablet draws them a little taller.
+    final height = expand
+        ? (isRoomyScreen(context) && this.height == 48 ? 50.0 : this.height)
+        : isRoomyScreen(context) && this.height >= 44
+        ? 50.0
+        : this.height == 52
+        ? 48.0
+        : this.height;
     final (bg, fg) = switch (kind) {
       PillKind.gold => (Palette.ink, Palette.onInk),
       PillKind.ghost || PillKind.outline when QuietButtons.of(context) => (
@@ -157,7 +177,11 @@ class _PillButtonState extends State<PillButton> {
       PillKind.danger => (Palette.urgentSoft, Palette.urgent),
       PillKind.soft => (Palette.innerHigh, Palette.text),
     };
+    final icon = busy ? ButtonWheel(color: fg) : widget.icon;
     final style = ButtonStyle(
+      // Background and letters change together: fading apart, they left dark
+      // letters on the blue for a moment.
+      animationDuration: Duration.zero,
       minimumSize: WidgetStatePropertyAll(
         Size(expand ? double.infinity : kMinTouch, height),
       ),
@@ -165,7 +189,7 @@ class _PillButtonState extends State<PillButton> {
         EdgeInsets.symmetric(horizontal: 22),
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled)
+        (s) => s.contains(WidgetState.disabled) && !busy
             ? (kind == PillKind.gold
                   ? Palette.innerHigh
                   : bg.withValues(alpha: bg.a * .4))
@@ -174,7 +198,7 @@ class _PillButtonState extends State<PillButton> {
                   : bg),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? Palette.muted : fg,
+        (s) => s.contains(WidgetState.disabled) && !busy ? Palette.muted : fg,
       ),
       overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: .08)),
       // Rounded rectangles (Apple / Airbnb), not pills.
@@ -186,8 +210,9 @@ class _PillButtonState extends State<PillButton> {
         ),
       ),
       textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.labelLarge
-            ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : 15),
+        Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: widget.fontSize ?? (isPhoneWidth(context) ? 14 : 15),
+        ),
       ),
       elevation: const WidgetStatePropertyAll(0),
     );
@@ -197,7 +222,11 @@ class _PillButtonState extends State<PillButton> {
     final child = icon == null
         ? FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1, softWrap: false),
+            child: Seat(
+              upright: height < 40 ? 1.4 : .6,
+              big: 1,
+              child: Text(label, maxLines: 1, softWrap: false),
+            ),
           )
         : FittedBox(
             fit: BoxFit.scaleDown,
@@ -207,10 +236,14 @@ class _PillButtonState extends State<PillButton> {
                 // 18 in every button, whatever the page asked for.
                 switch (icon) {
                   Icon(:final icon?) => Icon(icon, size: 18),
-                  final other => other!,
+                  final other => other,
                 },
                 const SizedBox(width: 8),
-                Text(label, maxLines: 1, softWrap: false),
+                Seat(
+                  upright: height < 40 ? 1.4 : .6,
+                  big: 1,
+                  child: Text(label, maxLines: 1, softWrap: false),
+                ),
               ],
             ),
           );
@@ -227,14 +260,14 @@ class _PillButtonState extends State<PillButton> {
     return AnimatedScale(
       scale: down && !still ? .98 : 1,
       duration: still ? Duration.zero : const Duration(milliseconds: 120),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       child: AnimatedSlide(
         offset: Offset(0, hover && !down && !still ? -1 / height : 0),
         duration: still ? Duration.zero : t,
-        curve: Curves.easeOutCubic,
+        curve: Motion.out,
         child: AnimatedContainer(
           duration: still ? Duration.zero : t,
-          curve: Curves.easeOutCubic,
+          curve: Motion.out,
           decoration: BoxDecoration(borderRadius: radius),
           child: TextButton(
             onPressed: onPressed,
@@ -246,6 +279,23 @@ class _PillButtonState extends State<PillButton> {
       ),
     );
   }
+}
+
+/// The small wheel of a button at work, in the colour of its letters.
+class ButtonWheel extends StatelessWidget {
+  const ButtonWheel({super.key, required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 18,
+    child: Center(
+      child: SizedBox.square(
+        dimension: 16,
+        child: CircularProgressIndicator(strokeWidth: 2, color: color),
+      ),
+    ),
+  );
 }
 
 /// The card of the design: a raised tonal surface with a soft shadow and a
@@ -681,6 +731,32 @@ class PersonPortrait extends StatelessWidget {
   }
 }
 
+/// The line of running text, and of a heading that is [latin] in French:
+/// Arabic letters stand taller, as on the web.
+double readLine(BuildContext context) => isArabic(context) ? 1.6 : 1.45;
+double headLine(BuildContext context, double latin) =>
+    isArabic(context) ? 1.45 : latin;
+
+/// The line of small words (13) that share their line with the larger text
+/// around them, as under a figure.
+double smallLine(BuildContext context) => isArabic(context) ? 1.846 : 1.67;
+
+/// The little more a row takes on a phone in Arabic, [more] pixels of it.
+double arabicAir(BuildContext context, double more) =>
+    isArabic(context) && isPhoneWidth(context) ? more : 0;
+
+/// The same on big screens, and [upright] pixels on an upright tablet.
+double arabicWide(BuildContext context, double big, [double upright = 0]) =>
+    !isArabic(context) || isPhoneWidth(context)
+    ? 0
+    : MediaQuery.sizeOf(context).width >= 1000
+    ? big
+    : upright;
+
+/// The interface is in Arabic.
+bool isArabic(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar';
+
 /// Wraps text typed by people (names, subjects, notes) in a Unicode
 /// first-strong isolate: French inside the Arabic interface keeps its own
 /// direction, so punctuation stays where it was typed ("FR et AR." and not
@@ -690,11 +766,13 @@ String isolate(String s) => s.isEmpty ? s : '\u2068$s\u2069';
 /// Facts joined by « · », each in its own direction: an Arabic category
 /// beside a French department name, or a Latin name beside « 24 د », keeps
 /// its order in both interfaces.
-String facts(Iterable<String?> parts) => parts
-    .whereType<String>()
-    .where((s) => s.isNotEmpty)
-    .map(isolate)
-    .join(' · ');
+String facts(Iterable<String?> parts) {
+  final list = [...parts.whereType<String>().where((s) => s.isNotEmpty)];
+  final mixed = list.any(_arabic.hasMatch) && list.any(_latin.hasMatch);
+  return (mixed ? list.map(isolate) : list).join(' · ');
+}
+
+final _latin = RegExp('[A-Za-z\u00C0-\u024F]');
 
 final _arabic = RegExp(
   r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
@@ -703,6 +781,132 @@ final _arabic = RegExp(
 /// A single-line name in its own script direction but on the interface's
 /// reading side, so a Latin name in the Arabic interface is cut at its end
 /// ("Ahmed Salem Ould…") and not at its start.
+/// Tracks a title as the web does, [em] of its size, and a touch closer as it
+/// grows: a browser draws each size in its own cut of Inter, the app has only
+/// a few. From 22 up the cut for titles takes over. Phones keep the tracking
+/// their theme gives, Arabic its own.
+TextStyle? titleTracking(BuildContext context, TextStyle? s, double em) {
+  if (s == null || isPhoneWidth(context) || isArabic(context)) return s;
+  final px = MediaQuery.textScalerOf(context).scale(s.fontSize ?? 16);
+  return px >= 22
+      ? s.copyWith(fontFamily: Fonts.title, letterSpacing: px * em)
+      : s.copyWith(letterSpacing: px * em - math.max(0, px - 14) * .035);
+}
+
+/// What the lines of a row, given as size and height, measure beyond whole
+/// pixels: Flutter rounds each one, a browser does not, and a long list would
+/// end a few pixels off. Goes into the row's padding.
+double lineDrift(BuildContext context, List<(double, double)> lines) {
+  final scaler = MediaQuery.textScalerOf(context);
+  var drift = 0.0;
+  for (final (size, height) in lines) {
+    final line = scaler.scale(size) * height;
+    drift += line - line.roundToDouble();
+  }
+  return drift;
+}
+
+/// Gives a text of any number of lines the height it has in a browser, which
+/// does not round its lines to whole pixels as Flutter does.
+class TrueLines extends SingleChildRenderObjectWidget {
+  const TrueLines({
+    super.key,
+    required this.size,
+    required this.height,
+    required Widget super.child,
+  });
+
+  /// The font size and the line height of the text.
+  final double size;
+  final double height;
+
+  double _drift(BuildContext context) => lineDrift(context, [(size, height)]);
+  double _line(BuildContext context) =>
+      (MediaQuery.textScalerOf(context).scale(size) * height).roundToDouble();
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _TrueLinesBox(_line(context), _drift(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _TrueLinesBox)
+        ..line = _line(context)
+        ..drift = _drift(context)
+        ..markNeedsLayout();
+}
+
+class _TrueLinesBox extends RenderProxyBox {
+  _TrueLinesBox(this.line, this.drift);
+  double line;
+  double drift;
+
+  /// Any height, but the whole width: an Arabic line starts on the right.
+  static BoxConstraints _line(BoxConstraints c) => c.copyWith(minHeight: 0);
+
+  double _true(double h) => math.max(0, h + (h / line).round() * drift);
+
+  @override
+  void performLayout() {
+    child!.layout(_line(constraints), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, _true(child!.size.height)),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final s = child!.getDryLayout(_line(constraints));
+    return constraints.constrain(Size(s.width, _true(s.height)));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _true(child!.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _true(child!.getMaxIntrinsicHeight(width));
+}
+
+/// Moves its letters by a pixel or so without touching the layout: the app
+/// seats a line on whole pixels, a browser between them. One value for
+/// phones, one for upright tablets, one for big screens.
+class Seat extends StatelessWidget {
+  const Seat({
+    super.key,
+    this.phone = 0,
+    this.upright = 0,
+    this.big = 0,
+    required this.child,
+  });
+  final double phone;
+  final double upright;
+  final double big;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(
+      0,
+      isPhoneWidth(context)
+          ? phone
+          : isRoomyScreen(context)
+          ? big
+          : upright,
+    ),
+    child: child,
+  );
+}
+
+/// Tracks the title of a page: looser than a figure of the same size.
+TextStyle? pageTitle(BuildContext context, TextStyle? s) {
+  if (s == null || isPhoneWidth(context) || isArabic(context)) return s;
+  final px = MediaQuery.textScalerOf(context).scale(s.fontSize ?? 28);
+  // Below 30 the web's cut of the letters is a little wider.
+  return s.copyWith(letterSpacing: (px < 30 ? -.006 : -.013) * px);
+}
+
 class NameText extends StatelessWidget {
   const NameText(
     this.name, {
@@ -734,7 +938,9 @@ class NameText extends StatelessWidget {
       textAlign: center
           ? TextAlign.center
           : (rtlUi ? TextAlign.right : TextAlign.left),
-      style: style,
+      style: style?.fontWeight == Weights.name
+          ? titleTracking(context, style, -.02)
+          : style,
     );
   }
 }
@@ -923,7 +1129,10 @@ class SkeletonList extends StatelessWidget {
 /// A sideways row (filter chips) that fades out at the edge where more
 /// content waits, so nothing looks cut off.
 class FadingRow extends StatefulWidget {
-  const FadingRow({super.key, required this.children});
+  const FadingRow({super.key, required this.children, this.edge});
+
+  /// Runs to the edge of the screen, over this margin, and fades nowhere.
+  final double? edge;
   final List<Widget> children;
 
   @override
@@ -947,7 +1156,7 @@ class _FadingRowState extends State<FadingRow> {
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
     );
   }
 
@@ -983,6 +1192,30 @@ class _FadingRowState extends State<FadingRow> {
     // In RTL the scroll start is on the right.
     final left = rtl ? _end : _start;
     final right = rtl ? _start : _end;
+    final row = SingleChildScrollView(
+      controller: _controller,
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: widget.edge ?? 0),
+      child: Row(
+        children: [
+          for (final c in widget.children)
+            Builder(
+              builder: (chip) => Listener(
+                onPointerDown: (e) => _down = e.position,
+                onPointerUp: (e) {
+                  // A tap, not the end of a swipe.
+                  if ((e.position - _down).distance < kTouchSlop) {
+                    _centre(chip);
+                  }
+                },
+                child: c,
+              ),
+            ),
+        ],
+      ),
+    );
+    final edge = widget.edge;
+    if (edge != null) return Bleed(start: edge, end: edge, child: row);
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (_) {
         _update();
@@ -999,27 +1232,7 @@ class _FadingRowState extends State<FadingRow> {
           ],
           stops: const [0, .06, .94, 1],
         ).createShader(rect),
-        child: SingleChildScrollView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final c in widget.children)
-                Builder(
-                  builder: (chip) => Listener(
-                    onPointerDown: (e) => _down = e.position,
-                    onPointerUp: (e) {
-                      // A tap, not the end of a swipe.
-                      if ((e.position - _down).distance < kTouchSlop) {
-                        _centre(chip);
-                      }
-                    },
-                    child: c,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        child: row,
       ),
     );
   }
@@ -1070,12 +1283,12 @@ class _LinkButtonState extends State<LinkButton> {
         children: [
           if (widget.icon != null) ...[
             Icon(widget.icon, size: 18),
-            const SizedBox(width: Space.s),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
           ],
           Flexible(
             child: AnimatedDefaultTextStyle(
               duration: still ? Duration.zero : t,
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               style: style!.copyWith(
                 decoration: TextDecoration.underline,
                 decorationThickness: 1.5,
@@ -1089,10 +1302,10 @@ class _LinkButtonState extends State<LinkButton> {
             ),
           ),
           if (widget.icon == null) ...[
-            const SizedBox(width: Space.xs),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
             AnimatedSlide(
               duration: still ? Duration.zero : t,
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
               child: Icon(
                 rtl ? AppIcons.caretLeft : AppIcons.caretRight,
@@ -1114,6 +1327,7 @@ class CapsuleButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.busy = false,
     this.kind = PillKind.soft,
     this.tall = false,
   });
@@ -1122,13 +1336,17 @@ class CapsuleButton extends StatelessWidget {
   factory CapsuleButton.of(PillButton b) => CapsuleButton(
     tall: true,
     label: b.label,
-    onPressed: b.onPressed,
+    onPressed: b.busy ? null : b.onPressed,
+    busy: b.busy,
     icon: b.kind == PillKind.gold ? b.icon : null,
     kind: b.kind,
   );
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// At work: its colours stay, a small wheel in place of its icon.
+  final bool busy;
   final Widget? icon;
   final PillKind kind;
 
@@ -1149,6 +1367,13 @@ class CapsuleButton extends StatelessWidget {
         PillKind.soft => Palette.text,
         _ => Palette.link,
       },
+      disabledBackgroundColor: busy && kind == PillKind.gold
+          ? Palette.ink
+          : Palette.innerHigh,
+      disabledForegroundColor: busy && kind == PillKind.gold
+          ? Palette.onInk
+          : Palette.muted,
+      animationDuration: Duration.zero,
       elevation: 0,
       minimumSize: Size(0, tall ? 38 : 36),
       padding: EdgeInsets.symmetric(horizontal: tall ? 18 : Space.m),
@@ -1165,7 +1390,15 @@ class CapsuleButton extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[icon!, const SizedBox(width: Space.s)],
+        if (busy) ...[
+          ButtonWheel(
+            color: kind == PillKind.gold ? Palette.onInk : Palette.link,
+          ),
+          const SizedBox(width: Space.s),
+        ] else if (icon != null) ...[
+          icon!,
+          const SizedBox(width: Space.s),
+        ],
         Flexible(child: Text(label)),
       ],
     ),
@@ -1245,7 +1478,11 @@ class Choice extends StatelessWidget {
     this.error = false,
     this.backgroundColor,
     this.slim = false,
+    this.section = false,
   });
+
+  /// A section of the page: a bigger icon, blue until it is chosen.
+  final bool section;
 
   /// 34 high with wider sides, for the few choices of a page's top.
   final bool slim;
@@ -1261,32 +1498,77 @@ class Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? Palette.onInk : Palette.text;
+    // The room around the words belongs to the label: a chip measures it
+    // without its own padding and would cut the second line of a long name.
+    // By night the hairline of the chip takes a pixel of it on each side.
+    final rim = Scheme.current.isDark && !selected && !error ? 1.0 : 0.0;
+    final room = EdgeInsets.symmetric(
+      horizontal:
+          -rim +
+          (slim
+              ? 21
+              : isPhoneWidth(context)
+              ? 17
+              : isRoomyScreen(context)
+              ? 16.5
+              : 16.85),
+      vertical:
+          -rim +
+          (slim
+              ? (isRoomyScreen(context) ? 8 : 9.6)
+              : icon == null
+              ? 5
+              : section || isRoomyScreen(context)
+              ? 11
+              : isPhoneWidth(context)
+              ? 12.5
+              : 12),
+    );
     return ChoiceChip(
-      padding: EdgeInsets.symmetric(
-        horizontal: slim
-            ? 17
-            : isPhoneWidth(context)
-            ? 13
-            : 11,
-        vertical: slim
-            ? 9.6
-            : isPhoneWidth(context)
-            ? 13
-            : 12,
+      padding: EdgeInsets.zero,
+      labelPadding: EdgeInsets.zero,
+      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+        fontSize: 14,
+        fontWeight: section ? FontWeight.w500 : null,
+        height: 1.15,
+        letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
+            ? 0
+            : -.2,
+        color: fg,
       ),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-      labelStyle: Theme.of(context).textTheme.labelMedium
-          ?.copyWith(fontSize: 14, height: 1.15, letterSpacing: 0, color: fg),
-      label: icon == null
-          ? Text(label, overflow: TextOverflow.ellipsis)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: fg),
-                const Padding(padding: EdgeInsets.only(left: 7)),
-                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
+      label: Padding(
+        padding: room,
+        child: icon == null
+            // A long name takes a second line, as on the web.
+            ? ConstrainedBox(
+                constraints: BoxConstraints(minHeight: slim ? 0 : 30),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 2,
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: section ? 18 : 15,
+                    color: section && !selected ? Palette.link : fg,
+                  ),
+                  const Padding(padding: EdgeInsets.only(left: 7)),
+                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+      ),
       selected: selected,
       onSelected: onSelected,
       showCheckmark: false,
@@ -1298,35 +1580,114 @@ class Choice extends StatelessWidget {
 
 /// The space between lines of chips. Their 48 px touch area already sets
 /// them apart; Arabic letters fill more of it.
-double chipLines(BuildContext context) =>
-    Localizations.localeOf(context).languageCode == 'ar' ? Space.xs : 0;
+double chipLines(BuildContext context) => 0;
 
-/// The answers under a box: full-width capsules one above the other on a
-/// phone, side by side where there is room.
+/// The answers under a detail: one under the other on a phone, side by side
+/// where there is room.
 class StackedButtons extends StatelessWidget {
-  const StackedButtons(this.buttons, {super.key});
+  const StackedButtons(this.buttons, {super.key, this.slim = false})
+    : split = false,
+      firstAlone = false;
+
+  /// On a phone too they share lines, as wide as their words ask; with
+  /// [firstAlone] the first keeps a line to itself.
+  const StackedButtons.split(this.buttons, {super.key, this.firstAlone = false})
+    : split = true,
+      slim = false;
+
   final List<PillButton> buttons;
+  final bool split;
+
+  /// 48 high and 8 apart: the foot of a window.
+  final bool slim;
+  final bool firstAlone;
+
+  double get _gap => slim ? 8 : 10;
 
   @override
-  Widget build(BuildContext context) =>
-      QuietButtons(child: isPhoneWidth(context) ? _column() : _wrap());
+  Widget build(BuildContext context) => QuietButtons(
+    child: split && buttons.length > 1
+        ? LayoutBuilder(
+            builder: (context, box) => _lines(context, box.maxWidth),
+          )
+        : _column([
+            for (final b in buttons) [_tall(b)],
+          ]),
+  );
 
-  Widget _wrap() =>
-      Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons);
+  Widget _tall(PillButton b) => PillButton(
+    label: b.label,
+    onPressed: b.onPressed,
+    busy: b.busy,
+    kind: b.kind,
+    icon: b.icon,
+    height: slim ? 48 : 50,
+    expand: true,
+  );
 
-  Widget _column() => Column(
+  /// What a button asks for: its words, its icon and the room at its sides.
+  double _wanted(BuildContext context, PillButton b) {
+    final words = TextPainter(
+      text: TextSpan(
+        text: b.label,
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = words.width;
+    words.dispose();
+    return width + 42 + (b.icon == null ? 0 : 26);
+  }
+
+  Widget _lines(BuildContext context, double room) {
+    final lines = <List<Widget>>[];
+    var line = <(PillButton, double)>[];
+    var used = 0.0;
+    void end() {
+      if (line.isEmpty) return;
+      final spare = (room - used) / line.length;
+      lines.add([
+        for (final (b, w) in line)
+          Expanded(
+            flex: ((w + spare) * 10).round().clamp(1, 100000),
+            child: _tall(b),
+          ),
+      ]);
+      line = [];
+      used = 0;
+    }
+
+    for (final (i, b) in buttons.indexed) {
+      final w = _wanted(context, b);
+      if (line.isNotEmpty && used + _gap + w > room) end();
+      used += (line.isEmpty ? 0 : _gap) + w;
+      line.add((b, w));
+      if (i == 0 && firstAlone) end();
+    }
+    end();
+    return _column(lines);
+  }
+
+  Widget _column(List<List<Widget>> lines) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final (i, b) in buttons.indexed) ...[
-        if (i > 0) const SizedBox(height: Space.s),
-        PillButton(
-          label: b.label,
-          onPressed: b.onPressed,
-          kind: b.kind,
-          icon: b.icon,
-          height: 48,
-          expand: true,
-        ),
+      for (final (i, line) in lines.indexed) ...[
+        if (i > 0) Padding(padding: EdgeInsets.only(top: _gap)),
+        if (line.length == 1 && line.first is! Expanded)
+          line.first
+        else
+          Row(
+            children: [
+              for (final (j, b) in line.indexed) ...[
+                if (j > 0)
+                  Padding(padding: EdgeInsetsDirectional.only(end: _gap)),
+                b,
+              ],
+            ],
+          ),
       ],
     ],
   );

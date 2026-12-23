@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -93,9 +94,7 @@ function Photos() {
                 <Portrait person={{ ...person, photoUrl: r.photo } as Person} name={r.personName} />
                 <div>
                   <b dir="auto">{r.personName}</b>
-                  <small>
-                    {[person && pick(person.titleFr, person.titleAr), waited(r.requestedAt, now)].filter(Boolean).join(' · ')}
-                  </small>
+                  <small>{facts([person && pick(person.titleFr, person.titleAr), waited(r.requestedAt, now)])}</small>
                   <div className="acts">
                     <Button icon={CheckIcon} onClick={() => void act(() => api.approvePhoto(r), t('saved'))}>
                       {t('approve')}
@@ -459,7 +458,7 @@ function Categories() {
                           ]),
                     ]}
                     button={(p) => (
-                      <button type="button" className="dots" aria-label={`${t('webMore')} · ${c.nameFr}`} {...p}>
+                      <button type="button" className="dots" aria-label={facts([t('webMore'), c.nameFr])} {...p}>
                         <DotsThreeIcon size={22} aria-hidden />
                       </button>
                     )}

@@ -1,3 +1,5 @@
+export 'motion.dart';
+
 import 'package:flutter/widgets.dart';
 
 import 'scheme.dart';
@@ -39,11 +41,15 @@ abstract final class Palette {
   /// night, where a white band would dazzle.
   static Color get hero => Scheme.current.isDark ? card : brand;
   static Color get onHero => Scheme.current.isDark ? text : onBrand;
+
+  /// What is said second on that band.
+  static Color get softOnHero =>
+      Scheme.current.isDark ? const Color(0xFFBABAC0) : const Color(0xFFC7C7CC);
   static Color get accentOnHero => Scheme.current.isDark ? accent : accentOnInk;
 
   /// Amber readable on an ink surface (the other look's amber).
   static Color get accentOnInk =>
-      _s.isDark ? Scheme.ivoire.accent : Scheme.nuit.accent;
+      _s.isDark ? Scheme.ivoire.accent : const Color(0xFFFBBF24);
   static Color get inner => _s.inner;
   static Color get innerHigh => _s.innerHigh;
   static Color get border => _s.border;
@@ -90,7 +96,7 @@ abstract final class Palette {
   static Color get onInk => lookBlue ? const Color(0xFFFFFFFF) : _s.onInk;
 
   /// Apple's soft second button: a wash of the blue under blue words.
-  static Color get tintSoft => soft(gold, _s.isDark ? .22 : .10);
+  static Color get tintSoft => _s.isDark ? soft(ink, .22) : soft(gold, .114);
   static Color get accent => _s.accent;
   static Color get accentSoft => _s.accentSoft;
   static Color get urgent => _s.urgent;
@@ -264,6 +270,7 @@ const typeScale = <double>[
   11, 13, 14, 15, 16, 17, 18, 21, 24, 30, //
   26, 34, // phone titles, figures of the coloured boxes
   19, 20, 22, // names in a detail, as on the web
+  12.5, // the last line of a done item, as on the web
   12, 28, 32, 36, 40, // sidebar, tablet titles and figures, hall screen
   38, 46, 72,
 ];

@@ -1,10 +1,10 @@
-import { CheckIcon, MagnifyingGlassIcon } from './icons';
+import { CheckIcon, MagnifyingGlassIcon, UserFocusIcon } from './icons';
 import { useId, useState } from 'react';
 import { usePeople, usePresence } from '../app/data';
 import type { Person } from '../data/models';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
-import { Portrait } from './kit';
+import { Empty, Portrait } from './kit';
 import { More } from './Split';
 
 /** The people one may call, invite or instruct: not the Minister, not oneself. */
@@ -79,7 +79,7 @@ export function PeoplePicker({
             );
           }}
         />
-        {!found.length && <p className="muted none">{t('noResults')}</p>}
+        {!found.length && <Empty icon={UserFocusIcon}>{t('noResults')}</Empty>}
       </div>
       {error && (
         <p className="err" id={`${id}-e`} role="alert">

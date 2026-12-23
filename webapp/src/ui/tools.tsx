@@ -2,6 +2,7 @@ import type { Icon } from './glyph';
 import {
   CaretLeftIcon,
   ArrowsLeftRightIcon,
+  BellIcon,
   BellRingingIcon,
   CameraIcon,
   CalendarXIcon,
@@ -32,7 +33,7 @@ import { SoundSettings } from '../features/SoundSettings';
 import { useI18n } from '../i18n';
 import { hijriLabel } from '../lib/time';
 import { useMedia } from '../lib/media';
-import { Button, Menu, Popover, RoundButton, Segmented, Tile, type Tone, useAct } from './kit';
+import { Button, Empty, Menu, Popover, RoundButton, Segmented, Tile, type Tone, useAct } from './kit';
 
 const lookIcons: Record<LookMode, Icon> = {
   auto: CircleHalfIcon,
@@ -197,9 +198,9 @@ export function Bell() {
                 )}
               </header>
               {count + notices.length === 0 && (
-                <p className="empty" data-first tabIndex={-1}>
-                  {t('notifAllClear')}
-                </p>
+                <div data-first tabIndex={-1}>
+                  <Empty icon={BellIcon}>{t('notifAllClear')}</Empty>
+                </div>
               )}
               <ul>
                 {requests.map((r) =>

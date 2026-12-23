@@ -64,11 +64,15 @@ class _SplitPaneState extends State<SplitPane> {
             MediaQuery.sizeOf(context).width < 1000) {
           return widget.list;
         }
-        final paneWidth = (box.maxWidth * .42).clamp(320.0, 540.0);
+        final paneWidth = ((box.maxWidth - 38) / 2.34).clamp(320.0, 720.0);
         return ValueListenableBuilder<SplitDetail?>(
           valueListenable: _picked,
           builder: (context, picked, _) {
             final shown = picked ?? widget.initial;
+            // Nothing to show beside it: the list takes the whole page.
+            if (shown == null && widget.placeholder == null) {
+              return widget.list;
+            }
             return _SplitScope(
               picked: _picked,
               selectedId: shown?.id,
@@ -76,7 +80,7 @@ class _SplitPaneState extends State<SplitPane> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: widget.list),
-                  const SizedBox(width: Space.l),
+                  const Padding(padding: EdgeInsetsDirectional.only(end: 38)),
                   Container(
                     width: paneWidth,
                     padding: EdgeInsets.only(top: widget.detailTop),
@@ -149,7 +153,7 @@ class SplitSelectable extends StatelessWidget {
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: on ? Palette.gold.withValues(alpha: .7) : Colors.transparent,
+          color: on ? Palette.ink : Colors.transparent,
           width: 1.5,
         ),
       ),
@@ -166,29 +170,15 @@ class _Pane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = detail;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      switchInCurve: Curves.easeOutCubic,
-      transitionBuilder: (child, a) => FadeTransition(
-        opacity: a,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0, .015),
-            end: Offset.zero,
-          ).animate(a),
-          child: child,
-        ),
-      ),
-      child: d == null
-          ? KeyedSubtree(
-              key: const ValueKey('_empty'),
-              child: placeholder ?? const _NothingPicked(),
-            )
-          : KeyedSubtree(
-              key: ValueKey(d.id),
-              child: _InPane(child: Builder(builder: d.builder)),
-            ),
-    );
+    return d == null
+        ? KeyedSubtree(
+            key: const ValueKey('_empty'),
+            child: placeholder ?? const _NothingPicked(),
+          )
+        : KeyedSubtree(
+            key: ValueKey(d.id),
+            child: _InPane(child: Builder(builder: d.builder)),
+          );
   }
 }
 

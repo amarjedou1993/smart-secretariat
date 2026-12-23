@@ -1,6 +1,8 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import type { Api, Watch } from '../data/api';
 import {
   type AppModule,
+  type AppUser,
   compareFolders,
   defaultSettings,
   isMeetingLive,
@@ -13,7 +15,7 @@ import { isCallMine, isMissedBy } from '../data/lines';
 import { canManageDirectory, deskOf, handlesAudiences, isPrincipal, isStaff, principalOf, seesVisitors } from '../data/roles';
 import { addDays, startOfDay } from '../lib/time';
 import { useNow } from './clock';
-import { useLive } from './live';
+import { type Live, useLive } from './live';
 import { useSession } from './session';
 
 /** The live lists, shaped the way the screens use them. */
@@ -115,6 +117,14 @@ export function usePhotoRequests() {
 
 // ---- What is addressed to one person ------------------------------------------
 
+/** An account without a card in the directory has nothing of its own: an empty list, not an endless wait. */
+function useMine<T>(name: string, watch: (api: Api, user: AppUser) => Watch<T[]>, module?: AppModule): Live<T[]> {
+  const { api, user } = useSession();
+  const live = useLive(useMyKey(name, module), () => watch(api, user!));
+  return user && !user.personId ? nothing : live;
+}
+const nothing: Live<never[]> = { data: [], error: null };
+
 function useMyKey(name: string, module?: AppModule) {
   const { user } = useSession();
   const on = useModules();
@@ -125,18 +135,9 @@ export function useMe() {
   const { user } = useSession();
   return usePeople().data?.find((p) => p.id === user?.personId);
 }
-export function useMyAudiences() {
-  const { api, user } = useSession();
-  return useLive(useMyKey('audiences', 'audiences'), () => api.myAudiences(user!.uid));
-}
-export function useMyInstructions() {
-  const { api, user } = useSession();
-  return useLive(useMyKey('instructions', 'instructions'), () => api.myInstructions(user!.personId));
-}
-export function useMyMeetings() {
-  const { api, user } = useSession();
-  return useLive(useMyKey('meetings', 'meetings'), () => api.myMeetings(user!.personId));
-}
+export const useMyAudiences = () => useMine('audiences', (api, user) => api.myAudiences(user.uid), 'audiences');
+export const useMyInstructions = () => useMine('instructions', (api, user) => api.myInstructions(user.personId), 'instructions');
+export const useMyMeetings = () => useMine('meetings', (api, user) => api.myMeetings(user.personId), 'meetings');
 export function useMyFolders() {
   const { api } = useSession();
   const directorate = useMe()?.directorateId;
@@ -163,10 +164,7 @@ export function useSummons() {
 export function useMySummons() {
   const { user } = useSession();
   const { data } = useTodaySummons();
-  return useMemo(
-    () => (user ? (data ?? []).filter((s) => isSummonFor(s, user)) : []),
-    [data, user],
-  );
+  return useMemo(() => (user ? (data ?? []).filter((s) => isSummonFor(s, user)) : []), [data, user]);
 }
 export function useAvailable() {
   const { office } = useSession();
@@ -246,11 +244,8 @@ export function markCallsSeen(uid: string, last: number) {
 
 export function useNotices() {
   const { api, office, user } = useSession();
-  const audience =
-    user && (isPrincipal(user.role) ? principalOf(office) : deskOf(office));
-  return useLive(useKey(`notices/${audience}`, !!user && handlesAudiences(user.role)), () =>
-    api.notices(audience!),
-  );
+  const audience = user && (isPrincipal(user.role) ? principalOf(office) : deskOf(office));
+  return useLive(useKey(`notices/${audience}`, !!user && handlesAudiences(user.role)), () => api.notices(audience!));
 }
 
 function useOfficeKey(name: AppModule) {
@@ -262,10 +257,7 @@ export function useAudiences() {
   const { api, office } = useSession();
   const meetings = useModules()('meetings');
   const live = useLive(useOfficeKey('audiences'), () => api.audiences(office));
-  return useMemo(
-    () => ({ ...live, data: live.data?.filter((r) => meetings || r.kind !== 'meeting') }),
-    [live, meetings],
-  );
+  return useMemo(() => ({ ...live, data: live.data?.filter((r) => meetings || r.kind !== 'meeting') }), [live, meetings]);
 }
 export function useFolders() {
   const { api, office } = useSession();
@@ -285,10 +277,7 @@ export function useWaitingFolders() {
   const { office } = useSession();
   const { data } = useFolders();
   return useMemo(
-    () =>
-      (data ?? [])
-        .filter((f) => f.status === 'waiting' && f.hostId === office)
-        .sort(compareFolders),
+    () => (data ?? []).filter((f) => f.status === 'waiting' && f.hostId === office).sort(compareFolders),
     [data, office],
   );
 }

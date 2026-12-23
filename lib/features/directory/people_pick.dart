@@ -11,6 +11,7 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart' show EmptyState;
 import '../staff/staff_ui.dart' show PresenceDot;
 
 /// Chooses several people, as Apple's « Add people »: a white box with one
@@ -67,29 +68,30 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
           SearchField(
             controller: _search,
             width: double.infinity,
+            tall: true,
+            trim: 1.25,
             hint: l.filterSearchPeople,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: Space.s),
         ],
         if (people.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(Space.m),
-            child: Text(
-              l.noResults,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+          EmptyState(
+            roomy: true,
+            icon: AppIcons.userFocus,
+            message: l.noResults,
           )
         else
           Container(
             decoration: cardDecoration(context),
             clipBehavior: Clip.antiAlias,
+            padding: const EdgeInsets.symmetric(vertical: 1),
             child: Material(
               type: MaterialType.transparency,
               child: ShowMore(
                 items: people,
                 pageSize: 6,
+                inset: 13,
                 builder: (context, p, i) => Column(
                   children: [
                     if (i > 0)
@@ -97,8 +99,8 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
                         height: 1,
                         thickness: 1,
                         color: Palette.line,
-                        indent: Space.m + 40 + Space.sm,
-                        endIndent: Space.m,
+                        indent: 69,
+                        endIndent: 17,
                       ),
                     _PickLine(
                       leading: Stack(
@@ -113,7 +115,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
                             PositionedDirectional(
                               end: -1,
                               bottom: -1,
-                              child: PresenceDot(state, size: 12),
+                              child: PresenceDot(state),
                             ),
                         ],
                       ),
@@ -159,10 +161,7 @@ class _PickLine extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.m,
-              vertical: Space.sm,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9.65),
             child: Row(
               children: [
                 leading,
@@ -203,7 +202,10 @@ class _PickLine extends StatelessWidget {
 }
 
 /// Chooses bodies under supervision.
-class OrgansPick extends StatelessWidget {
+class OrgansPick extends StatelessWidget implements FormBlocks {
+  @override
+  FormBlock get formBlock => FormBlock.chips;
+
   const OrgansPick({
     super.key,
     required this.organs,
@@ -243,7 +245,7 @@ class RoundTick extends StatelessWidget {
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 180),
-    curve: Curves.easeOutCubic,
+    curve: Motion.out,
     width: 24,
     height: 24,
     decoration: BoxDecoration(
@@ -251,7 +253,7 @@ class RoundTick extends StatelessWidget {
       color: on ? Palette.ink : null,
       border: Border.all(
         color: on ? Palette.ink : Palette.placeholder,
-        width: 1.5,
+        width: 1.25,
       ),
     ),
     child: on ? Icon(AppIcons.check, size: 14, color: Palette.onInk) : null,

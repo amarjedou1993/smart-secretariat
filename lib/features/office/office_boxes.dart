@@ -215,7 +215,7 @@ class _Rows extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconBadge(icon, size: 48),
+                IconBadge(icon, size: 48, color: Palette.gold),
                 const SizedBox(height: Space.sm),
                 Text(
                   none,

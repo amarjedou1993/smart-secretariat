@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import { CaretRightIcon, SunHorizonIcon, CheckCircleIcon, CalendarBlankIcon, SquaresFourIcon } from '../ui/icons';
 import { Link } from 'react-router';
 import { useBigScreen } from '../app/board';
@@ -43,7 +44,7 @@ function UsualHome() {
         <section className="part">
           <div className="box-head">
             <BoxTitle icon={CheckCircleIcon} tone="instructions">
-              {[t('homeDecide'), items.length].filter(Boolean).join(' · ')}
+              {facts([t('homeDecide'), items.length])}
             </BoxTitle>
           </div>
           <div className="box">

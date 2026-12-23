@@ -25,7 +25,7 @@ IconData areaIcon(AuditArea a) => switch (a) {
   AuditArea.meetings => AppIcons.usersFour,
   AuditArea.folders => AppIcons.signature,
   AuditArea.directory => AppIcons.addressBook,
-  AuditArea.accounts => AppIcons.shieldCheck,
+  AuditArea.accounts => AppIcons.usersThree,
   AuditArea.settings => AppIcons.gearSix,
 };
 
@@ -161,11 +161,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
     final search = SearchField(
       controller: _search,
       hint: l.auditSearch,
-      width: phone
-          ? double.infinity
-          : MediaQuery.sizeOf(context).width < 1000
-          ? 420
-          : 340,
+      width: phone ? double.infinity : 420,
       onChanged: (_) => setState(() => _limit = 40),
     );
 
@@ -174,10 +170,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
           ? l.auditTodayCount(0)
           : '${l.auditTodayCount(today.length)} '
                 '${l.auditPeopleCount(actors)}',
-      style: text.bodyMedium?.copyWith(
-        color: Palette.muted,
-        fontSize: phone ? null : 15,
-      ),
+      style: text.bodyMedium?.copyWith(color: Palette.muted, fontSize: 15),
     );
 
     return AppShell(
@@ -188,117 +181,97 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (phone) ...[
-                    PageTools([search]),
-                    count,
-                    const Padding(padding: EdgeInsets.only(top: 14)),
-                  ],
-                  Bleed(
-                    vertical: Space.xs,
-                    child: ChipLines(
-                      children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (phone) ...[
+                PageTools([search]),
+                Bleed(vertical: 1, child: count),
+                const Padding(padding: EdgeInsets.only(top: 14)),
+              ],
+              Bleed(
+                vertical: Space.xs,
+                child: ChipLines(
+                  children: [
+                    _AreaChip(
+                      label: l.auditAll,
+                      selected: _area == null,
+                      onTap: () => setState(() {
+                        _area = null;
+                        _limit = 40;
+                      }),
+                    ),
+                    for (final a in AuditArea.values)
+                      if (all.any((e) => e.action.area == a))
                         _AreaChip(
-                          label: l.auditAll,
-                          selected: _area == null,
+                          key: ValueKey('area-${a.name}'),
+                          label: areaName(l, a),
+                          icon: areaIcon(a),
+                          selected: _area == a,
                           onTap: () => setState(() {
-                            _area = null;
+                            _area = _area == a ? null : a;
                             _limit = 40;
                           }),
                         ),
-                        for (final a in AuditArea.values)
-                          _AreaChip(
-                            key: ValueKey('area-${a.name}'),
-                            label: areaName(l, a),
-                            icon: areaIcon(a),
-                            selected: _area == a,
-                            onTap: () => setState(() {
-                              _area = _area == a ? null : a;
-                              _limit = 40;
-                            }),
+                  ],
+                ),
+              ),
+              const Padding(padding: EdgeInsets.only(top: 20)),
+              if (failedEmpty(async))
+                LoadError(onRetry: () => ref.invalidate(auditLogProvider))
+              else if (async.isLoading && !async.hasValue)
+                const SkeletonList(count: 6, height: 64)
+              else if (shown.isEmpty)
+                EmptyState(
+                  roomy: true,
+                  icon: AppIcons.clipboardText,
+                  message: l.auditEmpty,
+                )
+              else ...[
+                for (final day in days.entries) ...[
+                  BoxSection(
+                    rows: true,
+                    heading: SectionHeading(
+                      label: _dayLabel(context, l, day.key, now),
+                      count: day.value.length,
+                      tone: BoxTone.instructions,
+                      icon: AppIconsFill.fileText,
+                    ),
+                    child: Column(
+                      children: [
+                        for (final (i, e) in day.value.indexed)
+                          GroupedItem(
+                            index: i,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 17,
+                              ),
+                              child: AuditRow(entry: e),
+                            ),
                           ),
                       ],
                     ),
                   ),
-                  const Padding(padding: EdgeInsets.only(top: 20)),
-                  if (failedEmpty(async))
-                    LoadError(onRetry: () => ref.invalidate(auditLogProvider))
-                  else if (async.isLoading && !async.hasValue)
-                    const SkeletonList(count: 6, height: 64)
-                  else if (shown.isEmpty)
-                    EmptyState(
-                      icon: AppIcons.clockCounterClockwise,
-                      message: l.auditEmpty,
-                    )
-                  else ...[
-                    for (final day in days.entries) ...[
-                      BoxSection(
-                        rows: true,
-                        heading: SectionHeading(
-                          label: _dayLabel(context, l, day.key, now),
-                          count: day.value.length,
-                          tone: BoxTone.instructions,
-                          icon: AppIconsFill.fileText,
-                        ),
-                        child: Column(
-                          children: [
-                            for (final (i, e) in day.value.indexed)
-                              GroupedItem(
-                                index: i,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: Space.m,
-                                  ),
-                                  child: AuditRow(entry: e),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: sectionGap(context, Space.l)),
-                    ],
-                    if (shown.length > _limit)
-                      Center(
-                        child: PillButton(
-                          label: l.showMore(
-                            (shown.length - _limit).clamp(0, 40),
-                          ),
-                          kind: PillKind.outline,
-                          height: 44,
-                          icon: const Icon(AppIcons.caretDown, size: 18),
-                          onPressed: () => setState(() => _limit += 40),
-                        ),
-                      ),
-                  ],
                   Padding(
-                    padding: EdgeInsets.only(top: Space.l),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          AppIcons.lockSimple,
-                          size: 14,
-                          color: Palette.muted,
-                        ),
-                        SizedBox(width: Space.s),
-                        Flexible(
-                          child: Text(
-                            l.auditSubtitle,
-                            style: text.bodySmall,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
+                    padding: EdgeInsets.only(
+                      top:
+                          sectionGap(context, Space.l) -
+                          (isRoomyScreen(context) ? 2.4 : 0),
                     ),
                   ),
                 ],
-              ),
-            ),
+                if (shown.length > _limit)
+                  Center(
+                    child: PillButton(
+                      label: l.showMore((shown.length - _limit).clamp(0, 40)),
+                      kind: PillKind.outline,
+                      height: 44,
+                      icon: const Icon(AppIcons.caretDown, size: 18),
+                      onPressed: () => setState(() => _limit += 40),
+                    ),
+                  ),
+              ],
+            ],
           ),
         ],
       ),
@@ -358,14 +331,20 @@ class AuditRow extends StatelessWidget {
     final detail = _detail(l, e);
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: EdgeInsets.symmetric(
+          vertical: isPhoneWidth(context)
+              ? 11.62
+              : isRoomyScreen(context)
+              ? 11.9
+              : 12,
+        ),
         child: Row(
           crossAxisAlignment: isPhoneWidth(context)
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
             SizedBox(
-              width: isPhoneWidth(context) ? 56 : 48,
+              width: isPhoneWidth(context) ? 56 : 60,
               child: Text(
                 hm(context, e.at),
                 style: text.bodyMedium?.copyWith(
@@ -376,8 +355,8 @@ class AuditRow extends StatelessWidget {
               ),
             ),
             if (!isPhoneWidth(context)) ...[
-              IconBadge(areaIcon(e.action.area), size: 34),
-              const SizedBox(width: Space.sm),
+              IconBadge(areaIcon(e.action.area), size: 34, iconSize: 20),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
             ],
             Expanded(
               child: Text.rich(
@@ -396,7 +375,12 @@ class AuditRow extends StatelessWidget {
                     if (detail != null) TextSpan(text: ' · ${isolate(detail)}'),
                   ],
                 ),
-                style: text.bodyMedium?.copyWith(color: Palette.muted),
+                style: text.bodyMedium?.copyWith(
+                  height: isPhoneWidth(context) && !isArabic(context)
+                      ? 1.44
+                      : null,
+                  color: Palette.muted,
+                ),
               ),
             ),
           ],

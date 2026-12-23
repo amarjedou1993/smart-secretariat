@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../../features/reception/reception_ui.dart' show EmptyState;
 import 'app_shell.dart' show SearchField;
 import 'modal.dart';
 import 'ui.dart';
@@ -36,7 +37,6 @@ class AppSelect<T> extends FormField<T> {
     ValueChanged<T>? onChanged,
     super.validator,
     IconData? icon,
-    String? searchHint,
     bool dense = false,
   }) : super(
          builder: (field) => _SelectField<T>(
@@ -45,7 +45,6 @@ class AppSelect<T> extends FormField<T> {
            options: options,
            onChanged: onChanged,
            icon: icon,
-           searchHint: searchHint,
            dense: dense,
          ),
        );
@@ -58,7 +57,6 @@ class _SelectField<T> extends StatefulWidget {
     required this.options,
     required this.onChanged,
     required this.icon,
-    required this.searchHint,
     required this.dense,
   });
   final FormFieldState<T> field;
@@ -66,7 +64,6 @@ class _SelectField<T> extends StatefulWidget {
   final List<SelectOption<T>> options;
   final ValueChanged<T>? onChanged;
   final IconData? icon;
-  final String? searchHint;
   final bool dense;
 
   @override
@@ -97,7 +94,6 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
             title: widget.label,
             options: widget.options,
             selected: widget.field.value,
-            searchHint: widget.searchHint,
             onPick: (v) =>
                 Navigator.of(context, rootNavigator: true).pop(_Choice(v)),
           ),
@@ -113,6 +109,13 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
     if (_menu.isShowing) setState(_menu.hide);
   }
 
+  /// The height of a written line, as in the text fields beside it.
+  static double _line(BuildContext context) => isPhoneWidth(context)
+      ? 21
+      : isRoomyScreen(context)
+      ? 25.6
+      : 22;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -120,34 +123,35 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
     final open = _menu.isShowing;
 
     final field = InputDecorator(
-      isFocused: open,
+      // With a search in it, the list has the hand.
+      isFocused: open && widget.options.length <= 7,
       isEmpty: current == null,
       decoration: InputDecoration(
-        labelText: widget.dense ? null : widget.label,
+        label: widget.dense ? null : FieldLabel(widget.label),
         errorText: widget.field.errorText,
         prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 20),
-        suffixIcon: AnimatedRotation(
-          turns: open ? .5 : 0,
-          duration: const Duration(milliseconds: 200),
-          child: const Icon(AppIcons.caretUpDown, size: 18),
+        suffixIcon: Padding(
+          padding: EdgeInsetsDirectional.only(end: widget.dense ? 13.5 : 1.5),
+          child: AnimatedRotation(
+            turns: open ? .5 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const Icon(AppIcons.caretUpDown, size: 18),
+          ),
         ),
+        // Narrow: long roles are read whole.
+        suffixIconConstraints: widget.dense
+            ? const BoxConstraints(minWidth: 36, minHeight: 48)
+            : null,
         contentPadding: widget.dense
-            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+            ? const EdgeInsets.fromLTRB(13, 11, 13, 11)
             : null,
       ),
       child: current == null
-          ? const SizedBox(height: 24)
+          ? Padding(padding: EdgeInsets.only(top: _line(context)))
           : Row(
               children: [
-                if (current.leading != null) ...[
-                  SizedBox(
-                    height: 22,
-                    child: FittedBox(child: current.leading),
-                  ),
-                  const SizedBox(width: Space.s),
-                ],
                 // As tall as an empty field, so that they line up.
-                const SizedBox(height: 24),
+                Padding(padding: EdgeInsets.only(top: _line(context))),
                 Expanded(
                   child: Text(
                     isolate(current.label),
@@ -233,12 +237,13 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
             },
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
+              duration: const Duration(milliseconds: 240),
+              curve: Motion.spring,
               builder: (context, t, child) => Opacity(
-                opacity: t,
-                child: Transform.translate(
-                  offset: Offset(0, (up ? 6 : -6) * (1 - t)),
+                opacity: t.clamp(0, 1),
+                child: Transform.scale(
+                  scale: .94 + .06 * t,
+                  alignment: up ? Alignment.bottomCenter : Alignment.topCenter,
                   child: child,
                 ),
               ),
@@ -257,7 +262,6 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                   child: _OptionList<T>(
                     options: widget.options,
                     selected: widget.field.value,
-                    searchHint: widget.searchHint,
                     onPick: (v) {
                       _close();
                       _pick(v);
@@ -286,13 +290,11 @@ class _OptionList<T> extends StatefulWidget {
     required this.selected,
     required this.onPick,
     this.title,
-    this.searchHint,
   });
   final List<SelectOption<T>> options;
   final T? selected;
   final ValueChanged<T> onPick;
   final String? title;
-  final String? searchHint;
 
   @override
   State<_OptionList<T>> createState() => _OptionListState<T>();
@@ -333,75 +335,85 @@ class _OptionListState<T> extends State<_OptionList<T>> {
               .toList();
     final sheet = widget.title != null;
 
-    return Column(
+    final list = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (sheet) SheetHeader(title: widget.title!),
         if (searchable)
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              sheet ? Space.m : Space.s,
-              Space.s,
-              sheet ? Space.m : Space.s,
-              sheet ? Space.s : Space.xs,
-            ),
+            padding: sheet
+                ? const EdgeInsets.fromLTRB(Space.m, 10, Space.m, 4)
+                : const EdgeInsets.fromLTRB(Space.s, Space.s, Space.s, 17.5),
             child: SearchField(
               controller: _search,
               autofocus: !sheet,
-              onWhite: !sheet,
+              tall: !sheet,
+              trim: sheet ? 0 : 1,
               width: double.infinity,
-              hint:
-                  widget.searchHint ??
-                  AppLocalizations.of(context).searchButton,
+              hint: AppLocalizations.of(context).searchButton,
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
-        Flexible(
-          child: Padding(
-            padding: sheet
-                ? const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m)
-                : EdgeInsets.zero,
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: sheet
-                  ? cardDecoration(context)
-                  : const BoxDecoration(),
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: shown.length,
-                separatorBuilder: (_, _) => Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: Space.m,
-                  endIndent: Space.m,
-                  color: Palette.line,
-                ),
-                itemBuilder: (context, i) => _line(text, shown[i]),
-              ),
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, 24),
+            child: EmptyState(
+              icon: AppIcons.magnifyingGlass,
+              message: AppLocalizations.of(context)
+                  .searchNoResult(_query.trim()),
+            ),
+          )
+        else
+          Flexible(
+            child: ListView.builder(
+              shrinkWrap: true,
+              padding: sheet
+                  ? EdgeInsets.fromLTRB(
+                      Space.m,
+                      searchable ? 12 : 10,
+                      Space.m,
+                      24,
+                    )
+                  : EdgeInsets.zero,
+              itemCount: sheet ? 1 : shown.length,
+              itemBuilder: (context, i) => sheet
+                  ? Container(
+                      clipBehavior: Clip.antiAlias,
+                      decoration: cardDecoration(context),
+                      padding: const EdgeInsets.all(1),
+                      child: Column(
+                        children: [
+                          for (final (i, o) in shown.indexed)
+                            _line(text, o, i > 0 ? shown[i - 1] : null),
+                        ],
+                      ),
+                    )
+                  : _line(text, shown[i], i > 0 ? shown[i - 1] : null),
             ),
           ),
-        ),
       ],
     );
+    if (!sheet || !searchable) return list;
+    // A long list keeps its height while one searches it.
+    return SizedBox(height: MediaQuery.sizeOf(context).height, child: list);
   }
 
   /// One choice: its picture, its name, and a tick when it is the one.
-  Widget _line(TextTheme text, SelectOption<T> o) {
+  Widget _line(TextTheme text, SelectOption<T> o, SelectOption<T>? above) {
     final on = o.value == widget.selected;
-    return Semantics(
+    final line = Semantics(
       selected: on,
       child: Pressable(
         radius: 0,
         onTap: () => widget.onPick(o.value),
         semanticLabel: o.label,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: const BoxConstraints(minHeight: 50),
           color: Colors.transparent,
           padding: const EdgeInsets.symmetric(
             horizontal: Space.m,
-            vertical: Space.s,
+            vertical: 10,
           ),
           child: Row(
             children: [
@@ -413,30 +425,58 @@ class _OptionListState<T> extends State<_OptionList<T>> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      isolate(o.label),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodyLarge?.copyWith(
-                        height: 1.3,
-                        fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                    TrueLines(
+                      size: 16,
+                      height: 1.3,
+                      child: Text(
+                        isolate(o.label),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyLarge?.copyWith(
+                          fontSize: 16,
+                          height: 1.3,
+                          fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                        ),
                       ),
                     ),
                     if (o.subtitle != null)
-                      Text(
-                        isolate(o.subtitle!),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: TrueLines(
+                          size: 13,
+                          height: 1.35,
+                          child: Text(
+                            isolate(o.subtitle!),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(height: 1.35),
+                          ),
+                        ),
                       ),
                   ],
                 ),
               ),
-              if (on) Icon(AppIcons.check, size: 18, color: Palette.gold),
+              if (on) ...[
+                const SizedBox(width: Space.sm),
+                Icon(AppIcons.check, size: 18, color: Palette.gold),
+              ],
             ],
           ),
         ),
       ),
+    );
+    if (above == null) return line;
+    // The line is drawn over the row and takes no room of its own.
+    return Stack(
+      children: [
+        line,
+        PositionedDirectional(
+          top: 0,
+          start: above.leading == null ? Space.m : 68,
+          end: Space.m,
+          child: Container(height: 1, color: Palette.line),
+        ),
+      ],
     );
   }
 }

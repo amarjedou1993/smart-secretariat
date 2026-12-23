@@ -16,7 +16,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/segmented.dart';
-import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart' show isRoomyScreen;
 import '../../core/widgets/ui.dart';
 import '../../app/admin.dart' show moduleOnProvider;
 import '../../data/models.dart';
@@ -73,50 +73,46 @@ class MySpaceScreen extends ConsumerWidget {
         builder: (context, box) {
           final wide =
               box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000;
-          final profile = Reveal(
-            child: _ProfileCard(
-              me: me,
-              fallbackName: user?.displayName ?? '',
-              greeting: greeting,
-            ),
+          final profile = _ProfileCard(
+            me: me,
+            fallbackName: user?.displayName ?? '',
+            initials: user?.initials ?? '',
+            greeting: greeting,
           );
-          final calls = Reveal(index: 2, child: _Calls());
+          final calls = _Calls();
           final requestCta = !hasRequests
               ? const SizedBox.shrink()
-              : Reveal(
-                  index: 3,
-                  child: Column(
-                    children: [
+              : Column(
+                  children: [
+                    _Ask(
+                      main: true,
+                      icon: AppIcons.handWaving,
+                      title: l.requestAudience,
+                      body: l.requestAudienceBody,
+                      onTap: me == null
+                          ? null
+                          : () => showAudienceRequestForm(context, me),
+                    ),
+                    if (hasMeetings) ...[
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: isPhoneWidth(context) ? 12 : 20,
+                        ),
+                      ),
                       _Ask(
-                        main: true,
-                        icon: AppIcons.handWaving,
-                        title: l.requestAudience,
-                        body: l.requestAudienceBody,
+                        icon: AppIcons.usersFour,
+                        title: l.requestMeeting,
+                        body: l.requestMeetingHint,
                         onTap: me == null
                             ? null
-                            : () => showAudienceRequestForm(context, me),
+                            : () => showMeetingRequestForm(context, me),
                       ),
-                      if (hasMeetings) ...[
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: isPhoneWidth(context) ? 12 : 20,
-                          ),
-                        ),
-                        _Ask(
-                          icon: AppIcons.usersFour,
-                          title: l.requestMeeting,
-                          body: l.requestMeetingHint,
-                          onTap: me == null
-                              ? null
-                              : () => showMeetingRequestForm(context, me),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 );
           final instructionList = <Widget>[
             if (instructions.isNotEmpty) ...[
-              const SizedBox(height: Space.xl),
+              SizedBox(height: wide ? Space.card : Space.xl),
               HeadingLine(
                 SectionHeading(
                   tone: BoxTone.instructions,
@@ -128,16 +124,23 @@ class MySpaceScreen extends ConsumerWidget {
               ShowMore<Instruction>(
                 items: instructions,
                 pageSize: 5,
-                builder: (context, i, _) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: InstructionCard(instruction: i, decider: false),
-                ),
+                box: true,
+                builder: (context, i, _) =>
+                    InstructionCard(instruction: i, decider: false),
               ),
             ],
           ];
           final requestList = <Widget>[
             if (hasRequests) ...[
-              const SizedBox(height: Space.xl),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: wide
+                      ? 20
+                      : isPhoneWidth(context)
+                      ? 14
+                      : 40,
+                ),
+              ),
               HeadingLine(
                 SectionHeading(
                   tone: BoxTone.people,
@@ -151,10 +154,8 @@ class MySpaceScreen extends ConsumerWidget {
               ShowMore<AudienceRequest>(
                 items: [...open, ...past],
                 pageSize: 5,
-                builder: (context, r, _) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: MyRequestCard(request: r),
-                ),
+                box: true,
+                builder: (context, r, _) => MyRequestCard(request: r),
               ),
             ],
           ];
@@ -196,6 +197,11 @@ class MySpaceScreen extends ConsumerWidget {
                       const SizedBox(height: Space.l),
                     // The tabs above bring the air of the first heading.
                     ...instructionList.skip(1),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: isPhoneWidth(context) ? 13 : 20,
+                      ),
+                    ),
                     const MyFolders(),
                   ],
                 ),
@@ -211,13 +217,14 @@ class MySpaceScreen extends ConsumerWidget {
                   padding: EdgeInsets.only(bottom: bottom),
                   children: [
                     profile,
-                    const SizedBox(height: Space.l),
+                    const SizedBox(height: Space.card),
                     calls,
+                    const Padding(padding: EdgeInsets.only(top: 20)),
                     const MyFolders(),
                   ],
                 ),
               ),
-              const SizedBox(width: Space.l),
+              const SizedBox(width: Space.card),
               Expanded(
                 child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
@@ -288,10 +295,14 @@ class _ProfileCard extends ConsumerWidget {
   const _ProfileCard({
     required this.me,
     required this.fallbackName,
+    required this.initials,
     required this.greeting,
   });
   final Person? me;
   final String fallbackName;
+
+  /// Of the account, until it has a card in the directory.
+  final String initials;
   final String greeting;
 
   @override
@@ -332,7 +343,7 @@ class _ProfileCard extends ConsumerWidget {
         children: [
           Padding(
             padding: isPhoneWidth(context)
-                ? const EdgeInsets.fromLTRB(19, 18, 19, 16)
+                ? const EdgeInsets.fromLTRB(19, 19, 19, 16)
                 : const EdgeInsets.fromLTRB(23, 23, 23, 16),
             child: Row(
               children: [
@@ -346,13 +357,14 @@ class _ProfileCard extends ConsumerWidget {
                       clipBehavior: Clip.none,
                       children: [
                         GoldAvatar(
-                          initials: me?.initials ?? '?',
+                          initials: me?.initials ?? initials,
                           size: 84,
+                          letters: 24,
                           photo: photoProvider(pending?.photo ?? me?.photoUrl),
                         ),
                         PositionedDirectional(
                           end: -2,
-                          bottom: -2,
+                          bottom: 0,
                           child: Container(
                             width: 30,
                             height: 30,
@@ -377,6 +389,8 @@ class _ProfileCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (isPhoneWidth(context))
+                        const Padding(padding: EdgeInsets.only(top: .5)),
                       Text(
                         greeting,
                         style: text.bodyMedium?.copyWith(
@@ -384,13 +398,26 @@ class _ProfileCard extends ConsumerWidget {
                           color: Palette.muted,
                         ),
                       ),
-                      NameText(
-                        name,
-                        maxLines: 3,
-                        style: text.headlineSmall?.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
+                      Seat(
+                        phone: .8,
+                        upright: 1,
+                        big: 1.5,
+                        child: NameText(
+                          name,
+                          maxLines: 3,
+                          style: text.headlineSmall?.copyWith(
+                            fontSize: 22,
+                            fontFamily: isArabic(context) ? null : Fonts.title,
+                            letterSpacing: isArabic(context)
+                                ? 0
+                                : isPhoneWidth(context)
+                                ? -.19
+                                : isRoomyScreen(context)
+                                ? -.35
+                                : -.28,
+                            fontWeight: FontWeight.w600,
+                            height: headLine(context, 1.25),
+                          ),
                         ),
                       ),
                       const Padding(padding: EdgeInsets.only(top: 2)),
@@ -444,7 +471,12 @@ class _ProfileCard extends ConsumerWidget {
             ),
           Padding(
             padding: isPhoneWidth(context)
-                ? const EdgeInsets.fromLTRB(23, 11, 23, 23)
+                ? EdgeInsets.fromLTRB(
+                    23,
+                    13 - arabicAir(context, 1.8),
+                    23,
+                    23.5,
+                  )
                 : const EdgeInsets.fromLTRB(27, 12, 27, 27),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,9 +486,16 @@ class _ProfileCard extends ConsumerWidget {
                   style: text.titleSmall?.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: isArabic(context) ? 0 : -.26,
                   ),
                 ),
-                const Padding(padding: EdgeInsets.only(top: 9)),
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: isPhoneWidth(context)
+                        ? 7 + arabicAir(context, 3.4)
+                        : 9,
+                  ),
+                ),
                 Row(
                   children: [
                     for (final (i, p) in Presence.values.indexed) ...[
@@ -519,10 +558,7 @@ class _PresenceTile extends StatelessWidget {
               color: chosen
                   ? Color.alphaBlend(color.withValues(alpha: .1), Palette.card)
                   : Palette.card,
-              border: Border.all(
-                color: chosen ? color : Palette.edge,
-                width: 1.5,
-              ),
+              border: Border.all(color: chosen ? color : Palette.edge),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -536,7 +572,7 @@ class _PresenceTile extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                const SizedBox(height: Space.s),
+                const Padding(padding: EdgeInsets.only(top: 7)),
                 Text(
                   presenceName(l, presence),
                   textAlign: TextAlign.center,
@@ -575,51 +611,66 @@ class _Calls extends ConsumerWidget {
         tone: BoxTone.progress,
         icon: AppIconsFill.megaphoneSimple,
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: Space.m,
-          vertical: calls.isEmpty && !isPhoneWidth(context) ? 12 : 8,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (calls.isEmpty)
-              EmptyState(
+      child: calls.isEmpty
+          ? Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: Space.m,
+                vertical: isPhoneWidth(context) ? 7 : 11.4,
+              ),
+              child: EmptyState(
                 icon: AppIcons.megaphoneSimple,
                 message: l.noCallsToday,
-              )
-            else
-              for (final s in calls.take(4))
-                Padding(
-                  padding: EdgeInsets.only(bottom: Space.s),
-                  child: Row(
-                    children: [
-                      Icon(
-                        summonStatusIcon(s.status),
-                        size: 18,
-                        color: summonStatusColor(s.status),
+              ),
+            )
+          : Column(
+              children: [
+                for (final (k, s) in calls.take(4).indexed)
+                  Hairline(
+                    shown: k > 0,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 19,
+                        vertical: isRoomyScreen(context) ? 13 : 14,
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          '${hm(context, s.createdAt)} · ${officeName(l, s.fromName)}',
-                          style: text.bodyMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      child: Row(
+                        children: [
+                          Text(
+                            hm(context, s.createdAt),
+                            style: text.bodyLarge?.copyWith(
+                              fontSize: 15,
+                              height: 1.5,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(end: 14),
+                          ),
+                          Expanded(
+                            child: Text(
+                              officeName(l, s.fromName),
+                              style: text.bodyLarge?.copyWith(
+                                fontSize: 15,
+                                height: 1.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: Space.s),
+                          Pill(
+                            label: summonStatusName(l, s),
+                            color: summonStatusColor(s.status),
+                            icon: summonStatusIcon(s.status),
+                          ),
+                        ],
                       ),
-                      Text(
-                        summonStatusName(l, s),
-                        style: text.bodySmall?.copyWith(
-                          color: summonStatusColor(s.status),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-          ],
-        ),
-      ),
+              ],
+            ),
     );
   }
 }
@@ -650,8 +701,11 @@ class _Ask extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: isPhoneWidth(context)
-            ? const EdgeInsets.all(16)
-            : const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+            ? const EdgeInsets.fromLTRB(17, 17, 17, 17)
+            : EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 22 - arabicWide(context, 1, 1),
+              ),
         decoration: main
             ? cardDecoration(context)
                   .copyWith(color: Palette.ink, border: const Border())
@@ -659,15 +713,15 @@ class _Ask extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: isPhoneWidth(context) ? 48 : 52,
-              height: isPhoneWidth(context) ? 48 : 52,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(Radii.inner),
                 color: main
                     ? Palette.onInk.withValues(alpha: .14)
-                    : Palette.soft(Palette.link),
+                    : Palette.soft(Palette.info),
               ),
-              child: Icon(icon, size: 24, color: main ? fg : Palette.link),
+              child: Icon(icon, size: 24, color: main ? fg : Palette.info),
             ),
             const SizedBox(width: Space.m),
             Expanded(
@@ -677,16 +731,21 @@ class _Ask extends StatelessWidget {
                   Text(
                     title,
                     style: text.titleLarge?.copyWith(
-                      fontSize: isPhoneWidth(context) ? 16 : 17,
+                      fontSize: 17,
                       height: 1.35,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: fg,
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: isPhoneWidth(context) ? 3 : 1,
                     ),
                   ),
                   Text(
                     body,
                     style: text.bodySmall?.copyWith(
-                      fontSize: isPhoneWidth(context) ? null : 14,
+                      fontSize: 14,
                       height: 1.4,
                       color: main ? fg : Palette.muted,
                     ),
@@ -694,7 +753,7 @@ class _Ask extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: Space.sm),
+            const SizedBox(width: Space.m),
             Icon(
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft

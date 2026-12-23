@@ -1,10 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'modal.dart' show Motion;
 
 /// Spot illustration for an empty list, in the Ivoire language: two white
 /// cards fanned behind an ink tile that carries the page's own icon, on a
@@ -53,13 +50,13 @@ class EmptySpot extends StatelessWidget {
       children: [
         // Halo: a soft disc and one hairline ring.
         Container(
-          width: 168,
-          height: 168,
+          width: 150,
+          height: 150,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: RadialGradient(
               colors: [Palette.inner, Palette.inner.withValues(alpha: 0)],
-              stops: const [.45, 1],
+              stops: const [.42, 1],
             ),
           ),
         ),
@@ -68,27 +65,23 @@ class EmptySpot extends StatelessWidget {
           height: 124,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Palette.border.withValues(alpha: .7)),
+            border: Border.all(color: Palette.border),
           ),
         ),
         // Two cards fanned out behind the tile.
         const Positioned(
           left: 6,
           top: 44,
-          child: _MiniCard(angle: -.18, lines: [38, 24]),
+          child: _MiniCard(angle: -.1745, dot: true),
         ),
-        const Positioned(
-          right: 6,
-          top: 30,
-          child: _MiniCard(angle: .14, lines: [30, 42]),
-        ),
+        const Positioned(right: 6, top: 30, child: _MiniCard(angle: .1396)),
         // The ink tile with the page's icon.
         Container(
           width: 68,
           height: 68,
           decoration: ShapeDecoration(
             color: Palette.ink,
-            shape: RoundedSuperellipseBorder(
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
             ),
             shadows: Elevation.card,
@@ -111,19 +104,34 @@ class EmptySpot extends StatelessWidget {
           ),
         ),
         // Amber sparkles.
-        const Positioned(left: 40, top: 14, child: _Sparkle(11)),
-        const Positioned(right: 30, bottom: 16, child: _Sparkle(9)),
-        const Positioned(left: 58, bottom: 10, child: _Sparkle(6)),
+        Positioned(
+          left: 40,
+          top: 14,
+          child: Icon(
+            AppIcons.sparkle,
+            size: 11,
+            color: BoxTone.instructions.fill,
+          ),
+        ),
+        Positioned(
+          right: 30,
+          bottom: 16,
+          child: Icon(
+            AppIcons.sparkle,
+            size: 9,
+            color: BoxTone.instructions.fill,
+          ),
+        ),
       ],
     );
   }
 }
 
-/// A small white card with a dot and two text lines.
+/// A small white card with two text lines, the front one with a dot.
 class _MiniCard extends StatelessWidget {
-  const _MiniCard({required this.angle, required this.lines});
+  const _MiniCard({required this.angle, this.dot = false});
   final double angle;
-  final List<double> lines;
+  final bool dot;
 
   @override
   Widget build(BuildContext context) => Transform.rotate(
@@ -131,74 +139,41 @@ class _MiniCard extends StatelessWidget {
     child: Container(
       width: 74,
       height: 56,
-      padding: const EdgeInsets.all(Space.s),
       decoration: BoxDecoration(
         color: Palette.card,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Palette.border),
-        boxShadow: Elevation.card,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Stack(
         children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Palette.accent.withValues(alpha: .35),
+          if (dot)
+            Positioned(
+              left: 9,
+              top: 9,
+              child: Container(
+                width: 11,
+                height: 11,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Palette.accent.withValues(alpha: .35),
+                ),
+              ),
             ),
-          ),
-          for (final w in lines)
-            Container(
-              width: w,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Palette.inner,
-                borderRadius: BorderRadius.circular(3),
+          for (final top in const [26.0, 38.0])
+            Positioned(
+              left: 9,
+              top: top,
+              child: Container(
+                width: 38,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: Palette.innerHigh,
+                  borderRadius: BorderRadius.circular(5),
+                ),
               ),
             ),
         ],
       ),
     ),
   );
-}
-
-/// Four-pointed star.
-class _Sparkle extends StatelessWidget {
-  const _Sparkle(this.size);
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
-    painter: _SparklePainter(Palette.accent.withValues(alpha: .75)),
-  );
-}
-
-class _SparklePainter extends CustomPainter {
-  _SparklePainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2, k = r * .22;
-    final path = Path()..moveTo(c.dx, c.dy - r);
-    for (var i = 0; i < 4; i++) {
-      final a = -math.pi / 2 + i * math.pi / 2;
-      final mid = a + math.pi / 4;
-      path
-        ..lineTo(c.dx + k * math.cos(mid), c.dy + k * math.sin(mid))
-        ..lineTo(
-          c.dx + r * math.cos(a + math.pi / 2),
-          c.dy + r * math.sin(a + math.pi / 2),
-        );
-    }
-    canvas.drawPath(path..close(), Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_SparklePainter old) => old.color != color;
 }

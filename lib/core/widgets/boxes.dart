@@ -1,12 +1,36 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart'
-    show BoxHitTestResult, BoxParentData, RenderShiftedBox;
+    show
+        BoxHitTestResult,
+        BoxParentData,
+        ContainerBoxParentData,
+        ContainerRenderObjectMixin,
+        RenderBoxContainerDefaultsMixin,
+        RenderShiftedBox,
+        ViewportOffset;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
+import '../theme/app_theme.dart' show AppScrollBehavior;
 import '../theme/tokens.dart';
-import 'modal.dart' show isPhoneWidth;
-import 'ui.dart' show LinkButton;
+import 'split.dart';
+import 'modal.dart' show isPhoneWidth, isRoomyScreen;
+import 'ui.dart'
+    show
+        TrueLines,
+        arabicWide,
+        ChipLines,
+        headLine,
+        readLine,
+        Choice,
+        LinkButton,
+        isArabic,
+        titleTracking,
+        isolate,
+        Seat;
 
 export '../theme/scheme.dart' show BoxTone;
 
@@ -43,10 +67,16 @@ bool isInnerBox(BuildContext context) => lookBoxed && BoxLevel.of(context) >= 1;
 /// screens and 18 on phones.
 TextStyle? boxTitleStyle(BuildContext context) {
   final wide = MediaQuery.sizeOf(context).width >= 1000;
-  return Theme.of(context).textTheme.titleLarge?.copyWith(
-    fontSize: wide ? 21 : 18,
-    fontWeight: FontWeight.w700,
-    letterSpacing: Directionality.of(context) == TextDirection.rtl ? null : -.3,
+  return titleTracking(
+    context,
+    Theme.of(context).textTheme.titleLarge?.copyWith(
+      fontSize: wide ? 21 : 18,
+      fontWeight: FontWeight.w700,
+      letterSpacing: Directionality.of(context) == TextDirection.rtl
+          ? null
+          : (wide ? -.42 : -.34),
+    ),
+    -.02,
   );
 }
 
@@ -74,7 +104,11 @@ class GroupedItem extends StatelessWidget {
     required this.child,
     this.gap = Space.m,
     this.gapAbove = false,
+    this.indent = 17,
   });
+
+  /// Where the line over a row starts and ends.
+  final double indent;
 
   final int index;
   final Widget child;
@@ -93,7 +127,9 @@ class GroupedItem extends StatelessWidget {
         child: child,
       );
     }
-    return index == 0 ? child : Hairline(child: child);
+    return index == 0
+        ? child
+        : Hairline(indent: indent, endIndent: indent, child: child);
   }
 }
 
@@ -103,8 +139,8 @@ class Hairline extends StatelessWidget {
     super.key,
     required this.child,
     this.shown = true,
-    this.indent = Space.m,
-    this.endIndent = Space.m,
+    this.indent = 17,
+    this.endIndent = 17,
   });
   final Widget child;
 
@@ -140,20 +176,24 @@ double cardRadius(BuildContext context, [double fallback = Radii.card]) {
 
 /// The fill, edge and shadow of a card. In the boxed look a card on the
 /// page is a box, a card inside a box is a lighter inner box with no
-/// shadow; otherwise the current card style.
+/// shadow; otherwise the current card style. A [tile] stands on the page
+/// among others and has their smaller corners.
 BoxDecoration cardDecoration(
   BuildContext context, {
   double radius = Radii.card,
   Color? borderColor,
   double borderWidth = 1,
   bool shadow = true,
+  bool tile = false,
 }) {
   if (lookBoxed) {
     final inner = isInnerBox(context);
     if (inner) return _rowDecoration(borderColor);
     return BoxDecoration(
       color: Palette.boxOuter,
-      borderRadius: BorderRadius.circular(cardRadius(context)),
+      borderRadius: BorderRadius.circular(
+        tile ? Radii.inner : cardRadius(context),
+      ),
       // By day the white alone sets it apart, as on Apple's screens; by
       // night a hairline helps on the black page.
       border: boxEdge(borderColor, borderWidth),
@@ -174,7 +214,16 @@ BoxDecoration cardDecoration(
 Border? boxEdge([Color? color, double width = 1]) =>
     color == null && !Scheme.current.isDark
     ? null
-    : Border.all(color: color ?? Palette.boxEdge, width: width);
+    : Rim(BorderSide(color: color ?? Palette.boxEdge, width: width));
+
+/// An edge drawn over the box: it takes no room, so that a box is as tall
+/// by night, with its edge, as by day without.
+class Rim extends Border {
+  const Rim(super.side) : super.fromBorderSide();
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+}
 
 /// A titled section. In the boxed look the title sits inside a box that
 /// holds the section; otherwise the heading stands above its content as
@@ -240,7 +289,7 @@ class BoxSection extends StatelessWidget {
             decoration: cardDecoration(context),
             clipBehavior: Clip.antiAlias,
             // The place of the frame, which only shows at night.
-            padding: EdgeInsets.symmetric(vertical: boxEdge() == null ? 1 : 0),
+            padding: const EdgeInsets.symmetric(vertical: 1),
             child: BoxLevel(
               level: BoxLevel.of(context) + 1,
               rows: true,
@@ -256,11 +305,11 @@ class BoxSection extends StatelessWidget {
         ],
         if (note != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.m, 10, Space.m, 0),
+            padding: const EdgeInsets.fromLTRB(Space.m, 10, Space.m, 1),
             child: Text(
               note!,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(height: 1.35, color: Palette.muted),
+                  ?.copyWith(height: 1.4, color: Palette.muted),
             ),
           ),
       ],
@@ -322,7 +371,16 @@ double boxTitleSize(BuildContext context, {bool small = false}) =>
 
 /// The coloured squircle of a subject, with its white icon.
 class ToneIcon extends StatelessWidget {
-  const ToneIcon(this.icon, this.tone, {super.key, this.size = 28});
+  const ToneIcon(
+    this.icon,
+    this.tone, {
+    super.key,
+    this.size = 28,
+    this.iconSize,
+  });
+
+  /// Six tenths of the square, unless said.
+  final double? iconSize;
   final IconData icon;
   final BoxTone tone;
   final double size;
@@ -333,11 +391,11 @@ class ToneIcon extends StatelessWidget {
     height: size,
     decoration: ShapeDecoration(
       color: tone.fill,
-      shape: RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.circular(size * .34),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(size * .32),
       ),
     ),
-    child: Icon(icon, size: size * .6, color: BoxTone.onFill),
+    child: Icon(icon, size: iconSize ?? size * .6, color: BoxTone.onFill),
   );
 }
 
@@ -352,6 +410,7 @@ class ToneTitle extends StatelessWidget {
     this.trailing,
     this.small = false,
     this.size,
+    this.iconSize,
     this.iconShown = true,
   });
 
@@ -360,6 +419,7 @@ class ToneTitle extends StatelessWidget {
 
   /// Letters of another size than usual.
   final double? size;
+  final double? iconSize;
   final String label;
   final BoxTone tone;
   final IconData icon;
@@ -373,7 +433,11 @@ class ToneTitle extends StatelessWidget {
     children: [
       Opacity(
         opacity: iconShown ? 1 : 0,
-        child: ToneIcon(icon, tone, size: isPhoneWidth(context) ? 24 : 32),
+        child: ToneIcon(
+          icon,
+          tone,
+          size: iconSize ?? (isPhoneWidth(context) ? 24 : 32),
+        ),
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
@@ -389,14 +453,18 @@ class ToneTitle extends StatelessWidget {
             maxLines: label.contains(' ') ? 2 : 1,
             softWrap: label.contains(' '),
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: size ?? boxTitleSize(context, small: small),
-              height: small ? 1.3 : 1.25,
-              letterSpacing: Directionality.of(context) == TextDirection.rtl
-                  ? 0
-                  : -.3,
-              fontWeight: FontWeight.w700,
-              color: tone.ink,
+            style: titleTracking(
+              context,
+              Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontSize: size ?? boxTitleSize(context, small: small),
+                height: headLine(context, small ? 1.3 : 1.25),
+                letterSpacing: Directionality.of(context) == TextDirection.rtl
+                    ? 0
+                    : -.022 * (size ?? boxTitleSize(context, small: small)),
+                fontWeight: FontWeight.w700,
+                color: tone.ink,
+              ),
+              -.02,
             ),
           ),
         ),
@@ -426,29 +494,44 @@ class Bleed extends SingleChildRenderObjectWidget {
   const Bleed({
     super.key,
     this.vertical = 0,
+    this.start = 0,
     this.end = 0,
     required Widget super.child,
   });
   final double vertical;
+  final double start;
   final double end;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderBleed(_insets(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderBleed(
+    _insets(context),
+    Directionality.of(context) == TextDirection.rtl,
+  );
 
   EdgeInsets _insets(BuildContext context) => EdgeInsetsDirectional.only(
     top: vertical,
     bottom: vertical,
+    start: start,
     end: end,
   ).resolve(Directionality.of(context));
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderBleed).insets = _insets(context);
+      (renderObject as _RenderBleed)
+        ..insets = _insets(context)
+        ..rtl = Directionality.of(context) == TextDirection.rtl;
 }
 
 class _RenderBleed extends RenderShiftedBox {
-  _RenderBleed(this._insets) : super(null);
+  _RenderBleed(this._insets, this._rtl) : super(null);
+
+  /// A child narrower than its room stands where the reading starts.
+  bool _rtl;
+  set rtl(bool v) {
+    if (v == _rtl) return;
+    _rtl = v;
+    markNeedsLayout();
+  }
 
   EdgeInsets _insets;
   set insets(EdgeInsets v) {
@@ -503,7 +586,7 @@ class _RenderBleed extends RenderShiftedBox {
     child!.layout(_outer(constraints), parentUsesSize: true);
     size = _own(constraints, child!.size);
     (child!.parentData! as BoxParentData).offset = Offset(
-      -_insets.left,
+      _rtl ? size.width - child!.size.width + _insets.right : -_insets.left,
       -_insets.top,
     );
   }
@@ -522,13 +605,16 @@ double sectionGap(BuildContext context, [double wide = Space.card]) =>
     ? Space.card
     : wide;
 
-/// The title of a card that stands alone: a size up beside the menu of a
-/// wide screen.
-double cardTitleSize(BuildContext context) =>
-    MediaQuery.sizeOf(context).width < 1000 ? 17 : 18;
+/// The title of a card that stands alone: the size of a name on a phone, a
+/// size up elsewhere.
+double cardTitleSize(BuildContext context) => isPhoneWidth(context) ? 15 : 17;
+
+/// Its line height.
+double cardTitleHeight(BuildContext context) =>
+    headLine(context, isPhoneWidth(context) ? 1.375 : 1.35);
 
 /// Between two groups of cards on a page, each under its own heading.
-double groupGap(BuildContext context) => isPhoneWidth(context) ? 25 : Space.l;
+double groupGap(BuildContext context) => 25;
 
 /// A day as a calendar leaf: its month over its number.
 class DateLeaf extends StatelessWidget {
@@ -552,7 +638,10 @@ class DateLeaf extends StatelessWidget {
     final color = quiet ? Palette.muted : Palette.text;
     return Container(
       width: width,
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      padding: EdgeInsets.only(
+        top: 9,
+        bottom: isRoomyScreen(context) ? 7.5 : 8.6,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         color: Palette.inner,
@@ -570,12 +659,13 @@ class DateLeaf extends StatelessWidget {
               color: color,
             ),
           ),
+          const Padding(padding: EdgeInsets.only(top: 1.8)),
           Text(
             '$day',
             style: text.titleLarge?.copyWith(
               fontSize: 24,
               fontWeight: FontWeight.w600,
-              height: 1.15,
+              height: 1.1,
               color: color,
             ),
           ),
@@ -605,13 +695,17 @@ class GroupTitle extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: text.titleMedium?.copyWith(
-                fontSize: boxTitleSize(context),
-                height: 1.25,
-                letterSpacing: Directionality.of(context) == TextDirection.rtl
-                    ? 0
-                    : -.3,
-                fontWeight: FontWeight.w700,
+              style: titleTracking(
+                context,
+                text.titleMedium?.copyWith(
+                  fontSize: boxTitleSize(context),
+                  height: headLine(context, 1.25),
+                  letterSpacing: Directionality.of(context) == TextDirection.rtl
+                      ? 0
+                      : -.022 * boxTitleSize(context),
+                  fontWeight: FontWeight.w700,
+                ),
+                -.02,
               ),
             ),
           ),
@@ -688,38 +782,53 @@ class ToneTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final figure = Text.rich(
-      TextSpan(
-        text: value,
-        style: text.displaySmall?.copyWith(
-          fontSize: isPhoneWidth(context)
-              ? 30
-              : narrow
-              ? 34
-              : 38,
-          height: 1.1,
-          fontWeight: FontWeight.w700,
-          fontFeatures: const [FontFeature.tabularFigures()],
-          color: Palette.text,
-        ),
-        children: [
-          if (unit != null)
-            TextSpan(
-              text: ' $unit',
-              style: text.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Palette.muted,
+    final figure = Seat(
+      phone: narrow ? 0 : 1.4,
+      upright: narrow ? 0 : 1.3,
+      big: narrow ? 0 : 1.2,
+      child: Text.rich(
+        TextSpan(
+          text: value,
+          style: text.displaySmall?.copyWith(
+            fontSize: isPhoneWidth(context)
+                ? 30
+                : narrow
+                ? 34
+                : 38,
+            // Three on a row keep one height, whatever the text size.
+            height: narrow && !isPhoneWidth(context)
+                ? 37.4 / MediaQuery.textScalerOf(context).scale(34)
+                : 1.1,
+            letterSpacing: isPhoneWidth(context) ? -.8 : null,
+            fontWeight: FontWeight.w700,
+            fontFeatures: const [FontFeature.tabularFigures()],
+            color: Palette.text,
+          ),
+          children: [
+            if (unit != null)
+              TextSpan(
+                text: ' $unit',
+                style: text.bodyMedium?.copyWith(
+                  fontSize: isPhoneWidth(context) ? 13 : null,
+                  fontWeight: FontWeight.w600,
+                  color: Palette.muted,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
     final box = Container(
       padding: narrow
           ? (isPhoneWidth(context)
                 ? const EdgeInsets.fromLTRB(13, 14, 13, 13)
-                : const EdgeInsets.fromLTRB(19, 13, 19, 15))
-          : const EdgeInsetsDirectional.fromSTEB(19, 17, 12, 17),
+                : EdgeInsets.fromLTRB(
+                    19,
+                    13,
+                    19,
+                    isRoomyScreen(context) ? 16.4 : 15,
+                  ))
+          : EdgeInsetsDirectional.fromSTEB(19, 17, 12, 17),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -740,7 +849,7 @@ class ToneTile extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 9 : 14),
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 7 : 14),
             ),
             Text(
               label,
@@ -749,14 +858,26 @@ class ToneTile extends StatelessWidget {
               style: text.titleMedium?.copyWith(
                 fontSize: isPhoneWidth(context) ? 14 : 16,
                 fontWeight: FontWeight.w700,
-                height: 1.3,
+                height: headLine(context, 1.3),
                 color: tone.ink,
               ),
             ),
             ?detail,
           ] else ...[
-            ToneTitle(label: label, tone: tone, icon: icon, small: true),
-            const SizedBox(height: Space.sm),
+            ToneTitle(
+              label: label,
+              tone: tone,
+              icon: icon,
+              small: true,
+              iconSize: isPhoneWidth(context) ? 24 : 28,
+            ),
+            Padding(
+              padding: EdgeInsets.only(
+                top: !isPhoneWidth(context)
+                    ? (unit == null && side == null && detail != null ? 12 : 8)
+                    : 12,
+              ),
+            ),
           ],
           if (narrow)
             const SizedBox.shrink()
@@ -765,9 +886,10 @@ class ToneTile extends StatelessWidget {
             ?detail,
           ] else
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 side!,
-                const SizedBox(width: Space.sm),
+                const SizedBox(width: Space.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -810,7 +932,7 @@ class ToneTileRow extends StatelessWidget {
         for (var r = 0; r < tiles.length; r += n) ...[
           IntrinsicHeight(
             child: Row(
-              spacing: perRow > 2 ? Space.s : 14,
+              spacing: perRow > 2 && isPhoneWidth(context) ? Space.s : 14,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = r; i < tiles.length && i < r + n; i++) ...[
@@ -829,11 +951,14 @@ class ToneTileRow extends StatelessWidget {
 /// the pane beside a list.
 EdgeInsets detailPadding(BuildContext context) => isInnerBox(context)
     ? const EdgeInsets.all(Space.l)
+    // Beside its list the detail takes the whole column.
+    : inDetailPane(context)
+    ? const EdgeInsets.only(bottom: Space.m)
     : EdgeInsets.fromLTRB(
-        isPhoneWidth(context) ? Space.m : Space.l,
+        isPhoneWidth(context) ? Space.m : 25,
         0,
-        isPhoneWidth(context) ? Space.m : Space.l,
-        Space.m,
+        isPhoneWidth(context) ? Space.m : 25,
+        isPhoneWidth(context) ? Space.l : 21,
       );
 
 /// A box of a window: a title when it has one, then rows split by hairlines
@@ -846,8 +971,12 @@ class DetailBox extends StatelessWidget {
     this.count,
     this.rows = const [],
     this.child,
-    this.indent = Space.m,
+    this.indent = 17,
+    this.small = false,
   });
+
+  /// A smaller name, over the groups of a search.
+  final bool small;
   final String? title;
   final int? count;
   final List<Widget> rows;
@@ -856,19 +985,32 @@ class DetailBox extends StatelessWidget {
   /// Where the hairlines start (after the portrait of a contact).
   final double indent;
 
+  bool get _facts =>
+      rows.isNotEmpty && (title != null || rows.first is DetailFact);
+
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty && child == null) return const SizedBox.shrink();
     final box = Container(
       clipBehavior: Clip.antiAlias,
       decoration: cardDecoration(context),
+      // The edge stays white around a line that is lit.
+      foregroundDecoration: small && boxEdge() == null
+          ? cardDecoration(context).copyWith(
+              color: Colors.transparent,
+              border: Border.all(color: Palette.card),
+            )
+          : null,
       child: BoxLevel(
         level: BoxLevel.of(context) + 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Facts keep one more above and below, like the web's own edge.
+            if (_facts) const Padding(padding: EdgeInsets.only(top: 1)),
             for (final (i, r) in rows.indexed)
               Hairline(shown: i > 0, indent: indent, child: r),
+            if (_facts) const Padding(padding: EdgeInsets.only(top: 1)),
             ?child,
           ],
         ),
@@ -879,13 +1021,12 @@ class DetailBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Space.m,
-            Space.s,
-            Space.m,
-            Space.s,
-          ),
-          child: BoxLabel(title!, count: count),
+          padding: small
+              ? const EdgeInsets.fromLTRB(16, 14, 16, 8)
+              : inDetailPane(context)
+              ? const EdgeInsets.fromLTRB(16, 9.2, 16, 10.2)
+              : const EdgeInsets.fromLTRB(16, 9, 16, 10.2),
+          child: BoxLabel(title!, count: count, small: small),
         ),
         box,
       ],
@@ -895,22 +1036,27 @@ class DetailBox extends StatelessWidget {
 
 /// The quiet grey name over a box of a window or of the settings.
 class BoxLabel extends StatelessWidget {
-  const BoxLabel(this.label, {super.key, this.count});
+  const BoxLabel(this.label, {super.key, this.count, this.small = false});
+  final bool small;
   final String label;
   final int? count;
 
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Text(
-      count == null ? label : '$label  $count',
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        fontSize: 17,
-        height: 1.25,
-        fontWeight: FontWeight.w600,
-        color: Palette.muted,
+    child: TrueLines(
+      size: small ? 15 : 17,
+      height: headLine(context, 1.25),
+      child: Text(
+        count == null ? label : '$label  $count',
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontSize: small ? 15 : 17,
+          height: headLine(context, 1.25),
+          fontWeight: FontWeight.w600,
+          color: Palette.muted,
+        ),
       ),
     ),
   );
@@ -936,7 +1082,12 @@ class DetailFact extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
+        padding: EdgeInsets.fromLTRB(
+          17,
+          11,
+          17,
+          (inDetailPane(context) ? 9.9 : 11) - arabicWide(context, 2),
+        ),
         child: Row(
           children: [
             Expanded(
@@ -944,12 +1095,16 @@ class DetailFact extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: text.bodySmall),
-                  const Padding(padding: EdgeInsets.only(top: 2)),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: inDetailPane(context) ? 3 : 1,
+                    ),
+                  ),
                   Text(
                     value,
                     style: text.bodyLarge?.copyWith(
-                      fontSize: 15,
-                      height: 1.35,
+                      fontSize: 16,
+                      height: 1.4,
                       color: tint ?? Palette.text,
                       fontWeight: tint == null
                           ? FontWeight.w500
@@ -970,6 +1125,30 @@ class DetailFact extends StatelessWidget {
   }
 }
 
+/// The name of the thing a window is about (« .detail-title » of the web).
+class DetailTitle extends StatelessWidget {
+  const DetailTitle(this.title, {super.key});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Seat(
+    big: 1.3,
+    child: Text(
+      isolate(title),
+      style: titleTracking(
+        context,
+        Theme.of(context).textTheme.titleLarge?.copyWith(
+          fontSize: isPhoneWidth(context) ? 17 : 18,
+          height: headLine(context, 1.35),
+          letterSpacing: isArabic(context) ? 0 : -.35,
+          fontWeight: Weights.name,
+        ),
+        -.0205,
+      ),
+    ),
+  );
+}
+
 /// Clips a scrolling page above and below only: the boxes' shadows may run
 /// into the page's side margins. A plain list cuts them at its own edge,
 /// which flattens every box.
@@ -978,10 +1157,48 @@ class _SideRoom extends CustomClipper<Rect> {
 
   @override
   Rect getClip(Size size) =>
-      Rect.fromLTRB(-Space.l, 0, size.width + Space.l, size.height);
+      Rect.fromLTRB(-Space.l, -4, size.width + Space.l, size.height);
 
   @override
   bool shouldReclip(_SideRoom oldClipper) => false;
+}
+
+/// What a page shows of its list. Its first picture draws only what is on
+/// the screen, so a page answers the finger at once; what lies just below
+/// is made ready right after.
+class _PageViewport extends StatefulWidget {
+  const _PageViewport({
+    required this.offset,
+    required this.axisDirection,
+    required this.slivers,
+  });
+  final ViewportOffset offset;
+  final AxisDirection axisDirection;
+  final List<Widget> slivers;
+
+  @override
+  State<_PageViewport> createState() => _PageViewportState();
+}
+
+class _PageViewportState extends State<_PageViewport> {
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _open = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Viewport(
+    offset: widget.offset,
+    axisDirection: widget.axisDirection,
+    slivers: widget.slivers,
+    clipBehavior: Clip.none,
+    scrollCacheExtent: ScrollCacheExtent.pixels(_open ? 400 : 0),
+  );
 }
 
 /// The scrolling list of a page: a [ListView] that keeps its boxes' shadows
@@ -999,8 +1216,27 @@ class PageListView extends ListView {
   }) : super.separated(clipBehavior: Clip.none);
 
   @override
-  Widget build(BuildContext context) =>
-      ClipRect(clipper: const _SideRoom(), child: super.build(context));
+  Widget buildViewport(
+    BuildContext context,
+    ViewportOffset offset,
+    AxisDirection axisDirection,
+    List<Widget> slivers,
+  ) => shrinkWrap
+      ? super.buildViewport(context, offset, axisDirection, slivers)
+      : _PageViewport(
+          offset: offset,
+          axisDirection: axisDirection,
+          slivers: slivers,
+        );
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    clipper: const _SideRoom(),
+    child: ScrollConfiguration(
+      behavior: const AppScrollBehavior(outside: true),
+      child: super.build(context),
+    ),
+  );
 }
 
 /// [PageListView] for pages made of slivers.
@@ -1009,8 +1245,27 @@ class PageScrollView extends CustomScrollView {
     : super(clipBehavior: Clip.none);
 
   @override
-  Widget build(BuildContext context) =>
-      ClipRect(clipper: const _SideRoom(), child: super.build(context));
+  Widget buildViewport(
+    BuildContext context,
+    ViewportOffset offset,
+    AxisDirection axisDirection,
+    List<Widget> slivers,
+  ) => shrinkWrap
+      ? super.buildViewport(context, offset, axisDirection, slivers)
+      : _PageViewport(
+          offset: offset,
+          axisDirection: axisDirection,
+          slivers: slivers,
+        );
+
+  @override
+  Widget build(BuildContext context) => ClipRect(
+    clipper: const _SideRoom(),
+    child: ScrollConfiguration(
+      behavior: const AppScrollBehavior(outside: true),
+      child: super.build(context),
+    ),
+  );
 }
 
 /// Fields that belong together in one white box, a hairline between them,
@@ -1022,12 +1277,26 @@ class FieldGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final edge = boxEdge();
     return Container(
       decoration: cardDecoration(context),
+      // Over the fields, whose colour would hide it.
+      foregroundDecoration: edge == null
+          ? null
+          : BoxDecoration(
+              borderRadius: BorderRadius.circular(cardRadius(context)),
+              border: edge,
+            ),
+      padding: const EdgeInsets.symmetric(vertical: 1),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: theme.copyWith(
           inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            contentPadding: isPhoneWidth(context)
+                ? const EdgeInsets.fromLTRB(13, 15, 13, 9)
+                : isRoomyScreen(context)
+                ? const EdgeInsets.fromLTRB(13, 12.7, 13, 6.6)
+                : const EdgeInsets.fromLTRB(13, 14, 13, 7.9),
             // The field one writes in is a shade darker than its neighbours.
             fillColor: WidgetStateColor.resolveWith(
               (s) => s.contains(WidgetState.focused)
@@ -1050,8 +1319,8 @@ class FieldGroup extends StatelessWidget {
                   height: 1,
                   thickness: 1,
                   color: Palette.line,
-                  indent: Space.m, // where the fields' text starts
-                  endIndent: Space.m,
+                  indent: 17, // where the fields' text starts
+                  endIndent: 17,
                 ),
               c,
             ],
@@ -1060,6 +1329,199 @@ class FieldGroup extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The name of a field: large inside an empty field, small above what is
+/// written, a little higher than Flutter puts it so both can breathe.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.label, {super.key, this.area = false});
+  final String label;
+
+  /// A field of several lines keeps its name at the top.
+  final bool area;
+
+  @override
+  Widget build(BuildContext context) {
+    // The field animates the letters of its name between these two sizes.
+    const rest = 13 * 1.18, floating = 13 / .75;
+    final size = DefaultTextStyle.of(context).style.fontSize ?? rest;
+    final t = ((size - rest) / (floating - rest)).clamp(0.0, 1.0);
+    final still = area ? -11.0 : -1.0;
+    return Transform.translate(
+      offset: Offset(0, still + (-6 - still) * t),
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+  }
+}
+
+/// The blocks of a form, one rhythm in every window: 20 between two blocks,
+/// a heading or a [Near] close to what it belongs to. A block that shows
+/// nothing for now takes no room.
+class FormStack extends MultiChildRenderObjectWidget {
+  FormStack({super.key, required super.children})
+    : _kinds = [for (final c in children) _kind(c)];
+
+  static FormBlock _kind(Widget w) => switch (w) {
+    FormLabel() => FormBlock.label,
+    FormBlocks(:final formBlock) => formBlock,
+    FormStack() => FormBlock.plain,
+    Near(:final child) =>
+      _kind(child) == FormBlock.chips ? FormBlock.nearChips : FormBlock.near,
+    Wrap(:final children) || ChipLines(:final children) =>
+      children.any(
+            (c) => c is Choice || c is RawChip || c is InputChip || c is Bleed,
+          )
+          ? FormBlock.chips
+          : FormBlock.plain,
+    Bleed(:final child?) => _kind(child),
+    _ => FormBlock.plain,
+  };
+
+  final List<FormBlock> _kinds;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _FormStackBox(_kinds);
+
+  @override
+  void updateRenderObject(BuildContext context, _FormStackBox renderObject) =>
+      renderObject.kinds = _kinds;
+}
+
+/// What a block of a [FormStack] is, for the room round it.
+enum FormBlock {
+  plain,
+  label,
+  near,
+
+  /// Chips have 4 px of tap area over and under what one sees.
+  chips,
+  nearChips,
+
+  /// A heading and its chips in one block.
+  labelledChips;
+
+  bool get _loose => this == chips || this == nearChips;
+
+  /// The room between two blocks that are both shown.
+  static double between(FormBlock above, FormBlock below) =>
+      (above == label
+          ? 10.0
+          : below == near || below == nearChips
+          ? 8.0
+          : 20.0) -
+      (above._loose || above == labelledChips ? 4 : 0) -
+      (below._loose ? 4 : 0);
+}
+
+/// A widget that knows which kind of block it makes.
+abstract interface class FormBlocks {
+  FormBlock get formBlock;
+}
+
+/// A block of a [FormStack] that goes with the one above it.
+class Near extends StatelessWidget {
+  const Near({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class _FormStackData extends ContainerBoxParentData<RenderBox> {}
+
+class _FormStackBox extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FormStackData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FormStackData> {
+  _FormStackBox(this._kinds);
+
+  List<FormBlock> _kinds;
+  set kinds(List<FormBlock> v) {
+    if (listEquals(v, _kinds)) return;
+    _kinds = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FormStackData) {
+      child.parentData = _FormStackData();
+    }
+  }
+
+  double _run(
+    double Function(RenderBox child) height, [
+    void Function(RenderBox child, double y)? place,
+  ]) {
+    // Chips have their tap area over and under what one sees.
+    var y = _kinds.isNotEmpty && _kinds.first._loose ? -4.0 : 0.0;
+    var i = 0;
+    FormBlock? above;
+    for (var c = firstChild; c != null; c = childAfter(c), i++) {
+      final h = height(c);
+      if (h > 0) {
+        if (above != null) y += FormBlock.between(above, _kinds[i]);
+        above = _kinds[i];
+      }
+      place?.call(c, y);
+      y += h;
+    }
+    // What follows the form stands under the chips one sees.
+    return above != null && above._loose ? y - 4 : y;
+  }
+
+  @override
+  void performLayout() {
+    final w = constraints.maxWidth;
+    final inner = BoxConstraints.tightFor(width: w);
+    final h = _run((c) {
+      c.layout(inner, parentUsesSize: true);
+      return c.size.height;
+    }, (c, y) => (c.parentData! as _FormStackData).offset = Offset(0, y));
+    size = constraints.constrain(Size(w, h));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final w = constraints.maxWidth;
+    final inner = BoxConstraints.tightFor(width: w);
+    return constraints.constrain(
+      Size(w, _run((c) => c.getDryLayout(inner).height)),
+    );
+  }
+
+  double _widest(double Function(RenderBox c) of) {
+    var w = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      w = math.max(w, of(c));
+    }
+    return w;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _widest((c) => c.getMinIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _widest((c) => c.getMaxIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _run((c) => c.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _run((c) => c.getMaxIntrinsicHeight(width));
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// A switch of a form in its own white box, as in Apple's Settings.
@@ -1087,20 +1549,21 @@ class SwitchBox extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: SwitchRow(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
-            vertical: Space.sm,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
+          minHeight: 56,
           value: value,
           onChanged: onChanged,
           secondary: icon == null ? null : Icon(icon, color: Palette.text),
           title: Text(
             title,
-            style: text.titleMedium?.copyWith(fontSize: 15, height: 1.35),
+            style: text.titleMedium?.copyWith(
+              fontSize: 15,
+              height: readLine(context),
+            ),
           ),
           subtitle: subtitle == null
               ? null
-              : Text(subtitle!, style: text.bodySmall),
+              : Text(subtitle!, style: text.bodySmall?.copyWith(height: 1.67)),
         ),
       ),
     );
@@ -1117,7 +1580,9 @@ class SwitchRow extends StatelessWidget {
     this.subtitle,
     this.secondary,
     this.padding = const EdgeInsets.symmetric(vertical: Space.sm),
+    this.minHeight = 52,
   });
+  final double minHeight;
   final bool value;
   final ValueChanged<bool>? onChanged;
   final Widget title;
@@ -1138,7 +1603,7 @@ class SwitchRow extends StatelessWidget {
                 onChanged!(!value);
               },
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: padding,
             child: Row(
@@ -1177,7 +1642,7 @@ class AppSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final time = still ? Duration.zero : const Duration(milliseconds: 240);
+    final time = still ? Duration.zero : const Duration(milliseconds: 280);
     return Opacity(
       opacity: enabled ? 1 : .45,
       child: AnimatedContainer(
@@ -1191,7 +1656,7 @@ class AppSwitch extends StatelessWidget {
         ),
         child: AnimatedAlign(
           duration: time,
-          curve: Curves.easeOutCubic,
+          curve: Motion.glide,
           alignment: value
               ? AlignmentDirectional.centerEnd
               : AlignmentDirectional.centerStart,
@@ -1302,22 +1767,25 @@ class ActionRow extends StatelessWidget {
 
 /// A date or a time one can change, in its grey pill (Apple's Calendar).
 class ValuePill extends StatelessWidget {
-  const ValuePill(this.value, {super.key});
+  const ValuePill(this.value, {super.key, this.color});
   final String value;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 36,
+    height: isPhoneWidth(context) ? 32 : (isRoomyScreen(context) ? 36.5 : 34),
     alignment: Alignment.center,
-    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+    padding: EdgeInsets.symmetric(horizontal: isPhoneWidth(context) ? 11 : 13),
     decoration: BoxDecoration(
-      color: Palette.fill,
-      borderRadius: BorderRadius.circular(Radii.chip),
+      color: Palette.innerHigh,
+      borderRadius: BorderRadius.circular(99),
     ),
     child: Text(
       value,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w500,
+        fontSize: isPhoneWidth(context) ? 15 : 16,
+        fontWeight: FontWeight.w400,
+        color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     ),
@@ -1327,13 +1795,17 @@ class ValuePill extends StatelessWidget {
 /// The name over a field or a row of choices of a form, set in like the
 /// words inside the box below it.
 class FormLabel extends StatelessWidget {
-  const FormLabel(this.label, {super.key});
+  const FormLabel(this.label, {super.key, this.count, this.group = false});
   final String label;
+  final int? count;
+
+  /// Over a list or several blocks, a little closer than over one field.
+  final bool group;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: Space.m),
-    child: BoxLabel(label),
+    padding: EdgeInsets.fromLTRB(Space.m, 0, Space.m, group ? 0 : 1.2),
+    child: BoxLabel(label, count: count),
   );
 }
 

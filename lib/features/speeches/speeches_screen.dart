@@ -8,7 +8,6 @@ import '../../core/office_text.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -47,7 +46,7 @@ class _Column extends StatelessWidget {
                   padding: EdgeInsets.only(
                     top: i == 0 ? 0 : sectionGap(context),
                   ),
-                  child: Reveal(index: i, child: c),
+                  child: c,
                 ),
             ],
           ),
@@ -76,6 +75,7 @@ class SpeechesScreen extends ConsumerWidget {
           if (offices.isEmpty)
             EmptyState(
               roomy: true,
+              deep: true,
               icon: AppIcons.microphoneStage,
               message: l.speechesNone,
             ),
@@ -139,6 +139,7 @@ class _OfficeSpeeches extends ConsumerWidget {
         else if (all.isEmpty)
           EmptyState(
             roomy: true,
+            deep: true,
             icon: AppIcons.microphoneStage,
             message: l.speechesNone,
           )
@@ -216,7 +217,9 @@ class _ByDay extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, d) in days.keys.indexed) ...[
+        for (final (i, (d, runs)) in [
+          for (final d in days.keys) (d, _runs(days[d]!)),
+        ].indexed) ...[
           EventDay(day: d, first: i == 0),
           // The day's box, one line an event.
           Container(
@@ -225,12 +228,18 @@ class _ByDay extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (n, run) in _runs(days[d]!).indexed)
+                for (final (n, run) in runs.indexed)
                   Hairline(
                     shown: n > 0,
                     child: run.first.isBusyOnly
-                        ? BusyRow(events: run)
+                        ? BusyRow(
+                            events: run,
+                            over: n > 0,
+                            under: n < runs.length - 1,
+                          )
                         : EventRow(
+                            over: n > 0,
+                            under: n < runs.length - 1,
                             event: run.first,
                             speech: speechOf[run.first.id],
                             speechKnown: speechKnown,
@@ -306,7 +315,11 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
           else if (async != null && !async.hasValue)
             const SkeletonList(count: 4, height: 96)
           else if (events.isEmpty)
-            EmptyState(icon: AppIcons.calendarBlank, message: l.programmeEmpty)
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.calendarBlank,
+              message: l.programmeEmpty,
+            )
           else
             BoxSection(
               heading: SectionHeading(

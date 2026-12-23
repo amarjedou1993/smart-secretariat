@@ -73,9 +73,11 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
     final tools = [
       SizedBox(
         width: phone
-            ? 200
+            ? 192
             : low
             ? 300
+            : isRoomyScreen(context)
+            ? 229
             : 212,
         child: Segmented<int>(
           segments: [
@@ -181,7 +183,11 @@ class _People extends ConsumerWidget {
         icon: AppIconsFill.usersThree,
       ),
       child: people.isEmpty
-          ? EmptyState(icon: AppIcons.usersThree, message: l.noResults)
+          ? EmptyState(
+              roomy: true,
+              icon: AppIcons.usersThree,
+              message: l.noResults,
+            )
           : ShowMore<Person>(
               key: ValueKey(query),
               items: people,
@@ -193,15 +199,15 @@ class _People extends ConsumerWidget {
                   child: Opacity(
                     opacity: p.active ? 1 : .55,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Space.m,
-                        vertical: Space.sm,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: wide ? 17 : 13,
+                        vertical: 11 - arabicWide(context, .5),
                       ),
                       child: Row(
                         children: [
                           GoldAvatar(
                             initials: p.initials,
-                            size: 40,
+                            size: 44,
                             photo: photoProvider(p.photoUrl),
                           ),
                           const SizedBox(width: Space.sm),
@@ -220,8 +226,17 @@ class _People extends ConsumerWidget {
                                   ar ? p.titleAr : p.titleFr,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall,
+                                  style: text.bodySmall?.copyWith(height: 1.4),
                                 ),
+                                if (full)
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      top: lineDrift(context, [
+                                        (15, readLine(context)),
+                                        (13, 1.4),
+                                      ]),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
@@ -237,20 +252,26 @@ class _People extends ConsumerWidget {
                               const SizedBox(width: Space.m),
                               SizedBox(
                                 width: width,
-                                child: Text(
-                                  word ?? '',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall,
+                                child: Seat(
+                                  big: 1.5,
+                                  child: Text(
+                                    word ?? '',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodySmall,
+                                  ),
                                 ),
                               ),
                             ],
                           ],
-                          const SizedBox(width: Space.sm),
-                          Icon(
-                            AppIcons.pencilSimple,
-                            size: 18,
-                            color: Palette.muted,
+                          const SizedBox(width: Space.m),
+                          SizedBox(
+                            width: 20,
+                            child: Icon(
+                              AppIcons.pencilSimple,
+                              size: 18,
+                              color: Palette.muted,
+                            ),
                           ),
                         ],
                       ),
@@ -270,6 +291,7 @@ class _Categories extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final phone = isPhoneWidth(context);
     final cats =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final people = ref.watch(_allPeopleProvider).value ?? const <Person>[];
@@ -282,22 +304,24 @@ class _Categories extends ConsumerWidget {
         icon: AppIconsFill.tag,
       ),
       child: RowGrid(
+        columns: 1,
         children: [
           for (final (i, c) in cats.indexed)
             InkWell(
               onTap: () => _showCategoryEditor(context, ref, c, c.order),
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  Space.m,
-                  Space.s,
-                  Space.s,
-                  Space.s,
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  17,
+                  phone ? 10 : 8.2,
+                  9,
+                  phone ? 10 : 8,
                 ),
                 child: Row(
+                  spacing: 2,
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: _CategoryWords(
+                        phone: phone,
                         children: [
                           Text(
                             c.nameFr,
@@ -329,6 +353,31 @@ class _Categories extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The two names and the count: one under the other on a phone, side by side
+/// where there is room.
+class _CategoryWords extends StatelessWidget {
+  const _CategoryWords({required this.phone, required this.children});
+  final bool phone;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => phone
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2.3,
+          children: children,
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          spacing: 14,
+          children: [
+            for (final (i, w) in children.indexed)
+              i == children.length - 1 ? w : Flexible(child: w),
+          ],
+        );
 }
 
 /// One « … » for the four actions, as in Apple's lists.
@@ -368,7 +417,6 @@ class _CategoryMenu extends ConsumerWidget {
     }
 
     return AppMenu(
-      width: 240,
       items: [
         AppMenuItem(
           label: l.edit,
@@ -400,7 +448,7 @@ class _CategoryMenu extends ConsumerWidget {
       builder: (context, toggle) => IconButton(
         tooltip: l.moreActions,
         onPressed: toggle,
-        icon: Icon(AppIcons.dotsThree, color: Palette.text),
+        icon: Icon(AppIcons.dotsThree, color: Palette.muted),
       ),
     );
   }
@@ -550,7 +598,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
       child: FormDialog(
         title: widget.person == null ? l.addPerson : l.editPerson,
         icon: widget.person == null ? AppIcons.userPlus : AppIcons.pencilSimple,
-        maxWidth: 620,
+        maxWidth: 560,
         actions: [
           PillButton(
             label: l.cancel,
@@ -560,17 +608,16 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
           PillButton(
             label: l.save,
             icon: const Icon(AppIcons.check, size: 18),
+            busy: _busy,
             onPressed: _busy ? null : _save,
           ),
         ],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+        child: FormStack(
           children: [
             // Portrait and buttons on one line; two buttons go under it on
             // a phone.
             Wrap(
-              spacing: Space.m,
+              spacing: 18,
               runSpacing: Space.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -582,12 +629,13 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                       shape: BoxShape.circle,
                       color: Palette.innerHigh,
                     ),
-                    child: Icon(AppIcons.user, size: 34, color: Palette.text),
+                    child: Icon(AppIcons.user, size: 41, color: Palette.text),
                   )
                 else
                   GoldAvatar(
                     initials: initials,
                     size: 96,
+                    letters: 26,
                     photo: photoProvider(_photo),
                   ),
                 Wrap(
@@ -611,18 +659,18 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               ],
             ),
             if (_photoError != null) ...[
-              const SizedBox(height: Space.s),
               Text(
                 _photoError!(l),
                 style: text.bodySmall?.copyWith(color: Palette.alert),
               ),
             ],
-            const SizedBox(height: Space.l),
             FieldGroup(
               children: [
                 TextFormField(
                   controller: _name,
-                  decoration: InputDecoration(labelText: l.fullNameLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.fullNameLabel),
+                  ),
                   validator: need(l.errFullName),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -644,18 +692,21 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                   ),
                 TextFormField(
                   controller: _titleFr,
-                  decoration: InputDecoration(labelText: l.titleFrLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.titleFrLabel),
+                  ),
                   validator: need(l.errTitleFr),
                 ),
                 TextFormField(
                   controller: _titleAr,
                   textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(labelText: l.titleArLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.titleArLabel),
+                  ),
                   validator: need(l.errTitleAr),
                 ),
               ],
             ),
-            const SizedBox(height: Space.m),
             FieldGroup(
               children: [
                 AppSelect<String?>(
@@ -688,12 +739,14 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 ),
                 TextFormField(
                   controller: _office,
-                  decoration: InputDecoration(labelText: l.officeLabel),
+                  decoration: InputDecoration(label: FieldLabel(l.officeLabel)),
                 ),
                 TextFormField(
                   controller: _extension,
                   keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(labelText: l.extensionLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.extensionLabel),
+                  ),
                 ),
               ],
             ),
@@ -745,7 +798,7 @@ Future<void> _showCategoryEditor(
         child: FormDialog(
           title: cat == null ? l.addCategory : l.editCategory,
           icon: AppIcons.squaresFour,
-          maxWidth: 480,
+          maxWidth: 460,
           actions: [
             PillButton(
               label: l.cancel,
@@ -773,21 +826,23 @@ Future<void> _showCategoryEditor(
               },
             ),
           ],
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: FormStack(
             children: [
               FieldGroup(
                 children: [
                   TextFormField(
                     controller: fr,
-                    decoration: InputDecoration(labelText: l.nameFrLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.nameFrLabel),
+                    ),
                     validator: need(l.errNameFr),
                   ),
                   TextFormField(
                     controller: arName,
                     textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: l.nameArLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.nameArLabel),
+                    ),
                     validator: need(l.errNameAr),
                   ),
                 ],

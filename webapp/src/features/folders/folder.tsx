@@ -16,7 +16,7 @@ import {
 import { useState } from 'react';
 import { useNow } from '../../app/clock';
 import { useSession, useUser } from '../../app/session';
-import { useHead } from '../../app/words';
+import { useHead, useOfficeName } from '../../app/words';
 import { type FolderPriority, isFolderLate, isFolderWanted, type SignFolder } from '../../data/models';
 import { isPrincipal } from '../../data/roles';
 import { useI18n } from '../../i18n';
@@ -134,6 +134,7 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
   const { api, office } = useSession();
   const user = useUser();
   const head = useHead();
+  const officeName = useOfficeName();
   const act = useAct();
   const decide = useDecideFolder();
   const [asking, setAsking] = useState<'return' | 'edit' | null>(null);
@@ -144,7 +145,7 @@ export function FolderDetail({ folder: f, onDone }: { folder: SignFolder; onDone
     if ((await work()) !== false) onDone?.();
   };
   const path: [Icon, string, Date | null | undefined][] = [
-    [TrayIcon, t('folderEvReceived', { name: f.receivedBy }), f.receivedAt],
+    [TrayIcon, t('folderEvReceived', { name: officeName(f.receivedBy) }), f.receivedAt],
     [SealCheckIcon, t('folderEvVisaed', { name: f.visaBy ?? '' }), f.visaAt],
     [HandArrowUpIcon, t('folderEvWanted', { head }), f.wantedAt],
     [CheckIcon, t('folderEvBrought', { head }), f.broughtAt],

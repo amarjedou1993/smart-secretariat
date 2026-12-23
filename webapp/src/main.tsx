@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { fakeMedia, webRtcMedia } from './lib/callMedia';
+import { watchScrollbars } from './lib/scrollbars';
 import './styles/app.css';
 import './styles/pages.css';
 import './styles/features.css';
@@ -9,6 +10,7 @@ import './styles/sizes.css';
 import './styles/layers.css';
 import './styles/office.css';
 
+watchScrollbars();
 const root = createRoot(document.getElementById('root')!);
 
 // Each build carries only its own data source: the demo never holds a server

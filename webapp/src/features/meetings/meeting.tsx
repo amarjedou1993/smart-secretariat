@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import type { Icon } from '../../ui/glyph';
 import {
   BuildingsIcon,
@@ -271,8 +272,8 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
         <FactBox title={t('agendaSection')}>
           <ol className="points">
             {points.map((p, i) => (
-              <li key={i} dir="auto">
-                {p}
+              <li key={i}>
+                <bdi>{p}</bdi>
               </li>
             ))}
           </ol>
@@ -313,7 +314,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
                   <Portrait name={g.name} />
                   <div>
                     <b dir="auto">{g.name}</b>
-                    <small dir="auto">{[g.title, g.phone].filter(Boolean).join(' · ')}</small>
+                    <small dir="auto">{facts([g.title, g.phone])}</small>
                   </div>
                 </div>
               </li>
@@ -331,13 +332,11 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
                   <div>
                     <p dir="auto">{d.text}</p>
                     <small>
-                      {[
+                      {facts([
                         d.personName,
                         d.dueAt && t('dueOn', { when: dayTime(d.dueAt) }),
                         d.instructionId && t('sentAsInstruction'),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                      ])}
                     </small>
                   </div>
                   {editable && (

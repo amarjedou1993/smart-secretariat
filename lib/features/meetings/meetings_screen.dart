@@ -16,8 +16,8 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/split.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
+import '../../core/widgets/pickers.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/refusal.dart';
@@ -110,12 +110,9 @@ class MeetingsScreen extends ConsumerWidget {
           pageSize: 6,
           builder: (context, m, i) => GroupedItem(
             index: i,
-            child: Reveal(
-              index: i,
-              child: SplitSelectable(
-                id: m.id,
-                child: MeetingCard(meeting: m),
-              ),
+            child: SplitSelectable(
+              id: m.id,
+              child: MeetingCard(meeting: m),
             ),
           ),
         ),
@@ -237,7 +234,7 @@ class MeetingCard extends ConsumerWidget {
         ? Pill(
             label: l.meetingClosed,
             icon: AppIcons.sealCheck,
-            color: Palette.muted,
+            color: Palette.accent,
           )
         : null;
 
@@ -255,10 +252,11 @@ class MeetingCard extends ConsumerWidget {
           boxShadow: Elevation.card,
         ),
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: isInnerBox(context) || isPhoneWidth(context) ? 17 : 21,
-        vertical: isInnerBox(context) || isPhoneWidth(context) ? 16 : 21,
-      ),
+      padding: isPhoneWidth(context)
+          ? const EdgeInsets.fromLTRB(17, 16, 17, 13.5)
+          : isInnerBox(context)
+          ? EdgeInsets.fromLTRB(17, 16, 17, mine ? 16.4 : 14)
+          : const EdgeInsets.symmetric(horizontal: 21, vertical: 21),
       child: Opacity(
         opacity: m.cancelled ? .7 : 1,
         child: Column(
@@ -288,34 +286,51 @@ class MeetingCard extends ConsumerWidget {
                               const UrgentPill(),
                           ],
                         ),
-                        const SizedBox(height: Space.s),
                       ],
-                      NameText(
-                        m.title,
-                        maxLines: 2,
-                        style: text.titleLarge?.copyWith(
-                          fontSize: cardTitleSize(context),
-                          fontWeight: Weights.name,
-                          height: 1.35,
-                          decoration: m.cancelled
-                              ? TextDecoration.lineThrough
-                              : null,
+                      Seat(
+                        phone: arabicAir(context, 1.6),
+                        upright: 1.4,
+                        big: .4,
+                        child: NameText(
+                          m.title,
+                          maxLines: 2,
+                          style: text.titleLarge?.copyWith(
+                            fontSize: cardTitleSize(context),
+                            fontWeight: Weights.name,
+                            height: isPhoneWidth(context)
+                                ? headLine(context, 1.304)
+                                : cardTitleHeight(context),
+                            decoration: m.cancelled
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
                         ),
                       ),
-                      const Padding(padding: EdgeInsets.only(top: 3)),
-                      Text(
-                        hmRange(context, m.start, m.end),
-                        style: text.bodySmall?.copyWith(height: 1.5),
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: isPhoneWidth(context) ? 3.6 : 3,
+                        ),
                       ),
-                      if (m.location != null)
-                        NameText(
-                          m.location!,
-                          maxLines: 1,
+                      Seat(
+                        big: -1.2,
+                        child: Text(
+                          hmRange(context, m.start, m.end),
                           style: text.bodySmall?.copyWith(height: 1.5),
                         ),
+                      ),
+                      if (m.location != null)
+                        Seat(
+                          big: -1.4,
+                          child: NameText(
+                            m.location!,
+                            maxLines: 1,
+                            style: text.bodySmall?.copyWith(height: 1.5),
+                          ),
+                        ),
                       if (m.organIds.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.zero,
+                        Seat(
+                          upright: -.8,
+                          big: -1.9,
                           child: Row(
                             children: [
                               Icon(
@@ -350,7 +365,13 @@ class MeetingCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: Space.m),
+            Padding(
+              padding: EdgeInsets.only(
+                top: isPhoneWidth(context)
+                    ? 15 - arabicAir(context, 1.3)
+                    : 12.7,
+              ),
+            ),
             Row(
               children: [
                 Expanded(
@@ -361,8 +382,13 @@ class MeetingCard extends ConsumerWidget {
               ],
             ),
             if (mine && me != null && !over && !m.cancelled) ...[
-              const SizedBox(height: Space.m),
-              AnswerBar(meeting: m, me: me),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: isPhoneWidth(context) ? 14.6 : 14,
+                  bottom: isPhoneWidth(context) ? 2.4 : 0,
+                ),
+                child: AnswerBar(meeting: m, me: me),
+              ),
             ],
           ],
         ),
@@ -385,7 +411,8 @@ class _Faces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = isPhoneWidth(context) ? 28.0 : 32.0;
+    // A white ring of 2 round each photo, over the one before.
+    const size = 32.0;
     final shown = meeting.invitees.take(6).toList();
     final more = meeting.invitees.length - shown.length;
     return SizedBox(
@@ -394,16 +421,23 @@ class _Faces extends StatelessWidget {
         children: [
           for (var i = 0; i < shown.length; i++)
             PositionedDirectional(
-              start: i * 21,
+              start: i * (size - 11) - 2,
               child: _Face(
                 size: size,
                 invitee: shown[i],
                 person: people[shown[i].personId],
               ),
             ),
+          // The dots over every photo, never hidden by the next one.
+          for (var i = 0; i < shown.length; i++)
+            PositionedDirectional(
+              start: i * (size - 11) + size - 13,
+              bottom: 0,
+              child: _AnswerDot(shown[i].response),
+            ),
           if (more > 0)
             PositionedDirectional(
-              start: shown.length * 21 + 14,
+              start: shown.length * (size - 11) + 19,
               top: size / 2 - 9,
               child: Text(
                 '+$more',
@@ -416,6 +450,23 @@ class _Faces extends StatelessWidget {
   }
 }
 
+/// The answer of one person, as a dot on their photo.
+class _AnswerDot extends StatelessWidget {
+  const _AnswerDot(this.response);
+  final MeetingResponse response;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 11,
+    height: 11,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: responseColor(response),
+      border: Border.all(color: Palette.surfaceLow, width: 2),
+    ),
+  );
+}
+
 class _Face extends StatelessWidget {
   const _Face({required this.invitee, required this.person, this.size = 32});
   final MeetingInvitee invitee;
@@ -423,39 +474,20 @@ class _Face extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Palette.surfaceLow,
-        ),
-        padding: const EdgeInsets.all(2),
-        child: GoldAvatar(
-          initials: person?.initials ?? invitee.name.characters.first,
-          size: size - 4,
-          photo: photoProvider(person?.photoUrl),
-        ),
-      ),
-      PositionedDirectional(
-        end: 0,
-        bottom: 0,
-        child: Container(
-          width: 11,
-          height: 11,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: responseColor(invitee.response),
-            border: Border.all(color: Palette.surfaceLow, width: 2),
-          ),
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Palette.surfaceLow,
+    ),
+    padding: const EdgeInsets.all(2),
+    child: GoldAvatar(
+      initials: person?.initials ?? invitee.name.characters.first,
+      size: size - 4,
+      photo: photoProvider(person?.photoUrl),
+    ),
   );
 }
 
-/// "3 ✓  1 ✕  1 ⇄" in one quiet line.
 class _Tally extends StatelessWidget {
   const _Tally({required this.meeting});
   final Meeting meeting;
@@ -483,9 +515,21 @@ class _Tally extends StatelessWidget {
                   children: [
                     Icon(responseIcon(r), size: 16, color: responseColor(r)),
                     const Padding(padding: EdgeInsetsDirectional.only(end: 5)),
-                    Text(
-                      '${meeting.count(r)}',
-                      style: text.labelLarge?.copyWith(color: responseColor(r)),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        bottom: isPhoneWidth(context) ? 3 : 0,
+                      ),
+                      child: Seat(
+                        upright: 1.4,
+                        big: 1.6,
+                        child: Text(
+                          '${meeting.count(r)}',
+                          style: text.labelLarge?.copyWith(
+                            fontSize: isPhoneWidth(context) ? null : 14,
+                            color: responseColor(r),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -527,15 +571,25 @@ class AnswerBar extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l.yourAnswer.toUpperCase(),
-          style: text.labelSmall?.copyWith(
-            color: Palette.accent,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
+        Divider(height: 1, thickness: 1, color: Palette.line),
+        const Padding(padding: EdgeInsets.only(top: 11)),
+        Seat(
+          phone: 1.4,
+          upright: 1.1,
+          big: 2.4,
+          child: Text(
+            l.yourAnswer.toUpperCase(),
+            style: text.labelSmall?.copyWith(
+              color: Palette.accent,
+              fontWeight: FontWeight.w700,
+              fontSize: isPhoneWidth(context) ? 13 : 11,
+              letterSpacing: isArabic(context) ? 0 : 1.2,
+            ),
           ),
         ),
-        const SizedBox(height: Space.s),
+        Padding(
+          padding: EdgeInsets.only(top: isRoomyScreen(context) ? 10.7 : 9),
+        ),
         Row(
           children: [
             for (final r in const [
@@ -587,18 +641,17 @@ class _AnswerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pressable(
-    radius: Radii.button,
+    radius: Radii.chip,
     onTap: onTap,
     semanticLabel: label,
-    // Mockup: the chosen answer in ink, the others plain white; the
-    // colour only marks the chosen answer's icon.
+    // The chosen answer in blue, the others grey, as on the web.
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: Space.s),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.button),
-        color: on ? Palette.ink : Palette.fill,
+        borderRadius: BorderRadius.circular(Radii.chip),
+        color: on ? Palette.ink : Palette.innerHigh,
       ),
       child: Center(
         child: FittedBox(
@@ -634,7 +687,7 @@ Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
   await showDetailSheet<void>(
     context: context,
     title: AppLocalizations.of(context).kindMeeting,
-    maxWidth: 600,
+    maxWidth: 560,
     child: _LiveMeeting(initial: initial),
   );
 }
@@ -661,7 +714,7 @@ class _LiveMeeting extends ConsumerWidget {
 }
 
 /// A line of a meeting's boxes.
-const _line = EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.sm);
+const _line = EdgeInsets.symmetric(horizontal: 17, vertical: 11);
 
 class _MeetingDetails extends ConsumerWidget {
   const _MeetingDetails({required this.meeting});
@@ -683,6 +736,7 @@ class _MeetingDetails extends ConsumerWidget {
     final me = myId == null ? null : m.inviteeOf(myId);
     final live = m.isLive(now);
     final over = m.isOver(now);
+    final started = !m.start.isAfter(now);
     final points = [
       for (final p in (m.agenda ?? '').split('\n'))
         if (p.trim().isNotEmpty) p.trim(),
@@ -720,15 +774,10 @@ class _MeetingDetails extends ConsumerWidget {
                     )
                   : Pill(label: l.meetingClosed, icon: AppIcons.sealCheck),
             ),
-          const SizedBox(height: Space.s),
-          Text(
-            isolate(m.title),
-            style: text.headlineSmall?.copyWith(
-              fontSize: 17,
-              height: 1.35,
-              fontWeight: FontWeight.w600,
-            ),
+          Padding(
+            padding: EdgeInsets.only(top: inDetailPane(context) ? 14 : 22),
           ),
+          DetailTitle(m.title),
           const SizedBox(height: Space.m),
           DetailBox(
             rows: [
@@ -750,7 +799,7 @@ class _MeetingDetails extends ConsumerWidget {
                 DetailFact(
                   label: l.bodiesLabel,
                   value: [for (final o in asked) ar ? o.nameAr : o.nameFr]
-                      .join('\n'),
+                      .join(' · '),
                 ),
             ],
           ),
@@ -758,17 +807,22 @@ class _MeetingDetails extends ConsumerWidget {
             const SizedBox(height: Space.m),
             AnswerBar(meeting: m, me: me),
           ],
-          SpeechBox(event: SharedEvent.ofMeeting(m), top: Space.sm),
+          SpeechBox(event: SharedEvent.ofMeeting(m), top: Space.m),
           if (points.isNotEmpty) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               title: l.agendaSection,
               rows: [
                 for (var i = 0; i < points.length; i++)
                   Padding(
-                    padding: _line,
+                    padding:
+                        _line +
+                        EdgeInsets.only(
+                          bottom: inDetailPane(context) && !isArabic(context)
+                              ? 1.5
+                              : 0,
+                        ),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                           width: 24,
@@ -781,15 +835,19 @@ class _MeetingDetails extends ConsumerWidget {
                           child: Text(
                             '${i + 1}',
                             style: text.labelMedium?.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
                               color: Palette.muted,
                             ),
                           ),
                         ),
-                        const SizedBox(width: Space.sm),
+                        const Padding(
+                          padding: EdgeInsetsDirectional.only(end: 11),
+                        ),
                         Expanded(
                           child: Text(
                             isolate(points[i]),
-                            style: text.bodyMedium,
+                            style: text.bodyMedium?.copyWith(fontSize: 15),
                           ),
                         ),
                       ],
@@ -798,96 +856,138 @@ class _MeetingDetails extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: Space.m),
           DetailBox(
             title: l.participants,
             count: m.invitees.length,
-            indent: Space.m + 48 + Space.sm,
+            indent: 69,
             rows: [
               for (final i in m.invitees)
                 Padding(
                   padding: _line,
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      PersonTap(
-                        person: people[i.personId],
-                        child: _Face(
-                          invitee: i,
-                          person: people[i.personId],
-                          size: 44,
-                        ),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            NameText(
-                              i.name,
-                              maxLines: 2,
-                              style: text.titleMedium,
+                      Row(
+                        children: [
+                          Bleed(
+                            vertical: 4,
+                            start: 4,
+                            end: 4,
+                            child: PersonTap(
+                              person: people[i.personId],
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  GoldAvatar(
+                                    initials:
+                                        people[i.personId]?.initials ??
+                                        initialsOf(i.name),
+                                    size: 40,
+                                    photo: photoProvider(
+                                      people[i.personId]?.photoUrl,
+                                    ),
+                                  ),
+                                  PositionedDirectional(
+                                    end: -2,
+                                    bottom: -2,
+                                    child: _AnswerDot(i.response),
+                                  ),
+                                ],
+                              ),
                             ),
-                            Text(
-                              i.response == MeetingResponse.represented &&
-                                      i.delegate != null
-                                  ? l.representedBy(i.delegate!)
-                                  : (ar ? i.titleAr : i.titleFr),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodySmall,
+                          ),
+                          const SizedBox(width: Space.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                NameText(
+                                  i.name,
+                                  maxLines: 2,
+                                  style: text.titleSmall?.copyWith(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: inDetailPane(context) ? 2 : 0,
+                                  ),
+                                  child: Text(
+                                    i.response == MeetingResponse.represented &&
+                                            i.delegate != null
+                                        ? l.representedBy(i.delegate!)
+                                        : (ar ? i.titleAr : i.titleFr),
+                                    style: text.bodySmall?.copyWith(
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            // Beside the list, the answer goes under the
-                            // name.
-                            if (inDetailPane(context)) ...[
-                              const SizedBox(height: Space.xs),
-                              answer(i),
-                            ],
+                          ),
+                          if (!inDetailPane(context)) ...[
+                            const SizedBox(width: Space.s),
+                            answer(i),
                           ],
-                        ),
+                        ],
                       ),
-                      if (!inDetailPane(context)) ...[
-                        const SizedBox(width: Space.s),
-                        answer(i),
-                      ],
+                      // Beside the list, the answer goes under the name.
+                      if (inDetailPane(context))
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 52,
+                            top: 4,
+                          ),
+                          child: answer(i),
+                        ),
                     ],
                   ),
                 ),
             ],
           ),
           if (m.guests.isNotEmpty) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               title: l.outsideGuests,
               count: m.guests.length,
+              indent: 69,
               rows: [
-                if (manage)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.m,
-                      0,
-                      Space.m,
-                      Space.sm,
-                    ),
-                    child: Text(l.outsideHint, style: text.bodySmall),
-                  ),
-                for (final g in m.guests)
-                  Padding(
-                    padding: _line,
-                    child: GuestRow(guest: g, organ: organMap[g.organId]),
+                for (final (i, g) in m.guests.indexed)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (i == 0)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(17, 13, 17, 6),
+                          child: Text(
+                            l.outsideHint,
+                            style: text.bodySmall?.copyWith(height: 1.4),
+                          ),
+                        ),
+                      Padding(
+                        padding: _line,
+                        child: GuestRow(guest: g, organ: organMap[g.organId]),
+                      ),
+                    ],
                   ),
               ],
             ),
           ],
-          if (!m.cancelled && (manage || m.decisions.isNotEmpty)) ...[
-            const SizedBox(height: Space.sm),
+          if (!m.cancelled && (started || m.decisions.isNotEmpty)) ...[
+            const SizedBox(height: Space.m),
             DetailBox(
               title: l.decisions,
               count: m.decisions.length,
               rows: [
                 if (m.decisions.isEmpty)
                   Padding(
-                    padding: _line,
-                    child: Text(l.noDecisions, style: text.bodySmall),
+                    padding: const EdgeInsets.fromLTRB(17, 13, 17, 7),
+                    child: Text(
+                      l.noDecisions,
+                      style: text.bodySmall?.copyWith(height: 1.4),
+                    ),
                   ),
                 for (final d in m.decisions)
                   _DecisionRow(
@@ -895,26 +995,28 @@ class _MeetingDetails extends ConsumerWidget {
                     decision: d,
                     canEdit: manage && m.closedAt == null,
                   ),
-                if (manage && m.closedAt == null)
-                  _AddRow(
-                    label: l.addDecision,
-                    onTap: () => showDecisionForm(context, m),
-                  ),
               ],
             ),
           ],
           if (manage && !m.cancelled && m.closedAt == null) ...[
-            const SizedBox(height: Space.m),
+            const Padding(padding: EdgeInsets.only(top: 22)),
             StackedButtons([
-              if (live || over)
+              if (started) ...[
+                PillButton(
+                  label: l.addDecision,
+                  icon: const Icon(AppIcons.plus, size: 18),
+                  onPressed: () => showDecisionForm(context, m),
+                ),
                 PillButton(
                   label: l.closeMinutes,
+                  kind: PillKind.outline,
                   icon: const Icon(AppIcons.sealCheck, size: 18),
                   onPressed: () {
                     HapticFeedback.mediumImpact();
                     service.close(m);
                   },
                 ),
+              ],
               if (!over)
                 PillButton(
                   label: l.edit,
@@ -925,21 +1027,24 @@ class _MeetingDetails extends ConsumerWidget {
                     showMeetingEditor(context, existing: m);
                   },
                 ),
-              PillButton(
-                label: l.cancelMeeting,
-                kind: PillKind.danger,
-                onPressed: () async {
-                  final ok = await showAppAlert<bool>(
-                    context: context,
-                    title: l.cancelMeeting,
-                    message: l.cancelMeetingConfirm(m.title),
-                    actions: [
-                      AlertAction(l.cancelMeeting, true, destructive: true),
-                    ],
-                  );
-                  if (ok ?? false) await service.cancel(m);
-                },
-              ),
+              if (!over)
+                PillButton(
+                  label: l.cancelMeeting,
+                  kind: PillKind.danger,
+                  onPressed: () async {
+                    final ok = await showAppAlert<bool>(
+                      context: context,
+                      title: l.cancelMeeting,
+                      message: l.cancelMeetingConfirm(m.title),
+                      actions: [
+                        AlertAction(l.cancelMeeting, true, destructive: true),
+                      ],
+                    );
+                    if (!(ok ?? false)) return;
+                    await service.cancel(m);
+                    if (context.mounted) toast(context, l.meetingCancelled);
+                  },
+                ),
             ]),
           ],
         ],
@@ -949,40 +1054,6 @@ class _MeetingDetails extends ConsumerWidget {
 }
 
 /// « Ajouter… » as the last line of its box, in blue.
-class _AddRow extends StatelessWidget {
-  const _AddRow({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: _line,
-          child: Row(
-            children: [
-              Icon(AppIcons.plus, size: 18, color: Palette.gold),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(color: Palette.gold),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 class _DecisionRow extends ConsumerWidget {
   const _DecisionRow({
     required this.meeting,
@@ -1003,11 +1074,18 @@ class _DecisionRow extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 3, end: 11),
+            child: Icon(AppIcons.check, size: 18, color: Palette.ok),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(isolate(d.text), style: text.bodyMedium),
+                Text(
+                  isolate(d.text),
+                  style: text.bodyMedium?.copyWith(fontSize: 16),
+                ),
                 if (d.personName != null || d.instructionId != null) ...[
                   const SizedBox(height: Space.xs),
                   Wrap(
@@ -1181,7 +1259,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
     return FormDialog(
       title: widget.existing == null ? l.newMeeting : l.editMeeting,
       icon: AppIcons.usersThree,
-      maxWidth: 640,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1191,23 +1269,21 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
         PillButton(
           label: widget.existing == null ? l.convene : l.save,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
+          busy: _busy,
           onPressed: _busy ? null : save,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           TextField(
             controller: _title,
-            autofocus: !isPhoneWidth(context) && widget.existing == null,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: l.meetingTitleLabel,
+              label: FieldLabel(l.meetingTitleLabel),
               hintText: l.meetingTitleHint,
               errorText: _tried && titleMissing ? l.errMeetingTitle : null,
             ),
           ),
-          const SizedBox(height: Space.m),
           // When: one chip opens the date and time picker.
           DateTimeField(
             label: l.meetingWhen,
@@ -1222,9 +1298,7 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
               if (t != null) setState(() => _start = t);
             },
           ),
-          const SizedBox(height: Space.m),
           FormLabel(l.durationLabel),
-          const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
             runSpacing: chipLines(context),
@@ -1238,40 +1312,34 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             ],
           ),
           ProtocolTimeNote(start: _start, minutes: _minutes),
-          const SizedBox(height: Space.l),
           TextField(
             controller: _location,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: l.locationLabel),
+            decoration: InputDecoration(label: FieldLabel(l.locationLabel)),
           ),
-          const SizedBox(height: Space.s),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: chipLines(context),
-            children: [
-              for (final p in places)
-                Choice(
-                  label: p,
-                  selected: _location.text == p,
-                  onSelected: (_) => setState(() => _location.text = p),
-                ),
-            ],
+          Near(
+            child: Wrap(
+              spacing: Space.s,
+              runSpacing: chipLines(context),
+              children: [
+                for (final p in places)
+                  Choice(
+                    label: p,
+                    selected: _location.text == p,
+                    onSelected: (_) => setState(() => _location.text = p),
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: Space.l),
           UrgencyChoice(
             urgent: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
-          const SizedBox(height: Space.l),
-          Row(
-            children: [
-              FormLabel(l.participants),
-              const SizedBox(width: Space.s),
-              if (_to.isNotEmpty)
-                Text('${_to.length}', style: text.labelMedium),
-            ],
+          FormLabel(
+            l.participants,
+            group: true,
+            count: _to.isEmpty ? null : _to.length,
           ),
-          const SizedBox(height: Space.s),
           PeoplePick(
             people: people,
             selected: _to,
@@ -1280,84 +1348,89 @@ class _MeetingEditorState extends ConsumerState<_MeetingEditor> {
             ),
           ),
           if (_tried && nobody) ...[
-            const SizedBox(height: Space.s),
             Text(
               l.errMeetingInvitees,
               style: text.bodySmall?.copyWith(color: Palette.alert),
             ),
           ],
           if (organs.isNotEmpty) ...[
-            const SizedBox(height: Space.l),
-            FormLabel(l.bodiesLabel),
-            const SizedBox(height: Space.s),
+            FormLabel(l.bodiesLabel, group: true),
             OrgansPick(
               organs: organs,
               selected: _organIds,
               onToggle: _toggleOrgan,
             ),
           ],
-          const SizedBox(height: Space.l),
-          DetailBox(
-            title: l.outsideGuests,
-            indent: 68,
-            rows: [
-              for (final g in _guests)
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    Space.m,
-                    Space.s,
-                    Space.xs,
-                    Space.s,
+          FormLabel(l.outsideGuests, group: true),
+          Text(
+            l.outsideHint,
+            style: text.bodyMedium?.copyWith(
+              fontSize: 14,
+              color: Palette.muted,
+            ),
+          ),
+          Near(
+            child: DetailBox(
+              indent: 69,
+              rows: [
+                for (final g in _guests)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(17, 8, 4, 8),
+                    child: GuestRow(
+                      guest: g,
+                      organ: organMap[g.organId],
+                      onRemove: () => setState(() => _guests.remove(g)),
+                    ),
                   ),
-                  child: GuestRow(
-                    guest: g,
-                    organ: organMap[g.organId],
-                    onRemove: () => setState(() => _guests.remove(g)),
+              ],
+            ),
+          ),
+          Near(
+            child: FieldGroup(
+              children: [
+                TextField(
+                  controller: _guestName,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(label: FieldLabel(l.contactName)),
+                ),
+                TextField(
+                  controller: _guestTitle,
+                  onSubmitted: (_) => _addGuest(),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.contactTitle),
                   ),
                 ),
-            ],
-          ),
-          if (_guests.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              child: BoxLabel(l.outsideGuests),
+              ],
             ),
-          const SizedBox(height: Space.s),
-          FieldGroup(
-            children: [
-              TextField(
-                controller: _guestName,
-                textInputAction: TextInputAction.next,
-                decoration: InputDecoration(labelText: l.contactName),
-              ),
-              TextField(
-                controller: _guestTitle,
-                onSubmitted: (_) => _addGuest(),
-                decoration: InputDecoration(labelText: l.contactTitle),
-              ),
-              _AddRow(label: l.addGuest, onTap: _addGuest),
-            ],
           ),
-          const SizedBox(height: Space.s),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Text(l.outsideHint, style: text.bodySmall),
+          Near(
+            child: ListenableBuilder(
+              listenable: _guestName,
+              builder: (context, _) => _guestName.text.trim().isEmpty
+                  ? const SizedBox.shrink()
+                  : PillButton(
+                      label: l.addGuest,
+                      kind: PillKind.outline,
+                      height: 48,
+                      expand: true,
+                      icon: const Icon(AppIcons.plus, size: 18),
+                      onPressed: _addGuest,
+                    ),
+            ),
           ),
           if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-            const SizedBox(height: Space.l),
             SpeechWantedSwitch(
               value: _speech,
               onChanged: (v) => setState(() => _speech = v),
             ),
           ],
-          const SizedBox(height: Space.l),
           TextField(
             controller: _agenda,
             minLines: 3,
             maxLines: 6,
             decoration: InputDecoration(
-              labelText: l.meetingAgendaLabel,
               alignLabelWithHint: true,
+              label: FieldLabel(l.meetingAgendaLabel, area: true),
             ),
           ),
         ],
@@ -1414,7 +1487,7 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
     return FormDialog(
       title: l.addDecision,
       icon: AppIcons.gavel,
-      maxWidth: 560,
+      maxWidth: 460,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1424,6 +1497,7 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
         PillButton(
           label: l.save,
           icon: const Icon(AppIcons.check, size: 18),
+          busy: _busy,
           onPressed: _busy
               ? null
               : () async {
@@ -1447,78 +1521,61 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
                 },
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
-          FieldGroup(
-            children: [
-              TextField(
-                controller: _text,
-                autofocus: true,
-                minLines: 3,
-                maxLines: 5,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l.decisionText,
-                  errorText: _tried && empty ? l.errDecisionText : null,
-                ),
-              ),
-              AppSelect<String?>(
-                label: l.decisionOwner,
-                initialValue: _personId,
-                options: [
-                  SelectOption(value: null, label: l.noneOption),
-                  for (final p in people)
-                    SelectOption(
-                      value: p.id,
-                      label: p.fullName,
-                      subtitle: ar ? p.titleAr : p.titleFr,
-                      leading: GoldAvatar(
-                        initials: p.initials,
-                        size: 32,
-                        photo: photoProvider(p.photoUrl),
-                      ),
-                    ),
-                ],
-                onChanged: (v) => setState(() => _personId = v),
-              ),
-            ],
+          TextField(
+            controller: _text,
+            minLines: 3,
+            maxLines: 5,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              alignLabelWithHint: true,
+              label: FieldLabel(l.decisionText, area: true),
+              errorText: _tried && empty ? l.errDecisionText : null,
+            ),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            child: person == null
-                ? const SizedBox(width: double.infinity)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: Space.m),
-                      DateTimeField(
-                        label: l.dueDate,
-                        value: _due,
-                        onClear: () => setState(() => _due = null),
-                        onTap: () async {
-                          final now = ref.read(clockProvider)();
-                          final t = await pickDateTime(
-                            context,
-                            initial:
-                                _due ??
-                                DateTime(now.year, now.month, now.day + 7, 12),
-                            first: now,
-                          );
-                          if (t != null) setState(() => _due = t);
-                        },
-                      ),
-                      const SizedBox(height: Space.s),
-                      SwitchBox(
-                        value: _asInstruction,
-                        onChanged: (v) => setState(() => _asInstruction = v),
-                        title: l.sendAsInstruction,
-                        icon: AppIcons.paperPlaneTilt,
-                      ),
-                    ],
+          AppSelect<String?>(
+            label: l.decisionOwner,
+            initialValue: _personId,
+            options: [
+              SelectOption(value: null, label: l.nobodyOption),
+              for (final p in people)
+                SelectOption(
+                  value: p.id,
+                  label: p.fullName,
+                  subtitle: ar ? p.titleAr : p.titleFr,
+                  leading: GoldAvatar(
+                    initials: p.initials,
+                    size: 40,
+                    photo: photoProvider(p.photoUrl),
                   ),
+                ),
+            ],
+            onChanged: (v) => setState(() => _personId = v),
           ),
+          DateTimeField(
+            label: l.dueDate,
+            value: _due,
+            dayOnly: true,
+            onClear: () => setState(() => _due = null),
+            onTap: () async {
+              final now = ref.read(clockProvider)();
+              final t = await pickDueDay(
+                context,
+                title: l.dueDate,
+                initial: _due ?? now,
+                first: now,
+              );
+              if (t != null) setState(() => _due = t);
+            },
+          ),
+          if (person != null &&
+              ref.watch(moduleOnProvider(AppModule.instructions)))
+            SwitchBox(
+              value: _asInstruction,
+              onChanged: (v) => setState(() => _asInstruction = v),
+              title: l.sendAsInstruction,
+            ),
         ],
       ),
     );
@@ -1541,24 +1598,22 @@ class MyMeetings extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20)),
+        Padding(padding: EdgeInsets.only(top: isPhoneWidth(context) ? 13 : 20)),
         HeadingLine(
           SectionHeading(
             label: l.myMeetings,
             count: mine.length,
             tone: BoxTone.people,
-            icon: AppIconsFill.usersThree,
+            icon: AppIconsFill.usersFour,
           ),
         ),
         if (mine.isEmpty)
           EmptyState(icon: AppIcons.usersFour, message: l.noMeetings),
         ShowMore<Meeting>(
           items: mine,
-          pageSize: 3,
-          builder: (context, m, _) => Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: MeetingCard(meeting: m, mine: true),
-          ),
+          pageSize: 4,
+          box: true,
+          builder: (context, m, _) => MeetingCard(meeting: m, mine: true),
         ),
       ],
     );

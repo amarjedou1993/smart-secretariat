@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import type { Icon } from '../ui/glyph';
 import {
   ArmchairIcon,
@@ -262,7 +263,7 @@ function WaitChart({ days, average }: { days: Figures['days']; average: Average 
           visitors: d.visitors,
           wait: span(d.wait),
         })
-      : `${longDay(d.day)} · ${t('perfNoVisitors')}`;
+      : facts([longDay(d.day), t('perfNoVisitors')]);
   const move = (e: React.KeyboardEvent) => {
     const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!dir) return;
@@ -364,16 +365,14 @@ function Directorates({ lines }: { lines: DirectorateLine[] }) {
                 <div>
                   <b>{pick(l.directorate.nameFr, l.directorate.nameAr)}</b>
                   <small>
-                    {[
+                    {facts([
                       t('perfLine', {
                         given: l.given,
                         late: l.lateNow,
                         folders: l.folders,
                       }),
                       l.averageDelay !== null && t('perfLateBy', { time: span(l.averageDelay) }),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    ])}
                   </small>
                 </div>
                 {l.onTimeRate === null ? (

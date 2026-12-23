@@ -72,7 +72,7 @@ export function Timeline({
   const last = Math.max(21, ...shown.map((a) => (sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24)));
   const top = (d: Date) => ((minuteOfDay(d) - first * 60) / 60) * hour;
   const week = days.length > 1;
-  const columns = `${gutter}px repeat(${days.length}, minmax(${week ? 104 : 0}px, 1fr))`;
+  const columns = `${gutter}px repeat(${days.length}, minmax(${week ? 94 : 0}px, 1fr))`;
 
   const firstDay = days[0].getTime();
   const lead = shown.length ? Math.min(...shown.map((a) => minuteOfDay(a.start))) : 9 * 60;

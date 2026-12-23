@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import type { Icon } from '../ui/glyph';
 import {
   CheckCircleIcon,
@@ -143,13 +144,11 @@ function Hero({ brief: b }: { brief: Brief }) {
   const name = t(office === 'sg' ? 'sgAddress' : 'ministerAddress');
   const summary = b.calm
     ? t('briefCalm')
-    : [
+    : facts([
         b.toDecide > 0 && t('briefDecideCount', { count: b.toDecide }),
         b.folders.length > 0 && t('briefSignCount', { count: b.folders.length }),
         b.late.length > 0 && t('briefLateCount', { count: b.late.length }),
-      ]
-        .filter(Boolean)
-        .join(' · ');
+      ]);
   return (
     <section className="hero" aria-label={t('briefOpen')}>
       {!phone && (
@@ -161,7 +160,7 @@ function Hero({ brief: b }: { brief: Brief }) {
         {greeting(i18n, now)}
         {ar ? '،' : ','} {name}
       </h2>
-      <p className="soft">{[dayWords(now), hijri].filter(Boolean).join(' · ')}</p>
+      <p className="soft">{facts([dayWords(now), hijri])}</p>
       {/* The day from 8 to 19: the programme below says the same in words. */}
       <div className="ribbon" aria-hidden>
         <div className="ribbon-line">
@@ -283,7 +282,7 @@ function Programme({ items }: { items: ProgrammeItem[] }) {
                       </b>
                       <small dir="auto">
                         {phone && p.item.urgent && <em className="tone-urgent">{t('urgentPill')} · </em>}
-                        {[phone && live && t('briefNow'), look.name, about].filter(Boolean).join(' · ')}
+                        {facts([phone && live && t('briefNow'), look.name, about])}
                       </small>
                     </span>
                     {!phone && p.item.urgent && <Pill tone="urgent">{t('urgentPill')}</Pill>}
@@ -334,7 +333,10 @@ function Panel({
   hint?: string;
 }) {
   const { t } = useI18n();
-  const phone = usePhone();
+  const small = usePhone();
+  // Two columns beside the side menu leave no room for a pill either.
+  const beside = useMedia('(min-width: 1000px) and (max-width: 1279px)');
+  const phone = small || beside;
   return (
     <section className="part">
       <div className="box-head">
@@ -343,7 +345,7 @@ function Panel({
         </BoxTitle>
         {!!count && !(more && rows.length > 0) && <span className="count">{count}</span>}
         {more && rows.length > 0 && (
-          <Link className="link end" to={more} aria-label={`${t('seeAll')} · ${title}`}>
+          <Link className="link end" to={more} aria-label={facts([t('seeAll'), title])}>
             {t('seeAll')}
             <CaretRightIcon size={14} className="flip" aria-hidden />
           </Link>
@@ -405,7 +407,7 @@ function Folders({ brief: b }: { brief: Brief }) {
         pill:
           f.priority === 'normal' ? undefined : t(f.priority === 'urgent' ? 'folderPriorityUrgent' : 'folderPriorityVeryUrgent'),
         title: f.subject,
-        meta: `${waited(f.receivedAt, now)} · ${pick(f.fromNameFr, f.fromNameAr)}`,
+        meta: facts([waited(f.receivedAt, now), pick(f.fromNameFr, f.fromNameAr)]),
       }))}
     />
   );
@@ -423,7 +425,7 @@ function ToDecide({ brief: b }: { brief: Brief }) {
       tone: (r.urgent ? 'urgent' : 'info') as Tone,
       kind: t(r.kind === 'meeting' ? 'homeKindMeetingRequest' : 'homeKindAudience'),
       title: r.subject,
-      meta: `${r.fromName} · ${waited(r.createdAt, now)}`,
+      meta: facts([r.fromName, waited(r.createdAt, now)]),
     })),
     ...b.toValidate.slice(0, 3).map((i) => ({
       id: i.id,
@@ -441,7 +443,7 @@ function ToDecide({ brief: b }: { brief: Brief }) {
       tone: 'accent' as const,
       kind: t('briefDecisionToAssign'),
       title: decision.text,
-      meta: [decision.personName, meeting.title].filter(Boolean).join(' · '),
+      meta: facts([decision.personName, meeting.title]),
     })),
   ];
   return (
@@ -515,7 +517,7 @@ function Coming() {
         icon: protocolIcon[day.kind],
         tone: protocolTone[day.kind],
         title: title(day),
-        meta: `${away(date).label} · ${longDay(date)}`,
+        meta: facts([away(date).label, longDay(date)]),
       }))}
     />
   );

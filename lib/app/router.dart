@@ -328,40 +328,8 @@ class _Splash extends StatelessWidget {
   );
 }
 
-/// Screen change: the new screen fades in while rising a few pixels, the
-/// way Airbnb moves between tabs. Quick (260 ms) so it never feels slow.
-CustomTransitionPage<void> _page(GoRouterState state, Widget child) =>
-    CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      transitionDuration: const Duration(milliseconds: 260),
-      reverseTransitionDuration: const Duration(milliseconds: 180),
-      transitionsBuilder: (context, animation, secondary, child) {
-        // Reduced motion: a plain cross-fade, no travel.
-        if (MediaQuery.disableAnimationsOf(context)) {
-          return FadeTransition(opacity: animation, child: child);
-        }
-        final t = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        // The page being left fades out under the new one, so the two
-        // never show through each other over the shared frame.
-        return FadeTransition(
-          opacity: ReverseAnimation(
-            CurvedAnimation(parent: secondary, curve: Curves.easeOutCubic),
-          ),
-          child: FadeTransition(
-            opacity: t,
-            child: SlideTransition(
-              position: Tween(
-                begin: const Offset(0, .015),
-                end: Offset.zero,
-              ).animate(t),
-              child: child,
-            ),
-          ),
-        );
-      },
-    );
+/// Screen change: at once, like the web app and an iPhone's tabs. Only the
+/// capsule under the chosen tab glides. A page that is built and faded in the
+/// same frames is what stutters on a modest phone.
+Page<void> _page(GoRouterState state, Widget child) =>
+    NoTransitionPage<void>(key: state.pageKey, child: child);

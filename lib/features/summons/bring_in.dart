@@ -11,12 +11,10 @@ import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
-import '../../core/widgets/modal.dart' show isLowScreen;
+import '../../core/widgets/modal.dart' show isLowScreen, isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../reception/reception_ui.dart' show isArabic;
 import 'summon_ui.dart';
 
 String deskNameOf(AppLocalizations l, Office o) =>
@@ -137,7 +135,14 @@ class _TargetState extends ConsumerState<_Target> {
         ? null
         : ref.watch(presenceProvider).value?[p.id];
     final face = p == null
-        ? IconBadge(AppIcons.desk, size: widget.tall ? 32 : 44)
+        ? IconBadge(
+            AppIcons.desk,
+            size: widget.tall
+                ? 32
+                : isPhoneWidth(context)
+                ? 44
+                : 40,
+          )
         : Stack(
             clipBehavior: Clip.none,
             children: [
@@ -177,6 +182,7 @@ class _TargetState extends ConsumerState<_Target> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall?.copyWith(
+                height: widget.tall ? null : smallLine(context),
                 color: open == null
                     ? Palette.muted
                     : Color.lerp(color, Palette.text, .25),
@@ -209,11 +215,11 @@ class _TargetState extends ConsumerState<_Target> {
       semanticLabel: open == null ? l.bringInPerson(title) : '$title, $status',
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        constraints: const BoxConstraints(minHeight: 72),
+        constraints: BoxConstraints(minHeight: widget.tall ? 72 : 78),
         // Narrow: the action sits in the corner, so that its 48 px fit.
         padding: widget.tall
-            ? const EdgeInsets.symmetric(horizontal: 11, vertical: 12)
-            : const EdgeInsetsDirectional.fromSTEB(15, 14, 10, 14),
+            ? EdgeInsets.fromLTRB(11, 12, 11, isPhoneWidth(context) ? 11.1 : 12)
+            : EdgeInsetsDirectional.fromSTEB(15, 13, 10, 13),
         decoration: cardDecoration(
           context,
           borderColor: open == null ? null : color,

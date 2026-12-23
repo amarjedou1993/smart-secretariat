@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
+import '../../core/widgets/modal.dart' show isPhoneWidth, isRoomyScreen;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ui.dart';
@@ -29,9 +29,6 @@ IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
   AlertStyle.priority => AppIcons.flag,
   _ => AppIcons.user,
 };
-
-bool isArabic(BuildContext context) =>
-    Localizations.localeOf(context).languageCode == 'ar';
 
 /// [detail]: what was typed when « Autre » was chosen.
 String categoryName(
@@ -81,7 +78,15 @@ String statusLabel(AppLocalizations l, Appointment a, DateTime now) =>
 
 /// Coloured label of a visitor category.
 class CategoryPill extends StatelessWidget {
-  const CategoryPill({super.key, required this.category, this.detail});
+  const CategoryPill({
+    super.key,
+    required this.category,
+    this.detail,
+    this.wash = .12,
+  });
+
+  /// How strong its colour is behind the word.
+  final double wash;
   final VisitorCategory? category;
 
   /// Typed for « Autre »: shown instead of the category's name.
@@ -93,6 +98,7 @@ class CategoryPill extends StatelessWidget {
     color: categoryColor(category),
     icon: categoryIcon(category),
     filled: category?.alert == AlertStyle.special,
+    wash: wash,
   );
 }
 
@@ -111,7 +117,7 @@ class CategoryDetailField extends StatelessWidget {
         maxLength: 200,
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(
-          labelText: l.categoryDetailLabel,
+          label: FieldLabel(l.categoryDetailLabel),
           hintText: l.categoryDetailHint,
           counterText: '',
         ),
@@ -144,6 +150,8 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A size up on a big tablet, like the other buttons there.
+    final size = !bare && isRoomyScreen(context) ? 50.0 : 44.0;
     // One node for screen readers: a button named by its tooltip, even
     // when a menu anchor wraps it.
     final button = Semantics(
@@ -161,13 +169,13 @@ class RoundIconButton extends StatelessWidget {
             onTap: onPressed,
             customBorder: const CircleBorder(),
             child: Container(
-              width: 44,
-              height: 44,
+              width: size,
+              height: size,
               margin: const EdgeInsets.all(2),
               decoration: bare ? null : floatDecoration(),
               child: Icon(
                 icon,
-                size: 22,
+                size: 20,
                 color: onPressed == null ? Palette.muted : Palette.text,
               ),
             ),
@@ -181,17 +189,16 @@ class RoundIconButton extends StatelessWidget {
       children: [
         button,
         PositionedDirectional(
-          top: -2,
-          end: -2,
+          top: bare ? -1 : -2,
+          end: bare ? -1 : -2,
           child: Container(
-            constraints: const BoxConstraints(minWidth: 20),
-            height: 20,
+            constraints: const BoxConstraints(minWidth: 18),
+            height: 18,
             padding: const EdgeInsets.symmetric(horizontal: 5),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: Palette.redFill,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Palette.page, width: 2),
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Text(
               '$badge',
@@ -218,12 +225,20 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.onAction,
     this.roomy = false,
+    this.bare = false,
+    this.deep = false,
   });
   final IconData icon;
   final String message;
 
   /// Alone on its page: more air.
   final bool roomy;
+
+  /// On a window, without a white box of its own.
+  final bool bare;
+
+  /// A little more air around the words, on a page without tabs.
+  final bool deep;
 
   /// One optional way out, e.g. « Réessayer ».
   final String? action;
@@ -237,12 +252,19 @@ class EmptyState extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: !roomy
-          ? const EdgeInsets.fromLTRB(20, 34, 20, 38)
+          ? (isPhoneWidth(context)
+                ? EdgeInsets.fromLTRB(20, bare ? 34.2 : 35.6, 20, 38)
+                : EdgeInsets.fromLTRB(20, bare ? 34.1 : 35, 20, 37.8))
           : isPhoneWidth(context)
-          ? const EdgeInsets.fromLTRB(20, 43, 20, 47)
-          : const EdgeInsets.fromLTRB(20, 47, 20, 51),
+          ? EdgeInsets.fromLTRB(20, 43, 20, 47)
+          : EdgeInsets.fromLTRB(
+              20,
+              bare || deep ? 47 : 45.8,
+              20,
+              bare || deep ? 51 : 50,
+            ),
       // Inside a box: no second frame.
-      decoration: cardDecoration(context),
+      decoration: bare ? null : cardDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -260,7 +282,7 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: text.bodyMedium?.copyWith(
                 color: Palette.muted,
-                height: 1.45,
+                height: readLine(context),
               ),
             ),
           ],

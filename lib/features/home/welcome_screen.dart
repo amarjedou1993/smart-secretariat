@@ -20,16 +20,14 @@ import '../../app/reception.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
+import '../../core/widgets/modal.dart' show isPhoneWidth, isRoomyScreen;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_home.dart';
 import '../reception/reception_ui.dart';
 import '../agenda/agenda_screen.dart' show showAppointmentDetails;
-import '../directory/directory_screen.dart' show showPersonDetails;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
 import '../../app/summons.dart';
@@ -37,9 +35,6 @@ import '../reception/availability.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchPeople(),
-);
-final _directoratesProvider = StreamProvider<List<Directorate>>(
-  (ref) => ref.watch(directoryRepositoryProvider).watchDirectorates(),
 );
 final _categoriesProvider = StreamProvider<List<StaffCategory>>(
   (ref) => ref.watch(directoryRepositoryProvider).watchCategories(),
@@ -57,7 +52,6 @@ class WelcomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final user = ref.watch(currentUserProvider).value;
     if (user?.role.onlyMySpace ?? false) return MySpaceScreen();
     if (user?.role.isPrincipal ?? false) return PrincipalHome();
@@ -72,11 +66,6 @@ class WelcomeScreen extends ConsumerWidget {
     final waitingCount = role?.seesVisitors ?? false
         ? ref.watch(waitingVisitsProvider).length
         : null;
-    final directorates = {
-      for (final d
-          in ref.watch(_directoratesProvider).value ?? const <Directorate>[])
-        d.id: d,
-    };
     final people = [
       for (final p in ref.watch(_peopleProvider).value ?? const <Person>[])
         if (p.role != Role.minister) p,
@@ -90,11 +79,11 @@ class WelcomeScreen extends ConsumerWidget {
     final comma = Localizations.localeOf(context).languageCode == 'ar'
         ? '،'
         : ',';
-    // The minister is addressed by title, everyone else by first name.
+    // The minister is addressed by title, everyone else by name.
     final firstName = switch (user?.role) {
       Role.minister => l.ministerAddress,
       Role.secretaryGeneral => l.sgAddress,
-      _ => (user?.displayName ?? '').split(' ').first,
+      _ => user?.displayName ?? '',
     };
 
     final off = ref.watch(modulesOffProvider);
@@ -174,6 +163,15 @@ class WelcomeScreen extends ConsumerWidget {
           '/audiences',
         ),
       if (role?.handlesAudiences ?? false)
+        (AppIconsFill.signature, l.navFolders, l.foldersSubtitle, '/folders'),
+      if (role?.handlesAudiences ?? false)
+        (
+          AppIconsFill.usersFour,
+          l.navMeetings,
+          l.meetingsSubtitle,
+          '/meetings',
+        ),
+      if (role?.handlesAudiences ?? false)
         (
           AppIconsFill.clipboardText,
           l.navInstructions,
@@ -186,20 +184,6 @@ class WelcomeScreen extends ConsumerWidget {
         l.quickDirectoryBody,
         '/directory',
       ),
-      if (canManage)
-        (
-          AppIconsFill.notePencil,
-          l.navManageDirectory,
-          l.quickManageBody,
-          '/admin/directory',
-        ),
-      if (isAdmin)
-        (
-          AppIconsFill.shieldCheck,
-          l.navAccounts,
-          l.quickAccountsBody,
-          '/admin/accounts',
-        ),
     ].where((x) => shown(x.$4)).toList();
 
     final upcoming = role?.seesAgenda ?? false
@@ -226,28 +210,26 @@ class WelcomeScreen extends ConsumerWidget {
             padding: EdgeInsets.only(bottom: pageEndPadding(context)),
             children: [
               if (phone) ...[
-                Reveal(
-                  child: PhoneHomeTop(
-                    greeting: greeting,
-                    name: firstName,
-                    now: now,
-                    initials: user?.initials ?? '',
-                    plain: isAdmin,
-                  ),
+                PhoneHomeTop(
+                  greeting: greeting,
+                  name: firstName,
+                  now: now,
+                  initials: user?.initials ?? '',
+                  plain: isAdmin,
                 ),
                 const SizedBox(height: 20),
               ] else ...[
-                Reveal(
-                  child: _HeroBanner(
-                    greeting: '$greeting$comma $firstName',
-                    now: now,
-                    subtitle: isAdmin ? l.adminHomeSubtitle : null,
-                  ),
+                _HeroBanner(
+                  greeting: '$greeting$comma $firstName',
+                  now: now,
+                  subtitle: isAdmin ? l.adminHomeSubtitle : null,
                 ),
                 SizedBox(
-                  height: isAdmin || MediaQuery.sizeOf(context).width >= 1000
+                  height: !isAdmin
                       ? 24
-                      : 26,
+                      : isRoomyScreen(context)
+                      ? 22.3
+                      : 25.8,
                 ),
               ],
               if (isAdmin)
@@ -257,29 +239,23 @@ class WelcomeScreen extends ConsumerWidget {
                 // subject (Amar's pick, 22 Dec).
                 if (phone) ...[
                   if (upcoming != null) ...[
-                    Reveal(
-                      index: 2,
-                      child: _ProgrammeBox(
-                        items: upcoming,
-                        now: now,
-                        canEdit: role?.canManageAgenda ?? false,
-                      ),
+                    _ProgrammeBox(
+                      items: upcoming,
+                      now: now,
+                      canEdit: role?.canManageAgenda ?? false,
                     ),
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 10)),
                   ],
-                  Reveal(
-                    index: 3,
-                    child: ToneTileRow(
-                      tiles: [
-                        for (final s in stats)
-                          if (_firstTiles.contains(s.$4))
-                            _phoneTile(context, ref, s),
-                      ],
-                    ),
+                  ToneTileRow(
+                    tiles: [
+                      for (final s in stats)
+                        if (_firstTiles.contains(s.$4))
+                          _phoneTile(context, ref, s),
+                    ],
                   ),
                   if (stats.any((s) => s.$4 == '/instructions')) ...[
                     const Padding(padding: EdgeInsets.only(top: 14)),
-                    const Reveal(index: 4, child: _InstructionsBox()),
+                    const _InstructionsBox(),
                   ],
                   if (stats.any((s) => _isOtherTile(s.$4))) ...[
                     const Padding(padding: EdgeInsets.only(top: 14)),
@@ -319,15 +295,12 @@ class WelcomeScreen extends ConsumerWidget {
                                   padding: EdgeInsets.only(left: tileGap),
                                 ),
                               Expanded(
-                                child: Reveal(
-                                  index: 1 + i,
-                                  child: _StatTile(
-                                    icon: stats[i].$1,
-                                    value: stats[i].$2,
-                                    label: stats[i].$3,
-                                    tone: toneOfPage(stats[i].$4),
-                                    onTap: () => context.go(stats[i].$4),
-                                  ),
+                                child: _StatTile(
+                                  icon: stats[i].$1,
+                                  value: stats[i].$2,
+                                  label: stats[i].$3,
+                                  tone: toneOfPage(stats[i].$4),
+                                  onTap: () => context.go(stats[i].$4),
                                 ),
                               ),
                             ],
@@ -348,6 +321,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     child: upcoming.isEmpty
                         ? EmptyState(
+                            roomy: true,
                             icon: AppIcons.sunHorizon,
                             message: l.noMoreToday,
                           )
@@ -355,8 +329,9 @@ class WelcomeScreen extends ConsumerWidget {
                             builder: (context, list) => SizedBox(
                               // The text rows grow with the system text size.
                               height:
-                                  87 +
-                                  MediaQuery.textScalerOf(context).scale(80),
+                                  106 +
+                                  arabicWide(context, 4.7, 4.6) +
+                                  MediaQuery.textScalerOf(context).scale(61),
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 clipBehavior: lookBoxed
@@ -364,15 +339,15 @@ class WelcomeScreen extends ConsumerWidget {
                                     : Clip.none,
                                 itemCount: upcoming.length,
                                 separatorBuilder: (_, _) =>
-                                    const SizedBox(width: Space.m),
+                                    const SizedBox(width: Space.sm),
                                 itemBuilder: (context, i) => SizedBox(
                                   // Wide: three cards share the row, as in the
                                   // mockup; more scroll sideways.
                                   width: phone
                                       ? page.maxWidth * .8
                                       : math.max(
-                                          220,
-                                          (list.maxWidth - 2 * Space.m) / 3,
+                                          250,
+                                          (list.maxWidth - 2 * Space.sm) / 3,
                                         ),
                                   child: _UpcomingCard(
                                     appointment: upcoming[i],
@@ -401,16 +376,15 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     child: LayoutBuilder(
                       builder: (context, box) {
-                        final cols = box.maxWidth >= 1100 ? 4 : 2;
-                        Widget card(int i) => Reveal(
-                          index: 5 + i,
-                          child: _QuickCard(
-                            icon: quick[i].$1,
-                            title: quick[i].$2,
-                            body: quick[i].$3,
-                            tone: toneOfPage(quick[i].$4),
-                            onTap: () => context.go(quick[i].$4),
-                          ),
+                        final cols = MediaQuery.sizeOf(context).width >= 1700
+                            ? 4
+                            : ((box.maxWidth + 10) / 290).floor().clamp(1, 9);
+                        Widget card(int i) => _QuickCard(
+                          icon: quick[i].$1,
+                          title: quick[i].$2,
+                          body: quick[i].$3,
+                          tone: toneOfPage(quick[i].$4),
+                          onTap: () => context.go(quick[i].$4),
                         );
                         // The cards of a row are as tall as its longest.
                         return Column(
@@ -435,78 +409,6 @@ class WelcomeScreen extends ConsumerWidget {
                           ],
                         );
                       },
-                    ),
-                  ),
-                ],
-                if (!phone) ...[
-                  SizedBox(height: sectionGap(context, Space.xl2)),
-                  BoxSection(
-                    heading: _SectionTitle(
-                      tone: BoxTone.people,
-                      icon: AppIconsFill.usersThree,
-                      title: l.recentlyAdded,
-                      action: l.seeAll,
-                      onAction: () => context.go('/directory'),
-                    ),
-                    child: SizedBox(
-                      height: MediaQuery.textScalerOf(context).scale(56) + 80,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: people.length,
-                        itemBuilder: (context, i) {
-                          final p = people[i];
-                          final ar =
-                              Localizations.localeOf(context).languageCode ==
-                              'ar';
-                          return SizedBox(
-                            width: 104,
-                            child: Pressable(
-                              radius: Radii.inner,
-                              semanticLabel: p.fullName,
-                              // Straight to this person's card, not the list.
-                              onTap: () => showPersonDetails(
-                                context,
-                                p,
-                                directorates[p.directorateId],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: Space.xs,
-                                ),
-                                child: Column(
-                                  children: [
-                                    GoldAvatar(
-                                      initials: p.initials,
-                                      photo: photoProvider(p.photoUrl),
-                                      size: 64,
-                                    ),
-                                    const SizedBox(height: Space.s),
-                                    Text(
-                                      isolate(p.fullName),
-                                      maxLines: 2,
-                                      textAlign: TextAlign.center,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.titleSmall?.copyWith(
-                                        height: 1.25,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    Text(
-                                      ar ? p.titleAr : p.titleFr,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodySmall?.copyWith(
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
                     ),
                   ),
                 ],
@@ -551,21 +453,28 @@ class _SectionTitle extends StatelessWidget {
             : quiet
             ? Bleed(
                 vertical: isPhoneWidth(context) ? 4 : 0,
+                end: Space.xs,
                 child: TextButton(
                   onPressed: onAction,
                   style: TextButton.styleFrom(
                     foregroundColor: Palette.link,
                     minimumSize: const Size(48, 48),
                     padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-                    textStyle: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : null),
+                    textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: isPhoneWidth(context) ? 14 : null,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   child: Text(action!),
                 ),
               )
             : Bleed(
                 vertical: isPhoneWidth(context) ? 0 : 6,
-                child: LinkButton(label: action!, onPressed: onAction),
+                end: isPhoneWidth(context) ? 0 : 8,
+                child: Seat(
+                  upright: 1.2,
+                  child: LinkButton(label: action!, onPressed: onAction),
+                ),
               ),
       );
     }
@@ -630,16 +539,19 @@ class _StatTile extends StatelessWidget {
               children: [
                 ToneIcon(icon, tone, size: 32),
                 const Spacer(),
-                CountUp(
-                  value,
-                  style: TextStyle(
-                    fontFamily: Fonts.serif,
-                    fontSize: 38,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.8,
-                    height: 1,
-                    color: Palette.text,
-                    fontFeatures: const [FontFeature.liningFigures()],
+                Seat(
+                  upright: 1.4,
+                  child: Text(
+                    '$value',
+                    style: TextStyle(
+                      fontFamily: Fonts.serif,
+                      fontSize: 38,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.8,
+                      height: 1,
+                      color: Palette.text,
+                      fontFeatures: const [FontFeature.liningFigures()],
+                    ),
                   ),
                 ),
               ],
@@ -651,7 +563,8 @@ class _StatTile extends StatelessWidget {
                 // Room for two lines in every tile, so a long label never
                 // makes one tile taller than its neighbours.
                 Expanded(
-                  child: SizedBox(
+                  child: Container(
+                    margin: const EdgeInsetsDirectional.only(end: 8),
                     height: MediaQuery.textScalerOf(context).scale(36),
                     child: Align(
                       alignment: AlignmentDirectional.bottomStart,
@@ -709,7 +622,7 @@ class _UpcomingCard extends StatelessWidget {
       onTap: onTap,
       semanticLabel: a.visitorName,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
         decoration: boxed(
           context,
           BoxDecoration(
@@ -720,57 +633,70 @@ class _UpcomingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text(
-                  hm(context, a.start),
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    fontFamily: Fonts.sans,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -.6,
-                    height: 1,
-                    color: ongoing ? Palette.alert : Palette.text,
-                    fontFeatures: const [FontFeature.liningFigures()],
-                  ),
-                ),
-                const SizedBox(width: Space.sm),
-                // While it runs, the live pill takes the length's place:
-                // it never shares the row, so it never gets cut.
-                if (ongoing)
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: Pill(
-                        label: l.now,
-                        color: Palette.alert,
-                        filled: true,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 30),
+              child: Row(
+                children: [
+                  Seat(
+                    upright: 1.5,
+                    big: .9,
+                    child: Text(
+                      hm(context, a.start),
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(
+                        fontFamily: Fonts.title,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -.56,
+                        height: 1,
+                        color: ongoing ? BoxTone.agenda.ink : Palette.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                  )
-                else ...[
-                  Expanded(
-                    child: Text(
-                      '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(fontSize: 14),
-                    ),
                   ),
+                  const SizedBox(width: Space.sm),
+                  // While it runs, the live pill takes the length's place:
+                  // it never shares the row, so it never gets cut.
+                  if (ongoing)
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: Pill(
+                          label: l.now,
+                          color: Palette.alert,
+                          filled: true,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    Expanded(
+                      child: Seat(
+                        upright: -.7,
+                        child: Text(
+                          '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(fontSize: 14),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
             const Spacer(),
-            NameText(a.visitorName, style: text.titleLarge),
-            const SizedBox(height: 4),
+            NameText(
+              a.visitorName,
+              style: text.titleLarge?.copyWith(height: readLine(context)),
+            ),
+            const Padding(padding: EdgeInsets.only(top: 2)),
             Text(
               a.organisation ?? a.subject ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall?.copyWith(fontSize: 14),
             ),
-            const Padding(padding: EdgeInsets.only(top: 15)),
+            const Padding(padding: EdgeInsets.only(top: 14)),
             Row(
               children: [
                 if (category != null || !a.kind.isVisit)
@@ -813,19 +739,16 @@ class _QuickCard extends StatelessWidget {
       semanticLabel: title,
       // Ivoire: a calm row tile, the colour only in its small square.
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
-        decoration: boxed(
-          context,
-          BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: Palette.border),
-            color: Palette.card,
-            boxShadow: Elevation.card,
-          ),
+        padding: EdgeInsets.fromLTRB(
+          17,
+          17,
+          17,
+          isRoomyScreen(context) ? 16.1 : 15.5,
         ),
+        decoration: cardDecoration(context, tile: true),
         child: Row(
           children: [
-            ToneIcon(icon, tone, size: 40),
+            ToneIcon(icon, tone, size: 40, iconSize: 20),
             const Padding(padding: EdgeInsets.only(left: 14)),
             Expanded(
               child: Column(
@@ -838,23 +761,29 @@ class _QuickCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium,
                   ),
-                  const SizedBox(height: Space.xs),
+                  const Padding(padding: EdgeInsets.only(top: 1.5)),
                   Text(
                     body,
-                    style: text.bodySmall,
-                    maxLines: 2,
+                    style: text.bodySmall?.copyWith(
+                      height: isArabic(context)
+                          ? smallLine(context)
+                          : isRoomyScreen(context)
+                          ? 1.66
+                          : 1.69,
+                    ),
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: Space.s),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
             Icon(
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft
                   : AppIcons.caretRight,
-              size: 16,
-              color: Palette.muted,
+              size: 18,
+              color: Palette.text,
             ),
           ],
         ),
@@ -899,6 +828,7 @@ class _HeroBanner extends ConsumerWidget {
           children: [
             // The super-admin works for the whole office: no day, no clock.
             if (subtitle == null) ...[
+              if (upright) const Padding(padding: EdgeInsets.only(top: 2.5)),
               Text(
                 date[0].toUpperCase() + date.substring(1),
                 style: text.bodyMedium?.copyWith(
@@ -908,20 +838,24 @@ class _HeroBanner extends ConsumerWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: Space.s),
+              Padding(padding: EdgeInsets.only(top: upright ? 8 : 9.5)),
             ],
             Text(
               greeting,
-              style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: !upright || !wide
-                    ? null
-                    : subtitle == null
-                    ? 40
-                    : 28,
+              style: pageTitle(
+                context,
+                (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: ar ? 1.37 : null,
+                  fontSize: !upright || !wide
+                      ? null
+                      : subtitle == null
+                      ? 40
+                      : 28,
+                ),
               ),
             ),
-            Padding(padding: EdgeInsets.only(top: subtitle != null ? 4 : 18)),
+            Padding(padding: EdgeInsets.only(top: subtitle != null ? 5.5 : 14)),
             if (subtitle != null)
               Text(
                 subtitle!,
@@ -937,7 +871,12 @@ class _HeroBanner extends ConsumerWidget {
         );
         return Padding(
           padding: EdgeInsets.only(
-            top: upright || subtitle != null ? 0 : Space.xl2,
+            top: subtitle != null
+                ? 2
+                : upright
+                ? 0
+                : Space.xl2,
+            bottom: subtitle != null && !upright ? 4 : 0,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -948,20 +887,27 @@ class _HeroBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   // In the middle of the title and its line of help.
-                  if (upright && subtitle != null)
-                    const Padding(padding: EdgeInsets.only(top: 10)),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const HeaderTools(),
-                      if (upright && subtitle == null) ...[
-                        const SizedBox(width: Space.s),
-                        const UserDot(),
+                  if (subtitle != null)
+                    const Padding(padding: EdgeInsets.only(top: 8)),
+                  Bleed(
+                    vertical: subtitle != null
+                        ? 0
+                        : upright
+                        ? 2
+                        : 4,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const HeaderTools(),
+                        if (upright && subtitle == null) ...[
+                          const SizedBox(width: Space.s),
+                          const UserDot(),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                   if (wide && subtitle == null) ...[
-                    const SizedBox(height: Space.sm),
+                    Padding(padding: EdgeInsets.only(top: upright ? 18 : 20)),
                     Text(hhmm, style: _clock(48)),
                   ],
                 ],
@@ -975,10 +921,10 @@ class _HeroBanner extends ConsumerWidget {
 }
 
 TextStyle _clock(double size) => TextStyle(
-  fontFamily: Fonts.sans,
+  fontFamily: Fonts.title,
   fontSize: size,
-  fontWeight: FontWeight.w200,
-  letterSpacing: -.08 * size,
+  fontWeight: FontWeight.w300,
+  letterSpacing: -.081 * size,
   height: 1,
   color: Palette.text,
   fontFeatures: const [
@@ -1021,9 +967,9 @@ class PhoneHomeTop extends ConsumerWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final big = text.displaySmall?.copyWith(
       fontSize: 26,
-      height: 1.15,
+      height: plain && rtl ? 1.45 : 1.15,
       fontWeight: FontWeight.w700,
-      letterSpacing: rtl ? null : -.35,
+      letterSpacing: rtl ? null : -.23,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1040,11 +986,16 @@ class PhoneHomeTop extends ConsumerWidget {
             ),
             const SizedBox(width: Space.s),
             const HeaderTools(),
-            if (!plain) ...[const SizedBox(width: Space.xs), const UserDot()],
+            if (!plain) ...[const SizedBox(width: Space.s), const UserDot()],
           ],
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(Space.xs, plain ? 10 : 12, Space.xs, 0),
+          padding: EdgeInsets.fromLTRB(
+            Space.xs,
+            plain ? 10 : 12 + arabicAir(context, 2.3),
+            Space.xs,
+            0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1054,6 +1005,7 @@ class PhoneHomeTop extends ConsumerWidget {
                   style: text.labelMedium?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
+                    letterSpacing: 0,
                     color: Palette.muted,
                   ),
                 ),
@@ -1170,7 +1122,7 @@ class _Faces extends StatelessWidget {
     label: visits.map((v) => v.visitorName).join(', '),
     excludeSemantics: true,
     child: Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 8),
       child: SizedBox(
         height: 34,
         child: Stack(
@@ -1179,15 +1131,16 @@ class _Faces extends StatelessWidget {
               PositionedDirectional(
                 start: i * 29.0,
                 // Each face cut out of the one before by a white ring.
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Palette.card, width: 2),
+                    color: Palette.card,
                   ),
                   child: GoldAvatar(
                     initials: initialsOf(v.visitorName),
-                    size: 34,
+                    size: 30,
+                    letters: 11.5,
                     photo: photoProvider(v.photo),
                   ),
                 ),
@@ -1207,12 +1160,12 @@ class _Ring extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
-      dimension: 48,
+      dimension: 44,
       child: Padding(
         padding: const EdgeInsets.all(Space.xs),
         child: CircularProgressIndicator(
           value: part,
-          strokeWidth: 7,
+          strokeWidth: 6,
           strokeCap: StrokeCap.round,
           color: color,
           backgroundColor: color.withValues(alpha: .18),
@@ -1253,10 +1206,15 @@ class _ProgrammeBox extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (shown.isEmpty)
-            EmptyState(icon: AppIcons.sunHorizon, message: l.noMoreToday),
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.sunHorizon,
+              message: l.noMoreToday,
+            ),
           for (final (i, a) in shown.indexed)
             GroupedItem(
               index: i,
+              indent: 25,
               child: _ProgrammeRow(
                 appointment: a,
                 category: cats[a.categoryId],
@@ -1292,7 +1250,12 @@ class _ProgrammeRow extends StatelessWidget {
       radius: Radii.inner,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+        padding: EdgeInsets.fromLTRB(
+          11,
+          13,
+          11,
+          isPhoneWidth(context) ? 13.33 : 13,
+        ),
         child: IntrinsicHeight(
           child: Row(
             children: [
@@ -1305,14 +1268,19 @@ class _ProgrammeRow extends StatelessWidget {
                 ),
               ),
               const Padding(padding: EdgeInsetsDirectional.only(end: 17)),
+              // The web's own fill of that colour, a little lighter than its ink.
               Container(
-                width: 4,
+                width: isPhoneWidth(context) ? 3 : 4,
                 decoration: BoxDecoration(
-                  color: appointmentColor(a, category),
+                  color: appointmentFill(a, category),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(width: Space.sm),
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: isPhoneWidth(context) ? 14 : 13,
+                ),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1414,11 +1382,15 @@ class _InstructionsBox extends ConsumerWidget {
                               height: 1.1,
                               fontWeight: FontWeight.w700,
                               color: Palette.text,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                             children: [
                               TextSpan(
                                 text: ' ${l.homeDoneOf(all.length)}',
                                 style: text.bodyMedium?.copyWith(
+                                  fontSize: isPhoneWidth(context) ? 13 : null,
                                   fontWeight: FontWeight.w600,
                                   color: Palette.muted,
                                 ),
@@ -1449,27 +1421,37 @@ class _InstructionsBox extends ConsumerWidget {
                                 Expanded(
                                   child: Column(
                                     children: [
-                                      Container(
-                                        width: 11,
-                                        height: due == 0 ? 4 : 44.0 * due / top,
-                                        clipBehavior: Clip.antiAlias,
-                                        alignment: Alignment.bottomCenter,
-                                        decoration: BoxDecoration(
-                                          color: color.withValues(alpha: .28),
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                                      // The track keeps its height with nothing due.
+                                      SizedBox(
+                                        height: 44,
+                                        child: Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child: Container(
+                                            width: 11,
+                                            height: due == 0
+                                                ? 4
+                                                : 44.0 * due / top,
+                                            clipBehavior: Clip.antiAlias,
+                                            alignment: Alignment.bottomCenter,
+                                            decoration: BoxDecoration(
+                                              color: color.withValues(
+                                                alpha: .28,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
+                                            ),
+                                            child: due == 0
+                                                ? null
+                                                : FractionallySizedBox(
+                                                    heightFactor: ok / due,
+                                                    child: ColoredBox(
+                                                      color: color,
+                                                      child:
+                                                          const SizedBox.expand(),
+                                                    ),
+                                                  ),
                                           ),
                                         ),
-                                        child: due == 0
-                                            ? null
-                                            : FractionallySizedBox(
-                                                heightFactor: ok / due,
-                                                child: ColoredBox(
-                                                  color: color,
-                                                  child:
-                                                      const SizedBox.expand(),
-                                                ),
-                                              ),
                                       ),
                                       const Padding(
                                         padding: EdgeInsets.only(top: 5),
@@ -1478,7 +1460,7 @@ class _InstructionsBox extends ConsumerWidget {
                                         name,
                                         style: text.labelSmall?.copyWith(
                                           letterSpacing: 0,
-                                          height: 1.45,
+                                          height: readLine(context),
                                           fontWeight: FontWeight.w500,
                                           color: Palette.muted,
                                         ),

@@ -398,6 +398,7 @@ class AppUser {
     required this.displayName,
     required this.initials,
     required this.role,
+    this.email,
   });
 
   final String uid;
@@ -405,6 +406,9 @@ class AppUser {
   final String displayName;
   final String initials;
   final Role role;
+
+  /// Null for a tablet's account.
+  final String? email;
 }
 
 /// The person a tablet or phone is assigned to. Lets the device sign in with

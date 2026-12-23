@@ -31,6 +31,7 @@ dependencies:
   printing: ^5.15.1
   record: ^7.2.0
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
   wakelock_plus: ^1.8.2
 
 dev_dependencies:
@@ -80,6 +81,8 @@ flutter:
     # Page titles and figures on phones: the cut Inter draws at 26 points.
     - family: InterTitle
       fonts:
+        - asset: assets/fonts/InterTitle-300.ttf
+          weight: 300
         - asset: assets/fonts/InterTitle-500.ttf
           weight: 500
         - asset: assets/fonts/InterTitle-600.ttf

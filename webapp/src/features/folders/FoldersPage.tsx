@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import type { Icon } from '../../ui/glyph';
 import {
   ArrowUUpLeftIcon,
@@ -80,7 +81,7 @@ function Folders({ all, onAdd }: { all: SignFolder[]; onAdd?: () => void }) {
   const list = lists[tab];
   const current = list.find((f) => f.id === opened) ?? (narrow ? undefined : list[0]);
 
-  const count = (k: string, n: number) => (n ? `${t(k)} · ${n}` : t(k));
+  const count = (k: string, n: number) => (n ? facts([t(k), n]) : t(k));
   return (
     <>
       <div className="toolbar">
@@ -186,13 +187,11 @@ function Summary({ waiting }: { waiting: SignFolder[] }) {
             : t('foldersWaitingDesk', { count, head })}
         </b>
         <small>
-          {[
+          {facts([
             very > 0 && t('foldersVeryUrgentCount', { count: very }),
             late > 0 && t('foldersLateCount', { count: late }),
             t('folderWaitingSince', { time: waited(oldest.receivedAt, now) }),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          ])}
         </small>
       </div>
     </div>
@@ -211,9 +210,7 @@ function DoneRow({ folder: f, on, onOpen }: { folder: SignFolder; on: boolean; o
         <b className="clip" dir="auto">
           {f.subject}
         </b>
-        <small className="clip muted">
-          {pick(f.fromNameFr, f.fromNameAr)} · {dayTime(f.handedBackAt ?? f.receivedAt)}
-        </small>
+        <small className="clip muted">{facts([pick(f.fromNameFr, f.fromNameAr), dayTime(f.handedBackAt ?? f.receivedAt)])}</small>
       </span>
       <small className="muted">{t(signed ? 'folderEvSigned' : 'folderEvReturned')}</small>
     </button>

@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../../app/clock';
@@ -29,6 +30,8 @@ import {
   ClipboardTextIcon,
   ClockIcon,
   MicrophoneIcon,
+  SealCheckIcon,
+  SunHorizonIcon,
   UserCircleIcon,
 } from '../../ui/icons';
 import { Button, categoryIcon, categoryTone, Dialog, Square, Tile, type Tone, useAct } from '../../ui/kit';
@@ -126,7 +129,14 @@ function Titled({
   );
 }
 
-const Nothing = ({ children }: { children: ReactNode }) => <p className="bx-none">{children}</p>;
+const Nothing = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
+  <p className="bx-none">
+    <i aria-hidden>
+      <I size={24} />
+    </i>
+    {children}
+  </p>
+);
 
 /** Something at the start, two lines of words, something at the end. */
 function Line({
@@ -152,7 +162,7 @@ function Line({
           <b className="clip" dir="auto">
             {title}
           </b>
-          <small className={`clip ${late ? 'late' : ''}`}>{detail.filter(Boolean).join(' · ')}</small>
+          <small className={`clip ${late ? 'late' : ''}`}>{facts(detail)}</small>
         </span>
       </button>
       {children}
@@ -174,7 +184,7 @@ function DecideBox() {
           <DecideList whole items={items.slice(0, most)} />
         </div>
       ) : (
-        <Nothing>{t('homeDecideNone')}</Nothing>
+        <Nothing icon={SealCheckIcon}>{t('homeDecideNone')}</Nothing>
       )}
     </Titled>
   );
@@ -205,7 +215,7 @@ function TodayBox() {
           ))}
         </WholeRows>
       ) : (
-        <Nothing>{t(rows.length ? 'homeCalmFree' : 'homeTodayEmpty')}</Nothing>
+        <Nothing icon={SunHorizonIcon}>{t(rows.length ? 'homeCalmFree' : 'homeTodayEmpty')}</Nothing>
       )}
       {appointment && <AppointmentDetail appointment={appointment} onClose={close} />}
       {meeting && (
@@ -243,7 +253,7 @@ function WaitingBox() {
               >
                 <Button
                   kind="outline"
-                  aria-label={`${t('admit')} · ${v.visitorName}`}
+                  aria-label={facts([t('admit'), v.visitorName])}
                   onClick={() => void act(() => api.admit(v))}
                 >
                   {t('admit')}
@@ -253,7 +263,7 @@ function WaitingBox() {
           })}
         </WholeRows>
       ) : (
-        <Nothing>{t('boxWaitingNone')}</Nothing>
+        <Nothing icon={ArmchairIcon}>{t('boxWaitingNone')}</Nothing>
       )}
       {current && <VisitSheet visit={current} day={day} onClose={() => setOpened(null)} />}
     </Titled>
@@ -302,7 +312,14 @@ function ClockBox() {
   return (
     <div className="bx-clock">
       <p>
-        <time dateTime={now.toISOString()}>{hm(now)}</time>
+        {/* A drawing, so that the hour always fits its box, enlarged screens included. */}
+        <time dateTime={now.toISOString()}>
+          <svg viewBox="0 0 100 38" direction="ltr">
+            <text x="50" y="19" dy="0.36em" textAnchor="middle">
+              {hm(now)}
+            </text>
+          </svg>
+        </time>
       </p>
       <div>
         <b className="clip">{longDay(now)}</b>
@@ -338,7 +355,7 @@ function NextBox() {
           ))}
         </WholeRows>
       ) : (
-        <Nothing>{t('boxNextNone')}</Nothing>
+        <Nothing icon={CalendarBlankIcon}>{t('boxNextNone')}</Nothing>
       )}
       {opened && <EventSheet event={opened} onClose={() => setOpened(null)} />}
     </Titled>
@@ -376,7 +393,7 @@ function InstructionsBox() {
           })}
         </WholeRows>
       ) : (
-        <Nothing>{t('boxInstructionsNone')}</Nothing>
+        <Nothing icon={ClipboardTextIcon}>{t('boxInstructionsNone')}</Nothing>
       )}
       {current && (
         <Dialog title={t('instructionTitle')} onClose={() => setOpened(null)}>

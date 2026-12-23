@@ -15,7 +15,7 @@ import '../../data/models.dart';
 import '../../app/meetings.dart' show organsProvider;
 import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
-import '../reception/reception_ui.dart' show LoadError, failedEmpty;
+import '../reception/reception_ui.dart' show EmptyState, LoadError, failedEmpty;
 import '../summons/summon_ui.dart';
 import '../../app/staff.dart' show presenceProvider;
 import '../staff/staff_ui.dart';
@@ -137,6 +137,7 @@ class _OpenPosts extends StatelessWidget {
                           textDirection: TextDirection.ltr,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: Palette.muted,
                               ),
@@ -182,8 +183,22 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // The lines of a row as the web measures them, tenths included.
+    final drift = lineDrift(context, [
+      (15, open ? 1.35 : 1.25),
+      if (detail != null) (13, open ? 1.45 : 1.35),
+      if (status != null) (13, 1.35),
+    ]);
     final row = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(17, Space.sm, 9, Space.sm),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        17,
+        Space.sm,
+        open ? 17 : 9,
+        Space.sm +
+            drift -
+            (open && isPhoneWidth(context) ? .3 : 0) -
+            (open ? arabicWide(context, .8, 1) : 0),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -210,12 +225,17 @@ class _ContactRow extends StatelessWidget {
                           ),
                         ),
                         if (detail != null)
-                          Text(
-                            detail!,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(
-                              height: open ? null : 1.35,
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: isRoomyScreen(context) ? 3 : 0,
+                            ),
+                            child: Text(
+                              detail!,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall?.copyWith(
+                                height: open ? null : 1.35,
+                              ),
                             ),
                           ),
                         if (status != null) ...[
@@ -274,68 +294,79 @@ class _RankBox extends StatelessWidget {
   final IndexedWidgetBuilder itemBuilder;
 
   @override
-  Widget build(BuildContext context) => SliverLayoutBuilder(
-    builder: (context, box) {
-      final w = box.crossAxisExtent;
-      final cols = w >= 1100 ? 3 : (w >= 640 ? 2 : 1);
-      final rows = (length / cols).ceil();
-      Widget cell(int i) =>
-          i < length ? itemBuilder(context, i) : const SizedBox.shrink();
-      Widget line(int r) => cols == 1
-          ? cell(r)
-          : Row(
-              children: [
-                for (var c = 0; c < cols; c++)
-                  Expanded(child: cell(r * cols + c)),
-              ],
-            );
-      return SliverMainAxisGroup(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                Space.m,
-                Space.s,
-                Space.m,
-                isPhoneWidth(context) ? 18 : 10,
-              ),
-              child: ToneTitle(
-                label: title,
-                tone: tone,
-                icon: icon,
-                trailing: BoxCount(count),
-              ),
+  Widget build(BuildContext context) {
+    final w = _PageWidth.of(context);
+    final cols = w >= 1100 ? 3 : (w >= 640 ? 2 : 1);
+    final rows = (length / cols).ceil();
+    Widget cell(int i) =>
+        i < length ? itemBuilder(context, i) : const SizedBox.shrink();
+    Widget line(int r) => cols == 1
+        ? cell(r)
+        : Row(
+            children: [
+              for (var c = 0; c < cols; c++)
+                Expanded(child: cell(r * cols + c)),
+            ],
+          );
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              Space.m,
+              Space.s,
+              Space.m,
+              isPhoneWidth(context) ? 18 : 12,
+            ),
+            child: ToneTitle(
+              label: title,
+              tone: tone,
+              icon: icon,
+              trailing: BoxCount(count),
             ),
           ),
-          DecoratedSliver(
-            decoration: cardDecoration(context),
-            sliver: SliverPadding(
-              // The box's own hairline.
-              padding: const EdgeInsets.symmetric(vertical: 1),
-              sliver: SliverList.builder(
-                itemCount: rows,
-                itemBuilder: (context, r) => Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (r == 0)
-                        line(r)
-                      else
-                        Hairline(
-                          indent: cols == 1 ? _rowIndent : Space.m,
-                          child: line(r),
-                        ),
-                    ],
-                  ),
+        ),
+        DecoratedSliver(
+          decoration: cardDecoration(context),
+          sliver: SliverPadding(
+            // The box's own hairline.
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            sliver: SliverList.builder(
+              itemCount: rows,
+              itemBuilder: (context, r) => Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (r == 0)
+                      line(r)
+                    else
+                      Hairline(
+                        indent: cols == 1 ? _rowIndent : Space.m,
+                        child: line(r),
+                      ),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
-      );
-    },
-  );
+        ),
+      ],
+    );
+  }
+}
+
+/// The width the ranks share, measured once for the page: asked inside the
+/// scrolling, every rank was built again at each frame.
+class _PageWidth extends InheritedWidget {
+  const _PageWidth({required this.width, required super.child});
+  final double width;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PageWidth>()!.width;
+
+  @override
+  bool updateShouldNotify(_PageWidth old) => old.width != width;
 }
 
 /// The staff directory: categorized, searchable photo cards.
@@ -360,7 +391,6 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final peopleAsync = ref.watch(_peopleProvider);
     final loading = peopleAsync.isLoading && !peopleAsync.hasValue;
@@ -398,7 +428,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
         if (matchesPost(o, query)) o,
     ];
     final showOrgans =
-        organs.isNotEmpty && (_category == null || _category == _organs);
+        organs.isNotEmpty &&
+        (_category == _organs || (q.isNotEmpty && _category == null));
     final groups = [
       if (_category != _organs)
         for (final c in categories)
@@ -422,142 +453,159 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       actions: [
         SearchField(
           controller: _search,
-          hint: l.searchPeople,
+          hint: l.searchHint,
+          tall: true,
           width: 520,
           onChanged: (_) => setState(() {}),
         ),
       ],
-      child: PageScrollView(
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.only(top: isPhoneWidth(context) ? 0 : 8),
-            sliver: SliverToBoxAdapter(
-              child: FadingRow(
-                children: [
-                  _Chip(
-                    label: l.allCategories,
-                    count: matching.length + _seats(openPosts),
-                    selected: _category == null,
-                    onTap: () => setState(() => _category = null),
-                  ),
-                  if (organs.isNotEmpty || _category == _organs)
-                    _Chip(
-                      label: l.organsTitle,
-                      count: organs.length,
-                      selected: _category == _organs,
-                      onTap: () => setState(
-                        () => _category = _category == _organs ? null : _organs,
-                      ),
-                    ),
-                  for (final c in categories)
-                    _Chip(
-                      label: ar ? c.nameAr : c.nameFr,
-                      count: inCategory(c.id),
-                      selected: _category == c.id,
-                      onTap: () => setState(
-                        () => _category = _category == c.id ? null : c.id,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (failedEmpty(peopleAsync))
-            SliverPadding(
-              padding: const EdgeInsets.only(top: Space.l),
-              sliver: SliverToBoxAdapter(
-                child: LoadError(
-                  onRetry: () => ref.invalidate(_peopleProvider),
-                ),
-              ),
-            )
-          else if (loading)
-            const SliverPadding(
-              padding: EdgeInsets.only(top: Space.l),
-              sliver: SliverToBoxAdapter(
-                child: SkeletonList(count: 5, height: 104),
-              ),
-            )
-          else if (groups.isEmpty && !showOrgans)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      AppIcons.userFocus,
-                      size: 48,
-                      color: Palette.cardBorder,
-                    ),
-                    const SizedBox(height: Space.m),
-                    Text(
-                      l.noResults,
-                      style: text.bodyLarge?.copyWith(color: Palette.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          for (final (cat, members, open) in groups) ...[
-            if (members.isNotEmpty)
+      child: LayoutBuilder(
+        builder: (context, box) => _PageWidth(
+          width: box.maxWidth,
+          child: PageScrollView(
+            slivers: [
               SliverPadding(
-                padding: EdgeInsets.only(top: isPhoneWidth(context) ? 20 : 14),
-                sliver: _RankBox(
-                  title: ar ? cat.nameAr : cat.nameFr,
-                  tone: _rankTone(cat.id).$1,
-                  icon: _rankTone(cat.id).$2,
-                  count: members.length + _seats(open),
-                  length: members.length,
-                  itemBuilder: (context, i) => PersonCard(
-                    person: members[i],
-                    directorate: directorates[members[i].directorateId],
-                  ),
+                padding: EdgeInsets.only(
+                  top: isRoomyScreen(context)
+                      ? 2.6
+                      : isPhoneWidth(context)
+                      ? 0
+                      : 3.3,
                 ),
-              )
-            else
-              SliverPadding(
-                padding: EdgeInsets.only(top: isPhoneWidth(context) ? 20 : 14),
                 sliver: SliverToBoxAdapter(
-                  child: GroupTitle(
-                    ar ? cat.nameAr : cat.nameFr,
-                    count: _seats(open),
+                  child: FadingRow(
+                    children: [
+                      _Chip(
+                        label: l.allCategories,
+                        count: matching.length + _seats(openPosts),
+                        selected: _category == null,
+                        onTap: () => setState(() => _category = null),
+                      ),
+                      if ((ref.watch(organsProvider).value ?? const [])
+                          .isNotEmpty)
+                        _Chip(
+                          label: l.organsTitle,
+                          count: organs.length,
+                          selected: _category == _organs,
+                          onTap: () => setState(
+                            () => _category = _category == _organs
+                                ? null
+                                : _organs,
+                          ),
+                        ),
+                      for (final c in categories)
+                        _Chip(
+                          label: ar ? c.nameAr : c.nameFr,
+                          count: inCategory(c.id),
+                          selected: _category == c.id,
+                          onTap: () => setState(
+                            () => _category = _category == c.id ? null : c.id,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-            if (open.isNotEmpty)
-              SliverPadding(
-                padding: EdgeInsets.only(top: members.isEmpty ? 16 : 14),
-                sliver: SliverToBoxAdapter(child: _OpenPosts(posts: open)),
+              if (failedEmpty(peopleAsync))
+                SliverPadding(
+                  padding: const EdgeInsets.only(top: Space.l),
+                  sliver: SliverToBoxAdapter(
+                    child: LoadError(
+                      onRetry: () => ref.invalidate(_peopleProvider),
+                    ),
+                  ),
+                )
+              else if (loading)
+                const SliverPadding(
+                  padding: EdgeInsets.only(top: Space.l),
+                  sliver: SliverToBoxAdapter(
+                    child: SkeletonList(count: 5, height: 104),
+                  ),
+                )
+              else if (groups.isEmpty && !showOrgans)
+                SliverPadding(
+                  padding: EdgeInsets.only(top: isPhoneWidth(context) ? 9 : 11),
+                  sliver: SliverToBoxAdapter(
+                    child: EmptyState(
+                      roomy: true,
+                      icon: AppIcons.userFocus,
+                      message: l.noResults,
+                    ),
+                  ),
+                ),
+              for (final (cat, members, open) in groups) ...[
+                if (members.isNotEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      top: isPhoneWidth(context) ? 20 : 14,
+                    ),
+                    sliver: _RankBox(
+                      title: ar ? cat.nameAr : cat.nameFr,
+                      tone: _rankTone(cat.id).$1,
+                      icon: _rankTone(cat.id).$2,
+                      count: members.length + _seats(open),
+                      length: members.length,
+                      itemBuilder: (context, i) => PersonCard(
+                        person: members[i],
+                        directorate: directorates[members[i].directorateId],
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      top: isPhoneWidth(context) ? 20 : 14,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: GroupTitle(
+                        ar ? cat.nameAr : cat.nameFr,
+                        count: _seats(open),
+                      ),
+                    ),
+                  ),
+                if (open.isNotEmpty)
+                  SliverPadding(
+                    padding: EdgeInsets.only(
+                      top: members.isEmpty
+                          ? 16
+                          : (isPhoneWidth(context) ? 14 : 20),
+                    ),
+                    sliver: SliverToBoxAdapter(child: _OpenPosts(posts: open)),
+                  ),
+              ],
+              if (showOrgans && !loading)
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: isPhoneWidth(context) ? 20 : 14,
+                  ),
+                  sliver: _RankBox(
+                    title: l.organsTitle,
+                    tone: BoxTone.waiting,
+                    icon: AppIconsFill.buildings,
+                    count: organs.length,
+                    length: organs.length,
+                    itemBuilder: (context, i) {
+                      final o = organs[i];
+                      return _ContactRow(
+                        avatar: OrganMonogram(organ: o, size: 48),
+                        title: o.name(ar),
+                        detail: [
+                          if (o.headName != null) isolate(o.headName!),
+                          l.organPeople(o.people.length),
+                        ].join(' · '),
+                        trailing: const _Chevron(),
+                        semanticLabel: o.name(ar),
+                        onTap: () => showOrganSheet(context, o),
+                      );
+                    },
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: SizedBox(height: pageEndPadding(context)),
               ),
-          ],
-          if (showOrgans && !loading)
-            SliverPadding(
-              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 20 : 14),
-              sliver: _RankBox(
-                title: l.organsTitle,
-                tone: BoxTone.waiting,
-                icon: AppIconsFill.buildings,
-                count: organs.length,
-                length: organs.length,
-                itemBuilder: (context, i) {
-                  final o = organs[i];
-                  return _ContactRow(
-                    avatar: OrganMonogram(organ: o, size: 48),
-                    title: o.name(ar),
-                    detail: [
-                      if (o.headName != null) isolate(o.headName!),
-                      l.organPeople(o.people.length),
-                    ].join(' · '),
-                    trailing: const _Chevron(),
-                    semanticLabel: o.name(ar),
-                    onTap: () => showOrganSheet(context, o),
-                  );
-                },
-              ),
-            ),
-          SliverToBoxAdapter(child: SizedBox(height: pageEndPadding(context))),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -622,7 +670,11 @@ class _Chip extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(99),
                           color: selected
-                              ? Color.lerp(Palette.ink, Palette.hero, .34)
+                              ? Color.lerp(
+                                  Palette.ink,
+                                  Palette.callBottom.first,
+                                  .34,
+                                )
                               : Palette.inner,
                         ),
                         child: Text(
@@ -651,12 +703,15 @@ class _Chevron extends StatelessWidget {
   const _Chevron();
 
   @override
-  Widget build(BuildContext context) => Icon(
-    Directionality.of(context) == TextDirection.rtl
-        ? AppIcons.caretLeft
-        : AppIcons.caretRight,
-    size: 16,
-    color: Palette.placeholder,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: Space.s),
+    child: Icon(
+      Directionality.of(context) == TextDirection.rtl
+          ? AppIcons.caretLeft
+          : AppIcons.caretRight,
+      size: 16,
+      color: Palette.placeholder,
+    ),
   );
 }
 
@@ -779,19 +834,29 @@ class _PersonDetails extends ConsumerWidget {
     final summon = SummonButton.shows(ref, person);
     final call = CallButton.shows(ref, person);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
+      padding: detailPadding(context).copyWith(top: Space.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: GoldAvatar(
-              initials: person.initials,
-              photo: photoProvider(person.photoUrl),
-              size: 112,
-              semanticLabel: person.fullName,
+            // A white ring round the portrait.
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Palette.card,
+                boxShadow: [BoxShadow(color: Palette.edge, spreadRadius: 1)],
+              ),
+              child: GoldAvatar(
+                initials: person.initials,
+                photo: photoProvider(person.photoUrl),
+                size: 106,
+                letters: 32,
+                semanticLabel: person.fullName,
+              ),
             ),
           ),
-          const SizedBox(height: Space.sm),
+          const Padding(padding: EdgeInsets.only(top: 17.5)),
           Text(
             isolate(person.fullName),
             textAlign: TextAlign.center,
@@ -847,7 +912,7 @@ class _PersonDetails extends ConsumerWidget {
           if (d != null ||
               person.office != null ||
               person.extension != null) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               rows: [
                 if (d != null)
@@ -863,7 +928,7 @@ class _PersonDetails extends ConsumerWidget {
             ),
           ],
           if (d != null && d.services.isNotEmpty) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               title: l.servicesTitle,
               count: d.services.length,
@@ -871,14 +936,14 @@ class _PersonDetails extends ConsumerWidget {
                 for (final s in d.services)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: Space.sm,
+                      horizontal: 17,
+                      vertical: 11,
                     ),
                     child: Text(
                       ar ? s.nameAr : s.nameFr,
                       style: text.bodyLarge?.copyWith(
                         fontSize: 15,
-                        height: 1.35,
+                        height: readLine(context),
                       ),
                     ),
                   ),
@@ -911,7 +976,7 @@ class _ActionTile extends StatelessWidget {
     semanticLabel: label,
     child: ExcludeSemantics(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: cardDecoration(context)
             .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
         child: Column(

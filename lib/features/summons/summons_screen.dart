@@ -14,8 +14,7 @@ import '../../core/photo.dart';
 import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
+import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -51,7 +50,7 @@ class SummonsScreen extends ConsumerWidget {
         PillButton(
           label: l.summon,
           icon: const Icon(AppIcons.megaphoneSimple, size: 20),
-          height: 44,
+          height: 48,
           onPressed: () => context.go('/directory'),
         ),
       ],
@@ -72,6 +71,7 @@ class SummonsScreen extends ConsumerWidget {
                       vertical: isPhoneWidth(context) ? 8 : 12,
                     ),
                     child: EmptyState(
+                      bare: true,
                       icon: AppIcons.megaphoneSimple,
                       message: '${l.noSummons}\n${l.summonFromDirectory}',
                     ),
@@ -83,17 +83,16 @@ class SummonsScreen extends ConsumerWidget {
                         GroupedItem(
                           index: i,
                           gapAbove: true,
-                          child: Reveal(
+                          child: SummonCard(
                             key: ValueKey(open[i].id),
-                            index: i,
-                            child: SummonCard(summon: open[i]),
+                            summon: open[i],
                           ),
                         ),
                     ],
                   ),
           ),
           if (past.isNotEmpty) ...[
-            SizedBox(height: sectionGap(context, Space.l)),
+            SizedBox(height: sectionGap(context, 21)),
             BoxSection(
               rows: true,
               heading: SectionHeading(
@@ -158,7 +157,8 @@ class SummonCard extends ConsumerWidget {
         : Bleed(
             // The finger area runs past a small portrait.
             vertical: size < 48 ? (48 - size) / 2 : 0,
-            end: size < 48 ? 48 - size : 0,
+            start: size < 48 ? (48 - size) / 2 : 0,
+            end: size < 48 ? (48 - size) / 2 : 0,
             child: PersonTap(
               person: person,
               child: GoldAvatar(
@@ -171,12 +171,7 @@ class SummonCard extends ConsumerWidget {
 
     if (compact) {
       return Padding(
-        padding: isPhoneWidth(context)
-            ? const EdgeInsets.fromLTRB(19, 13, 19, 13)
-            : const EdgeInsets.symmetric(
-                horizontal: Space.m,
-                vertical: Space.sm,
-              ),
+        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 13),
         child: Row(
           children: [
             portrait(38),
@@ -204,10 +199,9 @@ class SummonCard extends ConsumerWidget {
 
     final presence = ref.watch(presenceProvider).value?[s.toPersonId];
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isPhoneWidth(context) ? 15 : 18,
-        vertical: isPhoneWidth(context) ? 13 : 18,
-      ),
+      padding: isPhoneWidth(context)
+          ? const EdgeInsets.fromLTRB(15, 13.2, 15, 14)
+          : const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 620;
@@ -219,27 +213,39 @@ class SummonCard extends ConsumerWidget {
                   portrait(56),
                   if (presence != null && !s.toDesk)
                     PositionedDirectional(
-                      end: 0,
-                      bottom: 0,
+                      end: -1,
+                      bottom: -1,
                       child: PresenceDot(presence),
                     ),
                 ],
               ),
-              const SizedBox(width: Space.sm),
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: isPhoneWidth(context) ? 12 : 17,
+                ),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       isolate(s.toName),
-                      style: text.titleMedium?.copyWith(
-                        fontSize: isPhoneWidth(context) ? 17 : 18,
-                        fontWeight: Weights.name,
-                        height: 1.2,
+                      style: titleTracking(
+                        context,
+                        text.titleMedium?.copyWith(
+                          fontSize: isPhoneWidth(context) ? 17 : 18,
+                          fontWeight: Weights.name,
+                          height: headLine(context, 1.2),
+                        ),
+                        -.02,
                       ),
                     ),
                     if (person != null) ...[
-                      const Padding(padding: EdgeInsets.only(top: 4)),
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: isPhoneWidth(context) ? 3.8 : 3,
+                        ),
+                      ),
                       Text(
                         ar ? person.titleAr : person.titleFr,
                         style: text.bodySmall,
@@ -318,12 +324,14 @@ class SummonCard extends ConsumerWidget {
                     Expanded(child: who),
                     const SizedBox(width: Space.m),
                     SizedBox(
-                      width: 220,
+                      width: MediaQuery.textScalerOf(context)
+                          .scale(isRoomyScreen(context) ? 166 : 174)
+                          .clamp(174, 260),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           arrived,
-                          const SizedBox(height: Space.s),
+                          const Padding(padding: EdgeInsets.only(top: 6)),
                           withdraw,
                         ],
                       ),
@@ -359,11 +367,11 @@ class SummonAlert extends ConsumerWidget {
           '${l.summonAlertTitle(headOfHost(l, summon.hostId))} · '
           '${urgencyName(l, summon.urgency)}',
       title: l.summonAlertBody(headOfHost(l, summon.hostId)),
-      subtitle: [
+      subtitle: facts([
         if (summon.fromName.isNotEmpty)
           l.summonFrom(officeName(l, summon.fromName)),
         l.sentAt(hm(context, summon.createdAt)),
-      ].map(isolate).join(' · '),
+      ]),
       facts: [?summon.note],
       actions: [
         PillButton(

@@ -19,13 +19,24 @@ ImageProvider Function(String path)? serverPhoto;
 /// the demo portraits, the server's file, or web address), or null.
 ImageProvider? photoProvider(String? photo) {
   if (photo == null || photo.isEmpty) return null;
-  if (photo.startsWith('data:')) {
-    final comma = photo.indexOf(',');
-    return MemoryImage(base64Decode(photo.substring(comma + 1)));
-  }
+  if (photo.startsWith('data:')) return _stored(photo);
   if (photo.startsWith('asset:')) return AssetImage(photo.substring(6));
   if (photo.startsWith('/')) return serverPhoto?.call(photo);
   return NetworkImage(photo);
+}
+
+/// The same photo must be the same object at every rebuild: a new one is
+/// decoded again each time a list moves, and blinks. The oldest leave first.
+final _photos = <String, MemoryImage>{};
+
+MemoryImage _stored(String photo) {
+  final known = _photos.remove(photo);
+  final image =
+      known ??
+      MemoryImage(base64Decode(photo.substring(photo.indexOf(',') + 1)));
+  _photos[photo] = image;
+  if (_photos.length > 200) _photos.remove(_photos.keys.first);
+  return image;
 }
 
 /// Center-crops [bytes] to a square, resizes to [size] px and encodes it as

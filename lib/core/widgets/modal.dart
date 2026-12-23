@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
+import '../theme/app_theme.dart' show AppScrollBehavior;
 import '../theme/tokens.dart';
 import 'boxes.dart' show floatDecoration;
-import 'ui.dart' show PillButton, PillKind;
+import 'ui.dart' show PillButton, PillKind, TrueLines, headLine, readLine;
 
 /// Every window opens over one light, even veil, as on iPhone: the page
 /// behind stays readable, only quieter. No blur and no second shade.
@@ -17,6 +18,13 @@ abstract final class Modal {
 /// Under this width a window becomes a bottom sheet.
 bool isPhoneWidth(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600;
+
+/// A big tablet or a computer: the side menu stays, texts and buttons are a
+/// size up.
+bool isRoomyScreen(BuildContext context) {
+  final s = MediaQuery.sizeOf(context);
+  return s.width >= 1000 && s.height >= 700;
+}
 
 /// A phone lying on its side: little height, so bars are slim and whatever
 /// can sits side by side.
@@ -37,8 +45,11 @@ class SheetFrame extends StatelessWidget {
     required this.child,
     this.maxWidth = 560,
     this.onClose,
+    this.handle = true,
   });
 
+  /// The small bar on top, left out where a search field stands there.
+  final bool handle;
   final Widget child;
   final double maxWidth;
   final VoidCallback? onClose;
@@ -51,12 +62,14 @@ class SheetFrame extends StatelessWidget {
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(16),
-        // No rail lane in a window: it left a 14 px gap beside the card.
+        // The sheet below draws its own edge: the theme's would be a second
+        // line, off at the corners.
+        shape: const RoundedRectangleBorder(),
+        insetPadding: const EdgeInsets.all(20),
         child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          behavior: const AppScrollBehavior(),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
+            constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: 860),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Radii.sheet),
@@ -65,7 +78,7 @@ class SheetFrame extends StatelessWidget {
               child: Material(
                 color: Palette.sheet,
                 clipBehavior: Clip.antiAlias,
-                shape: RoundedSuperellipseBorder(
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Radii.sheet),
                   side: BorderSide(color: Palette.edge),
                 ),
@@ -90,14 +103,10 @@ class SheetFrame extends StatelessWidget {
             ),
             child: Material(
               color: Palette.sheet,
-              shape: RoundedSuperellipseBorder(
+              shape: RoundedRectangleBorder(
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(Radii.sheet),
                 ),
-                // By night the sheet needs its own rim over the dimmed page.
-                side: Scheme.current.isDark
-                    ? BorderSide(color: Palette.edge)
-                    : BorderSide.none,
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -105,26 +114,52 @@ class SheetFrame extends StatelessWidget {
                   MediaQuery.removePadding(
                     context: context,
                     removeTop: true,
-                    child: SafeArea(top: false, child: child),
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: Scheme.current.isDark ? 1 : 0,
+                        ),
+                        child: child,
+                      ),
+                    ),
                   ),
-                  // Handle: shows the sheet can be pulled down.
-                  Positioned(
-                    top: 6,
-                    left: 0,
-                    right: 0,
-                    child: IgnorePointer(
-                      child: Center(
-                        child: Container(
-                          width: 36,
-                          height: 5,
+                  // By night a rim over the dimmed page, along the top only:
+                  // it thins out where the corners meet the screen's sides.
+                  if (Scheme.current.isDark)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Palette.placeholder.withValues(alpha: .6),
-                            borderRadius: BorderRadius.circular(99),
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(Radii.sheet),
+                            ),
+                            border: Border(
+                              top: BorderSide(color: Palette.edge),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                  // Handle: shows the sheet can be pulled down.
+                  if (handle)
+                    Positioned(
+                      top: 6,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: Container(
+                            width: 36,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: Palette.placeholder.withValues(alpha: .6),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -234,19 +269,19 @@ class _PullSheetState extends State<_PullSheet>
 class SheetClose extends StatelessWidget {
   const SheetClose({super.key, this.onPressed});
 
-  /// The white round; the finger gets 48.
-  static const size = 44.0;
+  /// The white round; the finger gets 48 at least.
+  static double size(BuildContext context) => isRoomyScreen(context) ? 50 : 44;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    constraints: BoxConstraints.tight(Size.square(math.max(48, size(context)))),
     padding: EdgeInsets.zero,
     onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
     icon: Container(
-      width: size,
-      height: size,
+      width: size(context),
+      height: size(context),
       decoration: floatDecoration(),
       child: Icon(AppIcons.x, size: 18, color: Palette.text),
     ),
@@ -262,13 +297,19 @@ class SheetHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onClose;
 
+  static double _side(BuildContext context) => isPhoneWidth(context)
+      ? 14
+      : isRoomyScreen(context)
+      ? 17
+      : 15;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      Space.sm,
-      isPhoneWidth(context) ? 16 : Space.sm,
-      Space.sm,
-      Space.s,
+      _side(context),
+      isPhoneWidth(context) ? 16 : _side(context),
+      _side(context),
+      isPhoneWidth(context) ? 8 : (isRoomyScreen(context) ? 12 : 10),
     ),
     child: Row(
       children: [
@@ -277,23 +318,71 @@ class SheetHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: title.isNotEmpty,
-            child: Text(
+            child: BalancedText(
               title,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: 18,
-                height: 1.25,
+                fontSize: 17,
+                height: headLine(context, 1.25),
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
         ),
         // As wide as the ✕, so the title is in the true middle.
-        const SizedBox(width: Space.sm + SheetClose.size),
+        SizedBox(width: Space.sm + SheetClose.size(context)),
       ],
     ),
+  );
+}
+
+/// A centred title of one or two lines of nearly the same length, like the
+/// web's « text-wrap: balance »: never one lonely word on the second line.
+class BalancedText extends StatelessWidget {
+  const BalancedText(this.data, {super.key, this.style});
+  final String data;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: data,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 2,
+      )..layout(maxWidth: box.maxWidth);
+      var width = box.maxWidth;
+      if (p.computeLineMetrics().length == 2 && !p.didExceedMaxLines) {
+        // The narrowest width that still holds it on two lines.
+        var low = box.maxWidth / 2;
+        while (width - low > 1) {
+          final mid = (low + width) / 2;
+          p.layout(maxWidth: mid);
+          if (p.didExceedMaxLines) {
+            low = mid;
+          } else {
+            width = mid;
+          }
+        }
+      }
+      p.dispose();
+      return Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width.ceilToDouble()),
+          child: Text(
+            data,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -304,8 +393,10 @@ Future<T?> showDetailSheet<T>({
   required Widget child,
   double maxWidth = 560,
   String title = '',
+  bool instead = false,
 }) => showAppDialog<T>(
   context: context,
+  instead: instead,
   builder: (_) => SheetFrame(
     maxWidth: maxWidth,
     child: Column(
@@ -340,40 +431,89 @@ Future<T?> showAppAlert<T>({
   required BuildContext context,
   required String title,
   required String message,
+  String? detail,
   required List<AlertAction<T>> actions,
+  bool instead = false,
 }) => showDetailSheet<T>(
   context: context,
   title: title,
-  maxWidth: 440,
-  child: _AppAlert<T>(message: message, actions: actions),
+  maxWidth: 460,
+  instead: instead,
+  child: _AppAlert<T>(message: message, detail: detail, actions: actions),
 );
 
 class _AppAlert<T> extends StatelessWidget {
-  const _AppAlert({required this.message, required this.actions});
+  const _AppAlert({
+    required this.message,
+    required this.detail,
+    required this.actions,
+  });
   final String message;
+
+  /// A quieter line under the question.
+  final String? detail;
   final List<AlertAction<T>> actions;
+
+  static Widget _answer<T>(BuildContext context, AlertAction<T> a) =>
+      PillButton(
+        label: a.label,
+        expand: true,
+        height: 52,
+        kind: a.destructive ? PillKind.danger : PillKind.gold,
+        onPressed: () => Navigator.of(context).pop(a.value),
+      );
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final phone = isPhoneWidth(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.m),
+      padding: phone
+          ? const EdgeInsets.fromLTRB(Space.m, 8, Space.m, 14)
+          : const EdgeInsets.fromLTRB(25, 9.5, 25, 25),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(message, style: text.bodyLarge),
-          const SizedBox(height: Space.l),
-          for (final (i, a) in actions.indexed) ...[
-            if (i > 0) const SizedBox(height: Space.s),
-            PillButton(
-              label: a.label,
-              expand: true,
-              height: 52,
-              kind: a.destructive ? PillKind.danger : PillKind.gold,
-              onPressed: () => Navigator.of(context).pop(a.value),
+          TrueLines(
+            size: 15,
+            height: readLine(context),
+            child: Text(
+              message,
+              style: text.bodyLarge?.copyWith(
+                fontSize: 15,
+                height: readLine(context),
+              ),
             ),
-          ],
+          ),
+          if (detail case final d?)
+            TrueLines(
+              size: 15,
+              height: readLine(context),
+              child: Text(
+                d,
+                style: text.bodyLarge?.copyWith(
+                  fontSize: 15,
+                  height: readLine(context),
+                  color: Palette.muted,
+                ),
+              ),
+            ),
+          Padding(padding: EdgeInsets.only(top: phone ? 26 : 28.5)),
+          if (phone)
+            for (final (i, a) in actions.indexed) ...[
+              if (i > 0) const Padding(padding: EdgeInsets.only(top: 10)),
+              _answer(context, a),
+            ]
+          else
+            // Side by side, the main answer last.
+            Row(
+              spacing: 10,
+              children: [
+                for (final a in actions.reversed)
+                  Expanded(child: _answer(context, a)),
+              ],
+            ),
         ],
       ),
     );
@@ -390,6 +530,11 @@ Future<T?> showAppDialog<T>({
   bool barrierDismissible = true,
   // Kept so call sites read like showDialog; the scrim is the app's own.
   Color? barrierColor,
+
+  /// A next step takes the place of the window it comes from, which is back
+  /// if one gives up and [back] is true.
+  bool instead = false,
+  bool back = true,
 }) {
   // Two quick taps on the same card open one window, not two veils.
   final last = _opening?.$2;
@@ -399,16 +544,30 @@ Future<T?> showAppDialog<T>({
     return Future.value();
   }
   final nav = Navigator.of(context, rootNavigator: true);
+  final under = instead ? ModalRoute.of(context) : null;
+  final before = under is _FrostedDialogRoute ? under : null;
   final route = _FrostedDialogRoute<T>(
     context: context,
     builder: builder,
     barrierDismissible: barrierDismissible,
-    barrierColor: Modal.scrim,
+    barrierColor: before == null ? Modal.scrim : Colors.transparent,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     themes: InheritedTheme.capture(from: context, to: nav.context),
   );
   _opening = (WeakReference(context), route);
-  return nav.push<T>(route);
+  if (before == null) return nav.push<T>(route);
+  before.aside.value = true;
+  return nav.push<T>(route).then((v) {
+    if (v == null && back) {
+      before.aside.value = false;
+    } else if (before.isCurrent) {
+      // The step is done: nothing to come back to.
+      nav.pop();
+    } else if (before.isActive) {
+      nav.removeRoute(before);
+    }
+    return v;
+  });
 }
 
 class _FrostedDialogRoute<T> extends DialogRoute<T> {
@@ -422,6 +581,33 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
   });
 
   bool get _sheet => isPhoneWidth(navigator!.context);
+
+  /// Out of sight while its next step is open.
+  final aside = ValueNotifier(false);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => ValueListenableBuilder(
+    valueListenable: aside,
+    builder: (context, away, child) => IgnorePointer(
+      ignoring: away,
+      child: AnimatedOpacity(
+        opacity: away ? 0 : 1,
+        duration: const Duration(milliseconds: 180),
+        child: child,
+      ),
+    ),
+    child: super.buildPage(context, animation, secondaryAnimation),
+  );
+
+  @override
+  void dispose() {
+    aside.dispose();
+    super.dispose();
+  }
 
   @override
   Duration get transitionDuration => Duration(milliseconds: _sheet ? 460 : 380);
@@ -440,7 +626,7 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       reverseCurve: Curves.easeInCubic,
     );
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -454,7 +640,7 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
           CurvedAnimation(
             parent: animation,
             curve: Motion.sheet,
-            reverseCurve: Motion.sheet.flipped,
+            reverseCurve: Motion.sheetAway.flipped,
           ),
         ),
         child: child,
@@ -473,13 +659,13 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
     final grow = CurvedAnimation(
       parent: animation,
       curve: Motion.spring,
-      reverseCurve: Curves.easeInCubic,
+      reverseCurve: Motion.away.flipped,
     );
     return FadeTransition(
       opacity: CurvedAnimation(
         parent: animation,
-        curve: const Interval(0, .6, curve: Curves.easeOut),
-        reverseCurve: Curves.easeIn,
+        curve: const Interval(0, .53, curve: Curves.easeOut),
+        reverseCurve: Motion.away.flipped,
       ),
       child: ScaleTransition(
         alignment: alignment,
@@ -488,16 +674,6 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
       ),
     );
   }
-}
-
-/// Motion tokens shared by sheets, dialogs and cards.
-abstract final class Motion {
-  /// A soft spring: quick out, a hair of overshoot, settles (≈ iOS
-  /// default spring, damping 0.85).
-  static const Curve spring = Cubic(.2, .9, .25, 1.04);
-
-  /// iPhone's sheet: quick start, long soft landing, never past the end.
-  static const Curve sheet = Cubic(.32, .72, 0, 1);
 }
 
 /// Where the last tap landed, so a window can grow out of the card that

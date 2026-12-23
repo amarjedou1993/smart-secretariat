@@ -16,7 +16,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -59,53 +58,50 @@ String? hijriTodayText(BuildContext context, WidgetRef ref) {
   return hijriLabel(h, ar: isArabic(context));
 }
 
-/// Hijri date and the protocol dates of [day], on one quiet line.
-class ProtocolDayStrip extends ConsumerWidget {
-  const ProtocolDayStrip({super.key, required this.day});
+/// « 12 Rajab 1448 », the Hijri date of a day.
+class HijriLine extends ConsumerWidget {
+  const HijriLine({super.key, required this.day});
   final DateTime day;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final h = ref.watch(hijriOfDayProvider(day));
     if (h == null) return const SizedBox.shrink();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(AppIcons.moonStars, size: 16, color: Palette.muted),
+        const SizedBox(width: Space.s),
+        Flexible(
+          child: Text(
+            hijriLabel(h, ar: isArabic(context)),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: Palette.muted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The holidays and ceremonies of a day.
+class ProtocolEvents extends ConsumerWidget {
+  const ProtocolEvents({super.key, required this.day});
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final ar = isArabic(context);
-    final events = ref.watch(protocolOfDayProvider(day));
-    final prayer = ref.watch(prayerOfDayProvider(day));
-    final text = Theme.of(context).textTheme;
     return Wrap(
       spacing: Space.s,
       runSpacing: Space.s,
-      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.moonStars, size: 16, color: Palette.muted),
-            const SizedBox(width: Space.s),
-            Flexible(
-              child: Text(
-                hijriLabel(h, ar: ar),
-                style: text.bodyMedium?.copyWith(
-                  fontSize: 14,
-                  color: Palette.muted,
-                ),
-              ),
-            ),
-          ],
-        ),
-        for (final e in events)
+        for (final e in ref.watch(protocolOfDayProvider(day)))
           Pill(
             label: protocolTitle(l, e.day, ar),
             icon: protocolIcon(e.day.kind),
             color: protocolColor(e.day.kind),
-          ),
-        if (prayer != null)
-          Pill(
-            label:
-                '${l.fridayPrayer} · ${hmRange(context, prayer.start, prayer.end)}',
-            icon: AppIcons.mosque,
-            color: Palette.muted,
           ),
       ],
     );
@@ -372,7 +368,7 @@ class _VipFieldsState extends State<VipFields> {
                     onChanged: (_) => _emit(),
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: l.delegateName,
+                      label: FieldLabel(l.delegateName),
                       isDense: true,
                     ),
                   ),
@@ -384,7 +380,7 @@ class _VipFieldsState extends State<VipFields> {
                     controller: _rows[i].$2,
                     onChanged: (_) => _emit(),
                     decoration: InputDecoration(
-                      labelText: l.delegateTitle,
+                      label: FieldLabel(l.delegateTitle),
                       isDense: true,
                     ),
                   ),
@@ -453,10 +449,7 @@ class DelegationList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: Space.xs),
             child: Text(
-              [
-                isolate(m.name),
-                if (m.title != null) isolate(m.title!),
-              ].map(isolate).join(' · '),
+              facts([m.name, m.title]),
               textAlign: TextAlign.center,
               style: text.bodyMedium,
             ),
@@ -545,18 +538,8 @@ class _ProtocolCalendarScreenState
     final q = _search.text.trim().toLowerCase();
 
     // Next occurrence of each date, so the list reads like an agenda.
-    DateTime next(ProtocolDay d) {
-      if (d.hijri) {
-        final h = hijriOf(today, adjust: s.hijriAdjust);
-        for (final y in [h.year, h.year + 1]) {
-          final g = gregorianOf(y, d.month, d.day, adjust: s.hijriAdjust);
-          if (!g.isBefore(today)) return g;
-        }
-        return today;
-      }
-      final g = DateTime(today.year, d.month, d.day);
-      return g.isBefore(today) ? DateTime(today.year + 1, d.month, d.day) : g;
-    }
+    DateTime next(ProtocolDay d) =>
+        nextProtocolDate(d, today, adjust: s.hijriAdjust);
 
     final shown = [
       for (final d in all)
@@ -576,26 +559,23 @@ class _ProtocolCalendarScreenState
       (months[m[0].toUpperCase() + m.substring(1)] ??= []).add(e);
     }
     final rows = [
-      for (final (i, e) in months.entries.indexed)
+      for (final e in months.entries)
         Padding(
           padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
-          child: Reveal(
-            index: i.clamp(0, 6),
-            child: BoxSection(
-              rows: true,
-              heading: GroupTitle(e.key),
-              child: RowGrid(
-                pageSize: 60,
-                children: [
-                  for (final d in e.value)
-                    _ProtocolRow(
-                      day: d.day,
-                      date: d.date,
-                      today: today,
-                      onTap: widget.readOnly ? null : () => _edit(all, d.day),
-                    ),
-                ],
-              ),
+          child: BoxSection(
+            rows: true,
+            heading: GroupTitle(e.key),
+            child: RowGrid(
+              pageSize: 60,
+              children: [
+                for (final d in e.value)
+                  _ProtocolRow(
+                    day: d.day,
+                    date: d.date,
+                    today: today,
+                    onTap: widget.readOnly ? null : () => _edit(all, d.day),
+                  ),
+              ],
             ),
           ),
         ),
@@ -641,7 +621,9 @@ class _ProtocolCalendarScreenState
                 Align(alignment: AlignmentDirectional.centerStart, child: add),
               ],
               Padding(
-                padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
+                padding: EdgeInsets.only(
+                  top: isPhoneWidth(context) ? 14 : 22.1,
+                ),
               ),
               Bleed(
                 vertical: Space.xs,
@@ -650,7 +632,7 @@ class _ProtocolCalendarScreenState
                     for (final k in [null, ...ProtocolKind.values])
                       Choice(
                         label: k == null
-                            ? '${l.allCategories} · ${all.length}'
+                            ? '${l.auditAll} · ${all.length}'
                             : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
                         selected: _kind == k,
                         onSelected: (_) => setState(() => _kind = k),
@@ -663,6 +645,7 @@ class _ProtocolCalendarScreenState
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xl),
                   child: EmptyState(
+                    roomy: true,
                     icon: AppIcons.calendarDots,
                     message: l.protocolEmpty,
                   ),
@@ -718,7 +701,12 @@ class _ProtocolRow extends ConsumerWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+            padding: EdgeInsets.fromLTRB(
+              15,
+              14,
+              15,
+              14 - arabicWide(context, .9, .6),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 14,
@@ -747,7 +735,7 @@ class _ProtocolRow extends ConsumerWidget {
                       Text(when, style: text.bodySmall),
                       const SizedBox(height: Space.s),
                       Wrap(
-                        spacing: Space.s,
+                        spacing: 6,
                         runSpacing: 6,
                         children: [
                           Pill(
@@ -781,21 +769,51 @@ class _EditResult {
   final bool delete;
 }
 
-class _ProtocolDayEditor extends StatefulWidget {
+class _ProtocolDayEditor extends ConsumerStatefulWidget {
   const _ProtocolDayEditor({this.existing});
   final ProtocolDay? existing;
 
   @override
-  State<_ProtocolDayEditor> createState() => _ProtocolDayEditorState();
+  ConsumerState<_ProtocolDayEditor> createState() => _ProtocolDayEditorState();
 }
 
-class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
+class _ProtocolDayEditorState extends ConsumerState<_ProtocolDayEditor> {
+  late final _today = DateUtils.dateOnly(ref.read(minuteProvider));
+  int get _adjust => ref.read(settingsProvider).hijriAdjust;
+
+  /// The next time this day falls.
+  DateTime _next(int maxDay) => nextProtocolDate(
+    ProtocolDay(
+      id: '',
+      kind: _kind,
+      nameFr: '',
+      nameAr: '',
+      month: _month,
+      day: _day.clamp(1, maxDay),
+      hijri: _hijri,
+    ),
+    _today,
+    adjust: _adjust,
+  );
+
+  /// The same day, said in the other calendar.
+  void _switchCalendar(bool hijri, int maxDay) {
+    if (hijri == _hijri) return;
+    final next = _next(maxDay);
+    final h = hijriOf(next, adjust: _adjust);
+    setState(() {
+      _hijri = hijri;
+      _month = hijri ? h.month : next.month;
+      _day = hijri ? h.day : next.day;
+    });
+  }
+
   late final _fr = TextEditingController(text: widget.existing?.nameFr);
   late final _ar = TextEditingController(text: widget.existing?.nameAr);
-  late ProtocolKind _kind = widget.existing?.kind ?? ProtocolKind.nationalDay;
+  late ProtocolKind _kind = widget.existing?.kind ?? ProtocolKind.observance;
   late bool _hijri = widget.existing?.hijri ?? false;
-  late int _month = widget.existing?.month ?? 1;
-  late int _day = widget.existing?.day ?? 1;
+  late int _month = widget.existing?.month ?? _today.month;
+  late int _day = widget.existing?.day ?? _today.day;
   bool _tried = false;
 
   @override
@@ -836,7 +854,9 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
         ? (ar ? hijriMonthsAr : hijriMonthsFr)
         : [
             for (var m = 1; m <= 12; m++)
-              DateFormat.MMMM(ar ? 'ar' : 'fr').format(DateTime(2028, m)),
+              _capital(
+                DateFormat.MMMM(ar ? 'ar' : 'fr').format(DateTime(2028, m)),
+              ),
           ];
     final maxDay = _hijri ? 30 : DateUtils.getDaysInMonth(2028, _month);
     return FormDialog(
@@ -863,8 +883,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
           onPressed: _save,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           Wrap(
             spacing: Space.s,
@@ -879,46 +898,42 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                 ),
             ],
           ),
-          const SizedBox(height: Space.l),
-          FieldGroup(
-            children: [
-              TextField(
-                controller: _fr,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: national ? l.protocolCountryFr : l.protocolNameFr,
-                  errorText: _tried && _fr.text.trim().isEmpty
-                      ? l.errProtocolNameFr
-                      : null,
-                ),
+          TextField(
+            controller: _fr,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              label: FieldLabel(
+                national ? l.protocolCountryFr : l.protocolNameFr,
               ),
-              TextField(
-                controller: _ar,
-                onChanged: (_) => setState(() {}),
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(
-                  labelText: national ? l.protocolCountryAr : l.protocolNameAr,
-                  errorText: _tried && _ar.text.trim().isEmpty
-                      ? l.errProtocolNameAr
-                      : null,
-                ),
-              ),
-            ],
+              errorText: _tried && _fr.text.trim().isEmpty
+                  ? l.errProtocolNameFr
+                  : null,
+            ),
           ),
-          const SizedBox(height: Space.l),
+          TextField(
+            controller: _ar,
+            onChanged: (_) => setState(() {}),
+            textDirection: TextDirection.rtl,
+            decoration: InputDecoration(
+              label: FieldLabel(
+                national ? l.protocolCountryAr : l.protocolNameAr,
+              ),
+              errorText: _tried && _ar.text.trim().isEmpty
+                  ? l.errProtocolNameAr
+                  : null,
+            ),
+          ),
           Segmented<bool>(
             value: _hijri,
-            onChanged: (h) => setState(() => _hijri = h),
+            onChanged: (h) => _switchCalendar(h, maxDay),
             segments: [
               Segment(false, l.protocolGregorian),
               Segment(true, l.protocolHijri),
             ],
           ),
-          const SizedBox(height: Space.m),
           Row(
             children: [
               Expanded(
-                flex: 2,
                 child: AppSelect<int>(
                   key: ValueKey('day-$_hijri-$_month'),
                   label: l.protocolDay,
@@ -930,9 +945,8 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                   onChanged: (d) => setState(() => _day = d),
                 ),
               ),
-              const SizedBox(width: Space.s),
+              const SizedBox(width: Space.sm),
               Expanded(
-                flex: 3,
                 child: AppSelect<int>(
                   key: ValueKey('month-$_hijri'),
                   label: l.protocolMonth,
@@ -946,11 +960,18 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
               ),
             ],
           ),
+          Text(
+            l.protocolNextOn(_dayDate(context, _next(maxDay))),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 15, color: Palette.muted),
+          ),
         ],
       ),
     );
   }
 }
+
+String _capital(String s) => s[0].toUpperCase() + s.substring(1);
 
 String _dayDate(BuildContext context, DateTime d) {
   final s = latinDigits(

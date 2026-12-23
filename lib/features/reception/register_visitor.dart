@@ -134,7 +134,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     return FormDialog(
       title: l.registerVisitor,
       icon: AppIcons.userPlus,
-      maxWidth: 620,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -145,21 +145,19 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
         PillButton(
           label: l.save,
           height: 46,
+          busy: _saving,
           onPressed: _saving ? null : _save,
         ),
       ],
       child: Form(
         key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: FormStack(
           children: [
             if (ref.watch(currentUserProvider).value?.role.office == null) ...[
               OfficeSwitch(label: l.visitorFor),
-              const SizedBox(height: Space.l),
             ],
             if (expected.isNotEmpty) ...[
               FormLabel(l.linkAppointment),
-              const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
                 runSpacing: chipLines(context),
@@ -174,19 +172,17 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                     ),
                 ],
               ),
-              const SizedBox(height: Space.l),
             ],
             TextFormField(
               controller: _name,
-              autofocus: expected.isEmpty && !isPhoneWidth(context),
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: l.visitorNameLabel),
+              decoration: InputDecoration(
+                label: FieldLabel(l.visitorNameLabel),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? l.errVisitorName : null,
             ),
-            const SizedBox(height: Space.l),
             FormLabel(l.visitorCategoryLabel),
-            const SizedBox(height: Space.s),
             CategoryChoice(
               categories: categories,
               selected: _category,
@@ -199,14 +195,13 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
             if (ref.watch(visitorCategoryMapProvider)[_category]?.needsDetail ??
                 false)
               CategoryDetailField(controller: _detail),
-            const SizedBox(height: Space.l),
             UrgencyChoice(
               urgent: _urgent,
               onChanged: (v) => setState(() => _urgent = v),
             ),
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               alignment: Alignment.topCenter,
               child:
                   ref.watch(protocolOnProvider) &&
@@ -223,19 +218,22 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                     )
                   : const SizedBox(width: double.infinity),
             ),
-            const SizedBox(height: Space.m),
             FieldGroup(
               children: [
                 TextFormField(
                   controller: _org,
                   textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: l.organisationLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.organisationLabel),
+                  ),
                 ),
                 TextFormField(
                   controller: _purpose,
                   minLines: 1,
                   maxLines: 3,
-                  decoration: InputDecoration(labelText: l.purposeLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.purposeLabel),
+                  ),
                 ),
               ],
             ),

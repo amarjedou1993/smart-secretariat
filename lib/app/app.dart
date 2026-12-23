@@ -121,6 +121,8 @@ class _DeviceType extends StatelessWidget {
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final phone = media.size.width < 600;
+    final large =
+        !board && media.size.width >= 1000 && media.size.height >= 700;
     return MediaQuery(
       data: phone
           ? media.copyWith(
@@ -129,11 +131,13 @@ class _DeviceType extends StatelessWidget {
                 media.size.width,
               ),
             )
-          : !board && media.size.width >= 1000 && media.size.height >= 700
+          : large
           ? media.copyWith(textScaler: PhoneTextScaler(media.textScaler, 1.125))
           : media,
       child: Theme(
-        data: phone ? phoneTheme(Theme.of(context)) : Theme.of(context),
+        data: phone
+            ? phoneTheme(Theme.of(context))
+            : wideTheme(Theme.of(context), factor: large ? 1.125 : 1),
         child: child,
       ),
     );

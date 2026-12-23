@@ -903,7 +903,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: l.alertFolderWanted(headOfHost(l, f.hostId)),
             body: body,
             color: Palette.gold,
-            icon: AppIcons.handGrabbing,
+            icon: AppIcons.handArrowUp,
           ),
           seconds: 40,
         );
@@ -1154,12 +1154,17 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
                 Offstage(offstage: busy && phone, child: banners),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(Space.m),
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  phone ? 12 : 16,
+                  phone ? 10 : 16,
+                  phone ? 12 : 20,
+                  16,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: (MediaQuery.sizeOf(context).width - 32).clamp(
+                    maxWidth: (MediaQuery.sizeOf(context).width - 24).clamp(
                       200,
-                      420,
+                      phone ? 700 : 400,
                     ),
                   ),
                   child: Material(
@@ -1493,7 +1498,7 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final color = widget.color;
-    final curve = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
+    final curve = CurvedAnimation(parent: _enter, curve: Motion.out);
     // A phone on its side: who on one half, the answers on the other.
     final low = isLowScreen(context);
 
@@ -1545,7 +1550,7 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
           textAlign: TextAlign.center,
           style: text.headlineLarge?.copyWith(
             fontSize: low ? 21 : 30,
-            height: 1.2,
+            height: headLine(context, 1.2),
             letterSpacing: -.5,
             fontWeight: FontWeight.w700,
           ),

@@ -71,6 +71,9 @@ class NavDest {
   final String label;
   final NavGroup group;
 
+  NavDest get ungrouped =>
+      NavDest(path, icon, selectedIcon, label, short: short);
+
   /// A shorter label for the phone tab bar.
   final String? short;
 }
@@ -83,13 +86,18 @@ List<NavDest> navFor(
   Set<AppModule> off = const {},
   bool simple = false,
   Set<String> entrusted = const {},
-}) => [
-  for (final d
-      in (simple && (role?.isPrincipal ?? false))
-          ? _navSimple(l, role!, off)
-          : _navAll(l, role, entrusted))
-    if (!off.contains(AppModule.ofPath(d.path))) d,
-];
+}) {
+  final quick = simple && (role?.isPrincipal ?? false);
+  final pages = [
+    for (final d
+        in quick ? _navSimple(l, role!, off) : _navAll(l, role, entrusted))
+      if (!off.contains(AppModule.ofPath(d.path))) d,
+  ];
+  // A short menu needs no headings.
+  return quick || pages.length > 6
+      ? pages
+      : [for (final d in pages) d.ungrouped];
+}
 
 /// True when this account sees the minister's simple mode: a principal
 /// who has not asked for « Tout afficher ».
@@ -482,8 +490,9 @@ class AppShell extends ConsumerWidget {
                         padding: MediaQuery.paddingOf(context).copyWith(
                           bottom:
                               MediaQuery.paddingOf(context).bottom +
-                              _BottomNav.spaceOf(context) +
-                              8,
+                              (dests.length > 1
+                                  ? _BottomNav.spaceOf(context) + 8
+                                  : 0),
                         ),
                       ),
                       child: _BarInsetScope(
@@ -491,12 +500,14 @@ class AppShell extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _BottomNav(dests: dests, here: location),
-                  ),
+                  // One page needs no bar: the way out is in its header.
+                  if (dests.length > 1)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _BottomNav(dests: dests, here: location),
+                    ),
                 ],
               );
             },
@@ -614,17 +625,24 @@ class ModeSwitchLink extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: Palette.muted),
-            const SizedBox(width: Space.sm),
+            Icon(icon, size: 18, color: Palette.muted),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.labelLarge?.copyWith(color: Palette.text),
+                  Seat(
+                    big: isArabic(context) ? -1.8 : -3.8,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelLarge?.copyWith(
+                        fontSize: 14,
+                        height: 1.35,
+                        color: Palette.text,
+                      ),
+                    ),
                   ),
                   Text(
                     hint,
@@ -789,7 +807,7 @@ class _PhoneHeader extends StatelessWidget {
         fontSize: size,
         height: rtl ? 1.45 : 1.2,
         fontWeight: FontWeight.w700,
-        letterSpacing: rtl ? null : -.35,
+        letterSpacing: rtl ? null : -.21,
       ),
     );
     return Column(
@@ -815,27 +833,30 @@ class _PhoneHeader extends StatelessWidget {
             if (person) ...[const SizedBox(width: Space.s), const UserDot()],
             if (action != null) ...[
               const SizedBox(width: Space.s),
-              Semantics(
-                button: true,
-                enabled: action!.onPressed != null,
-                label: action!.label,
-                excludeSemantics: true,
-                onTap: action!.onPressed,
-                child: Tooltip(
-                  message: action!.label,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    padding: const EdgeInsets.all(2),
-                    child: Material(
-                      color: Palette.ink,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: action!.onPressed,
-                        child: IconTheme(
-                          data: IconThemeData(color: Palette.onInk, size: 20),
-                          child: Center(child: action!.icon),
+              Bleed(
+                end: 2,
+                child: Semantics(
+                  button: true,
+                  enabled: action!.onPressed != null,
+                  label: action!.label,
+                  excludeSemantics: true,
+                  onTap: action!.onPressed,
+                  child: Tooltip(
+                    message: action!.label,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      padding: const EdgeInsets.all(2),
+                      child: Material(
+                        color: Palette.ink,
+                        shape: const CircleBorder(),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: action!.onPressed,
+                          child: IconTheme(
+                            data: IconThemeData(color: Palette.onInk, size: 20),
+                            child: Center(child: action!.icon),
+                          ),
                         ),
                       ),
                     ),
@@ -847,7 +868,7 @@ class _PhoneHeader extends StatelessWidget {
         ),
         AnimatedSize(
           duration: motion,
-          curve: Curves.easeOutCubic,
+          curve: Motion.out,
           alignment: Alignment.topCenter,
           child: folded
               ? const SizedBox(width: double.infinity)
@@ -938,6 +959,8 @@ class _PageState extends State<_Page> {
         ? 20.0
         : upright
         ? Space.xl2
+        : MediaQuery.sizeOf(context).width < 1280
+        ? 28.0
         : Space.xl;
     // Phones: a page's single main action is a round button on the top
     // line; several stay a row of buttons under the title.
@@ -954,13 +977,25 @@ class _PageState extends State<_Page> {
     // Long phone titles step down a size so they hold on one line.
     final long = widget.title.characters.length > 16;
     final big = compact
-        ? text.displaySmall?.copyWith(fontSize: long ? 24 : 30, height: 1.15)
+        ? text.displaySmall?.copyWith(
+            fontSize: long ? 24 : 30,
+            height: headLine(context, 1.15),
+          )
         : upright
-        ? text.displaySmall?.copyWith(fontSize: 28, height: 1.2)
-        : text.displaySmall;
-    final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
+        ? pageTitle(
+            context,
+            text.displaySmall?.copyWith(
+              fontSize: 28,
+              height: headLine(context, 1.2),
+            ),
+          )
+        : pageTitle(context, text.displaySmall);
+    final small = text.displaySmall?.copyWith(
+      fontSize: 21,
+      height: headLine(context, 1.2),
+    );
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         pad,
         low
             ? 14
@@ -969,7 +1004,8 @@ class _PageState extends State<_Page> {
             : compact
             ? Space.m
             : Space.l,
-        pad,
+        // The page's own margin, and the window's.
+        phone || low || compact || upright ? pad : Space.xl,
         0,
       ),
       child: Column(
@@ -985,7 +1021,7 @@ class _PageState extends State<_Page> {
           else if (widget.showHeader && low)
             AnimatedSize(
               duration: motion,
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               alignment: Alignment.bottomCenter,
               child: folded
                   ? const SizedBox(width: double.infinity)
@@ -1019,18 +1055,22 @@ class _PageState extends State<_Page> {
                   : CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(
-                    top: folded || compact || widget.subtitle == null ? 0 : 10,
-                  ),
+                  padding: EdgeInsets.only(top: folded || compact ? 0 : 11),
                   child: const _BackArrow(),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (!compact && !upright && isRoomyScreen(context))
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: isArabic(context) ? 4.2 : 1.5,
+                          ),
+                        ),
                       AnimatedDefaultTextStyle(
                         duration: motion,
-                        curve: Curves.easeOutCubic,
+                        curve: Motion.out,
                         style: (folded ? small : big) ?? const TextStyle(),
                         child: Text(
                           widget.title,
@@ -1041,13 +1081,27 @@ class _PageState extends State<_Page> {
                         ),
                       ),
                       if (widget.subtitle != null && !compact) ...[
-                        const SizedBox(height: Space.xs),
+                        Padding(
+                          // Arabic titles stand on a taller line.
+                          padding: EdgeInsets.only(
+                            top: upright
+                                ? 5.5
+                                : isArabic(context) && isRoomyScreen(context)
+                                ? 13.5
+                                : 6,
+                          ),
+                        ),
                         Text(
                           widget.subtitle!,
                           style: text.bodyMedium?.copyWith(
                             color: Palette.muted,
                             fontSize: 15,
                             height: 1.3,
+                            letterSpacing: isArabic(context)
+                                ? 0
+                                : isRoomyScreen(context)
+                                ? -.35
+                                : -.275,
                           ),
                         ),
                       ],
@@ -1059,7 +1113,11 @@ class _PageState extends State<_Page> {
                 // In the middle of the title and its line of help.
                 Padding(
                   padding: EdgeInsets.only(
-                    top: folded || compact || widget.subtitle == null ? 0 : 10,
+                    top: folded || compact
+                        ? 0
+                        : upright
+                        ? 10
+                        : 8,
                   ),
                   child: Row(
                     children: [
@@ -1081,11 +1139,11 @@ class _PageState extends State<_Page> {
                   ? Space.s
                   : phone
                   ? 18
-                  : widget.subtitle == null && widget.showHeader
-                  ? 35
                   : upright
-                  ? 26
-                  : 30,
+                  ? arabicWide(context, 2.4, 2.6) + 24.5
+                  : isRoomyScreen(context)
+                  ? arabicWide(context, 2.4) + 26.5
+                  : 28,
             ),
             Wrap(
               spacing: Space.s,
@@ -1113,7 +1171,11 @@ class _PageState extends State<_Page> {
                 : !widget.showHeader
                 ? 0
                 : actions.isEmpty
-                ? (upright ? 26 : 30)
+                ? (upright
+                      ? arabicWide(context, 2.4, 2.6) + 24.5
+                      : isRoomyScreen(context)
+                      ? arabicWide(context, 2.4) + 26.5
+                      : 28)
                 : 20,
           ),
           Expanded(
@@ -1215,10 +1277,10 @@ class HeaderClock extends ConsumerWidget {
             Text(
               hhmm,
               style: TextStyle(
-                fontFamily: Fonts.sans,
+                fontFamily: Fonts.title,
                 fontSize: showDate ? 30 : 48,
-                letterSpacing: showDate ? 0 : -3.8,
-                fontWeight: FontWeight.w200,
+                letterSpacing: showDate ? -.6 : -3.9,
+                fontWeight: FontWeight.w300,
                 height: 1,
                 color: Palette.text,
                 fontFeatures: [
@@ -1255,7 +1317,7 @@ class _Sidebar extends ConsumerWidget {
     final collapsed = ref.watch(sidebarCollapsedProvider);
     final bar = AnimatedContainer(
       duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       // Boxed: the margin comes out of the same 280 px, so pages keep
       // their width.
       width: collapsed ? _Rail.width : _wide(context),
@@ -1297,11 +1359,8 @@ class _Sidebar extends ConsumerWidget {
   }
 
   /// Big tablets, where the text is a size up, give the sidebar more room.
-  static double _wide(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final full = size.width >= 1000 && size.height >= 700 ? 300.0 : 280.0;
-    return lookBoxed ? full - Space.sm : full;
-  }
+  static double _wide(BuildContext context) =>
+      isRoomyScreen(context) ? 300 : 268;
 
   Widget _full(
     BuildContext context,
@@ -1318,16 +1377,16 @@ class _Sidebar extends ConsumerWidget {
       minWidth: w,
       maxWidth: w,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m),
+        padding: const EdgeInsets.fromLTRB(13, 22, 13, 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: Space.s),
+              padding: const EdgeInsetsDirectional.only(start: Space.s),
               child: Row(
                 children: [
-                  AppMonogram(size: 40),
-                  SizedBox(width: Space.sm),
+                  const AppMonogram(size: 38),
+                  const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1336,10 +1395,11 @@ class _Sidebar extends ConsumerWidget {
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
-                            ar ? l.appName : 'Smart Secretariat',
+                            'Smart Secretariat',
                             style: text.titleLarge?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: -.25,
                             ),
                             maxLines: 1,
                           ),
@@ -1374,20 +1434,26 @@ class _Sidebar extends ConsumerWidget {
               ),
               SizedBox(height: Space.m),
             ] else
-              const SizedBox(height: Space.sm),
-            const Bleed(vertical: 2, child: SearchLauncher()),
-            const SizedBox(height: Space.card),
-            OfficeSwitch(),
-            SizedBox(height: Space.s),
+              const Padding(padding: EdgeInsets.only(top: 14.4)),
+            // One page only: nothing to look for.
+            if (dests.length > 1) ...[
+              const Bleed(vertical: 2, child: SearchLauncher()),
+              const Padding(padding: EdgeInsets.only(top: 14)),
+            ],
+            const OfficeSwitch(height: 50),
+            // More air under the switch, where there is one.
+            SizedBox(height: OfficeSwitch.shows(ref) ? Space.card : Space.m),
             Expanded(
               child: _NavList(dests: dests, selected: selected),
             ),
             ModeSwitchLink(),
-            SizedBox(height: Space.s),
+            const SizedBox(height: Space.s),
+            Container(height: 1, color: Palette.border),
+            const SizedBox(height: Space.sm),
             // The look moved to the page header, beside the bell (Amar,
             // 21 Dec): the language gets the whole row and its full names.
-            _LanguageToggle(),
-            SizedBox(height: Space.m),
+            const _LanguageToggle(height: 50),
+            const Padding(padding: EdgeInsets.only(top: 10)),
             _UserCard(),
           ],
         ),
@@ -1482,7 +1548,11 @@ class _Rail extends ConsumerWidget {
             if (user != null) ...[
               Tooltip(
                 message: '${user.displayName} · ${roleName(l, user.role)}',
-                child: GoldAvatar(initials: user.initials, size: 40),
+                child: GoldAvatar(
+                  initials: user.initials,
+                  size: 34,
+                  letters: 12,
+                ),
               ),
               const SizedBox(height: Space.xs),
               _RailButton(
@@ -1529,7 +1599,15 @@ class _RailButton extends StatelessWidget {
 }
 
 class _NavItem extends ConsumerWidget {
-  const _NavItem({super.key, required this.dest, required this.selected});
+  const _NavItem({
+    super.key,
+    required this.dest,
+    required this.selected,
+    this.tall = false,
+  });
+
+  /// A short menu without group names: a little larger.
+  final bool tall;
 
   final NavDest dest;
   final bool selected;
@@ -1555,8 +1633,12 @@ class _NavItem extends ConsumerWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             // Mouse rows on the web dashboard; thumb rows on tablets.
-            height: ref.watch(surfaceProvider) == Surface.device ? 48 : 40,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            height: ref.watch(surfaceProvider) == Surface.device
+                ? 48
+                : tall
+                ? 42
+                : 40,
+            padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               // Mockup sidebar: the page you're on sits in a soft grey pill.
@@ -1566,7 +1648,7 @@ class _NavItem extends ConsumerWidget {
               children: [
                 // Its page's colour, as in Apple's Settings sidebar.
                 ToneIcon(dest.selectedIcon, toneOfPage(dest.path), size: 26),
-                const SizedBox(width: 12),
+                const Padding(padding: EdgeInsetsDirectional.only(end: 11)),
                 // Always one line: a long label shrinks a little rather
                 // than wrap ("Catégories de visiteurs").
                 Expanded(
@@ -1578,7 +1660,7 @@ class _NavItem extends ConsumerWidget {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: tall ? 15 : 14,
                         fontWeight: FontWeight.w400,
                         color: Palette.text,
                       ),
@@ -1587,7 +1669,6 @@ class _NavItem extends ConsumerWidget {
                 ),
                 if (count != null && count.count > 0) ...[
                   NavBadge(count: count),
-                  const SizedBox(width: 8),
                 ],
               ],
             ),
@@ -1600,7 +1681,10 @@ class _NavItem extends ConsumerWidget {
 
 /// Signed-in person with the sign-out button (sidebar and account sheet).
 class _UserCard extends ConsumerWidget {
-  const _UserCard();
+  const _UserCard({this.menu = false});
+
+  /// In the phone menu it has the room of a row; in the side bar it is slim.
+  final bool menu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1609,25 +1693,29 @@ class _UserCard extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).value;
     if (user == null) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.s,
-        Space.s,
-        0,
-        Space.s,
-      ),
-      decoration: boxed(
-        context,
-        BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Palette.stroke),
-          gradient: Elevation.fill,
-          boxShadow: Elevation.card,
-        ),
-      ),
+      padding: menu
+          ? const EdgeInsetsDirectional.fromSTEB(16, 9, 6, 9)
+          : const EdgeInsetsDirectional.fromSTEB(Space.s, Space.s, 0, Space.s),
+      // The side menu is a box already.
+      decoration: !menu
+          ? null
+          : boxed(
+              context,
+              BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Palette.stroke),
+                gradient: Elevation.fill,
+                boxShadow: Elevation.card,
+              ),
+            ),
       child: Row(
         children: [
-          GoldAvatar(initials: user.initials, size: 40),
-          const SizedBox(width: Space.s),
+          GoldAvatar(
+            initials: user.initials,
+            size: menu ? 38 : 34,
+            letters: menu ? 13 : 12,
+          ),
+          Padding(padding: EdgeInsetsDirectional.only(end: menu ? 11 : 8)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1639,7 +1727,10 @@ class _UserCard extends ConsumerWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     user.displayName.replaceAll('-', '\u2011'),
-                    style: text.titleMedium?.copyWith(fontSize: 14),
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 13,
+                      letterSpacing: -.3,
+                    ),
                     maxLines: 1,
                   ),
                 ),
@@ -1647,9 +1738,12 @@ class _UserCard extends ConsumerWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    roleName(l, user.role).replaceAll('-', '\u2011'),
+                    // Its name says the role already.
+                    user.role == Role.superAdmin && (user.email ?? '') != ''
+                        ? user.email!
+                        : roleName(l, user.role).replaceAll('-', '\u2011'),
                     style: text.bodySmall?.copyWith(
-                      fontSize: 13,
+                      fontSize: 12,
                       color: Palette.muted,
                     ),
                     maxLines: 1,
@@ -1658,14 +1752,20 @@ class _UserCard extends ConsumerWidget {
               ],
             ),
           ),
-          IconButton(
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            tooltip: l.signOut,
-            icon: Icon(AppIcons.signOut, size: 20, color: Palette.text),
-            onPressed: () {
-              Navigator.of(context).maybePop();
-              ref.read(authRepositoryProvider).signOut();
-            },
+          Bleed(
+            end: menu ? 0 : 7,
+            child: IconButton(
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              tooltip: l.signOut,
+              icon: Transform.flip(
+                flipX: Directionality.of(context) == TextDirection.rtl,
+                child: Icon(AppIcons.signOut, size: 20, color: Palette.text),
+              ),
+              onPressed: () {
+                Navigator.of(context).maybePop();
+                ref.read(authRepositoryProvider).signOut();
+              },
+            ),
           ),
         ],
       ),
@@ -1744,33 +1844,28 @@ class _BottomNav extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // The active tab: filled icon and name in blue, on grey.
-                AnimatedScale(
-                  duration: const Duration(milliseconds: 360),
-                  curve: on ? Curves.easeOutBack : Curves.easeOutCubic,
-                  scale: on ? 1.04 : 1,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      leading ??
-                          Icon(
-                            on ? selectedIcon : icon,
-                            size: low ? 20 : 24,
-                            color: on ? Palette.gold : Palette.text,
-                          ),
-                      if (count != null && count.count > 0)
-                        PositionedDirectional(
-                          top: -6,
-                          end: -12,
-                          child: NavBadge(count: count, compact: true),
-                        )
-                      else if (dot)
-                        const PositionedDirectional(
-                          top: -1,
-                          end: -1,
-                          child: _Dot(),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    leading ??
+                        Icon(
+                          on ? selectedIcon : icon,
+                          size: low ? 20 : 24,
+                          color: on ? Palette.gold : Palette.text,
                         ),
-                    ],
-                  ),
+                    if (count != null && count.count > 0)
+                      PositionedDirectional(
+                        top: -7,
+                        end: -11,
+                        child: NavBadge(count: count, compact: true),
+                      )
+                    else if (dot)
+                      const PositionedDirectional(
+                        top: -2,
+                        end: -4,
+                        child: _Dot(),
+                      ),
+                  ],
                 ),
                 // Room for the counter between the icon and the name.
                 low
@@ -1779,9 +1874,8 @@ class _BottomNav extends ConsumerWidget {
                             ? Space.m
                             : Space.s,
                       )
-                    : const SizedBox(height: 4),
+                    : const Padding(padding: EdgeInsets.only(top: 7)),
                 Flexible(
-                  flex: low ? 1 : 0,
                   child: ExcludeSemantics(
                     // Large text: a name a little smaller, never cut.
                     child: FittedBox(
@@ -1791,6 +1885,7 @@ class _BottomNav extends ConsumerWidget {
                         maxLines: 1,
                         style: TextStyle(
                           fontSize: low ? 13 : 11,
+                          letterSpacing: low ? -.13 : -.11,
                           fontWeight: FontWeight.w600,
                           color: on ? Palette.gold : Palette.text,
                         ),
@@ -1807,84 +1902,111 @@ class _BottomNav extends ConsumerWidget {
 
     // Solid, not frosted: a blur under the bar re-filters the page on every
     // scroll frame, and at 90 % opacity it barely showed anyway.
-    return RepaintBoundary(
-      child: Container(
-        // The page melts away under the bar instead of showing through.
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: const [0, .6],
-            colors: [
-              _pageColor(context).withValues(alpha: 0),
-              _pageColor(context),
-            ],
+    Widget placed(BoxDecoration look, [Widget? child]) => SafeArea(
+      top: false,
+      child: Align(
+        heightFactor: 1,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 560),
+          height: low ? _lowHeight : _barHeight,
+          margin: EdgeInsets.fromLTRB(
+            Space.m,
+            low ? Space.s : Space.sm,
+            Space.m,
+            low ? Space.s : Space.sm,
           ),
+          padding: const EdgeInsets.all(3),
+          decoration: look,
+          child: child,
         ),
-        child: SafeArea(
-          top: false,
-          child: Align(
-            heightFactor: 1,
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 560),
-              height: low ? _lowHeight : _barHeight,
-              margin: EdgeInsets.fromLTRB(
-                Space.m,
-                low ? Space.s : Space.sm,
-                Space.m,
-                low ? Space.s : Space.sm,
+      ),
+    );
+    return RepaintBoundary(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // The shadow lies under the page's veil, as on the web: it only
+          // shows softly above the bar.
+          Positioned.fill(
+            child: placed(
+              BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.chip),
+                boxShadow: Elevation.bar,
               ),
-              padding: const EdgeInsets.all(3),
-              decoration: floatDecoration(shadow: Elevation.bar),
-              child: Stack(
-                children: [
-                  AnimatedAlign(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 380),
-                    curve: Motion.spring,
-                    alignment: AlignmentDirectional(
-                      shown.isEmpty ? 0 : chosen * 2 / shown.length - 1,
-                      0,
-                    ),
-                    child: FractionallySizedBox(
-                      widthFactor: 1 / (shown.length + 1),
-                      heightFactor: 1,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Palette.innerHigh,
-                          borderRadius: BorderRadius.circular(Radii.chip),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      for (var i = 0; i < shown.length; i++)
-                        item(
-                          icon: shown[i].icon,
-                          selectedIcon: shown[i].selectedIcon,
-                          label: shown[i].short ?? shown[i].label,
-                          on: shown[i].path == here,
-                          count: counts[shown[i].path],
-                          onTap: () => context.go(shown[i].path),
-                        ),
-                      item(
-                        icon: AppIcons.list,
-                        selectedIcon: AppIcons.list,
-                        label: l.menu,
-                        on: overflowSelected,
-                        dot: menuWaits,
-                        onTap: () =>
-                            _openAccountSheet(context, shownPaths, here),
-                      ),
+              const SizedBox.expand(),
+            ),
+          ),
+          // The page melts away under the bar instead of showing through.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: (low ? 74 : 96) + MediaQuery.paddingOf(context).bottom,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, .78],
+                    colors: [
+                      _pageColor(context).withValues(alpha: 0),
+                      _pageColor(context),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+          placed(
+            floatDecoration(shadow: const []),
+            Stack(
+              children: [
+                AnimatedAlign(
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 380),
+                  curve: Motion.glide,
+                  alignment: AlignmentDirectional(
+                    shown.isEmpty ? 0 : chosen * 2 / shown.length - 1,
+                    0,
+                  ),
+                  child: FractionallySizedBox(
+                    widthFactor: 1 / (shown.length + 1),
+                    heightFactor: 1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Palette.innerHigh,
+                        borderRadius: BorderRadius.circular(Radii.chip),
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    for (var i = 0; i < shown.length; i++)
+                      item(
+                        icon: shown[i].icon,
+                        selectedIcon: shown[i].selectedIcon,
+                        label: shown[i].short ?? shown[i].label,
+                        on: shown[i].path == here,
+                        count: counts[shown[i].path],
+                        onTap: () => context.go(shown[i].path),
+                      ),
+                    item(
+                      icon: AppIcons.list,
+                      selectedIcon: AppIcons.list,
+                      label: l.menu,
+                      on: overflowSelected,
+                      dot: menuWaits,
+                      onTap: () => _openAccountSheet(context, shownPaths, here),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1914,75 +2036,74 @@ class _BottomNav extends ConsumerWidget {
           for (final d in phoneTabsFor(all, role, simple: simple)) d.path,
         };
         final overflow = all.where((d) => !tabs.contains(d.path)).toList();
+        final groups = [
+          for (final g in NavGroup.values)
+            if (overflow.any((d) => d.group == g)) g,
+        ];
         void close() => Navigator.of(context).pop();
         return SheetFrame(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Always in view, however far the list is scrolled.
-              SheetHeader(
-                title: AppLocalizations.of(context).menu,
-                onClose: close,
+              MeterTap(
+                child: SheetHeader(
+                  title: AppLocalizations.of(context).menu,
+                  onClose: close,
+                ),
               ),
               Flexible(
                 child: SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    Space.m,
-                    Space.xs,
-                    Space.m,
-                    Space.l,
-                  ),
+                  padding: EdgeInsets.fromLTRB(Space.m, 2, Space.m, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _UserCard(),
+                      const _UserCard(menu: true),
                       // Simple / full mode first: no scrolling to find it. The
                       // menu stays open and its pages change in place.
                       if (role != Role.wallScreen) ...[
-                        const SizedBox(height: Space.xs),
-                        const SearchLauncher(menu: true),
                         const SizedBox(height: Space.sm),
+                        const SearchLauncher(menu: true),
+                      ],
+                      if (OfficeSwitch.shows(ref)) ...[
+                        const SizedBox(height: Space.sm),
+                        const OfficeSwitch(),
                       ],
                       const _ModeSegments(),
-                      OfficeSwitch(),
+                      // Each group of pages under its title; one group
+                      // alone needs none.
                       if (overflow.isNotEmpty) ...[
-                        SizedBox(height: Space.m),
-                        // Shortcut tiles, two per row, like an app's home grid.
-                        // Boxed look: one box per group of pages.
-                        if (lookBoxed) ...[
-                          for (final g in NavGroup.values)
-                            if (overflow.any((d) => d.group == g))
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  top: Space.xs,
-                                  bottom: Space.m,
-                                ),
-                                child: BoxSection(
-                                  heading: GroupTitle(
-                                    navGroupName(
-                                      AppLocalizations.of(context),
-                                      g,
-                                    ),
-                                  ),
-                                  child: _menuGrid(
-                                    [
-                                      for (final d in overflow)
-                                        if (d.group == g) d,
-                                    ],
-                                    overflow,
-                                    here,
-                                  ),
-                                ),
+                        for (final g in groups) ...[
+                          if (groups.length > 1)
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                // The search field has room of its own.
+                                g == groups.first &&
+                                        !OfficeSwitch.shows(ref) &&
+                                        !(role?.isPrincipal ?? false)
+                                    ? 16
+                                    : 18,
+                                16,
+                                9.5,
                               ),
-                        ] else
-                          _menuGrid(overflow, overflow, here),
+                              child: GroupTitle(
+                                navGroupName(AppLocalizations.of(context), g),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: Space.m),
+                          _menuGrid([
+                            for (final d in overflow)
+                              if (d.group == g) d,
+                          ], here),
+                        ],
                       ],
-                      SizedBox(height: Space.s),
+                      const Padding(padding: EdgeInsets.only(top: 13)),
                       const _LookToggle(),
-                      const SizedBox(height: Space.m),
+                      const Padding(padding: EdgeInsets.only(top: 13)),
                       const _LanguageToggle(),
-                      const BuildTag(),
                     ],
                   ),
                 ),
@@ -2016,7 +2137,8 @@ Future<bool> _onBack(BuildContext context) async {
 /// Segmented control of Ivoire & encre: a soft inner track, the chosen
 /// segment lifted as a small white box (Apple's segmented control).
 class _LanguageToggle extends ConsumerWidget {
-  const _LanguageToggle();
+  const _LanguageToggle({this.height});
+  final double? height;
 
   static const compact = false;
 
@@ -2024,6 +2146,7 @@ class _LanguageToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Segmented<String>(
+      height: height,
       value: ref.watch(localeProvider).languageCode,
       onChanged: (code) => ref.read(localeProvider.notifier).set(Locale(code)),
       segments: [
@@ -2045,24 +2168,37 @@ class _LanguageToggle extends ConsumerWidget {
 }
 
 /// The bell and, beside it, the look button (Amar, 21 Dec 2026).
-class HeaderTools extends StatelessWidget {
+class HeaderTools extends ConsumerWidget {
   const HeaderTools({super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      // One capsule for both, as Apple groups the buttons of a bar.
-      Positioned.fill(
-        top: 2,
-        bottom: 2,
-        child: DecoratedBox(decoration: floatDecoration()),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bell = NoticeBell.shows(context, ref);
+    // One capsule for both, as Apple groups the buttons of a bar: 42 from
+    // one icon to the next, while each keeps 48 for the finger.
+    return SizedBox(
+      width: bell ? 92 : 48,
+      height: 48,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            top: 2,
+            bottom: 2,
+            child: DecoratedBox(decoration: floatDecoration()),
+          ),
+          PositionedDirectional(
+            start: bell ? 1 : 0,
+            child: const LookButton(bare: true),
+          ),
+          if (bell)
+            const PositionedDirectional(
+              start: 43,
+              child: NoticeBell(bare: true),
+            ),
+        ],
       ),
-      const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [LookButton(bare: true), NoticeBell(bare: true)],
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// Who is signed in, as initials at the end of the first line; a tap offers
@@ -2075,21 +2211,24 @@ class UserDot extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider).value;
     if (user == null) return const SizedBox.shrink();
-    return AppMenu(
-      items: [
-        AppMenuItem(
-          label: l.signOut,
-          icon: AppIcons.signOut,
-          onTap: () => ref.read(authRepositoryProvider).signOut(),
-        ),
-      ],
-      builder: (context, toggle) => Pressable(
-        radius: 999,
-        semanticLabel: user.displayName,
-        onTap: toggle,
-        child: Padding(
-          padding: const EdgeInsets.all(2),
-          child: GoldAvatar(initials: user.initials, size: 44),
+    return Bleed(
+      end: 2,
+      child: AppMenu(
+        items: [
+          AppMenuItem(
+            label: l.signOut,
+            icon: AppIcons.signOut,
+            onTap: () => ref.read(authRepositoryProvider).signOut(),
+          ),
+        ],
+        builder: (context, toggle) => Pressable(
+          radius: 999,
+          semanticLabel: user.displayName,
+          onTap: toggle,
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: GoldAvatar(initials: user.initials, size: 44),
+          ),
         ),
       ),
     );
@@ -2108,7 +2247,7 @@ class LookButton extends ConsumerWidget {
     LookMode.auto => AppIcons.circleHalf,
     LookMode.light => AppIcons.sun,
     LookMode.night => AppIcons.moon,
-    LookMode.device => AppIcons.deviceMobile,
+    LookMode.device => AppIcons.deviceTablet,
   };
 
   @override
@@ -2128,7 +2267,6 @@ class LookButton extends ConsumerWidget {
       LookMode.night => l.lookNightHint,
     };
     return AppMenu(
-      width: 280,
       items: [
         for (final m in LookMode.values)
           AppMenuItem(
@@ -2168,32 +2306,23 @@ class _LookToggle extends ConsumerWidget {
         Segment(LookMode.auto, l.lookAuto, icon: AppIcons.circleHalf),
         Segment(LookMode.light, l.lookLight, icon: AppIcons.sun),
         Segment(LookMode.night, l.lookNight, icon: AppIcons.moon),
-        Segment(LookMode.device, l.lookDevice, icon: AppIcons.deviceMobile),
+        Segment(LookMode.device, l.lookDevice, icon: AppIcons.deviceTablet),
       ],
     );
     if (compact) return toggle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          child: Text(
-            l.lookTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
-        const SizedBox(height: Space.s),
+        Text(l.lookTitle, style: Theme.of(context).textTheme.titleMedium),
+        const Padding(padding: EdgeInsets.only(top: 6)),
         toggle,
-        const SizedBox(height: Space.s),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          child: Text(switch (mode) {
-            LookMode.auto => l.lookAutoHint,
-            LookMode.device => l.lookDeviceHint,
-            LookMode.light => l.lookLightHint,
-            LookMode.night => l.lookNightHint,
-          }, style: Theme.of(context).textTheme.bodySmall),
-        ),
+        const Padding(padding: EdgeInsets.only(top: 9.5)),
+        Text(switch (mode) {
+          LookMode.auto => l.lookAutoHint,
+          LookMode.device => l.lookDeviceHint,
+          LookMode.light => l.lookLightHint,
+          LookMode.night => l.lookNightHint,
+        }, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
@@ -2233,7 +2362,15 @@ class Pill extends StatelessWidget {
     this.icon,
     this.filled = false,
     this.plain = false,
+    this.gap = 6,
+    this.wash = .12,
   });
+
+  /// How strong its colour is behind the word.
+  final double wash;
+
+  /// Between the icon and the word.
+  final double gap;
 
   /// A fact rather than a state: black on grey.
   final bool plain;
@@ -2251,7 +2388,7 @@ class Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: plain ? Palette.innerHigh : Palette.soft(color),
+        color: plain ? Palette.innerHigh : Palette.soft(color, wash),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2259,21 +2396,31 @@ class Pill extends StatelessWidget {
           if (icon != null) ...[
             if (icon == AppIconsFill.circle)
               // A lamp: its colour is the message, the word says the rest.
-              Icon(icon, size: 8, color: color)
+              DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+                child: const SizedBox.square(dimension: 7),
+              )
             else
               Icon(icon, size: 15, color: plain ? Palette.text : color),
-            const Padding(padding: EdgeInsetsDirectional.only(end: 7)),
+            Padding(padding: EdgeInsetsDirectional.only(end: gap)),
           ],
           Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                height: 1.4,
-                color: plain ? Palette.text : color,
+            child: Seat(
+              upright: 1,
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                  color: plain ? Palette.text : color,
+                  // Only figures line up: letters keep their own hyphen.
+                  fontFeatures: plain && !label.contains(RegExp('[a-zà-ÿ]'))
+                      ? const [FontFeature.tabularFigures()]
+                      : null,
+                ),
               ),
             ),
           ),
@@ -2307,7 +2454,16 @@ class SearchField extends StatelessWidget {
     this.width = 380,
     this.autofocus = false,
     this.onWhite = false,
+    this.tall = false,
+    this.trim = 0,
   });
+
+  /// How much less high than the finger's 48 its capsule is drawn, above and
+  /// below.
+  final double trim;
+
+  /// The search a whole page is made for: 48 high, words a size up.
+  final bool tall;
 
   /// Inside a white box or sheet: the field is grey instead of white.
   final bool onWhite;
@@ -2329,31 +2485,38 @@ class SearchField extends StatelessWidget {
       // Apple's search field: a capsule 44 high, white with a hairline on
       // the grey page, grey on a white sheet, never a shadow.
       child: Bleed(
-        vertical: 2,
+        vertical: tall ? trim : 2,
         child: TextField(
           controller: controller,
           autofocus: autofocus,
           onChanged: onChanged,
           textInputAction: TextInputAction.search,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+          // One height for Latin and Arabic letters.
+          style: TextStyle(
+            fontSize: tall ? 16 : 15,
+            height: 1.21,
+            fontWeight: FontWeight.w400,
+          ),
           decoration: InputDecoration(
             isDense: true,
             hintText: hint,
+            hintMaxLines: 1,
             hintStyle: TextStyle(
-              fontSize: 15,
+              overflow: TextOverflow.fade,
+              fontSize: tall ? 16 : 15,
+              height: 1.21,
               fontWeight: FontWeight.w400,
-              color: Palette.muted,
+              color: onWhite ? Palette.muted : Palette.placeholder,
             ),
             prefixIcon: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: Space.m,
-                end: Space.sm,
-              ),
-              child: Icon(
-                AppIcons.magnifyingGlass,
-                color: Palette.muted,
-                size: 18,
-              ),
+              padding: EdgeInsetsDirectional.only(start: 15, end: tall ? 5 : 7),
+              child: Icon(AppIcons.magnifyingGlass, size: tall ? 20 : 18),
+            ),
+            // Blue while one types, like the edge.
+            prefixIconColor: WidgetStateColor.resolveWith(
+              (s) => s.contains(WidgetState.focused)
+                  ? Palette.link
+                  : Palette.muted,
             ),
             prefixIconConstraints: const BoxConstraints(minHeight: 48),
             suffixIcon: controller.text.isEmpty
@@ -2371,32 +2534,50 @@ class SearchField extends StatelessWidget {
                       onChanged('');
                     },
                   ),
-            fillColor: onWhite ? Palette.innerHigh : Palette.card,
+            fillColor: onWhite
+                ? Palette.innerHigh
+                : Scheme.current.isDark
+                ? Palette.inner
+                : Palette.card,
             hoverColor: Colors.transparent,
-            contentPadding: const EdgeInsets.symmetric(vertical: 13),
-            border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
+            contentPadding: EdgeInsetsDirectional.fromSTEB(
+              0,
+              isRoomyScreen(context) ? (tall ? 11.5 : 12) : 13,
+              controller.text.isEmpty ? 14 : 0,
+              isRoomyScreen(context) ? (tall ? 11.5 : 12) : 13,
+            ),
+            border: _searchEdge(
+              onWhite ? Colors.transparent : Palette.edge,
+              tall ? trim : 2,
+            ),
             enabledBorder: _searchEdge(
               onWhite ? Colors.transparent : Palette.edge,
+              tall ? trim : 2,
             ),
-            focusedBorder: _searchEdge(Palette.ink, 1.6),
+            focusedBorder: _searchEdge(Palette.link, tall ? trim : 2, 1.6),
           ),
         ),
       ),
     );
   }
 
-  static OutlineInputBorder _searchEdge(Color c, [double w = 1]) => _SlimBorder(
-    borderRadius: BorderRadius.circular(Radii.chip),
-    borderSide: BorderSide(color: c, width: w),
-  );
+  static OutlineInputBorder _searchEdge(Color c, double trim, [double w = 1]) =>
+      _SlimBorder(
+        trim: trim,
+        borderRadius: BorderRadius.circular(Radii.chip),
+        borderSide: BorderSide(color: c, width: w),
+      );
 }
 
-/// The capsule drawn 44 high in a field that keeps 48 for the finger.
+/// A capsule drawn less high than its field, which keeps 48 for the finger.
 class _SlimBorder extends OutlineInputBorder {
-  const _SlimBorder({super.borderSide, super.borderRadius});
+  const _SlimBorder({required this.trim, super.borderSide, super.borderRadius});
 
-  static Rect _slim(Rect r) =>
-      Rect.fromLTRB(r.left, r.top + 2, r.right, r.bottom - 2);
+  /// Left out above and below.
+  final double trim;
+
+  Rect _slim(Rect r) =>
+      Rect.fromLTRB(r.left, r.top + trim, r.right, r.bottom - trim);
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
@@ -2406,12 +2587,58 @@ class _SlimBorder extends OutlineInputBorder {
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
       super.getInnerPath(_slim(rect), textDirection: textDirection);
 
+  // The colour inside stops at the line, never beyond it.
+  @override
+  void paintInterior(
+    Canvas canvas,
+    Rect rect,
+    Paint paint, {
+    TextDirection? textDirection,
+  }) => super.paintInterior(
+    canvas,
+    _slim(rect),
+    paint,
+    textDirection: textDirection,
+  );
+
+  // Without these the line would jump to the full height while it turns blue.
+  @override
+  _SlimBorder scale(double t) => _SlimBorder(
+    trim: trim,
+    borderSide: borderSide.scale(t),
+    borderRadius: borderRadius * t,
+  );
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is _SlimBorder
+      ? _SlimBorder(
+          trim: trim,
+          borderSide: BorderSide.lerp(a.borderSide, borderSide, t),
+          borderRadius: BorderRadius.lerp(a.borderRadius, borderRadius, t)!,
+        )
+      : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      b is _SlimBorder ? b.lerpFrom(this, t) : super.lerpTo(b, t);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SlimBorder &&
+      other.trim == trim &&
+      other.borderSide == borderSide &&
+      other.borderRadius == borderRadius;
+
+  @override
+  int get hashCode => Object.hash(trim, borderSide, borderRadius);
+
   @override
   _SlimBorder copyWith({
     BorderSide? borderSide,
     BorderRadius? borderRadius,
     double? gapPadding,
   }) => _SlimBorder(
+    trim: trim,
     borderSide: borderSide ?? this.borderSide,
     borderRadius: borderRadius ?? this.borderRadius,
   );
@@ -2446,7 +2673,19 @@ class ShowMore<T> extends StatefulWidget {
     this.keyOf,
     this.perItem = 1,
     this.total,
+    this.box = false,
+    this.inset = 17,
+    this.airy = false,
   });
+
+  /// Beside « Show more ».
+  final double inset;
+
+  /// A little more room above « show more », for tall cards.
+  final bool airy;
+
+  /// The items are the rows of one white box, split by hairlines.
+  final bool box;
 
   /// How many things one item stands for (a row of two), and how many
   /// there are in all: what « Show more » counts.
@@ -2473,6 +2712,40 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
     final items = widget.items;
     final n = _shown.clamp(0, items.length);
     final rest = (widget.total ?? items.length) - n * widget.perItem;
+    if (widget.box) {
+      if (n == 0) return const SizedBox.shrink();
+      return Container(
+        decoration: cardDecoration(context),
+        clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.symmetric(vertical: 1),
+        child: BoxLevel(
+          level: BoxLevel.of(context) + 1,
+          rows: true,
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Hairline(
+                    shown: i > 0,
+                    child: widget.builder(context, items[i], i),
+                  ),
+                if (rest > 0)
+                  Hairline(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: _more(l, rest),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2490,36 +2763,51 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
           for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
         if (rest > 0)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.m, 4, Space.m, 14),
-            child: Center(
-              child: PillButton(
-                expand: true,
-                label: l.showMore(
-                  math.min(rest, widget.pageSize * widget.perItem),
-                ),
-                kind: PillKind.outline,
-                height: 48,
-                onPressed: () => setState(() => _shown += widget.pageSize),
-              ),
+            padding: EdgeInsets.fromLTRB(
+              widget.inset,
+              widget.inset == 17 && !widget.airy ? 4 : 7,
+              widget.inset,
+              widget.inset != 17
+                  ? 12
+                  : widget.airy
+                  ? (isRoomyScreen(context) ? 17.2 : 13.5)
+                  : 14,
             ),
+            child: Center(child: _more(l, rest)),
           ),
       ],
     );
   }
+
+  Widget _more(AppLocalizations l, int rest) => PillButton(
+    expand: true,
+    label: l.showMore(math.min(rest, widget.pageSize * widget.perItem)),
+    kind: PillKind.outline,
+    height: 48,
+    onPressed: () => setState(() => _shown += widget.pageSize),
+  );
 }
 
 /// The rows of a white list box: one column on a phone, two where the page
 /// is wide, each cell under its own hairline. Long lists open little by
 /// little.
 class RowGrid extends StatelessWidget {
-  const RowGrid({super.key, required this.children, this.pageSize = 24});
+  const RowGrid({
+    super.key,
+    required this.children,
+    this.pageSize = 24,
+    this.columns = 2,
+  });
   final List<Widget> children;
   final int pageSize;
+
+  /// At most, where there is room.
+  final int columns;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final cols = box.maxWidth >= 700 ? 2 : 1;
+      final cols = box.maxWidth >= 700 ? columns : 1;
       final n = children.length;
       return ShowMore<int>(
         key: ValueKey(cols),
@@ -2550,8 +2838,16 @@ class RowGrid extends StatelessWidget {
 class FormDialog extends StatelessWidget {
   /// The main button of a window carries its word alone, as on Apple's
   /// sheets.
-  static Widget _plain(Widget a) => a is PillButton && a.kind == PillKind.gold
-      ? PillButton(label: a.label, onPressed: a.onPressed, expand: a.expand)
+  static Widget _plain(Widget a, bool many) => a is PillButton
+      ? PillButton(
+          label: a.label,
+          kind: a.kind,
+          icon: a.kind == PillKind.gold ? null : a.icon,
+          height: many ? 48 : 52,
+          onPressed: a.onPressed,
+          busy: a.busy,
+          expand: true,
+        )
       : a;
 
   const FormDialog({
@@ -2572,11 +2868,13 @@ class FormDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone = isPhoneWidth(context);
-    final side = phone ? Space.m : Space.l;
+    final side = phone ? Space.m : 25.0;
     // The ✕ is the way out: no « Annuler » nor « Fermer » below.
     final l = AppLocalizations.of(context);
     final actions = [
-      for (final a in this.actions.map(_plain))
+      for (final a in this.actions.map(
+        (a) => _plain(a, this.actions.length > 3),
+      ))
         if (!(a is PillButton &&
             a.kind != PillKind.gold &&
             (a.label == l.close ||
@@ -2592,38 +2890,46 @@ class FormDialog extends StatelessWidget {
           SheetHeader(title: title),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(side, Space.s, side, Space.m),
-              child: child,
+              padding: EdgeInsets.fromLTRB(
+                side,
+                8,
+                side,
+                phone
+                    ? (actions.isEmpty ? Space.l : 18)
+                    : (actions.isEmpty ? 21 : 20),
+              ),
+              // Words one writes: a size above the ones one reads.
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  textTheme: Theme.of(context).textTheme.copyWith(
+                    bodyLarge: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(fontSize: 16),
+                  ),
+                ),
+                child: child,
+              ),
             ),
           ),
           if (actions.isNotEmpty)
             Padding(
               padding: EdgeInsets.fromLTRB(
                 side,
-                Space.s,
+                phone ? 8 : 10,
                 side,
-                phone ? Space.sm : Space.m,
+                phone ? 14 : 25,
               ),
-              // Phones: the buttons share the width and stay in reach of
-              // the thumb, always visible under the scrolling form.
+              // The buttons share the width and stay in reach of the thumb,
+              // always visible under the scrolling form.
               child: QuietButtons(
-                child: phone
-                    ? Row(
-                        children: [
-                          for (var i = 0; i < actions.length; i++) ...[
-                            if (i > 0) const SizedBox(width: Space.s),
-                            Expanded(
-                              flex: i == actions.length - 1 ? 3 : 2,
-                              child: actions[i],
-                            ),
-                          ],
-                        ],
-                      )
-                    : Wrap(
-                        alignment: WrapAlignment.end,
+                child: actions.length > 2
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: Space.s,
-                        runSpacing: Space.s,
                         children: actions,
+                      )
+                    : Row(
+                        spacing: 10,
+                        children: [for (final a in actions) Expanded(child: a)],
                       ),
               ),
             ),
@@ -2667,16 +2973,13 @@ class _NavListState extends State<_NavList> {
 
   final _scroll = ScrollController(initialScrollOffset: _savedOffset);
   final _selectedKey = GlobalKey();
-  bool _top = false;
-  bool _bottom = false;
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_edges);
+    _scroll.addListener(_keepOffset);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _revealSelected();
-      _edges();
     });
   }
 
@@ -2710,18 +3013,8 @@ class _NavListState extends State<_NavList> {
     });
   }
 
-  void _edges() {
-    if (!mounted || !_scroll.hasClients) return;
-    final p = _scroll.position;
-    _savedOffset = p.pixels;
-    final top = p.pixels > 1;
-    final bottom = p.pixels < p.maxScrollExtent - 1;
-    if (top != _top || bottom != _bottom) {
-      setState(() {
-        _top = top;
-        _bottom = bottom;
-      });
-    }
+  void _keepOffset() {
+    if (_scroll.hasClients) _savedOffset = _scroll.offset;
   }
 
   @override
@@ -2732,55 +3025,37 @@ class _NavListState extends State<_NavList> {
 
   @override
   Widget build(BuildContext context) {
-    // Content scrolling under an edge shows a hairline there, like iOS
-    // bars, instead of fading the words (they stay fully readable).
-    Widget edge(bool on) => AnimatedOpacity(
-      duration: const Duration(milliseconds: 160),
-      opacity: on ? 1 : 0,
-      child: Container(height: 1, color: Palette.border),
-    );
-    return NotificationListener<ScrollMetricsNotification>(
-      onNotification: (_) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _edges());
-        return false;
-      },
-      child: _EdgeLines(
-        top: edge(_top),
-        bottom: edge(_bottom),
-        child: ScrollConfiguration(
-          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-          child: RawScrollbar(
-            controller: _scroll,
-            // The rail is too narrow for a thumb beside its icons.
-            thickness: widget.rail ? 0 : null,
-            thumbColor: Palette.gold.withValues(alpha: .35),
-            radius: const Radius.circular(2),
-            child: ListView(
-              controller: _scroll,
-              padding: EdgeInsets.zero,
-              children: [
-                for (var i = 0; i < widget.dests.length; i++) ...[
-                  if (i > 0 &&
-                      widget.dests[i].group != widget.dests[i - 1].group)
-                    widget.rail
-                        ? const _RailDivider()
-                        : _GroupHeader(widget.dests[i].group),
-                  if (widget.rail)
-                    _RailItem(
-                      key: i == widget.selected ? _selectedKey : null,
-                      dest: widget.dests[i],
-                      selected: i == widget.selected,
-                    )
-                  else
-                    _NavItem(
-                      key: i == widget.selected ? _selectedKey : null,
-                      dest: widget.dests[i],
-                      selected: i == widget.selected,
-                    ),
-                ],
-              ],
-            ),
-          ),
+    return ClipRect(
+      child: ScrollConfiguration(
+        // The rail is too narrow for a thumb beside its icons.
+        behavior: ScrollConfiguration.of(context)
+            .copyWith(scrollbars: !widget.rail),
+        child: ListView(
+          controller: _scroll,
+          padding: EdgeInsets.zero,
+          children: [
+            for (var i = 0; i < widget.dests.length; i++) ...[
+              if (i > 0 && widget.dests[i].group != widget.dests[i - 1].group)
+                widget.rail
+                    ? const _RailDivider()
+                    : _GroupHeader(widget.dests[i].group),
+              if (widget.rail)
+                _RailItem(
+                  key: i == widget.selected ? _selectedKey : null,
+                  dest: widget.dests[i],
+                  selected: i == widget.selected,
+                )
+              else
+                _NavItem(
+                  tall: widget.dests.every(
+                    (d) => d.group == widget.dests.first.group,
+                  ),
+                  key: i == widget.selected ? _selectedKey : null,
+                  dest: widget.dests[i],
+                  selected: i == widget.selected,
+                ),
+            ],
+          ],
         ),
       ),
     );
@@ -2794,12 +3069,18 @@ class _GroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(14, 16, 14, 8),
+    padding: EdgeInsetsDirectional.fromSTEB(
+      10,
+      16,
+      14,
+      8 + lineDrift(context, const [(11, 1.4)]),
+    ),
     child: Text(
       navGroupName(AppLocalizations.of(context), group).toUpperCase(),
       style: TextStyle(
         fontSize: 11,
-        letterSpacing: 1.1,
+        height: 1.4,
+        letterSpacing: MediaQuery.textScalerOf(context).scale(11) * .1,
         fontWeight: FontWeight.w700,
         color: Palette.muted,
       ),
@@ -2891,21 +3172,25 @@ class _BackArrow extends StatelessWidget {
     builder: (context, _) {
       if (!navHistory.canGoBack) return const SizedBox.shrink();
       final rtl = Localizations.localeOf(context).languageCode == 'ar';
+      final roomy = isRoomyScreen(context);
       return Padding(
-        padding: const EdgeInsetsDirectional.only(end: Space.sm),
-        child: Pressable(
-          radius: 999,
-          semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
-          onTap: navHistory.back,
-          child: Container(
-            width: 44,
-            height: 44,
-            margin: const EdgeInsets.all(2),
-            decoration: floatDecoration(),
-            child: Icon(
-              rtl ? AppIcons.caretRight : AppIcons.caretLeft,
-              size: 20,
-              color: Palette.text,
+        padding: EdgeInsetsDirectional.only(end: roomy ? 14 : 12),
+        child: Bleed(
+          start: roomy ? 0 : 2,
+          child: Pressable(
+            radius: 999,
+            semanticLabel: MaterialLocalizations.of(context).backButtonTooltip,
+            onTap: navHistory.back,
+            child: Container(
+              width: roomy ? 50 : 44,
+              height: roomy ? 50 : 44,
+              margin: EdgeInsets.all(roomy ? 0 : 2),
+              decoration: floatDecoration(),
+              child: Icon(
+                rtl ? AppIcons.caretRight : AppIcons.caretLeft,
+                size: 20,
+                color: Palette.text,
+              ),
             ),
           ),
         ),
@@ -2914,17 +3199,14 @@ class _BackArrow extends StatelessWidget {
   );
 }
 
-/// Which build is running ("Version 1a2b3c4"), so a report can always be
-/// matched to the code. Set by CI with --dart-define=BUILD=<commit>.
-class BuildTag extends StatelessWidget {
-  const BuildTag({super.key});
-
-  static const id = String.fromEnvironment('BUILD', defaultValue: 'dev');
+/// Five quick taps show or hide the smoothness meter.
+class MeterTap extends StatelessWidget {
+  const MeterTap({super.key, required this.child});
+  final Widget child;
 
   static var _taps = 0;
   static var _lastTap = DateTime(0);
 
-  /// Five quick taps show or hide the smoothness meter.
   static void _tap() {
     final now = DateTime.now();
     _taps = now.difference(_lastTap) < const Duration(seconds: 1)
@@ -2940,16 +3222,9 @@ class BuildTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
+    excludeFromSemantics: true,
     onTap: _tap,
-    child: Padding(
-      padding: const EdgeInsets.only(top: Space.s),
-      child: Text(
-        'Version $id',
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-        style: TextStyle(fontSize: 11, color: Palette.muted, letterSpacing: .4),
-      ),
-    ),
+    child: child,
   );
 }
 
@@ -2970,35 +3245,41 @@ BoxTone toneOfPage(String path) => switch (path) {
 };
 
 /// One page in the phone menu: a tinted tile with its icon and name.
-Widget _menuGrid(List<NavDest> dests, List<NavDest> all, String here) =>
-    LayoutBuilder(
-      builder: (context, box) {
-        final gap = lookBoxed ? Space.s : 12.0;
-        // Three per row on phones (an app-home grid), so the whole menu
-        // fits on about one screen; two when very narrow or large text.
-        final cols =
-            box.maxWidth >= 300 &&
-                MediaQuery.textScalerOf(context).scale(1) <= 1.3
-            ? 3
-            : 2;
-        final w = ((box.maxWidth - gap * (cols - 1)) / cols).floorToDouble();
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final d in dests)
-              SizedBox(
-                width: w,
-                child: _MenuTile(
-                  dest: d,
-                  selected: d.path == here,
-                  tone: toneOfPage(d.path),
-                ),
-              ),
-          ],
-        );
-      },
+Widget _menuGrid(List<NavDest> dests, String here) => LayoutBuilder(
+  builder: (context, box) {
+    // Three per row on phones (an app-home grid), so the whole menu
+    // fits on about one screen; two when very narrow or large text.
+    final cols =
+        box.maxWidth >= 300 && MediaQuery.textScalerOf(context).scale(1) <= 1.3
+        ? 3
+        : 2;
+    return Column(
+      spacing: Space.s,
+      children: [
+        for (var i = 0; i < dests.length; i += cols)
+          // The tiles of a row are as tall as the tallest.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.s,
+              children: [
+                for (var c = i; c < i + cols; c++)
+                  Expanded(
+                    child: c < dests.length
+                        ? _MenuTile(
+                            dest: dests[c],
+                            selected: dests[c].path == here,
+                            tone: toneOfPage(dests[c].path),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
+  },
+);
 
 class _MenuTile extends ConsumerWidget {
   const _MenuTile({
@@ -3026,18 +3307,10 @@ class _MenuTile extends ConsumerWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         // At least 88 px; grows with large system text instead of clipping.
-        constraints: const BoxConstraints(minHeight: 92),
-        padding: const EdgeInsets.fromLTRB(
-          Space.xs,
-          Space.sm,
-          Space.xs,
-          Space.sm,
-        ),
-        decoration: cardDecoration(
-          context,
-          borderColor: selected ? tone.fill : null,
-          borderWidth: selected ? 1.5 : 1,
-        ),
+        constraints: const BoxConstraints(minHeight: 93),
+        padding: const EdgeInsets.fromLTRB(Space.xs, 15, Space.xs, 11),
+        decoration: cardDecoration(context)
+            .copyWith(color: selected ? Palette.innerHigh : null),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -3047,9 +3320,9 @@ class _MenuTile extends ConsumerWidget {
                 ToneIcon(dest.selectedIcon, tone, size: 44),
                 if (count != null && count.count > 0)
                   PositionedDirectional(
-                    top: -6,
+                    top: -7,
                     end: -10,
-                    child: NavBadge(count: count, compact: true),
+                    child: NavBadge(count: count, compact: true, big: true),
                   ),
               ],
             ),
@@ -3061,7 +3334,7 @@ class _MenuTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: text.labelLarge?.copyWith(
                 fontSize: 13,
-                height: 1.2,
+                height: 1.25,
                 fontWeight: FontWeight.w600,
                 color: Palette.text,
               ),
@@ -3075,7 +3348,15 @@ class _MenuTile extends ConsumerWidget {
 
 /// How many things wait behind a page: gold, or red when one is urgent.
 class NavBadge extends StatelessWidget {
-  const NavBadge({super.key, required this.count, this.compact = false});
+  const NavBadge({
+    super.key,
+    required this.count,
+    this.compact = false,
+    this.big = false,
+  });
+
+  /// On a tile of the menu.
+  final bool big;
   final NavCount count;
 
   /// Smaller, ringed, to sit on a tab icon.
@@ -3103,21 +3384,20 @@ class NavBadge extends StatelessWidget {
       ),
       child: Container(
         key: ValueKey(count),
-        constraints: BoxConstraints(minWidth: compact ? 18 : 24),
-        height: compact ? 18 : 22,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        constraints: BoxConstraints(minWidth: big ? 20 : (compact ? 18 : 26)),
+        height: big ? 20 : (compact ? 18 : 22),
+        padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 6),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(11),
-          border: compact ? Border.all(color: Palette.card, width: 2) : null,
         ),
         child: Text(
           count.count > 99 ? '99+' : '${count.count}',
           style: TextStyle(
-            fontSize: compact ? 11 : 13,
+            fontSize: big ? 12 : (compact ? 11 : 13),
             height: 1,
-            fontWeight: compact ? FontWeight.w700 : FontWeight.w600,
+            fontWeight: compact && !big ? FontWeight.w700 : FontWeight.w600,
             color: ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
@@ -3139,26 +3419,5 @@ class _Dot extends StatelessWidget {
       shape: BoxShape.circle,
       border: Border.all(color: Palette.night, width: 1.5),
     ),
-  );
-}
-
-/// A scroll area with a line at each edge that content runs under.
-class _EdgeLines extends StatelessWidget {
-  const _EdgeLines({
-    required this.top,
-    required this.bottom,
-    required this.child,
-  });
-  final Widget top;
-  final Widget bottom;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      Positioned.fill(child: ClipRect(child: child)),
-      Positioned(top: 0, left: 0, right: 0, child: top),
-      Positioned(bottom: 0, left: 0, right: 0, child: bottom),
-    ],
   );
 }

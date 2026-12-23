@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/modal.dart';
 import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -77,7 +77,7 @@ class AdminOverview extends ConsumerWidget {
       ),
       _figure(
         context,
-        icon: AppIconsFill.shieldCheck,
+        icon: AppIconsFill.shieldStar,
         tone: BoxTone.done,
         value: backup == null ? '–' : hm(context, backup),
         label: l.adminLastBackup,
@@ -105,17 +105,22 @@ class AdminOverview extends ConsumerWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            padding: const EdgeInsets.symmetric(horizontal: 17),
             child: audit.isEmpty
                 ? EmptyState(
+                    roomy: true,
                     icon: AppIcons.clipboardText,
                     message: l.auditEmpty,
                   )
                 : Column(
                     children: [
                       for (var i = 0; i < audit.length && i < 6; i++) ...[
-                        if (i > 0) Divider(height: 1, color: Palette.border),
-                        AuditRow(entry: audit[i]),
+                        Hairline(
+                          shown: i > 0,
+                          indent: 0,
+                          endIndent: 0,
+                          child: AuditRow(entry: audit[i]),
+                        ),
                       ],
                     ],
                   ),
@@ -132,42 +137,47 @@ class AdminOverview extends ConsumerWidget {
             label: l.navDevices,
             trailing: devices.isEmpty
                 ? null
-                : Text(
-                    '\u2066$online / ${devices.length}\u2069',
-                    textDirection: TextDirection.ltr,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: Palette.muted,
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: Text(
+                      '\u2066$online / ${devices.length}\u2069',
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: Palette.muted,
+                      ),
                     ),
                   ),
           ),
           footer: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.m,
-              Space.sm,
-              Space.m,
-              Space.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(17, 13, 17, 17),
             child: PillButton(
               label: l.adminCreateAccount,
               expand: true,
               height: 48,
+              fontSize: 15,
               icon: const Icon(AppIcons.plus, size: 18),
               onPressed: () => context.go('/admin/accounts'),
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            padding: const EdgeInsets.symmetric(horizontal: 17),
             child: devices.isEmpty
                 ? EmptyState(
+                    roomy: true,
                     icon: AppIcons.deviceTablet,
                     message: l.devicesEmpty,
                   )
                 : Column(
                     children: [
                       for (var i = 0; i < shown.length; i++) ...[
-                        if (i > 0) Divider(height: 1, color: Palette.border),
-                        _DeviceRow(device: shown[i], now: now),
+                        Hairline(
+                          shown: i > 0,
+                          indent: 0,
+                          endIndent: 0,
+                          child: _DeviceRow(device: shown[i], now: now),
+                        ),
                       ],
                     ],
                   ),
@@ -176,24 +186,21 @@ class AdminOverview extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Reveal(
-              index: 1,
-              child: ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
-            ),
-            SizedBox(height: sectionGap(context, Space.m)),
+            ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
+            SizedBox(height: sectionGap(context)),
             if (box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 3, child: Reveal(index: 5, child: activity)),
-                  const SizedBox(width: Space.l),
-                  Expanded(flex: 2, child: Reveal(index: 6, child: deviceBox)),
+                  Expanded(flex: 16, child: activity),
+                  const SizedBox(width: Space.card),
+                  Expanded(flex: 10, child: deviceBox),
                 ],
               )
             else ...[
-              Reveal(index: 5, child: activity),
+              activity,
               SizedBox(height: sectionGap(context, Space.m)),
-              Reveal(index: 6, child: deviceBox),
+              deviceBox,
             ],
           ],
         );
@@ -216,12 +223,15 @@ Widget _figure(
   tone: tone,
   value: value,
   label: label,
-  detail: Text(
-    hint,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontSize: 14, height: 1.4, color: Palette.muted),
+  detail: Padding(
+    padding: const EdgeInsetsDirectional.only(end: 7),
+    child: Text(
+      hint,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(fontSize: 14, height: 1.4, color: Palette.muted),
+    ),
   ),
   onTap: path == null ? null : () => context.go(path),
 );
@@ -243,7 +253,10 @@ class _DeviceRow extends StatelessWidget {
     return Semantics(
       container: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: EdgeInsets.only(
+          top: 10,
+          bottom: isRoomyScreen(context) ? 8.5 : 8.9 - arabicAir(context, .6),
+        ),
         child: Row(
           children: [
             Container(
@@ -261,13 +274,16 @@ class _DeviceRow extends StatelessWidget {
                 children: [
                   Text(
                     device.name,
-                    style: text.titleMedium?.copyWith(fontSize: 14),
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 14,
+                      height: 1.45,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     status,
-                    style: text.bodySmall,
+                    style: text.bodySmall?.copyWith(height: 1.45),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

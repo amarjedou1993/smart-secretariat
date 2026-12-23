@@ -293,7 +293,7 @@ function Places({ places, onChange }: { places: string[]; onChange: (p: string[]
         ))}
       </ul>
       <form
-        style={{ display: 'flex', gap: 10, alignItems: 'end' }}
+        style={{ display: 'flex', gap: 10, alignItems: 'center' }}
         onSubmit={(e) => {
           e.preventDefault();
           add();

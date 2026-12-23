@@ -105,7 +105,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: sectionGap(context, Space.l)),
+              SizedBox(height: sectionGap(context)),
             ],
             BoxSection(
               rows: true,
@@ -158,10 +158,7 @@ class _QuickRow extends ConsumerWidget {
           .call(line: line, name: name),
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 17,
-            vertical: Space.sm,
-          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(17, 12, 15, 12),
           child: Row(
             children: [
               LineAvatar(line: line, name: name, size: 48),
@@ -231,22 +228,22 @@ class _CallRow extends ConsumerWidget {
                   maxLines: 2,
                   style: TextStyle(
                     fontSize: 15,
-                    height: 1.45,
+                    height: readLine(context),
                     fontWeight: FontWeight.w600,
                     color: missed ? Palette.alert : Palette.text,
                   ),
                 ),
                 Row(
                   children: [
-                    Icon(icon, size: 16, color: color),
-                    const SizedBox(width: Space.xs),
+                    Icon(icon, size: 15, color: color),
+                    const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
                     Flexible(
                       child: Text(
-                        [
+                        facts([
                           kind,
                           '${dayHeading(context, l, c.createdAt, ref.read(clockProvider)())} ${hm(context, c.createdAt)}',
                           if (talked != null) clockOf(talked),
-                        ].map(isolate).join(' · '),
+                        ]),
                         maxLines: 2,
                         style: text.bodySmall,
                       ),

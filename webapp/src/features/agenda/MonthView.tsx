@@ -69,7 +69,9 @@ export function MonthView({
                   onClick={() => onOpen(a)}
                 >
                   <time>{hm(a.start)}</time>
-                  <span className="clip">{a.visitorName}</span>
+                  <span className="clip" dir="auto">
+                    {a.visitorName}
+                  </span>
                 </span>
               ))}
               {day.length > shownPerDay && <small className="muted">+ {day.length - shownPerDay}</small>}
@@ -153,7 +155,7 @@ export function YearView({ year, onMonth }: { year: number; onMonth: (d: Date) =
 }
 
 export function MiniMonth({ day, items, onPick }: { day: Date; items: Appointment[]; onPick: (d: Date) => void }) {
-  const { t, month, weekday, longDay } = useI18n();
+  const { t, month, dayMark, longDay } = useI18n();
   const now = useNow();
   const [browsed, setBrowsed] = useState<Date | null>(null);
   const shown = browsed ?? day;
@@ -174,7 +176,7 @@ export function MiniMonth({ day, items, onPick }: { day: Date; items: Appointmen
       <div className="mini">
         {days.slice(0, 7).map((d) => (
           <span key={d.getTime()} aria-hidden>
-            {weekday(d).charAt(0).toUpperCase()}
+            {dayMark(d)}
           </span>
         ))}
         {days.map((d) => (

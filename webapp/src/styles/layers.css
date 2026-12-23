@@ -19,10 +19,12 @@
 .box > .item-card { background: none; border: 0; border-radius: 0; padding: 16px; }
 .box > .item-card + .item-card { margin: 0; }
 .box > .item-card + .item-card::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 16px; height: 1px; background: var(--line); }
-.box > .item-card.on { background: color-mix(in srgb, var(--text) 5%, transparent); }
+/* The chosen row wears the same ring as a chosen card. */
+.box > .item-card.on { border-radius: var(--r-box); box-shadow: inset 0 0 0 1.5px var(--tint-fill); }
 .box > .item-card.on::before, .box > .item-card.on + .item-card::before { display: none; }
 .group-box { padding: 0; overflow: clip; }
 .group-box > .btn { margin: 0 16px 14px; width: calc(100% - 32px); }
+.box.group-box > .btn.ghost { width: calc(100% - 32px); }
 .box .line li.live a { border-radius: var(--r-inner); }
 .box-head ~ .empty { border: 0; }
 

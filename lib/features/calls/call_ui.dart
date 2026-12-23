@@ -263,7 +263,7 @@ class _CallPanel extends ConsumerWidget {
               fontWeight: FontWeight.w700,
               letterSpacing: -.5,
               color: Palette.callText,
-              height: 1.15,
+              height: headLine(context, 1.15),
             ),
           ),
           if (role != null && role.isNotEmpty) ...[

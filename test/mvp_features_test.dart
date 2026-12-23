@@ -163,7 +163,7 @@ void main() {
       tester,
     ) async {
       final app = await _open(tester, 'minister');
-      await _tap(tester, _button('Faire venir : Votre secrétariat').first);
+      await _tap(tester, _button('Faire venir : Secrétariat').first);
       expect(
         app.c.read(officeSummonsProvider).value!.where((s) => s.toDesk),
         hasLength(1),
@@ -180,7 +180,7 @@ void main() {
   });
 
   group('Voice instructions', () {
-    Finder stop() => _button("Arrêter l'enregistrement").first;
+    Finder stop() => _button("Arrêter").first;
     Finder mic() => _button("Dicter l'instruction").first;
 
     /// Opens the window, then records [n] times.
@@ -541,7 +541,7 @@ void main() {
   });
 
   testWidgets('news on a narrow phone, in large letters: the sounds and '
-      '« Tout marquer comme lu » both fit', (tester) async {
+      '« Tout lu » both fit', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final app = await _open(tester, 'minister', size: const Size(360, 740));
@@ -561,7 +561,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(findText('Sons des alertes'), findsOneWidget);
-    expect(findText('Tout marquer comme lu'), findsOneWidget);
+    expect(findText('Tout lu'), findsOneWidget);
   });
 
   testWidgets('the super-admin entrusts speeches to a named person', (

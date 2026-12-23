@@ -151,10 +151,10 @@ describe('on screen', () => {
   }
   it('one tap calls the secretariat, another takes it back', async () => {
     await enter('ministre');
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Faire venir : Votre secrétariat' })));
-    const cancel = screen.getByRole('button', { name: "Annuler l'appel · Votre secrétariat" });
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Faire venir : Secrétariat' })));
+    const cancel = screen.getByRole('button', { name: "Annuler l'appel · Secrétariat" });
     await act(async () => fireEvent.click(cancel));
-    expect(screen.getByRole('button', { name: 'Faire venir : Votre secrétariat' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Faire venir : Secrétariat' })).toBeTruthy();
   });
   it('protocol opens their programme by address, and nobody else does', async () => {
     await enter('protocole', '/programme');
@@ -172,18 +172,21 @@ describe('on screen', () => {
     URL.revokeObjectURL = () => {};
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => void heard.push('play'));
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => void heard.push('pause'));
+    // Early in the day: ten minutes before a meeting the reminder rings too.
+    vi.useFakeTimers({ toFake: ['Date'] });
     try {
+      vi.setSystemTime(new Date().setHours(6, 0, 0, 0));
       await enter('ministre');
       const tap = (name: string | RegExp) => act(async () => fireEvent.click(screen.getByRole('button', { name })));
       const bars = () => screen.queryAllByRole('button', { name: /Écouter|Pause/ }).map((b) => b.getAttribute('aria-label'));
       await tap(/^Instruction vocale/);
       // The microphone waits to be touched.
-      expect(screen.queryByRole('button', { name: "Arrêter l'enregistrement" })).toBeNull();
+      expect(screen.queryByRole('button', { name: "Arrêter" })).toBeNull();
       await tap(/^Dicter l'instruction/);
-      await tap("Arrêter l'enregistrement");
+      await tap("Arrêter");
       for (let i = 0; i < 2; i++) {
         await tap('Ajouter un enregistrement');
-        await tap("Arrêter l'enregistrement");
+        await tap("Arrêter");
       }
       expect(bars()).toEqual([1, 2, 3].map((n) => `Enregistrement ${n}, Écouter, 0:0${n}`));
       await tap(/^Enregistrement 1, Écouter/);
@@ -198,6 +201,7 @@ describe('on screen', () => {
     } finally {
       play.mockRestore();
       pause.mockRestore();
+      vi.useRealTimers();
     }
   });
   it('a director without permission is sent home', async () => {

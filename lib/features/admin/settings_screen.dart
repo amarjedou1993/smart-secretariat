@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/boxes.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
 
-import 'package:go_router/go_router.dart';
-
 import '../../app/admin.dart';
 import '../../app/protocol.dart';
 import '../../app/reception.dart';
@@ -14,7 +12,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/pickers.dart' show pickTime;
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
@@ -124,6 +121,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       setState(() => _section = _off.contains(AppModule.protocol) ? 1 : 2);
       return;
     }
+    if (_prayerEnd <= _prayerStart) {
+      if (!_off.contains(AppModule.protocol)) setState(() => _section = 1);
+      return;
+    }
     setState(() => _busy = true);
     final s = _apply(ref.read(settingsProvider));
     await ref.read(settingsServiceProvider).save(s).whenRefused(() {
@@ -187,12 +188,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleInstructionsBody,
       ),
       (
-        AppModule.speeches,
-        AppIcons.microphoneStage,
-        l.moduleSpeeches,
-        l.moduleSpeechesBody,
-      ),
-      (
         AppModule.meetings,
         AppIcons.usersFour,
         l.navMeetings,
@@ -220,6 +215,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       (AppModule.wall, AppIcons.television, l.moduleWall, l.moduleWallBody),
       (AppModule.calls, AppIcons.phone, l.navCalls, l.moduleCallsBody),
+      (
+        AppModule.speeches,
+        AppIcons.microphoneStage,
+        l.moduleSpeeches,
+        l.moduleSpeechesBody,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -249,15 +250,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         PageHint(l.moduleCore, icon: AppIcons.lockSimple),
         const Padding(padding: EdgeInsets.only(top: 14)),
         DetailBox(
-          indent: 56,
           rows: [
             for (final (m, icon, title, body) in rows)
               Material(
                 type: MaterialType.transparency,
                 child: SwitchRow(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.m,
-                    vertical: Space.sm,
+                  padding: EdgeInsets.fromLTRB(
+                    17,
+                    12,
+                    17,
+                    12 +
+                        lineDrift(context, [
+                          (15, readLine(context)),
+                          (13, smallLine(context)),
+                        ]) +
+                        (isPhoneWidth(context) ? .3 : .22),
                   ),
                   value: !_off.contains(m),
                   onChanged: (v) => _toggle(m, v),
@@ -272,7 +279,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   subtitle: Text(
                     body,
-                    style: text.bodySmall?.copyWith(height: 1.67),
+                    style: text.bodySmall?.copyWith(height: smallLine(context)),
                   ),
                 ),
               ),
@@ -296,75 +303,93 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     setState(() {
       if (start) {
         _prayerStart = v;
-        if (_prayerEnd <= v) _prayerEnd = v + 60;
-      } else if (v > _prayerStart) {
+      } else {
         _prayerEnd = v;
       }
     });
   }
 
-  /// Friday prayer hours, Hijri shift (with today's result) and the way to
-  /// the protocol calendar.
+  /// Friday prayer hours, then the Hijri shift with today's result.
   Widget _protocol(AppLocalizations l, TextTheme text) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final now = ref.watch(minuteProvider);
     String time(int m) =>
         '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final wrong = _prayerEnd <= _prayerStart;
+    return FormStack(
       children: [
-        DetailBox(
-          title: l.fridayPrayer,
-          rows: [
-            ActionRow(
-              title: l.prayerFrom,
-              value: time(_prayerStart),
-              onTap: () => _pickTime(true),
+        FormLabel(l.fridayPrayer, group: true),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Expanded(
+              child: DateTimeField(
+                label: l.prayerFrom,
+                value: null,
+                words: time(_prayerStart),
+                onTap: () => _pickTime(true),
+              ),
             ),
-            ActionRow(
-              title: l.prayerTo,
-              value: time(_prayerEnd),
-              onTap: () => _pickTime(false),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DateTimeField(
+                    label: l.prayerTo,
+                    value: null,
+                    words: time(_prayerEnd),
+                    error: wrong,
+                    onTap: () => _pickTime(false),
+                  ),
+                  if (wrong)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        l.errEndAfterStart,
+                        style: text.bodyMedium?.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Palette.alert,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
-        const SizedBox(height: Space.m),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          child: BoxLabel(l.hijriAdjust),
-        ),
-        const SizedBox(height: Space.s),
-        Segmented<int>(
-          value: _hijriAdjust,
-          onChanged: (d) => setState(() => _hijriAdjust = d),
-          segments: [
+        FormLabel(l.hijriAdjust, group: true),
+        ChipLines(
+          children: [
             for (final d in const [-2, -1, 0, 1, 2])
-              Segment(
-                d,
-                d == 0 ? '0' : '\u2066${d > 0 ? '+$d' : '−${-d}'}\u2069',
+              Bleed(
+                // A short word: the finger keeps its 48 over the room beside.
+                start: d == 0 && isPhoneWidth(context) ? 3 : 0,
+                end: d == 0 && isPhoneWidth(context) ? 3 : 0,
+                child: Choice(
+                  label: d == 0
+                      ? '0'
+                      : '\u2066${d > 0 ? '+$d' : '−${-d}'}\u2069',
+                  selected: _hijriAdjust == d,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _hijriAdjust = d);
+                  },
+                ),
               ),
           ],
         ),
-        const SizedBox(height: Space.s),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+        Near(
           child: Text(
             l.hijriAdjustHint(
               hijriLabel(hijriOf(now, adjust: _hijriAdjust), ar: ar),
             ),
-            style: text.bodySmall,
-          ),
-        ),
-        const SizedBox(height: Space.l),
-        DetailBox(
-          rows: [
-            ActionRow(
-              icon: AppIconsFill.calendarStar,
-              tone: BoxTone.agenda,
-              title: l.protocolCalendar,
-              onTap: () => context.go('/admin/protocol'),
+            style: text.bodyMedium?.copyWith(
+              fontSize: 14,
+              color: Palette.muted,
             ),
-          ],
+          ),
         ),
       ],
     );
@@ -386,44 +411,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       String? hint,
       required List<Widget> children,
       int index = 0,
-    }) => Reveal(
-      index: index,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: text.titleMedium?.copyWith(
-                      fontSize: 20,
-                      height: isArabic(context) ? 1.45 : 1.2,
-                      fontWeight: FontWeight.w700,
-                    ),
+    }) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: text.titleMedium?.copyWith(
+                    fontSize: 20,
+                    height: isArabic(context) ? 1.45 : 1.2,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (hint != null) ...[
-                  const Padding(padding: EdgeInsets.only(top: 2)),
-                  Text(
-                    hint,
-                    style: text.bodyMedium?.copyWith(
-                      fontSize: 15,
-                      color: Palette.muted,
-                    ),
+              ),
+              if (hint != null) ...[
+                const Padding(padding: EdgeInsets.only(top: 2)),
+                Text(
+                  hint,
+                  style: text.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    color: Palette.muted,
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
-          const Padding(padding: EdgeInsets.only(top: 14)),
-          ...children,
-        ],
-      ),
+        ),
+        const Padding(padding: EdgeInsets.only(top: 14)),
+        ...children,
+      ],
     );
 
     final frMissing = _tried && _fr.text.trim().isEmpty;
@@ -456,13 +478,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: l.settingsMinistry,
               hint: l.settingsMinistryHint,
               children: [
-                FieldGroup(
+                FormStack(
                   children: [
                     TextField(
                       controller: _fr,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        labelText: l.ministryFrLabel,
+                        label: FieldLabel(l.ministryFrLabel),
                         errorText: frMissing ? l.errMinistryName : null,
                       ),
                     ),
@@ -471,7 +493,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onChanged: (_) => setState(() {}),
                       textDirection: TextDirection.rtl,
                       decoration: InputDecoration(
-                        labelText: l.ministryArLabel,
+                        label: FieldLabel(l.ministryArLabel),
                         errorText: arMissing ? l.errMinistryName : null,
                       ),
                     ),
@@ -484,69 +506,95 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               icon: AppIcons.usersFour,
               title: l.settingsMeetings,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BoxLabel(l.roomsLabel),
-                      Text(l.roomsHint, style: text.bodySmall),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: Space.sm),
-                Wrap(
-                  spacing: Space.s,
-                  runSpacing: chipLines(context),
+                FormStack(
                   children: [
-                    for (final r in _rooms)
-                      InputChip(
-                        avatar: const Icon(AppIcons.mapPin, size: 16),
-                        label: Text(r),
-                        deleteIcon: const Icon(AppIcons.x, size: 14),
-                        onDeleted: () => setState(
-                          () => _rooms = [
-                            for (final x in _rooms)
-                              if (x != r) x,
-                          ],
+                    FormLabel(l.roomsLabel),
+                    Near(
+                      child: Text(
+                        l.roomsHint,
+                        style: text.bodyMedium?.copyWith(
+                          fontSize: 14,
+                          color: Palette.muted,
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: Space.sm),
-                TextField(
-                  controller: _room,
-                  onSubmitted: (_) => _addRoom(),
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: l.roomName,
-                    prefixIcon: const Icon(AppIcons.mapPin, size: 20),
-                    suffixIcon: IconButton(
-                      tooltip: l.addRoom,
-                      onPressed: _room.text.trim().isEmpty ? null : _addRoom,
-                      icon: Icon(AppIcons.plusCircle, color: Palette.muted),
                     ),
-                  ),
-                ),
-                const SizedBox(height: Space.l),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.m),
-                  child: BoxLabel(l.reminderLabel),
-                ),
-                const SizedBox(height: Space.s),
-                Wrap(
-                  spacing: Space.s,
-                  runSpacing: chipLines(context),
-                  children: [
-                    for (final m in const [5, 10, 15, 30])
-                      Choice(
-                        label: l.minutesShort(m),
-                        selected: _reminder == m,
-                        onSelected: (_) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _reminder = m);
-                        },
-                      ),
+                    DetailBox(
+                      rows: [
+                        for (final r in _rooms)
+                          Container(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 15,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  AppIcons.mapPin,
+                                  size: 17,
+                                  color: Palette.text,
+                                ),
+                                const Padding(
+                                  padding: EdgeInsetsDirectional.only(end: 10),
+                                ),
+                                Expanded(
+                                  child: NameText(r, style: text.bodyLarge),
+                                ),
+                                if (_rooms.length > 1)
+                                  IconButton(
+                                    tooltip: MaterialLocalizations.of(context)
+                                        .deleteButtonTooltip,
+                                    onPressed: () => setState(
+                                      () => _rooms = [
+                                        for (final x in _rooms)
+                                          if (x != r) x,
+                                      ],
+                                    ),
+                                    icon: Icon(
+                                      AppIcons.x,
+                                      size: 16,
+                                      color: Palette.muted,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                    Row(
+                      spacing: 10,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _room,
+                            onSubmitted: (_) => _addRoom(),
+                            decoration: InputDecoration(
+                              label: FieldLabel(l.roomName),
+                            ),
+                          ),
+                        ),
+                        PillButton(
+                          label: l.boardAdd,
+                          kind: PillKind.outline,
+                          height: 50,
+                          icon: const Icon(AppIcons.plus, size: 18),
+                          onPressed: _addRoom,
+                        ),
+                      ],
+                    ),
+                    FormLabel(l.reminderLabel),
+                    ChipLines(
+                      children: [
+                        for (final m in const [5, 10, 15, 30])
+                          Choice(
+                            label: l.minutesShort(m),
+                            selected: _reminder == m,
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              setState(() => _reminder = m);
+                            },
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ],
@@ -568,15 +616,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ];
-          final titles = [
-            (AppIcons.squaresFour, l.settingsModules),
-            if (!_off.contains(AppModule.protocol))
-              (AppIcons.starAndCrescent, l.settingsProtocol),
-            (AppIcons.bank, l.settingsMinistry),
-            (AppIcons.usersFour, l.settingsMeetings),
-            (AppIcons.speakerHigh, l.settingsVoice),
-          ];
           final at = _section.clamp(0, parts.length - 1);
+          final n = parts.length - 2;
+          final titles = [
+            (
+              at == 0 ? AppIconsFill.squaresFour : AppIcons.squaresFour,
+              l.settingsModules,
+            ),
+            if (!_off.contains(AppModule.protocol))
+              (
+                at == 1
+                    ? AppIconsFill.starAndCrescent
+                    : AppIcons.starAndCrescent,
+                l.settingsProtocol,
+              ),
+            (
+              at == n - 1 ? AppIconsFill.bank : AppIcons.bank,
+              l.settingsMinistry,
+            ),
+            (
+              at == n ? AppIconsFill.usersFour : AppIcons.usersFour,
+              l.settingsMeetings,
+            ),
+            (
+              at == n + 1 ? AppIconsFill.speakerHigh : AppIcons.speakerHigh,
+              l.settingsVoice,
+            ),
+          ];
           // One short section at a time, picked from a row of chips that
           // stays on top: no long scroll through every setting. Changes
           // raise a save bar at the bottom, as in native settings.
@@ -587,11 +653,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(
-                      child: ConstrainedBox(
+                      child: Container(
+                        // From the edge of the column below.
+                        alignment: AlignmentDirectional.centerStart,
                         constraints: const BoxConstraints(maxWidth: 760),
                         child: Bleed(
                           vertical: Space.xs,
                           child: FadingRow(
+                            edge: isPhoneWidth(context) ? Space.m : null,
                             children: [
                               for (final (i, (icon, title)) in titles.indexed)
                                 Padding(
@@ -606,6 +675,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       setState(() => _section = i);
                                     },
                                     icon: icon,
+                                    section: true,
                                   ),
                                 ),
                             ],
@@ -613,7 +683,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: isPhoneWidth(context) ? 22 : 20),
+                    SizedBox(height: isPhoneWidth(context) ? 22 : 22.1),
                     Expanded(
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
@@ -756,6 +826,7 @@ class _SaveBar extends StatelessWidget {
                       icon: phone
                           ? null
                           : const Icon(AppIcons.checkCircle, size: 20),
+                      busy: busy,
                       onPressed: busy ? null : onSave,
                     ),
                   ],

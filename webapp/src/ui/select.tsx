@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } f
 import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
-import { Dialog, onPhone, zoomOf } from './kit';
+import { Dialog, Empty, onPhone, zoomOf } from './kit';
 
 export interface Choice<T extends string> {
   value: T;
@@ -256,7 +256,7 @@ function Options<T extends string>({
           ))}
         </div>
       ) : (
-        <p className="muted none">{t('searchNoResult', { query: query.trim() })}</p>
+        <Empty icon={MagnifyingGlassIcon}>{t('searchNoResult', { query: query.trim() })}</Empty>
       )}
     </div>
   );

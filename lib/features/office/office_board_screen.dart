@@ -24,7 +24,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/availability.dart';
-import '../reception/reception_ui.dart' show RoundIconButton, isArabic;
+import '../reception/reception_ui.dart' show RoundIconButton;
 import 'office_boxes.dart';
 
 /// True where the home is the big screen of the office: chosen on this
@@ -198,7 +198,7 @@ class _OfficeBoardScreenState extends ConsumerState<OfficeBoardScreen>
             : _scroll.animateTo(
                 to,
                 duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
+                curve: Motion.out,
               );
       }
     });
@@ -577,7 +577,7 @@ class _BoardBox extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
         color: Palette.card,
-        shape: RoundedSuperellipseBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.box),
           side: Scheme.current.isDark
               ? BorderSide(color: Palette.boxEdge)
@@ -685,7 +685,7 @@ class _BoardBox extends StatelessWidget {
         opacity: leaving ? 0 : 1,
         child: AnimatedScale(
           duration: time,
-          curve: Curves.easeOutCubic,
+          curve: Motion.out,
           scale: leaving
               ? .8
               : lifted
@@ -914,7 +914,7 @@ class _Arrive extends StatelessWidget {
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 320),
-    curve: Curves.easeOutCubic,
+    curve: Motion.out,
     builder: (context, t, child) => Opacity(
       opacity: t,
       child: Transform.scale(scale: .94 + .06 * t, child: child),

@@ -12,7 +12,6 @@ import '../../app/reception.dart';
 import '../../app/speeches.dart' show upcomingEventsProvider;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/refusal.dart';
@@ -37,8 +36,11 @@ Future<Appointment?> showAppointmentEditor(
   DateTime? start,
   Visit? fromVisit,
   Office? eventsFor,
+  bool instead = false,
 }) => showAppDialog<Appointment>(
   context: context,
+  instead: instead,
+  back: false,
   builder: (_) => _AppointmentEditor(
     existing: existing,
     start: start ?? existing?.start ?? DateTime.now(),
@@ -118,11 +120,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   void _locationInit() {
     if (_locInit) return;
     _locInit = true;
-    _location = TextEditingController(
-      text:
-          widget.existing?.location ??
-          (_visit ? AppLocalizations.of(context).defaultLocation : ''),
-    );
+    _location = TextEditingController(text: widget.existing?.location ?? '');
   }
 
   @override
@@ -236,13 +234,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   }
 
   void _chooseKind(EventKind k) => setState(() {
-    final office = AppLocalizations.of(context).defaultLocation;
-    // The usual room is right for a visit only.
-    if (_kind.isVisit && !k.isVisit && _location.text == office) {
-      _location.clear();
-    } else if (!_kind.isVisit && k.isVisit && _location.text.isEmpty) {
-      _location.text = office;
-    }
     _kind = k;
     if (!k.isVisit) _repeat = 'none';
   });
@@ -268,7 +259,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     return FormDialog(
       title: title,
       icon: AppIcons.calendarDots,
-      maxWidth: 620,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -279,17 +270,16 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
         PillButton(
           label: l.save,
           height: 46,
+          busy: _saving,
           onPressed: _saving ? null : _save,
         ),
       ],
       child: Form(
         key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: FormStack(
           children: [
             if (widget.fromVisit == null) ...[
               FormLabel(l.kindLabel),
-              const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
                 runSpacing: chipLines(context),
@@ -304,23 +294,19 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                       ),
                 ],
               ),
-              const SizedBox(height: Space.l),
             ],
             TextFormField(
               controller: _name,
-              autofocus:
-                  !isPhoneWidth(context) &&
-                  widget.existing == null &&
-                  widget.fromVisit == null,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
-                labelText: _visit ? l.visitorNameLabel : l.eventTitleLabel,
+                label: FieldLabel(
+                  _visit ? l.visitorNameLabel : l.eventTitleLabel,
+                ),
               ),
               validator: (v) => (v == null || v.trim().isEmpty)
                   ? (_visit ? l.errVisitorName : l.errEventTitle)
                   : null,
             ),
-            const SizedBox(height: Space.m),
             DateTimeField(
               value: _start,
               onTap: () async {
@@ -328,9 +314,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 if (t != null) setState(() => _start = t);
               },
             ),
-            const SizedBox(height: Space.m),
             FormLabel(l.durationLabel),
-            const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
               runSpacing: chipLines(context),
@@ -351,7 +335,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               office: widget.eventsFor,
             ),
             if (widget.existing?.seriesId != null) ...[
-              const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
                 child: SwitchBox(
@@ -363,15 +346,12 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 ),
               ),
             ],
-            const SizedBox(height: Space.l),
             UrgencyChoice(
               urgent: _urgent,
               onChanged: (v) => setState(() => _urgent = v),
             ),
             if (_visit) ...[
-              const SizedBox(height: Space.l),
               FormLabel(l.visitorCategoryLabel),
-              const SizedBox(height: Space.s),
               CategoryChoice(
                 categories: categories,
                 selected: _category,
@@ -383,61 +363,71 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ),
               if (_detailWanted) CategoryDetailField(controller: _detail),
             ],
-            const SizedBox(height: Space.l),
             FieldGroup(
               children: [
                 if (_visit)
                   TextFormField(
                     controller: _org,
                     textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: l.organisationLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.organisationLabel),
+                    ),
                   ),
                 if (_visit || _subject.text.isNotEmpty)
                   TextFormField(
                     controller: _subject,
                     maxLines: 2,
                     minLines: 1,
-                    decoration: InputDecoration(labelText: l.subjectLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.subjectLabel),
+                    ),
                   ),
                 TextFormField(
                   controller: _location,
-                  decoration: InputDecoration(labelText: l.locationLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.locationLabel),
+                  ),
                 ),
               ],
             ),
             if (!_visit) ...[
-              const SizedBox(height: Space.m),
               TextFormField(
                 controller: _notes,
                 minLines: 3,
                 maxLines: 5,
-                decoration: InputDecoration(labelText: l.eventNotesLabel),
-              ),
-              if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-                const SizedBox(height: Space.s),
-                SpeechWantedSwitch(
-                  value: _speech,
-                  onChanged: (v) => setState(() => _speech = v),
+                decoration: InputDecoration(
+                  alignLabelWithHint: true,
+                  label: FieldLabel(l.eventNotesLabel, area: true),
                 ),
-              ],
+              ),
+            ],
+            if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+              SpeechWantedSwitch(
+                value: _speech,
+                onChanged: (v) => setState(() => _speech = v),
+              ),
             ],
             if (widget.existing == null &&
                 widget.fromVisit == null &&
                 _visit) ...[
-              const SizedBox(height: Space.m),
               FormLabel(l.repeatLabel),
-              const SizedBox(height: Space.s),
-              Segmented<String>(
-                value: _repeat,
-                onChanged: (v) => setState(() => _repeat = v),
-                segments: [
-                  Segment('none', l.repeatNone),
-                  Segment('daily', l.repeatDaily),
-                  Segment('weekly', l.repeatWeekly),
+              Wrap(
+                spacing: Space.s,
+                runSpacing: chipLines(context),
+                children: [
+                  for (final (v, label) in [
+                    ('none', l.repeatNone),
+                    ('daily', l.repeatDaily),
+                    ('weekly', l.repeatWeekly),
+                  ])
+                    _chip(
+                      label,
+                      _repeat == v,
+                      () => setState(() => _repeat = v),
+                    ),
                 ],
               ),
               if (_repeat != 'none') ...[
-                const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
                   runSpacing: chipLines(context),
@@ -453,7 +443,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ],
             ],
             if (_visit && ref.watch(moduleOnProvider(AppModule.wall))) ...[
-              const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
                 child: SwitchBox(
@@ -461,7 +450,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   onChanged: (v) => setState(() => _onWall = v),
                   title: l.wallShow,
                   subtitle: l.wallShowHint,
-                  icon: AppIcons.television,
                 ),
               ),
             ],
@@ -473,7 +461,10 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 }
 
 /// Visitor categories as chips with coloured icons, highest priority first.
-class CategoryChoice extends StatelessWidget {
+class CategoryChoice extends StatelessWidget implements FormBlocks {
+  @override
+  FormBlock get formBlock => FormBlock.chips;
+
   const CategoryChoice({
     super.key,
     required this.categories,
@@ -600,30 +591,33 @@ class ConflictNote extends ConsumerWidget {
     final range = hmRange(context, clash.$2, clash.$3);
     final name = clash.$1;
     return Padding(
-      padding: const EdgeInsets.only(top: Space.s),
+      padding: EdgeInsets.zero,
       child: Semantics(
         liveRegion: true,
         child: Container(
-          padding: const EdgeInsets.all(Space.sm),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: Palette.soft(Palette.accent),
+            color: Color.alphaBlend(
+              Palette.accent.withValues(alpha: .1),
+              Palette.card,
+            ),
             borderRadius: BorderRadius.circular(Radii.field),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(AppIcons.warning, size: 18, color: Palette.accent),
-              const SizedBox(width: Space.s),
+              const Padding(padding: EdgeInsets.only(left: 9)),
               Expanded(
                 child: Text(
                   name == null
                       ? l.agendaConflictBusy(range)
                       : l.agendaConflict(isolate(name), range),
                   style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
+                    fontSize: 14,
+                    height: readLine(context),
                     color: Palette.text,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),

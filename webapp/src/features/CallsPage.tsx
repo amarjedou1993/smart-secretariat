@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import { HeadsetIcon, PhoneIcon, PhoneIncomingIcon, PhoneOutgoingIcon, PhoneSlashIcon, ClockIcon, KeypadIcon } from '../ui/icons';
 import { useEffect, useState } from 'react';
 import { useCallEngine } from '../app/calls';
@@ -66,7 +67,7 @@ export function CallsPage() {
                     <li key={line} className="contact-row">
                       <button
                         type="button"
-                        aria-label={`${t('callAction')} · ${l.name}`}
+                        aria-label={facts([t('callAction'), l.name])}
                         aria-disabled={!!state}
                         onClick={() => void engine.start(line, l.name)}
                       >
@@ -141,15 +142,17 @@ function CallRow({ call: c }: { call: VoiceCall }) {
         </b>
         <small>
           <I size={15} className={missed ? 'tone-urgent' : undefined} aria-hidden />
-          {[t(missed ? 'callMissedShort' : incoming ? 'callIncomingShort' : 'callOutgoing'), `${day} ${hm(c.createdAt)}`, talked]
-            .filter(Boolean)
-            .join(' · ')}
+          {facts([
+            t(missed ? 'callMissedShort' : incoming ? 'callIncomingShort' : 'callOutgoing'),
+            `${day} ${hm(c.createdAt)}`,
+            talked,
+          ])}
         </small>
       </div>
       <button
         type="button"
         className="call-round"
-        aria-label={`${t('callBack')} · ${other.name}`}
+        aria-label={facts([t('callBack'), other.name])}
         title={t('callBack')}
         aria-disabled={!!state}
         onClick={() => void engine.start(line, other.name)}

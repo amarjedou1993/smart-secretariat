@@ -95,7 +95,7 @@ abstract final class AppIcons {
   static const gearSix = IconData(0xf43c, fontFamily: 'CupertinoIcons');
   static const gitCommit = IconData(0xe27a, fontFamily: 'Phosphor');
   static const gridNine = IconData(0xf806, fontFamily: 'CupertinoIcons');
-  static const handGrabbing = IconData(0xe57c, fontFamily: 'Phosphor');
+  static const handArrowUp = IconData(0xf6b1, fontFamily: 'CupertinoIcons');
   static const handWaving = IconData(0xf6b1, fontFamily: 'CupertinoIcons');
   static const handshake = IconData(0xe582, fontFamily: 'Phosphor');
   static const hardDrives = IconData(0xe2a0, fontFamily: 'Phosphor');
@@ -186,13 +186,15 @@ abstract final class AppIcons {
 
 /// Solid forms: coloured tiles, the chosen tab, playing and calling.
 abstract final class AppIconsFill {
+  static const bank = IconData(0xe0b4, fontFamily: 'PhosphorFill');
+  static const starAndCrescent = IconData(0xecf4, fontFamily: 'PhosphorFill');
   static const tag = IconData(0xf48d, fontFamily: 'CupertinoIcons');
   static const airplaneTilt = IconData(0xf4d4, fontFamily: 'CupertinoIcons');
   static const armchair = IconData(0xe012, fontFamily: 'PhosphorFill');
   static const bellRinging = IconData(0xe5e8, fontFamily: 'PhosphorFill');
   static const briefcase = IconData(0xf5a2, fontFamily: 'CupertinoIcons');
   static const broadcast = IconData(0xf4dc, fontFamily: 'CupertinoIcons');
-  static const buildings = IconData(0xf8b5, fontFamily: 'CupertinoIcons');
+  static const buildings = IconData(0xe102, fontFamily: 'PhosphorFill');
   static const calendarBlank = IconData(0xf5b0, fontFamily: 'CupertinoIcons');
   static const calendarCheck = IconData(0xf8b6, fontFamily: 'CupertinoIcons');
   static const calendarStar = IconData(0xe8b2, fontFamily: 'PhosphorFill');

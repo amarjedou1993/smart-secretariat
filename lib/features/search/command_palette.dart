@@ -21,7 +21,7 @@ import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show showPersonDetails;
 import '../folders/folders_screen.dart' show showFolderSheet;
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
-import '../reception/reception_ui.dart' show dayAndTime, isArabic;
+import '../reception/reception_ui.dart' show EmptyState, dayAndTime;
 import '../staff/instructions_screen.dart' show showInstructionSheet;
 import '../staff/staff_ui.dart' show showAudienceSheet;
 
@@ -99,8 +99,10 @@ class SearchLauncher extends StatelessWidget {
       },
       child: ExcludeSemantics(
         child: Container(
-          height: 48,
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
+          // On the side menu, drawn 44 high in the finger's 48.
+          height: 44,
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 0),
           decoration: BoxDecoration(
             color: Palette.card,
             border: Border.all(color: Palette.edge),
@@ -109,7 +111,7 @@ class SearchLauncher extends StatelessWidget {
           child: Row(
             children: [
               Icon(AppIcons.magnifyingGlass, size: 18, color: Palette.muted),
-              SizedBox(width: Space.sm),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
               Expanded(
                 child: Text(
                   l.searchButton,
@@ -131,11 +133,10 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: Palette.surfaceHigh,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: Palette.cardBorder),
+      borderRadius: BorderRadius.circular(7),
     ),
     child: Text(
       label,
@@ -417,9 +418,9 @@ class _PaletteState extends ConsumerState<_Palette> {
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             Space.m,
-            phone ? Space.m : Space.sm,
-            Space.sm,
-            Space.s,
+            phone ? 14 : Space.sm,
+            phone ? 14 : Space.sm,
+            phone ? 7 : Space.s,
           ),
           child: Row(
             children: [
@@ -429,13 +430,15 @@ class _PaletteState extends ConsumerState<_Palette> {
                   child: SearchField(
                     controller: _query,
                     hint: l.searchHint,
+                    tall: true,
+                    trim: .5,
                     autofocus: true,
                     width: double.infinity,
                     onChanged: (_) => setState(() => _cursor = 0),
                   ),
                 ),
               ),
-              const SizedBox(width: Space.s),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
               const SheetClose(),
             ],
           ),
@@ -444,22 +447,19 @@ class _PaletteState extends ConsumerState<_Palette> {
           child: ListView(
             controller: _scroll,
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+            padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 20),
             children: [
               if (hits.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Space.xl),
-                  child: Text(
-                    l.searchNoResult(_query.text.trim()),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: Palette.muted),
-                  ),
+                EmptyState(
+                  bare: true,
+                  icon: AppIcons.magnifyingGlass,
+                  message: l.searchNoResult(_query.text.trim()),
                 ),
               for (final g in groups.entries)
                 DetailBox(
                   title: g.key,
-                  indent: Space.m + 28 + Space.sm,
+                  small: true,
+                  indent: 57,
                   rows: [
                     for (final i in g.value)
                       _Row(
@@ -502,7 +502,8 @@ class _PaletteState extends ConsumerState<_Palette> {
     );
     return SheetFrame(
       maxWidth: 640,
-      child: phone
+      handle: false,
+      child: phone || hits.isEmpty
           ? body
           // One height: the window never jumps while results change.
           : SizedBox(
@@ -551,7 +552,7 @@ class _Row extends StatelessWidget {
             child: Container(
               constraints: const BoxConstraints(minHeight: 52),
               padding: const EdgeInsets.symmetric(
-                horizontal: Space.m,
+                horizontal: 17,
                 vertical: Space.s,
               ),
               child: Row(

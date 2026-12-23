@@ -80,7 +80,14 @@ class _CategoryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 18),
+        padding: EdgeInsets.fromLTRB(
+          19,
+          18,
+          19,
+          isPhoneWidth(context)
+              ? 17.05 + arabicAir(context, 2.1)
+              : 18 + arabicWide(context, 0, 2.1),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -97,7 +104,14 @@ class _CategoryRow extends StatelessWidget {
                         style: text.titleMedium?.copyWith(fontSize: 15),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: 7, bottom: 5),
+                        padding: EdgeInsets.only(
+                          top: 7,
+                          bottom: isPhoneWidth(context)
+                              ? 6
+                              : isRoomyScreen(context)
+                              ? 9.6
+                              : 6.8,
+                        ),
                         child: PriorityDots(value: c.priority),
                       ),
                     ],
@@ -240,15 +254,14 @@ class _EditorState extends ConsumerState<_Editor> {
     );
 
     final text = Theme.of(context).textTheme;
-    final hint = text.bodySmall;
-    final strong = text.titleMedium?.copyWith(fontSize: 15, height: 1.3);
+    final hint = text.bodySmall?.copyWith(fontSize: 14);
 
     return FormDialog(
       title: widget.existing == null
           ? l.addVisitorCategory
           : l.editVisitorCategory,
       icon: AppIcons.identificationBadge,
-      maxWidth: 600,
+      maxWidth: 560,
       actions: [
         if (widget.existing != null)
           PillButton(
@@ -267,43 +280,43 @@ class _EditorState extends ConsumerState<_Editor> {
       ],
       child: Form(
         key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: FormStack(
           children: [
             FieldGroup(
               children: [
                 TextFormField(
                   controller: _fr,
-                  decoration: InputDecoration(labelText: l.nameFrLabel),
+                  decoration: InputDecoration(label: FieldLabel(l.nameFrLabel)),
                   validator: need(l.errNameFr),
                   onChanged: (_) => setState(() {}),
                 ),
                 TextFormField(
                   controller: _ar,
                   textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(labelText: l.nameArLabel),
+                  decoration: InputDecoration(label: FieldLabel(l.nameArLabel)),
                   validator: need(l.errNameAr),
                   onChanged: (_) => setState(() {}),
                 ),
               ],
             ),
-            const SizedBox(height: Space.l),
             FormLabel(l.priorityLabel),
-            const SizedBox(height: Space.xs),
-            ChipLines(
-              children: [
-                for (var n = 1; n <= 5; n++)
-                  Choice(
-                    label: '$n',
-                    selected: _priority == n,
-                    onSelected: (_) => setState(() => _priority = n),
-                  ),
-              ],
+            // The finger's room of two numbers touches: 8 px to the eye.
+            Bleed(
+              start: 4,
+              child: Wrap(
+                spacing: 1.4,
+                children: [
+                  for (var n = 1; n <= 5; n++)
+                    Choice(
+                      label: '$n',
+                      selected: _priority == n,
+                      onSelected: (_) => setState(() => _priority = n),
+                    ),
+                ],
+              ),
             ),
-            Text(l.priorityHint, style: hint),
-            const SizedBox(height: Space.l),
+            Near(child: Text(l.priorityHint, style: hint)),
             FormLabel(l.alertLabel),
-            const SizedBox(height: Space.xs),
             ChipLines(
               children: [
                 for (final a in AlertStyle.values)
@@ -318,32 +331,26 @@ class _EditorState extends ConsumerState<_Editor> {
                   ),
               ],
             ),
-            Text(switch (_alert) {
-              AlertStyle.standard => l.alertStandardHelp,
-              AlertStyle.priority => l.alertPriorityHelp,
-              AlertStyle.special => l.alertSpecialHelp,
-            }, style: hint),
-            const SizedBox(height: Space.l),
-            FieldGroup(
-              children: [
-                SwitchRow(
-                  value: _detail,
-                  onChanged: (v) => setState(() => _detail = v),
-                  title: Text(l.needsDetailLabel, style: strong),
-                  subtitle: Text(l.needsDetailHint, style: hint),
-                  padding: const EdgeInsets.all(Space.m),
-                ),
-                SwitchRow(
-                  value: _notify,
-                  onChanged: (v) => setState(() => _notify = v),
-                  title: Text(l.notifyRescheduleLabel, style: strong),
-                  padding: const EdgeInsets.all(Space.m),
-                ),
-              ],
+            Near(
+              child: Text(switch (_alert) {
+                AlertStyle.standard => l.alertStandardHelp,
+                AlertStyle.priority => l.alertPriorityHelp,
+                AlertStyle.special => l.alertSpecialHelp,
+              }, style: hint),
+            ),
+            SwitchBox(
+              value: _detail,
+              onChanged: (v) => setState(() => _detail = v),
+              title: l.needsDetailLabel,
+              subtitle: l.needsDetailHint,
+            ),
+            SwitchBox(
+              value: _notify,
+              onChanged: (v) => setState(() => _notify = v),
+              title: l.notifyRescheduleLabel,
             ),
             // What the badge will look like, once it has a name.
             if (categoryName(context, preview).trim().isNotEmpty) ...[
-              const SizedBox(height: Space.m),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: CategoryPill(category: preview),
