@@ -188,8 +188,9 @@ class _PillButtonState extends State<PillButton> {
         ),
       ),
       textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.labelLarge
-            ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : 15),
+        Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: isPhoneWidth(context) || height <= 40 ? 14 : 15,
+        ),
       ),
       elevation: const WidgetStatePropertyAll(0),
     );

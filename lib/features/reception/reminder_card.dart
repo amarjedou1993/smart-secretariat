@@ -7,6 +7,7 @@ import '../../app/providers.dart' show clockProvider;
 import '../../app/speeches.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
@@ -133,6 +134,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                       e.title ?? '',
                       maxLines: 2,
                       style: text.headlineSmall?.copyWith(
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
                         height: 1.25,
                       ),
@@ -142,7 +144,9 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                       facts([hmRange(context, e.start, e.end), e.location]),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
+                      style: text.bodySmall?.copyWith(
+                        fontSize: isPhoneWidth(context) ? null : 14,
+                      ),
                     ),
                   ],
                 ),

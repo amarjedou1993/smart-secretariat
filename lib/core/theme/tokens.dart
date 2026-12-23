@@ -264,6 +264,7 @@ const typeScale = <double>[
   11, 13, 14, 15, 16, 17, 18, 21, 24, 30, //
   26, 34, // phone titles, figures of the coloured boxes
   19, 20, 22, // names in a detail, as on the web
+  12, 28, 32, 36, 40, // sidebar, tablet titles and figures, hall screen
   38, 46, 72,
 ];
 

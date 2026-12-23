@@ -188,7 +188,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               const SizedBox(height: Space.s),
             ],
           ],
-          SizedBox(height: isPhoneWidth(context) ? Space.xs : Space.l),
+          SizedBox(height: isPhoneWidth(context) ? Space.xs : Space.card),
           if (waiting.isEmpty)
             EmptyState(
               icon: AppIcons.signature,
@@ -221,7 +221,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                           ],
                           now: now,
                         ),
-                        const SizedBox(height: Space.l),
+                        SizedBox(height: sectionGap(context)),
                       ],
                     ),
               ],
@@ -280,7 +280,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
       actions: [
         ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: isPhoneWidth(context) ? double.infinity : 440,
+            maxWidth: isPhoneWidth(context) || !manage ? double.infinity : 440,
           ),
           child: segments,
         ),
@@ -362,7 +362,7 @@ class _DeskSummary extends StatelessWidget {
               '${waiting.length}',
               style: TextStyle(
                 fontFamily: Fonts.serif,
-                fontSize: 30,
+                fontSize: 26,
                 height: 1,
                 color: Color.lerp(accent, Palette.text, .25),
                 fontFeatures: const [FontFeature.liningFigures()],
@@ -651,7 +651,7 @@ class FolderCard extends ConsumerWidget {
                                 // Arabic screen ends with "…" on the right.
                                 NameText(
                                   f.subject,
-                                  style: text.titleMedium?.copyWith(
+                                  style: text.titleLarge?.copyWith(
                                     fontWeight: Weights.name,
                                     height: 1.35,
                                   ),
@@ -660,7 +660,9 @@ class FolderCard extends ConsumerWidget {
                                 const SizedBox(height: Space.xs),
                                 Text(
                                   f.fromName(ar),
-                                  style: text.bodySmall,
+                                  style: isPhoneWidth(context)
+                                      ? text.bodySmall
+                                      : text.bodySmall?.copyWith(fontSize: 15),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),

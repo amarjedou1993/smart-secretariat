@@ -244,13 +244,14 @@ class _MastheadState extends ConsumerState<_Masthead> {
             style: (phone ? text.headlineMedium : text.displaySmall)?.copyWith(
               color: onInk,
               fontWeight: FontWeight.w600,
-              fontSize: phone ? 21 : 38,
+              fontSize: phone ? 21 : 36,
             ),
           ),
           const SizedBox(height: Space.xs),
           Text(
             date,
             style: (phone ? text.bodySmall : text.titleMedium)?.copyWith(
+              fontSize: phone ? null : 15,
               color: soft,
               fontWeight: phone ? FontWeight.w500 : null,
             ),
@@ -287,7 +288,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               overflow: TextOverflow.ellipsis,
               style: text.bodyLarge?.copyWith(
                 color: onInk,
-                fontSize: phone ? 15 : null,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -513,7 +514,7 @@ class _FactTile extends StatelessWidget {
                       f.value,
                       style: TextStyle(
                         fontFamily: Fonts.serif,
-                        fontSize: 30,
+                        fontSize: isPhoneWidth(context) ? 30 : 32,
                         height: 1,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -.6,
@@ -541,6 +542,7 @@ class _FactTile extends StatelessWidget {
                 f.label,
                 style: text.bodySmall?.copyWith(
                   color: Palette.muted,
+                  fontSize: isPhoneWidth(context) ? null : 14,
                   fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,

@@ -130,7 +130,7 @@ class _DeviceType extends StatelessWidget {
               ),
             )
           : !board && media.size.width >= 1000 && media.size.height >= 700
-          ? media.copyWith(textScaler: PhoneTextScaler(media.textScaler, 1.07))
+          ? media.copyWith(textScaler: PhoneTextScaler(media.textScaler, 1.125))
           : media,
       child: Theme(
         data: phone ? phoneTheme(Theme.of(context)) : Theme.of(context),

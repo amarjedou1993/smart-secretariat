@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +20,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show latinDigits;
 import '../../core/widgets/modal.dart' show AlertAction, showAppAlert;
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -176,25 +177,45 @@ class _WallScreenState extends ConsumerState<WallScreen> {
           clock: ref.watch(clockProvider),
           child: Stack(
             children: [
-              // One 1280 × 720 design, scaled to any screen of the lobby.
+              // One design for a TV 1280 wide (842 when it hangs upright),
+              // drawn larger or smaller to fill any screen of the hall.
               Positioned.fill(
-                child: FittedBox(
-                  child: SizedBox(
-                    width: 1280,
-                    height: 720,
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: _Board(now: now, board: board, dates: _dates),
-                    ),
-                  ),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final upright = box.maxWidth <= box.maxHeight;
+                    final k = upright
+                        ? (box.maxWidth / 842).clamp(.625, 1.5)
+                        : math.min(box.maxWidth / 1280, box.maxHeight / 720);
+                    final size = Size(box.maxWidth / k, box.maxHeight / k);
+                    return FittedBox(
+                      child: SizedBox.fromSize(
+                        size: size,
+                        child: MediaQuery(
+                          data: MediaQuery.of(context).copyWith(
+                            size: size,
+                            textScaler: TextScaler.noScaling,
+                          ),
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: _Board(
+                              now: now,
+                              board: board,
+                              dates: _dates,
+                              upright: upright,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
               PositionedDirectional(
-                top: Space.s,
-                end: Space.s,
+                top: 0,
+                end: 0,
                 child: SafeArea(
                   child: Opacity(
-                    opacity: .35,
+                    opacity: .6,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -253,15 +274,17 @@ class _Ar extends StatelessWidget {
     required this.size,
     this.color,
     this.maxLines,
-    this.align,
+    this.align = TextAlign.left,
+    this.weight = FontWeight.w500,
   });
   final String text;
   final double size;
   final Color? color;
   final int? maxLines;
+  final FontWeight weight;
 
   /// Left in the board's columns, so both languages start on one edge.
-  final TextAlign? align;
+  final TextAlign align;
 
   @override
   Widget build(BuildContext context) => Text(
@@ -274,6 +297,7 @@ class _Ar extends StatelessWidget {
       fontFamily: Fonts.arabic,
       fontSize: size,
       height: 1.5,
+      fontWeight: weight,
       color: color ?? Palette.text,
     ),
   );
@@ -315,7 +339,12 @@ class _Fr extends StatelessWidget {
 }
 
 class _Board extends ConsumerWidget {
-  const _Board({required this.now, required this.board, required this.dates});
+  const _Board({
+    required this.now,
+    required this.board,
+    required this.dates,
+    this.upright = false,
+  });
   final DateTime now;
   final ({
     WallCall? current,
@@ -324,6 +353,9 @@ class _Board extends ConsumerWidget {
   })
   board;
   final bool dates;
+
+  /// A screen hung upright: one box under the other.
+  final bool upright;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -337,142 +369,157 @@ class _Board extends ConsumerWidget {
       return locale == 'fr' ? t[0].toUpperCase() + t.substring(1) : t;
     }
 
-    return Padding(
-      padding: EdgeInsets.all(Space.xl),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The hall's clock and the day.
-          SizedBox(
-            width: 400,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final brand = Row(
+      spacing: 20,
+      children: [
+        const AppMonogram(size: 55),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Fr(s.ministryFr, size: 20, weight: FontWeight.w600, maxLines: 2),
+              _Ar(s.ministryAr, size: 17, color: Palette.muted),
+            ],
+          ),
+        ),
+      ],
+    );
+    // The hall's clock and the day.
+    final clock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 138,
+          child: FittedBox(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              _hm(now),
+              style: TextStyle(
+                fontFamily: Fonts.serif,
+                // Drawn to the height above.
+                fontSize: 72,
+                height: 1,
+                letterSpacing: -3.2,
+                fontWeight: FontWeight.w600,
+                color: Palette.text,
+                fontFeatures: const [
+                  FontFeature.liningFigures(),
+                  FontFeature.tabularFigures(),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Padding(padding: EdgeInsets.only(top: 11)),
+        _Fr(date('fr'), size: 22, weight: FontWeight.w600),
+        _Ar(date('ar'), size: 22, color: Palette.muted),
+        if (hijri != null) ...[
+          const SizedBox(height: Space.sm),
+          _Fr(hijriLabel(hijri, ar: false), size: 17, weight: FontWeight.w500),
+          _Ar(hijriLabel(hijri, ar: true), size: 17),
+        ],
+        for (final e in events.take(1)) ...[
+          const Padding(padding: EdgeInsets.only(top: 22)),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Radii.inner),
+              color: Palette.card,
+              border: boxEdge(),
+            ),
+            child: Row(
+              spacing: 14,
               children: [
-                Row(
-                  children: [
-                    BrandMark(size: 56),
-                    const SizedBox(width: Space.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _Fr(s.ministryFr, size: 21, serif: true, maxLines: 1),
-                          _Ar(s.ministryAr, size: 16, color: Palette.brand),
-                        ],
+                Icon(protocolIcon(e.day.kind), color: Palette.accent, size: 24),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Fr(
+                        protocolTitle(_fr, e.day, false),
+                        size: 16,
+                        weight: FontWeight.w600,
                       ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                SizedBox(
-                  height: 168,
-                  child: FittedBox(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: _Fr(
-                      _hm(now),
-                      size: 72,
-                      serif: true,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: Space.s),
-                _Fr(date('fr'), size: 21),
-                _Ar(date('ar'), size: 18, color: Palette.muted),
-                if (hijri != null) ...[
-                  const SizedBox(height: Space.s),
-                  _Fr(
-                    hijriLabel(hijri, ar: false),
-                    size: 16,
-                    color: Palette.brand,
-                  ),
-                  _Ar(
-                    hijriLabel(hijri, ar: true),
-                    size: 16,
-                    color: Palette.brand,
-                  ),
-                ],
-                for (final e in events.take(1)) ...[
-                  const SizedBox(height: Space.m),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: Space.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Radii.field),
-                      color: Palette.surface,
-                      border: boxEdge(),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          protocolIcon(e.day.kind),
-                          color: Palette.brand,
-                          size: 24,
-                        ),
-                        const SizedBox(width: Space.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _Fr(
-                                protocolTitle(_fr, e.day, false),
-                                size: 16,
-                                weight: FontWeight.w600,
-                              ),
-                              _Ar(protocolTitle(_ar, e.day, true), size: 15),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const Spacer(),
-                SizedBox(width: 180, child: Frieze(height: 9, opacity: .55)),
-                const SizedBox(height: Space.m),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Flexible(
-                      child: _Fr(
-                        _fr.wallWelcome,
-                        size: 38,
-                        serif: true,
-                        maxLines: 1,
+                      _Ar(
+                        protocolTitle(_ar, e.day, true),
+                        size: 16,
+                        weight: FontWeight.w600,
                       ),
-                    ),
-                    const SizedBox(width: Space.m),
-                    Flexible(
-                      child: _Ar(
-                        _ar.wallWelcome,
-                        size: 24,
-                        color: Palette.brand,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: Space.xl),
+        ],
+      ],
+    );
+    final welcome = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: 22,
+        children: [
+          _Fr(_fr.wallWelcome, size: 36, serif: true, weight: FontWeight.w500),
+          _Ar(_ar.wallWelcome, size: 28, weight: FontWeight.w500),
+        ],
+      ),
+    );
+    final call = _CallCard(call: board.current, upright: upright);
+    final programme = _Programme(items: board.programme, upright: upright);
+    final next = _Next(next: board.next, upright: upright);
+
+    if (upright) {
+      return ListView(
+        padding: const EdgeInsets.all(32),
+        children: [
+          brand,
+          const SizedBox(height: Space.xl),
+          clock,
+          const SizedBox(height: Space.xl),
+          welcome,
+          const SizedBox(height: Space.xl2),
+          call,
+          const Padding(padding: EdgeInsets.only(top: 22)),
+          programme,
+          const Padding(padding: EdgeInsets.only(top: 22)),
+          next,
+        ],
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 32,
+        children: [
+          SizedBox(
+            width: 392,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [brand, clock, welcome],
+              ),
+            ),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 22,
               children: [
-                SizedBox(height: 300, child: _CallCard(call: board.current)),
-                const SizedBox(height: Space.l),
+                SizedBox(height: 296, child: call),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 22,
                     children: [
-                      Expanded(
-                        flex: 5,
-                        child: _Programme(items: board.programme),
-                      ),
-                      const SizedBox(width: Space.l),
-                      Expanded(flex: 4, child: _Next(next: board.next)),
+                      Expanded(flex: 5, child: programme),
+                      Expanded(flex: 4, child: next),
                     ],
                   ),
                 ),
@@ -485,79 +532,141 @@ class _Board extends ConsumerWidget {
   }
 }
 
-/// Two-language card title: « Programme du jour · برنامج اليوم ».
+/// A white box of the board.
+class _Box extends StatelessWidget {
+  const _Box({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 27, vertical: 24),
+    decoration: BoxDecoration(
+      color: Palette.card,
+      borderRadius: BorderRadius.circular(28),
+      border: boxEdge(),
+    ),
+    child: child,
+  );
+}
+
+/// A box's title, one language under the other: neither is ever cut.
 class _Heading extends StatelessWidget {
-  const _Heading(this.fr, this.ar, {this.icon, this.color, this.tone});
+  const _Heading(this.fr, this.ar, {required this.icon, required this.tone});
   final String fr;
   final String ar;
-  final IconData? icon;
-
-  /// The subject's colour; the call's ink band passes [color] instead.
-  final BoxTone? tone;
-  final Color? color;
+  final IconData icon;
+  final BoxTone tone;
 
   @override
   Widget build(BuildContext context) => Row(
+    spacing: 13,
     children: [
-      if (icon != null) ...[
-        if (tone != null)
-          ToneIcon(icon!, tone!, size: 48)
-        else
-          Icon(icon, size: 24, color: color ?? Palette.brand),
-        const SizedBox(width: Space.sm),
-      ],
-      if (tone != null)
-        // One language under the other: neither is ever cut.
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Fr(
-                fr,
-                size: 21,
-                color: tone!.ink,
-                weight: FontWeight.w700,
-                maxLines: 1,
-              ),
-              _Ar(ar, size: 16, color: tone!.ink, maxLines: 1),
-            ],
-          ),
-        )
-      else
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                flex: 3,
-                child: _Fr(
-                  fr.toUpperCase(),
-                  size: 14,
-                  color: color ?? Palette.brand,
-                  weight: FontWeight.w600,
-                  maxLines: 1,
-                ),
-              ),
-              const SizedBox(width: Space.s),
-              Flexible(
-                flex: 2,
-                child: _Ar(
-                  ar,
-                  size: 15,
-                  color: color ?? Palette.brand,
-                  maxLines: 1,
-                ),
-              ),
-            ],
-          ),
+      ToneIcon(icon, tone, size: 48),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _Fr(
+              fr,
+              size: 22,
+              color: tone.ink,
+              weight: FontWeight.w700,
+              maxLines: 1,
+            ),
+            _Ar(
+              ar,
+              size: 18,
+              color: tone.ink,
+              weight: FontWeight.w500,
+              maxLines: 1,
+            ),
+          ],
         ),
+      ),
     ],
   );
 }
 
 class _CallCard extends ConsumerWidget {
-  const _CallCard({required this.call});
+  const _CallCard({required this.call, required this.upright});
   final WallCall? call;
+  final bool upright;
+
+  Widget _patience(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Container(
+        width: 60,
+        height: 60,
+        decoration: BoxDecoration(
+          color: Palette.accentSoft,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(AppIcons.ticket, color: Palette.accent, size: 32),
+      ),
+      const Padding(padding: EdgeInsets.only(top: 18)),
+      // Whole sentence, never « vous serez appelé par votre num… ».
+      _Fr(_fr.wallPatience, size: 22, weight: FontWeight.w600, maxLines: 4),
+      const SizedBox(height: Space.xs),
+      _Ar(_ar.wallPatience, size: 20, color: Palette.muted, maxLines: 3),
+    ],
+  );
+
+  Widget _calling(BuildContext context, WallCall c) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        spacing: 13,
+        children: [
+          Icon(AppIcons.bellRinging, size: 22, color: Palette.accentOnHero),
+          Flexible(
+            child: Text(
+              _fr.wallCalling.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 16,
+                letterSpacing: 1.3,
+                fontWeight: FontWeight.w700,
+                color: Palette.accentOnHero,
+              ),
+            ),
+          ),
+          Flexible(
+            child: _Ar(
+              _ar.wallCalling,
+              size: 16,
+              color: Palette.accentOnHero,
+              weight: FontWeight.w700,
+              maxLines: 1,
+            ),
+          ),
+        ],
+      ),
+      const Padding(padding: EdgeInsets.only(top: 18)),
+      _Fr(
+        _officeFr(c.office),
+        size: 32,
+        weight: FontWeight.w600,
+        color: Palette.onHero,
+        maxLines: 2,
+      ),
+      _Ar(
+        _officeAr(c.office),
+        size: 28,
+        color: Palette.onHero,
+        weight: FontWeight.w600,
+        maxLines: 1,
+      ),
+      const Padding(padding: EdgeInsets.only(top: 14)),
+      _Fr(_fr.wallProceed, size: 20, color: _onHeroSoft, maxLines: 1),
+      _Ar(_ar.wallProceed, size: 20, color: _onHeroSoft, maxLines: 1),
+    ],
+  );
+
+  static Color get _onHeroSoft => Palette.onHero.withValues(alpha: .78);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -568,34 +677,96 @@ class _CallCard extends ConsumerWidget {
       if (ref.watch(moduleOnProvider(AppModule.sgOffice))) Office.sg,
     ].where(heads.containsKey).toList();
     final head = c == null ? null : heads[c.office];
-    Widget patience(bool center) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: center
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: Palette.accentSoft,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(AppIcons.ticket, color: Palette.accent, size: 32),
-        ),
-        const SizedBox(height: Space.m),
-        // Whole sentence, never « vous serez appelé par votre num… ».
-        _Fr(_fr.wallPatience, size: 24, weight: FontWeight.w600, maxLines: 4),
-        const SizedBox(height: Space.s),
-        _Ar(
-          _ar.wallPatience,
-          size: 21,
-          color: Palette.muted,
-          maxLines: 2,
-          align: center ? null : TextAlign.left,
-        ),
-      ],
+    // The words shrink a little rather than run out of the box.
+    Widget fitted(Widget child) => LayoutBuilder(
+      builder: (context, box) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: SizedBox(width: box.maxWidth, child: child),
+      ),
     );
+    final figures = [
+      for (final o in shown)
+        SizedBox(
+          width: 184,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _HeadPortrait(person: heads[o]!),
+              const Padding(padding: EdgeInsets.only(top: 13)),
+              _Fr(
+                heads[o]!.titleFr,
+                size: 15,
+                weight: FontWeight.w600,
+                align: TextAlign.center,
+                maxLines: 2,
+              ),
+              _Ar(
+                heads[o]!.titleAr,
+                size: 15,
+                color: Palette.muted,
+                align: TextAlign.center,
+                maxLines: 1,
+              ),
+            ],
+          ),
+        ),
+    ];
+    final Widget inside;
+    if (c == null) {
+      inside = upright
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 32,
+              children: [
+                _patience(context),
+                if (figures.isNotEmpty)
+                  Center(child: Wrap(spacing: 32, children: figures)),
+              ],
+            )
+          : Row(
+              spacing: 32,
+              children: [
+                Expanded(child: fitted(_patience(context))),
+                ...figures,
+              ],
+            );
+    } else {
+      final portrait = head == null
+          ? null
+          : ClipOval(
+              child: SizedBox.square(
+                dimension: 154,
+                child: PersonPortrait(
+                  name: head.fullName,
+                  initials: head.initials,
+                  photo: photoProvider(head.photoUrl),
+                  radius: 0,
+                ),
+              ),
+            );
+      final ticket = _Ticket(c);
+      inside = upright
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 32,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [?portrait, ticket],
+                ),
+                _calling(context, c),
+              ],
+            )
+          : Row(
+              spacing: 32,
+              children: [
+                ?portrait,
+                Expanded(child: fitted(_calling(context, c))),
+                ticket,
+              ],
+            );
+    }
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 450),
       switchInCurve: Curves.easeOutBack,
@@ -609,167 +780,76 @@ class _CallCard extends ConsumerWidget {
       child: _CallFrame(
         key: ValueKey(c?.visit.id),
         calling: c != null,
-        child: c == null
-            ? (heads.isEmpty
-                  ? Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: SizedBox(width: 640, child: patience(true)),
-                      ),
-                    )
-                  : Row(
-                      children: [
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, box) => FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: SizedBox(
-                                width: box.maxWidth,
-                                child: patience(false),
-                              ),
-                            ),
-                          ),
-                        ),
-                        for (final o in shown) ...[
-                          const SizedBox(width: Space.l),
-                          SizedBox(
-                            width: 184,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _HeadPortrait(person: heads[o]!, width: 128),
-                                const SizedBox(height: Space.s),
-                                _HeadCaption(person: heads[o]!, center: true),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ))
-            : Row(
-                children: [
-                  if (head != null) ...[
-                    _HeadPortrait(person: head, width: 152),
-                    const SizedBox(width: Space.l),
-                  ],
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: SizedBox(
-                          width: box.maxWidth,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _Heading(
-                                _fr.wallCalling,
-                                _ar.wallCalling,
-                                icon: AppIcons.bellRinging,
-                                color: Palette.accentOnInk,
-                              ),
-                              const SizedBox(height: Space.l),
-                              _Fr(
-                                _officeFr(c.office),
-                                size: 34,
-                                weight: FontWeight.w600,
-                                color: Palette.onBrand,
-                                maxLines: 2,
-                              ),
-                              _Ar(
-                                _officeAr(c.office),
-                                size: 30,
-                                color: Palette.onBrand,
-                                maxLines: 1,
-                              ),
-                              const SizedBox(height: Space.m),
-                              _Fr(
-                                _fr.wallProceed,
-                                size: 24,
-                                color: Palette.onBrand.withValues(alpha: .78),
-                                maxLines: 1,
-                              ),
-                              _Ar(
-                                _ar.wallProceed,
-                                size: 21,
-                                color: Palette.onBrand.withValues(alpha: .78),
-                                maxLines: 1,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: head == null ? Space.xl : Space.l),
-                  // The number, as large as the card allows; it lands with
-                  // a small bounce and a gold glow, so eyes in the hall
-                  // catch the change.
-                  TweenAnimationBuilder<double>(
-                    key: ValueKey('n-${c.visit.id}'),
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 1200),
-                    curve: Curves.easeOut,
-                    builder: (context, t, child) => DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Palette.accentOnInk.withValues(
-                              alpha: .35 * (1 - t),
-                            ),
-                            blurRadius: 80,
-                            spreadRadius: 20 * (1 - t),
-                          ),
-                        ],
-                      ),
-                      child: Transform.scale(
-                        scale: 1 + .12 * Curves.elasticIn.transform(1 - t),
-                        child: child,
-                      ),
-                    ),
-                    child: SizedBox(
-                      width: head == null ? 300 : 200,
-                      height: head == null ? 220 : 190,
-                      child: FittedBox(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              const TextSpan(
-                                text: 'N° ',
-                                style: TextStyle(fontSize: 30),
-                              ),
-                              TextSpan(text: '${c.ticket}'),
-                            ],
-                          ),
-                          style: TextStyle(
-                            fontFamily: Fonts.serif,
-                            fontSize: 72,
-                            height: 1,
-                            fontWeight: FontWeight.w600,
-                            color: Palette.accentOnInk,
-                            fontFeatures: [FontFeature.liningFigures()],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        child: inside,
       ),
     );
   }
 }
 
-class _Programme extends StatelessWidget {
-  const _Programme({required this.items});
-  final List<Appointment> items;
+/// The number, as large as the card allows; it lands with a small bounce
+/// and a gold glow, so eyes in the hall catch the change.
+class _Ticket extends StatelessWidget {
+  const _Ticket(this.call);
+  final WallCall call;
 
   @override
-  Widget build(BuildContext context) => GlassCard(
-    padding: const EdgeInsets.all(Space.l),
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    key: ValueKey('n-${call.visit.id}'),
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 1200),
+    curve: Curves.easeOut,
+    builder: (context, t, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Palette.accentOnHero.withValues(alpha: .35 * (1 - t)),
+            blurRadius: 80,
+            spreadRadius: 20 * (1 - t),
+          ),
+        ],
+      ),
+      child: Transform.scale(
+        scale: 1 + .12 * Curves.elasticIn.transform(1 - t),
+        child: child,
+      ),
+    ),
+    child: SizedBox(
+      height: 136,
+      child: FittedBox(
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: 'N° ',
+                style: TextStyle(fontSize: 20, color: Palette.accentOnHero),
+              ),
+              TextSpan(text: '${call.ticket}'),
+            ],
+          ),
+          style: TextStyle(
+            fontFamily: Fonts.serif,
+            // Drawn to the height above.
+            fontSize: 72,
+            height: 1,
+            letterSpacing: -2.9,
+            fontWeight: FontWeight.w600,
+            color: Palette.onHero,
+            fontFeatures: const [FontFeature.liningFigures()],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Programme extends StatelessWidget {
+  const _Programme({required this.items, required this.upright});
+  final List<Appointment> items;
+  final bool upright;
+
+  @override
+  Widget build(BuildContext context) => _Box(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -779,32 +859,28 @@ class _Programme extends StatelessWidget {
           icon: AppIconsFill.calendarBlank,
           tone: BoxTone.agenda,
         ),
-        const SizedBox(height: Space.m),
-        if (items.isEmpty)
-          Expanded(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _Fr(_fr.wallNoProgramme, size: 16, color: Palette.muted),
-                  _Ar(_ar.wallNoProgramme, size: 15, color: Palette.muted),
-                ],
-              ),
-            ),
-          )
-        else
-          Expanded(
-            child: _Fit(
-              children: [
-                for (final (i, a) in items.take(4).indexed) ...[
-                  if (i > 0) Divider(height: Space.l, color: Palette.line),
-                  Row(
+        const Padding(padding: EdgeInsets.only(top: 14)),
+        if (items.isEmpty) ...[
+          _Fr(_fr.wallNoProgramme, size: 17, color: Palette.muted),
+          _Ar(_ar.wallNoProgramme, size: 17, color: Palette.muted),
+        ] else
+          _Fit(
+            upright: upright,
+            children: [
+              for (final (i, a) in items.take(4).indexed) ...[
+                if (i > 0) Divider(height: 1, color: Palette.line),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 3,
+                    vertical: 13,
+                  ),
+                  child: Row(
                     children: [
                       SizedBox(
-                        width: 88,
+                        width: 97,
                         child: _Fr(
                           _hm(a.start),
-                          size: 24,
+                          size: 26,
                           weight: FontWeight.w700,
                           color: BoxTone.agenda.ink,
                         ),
@@ -815,9 +891,9 @@ class _Programme extends StatelessWidget {
                           children: [
                             _Fr(
                               a.visitorName,
-                              size: 21,
+                              size: 19,
                               weight: FontWeight.w600,
-                              maxLines: 1,
+                              maxLines: 2,
                             ),
                             if ((a.subject ?? a.organisation) != null)
                               _Fr(
@@ -831,9 +907,9 @@ class _Programme extends StatelessWidget {
                       ),
                     ],
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
       ],
     ),
@@ -841,14 +917,14 @@ class _Programme extends StatelessWidget {
 }
 
 class _Next extends ConsumerWidget {
-  const _Next({required this.next});
+  const _Next({required this.next, required this.upright});
   final Map<Office, List<int>> next;
+  final bool upright;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final heads = ref.watch(_headsProvider);
-    return GlassCard(
-      padding: const EdgeInsets.all(Space.l),
+    return _Box(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -858,90 +934,83 @@ class _Next extends ConsumerWidget {
             icon: AppIconsFill.armchair,
             tone: BoxTone.waiting,
           ),
-          const SizedBox(height: Space.m),
-          Expanded(
-            child: _Fit(
-              children: [
-                for (final (k, MapEntry(key: office, value: numbers))
-                    in next.entries.indexed) ...[
-                  if (k > 0) const SizedBox(height: Space.l),
-                  Row(
-                    children: [
-                      if (heads[office] case final head?) ...[
-                        Container(
-                          width: 40,
-                          height: 40,
-                          padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Palette.border),
+          const Padding(padding: EdgeInsets.only(top: 14)),
+          _Fit(
+            upright: upright,
+            children: [
+              for (final (k, MapEntry(key: office, value: numbers))
+                  in next.entries.indexed) ...[
+                if (k > 0) const Padding(padding: EdgeInsets.only(top: 21)),
+                Row(
+                  spacing: 11,
+                  children: [
+                    if (heads[office] case final head?)
+                      ClipOval(
+                        child: SizedBox.square(
+                          dimension: 38,
+                          child: PersonPortrait(
+                            name: head.fullName,
+                            initials: head.initials,
+                            photo: photoProvider(head.photoUrl),
+                            radius: 0,
                           ),
-                          child: ClipOval(
-                            child: PersonPortrait(
-                              name: head.fullName,
-                              initials: head.initials,
-                              photo: photoProvider(head.photoUrl),
-                              radius: 0,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: Space.s),
-                      ],
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _Fr(
-                              _officeFr(office),
-                              size: 16,
-                              weight: FontWeight.w600,
-                              maxLines: 1,
-                            ),
-                            _Ar(
-                              _officeAr(office),
-                              size: 15,
-                              color: Palette.muted,
-                              maxLines: 1,
-                              align: TextAlign.left,
-                            ),
-                          ],
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: Space.s),
-                  if (numbers.isEmpty)
-                    _Fr(_fr.wallNobodyWaiting, size: 15, color: Palette.muted)
-                  else
-                    Wrap(
-                      spacing: Space.s,
-                      runSpacing: Space.s,
-                      children: [
-                        for (final (i, n) in numbers.indexed)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.m,
-                              vertical: Space.xs,
-                            ),
-                            // The next one in blue: the number to watch.
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(Radii.field),
-                              color: i == 0 ? Palette.brand : Palette.inner,
-                            ),
-                            constraints: const BoxConstraints(minWidth: 80),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _Fr(
+                            _officeFr(office),
+                            size: 16,
+                            weight: FontWeight.w600,
+                            maxLines: 1,
+                          ),
+                          _Ar(
+                            _officeAr(office),
+                            size: 14,
+                            color: Palette.muted,
+                            weight: FontWeight.w500,
+                            maxLines: 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Padding(padding: EdgeInsets.only(top: 10)),
+                if (numbers.isEmpty) ...[
+                  _Fr(_fr.wallNobodyWaiting, size: 17, color: Palette.muted),
+                  _Ar(_ar.wallNobodyWaiting, size: 17, color: Palette.muted),
+                ] else
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: Space.s,
+                    children: [
+                      for (final (i, n) in numbers.indexed)
+                        Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 11),
+                          constraints: const BoxConstraints(minWidth: 73),
+                          // The next one in blue: the number to watch.
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: i == 0 ? Palette.ink : Palette.inner,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
                             child: _Fr(
                               '$n',
-                              align: TextAlign.center,
-                              size: 30,
+                              size: 28,
                               weight: FontWeight.w600,
                               color: i == 0 ? Palette.onInk : Palette.text,
                             ),
                           ),
-                      ],
-                    ),
-                ],
+                        ),
+                    ],
+                  ),
               ],
-            ),
+            ],
           ),
         ],
       ),
@@ -950,26 +1019,31 @@ class _Next extends ConsumerWidget {
 }
 
 /// The card's rows at their size, or a little smaller when more of them
-/// arrive than the TV's card can hold: never cut.
+/// arrive than the TV's card can hold: never cut. An upright screen lets
+/// the box grow.
 class _Fit extends StatelessWidget {
-  const _Fit({required this.children});
+  const _Fit({required this.children, required this.upright});
   final List<Widget> children;
+  final bool upright;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.topStart,
-      child: SizedBox(
-        width: box.maxWidth,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+  Widget build(BuildContext context) {
+    final rows = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+    if (upright) return rows;
+    return Expanded(
+      child: LayoutBuilder(
+        builder: (context, box) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.topStart,
+          child: SizedBox(width: box.maxWidth, child: rows),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The head of each office shown on the wall (Minister, SG), from the
@@ -988,65 +1062,54 @@ final _headsProvider = Provider<Map<Office, Person>>((ref) {
   return heads;
 });
 
-/// The head's portrait: a tall photo with soft corners, no frame.
+/// The head's portrait under an arch, as a niche of the ministry's hall: an
+/// ink line around it, a gold one at its foot.
 class _HeadPortrait extends StatelessWidget {
-  const _HeadPortrait({required this.person, required this.width});
+  const _HeadPortrait({required this.person});
   final Person person;
-  final double width;
+
+  static BorderRadius _arch(double r) =>
+      BorderRadius.vertical(top: Radius.circular(r));
 
   @override
   Widget build(BuildContext context) {
-    final height = width * 1.3;
     final photo = photoProvider(person.photoUrl);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.card),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: photo != null
-            ? Image(
-                image: photo,
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, -.5),
-                gaplessPlayback: true,
-              )
-            : PersonPortrait(
-                name: person.fullName,
-                initials: person.initials,
-                radius: 0,
-              ),
-      ),
-    );
-  }
-}
-
-/// The head's name and title under or beside the portrait, in FR and AR.
-class _HeadCaption extends StatelessWidget {
-  const _HeadCaption({required this.person, this.center = false});
-  final Person person;
-  final bool center;
-
-  @override
-  Widget build(BuildContext context) {
-    final align = center ? TextAlign.center : TextAlign.left;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: center
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
       children: [
-        // The whole name, a little smaller when it is long: never cut.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: _Fr(person.fullName, size: 16, serif: true, maxLines: 1),
+        Container(
+          padding: const EdgeInsets.fromLTRB(2.4, 2.4, 2.4, 0),
+          decoration: BoxDecoration(
+            color: Palette.brand,
+            borderRadius: _arch(80),
+          ),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(3.2, 3.2, 3.2, 3.2),
+            decoration: BoxDecoration(
+              color: Palette.card,
+              borderRadius: _arch(77),
+            ),
+            child: ClipRRect(
+              borderRadius: _arch(74),
+              child: SizedBox(
+                width: 128,
+                height: 170,
+                child: photo != null
+                    ? Image(
+                        image: photo,
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                      )
+                    : PersonPortrait(
+                        name: person.fullName,
+                        initials: person.initials,
+                        radius: 0,
+                      ),
+              ),
+            ),
+          ),
         ),
-        _Ar(
-          person.titleAr,
-          size: 14,
-          color: Palette.brand,
-          maxLines: 1,
-          align: align,
-        ),
+        Container(width: 139, height: 2.4, color: Palette.accent),
       ],
     );
   }
@@ -1061,15 +1124,22 @@ class _CallFrame extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => calling
-      ? Container(
-          padding: const EdgeInsets.all(Space.xl),
-          decoration: BoxDecoration(
-            color: Palette.brand,
-            borderRadius: BorderRadius.circular(Radii.box),
-            boxShadow: Elevation.lifted,
-          ),
-          child: child,
-        )
-      : GlassCard(padding: const EdgeInsets.all(Space.xl), child: child);
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 288),
+    padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 25),
+    decoration: BoxDecoration(
+      color: calling ? null : Palette.card,
+      gradient: calling
+          ? LinearGradient(
+              colors: [
+                Palette.hero,
+                Color.lerp(Palette.hero, Palette.onHero, .14)!,
+              ],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(28),
+      border: calling ? null : boxEdge(),
+    ),
+    child: child,
+  );
 }

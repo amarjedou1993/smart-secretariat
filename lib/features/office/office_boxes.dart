@@ -420,6 +420,7 @@ class _Today extends ConsumerWidget {
           rows: [
             for (final (i, e) in ahead.indexed)
               TimelineRow(
+                air: 10,
                 start: e.$1,
                 end: e.$2,
                 title: e.$3,
@@ -554,6 +555,7 @@ class _Waiting extends ConsumerWidget {
                     ? null
                     : CapsuleButton(
                         label: l.admit,
+                        kind: PillKind.outline,
                         onPressed: () {
                           HapticFeedback.mediumImpact();
                           ref.read(receptionProvider).admit(v);
@@ -700,15 +702,17 @@ class _Clock extends ConsumerWidget {
             child: Column(
               children: [
                 Expanded(
-                  child: Center(
+                  child: SizedBox.expand(
                     child: FittedBox(
+                      // As wide as the box, its digits touching neither side.
                       child: Text(
                         hm(context, now),
                         textScaler: TextScaler.noScaling,
                         style: text.displaySmall?.copyWith(
                           fontFamily: Fonts.serif,
                           fontSize: 72,
-                          height: 1.05,
+                          height: .86,
+                          letterSpacing: -2.2,
                         ),
                       ),
                     ),

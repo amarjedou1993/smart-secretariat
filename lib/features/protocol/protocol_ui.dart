@@ -581,17 +581,15 @@ class _ProtocolCalendarScreenState
             child: BoxSection(
               rows: true,
               heading: GroupTitle(e.key),
-              child: Column(
+              child: RowGrid(
+                pageSize: 60,
                 children: [
-                  for (final (k, d) in e.value.indexed)
-                    GroupedItem(
-                      index: k,
-                      child: _ProtocolRow(
-                        day: d.day,
-                        date: d.date,
-                        today: today,
-                        onTap: widget.readOnly ? null : () => _edit(all, d.day),
-                      ),
+                  for (final d in e.value)
+                    _ProtocolRow(
+                      day: d.day,
+                      date: d.date,
+                      today: today,
+                      onTap: widget.readOnly ? null : () => _edit(all, d.day),
                     ),
                 ],
               ),
@@ -612,70 +610,66 @@ class _ProtocolCalendarScreenState
       location: widget.readOnly ? '/protocol' : '/admin/protocol',
       title: l.protocolCalendar,
       subtitle: l.protocolCalendarSubtitle,
-      actions: [if (!phone) ?add],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: Space.sm,
                 children: [
-                  SearchField(
-                    controller: _search,
-                    hint: l.protocolSearch,
-                    width: double.infinity,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: Space.sm),
-                  if (phone && add != null) ...[
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: add,
+                  Expanded(
+                    child: SearchField(
+                      controller: _search,
+                      hint: l.protocolSearch,
+                      width: double.infinity,
+                      onChanged: (_) => setState(() {}),
                     ),
-                    const SizedBox(height: Space.sm),
-                  ],
-                  ChipLines(
-                    children: [
-                      for (final k in [null, ...ProtocolKind.values])
-                        Choice(
-                          label: k == null
-                              ? '${l.allCategories} · ${all.length}'
-                              : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
-                          selected: _kind == k,
-                          onSelected: (_) => setState(() => _kind = k),
-                          icon: k == null ? null : protocolIcon(k),
-                        ),
-                    ],
                   ),
-                  if (shown.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Space.xl),
-                      child: EmptyState(
-                        icon: AppIcons.calendarDots,
-                        message: l.protocolEmpty,
-                      ),
-                    )
-                  else
-                    ...rows,
-                  if (s.protocolDays != null && !widget.readOnly) ...[
-                    const SizedBox(height: Space.xl),
-                    Center(
-                      child: PillButton(
-                        label: l.protocolRestore,
-                        kind: PillKind.ghost,
-                        icon: const Icon(
-                          AppIcons.arrowCounterClockwise,
-                          size: 18,
-                        ),
-                        onPressed: _restore,
-                      ),
-                    ),
-                  ],
+                  if (!phone) ?add,
                 ],
               ),
-            ),
+              const SizedBox(height: Space.sm),
+              if (phone && add != null) ...[
+                Align(alignment: AlignmentDirectional.centerStart, child: add),
+                const SizedBox(height: Space.sm),
+              ],
+              ChipLines(
+                children: [
+                  for (final k in [null, ...ProtocolKind.values])
+                    Choice(
+                      label: k == null
+                          ? '${l.allCategories} · ${all.length}'
+                          : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
+                      selected: _kind == k,
+                      onSelected: (_) => setState(() => _kind = k),
+                      icon: k == null ? null : protocolIcon(k),
+                    ),
+                ],
+              ),
+              if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xl),
+                  child: EmptyState(
+                    icon: AppIcons.calendarDots,
+                    message: l.protocolEmpty,
+                  ),
+                )
+              else
+                ...rows,
+              if (s.protocolDays != null && !widget.readOnly) ...[
+                const SizedBox(height: Space.xl),
+                Center(
+                  child: PillButton(
+                    label: l.protocolRestore,
+                    kind: PillKind.ghost,
+                    icon: const Icon(AppIcons.arrowCounterClockwise, size: 18),
+                    onPressed: _restore,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),

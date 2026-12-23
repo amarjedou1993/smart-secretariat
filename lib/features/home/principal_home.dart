@@ -69,7 +69,9 @@ class PrincipalHome extends ConsumerWidget {
           final today = const _TodaySection();
           return PageListView(
             padding: EdgeInsets.only(
-              top: phone ? 0 : Space.s,
+              top: phone || MediaQuery.sizeOf(context).width < 1000
+                  ? 0
+                  : Space.xl2,
               bottom: pageEndPadding(context),
             ),
             children: [
@@ -135,7 +137,11 @@ class _Top extends ConsumerWidget {
       ar: locale.startsWith('ar'),
     );
     final title = text.displaySmall?.copyWith(
-      fontSize: phone ? 30 : 38,
+      fontSize: phone
+          ? 30
+          : MediaQuery.sizeOf(context).width < 1000
+          ? 40
+          : 38,
       height: 1.12,
     );
     if (phone) {
@@ -158,11 +164,14 @@ class _Top extends ConsumerWidget {
               children: [
                 Text(
                   date,
-                  style: text.labelMedium?.copyWith(
+                  style: text.bodyMedium?.copyWith(
                     color: lookQuiet ? Palette.muted : Palette.gold,
-                    letterSpacing: .6,
+                    fontSize: 15,
+                    height: 1.3,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
+                const Padding(padding: EdgeInsets.only(top: 7)),
                 Text(greeting, style: title?.copyWith(color: Palette.muted)),
                 Text(
                   address,
@@ -179,9 +188,16 @@ class _Top extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Row(
+              Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [BigScreenButton(), HeaderTools()],
+                children: [
+                  const BigScreenButton(),
+                  const HeaderTools(),
+                  if (MediaQuery.sizeOf(context).width < 1000) ...[
+                    const SizedBox(width: Space.s),
+                    const UserDot(),
+                  ],
+                ],
               ),
               const SizedBox(height: Space.l),
               const HeaderClock(showDate: false),
@@ -278,7 +294,7 @@ class HomeNowCard extends ConsumerWidget {
         categoryIcon(cats[waiting.first.categoryId]),
         PillButton(
           label: l.admit,
-          height: 44,
+          height: isPhoneWidth(context) ? 44 : 48,
           icon: const Icon(AppIcons.signIn, size: 18),
           onPressed: () {
             HapticFeedback.mediumImpact();
@@ -918,14 +934,7 @@ class DecideRow extends ConsumerWidget {
     final it = item;
     final phone = narrow ?? MediaQuery.sizeOf(context).width < 600;
     final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
-    final action = phone
-        ? CapsuleButton(label: it.action, onPressed: it.onAction)
-        : PillButton(
-            label: it.action,
-            kind: PillKind.soft,
-            height: 40,
-            onPressed: it.onAction,
-          );
+    final action = CapsuleButton(label: it.action, onPressed: it.onAction);
     // The second way out: hand it to the secretariat.
     final more = IconButton(
       tooltip: l.delegateToDesk,
@@ -1120,7 +1129,11 @@ class TimelineRow extends StatelessWidget {
     required this.now,
     this.first = true,
     required this.last,
+    this.air = 12,
   });
+
+  /// Over and under the words.
+  final double air;
   final DateTime start;
   final DateTime end;
   final String title;
@@ -1178,7 +1191,7 @@ class TimelineRow extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 12, 0, 12),
+            padding: EdgeInsets.symmetric(vertical: air),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1190,6 +1203,7 @@ class TimelineRow extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: text.titleMedium?.copyWith(
+                      fontSize: 18,
                       fontWeight: FontWeight.w400,
                       fontFeatures: const [FontFeature.tabularFigures()],
                       color: past ? Palette.muted : Palette.text,

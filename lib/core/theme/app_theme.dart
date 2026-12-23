@@ -85,7 +85,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     ),
     titleLarge: t(
       display,
-      18,
+      17,
       displayWeight,
       height: 1.25,
       spacing: isArabic ? null : -.2,

@@ -512,7 +512,13 @@ class EventRow extends StatelessWidget {
     );
     final place = e.location == null
         ? null
-        : NameText(e.location!, maxLines: 1, style: text.bodySmall);
+        : NameText(
+            e.location!,
+            maxLines: 1,
+            style: text.bodySmall?.copyWith(
+              fontSize: isPhoneWidth(context) ? null : 14,
+            ),
+          );
     return Pressable(
       onTap: onTap,
       radius: Radii.inner,

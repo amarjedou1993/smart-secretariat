@@ -633,6 +633,7 @@ class _StatTile extends StatelessWidget {
                         label,
                         style: text.bodyMedium?.copyWith(
                           color: tone.ink,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           height: 1.25,
                         ),
@@ -700,7 +701,7 @@ class _UpcomingCard extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
                     fontFamily: Fonts.sans,
-                    fontSize: 30,
+                    fontSize: 28,
                     fontWeight: FontWeight.w600,
                     letterSpacing: -.6,
                     height: 1,
@@ -728,7 +729,7 @@ class _UpcomingCard extends StatelessWidget {
                       '\u2066${duration(l, Duration(minutes: a.minutes))}\u2069',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall,
+                      style: text.bodySmall?.copyWith(fontSize: 14),
                     ),
                   ),
                 ],
@@ -741,7 +742,7 @@ class _UpcomingCard extends StatelessWidget {
               a.organisation ?? a.subject ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: text.bodySmall,
+              style: text.bodySmall?.copyWith(fontSize: 14),
             ),
             const SizedBox(height: 12),
             Row(
@@ -867,7 +868,8 @@ class _HeroBanner extends ConsumerWidget {
     // figures on the other side; the bell beside it.
     return LayoutBuilder(
       builder: (context, box) {
-        final wide = box.maxWidth >= 760;
+        final wide = box.maxWidth >= 700;
+        final upright = MediaQuery.sizeOf(context).width < 1000;
         final words = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -876,8 +878,10 @@ class _HeroBanner extends ConsumerWidget {
             if (subtitle == null) ...[
               Text(
                 date[0].toUpperCase() + date.substring(1),
-                style: text.bodyLarge?.copyWith(
+                style: text.bodyMedium?.copyWith(
                   color: Palette.muted,
+                  fontSize: 15,
+                  height: 1.3,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -886,21 +890,32 @@ class _HeroBanner extends ConsumerWidget {
             Text(
               greeting,
               style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
+                fontSize: !upright || !wide
+                    ? null
+                    : subtitle == null
+                    ? 40
+                    : 28,
               ),
             ),
-            SizedBox(height: subtitle == null ? Space.sm : Space.s),
+            SizedBox(height: subtitle == null ? Space.sm : Space.xs),
             if (subtitle != null)
               Text(
                 subtitle!,
-                style: text.bodyLarge?.copyWith(color: Palette.muted),
+                style: text.bodyMedium?.copyWith(
+                  color: Palette.muted,
+                  fontSize: 15,
+                  height: 1.3,
+                ),
               )
             else
               const MinisterAvailability(large: true),
           ],
         );
         return Padding(
-          padding: const EdgeInsets.only(top: Space.s),
+          padding: EdgeInsets.only(
+            top: upright || subtitle != null ? 0 : Space.xl2,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -909,7 +924,16 @@ class _HeroBanner extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const HeaderTools(),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const HeaderTools(),
+                      if (upright && subtitle == null) ...[
+                        const SizedBox(width: Space.s),
+                        const UserDot(),
+                      ],
+                    ],
+                  ),
                   if (wide && subtitle == null) ...[
                     const SizedBox(height: Space.sm),
                     Text(hhmm, style: _clock(46)),

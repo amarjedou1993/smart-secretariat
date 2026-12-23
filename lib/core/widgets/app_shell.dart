@@ -938,7 +938,15 @@ class _PageState extends State<_Page> {
     // A phone on its side: title, action and tools share one line.
     final low = compact && tonedTitles(context) && isLowScreen(context);
     final phone = compact && tonedTitles(context) && isPhoneWidth(context);
-    final pad = phone ? Space.m : (compact ? 20.0 : Space.xl);
+    // An upright tablet has no sidebar: its page is drawn a size down.
+    final upright = MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
+    final pad = phone
+        ? Space.m
+        : compact
+        ? 20.0
+        : upright
+        ? Space.xl2
+        : Space.xl;
     // Phones: a page's single main action is a round button on the top
     // line; several stay a row of buttons under the title.
     final pills = widget.actions.whereType<PillButton>().toList();
@@ -956,6 +964,8 @@ class _PageState extends State<_Page> {
     final long = widget.title.characters.length > 16;
     final big = compact
         ? text.displaySmall?.copyWith(fontSize: long ? 24 : 30, height: 1.15)
+        : upright
+        ? text.displaySmall?.copyWith(fontSize: 28, height: 1.2)
         : text.displaySmall;
     final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
     return Padding(
@@ -1017,6 +1027,8 @@ class _PageState extends State<_Page> {
                           widget.subtitle!,
                           style: text.bodyMedium?.copyWith(
                             color: Palette.muted,
+                            fontSize: 15,
+                            height: 1.3,
                           ),
                         ),
                       ],
@@ -1026,6 +1038,10 @@ class _PageState extends State<_Page> {
                 // Title, day/night and bell only, as in Apple's apps: the
                 // clock lives on the home page.
                 const HeaderTools(),
+                if (widget.person && upright) ...[
+                  const SizedBox(width: Space.s),
+                  const UserDot(),
+                ],
               ],
             ),
           ],
@@ -1195,7 +1211,7 @@ class _Sidebar extends ConsumerWidget {
       curve: Curves.easeOutCubic,
       // Boxed: the margin comes out of the same 280 px, so pages keep
       // their width.
-      width: collapsed ? _Rail.width : (lookBoxed ? 280 - Space.sm : 280),
+      width: collapsed ? _Rail.width : _wide(context),
       clipBehavior: Clip.antiAlias,
       // Boxed look: the sidebar floats as a box of its own, like the
       // sidebars of Apple's apps.
@@ -1233,6 +1249,13 @@ class _Sidebar extends ConsumerWidget {
     );
   }
 
+  /// Big tablets, where the text is a size up, give the sidebar more room.
+  static double _wide(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final full = size.width >= 1000 && size.height >= 700 ? 300.0 : 280.0;
+    return lookBoxed ? full - Space.sm : full;
+  }
+
   Widget _full(
     BuildContext context,
     WidgetRef ref,
@@ -1242,7 +1265,7 @@ class _Sidebar extends ConsumerWidget {
   ) {
     // The card's own width (boxed: the margin comes out of 280 px), so the
     // rows keep the same inset on both sides.
-    final w = lookBoxed ? 280 - Space.sm : 280.0;
+    final w = _wide(context);
     return OverflowBox(
       alignment: AlignmentDirectional.topStart,
       minWidth: w,
@@ -1267,7 +1290,10 @@ class _Sidebar extends ConsumerWidget {
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             ar ? l.appName : 'Smart Secretariat',
-                            style: text.titleLarge,
+                            style: text.titleLarge?.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                             maxLines: 1,
                           ),
                         ),
@@ -1278,7 +1304,7 @@ class _Sidebar extends ConsumerWidget {
                                 Localizations.localeOf(context).languageCode ==
                                     'ar',
                               ),
-                          style: text.bodySmall?.copyWith(fontSize: 11),
+                          style: text.bodySmall?.copyWith(fontSize: 12),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1506,9 +1532,7 @@ class _NavItem extends ConsumerWidget {
                       softWrap: false,
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: Palette.text,
                       ),
                     ),
@@ -2378,7 +2402,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
             ),
             child: Center(
               child: PillButton(
-                expand: isPhoneWidth(context),
+                expand: true,
                 label: l.showMore(
                   math.min(rest, widget.pageSize * widget.perItem),
                 ),
@@ -2684,9 +2708,9 @@ class _GroupHeader extends StatelessWidget {
       navGroupName(AppLocalizations.of(context), group).toUpperCase(),
       style: TextStyle(
         fontSize: 11,
-        letterSpacing: 1.4,
-        fontWeight: FontWeight.w600,
-        color: Palette.placeholder,
+        letterSpacing: 1.1,
+        fontWeight: FontWeight.w700,
+        color: Palette.muted,
       ),
     ),
   );
@@ -3000,9 +3024,9 @@ class NavBadge extends StatelessWidget {
         child: Text(
           count.count > 99 ? '99+' : '${count.count}',
           style: TextStyle(
-            fontSize: 11,
+            fontSize: compact ? 11 : 13,
             height: 1,
-            fontWeight: FontWeight.w700,
+            fontWeight: compact ? FontWeight.w700 : FontWeight.w600,
             color: ink,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),

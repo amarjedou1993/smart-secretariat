@@ -319,12 +319,16 @@ class AudienceCard extends ConsumerWidget {
                       NameText(
                         r.fromName,
                         style: text.titleMedium?.copyWith(
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         ar ? r.fromTitleAr : r.fromTitleFr,
-                        style: text.bodySmall?.copyWith(color: Palette.muted),
+                        style: text.bodySmall?.copyWith(
+                          color: Palette.muted,
+                          fontSize: isPhoneWidth(context) ? null : 14,
+                        ),
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -375,7 +379,7 @@ class AudienceCard extends ConsumerWidget {
                 Text(
                   l.meetingRequestBadge.toUpperCase(),
                   style: text.labelSmall?.copyWith(
-                    fontSize: 13,
+                    fontSize: 11,
                     color: Palette.accent,
                   ),
                 ),

@@ -364,7 +364,9 @@ class ToneTitle extends StatelessWidget {
           header: true,
           child: Text(
             label,
-            maxLines: 2,
+            // One word is never cut in two.
+            maxLines: label.contains(' ') ? 2 : 1,
+            softWrap: label.contains(' '),
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontSize: size ?? boxTitleSize(context, small: small),
@@ -488,8 +490,12 @@ class _RenderBleed extends RenderShiftedBox {
 }
 
 /// Between two sections of a page: 14 on a phone, [wide] elsewhere.
-double sectionGap(BuildContext context, [double wide = Space.l]) =>
-    isPhoneWidth(context) ? 14 : wide;
+double sectionGap(BuildContext context, [double wide = Space.card]) =>
+    isPhoneWidth(context)
+    ? 14
+    : MediaQuery.sizeOf(context).width < 1000
+    ? Space.card
+    : wide;
 
 /// A day as a calendar leaf: its month over its number.
 class DateLeaf extends StatelessWidget {

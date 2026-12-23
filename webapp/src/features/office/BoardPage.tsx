@@ -95,6 +95,8 @@ export function BoardPage() {
   const [leaving, setLeaving] = useState<OfficeBox | null>(null);
   const [frame, room] = useRoom<HTMLDivElement>();
   const scroller = useRef<HTMLDivElement | null>(null);
+  // The boxes measure themselves: they wait for the page to be enlarged.
+  const [enlarged, setEnlarged] = useState(false);
   const undoButton = useRef<HTMLDivElement>(null);
   usePageTitle(t('navNow'));
 
@@ -103,6 +105,7 @@ export function BoardPage() {
     const root = document.documentElement;
     root.dataset.board = '';
     root.style.setProperty('--big', `${big}`);
+    setEnlarged(true);
     return () => {
       delete root.dataset.board;
       root.style.removeProperty('--big');
@@ -291,7 +294,7 @@ export function BoardPage() {
       {spots.length ? (
         <div className="board-roll" ref={scroller}>
           <div className={`board-room ${length > room.height + 1 ? 'rolls' : ''}`} ref={frame}>
-            {room.width > 0 && (
+            {enlarged && room.width > 0 && (
               <div className="board-grid" style={{ height: length }}>
                 {landing && <i className="landing" style={placeOf(rectOf(landing))} />}
                 {/* Always in the same order: moved in the page, a box would lose the finger that holds it. */}

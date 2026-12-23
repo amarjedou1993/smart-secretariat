@@ -153,7 +153,7 @@ class _OfficeSpeeches extends ConsumerWidget {
                     AppIconsFill.checkCircle,
                   ),
               ];
-              if (box.maxWidth >= 880 && parts.length > 1) {
+              if (box.maxWidth >= 760 && parts.length > 1) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

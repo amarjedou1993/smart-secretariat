@@ -36,7 +36,10 @@ class MinisterAvailability extends ConsumerWidget {
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
       height: h,
-      padding: EdgeInsetsDirectional.only(start: 6, end: canSwitch ? 6 : 14),
+      padding: EdgeInsetsDirectional.only(
+        start: large ? Space.s : 6,
+        end: canSwitch ? 6 : 14,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
         // Soft tint, no frame: the dot and the switch carry the colour,
@@ -48,8 +51,8 @@ class MinisterAvailability extends ConsumerWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 280),
-            width: h - 12,
-            height: h - 12,
+            width: large ? 28 : 24,
+            height: large ? 28 : 24,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color),
             child: Icon(
               available ? AppIcons.check : AppIcons.minus,
@@ -67,7 +70,7 @@ class MinisterAvailability extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 key: ValueKey(available),
                 style: TextStyle(
-                  fontSize: large ? 15 : 14,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: Palette.text,
                 ),

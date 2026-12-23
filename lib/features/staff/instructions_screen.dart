@@ -465,6 +465,7 @@ class InstructionCard extends ConsumerWidget {
                     decider ? i.toName : officeName(l, i.fromName),
                     style: text.titleSmall?.copyWith(
                       color: Palette.text,
+                      fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -707,7 +708,7 @@ class InstructionCard extends ConsumerWidget {
       );
     }
     if (!compact) return card;
-    if (grouped && decider && groupedRows(context)) {
+    if (grouped && decider && isPhoneWidth(context) && groupedRows(context)) {
       return Pressable(
         onTap: () => showInstructionSheet(context, i, decider: decider),
         radius: Radii.inner,
