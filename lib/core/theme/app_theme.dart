@@ -198,18 +198,16 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       fillColor: Palette.card,
       hoverColor: Palette.inner.withValues(alpha: .5),
       isDense: false,
-      contentPadding: const EdgeInsets.fromLTRB(13, 10, 13, 12.5),
+      contentPadding: const EdgeInsets.fromLTRB(13, 16, 13, 11),
       labelStyle: textTheme.bodyLarge?.copyWith(
-        fontSize: 15,
+        fontSize: 13 * 1.18,
         fontWeight: FontWeight.w500,
         color: Palette.muted,
       ),
-      // Drawn at three quarters: 13.5 over a value at 16.
+      // Drawn at three quarters: 13 over a value at 16.
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(
         (s) => textTheme.bodyLarge!.copyWith(
-          fontSize: 18,
-          // Room between the name of a field and what is written in it.
-          height: textTheme.bodyLarge!.height! + .59,
+          fontSize: 13 / .75,
           fontWeight: FontWeight.w500,
           color: s.contains(WidgetState.error)
               ? Palette.urgent

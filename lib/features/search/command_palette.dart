@@ -21,7 +21,7 @@ import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show showPersonDetails;
 import '../folders/folders_screen.dart' show showFolderSheet;
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
-import '../reception/reception_ui.dart' show EmptyState, dayAndTime, isArabic;
+import '../reception/reception_ui.dart' show EmptyState, dayAndTime;
 import '../staff/instructions_screen.dart' show showInstructionSheet;
 import '../staff/staff_ui.dart' show showAudienceSheet;
 
@@ -420,7 +420,7 @@ class _PaletteState extends ConsumerState<_Palette> {
           padding: EdgeInsetsDirectional.fromSTEB(
             Space.m,
             phone ? Space.m : Space.sm,
-            Space.sm,
+            phone ? Space.m : Space.sm,
             Space.s,
           ),
           child: Row(
@@ -431,13 +431,15 @@ class _PaletteState extends ConsumerState<_Palette> {
                   child: SearchField(
                     controller: _query,
                     hint: l.searchHint,
+                    tall: true,
+                    inForm: true,
                     autofocus: true,
                     width: double.infinity,
                     onChanged: (_) => setState(() => _cursor = 0),
                   ),
                 ),
               ),
-              const SizedBox(width: Space.s),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
               const SheetClose(),
             ],
           ),
@@ -457,7 +459,8 @@ class _PaletteState extends ConsumerState<_Palette> {
               for (final g in groups.entries)
                 DetailBox(
                   title: g.key,
-                  indent: Space.m + 28 + Space.sm,
+                  small: true,
+                  indent: 57,
                   rows: [
                     for (final i in g.value)
                       _Row(
@@ -500,6 +503,7 @@ class _PaletteState extends ConsumerState<_Palette> {
     );
     return SheetFrame(
       maxWidth: 640,
+      handle: false,
       child: phone || hits.isEmpty
           ? body
           // One height: the window never jumps while results change.
@@ -549,7 +553,7 @@ class _Row extends StatelessWidget {
             child: Container(
               constraints: const BoxConstraints(minHeight: 52),
               padding: const EdgeInsets.symmetric(
-                horizontal: Space.m,
+                horizontal: 17,
                 vertical: Space.s,
               ),
               child: Row(

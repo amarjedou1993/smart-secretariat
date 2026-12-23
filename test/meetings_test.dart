@@ -87,7 +87,7 @@ void main() {
       ('sidi m', 'Sidi Mohamed Ould Brahim'),
     ]) {
       await tester.enterText(
-        find.widgetWithText(TextField, 'Filtrer par nom ou fonction'),
+        find.widgetWithText(TextField, 'Nom ou fonction'),
         typed,
       );
       await tester.pumpAndSettle();

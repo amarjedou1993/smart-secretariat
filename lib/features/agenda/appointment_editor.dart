@@ -311,7 +311,9 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   widget.fromVisit == null,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
-                labelText: _visit ? l.visitorNameLabel : l.eventTitleLabel,
+                label: FieldLabel(
+                  _visit ? l.visitorNameLabel : l.eventTitleLabel,
+                ),
               ),
               validator: (v) => (v == null || v.trim().isEmpty)
                   ? (_visit ? l.errVisitorName : l.errEventTitle)
@@ -379,18 +381,24 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   TextFormField(
                     controller: _org,
                     textInputAction: TextInputAction.next,
-                    decoration: InputDecoration(labelText: l.organisationLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.organisationLabel),
+                    ),
                   ),
                 if (_visit || _subject.text.isNotEmpty)
                   TextFormField(
                     controller: _subject,
                     maxLines: 2,
                     minLines: 1,
-                    decoration: InputDecoration(labelText: l.subjectLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.subjectLabel),
+                    ),
                   ),
                 TextFormField(
                   controller: _location,
-                  decoration: InputDecoration(labelText: l.locationLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.locationLabel),
+                  ),
                 ),
               ],
             ),
@@ -401,7 +409,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 maxLines: 5,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
-                  labelText: l.eventNotesLabel,
+                  label: FieldLabel(l.eventNotesLabel, area: true),
                 ),
               ),
             ],
@@ -465,7 +473,10 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
 }
 
 /// Visitor categories as chips with coloured icons, highest priority first.
-class CategoryChoice extends StatelessWidget {
+class CategoryChoice extends StatelessWidget implements FormBlocks {
+  @override
+  FormBlock get formBlock => FormBlock.chips;
+
   const CategoryChoice({
     super.key,
     required this.categories,

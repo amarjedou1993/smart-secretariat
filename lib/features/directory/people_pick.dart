@@ -85,6 +85,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
           Container(
             decoration: cardDecoration(context),
             clipBehavior: Clip.antiAlias,
+            padding: EdgeInsets.symmetric(vertical: boxEdge() == null ? 1 : 0),
             child: Material(
               type: MaterialType.transparency,
               child: ShowMore(
@@ -201,7 +202,10 @@ class _PickLine extends StatelessWidget {
 }
 
 /// Chooses bodies under supervision.
-class OrgansPick extends StatelessWidget {
+class OrgansPick extends StatelessWidget implements FormBlocks {
+  @override
+  FormBlock get formBlock => FormBlock.chips;
+
   const OrgansPick({
     super.key,
     required this.organs,

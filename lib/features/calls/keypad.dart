@@ -104,8 +104,8 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
     // bar: what is left under the number and the names, shared by five rows.
     final media = MediaQuery.of(context);
     final room = media.size.height - media.viewPadding.vertical;
-    final size = low ? 50.0 : ((room - 440) / 5).clamp(56.0, 72.0);
-    final gap = low ? Space.s : Space.sm;
+    final size = low ? 50.0 : ((room - 444) / 5).clamp(56.0, 72.0);
+    final gap = low ? 8.0 : (media.size.height * .016).clamp(8.0, 14.0);
 
     final number = SizedBox(
       height: 48,
@@ -116,7 +116,7 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
             _typed.isEmpty ? l.callKeypadHint : _typed,
             textDirection: _typed.isEmpty ? null : TextDirection.ltr,
             style: _typed.isEmpty
-                ? text.bodyLarge?.copyWith(color: Palette.muted)
+                ? text.bodyLarge?.copyWith(fontSize: 16, color: Palette.muted)
                 : TextStyle(
                     fontFamily: Fonts.sans,
                     fontSize: 38,
@@ -206,13 +206,13 @@ class _CallKeypadState extends ConsumerState<CallKeypad> {
         children: [
           for (final r in const ['123', '456', '789']) ...[
             row([for (final d in r.split('')) digit(d)]),
-            SizedBox(height: gap),
+            Padding(padding: EdgeInsets.only(top: gap)),
           ],
           if (low)
             row([erase, digit('0'), call])
           else ...[
             row([const SizedBox.shrink(), digit('0'), const SizedBox.shrink()]),
-            SizedBox(height: gap),
+            Padding(padding: EdgeInsets.only(top: gap)),
             row([const SizedBox.shrink(), call, erase]),
           ],
         ],

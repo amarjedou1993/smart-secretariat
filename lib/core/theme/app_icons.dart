@@ -95,7 +95,7 @@ abstract final class AppIcons {
   static const gearSix = IconData(0xf43c, fontFamily: 'CupertinoIcons');
   static const gitCommit = IconData(0xe27a, fontFamily: 'Phosphor');
   static const gridNine = IconData(0xf806, fontFamily: 'CupertinoIcons');
-  static const handGrabbing = IconData(0xe57c, fontFamily: 'Phosphor');
+  static const handArrowUp = IconData(0xf6b1, fontFamily: 'CupertinoIcons');
   static const handWaving = IconData(0xf6b1, fontFamily: 'CupertinoIcons');
   static const handshake = IconData(0xe582, fontFamily: 'Phosphor');
   static const hardDrives = IconData(0xe2a0, fontFamily: 'Phosphor');

@@ -234,7 +234,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
             maxLines: 5,
             decoration: InputDecoration(
               alignLabelWithHint: true,
-              labelText: l.summonNote,
+              label: FieldLabel(l.summonNote, area: true),
             ),
           ),
         ],

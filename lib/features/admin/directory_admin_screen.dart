@@ -375,7 +375,6 @@ class _CategoryMenu extends ConsumerWidget {
     }
 
     return AppMenu(
-      width: 240,
       items: [
         AppMenuItem(
           label: l.edit,
@@ -626,7 +625,9 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               children: [
                 TextFormField(
                   controller: _name,
-                  decoration: InputDecoration(labelText: l.fullNameLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.fullNameLabel),
+                  ),
                   validator: need(l.errFullName),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -648,13 +649,17 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                   ),
                 TextFormField(
                   controller: _titleFr,
-                  decoration: InputDecoration(labelText: l.titleFrLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.titleFrLabel),
+                  ),
                   validator: need(l.errTitleFr),
                 ),
                 TextFormField(
                   controller: _titleAr,
                   textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(labelText: l.titleArLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.titleArLabel),
+                  ),
                   validator: need(l.errTitleAr),
                 ),
               ],
@@ -691,12 +696,14 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 ),
                 TextFormField(
                   controller: _office,
-                  decoration: InputDecoration(labelText: l.officeLabel),
+                  decoration: InputDecoration(label: FieldLabel(l.officeLabel)),
                 ),
                 TextFormField(
                   controller: _extension,
                   keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(labelText: l.extensionLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.extensionLabel),
+                  ),
                 ),
               ],
             ),
@@ -782,13 +789,17 @@ Future<void> _showCategoryEditor(
                 children: [
                   TextFormField(
                     controller: fr,
-                    decoration: InputDecoration(labelText: l.nameFrLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.nameFrLabel),
+                    ),
                     validator: need(l.errNameFr),
                   ),
                   TextFormField(
                     controller: arName,
                     textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(labelText: l.nameArLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.nameArLabel),
+                    ),
                     validator: need(l.errNameAr),
                   ),
                 ],

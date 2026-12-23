@@ -818,14 +818,14 @@ class _PhoneHeader extends StatelessWidget {
             if (person) ...[const SizedBox(width: Space.s), const UserDot()],
             if (action != null) ...[
               const SizedBox(width: Space.s),
-              Semantics(
-                button: true,
-                enabled: action!.onPressed != null,
-                label: action!.label,
-                excludeSemantics: true,
-                onTap: action!.onPressed,
-                child: Bleed(
-                  end: 2,
+              Bleed(
+                end: 2,
+                child: Semantics(
+                  button: true,
+                  enabled: action!.onPressed != null,
+                  label: action!.label,
+                  excludeSemantics: true,
+                  onTap: action!.onPressed,
                   child: Tooltip(
                     message: action!.label,
                     child: Container(
@@ -1615,7 +1615,10 @@ class _NavItem extends ConsumerWidget {
 
 /// Signed-in person with the sign-out button (sidebar and account sheet).
 class _UserCard extends ConsumerWidget {
-  const _UserCard();
+  const _UserCard({this.menu = false});
+
+  /// In the phone menu it has the room of a row; in the side bar it is slim.
+  final bool menu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1624,12 +1627,9 @@ class _UserCard extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).value;
     if (user == null) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.s,
-        Space.s,
-        0,
-        Space.s,
-      ),
+      padding: menu
+          ? const EdgeInsetsDirectional.fromSTEB(14, 8.5, 6, 8.5)
+          : const EdgeInsetsDirectional.fromSTEB(Space.s, Space.s, 0, Space.s),
       decoration: boxed(
         context,
         BoxDecoration(
@@ -1641,8 +1641,8 @@ class _UserCard extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          GoldAvatar(initials: user.initials, size: 40),
-          const SizedBox(width: Space.s),
+          GoldAvatar(initials: user.initials, size: menu ? 38 : 40),
+          SizedBox(width: menu ? 12 : 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1677,7 +1677,7 @@ class _UserCard extends ConsumerWidget {
             ),
           ),
           Bleed(
-            end: 7,
+            end: menu ? 0 : 7,
             child: IconButton(
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               tooltip: l.signOut,
@@ -1797,7 +1797,6 @@ class _BottomNav extends ConsumerWidget {
                       )
                     : const Padding(padding: EdgeInsets.only(top: 7)),
                 Flexible(
-                  flex: low ? 1 : 0,
                   child: ExcludeSemantics(
                     // Large text: a name a little smaller, never cut.
                     child: FittedBox(
@@ -1975,20 +1974,15 @@ class _BottomNav extends ConsumerWidget {
               Flexible(
                 child: SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    Space.m,
-                    Space.xs,
-                    Space.m,
-                    Space.l,
-                  ),
+                  padding: EdgeInsets.fromLTRB(Space.m, 2, Space.m, Space.l),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _UserCard(),
+                      const _UserCard(menu: true),
                       // Simple / full mode first: no scrolling to find it. The
                       // menu stays open and its pages change in place.
                       if (role != Role.wallScreen) ...[
-                        const SizedBox(height: Space.xs),
+                        const Padding(padding: EdgeInsets.only(top: 10)),
                         const SearchLauncher(menu: true),
                       ],
                       OfficeSwitch(),
@@ -2003,7 +1997,7 @@ class _BottomNav extends ConsumerWidget {
                                 16,
                                 18,
                                 16,
-                                11,
+                                9.5,
                               ),
                               child: GroupTitle(
                                 navGroupName(AppLocalizations.of(context), g),
@@ -2183,7 +2177,6 @@ class LookButton extends ConsumerWidget {
       LookMode.night => l.lookNightHint,
     };
     return AppMenu(
-      width: 280,
       items: [
         for (final m in LookMode.values)
           AppMenuItem(
@@ -2231,9 +2224,9 @@ class _LookToggle extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.lookTitle, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: Space.s),
+        const Padding(padding: EdgeInsets.only(top: 6)),
         toggle,
-        const SizedBox(height: Space.s),
+        const Padding(padding: EdgeInsets.only(top: 9.5)),
         Text(switch (mode) {
           LookMode.auto => l.lookAutoHint,
           LookMode.device => l.lookDeviceHint,
@@ -2415,11 +2408,13 @@ class SearchField extends StatelessWidget {
             ),
             prefixIcon: Padding(
               padding: EdgeInsetsDirectional.only(start: 15, end: tall ? 5 : 7),
-              child: Icon(
-                AppIcons.magnifyingGlass,
-                color: Palette.muted,
-                size: tall ? 20 : 18,
-              ),
+              child: Icon(AppIcons.magnifyingGlass, size: tall ? 20 : 18),
+            ),
+            // Blue while one types, like the edge.
+            prefixIconColor: WidgetStateColor.resolveWith(
+              (s) => s.contains(WidgetState.focused)
+                  ? Palette.link
+                  : Palette.muted,
             ),
             prefixIconConstraints: const BoxConstraints(minHeight: 48),
             suffixIcon: controller.text.isEmpty
@@ -2442,7 +2437,7 @@ class SearchField extends StatelessWidget {
             contentPadding: EdgeInsetsDirectional.fromSTEB(
               0,
               13,
-              controller.text.isEmpty ? 30 : 0,
+              controller.text.isEmpty ? 14 : 0,
               13,
             ),
             border: _searchEdge(
@@ -2674,9 +2669,11 @@ class FormDialog extends StatelessWidget {
   /// The main button of a window carries its word alone, as on Apple's
   /// sheets.
   static Widget _plain(Widget a, bool phone) =>
-      a is PillButton && a.kind == PillKind.gold
+      a is PillButton && (phone || a.kind == PillKind.gold)
       ? PillButton(
           label: a.label,
+          kind: a.kind,
+          icon: a.kind == PillKind.gold ? null : a.icon,
           height: 52,
           onPressed: a.onPressed,
           busy: a.busy,
@@ -3175,7 +3172,7 @@ class _MenuTile extends ConsumerWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         // At least 88 px; grows with large system text instead of clipping.
-        constraints: const BoxConstraints(minHeight: 92),
+        constraints: const BoxConstraints(minHeight: 93),
         padding: const EdgeInsets.fromLTRB(Space.xs, 15, Space.xs, 9),
         decoration: cardDecoration(context)
             .copyWith(color: selected ? Palette.innerHigh : null),
@@ -3188,7 +3185,7 @@ class _MenuTile extends ConsumerWidget {
                 ToneIcon(dest.selectedIcon, tone, size: 44),
                 if (count != null && count.count > 0)
                   PositionedDirectional(
-                    top: -8,
+                    top: -7,
                     end: -10,
                     child: NavBadge(count: count, compact: true, big: true),
                   ),
@@ -3202,7 +3199,7 @@ class _MenuTile extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
               style: text.labelLarge?.copyWith(
                 fontSize: 13,
-                height: 1.2,
+                height: 1.25,
                 fontWeight: FontWeight.w600,
                 color: Palette.text,
               ),

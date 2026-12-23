@@ -197,62 +197,75 @@ class Segmented<T> extends StatelessWidget {
     double height,
   ) {
     final color = on ? Palette.text : Palette.muted;
-    return Semantics(
-      button: true,
-      selected: on,
-      label: s.label,
-      child: Tooltip(
-        message: iconsOnly || s.short != null ? s.label : '',
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.button),
-          onTap: () {
-            if (on) return;
-            HapticFeedback.selectionClick();
-            onChanged(s.value);
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(3),
-            child: Container(
-              height: height - 6,
-              padding: EdgeInsets.symmetric(
-                horizontal: tight && !small
-                    ? 1
-                    : iconsOnly || tight || s.short != null
-                    ? Space.xs
-                    : Space.s,
-              ),
-              alignment: Alignment.center,
-              child: ExcludeSemantics(
-                child: _Fit(
-                  shrink: iconsOnly || s.short != null,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (s.icon != null && icons)
-                        Icon(s.icon, size: small ? 14 : 16, color: color),
-                      if (s.icon != null && icons && !iconsOnly)
-                        Padding(padding: EdgeInsets.only(left: small ? 4 : 7)),
-                      if (!iconsOnly || s.icon == null)
-                        _Grow(
-                          grow: !iconsOnly && s.short == null,
-                          child: Text(
-                            s.short ?? s.label,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: s.fontFamily,
-                              fontSize: size,
-                              height: 1.2,
-                              fontWeight: on
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                              color: color,
+    void pick() {
+      if (on) return;
+      HapticFeedback.selectionClick();
+      onChanged(s.value);
+    }
+
+    return GestureDetector(
+      // The last pixels beside the word answer too.
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: pick,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Semantics(
+          button: true,
+          selected: on,
+          label: s.label,
+          child: Tooltip(
+            message: iconsOnly || s.short != null ? s.label : '',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(Radii.button),
+              onTap: pick,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 3),
+                child: Container(
+                  height: height - 6,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: tight && !small
+                        ? 1
+                        : iconsOnly || tight || s.short != null
+                        ? Space.xs
+                        : Space.s,
+                  ),
+                  alignment: Alignment.center,
+                  child: ExcludeSemantics(
+                    child: _Fit(
+                      shrink: iconsOnly || s.short != null,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (s.icon != null && icons)
+                            Icon(s.icon, size: small ? 14 : 16, color: color),
+                          if (s.icon != null && icons && !iconsOnly)
+                            Padding(
+                              padding: EdgeInsets.only(left: small ? 4 : 7),
                             ),
-                          ),
-                        ),
-                    ],
+                          if (!iconsOnly || s.icon == null)
+                            _Grow(
+                              grow: !iconsOnly && s.short == null,
+                              child: Text(
+                                s.short ?? s.label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: s.fontFamily,
+                                  fontSize: size,
+                                  height: 1.2,
+                                  fontWeight: on
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: color,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),

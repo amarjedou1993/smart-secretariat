@@ -17,7 +17,7 @@ import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'split.dart';
 import 'modal.dart' show isPhoneWidth;
-import 'ui.dart' show ChipLines, Choice, LinkButton;
+import 'ui.dart' show ChipLines, Choice, LinkButton, isArabic, isolate;
 
 export '../theme/scheme.dart' show BoxTone;
 
@@ -878,7 +878,7 @@ EdgeInsets detailPadding(BuildContext context) => isInnerBox(context)
         isPhoneWidth(context) ? Space.m : Space.l,
         0,
         isPhoneWidth(context) ? Space.m : Space.l,
-        Space.m,
+        Space.l,
       );
 
 /// A box of a window: a title when it has one, then rows split by hairlines
@@ -891,8 +891,12 @@ class DetailBox extends StatelessWidget {
     this.count,
     this.rows = const [],
     this.child,
-    this.indent = Space.m,
+    this.indent = 17,
+    this.small = false,
   });
+
+  /// A smaller name, over the groups of a search.
+  final bool small;
   final String? title;
   final int? count;
   final List<Widget> rows;
@@ -901,19 +905,34 @@ class DetailBox extends StatelessWidget {
   /// Where the hairlines start (after the portrait of a contact).
   final double indent;
 
+  bool get _facts =>
+      boxEdge() == null &&
+      rows.isNotEmpty &&
+      (title != null || rows.first is DetailFact);
+
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty && child == null) return const SizedBox.shrink();
     final box = Container(
       clipBehavior: Clip.antiAlias,
       decoration: cardDecoration(context),
+      // The edge stays white around a line that is lit.
+      foregroundDecoration: small && boxEdge() == null
+          ? cardDecoration(context).copyWith(
+              color: Colors.transparent,
+              border: Border.all(color: Palette.card),
+            )
+          : null,
       child: BoxLevel(
         level: BoxLevel.of(context) + 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Facts keep one more above and below, like the web's own edge.
+            if (_facts) const Padding(padding: EdgeInsets.only(top: 1)),
             for (final (i, r) in rows.indexed)
               Hairline(shown: i > 0, indent: indent, child: r),
+            if (_facts) const Padding(padding: EdgeInsets.only(top: 1)),
             ?child,
           ],
         ),
@@ -924,13 +943,10 @@ class DetailBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Space.m,
-            Space.s,
-            Space.m,
-            Space.s,
-          ),
-          child: BoxLabel(title!, count: count),
+          padding: small
+              ? const EdgeInsets.fromLTRB(16, 14, 16, 8)
+              : const EdgeInsets.fromLTRB(16, 8.5, 16, 9.5),
+          child: BoxLabel(title!, count: count, small: small),
         ),
         box,
       ],
@@ -940,7 +956,8 @@ class DetailBox extends StatelessWidget {
 
 /// The quiet grey name over a box of a window or of the settings.
 class BoxLabel extends StatelessWidget {
-  const BoxLabel(this.label, {super.key, this.count});
+  const BoxLabel(this.label, {super.key, this.count, this.small = false});
+  final bool small;
   final String label;
   final int? count;
 
@@ -952,7 +969,7 @@ class BoxLabel extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        fontSize: 17,
+        fontSize: small ? 15 : 17,
         height: 1.25,
         fontWeight: FontWeight.w600,
         color: Palette.muted,
@@ -981,7 +998,7 @@ class DetailFact extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
         child: Row(
           children: [
             Expanded(
@@ -991,14 +1008,14 @@ class DetailFact extends StatelessWidget {
                   Text(label, style: text.bodySmall),
                   Padding(
                     padding: EdgeInsets.only(
-                      top: inDetailPane(context) ? 3 : 2,
+                      top: inDetailPane(context) ? 3 : 1,
                     ),
                   ),
                   Text(
                     value,
                     style: text.bodyLarge?.copyWith(
-                      fontSize: inDetailPane(context) ? 16 : 15,
-                      height: inDetailPane(context) ? 1.4 : 1.35,
+                      fontSize: 16,
+                      height: 1.4,
                       color: tint ?? Palette.text,
                       fontWeight: tint == null
                           ? FontWeight.w500
@@ -1017,6 +1034,23 @@ class DetailFact extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The name of the thing a window is about (« .detail-title » of the web).
+class DetailTitle extends StatelessWidget {
+  const DetailTitle(this.title, {super.key});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    isolate(title),
+    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+      fontSize: isPhoneWidth(context) ? 17 : 18,
+      height: 1.35,
+      letterSpacing: isArabic(context) ? 0 : -.35,
+      fontWeight: Weights.name,
+    ),
+  );
 }
 
 /// Clips a scrolling page above and below only: the boxes' shadows may run
@@ -1139,11 +1173,12 @@ class FieldGroup extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       decoration: cardDecoration(context),
+      padding: EdgeInsets.symmetric(vertical: boxEdge() == null ? 1 : 0),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: theme.copyWith(
           inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-            contentPadding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
+            contentPadding: const EdgeInsets.fromLTRB(13, 15, 13, 9),
             // The field one writes in is a shade darker than its neighbours.
             fillColor: WidgetStateColor.resolveWith(
               (s) => s.contains(WidgetState.focused)
@@ -1178,39 +1213,89 @@ class FieldGroup extends StatelessWidget {
   }
 }
 
+/// The name of a field: large inside an empty field, small above what is
+/// written, a little higher than Flutter puts it so both can breathe.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.label, {super.key, this.area = false});
+  final String label;
+
+  /// A field of several lines keeps its name at the top.
+  final bool area;
+
+  @override
+  Widget build(BuildContext context) {
+    // The field animates the letters of its name between these two sizes.
+    const rest = 13 * 1.18, floating = 13 / .75;
+    final size = DefaultTextStyle.of(context).style.fontSize ?? rest;
+    final t = ((size - rest) / (floating - rest)).clamp(0.0, 1.0);
+    final still = area ? -11.0 : -1.0;
+    return Transform.translate(
+      offset: Offset(0, still + (-6 - still) * t),
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+  }
+}
+
 /// The blocks of a form, one rhythm in every window: 20 between two blocks,
 /// a heading or a [Near] close to what it belongs to. A block that shows
 /// nothing for now takes no room.
 class FormStack extends MultiChildRenderObjectWidget {
   FormStack({super.key, required super.children})
-    : _gaps = [
-        for (final (i, c) in children.indexed)
-          (i > 0 && children[i - 1] is FormLabel
-                  ? 10.0
-                  : c is Near
-                  ? 8.0
-                  : 20.0) -
-              (_chips(c) ? 4 : 0) -
-              (i > 0 && _chips(children[i - 1]) ? 4 : 0),
-      ];
+    : _kinds = [for (final c in children) _kind(c)];
 
-  /// Chips have 4 px of tap area over and under what one sees.
-  static bool _chips(Widget w) => switch (w) {
-    Near(:final child) => _chips(child),
-    Wrap(:final children) => children.any((c) => c is Choice),
-    ChipLines(:final children) => children.any((c) => c is Choice),
-    Bleed(:final child?) => _chips(child),
-    _ => false,
+  static FormBlock _kind(Widget w) => switch (w) {
+    FormLabel() => FormBlock.label,
+    FormBlocks(:final formBlock) => formBlock,
+    Near(:final child) =>
+      _kind(child) == FormBlock.chips ? FormBlock.nearChips : FormBlock.near,
+    Wrap(:final children) || ChipLines(:final children) =>
+      children.any((c) => c is Choice || c is RawChip || c is InputChip)
+          ? FormBlock.chips
+          : FormBlock.plain,
+    Bleed(:final child?) => _kind(child),
+    _ => FormBlock.plain,
   };
 
-  final List<double> _gaps;
+  final List<FormBlock> _kinds;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _FormStackBox(_gaps);
+  RenderObject createRenderObject(BuildContext context) =>
+      _FormStackBox(_kinds);
 
   @override
   void updateRenderObject(BuildContext context, _FormStackBox renderObject) =>
-      renderObject.gaps = _gaps;
+      renderObject.kinds = _kinds;
+}
+
+/// What a block of a [FormStack] is, for the room round it.
+enum FormBlock {
+  plain,
+  label,
+  near,
+
+  /// Chips have 4 px of tap area over and under what one sees.
+  chips,
+  nearChips,
+
+  /// A heading and its chips in one block.
+  labelledChips;
+
+  bool get _loose => this == chips || this == nearChips;
+
+  /// The room between two blocks that are both shown.
+  static double between(FormBlock above, FormBlock below) =>
+      (above == label
+          ? 10.0
+          : below == near || below == nearChips
+          ? 8.0
+          : 20.0) -
+      (above._loose || above == labelledChips ? 4 : 0) -
+      (below._loose ? 4 : 0);
+}
+
+/// A widget that knows which kind of block it makes.
+abstract interface class FormBlocks {
+  FormBlock get formBlock;
 }
 
 /// A block of a [FormStack] that goes with the one above it.
@@ -1228,12 +1313,12 @@ class _FormStackBox extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FormStackData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FormStackData> {
-  _FormStackBox(this._gaps);
+  _FormStackBox(this._kinds);
 
-  List<double> _gaps;
-  set gaps(List<double> v) {
-    if (listEquals(v, _gaps)) return;
-    _gaps = v;
+  List<FormBlock> _kinds;
+  set kinds(List<FormBlock> v) {
+    if (listEquals(v, _kinds)) return;
+    _kinds = v;
     markNeedsLayout();
   }
 
@@ -1250,9 +1335,13 @@ class _FormStackBox extends RenderBox
   ]) {
     var y = 0.0;
     var i = 0;
+    FormBlock? above;
     for (var c = firstChild; c != null; c = childAfter(c), i++) {
       final h = height(c);
-      if (h > 0 && y > 0) y += _gaps[i];
+      if (h > 0) {
+        if (above != null) y += FormBlock.between(above, _kinds[i]);
+        above = _kinds[i];
+      }
       place?.call(c, y);
       y += h;
     }
@@ -1338,6 +1427,7 @@ class SwitchBox extends StatelessWidget {
         type: MaterialType.transparency,
         child: SwitchRow(
           padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
+          minHeight: 56,
           value: value,
           onChanged: onChanged,
           secondary: icon == null ? null : Icon(icon, color: Palette.text),
@@ -1364,7 +1454,9 @@ class SwitchRow extends StatelessWidget {
     this.subtitle,
     this.secondary,
     this.padding = const EdgeInsets.symmetric(vertical: Space.sm),
+    this.minHeight = 52,
   });
+  final double minHeight;
   final bool value;
   final ValueChanged<bool>? onChanged;
   final Widget title;
@@ -1385,7 +1477,7 @@ class SwitchRow extends StatelessWidget {
                 onChanged!(!value);
               },
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: BoxConstraints(minHeight: minHeight),
           child: Padding(
             padding: padding,
             child: Row(

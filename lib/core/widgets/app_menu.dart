@@ -49,17 +49,10 @@ class AppMenuItem {
 /// Every small menu of the app goes through here, so they look and move the
 /// same on phones, tablets and the web.
 class AppMenu extends StatefulWidget {
-  const AppMenu({
-    super.key,
-    required this.items,
-    required this.builder,
-    this.width = 272,
-  });
+  const AppMenu({super.key, required this.items, required this.builder});
 
   final List<AppMenuItem> items;
   final Widget Function(BuildContext context, VoidCallback toggle) builder;
-  final double width;
-
   @override
   State<AppMenu> createState() => _AppMenuState();
 }
@@ -140,6 +133,28 @@ class _MenuBox extends StatelessWidget {
 
   static const _margin = 12.0;
 
+  /// As wide as its longest line, between 230 and 320.
+  static double _width(BuildContext context, List<AppMenuItem> items) {
+    var w = 0.0;
+    for (final i in items) {
+      final p = TextPainter(
+        text: TextSpan(text: i.label, style: _MenuLine.words(context)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      w = math.max(
+        w,
+        p.width +
+            46 +
+            (i.checked == null ? 0 : 30) +
+            (i.icon == null ? 0 : 32) +
+            (i.dot == null ? 0 : 24),
+      );
+      p.dispose();
+    }
+    return w.clamp(230, items.any((i) => i.hint != null) ? 272 : 320);
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = state.widget.items;
@@ -154,12 +169,11 @@ class _MenuBox extends StatelessWidget {
     final above = at.top - pad.top - _margin;
     final up = below < guess + 8 && above > below;
     final right = at.center.dx > size.width / 2;
-    final width = math.min(state.widget.width, size.width - 2 * _margin);
+    final width = math.min(_width(context, items), size.width - 2 * _margin);
     final left = (right ? at.right - width : at.left).clamp(
       _margin,
       math.max(_margin, size.width - _margin - width),
     );
-    final ticks = items.any((i) => i.checked != null);
     final box = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.menu),
@@ -185,18 +199,20 @@ class _MenuBox extends StatelessWidget {
                     height: 17,
                     thickness: 1,
                     color: Palette.line,
-                    indent: Space.card,
-                    endIndent: Space.card,
+                    indent: 22,
+                    endIndent: 22,
                   ),
-                _MenuLine(
-                  item: item,
-                  ticks: ticks,
-                  focus: i == 0 ? state._first : null,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    if (item.closes) state._menu.close();
-                    item.onTap();
-                  },
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: _MenuLine(
+                    item: item,
+                    focus: i == 0 ? state._first : null,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      if (item.closes) state._menu.close();
+                      item.onTap();
+                    },
+                  ),
                 ),
               ],
             ],
@@ -283,16 +299,14 @@ class _PopInState extends State<PopIn> {
 }
 
 class _MenuLine extends StatelessWidget {
-  const _MenuLine({
-    required this.item,
-    required this.ticks,
-    required this.onTap,
-    this.focus,
-  });
+  const _MenuLine({required this.item, required this.onTap, this.focus});
   final AppMenuItem item;
-  final bool ticks;
   final VoidCallback onTap;
   final FocusNode? focus;
+
+  static TextStyle? words(BuildContext context) =>
+      Theme.of(context).textTheme.bodyLarge
+          ?.copyWith(fontSize: 16, height: 1.3, fontWeight: FontWeight.w500);
 
   @override
   Widget build(BuildContext context) {
@@ -304,18 +318,15 @@ class _MenuLine extends StatelessWidget {
       child: InkWell(
         focusNode: focus,
         onTap: onTap,
+        // The pressed line is a rounded band inside the box.
+        borderRadius: BorderRadius.circular(18),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Space.card,
-              Space.s,
-              Space.card,
-              Space.s,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                if (ticks) ...[
+                if (item.checked != null) ...[
                   SizedBox(
                     width: 18,
                     child: (item.checked ?? false)
@@ -346,12 +357,7 @@ class _MenuLine extends StatelessWidget {
                     children: [
                       Text(
                         item.label,
-                        style: text.bodyLarge?.copyWith(
-                          fontSize: 16,
-                          height: 1.3,
-                          fontWeight: FontWeight.w500,
-                          color: ink,
-                        ),
+                        style: words(context)?.copyWith(color: ink),
                       ),
                       if (item.hint != null) ...[
                         const SizedBox(height: 4),

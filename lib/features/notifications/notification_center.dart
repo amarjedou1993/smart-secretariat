@@ -506,7 +506,7 @@ class _NotifRow extends ConsumerWidget {
           onTap: open,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10.5),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -528,6 +528,7 @@ class _NotifRow extends ConsumerWidget {
                               : FontWeight.w400,
                         ),
                       ),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       Text(
                         waitedFor(l, now.difference(i.time)),
                         style: text.bodySmall?.copyWith(height: 1.6),

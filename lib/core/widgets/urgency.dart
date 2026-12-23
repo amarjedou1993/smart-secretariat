@@ -27,7 +27,7 @@ class UrgencyChoice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FormLabel(l.urgencyLabel),
-        const SizedBox(height: Space.s),
+        const Padding(padding: EdgeInsets.only(top: 10.5)),
         Segmented<bool>(
           value: urgent,
           segments: [

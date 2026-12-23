@@ -1989,7 +1989,7 @@ class _Panel extends StatelessWidget {
             Space.m,
             Space.xs,
             Space.m,
-            Space.m,
+            Space.l,
           ),
           child: child,
         )
@@ -2131,7 +2131,9 @@ class AppointmentDetails extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!opaque)
-            SheetHeader(title: statusLabel(l, a, now), onClose: onClose),
+            SheetHeader(title: statusLabel(l, a, now), onClose: onClose)
+          else
+            const Padding(padding: EdgeInsets.only(top: 3)),
           Wrap(
             spacing: Space.s,
             runSpacing: 6,
@@ -2146,29 +2148,30 @@ class AppointmentDetails extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(height: Space.m),
+          const Padding(padding: EdgeInsets.only(top: 18)),
           Text(
             isolate(a.visitorName),
             style: text.headlineSmall?.copyWith(
               fontSize: 21,
+              letterSpacing: isArabic(context) ? 0 : -.55,
               fontWeight: FontWeight.w600,
             ),
           ),
           if (a.organisation != null) ...[
-            SizedBox(height: 4),
+            const Padding(padding: EdgeInsets.only(top: 1)),
             Text(
               isolate(a.organisation!),
-              style: text.bodyMedium?.copyWith(color: Palette.muted),
+              style: text.bodyMedium?.copyWith(
+                fontSize: 15,
+                color: Palette.muted,
+              ),
             ),
           ],
-          SizedBox(height: Space.m),
+          const SizedBox(height: Space.m),
           // When: the one big figure of the sheet.
           DetailBox(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.m,
-                vertical: Space.sm,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -2187,11 +2190,11 @@ class AppointmentDetails extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: Space.m),
           DetailBox(rows: facts),
           SpeechBox(event: SharedEvent.ofAppointment(a), top: Space.m),
           if (canEdit && a.isActive) ...[
-            const SizedBox(height: Space.m),
+            const Padding(padding: EdgeInsets.only(top: 22)),
             StackedButtons([
               if (!a.start.isAfter(now))
                 PillButton(

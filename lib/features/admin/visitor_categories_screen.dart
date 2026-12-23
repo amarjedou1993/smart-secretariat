@@ -272,14 +272,14 @@ class _EditorState extends ConsumerState<_Editor> {
               children: [
                 TextFormField(
                   controller: _fr,
-                  decoration: InputDecoration(labelText: l.nameFrLabel),
+                  decoration: InputDecoration(label: FieldLabel(l.nameFrLabel)),
                   validator: need(l.errNameFr),
                   onChanged: (_) => setState(() {}),
                 ),
                 TextFormField(
                   controller: _ar,
                   textDirection: TextDirection.rtl,
-                  decoration: InputDecoration(labelText: l.nameArLabel),
+                  decoration: InputDecoration(label: FieldLabel(l.nameArLabel)),
                   validator: need(l.errNameAr),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -290,6 +290,7 @@ class _EditorState extends ConsumerState<_Editor> {
             Bleed(
               start: 4,
               child: Wrap(
+                spacing: 1.4,
                 children: [
                   for (var n = 1; n <= 5; n++)
                     Choice(

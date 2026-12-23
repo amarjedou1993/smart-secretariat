@@ -719,6 +719,10 @@ class PersonPortrait extends StatelessWidget {
   }
 }
 
+/// The interface is in Arabic.
+bool isArabic(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar';
+
 /// Wraps text typed by people (names, subjects, notes) in a Unicode
 /// first-strong isolate: French inside the Arabic interface keeps its own
 /// direction, so punctuation stays where it was typed ("FR et AR." and not
@@ -1330,16 +1334,23 @@ class Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? Palette.onInk : Palette.text;
+    // The room around the words belongs to the label: a chip measures it
+    // without its own padding and would cut the second line of a long name.
+    final room = EdgeInsets.symmetric(
+      horizontal: slim
+          ? 21
+          : isPhoneWidth(context)
+          ? 17
+          : 16.5,
+      vertical: slim
+          ? 9.6
+          : icon == null
+          ? 5
+          : 12.5,
+    );
     return ChoiceChip(
-      padding: EdgeInsets.symmetric(
-        horizontal: slim
-            ? 17
-            : isPhoneWidth(context)
-            ? 13
-            : 12.5,
-        vertical: slim ? 9.6 : 12.5,
-      ),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.zero,
+      labelPadding: EdgeInsets.zero,
       labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
         fontSize: 14,
         fontWeight: section ? FontWeight.w500 : null,
@@ -1349,20 +1360,39 @@ class Choice extends StatelessWidget {
             : -.2,
         color: fg,
       ),
-      label: icon == null
-          ? Text(label, overflow: TextOverflow.ellipsis)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  icon,
-                  size: section ? 18 : 15,
-                  color: section && !selected ? Palette.link : fg,
+      label: Padding(
+        padding: room,
+        child: icon == null
+            // A long name takes a second line, as on the web.
+            ? ConstrainedBox(
+                constraints: BoxConstraints(minHeight: slim ? 0 : 30),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 2,
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                const Padding(padding: EdgeInsets.only(left: 7)),
-                Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    icon,
+                    size: section ? 18 : 15,
+                    color: section && !selected ? Palette.link : fg,
+                  ),
+                  const Padding(padding: EdgeInsets.only(left: 7)),
+                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+      ),
       selected: selected,
       onSelected: onSelected,
       showCheckmark: false,
@@ -1377,37 +1407,115 @@ class Choice extends StatelessWidget {
 double chipLines(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar' ? Space.xs : 0;
 
-/// The answers under a box: full-width capsules one above the other on a
-/// phone, side by side where there is room.
+/// The answers under a detail: one under the other on a phone, side by side
+/// where there is room.
 class StackedButtons extends StatelessWidget {
-  const StackedButtons(this.buttons, {super.key});
+  const StackedButtons(this.buttons, {super.key, this.slim = false})
+    : split = false,
+      firstAlone = false;
+
+  /// On a phone too they share lines, as wide as their words ask; with
+  /// [firstAlone] the first keeps a line to itself.
+  const StackedButtons.split(this.buttons, {super.key, this.firstAlone = false})
+    : split = true,
+      slim = false;
+
   final List<PillButton> buttons;
+  final bool split;
+
+  /// 48 high and 8 apart: the foot of a window.
+  final bool slim;
+  final bool firstAlone;
+
+  double get _gap => slim ? 8 : 10;
 
   @override
   Widget build(BuildContext context) => QuietButtons(
     // Also in the column beside a list.
     child: isPhoneWidth(context) || inDetailPane(context)
-        ? _column(isRoomyScreen(context) ? 50 : 48)
-        : _wrap(),
+        ? split && buttons.length > 1
+              ? LayoutBuilder(
+                  builder: (context, box) => _lines(context, box.maxWidth),
+                )
+              : _column([
+                  for (final b in buttons) [_tall(b)],
+                ])
+        : Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons),
   );
 
-  Widget _wrap() =>
-      Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons);
+  Widget _tall(PillButton b) => PillButton(
+    label: b.label,
+    onPressed: b.onPressed,
+    busy: b.busy,
+    kind: b.kind,
+    icon: b.icon,
+    height: slim ? 48 : 50,
+    expand: true,
+  );
 
-  Widget _column(double height) => Column(
+  /// What a button asks for: its words, its icon and the room at its sides.
+  double _wanted(BuildContext context, PillButton b) {
+    final words = TextPainter(
+      text: TextSpan(
+        text: b.label,
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = words.width;
+    words.dispose();
+    return width + 42 + (b.icon == null ? 0 : 26);
+  }
+
+  Widget _lines(BuildContext context, double room) {
+    final lines = <List<Widget>>[];
+    var line = <(PillButton, double)>[];
+    var used = 0.0;
+    void end() {
+      if (line.isEmpty) return;
+      final spare = (room - used) / line.length;
+      lines.add([
+        for (final (b, w) in line)
+          Expanded(
+            flex: ((w + spare) * 10).round().clamp(1, 100000),
+            child: _tall(b),
+          ),
+      ]);
+      line = [];
+      used = 0;
+    }
+
+    for (final (i, b) in buttons.indexed) {
+      final w = _wanted(context, b);
+      if (line.isNotEmpty && used + _gap + w > room) end();
+      used += (line.isEmpty ? 0 : _gap) + w;
+      line.add((b, w));
+      if (i == 0 && firstAlone) end();
+    }
+    end();
+    return _column(lines);
+  }
+
+  Widget _column(List<List<Widget>> lines) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final (i, b) in buttons.indexed) ...[
-        if (i > 0) Padding(padding: EdgeInsets.only(top: height - 40)),
-        PillButton(
-          label: b.label,
-          onPressed: b.onPressed,
-          busy: b.busy,
-          kind: b.kind,
-          icon: b.icon,
-          height: height,
-          expand: true,
-        ),
+      for (final (i, line) in lines.indexed) ...[
+        if (i > 0) Padding(padding: EdgeInsets.only(top: _gap)),
+        if (line.length == 1 && line.first is! Expanded)
+          line.first
+        else
+          Row(
+            children: [
+              for (final (j, b) in line.indexed) ...[
+                if (j > 0)
+                  Padding(padding: EdgeInsetsDirectional.only(end: _gap)),
+                b,
+              ],
+            ],
+          ),
       ],
     ],
   );

@@ -24,7 +24,7 @@ import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/availability.dart';
-import '../reception/reception_ui.dart' show RoundIconButton, isArabic;
+import '../reception/reception_ui.dart' show RoundIconButton;
 import 'office_boxes.dart';
 
 /// True where the home is the big screen of the office: chosen on this

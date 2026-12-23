@@ -159,7 +159,7 @@ describe('what the head of an office reads', () => {
   );
   it('prints the weekly report in both languages', async () => {
     await enter('ministre', '/brief', 'fr');
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Rapport de la semaine' })));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Rapport hebdo' })));
     const sheet = screen.getByRole('dialog');
     expect(within(sheet).getByText('Audiences tenues')).toBeTruthy();
     expect(within(sheet).getByText('مقابلات أُجريت')).toBeTruthy();

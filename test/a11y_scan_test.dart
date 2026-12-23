@@ -98,6 +98,10 @@ void main() {
               tester,
               meetsGuideline(labeledTapTargetGuideline),
             );
+            // The banner that drops in at the opening leaves first: its shadow
+            // lies over the words under it.
+            await tester.pump(const Duration(seconds: 21));
+            await tester.pump(const Duration(milliseconds: 600));
             await expectLater(tester, meetsGuideline(textContrastGuideline));
             handle.dispose();
           });

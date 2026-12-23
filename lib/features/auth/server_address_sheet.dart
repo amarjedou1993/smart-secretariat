@@ -98,7 +98,7 @@ class _DialogState extends ConsumerState<_ServerAddressDialog> {
             onChanged: (_) => setState(() => _error = null),
             onSubmitted: (_) => _connect(),
             decoration: InputDecoration(
-              labelText: l.serverAddress,
+              label: FieldLabel(l.serverAddress),
               hintText: l.serverAddressHint,
               errorMaxLines: 3,
               errorText: switch (_error) {

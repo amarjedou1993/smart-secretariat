@@ -177,7 +177,9 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
               controller: _name,
               autofocus: expected.isEmpty && !isPhoneWidth(context),
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(labelText: l.visitorNameLabel),
+              decoration: InputDecoration(
+                label: FieldLabel(l.visitorNameLabel),
+              ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? l.errVisitorName : null,
             ),
@@ -222,13 +224,17 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                 TextFormField(
                   controller: _org,
                   textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: l.organisationLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.organisationLabel),
+                  ),
                 ),
                 TextFormField(
                   controller: _purpose,
                   minLines: 1,
                   maxLines: 3,
-                  decoration: InputDecoration(labelText: l.purposeLabel),
+                  decoration: InputDecoration(
+                    label: FieldLabel(l.purposeLabel),
+                  ),
                 ),
               ],
             ),

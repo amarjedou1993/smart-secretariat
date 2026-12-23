@@ -648,7 +648,7 @@ class FolderCard extends ConsumerWidget {
                                       headOfHost(l, f.hostId),
                                     ),
                                     color: Palette.gold,
-                                    icon: AppIcons.handGrabbing,
+                                    icon: AppIcons.handArrowUp,
                                     filled: true,
                                   ),
                               ],
@@ -782,7 +782,7 @@ class PagePhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = photoProvider(photo);
-    final h = width * 1.37;
+    final h = width > 80 ? width * 130 / 96 : width * 74 / 54;
     final page = Container(
       width: width,
       height: h,
@@ -790,6 +790,7 @@ class PagePhoto extends StatelessWidget {
         borderRadius: BorderRadius.circular(width > 80 ? 10 : 7),
         color: image == null ? Palette.inner : Palette.card,
         border: Border.all(color: Palette.border),
+        boxShadow: Elevation.floating,
         image: image == null
             ? null
             : DecorationImage(image: image, fit: BoxFit.cover),
@@ -866,6 +867,8 @@ class FolderActions extends ConsumerWidget {
       if (inSheet) closeDetail(context);
     }
 
+    // The web's own heights: 40 in a card, 50 under a detail.
+    final tall = inSheet ? 50.0 : (compact ? 40.0 : 44.0);
     final buttons = <Widget>[];
     if (f.isWaiting && decide) {
       // Every parapheur passes through the SG: approving it and sending it
@@ -875,7 +878,7 @@ class FolderActions extends ConsumerWidget {
         buttons.add(
           PillButton(
             label: l.folderVisa,
-            height: compact ? 40 : 44,
+            height: tall,
             expand: inSheet,
             icon: const Icon(AppIcons.sealCheck, size: 20),
             onPressed: () {
@@ -890,7 +893,7 @@ class FolderActions extends ConsumerWidget {
           PillButton(
             label: l.folderSign,
             kind: sg ? PillKind.outline : PillKind.gold,
-            height: compact ? 40 : 44,
+            height: tall,
             expand: inSheet,
             icon: const Icon(AppIcons.signature, size: 20),
             onPressed: () {
@@ -906,15 +909,15 @@ class FolderActions extends ConsumerWidget {
             PillButton(
               label: l.folderWant,
               kind: PillKind.ghost,
-              height: 44,
+              height: tall,
               expand: inSheet,
-              icon: const Icon(AppIcons.handGrabbing, size: 20),
+              icon: const Icon(AppIcons.handArrowUp, size: 20),
               onPressed: () async {
                 HapticFeedback.lightImpact();
                 await ref.read(folderServiceProvider).want(f);
                 if (!context.mounted) return;
                 close();
-                toast(context, l.folderWantedSent, icon: AppIcons.handGrabbing);
+                toast(context, l.folderWantedSent, icon: AppIcons.handArrowUp);
               },
             ),
           );
@@ -923,7 +926,7 @@ class FolderActions extends ConsumerWidget {
           PillButton(
             label: l.folderReturn,
             kind: PillKind.ghost,
-            height: 44,
+            height: tall,
             expand: inSheet,
             icon: const Icon(AppIcons.arrowUUpLeft, size: 20),
             onPressed: () async {
@@ -949,7 +952,7 @@ class FolderActions extends ConsumerWidget {
         PillButton(
           label: l.folderBrought,
           kind: PillKind.outline,
-          height: 44,
+          height: tall,
           expand: inSheet,
           icon: const Icon(AppIcons.check, size: 20),
           onPressed: () {
@@ -963,7 +966,7 @@ class FolderActions extends ConsumerWidget {
       buttons.add(
         PillButton(
           label: l.folderHandBack,
-          height: compact ? 40 : 44,
+          height: tall,
           expand: inSheet,
           icon: const Icon(AppIcons.trayArrowDown, size: 20),
           onPressed: () {
@@ -978,7 +981,7 @@ class FolderActions extends ConsumerWidget {
         PillButton(
           label: l.folderReopen,
           kind: PillKind.ghost,
-          height: 44,
+          height: tall,
           expand: true,
           icon: const Icon(AppIcons.arrowCounterClockwise, size: 20),
           onPressed: () {
@@ -993,7 +996,7 @@ class FolderActions extends ConsumerWidget {
         PillButton(
           label: l.edit,
           kind: PillKind.ghost,
-          height: 44,
+          height: tall,
           expand: true,
           icon: const Icon(AppIcons.pencilSimple, size: 20),
           onPressed: () {
@@ -1010,7 +1013,7 @@ class FolderActions extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < buttons.length; i++) ...[
-              if (i > 0) const SizedBox(height: Space.s),
+              if (i > 0) const Padding(padding: EdgeInsets.only(top: 10)),
               buttons[i],
             ],
           ],
@@ -1104,7 +1107,7 @@ class _WantedBanner extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          IconBadge(AppIcons.handGrabbing, size: 40),
+          IconBadge(AppIcons.handArrowUp, size: 40),
           const SizedBox(width: Space.sm),
           Expanded(
             child: Column(
@@ -1268,7 +1271,7 @@ class _FolderDetail extends ConsumerWidget {
         ),
       if (f.wantedAt != null)
         (
-          AppIcons.handGrabbing,
+          AppIcons.handArrowUp,
           l.folderEvWanted(head),
           f.wantedAt!,
           Palette.gold,
@@ -1333,25 +1336,17 @@ class _FolderDetail extends ConsumerWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: Space.sm),
-                    Text(
-                      f.subject,
-                      style: text.headlineSmall?.copyWith(
-                        fontSize: inDetailPane(context) ? 18 : 16,
-                        height: inDetailPane(context) ? 1.3 : 1.35,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: inDetailPane(context) ? 8 : 4),
+                    const Padding(padding: EdgeInsets.only(top: 14)),
+                    DetailTitle(f.subject),
+                    const SizedBox(height: Space.s),
                     Text(
                       f.fromName(ar),
                       style: text.bodyMedium?.copyWith(
-                        fontSize: inDetailPane(context) ? 15 : null,
+                        fontSize: 15,
                         color: Palette.muted,
                       ),
                     ),
                     if (f.isWaiting && f.dueAt != null) ...[
-                      const SizedBox(height: Space.s),
                       Row(
                         children: [
                           Icon(
@@ -1385,12 +1380,12 @@ class _FolderDetail extends ConsumerWidget {
             ),
           ],
           if (f.remark != null) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               rows: [DetailFact(label: l.folderRemark(head), value: f.remark!)],
             ),
           ],
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: Space.m),
           DetailBox(
             title: l.folderHistory,
             rows: [
@@ -1398,7 +1393,7 @@ class _FolderDetail extends ConsumerWidget {
                 _Event(icon: icon, label: label, at: at),
             ],
           ),
-          const SizedBox(height: Space.m),
+          const Padding(padding: EdgeInsets.only(top: 22)),
           FolderActions(folder: f, role: role, inSheet: true),
         ],
       ),
@@ -1416,22 +1411,22 @@ class _Event extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 18, color: Palette.text),
-          const Padding(padding: EdgeInsetsDirectional.only(end: 11)),
+          const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
           Expanded(
             child: Text(
               label,
-              style: text.bodyMedium?.copyWith(
-                fontSize: inDetailPane(context) ? 15 : null,
-              ),
+              style: text.bodyMedium?.copyWith(fontSize: 15, height: 1.45),
             ),
           ),
           const SizedBox(width: Space.s),
-          Flexible(
+          // Beside a list the column is narrow: the time may take two lines.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 150),
             child: Text(
               dayAndTime(context, at),
               textAlign: TextAlign.end,
@@ -1658,7 +1653,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: l.folderSubject,
+                  label: FieldLabel(l.folderSubject),
                   hintText: l.folderSubjectHint,
                   errorText: noSubject ? l.errFolderSubject : null,
                 ),
@@ -1724,7 +1719,10 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               alignLabelWithHint: true,
-              labelText: l.folderNote(headOfHost(l, ref.watch(hostIdProvider))),
+              label: FieldLabel(
+                l.folderNote(headOfHost(l, ref.watch(hostIdProvider))),
+                area: true,
+              ),
               hintText: l.folderNoteHint,
             ),
           ),

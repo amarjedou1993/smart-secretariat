@@ -458,7 +458,7 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
             maxLength: _device ? 4 : 128,
             onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
-              labelText: _device ? l.newPin : l.newPassword,
+              label: FieldLabel(_device ? l.newPin : l.newPassword),
               counterText: '',
               errorText: _error?.call(l),
               errorMaxLines: 3,
@@ -703,7 +703,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                     maxLength: 4,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      labelText: l.pinLabel,
+                      label: FieldLabel(l.pinLabel),
                       counterText: '',
                     ),
                     validator: (v) =>
@@ -719,7 +719,9 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 children: [
                   TextFormField(
                     controller: _name,
-                    decoration: InputDecoration(labelText: l.displayNameLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.displayNameLabel),
+                    ),
                     validator: (v) => (v == null || v.trim().isEmpty)
                         ? l.errDisplayName
                         : null,
@@ -728,14 +730,16 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
-                    decoration: InputDecoration(labelText: l.emailLabel),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.emailLabel),
+                    ),
                     validator: (v) => emailError(l, v),
                   ),
                   TextFormField(
                     controller: _password,
                     obscureText: true,
                     decoration: InputDecoration(
-                      labelText: l.temporaryPasswordLabel,
+                      label: FieldLabel(l.temporaryPasswordLabel),
                     ),
                     validator: (v) => (v == null || v.isEmpty)
                         ? l.errPasswordEmpty

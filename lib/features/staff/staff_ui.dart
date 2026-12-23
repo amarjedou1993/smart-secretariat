@@ -410,8 +410,8 @@ class AudienceCard extends ConsumerWidget {
                       r.subject,
                       maxLines: compact ? 2 : null,
                       style: text.titleLarge?.copyWith(
-                        fontSize: bare && inDetailPane(context)
-                            ? 18
+                        fontSize: bare
+                            ? (isPhoneWidth(context) ? 17 : 18)
                             : cardTitleSize(context),
                         fontWeight: Weights.name,
                         height: bare && inDetailPane(context)
@@ -549,9 +549,12 @@ class AudienceCard extends ConsumerWidget {
         children: [
           card,
           Padding(
-            padding: EdgeInsets.only(top: inDetailPane(context) ? 20 : 16),
+            padding: EdgeInsets.only(top: inDetailPane(context) ? 20 : 22),
           ),
-          StackedButtons(actions),
+          StackedButtons.split(
+            actions,
+            firstAlone: decider && r.status == AudienceStatus.pending,
+          ),
         ],
       );
     }
@@ -745,7 +748,7 @@ Future<void> showAudienceSheet(
         ? AppLocalizations.of(context).meetingRequestBadge
         : AppLocalizations.of(context).audienceDetailTitle,
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.l),
       child: _LiveAudience(initial: initial, decider: decider, bare: true),
     ),
   );
@@ -932,7 +935,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               alignLabelWithHint: true,
-              labelText: l.audienceSubject,
+              label: FieldLabel(l.audienceSubject, area: true),
               hintText: l.audienceSubjectHint,
               errorText: missing ? l.errMeetingSubject : null,
             ),
@@ -968,10 +971,11 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                   onDeleted: () => setState(() => _times.remove(t)),
                 ),
               if (_times.length < 2)
-                ActionChip(
-                  avatar: Icon(AppIcons.plus, size: 16, color: Palette.gold),
-                  label: Text(l.addTime),
-                  onPressed: _addTime,
+                Choice(
+                  icon: AppIcons.plus,
+                  label: l.addTime,
+                  selected: false,
+                  onSelected: (_) => _addTime(),
                 ),
             ],
           ),
@@ -983,7 +987,10 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
 
 /// « Avec qui ? »: the Minister or the Secretary General. The SG himself
 /// only asks the Minister, so he sees no choice.
-class WithWhom extends ConsumerWidget {
+class WithWhom extends ConsumerWidget implements FormBlocks {
+  @override
+  FormBlock get formBlock => FormBlock.labelledChips;
+
   const WithWhom({
     super.key,
     required this.me,
@@ -1002,28 +1009,23 @@ class WithWhom extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.l),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FormLabel(l.requestWithWhom),
-          const SizedBox(height: Space.s),
-          ChipLines(
-            children: [
-              for (final (o, label) in [
-                (Office.minister, l.officeMinister),
-                (Office.sg, l.officeSg),
-              ])
-                Choice(
-                  label: label,
-                  selected: value == o,
-                  onSelected: (_) => onChanged(o),
-                ),
-            ],
-          ),
-        ],
-      ),
+    return FormStack(
+      children: [
+        FormLabel(l.requestWithWhom),
+        ChipLines(
+          children: [
+            for (final (o, label) in [
+              (Office.minister, l.officeMinister),
+              (Office.sg, l.officeSg),
+            ])
+              Choice(
+                label: label,
+                selected: value == o,
+                onSelected: (_) => onChanged(o),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -1206,7 +1208,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
             minLines: 3,
             decoration: InputDecoration(
               alignLabelWithHint: true,
-              labelText: l.optionalNote,
+              label: FieldLabel(l.optionalNote, area: true),
               hintText: l.optionalNoteHint,
             ),
           ),
@@ -1299,7 +1301,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
             minLines: 3,
             decoration: InputDecoration(
               alignLabelWithHint: true,
-              labelText: l.optionalNote,
+              label: FieldLabel(l.optionalNote, area: true),
             ),
           ),
         ],
@@ -1432,7 +1434,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               alignLabelWithHint: true,
-              labelText: l.meetingTitleLabel,
+              label: FieldLabel(l.meetingTitleLabel, area: true),
               hintText: l.meetingRequestSubjectHint,
               errorText: missing ? l.errMeetingSubject : null,
             ),
@@ -1490,10 +1492,11 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
                   onDeleted: () => setState(() => _times.remove(t)),
                 ),
               if (_times.length < 2)
-                ActionChip(
-                  avatar: Icon(AppIcons.plus, size: 16, color: Palette.gold),
-                  label: Text(l.addTime),
-                  onPressed: _addTime,
+                Choice(
+                  icon: AppIcons.plus,
+                  label: l.addTime,
+                  selected: false,
+                  onSelected: (_) => _addTime(),
                 ),
             ],
           ),

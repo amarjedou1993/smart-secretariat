@@ -16,7 +16,6 @@ import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../reception/reception_ui.dart' show isArabic;
 import 'summon_ui.dart';
 
 String deskNameOf(AppLocalizations l, Office o) =>

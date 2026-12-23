@@ -253,37 +253,27 @@ class GuestRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final g = guest;
-    final initials = g.name
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .take(2)
-        .map((w) => w[0].toUpperCase())
-        .join();
     final second = [
       if (g.title != null && g.title!.isNotEmpty) isolate(g.title!),
-      if (organ != null) isolate(organ!.monogram),
+      if (g.phone != null && g.phone!.isNotEmpty) '\u2066${g.phone!}\u2069',
     ].join(' · ');
     return Row(
       children: [
-        GoldAvatar(initials: initials, size: 40),
+        GoldAvatar(initials: initialsOf(g.name), size: 40),
         const SizedBox(width: Space.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NameText(g.name, style: text.titleSmall),
+              NameText(
+                g.name,
+                style: text.titleSmall?.copyWith(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               if (second.isNotEmpty)
-                Text(
-                  second,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall,
-                ),
-              if (g.phone != null && g.phone!.isNotEmpty)
-                Text(
-                  '\u2066${g.phone!}\u2069',
-                  style: text.labelMedium?.copyWith(color: Palette.muted),
-                ),
+                Text(second, style: text.bodySmall?.copyWith(height: 1.35)),
             ],
           ),
         ),
@@ -549,7 +539,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                 autofocus: !isPhoneWidth(context) && widget.existing == null,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  labelText: l.organNameFr,
+                  label: FieldLabel(l.organNameFr),
                   errorText: _tried && _fr.text.trim().isEmpty
                       ? l.errOrganName
                       : null,
@@ -558,18 +548,18 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
               TextField(
                 controller: _ar,
                 textDirection: TextDirection.rtl,
-                decoration: InputDecoration(labelText: l.organNameAr),
+                decoration: InputDecoration(label: FieldLabel(l.organNameAr)),
               ),
               TextField(
                 controller: _short,
                 textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(labelText: l.organShort),
+                decoration: InputDecoration(label: FieldLabel(l.organShort)),
               ),
               TextField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l.organPhone),
+                decoration: InputDecoration(label: FieldLabel(l.organPhone)),
               ),
             ],
           ),
@@ -577,27 +567,26 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             children: [
               TextField(
                 controller: _head,
-                decoration: InputDecoration(labelText: l.organHead),
+                decoration: InputDecoration(label: FieldLabel(l.organHead)),
               ),
               TextField(
                 controller: _headTitle,
-                decoration: InputDecoration(labelText: l.organHeadTitle),
+                decoration: InputDecoration(
+                  label: FieldLabel(l.organHeadTitle),
+                ),
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: BoxLabel(l.organContacts),
-          ),
+          FormLabel(l.organContacts),
           for (var i = 0; i < _contacts.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: Space.sm),
+              padding: EdgeInsets.zero,
               child: FieldGroup(
                 children: [
                   TextField(
                     controller: _contacts[i].$1,
                     decoration: InputDecoration(
-                      labelText: l.contactName,
+                      label: FieldLabel(l.contactName),
                       suffixIcon: IconButton(
                         tooltip: l.removeContact,
                         onPressed: () => setState(() => _contacts.removeAt(i)),
@@ -607,13 +596,17 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                   ),
                   TextField(
                     controller: _contacts[i].$2,
-                    decoration: InputDecoration(labelText: l.contactTitle),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.contactTitle),
+                    ),
                   ),
                   TextField(
                     controller: _contacts[i].$3,
                     keyboardType: TextInputType.phone,
                     textDirection: TextDirection.ltr,
-                    decoration: InputDecoration(labelText: l.organPhone),
+                    decoration: InputDecoration(
+                      label: FieldLabel(l.organPhone),
+                    ),
                   ),
                 ],
               ),
@@ -621,6 +614,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
           PillButton(
             label: l.addContact,
             kind: PillKind.outline,
+            height: 48,
             expand: true,
             icon: const Icon(AppIcons.plus, size: 18),
             onPressed: () => setState(

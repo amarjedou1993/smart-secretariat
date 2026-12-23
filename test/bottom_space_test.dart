@@ -101,7 +101,13 @@ void main() {
 
 Future<List<String>> _scan(WidgetTester tester, Size size, String route) async {
   final out = <String>[];
-  final phoneBar = size.width < 1000;
+  // A role with a single page has no bar.
+  final phoneBar =
+      size.width < 1000 &&
+      find
+          .byWidgetPredicate((w) => '${w.runtimeType}' == '_BottomNav')
+          .evaluate()
+          .isNotEmpty;
   final count = find.byType(Scrollable).evaluate().length;
   for (var k = 0; k < count; k++) {
     final all = find.byType(Scrollable).evaluate().toList();

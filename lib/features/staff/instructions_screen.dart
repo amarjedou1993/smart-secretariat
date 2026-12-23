@@ -650,12 +650,17 @@ class InstructionCard extends ConsumerWidget {
           Row(
             children: [
               if (decider)
-                PersonTap(
-                  person: person,
-                  child: GoldAvatar(
-                    initials: person?.initials ?? '?',
-                    size: 44,
-                    photo: photoProvider(person?.photoUrl),
+                Bleed(
+                  vertical: 2,
+                  start: 2,
+                  end: 2,
+                  child: PersonTap(
+                    person: person,
+                    child: GoldAvatar(
+                      initials: person?.initials ?? '?',
+                      size: 44,
+                      photo: photoProvider(person?.photoUrl),
+                    ),
                   ),
                 )
               else
@@ -665,23 +670,17 @@ class InstructionCard extends ConsumerWidget {
                 child: NameText(
                   decider ? i.toName : officeName(l, i.fromName),
                   style: text.titleMedium?.copyWith(
+                    fontSize: isPhoneWidth(context) ? 15 : 16,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: Space.sm),
+          const Padding(padding: EdgeInsets.only(top: 10)),
           Align(alignment: AlignmentDirectional.centerStart, child: statusPill),
-          const SizedBox(height: Space.sm),
-          Text(
-            isolate(instructionName(l, i)),
-            style: text.titleLarge?.copyWith(
-              fontSize: isPhoneWidth(context) ? 16 : 18,
-              height: 1.35,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          const Padding(padding: EdgeInsets.only(top: 14)),
+          DetailTitle(instructionName(l, i)),
           if (i.priority != InstructionPriority.normal || i.dueAt != null) ...[
             const SizedBox(height: Space.s),
             Wrap(
@@ -734,20 +733,12 @@ class InstructionCard extends ConsumerWidget {
             ),
           ],
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: Space.m),
+            const Padding(padding: EdgeInsets.only(top: 22)),
             // The two answers to a finished work stand side by side.
-            if (actions.length == 2 && i.status == InstructionStatus.done)
-              Row(
-                children: [
-                  Expanded(child: _wide(actions[0])),
-                  const SizedBox(width: Space.s),
-                  Expanded(child: _wide(actions[1])),
-                ],
-              )
+            if (decider)
+              StackedButtons.split(actions)
             else
-              StackedButtons([
-                for (final a in decider ? actions : actions.reversed) a,
-              ]),
+              StackedButtons(actions.reversed.toList()),
           ],
         ],
       );
@@ -790,16 +781,6 @@ class _Missing extends StatelessWidget {
     ),
   );
 }
-
-PillButton _wide(PillButton b) => PillButton(
-  label: b.label,
-  onPressed: b.onPressed,
-  busy: b.busy,
-  kind: b.kind,
-  icon: b.icon,
-  height: 48,
-  expand: true,
-);
 
 /// A small icon and its word, on the line under a title.
 class _Fact extends StatelessWidget {
@@ -987,7 +968,7 @@ Future<void> showInstructionSheet(
     context: context,
     title: AppLocalizations.of(context).instructionDetailTitle,
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.l),
       child: _LiveInstruction(initial: initial, decider: decider, bare: true),
     ),
   );
@@ -1128,7 +1109,7 @@ class _NoteDialogState extends State<_NoteDialog> {
       maxLength: 500,
       decoration: InputDecoration(
         alignLabelWithHint: true,
-        labelText: widget.label,
+        label: FieldLabel(widget.label, area: true),
         hintText: widget.hint,
         counterText: '',
       ),
@@ -1189,9 +1170,11 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         autofocus: !widget.spoken && !isPhoneWidth(context),
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
-          labelText: _voices.isEmpty && !widget.spoken
-              ? l.instructionTitle
-              : l.instructionTitleOptional,
+          label: FieldLabel(
+            _voices.isEmpty && !widget.spoken
+                ? l.instructionTitle
+                : l.instructionTitleOptional,
+          ),
           hintText: l.instructionTitleHint,
           errorText: _tried && nothing && !widget.spoken
               ? l.errInstruction
@@ -1204,7 +1187,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
         maxLines: 5,
         decoration: InputDecoration(
           alignLabelWithHint: true,
-          labelText: l.instructionDetails,
+          label: FieldLabel(l.instructionDetails, area: true),
         ),
       ),
     ];

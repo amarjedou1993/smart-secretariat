@@ -371,7 +371,7 @@ class _VipFieldsState extends State<VipFields> {
                     onChanged: (_) => _emit(),
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
-                      labelText: l.delegateName,
+                      label: FieldLabel(l.delegateName),
                       isDense: true,
                     ),
                   ),
@@ -383,7 +383,7 @@ class _VipFieldsState extends State<VipFields> {
                     controller: _rows[i].$2,
                     onChanged: (_) => _emit(),
                     decoration: InputDecoration(
-                      labelText: l.delegateTitle,
+                      label: FieldLabel(l.delegateTitle),
                       isDense: true,
                     ),
                   ),
@@ -901,7 +901,9 @@ class _ProtocolDayEditorState extends ConsumerState<_ProtocolDayEditor> {
             controller: _fr,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: national ? l.protocolCountryFr : l.protocolNameFr,
+              label: FieldLabel(
+                national ? l.protocolCountryFr : l.protocolNameFr,
+              ),
               errorText: _tried && _fr.text.trim().isEmpty
                   ? l.errProtocolNameFr
                   : null,
@@ -912,7 +914,9 @@ class _ProtocolDayEditorState extends ConsumerState<_ProtocolDayEditor> {
             onChanged: (_) => setState(() {}),
             textDirection: TextDirection.rtl,
             decoration: InputDecoration(
-              labelText: national ? l.protocolCountryAr : l.protocolNameAr,
+              label: FieldLabel(
+                national ? l.protocolCountryAr : l.protocolNameAr,
+              ),
               errorText: _tried && _ar.text.trim().isEmpty
                   ? l.errProtocolNameAr
                   : null,
@@ -957,7 +961,8 @@ class _ProtocolDayEditorState extends ConsumerState<_ProtocolDayEditor> {
           ),
           Text(
             l.protocolNextOn(_dayDate(context, _next(maxDay))),
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 15, color: Palette.muted),
           ),
         ],
       ),

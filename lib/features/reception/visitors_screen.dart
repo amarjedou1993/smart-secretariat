@@ -579,11 +579,14 @@ class _VisitDetails extends ConsumerWidget {
     final long = waited.inMinutes >= 30;
 
     return SingleChildScrollView(
-      padding: detailPadding(context),
+      padding: isPhoneWidth(context)
+          ? detailPadding(context).copyWith(bottom: 14.5)
+          : detailPadding(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          const Padding(padding: EdgeInsets.only(top: 6)),
           if (v.photo != null) ...[
             Center(
               child: GoldAvatar(
@@ -610,7 +613,7 @@ class _VisitDetails extends ConsumerWidget {
                   color: Palette.text,
                 )
               else
-                Pill(label: l.withoutAppointment, color: Palette.muted),
+                Pill(label: l.withoutAppointment, plain: true),
             ],
           ),
           const SizedBox(height: Space.m),
@@ -661,8 +664,8 @@ class _VisitDetails extends ConsumerWidget {
               ],
             ),
           ],
-          const SizedBox(height: Space.m),
-          StackedButtons([
+          const Padding(padding: EdgeInsets.only(top: 26)),
+          StackedButtons(slim: true, [
             PillButton(
               label: l.admit,
               icon: const Icon(AppIcons.signIn, size: 18),
@@ -675,7 +678,7 @@ class _VisitDetails extends ConsumerWidget {
               PillButton(
                 label: l.giveAppointment,
                 kind: PillKind.outline,
-                icon: const Icon(AppIcons.calendarDots, size: 18),
+                icon: const Icon(AppIcons.calendarPlus, size: 18),
                 onPressed: () {
                   Navigator.of(context).pop();
                   showAppointmentEditor(

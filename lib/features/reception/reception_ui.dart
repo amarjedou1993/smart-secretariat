@@ -30,9 +30,6 @@ IconData categoryIcon(VisitorCategory? c) => switch (c?.alert) {
   _ => AppIcons.user,
 };
 
-bool isArabic(BuildContext context) =>
-    Localizations.localeOf(context).languageCode == 'ar';
-
 /// [detail]: what was typed when « Autre » was chosen.
 String categoryName(
   BuildContext context,
@@ -111,7 +108,7 @@ class CategoryDetailField extends StatelessWidget {
         maxLength: 200,
         textInputAction: TextInputAction.next,
         decoration: InputDecoration(
-          labelText: l.categoryDetailLabel,
+          label: FieldLabel(l.categoryDetailLabel),
           hintText: l.categoryDetailHint,
           counterText: '',
         ),

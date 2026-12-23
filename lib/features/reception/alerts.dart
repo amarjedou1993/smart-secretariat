@@ -903,7 +903,7 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             title: l.alertFolderWanted(headOfHost(l, f.hostId)),
             body: body,
             color: Palette.gold,
-            icon: AppIcons.handGrabbing,
+            icon: AppIcons.handArrowUp,
           ),
           seconds: 40,
         );

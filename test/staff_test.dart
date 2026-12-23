@@ -86,7 +86,7 @@ void main() {
     );
     await tester.tap(findText('Urgent'));
     await tester.pump();
-    await tester.tap(findText('Envoyer la demande'));
+    await tester.tap(findText('Envoyer'));
     await tester.pumpAndSettle();
 
     final mine = container.read(myAudiencesProvider).value!;
@@ -118,12 +118,12 @@ void main() {
   ) async {
     final (container, _) = await _pump(tester, _director);
     await tester.dragUntilVisible(
-      findText('Confirmer ce moment'),
+      findText('Confirmer'),
       find.byType(PageListView).last,
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
-    await tester.tap(findText('Confirmer ce moment'));
+    await tester.tap(findText('Confirmer'));
     await tester.pumpAndSettle();
 
     final r = container

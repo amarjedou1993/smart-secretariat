@@ -809,19 +809,28 @@ class _PersonDetails extends ConsumerWidget {
     final summon = SummonButton.shows(ref, person);
     final call = CallButton.shows(ref, person);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: GoldAvatar(
-              initials: person.initials,
-              photo: photoProvider(person.photoUrl),
-              size: 112,
-              semanticLabel: person.fullName,
+            // A white ring round the portrait.
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Palette.card,
+                boxShadow: [BoxShadow(color: Palette.edge, spreadRadius: 1)],
+              ),
+              child: GoldAvatar(
+                initials: person.initials,
+                photo: photoProvider(person.photoUrl),
+                size: 106,
+                semanticLabel: person.fullName,
+              ),
             ),
           ),
-          const SizedBox(height: Space.sm),
+          const Padding(padding: EdgeInsets.only(top: 16)),
           Text(
             isolate(person.fullName),
             textAlign: TextAlign.center,
@@ -877,7 +886,7 @@ class _PersonDetails extends ConsumerWidget {
           if (d != null ||
               person.office != null ||
               person.extension != null) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               rows: [
                 if (d != null)
@@ -893,7 +902,7 @@ class _PersonDetails extends ConsumerWidget {
             ),
           ],
           if (d != null && d.services.isNotEmpty) ...[
-            const SizedBox(height: Space.sm),
+            const SizedBox(height: Space.m),
             DetailBox(
               title: l.servicesTitle,
               count: d.services.length,
@@ -901,14 +910,14 @@ class _PersonDetails extends ConsumerWidget {
                 for (final s in d.services)
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: Space.sm,
+                      horizontal: 17,
+                      vertical: 12,
                     ),
                     child: Text(
                       ar ? s.nameAr : s.nameFr,
                       style: text.bodyLarge?.copyWith(
                         fontSize: 15,
-                        height: 1.35,
+                        height: 1.45,
                       ),
                     ),
                   ),
@@ -941,7 +950,7 @@ class _ActionTile extends StatelessWidget {
     semanticLabel: label,
     child: ExcludeSemantics(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: cardDecoration(context)
             .copyWith(borderRadius: BorderRadius.circular(Radii.inner)),
         child: Column(

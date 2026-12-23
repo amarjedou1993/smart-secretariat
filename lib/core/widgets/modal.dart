@@ -44,8 +44,11 @@ class SheetFrame extends StatelessWidget {
     required this.child,
     this.maxWidth = 560,
     this.onClose,
+    this.handle = true,
   });
 
+  /// The small bar on top, left out where a search field stands there.
+  final bool handle;
   final Widget child;
   final double maxWidth;
   final VoidCallback? onClose;
@@ -115,23 +118,24 @@ class SheetFrame extends StatelessWidget {
                     child: SafeArea(top: false, child: child),
                   ),
                   // Handle: shows the sheet can be pulled down.
-                  Positioned(
-                    top: 6,
-                    left: 0,
-                    right: 0,
-                    child: IgnorePointer(
-                      child: Center(
-                        child: Container(
-                          width: 36,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: Palette.placeholder.withValues(alpha: .6),
-                            borderRadius: BorderRadius.circular(99),
+                  if (handle)
+                    Positioned(
+                      top: 6,
+                      left: 0,
+                      right: 0,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: Container(
+                            width: 36,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: Palette.placeholder.withValues(alpha: .6),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -284,11 +288,8 @@ class SheetHeader extends StatelessWidget {
         Expanded(
           child: Semantics(
             header: title.isNotEmpty,
-            child: Text(
+            child: BalancedText(
               title,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontSize: 17,
                 height: 1.25,
@@ -301,6 +302,57 @@ class SheetHeader extends StatelessWidget {
         const SizedBox(width: Space.sm + SheetClose.size),
       ],
     ),
+  );
+}
+
+/// A centred title of one or two lines of nearly the same length, like the
+/// web's « text-wrap: balance »: never one lonely word on the second line.
+class BalancedText extends StatelessWidget {
+  const BalancedText(this.data, {super.key, this.style});
+  final String data;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: data,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 2,
+      )..layout(maxWidth: box.maxWidth);
+      var width = box.maxWidth;
+      if (p.computeLineMetrics().length == 2 && !p.didExceedMaxLines) {
+        // The narrowest width that still holds it on two lines.
+        var low = box.maxWidth / 2;
+        while (width - low > 1) {
+          final mid = (low + width) / 2;
+          p.layout(maxWidth: mid);
+          if (p.didExceedMaxLines) {
+            low = mid;
+          } else {
+            width = mid;
+          }
+        }
+      }
+      p.dispose();
+      return Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width.ceilToDouble()),
+          child: Text(
+            data,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      );
+    },
   );
 }
 

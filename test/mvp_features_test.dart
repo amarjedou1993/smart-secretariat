@@ -163,7 +163,7 @@ void main() {
       tester,
     ) async {
       final app = await _open(tester, 'minister');
-      await _tap(tester, _button('Faire venir : Votre secrétariat').first);
+      await _tap(tester, _button('Faire venir : Secrétariat').first);
       expect(
         app.c.read(officeSummonsProvider).value!.where((s) => s.toDesk),
         hasLength(1),
@@ -180,7 +180,7 @@ void main() {
   });
 
   group('Voice instructions', () {
-    Finder stop() => _button("Arrêter l'enregistrement").first;
+    Finder stop() => _button("Arrêter").first;
     Finder mic() => _button("Dicter l'instruction").first;
 
     /// Opens the window, then records [n] times.

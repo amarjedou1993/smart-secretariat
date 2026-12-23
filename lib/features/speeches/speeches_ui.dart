@@ -97,63 +97,64 @@ class SpeechBox extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DetailBox(
-            indent: 48,
-            rows: [
-              Padding(
-                padding: const EdgeInsets.all(Space.m),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: Space.s,
-                      runSpacing: Space.xs,
-                      children: [
-                        SpeechPill(speech: current),
-                        if (current?.urgent ?? false) const UrgentPill(),
-                      ],
-                    ),
-                    // For the office, not for the writer it speaks of.
-                    if (current == null &&
-                        ref.watch(mayAddEventsProvider(office))) ...[
-                      const SizedBox(height: Space.s),
-                      Text(l.speechWantedHint, style: text.bodySmall),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.xs,
+                    children: [
+                      SpeechPill(speech: current),
+                      if (current?.urgent ?? false) const UrgentPill(),
                     ],
-                  ],
-                ),
-              ),
-              for (final (i, s) in versions.indexed)
-                _VersionRow(speech: s, current: i == 0),
-              if (current != null || sends)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    Space.m,
-                    versions.isEmpty ? 0 : Space.sm,
-                    Space.m,
-                    Space.m,
                   ),
-                  child: StackedButtons([
-                    if (current != null)
-                      PillButton(
-                        label: l.speechRead,
-                        height: 48,
-                        icon: const Icon(AppIcons.bookOpenText, size: 18),
-                        onPressed: () => openSpeech(context, current),
+                  if (versions.isNotEmpty)
+                    const Padding(padding: EdgeInsets.only(top: 12)),
+                  for (final (i, s) in versions.indexed)
+                    Hairline(
+                      shown: i > 0,
+                      child: _VersionRow(speech: s, current: i == 0),
+                    ),
+                  // For the office, not for the writer it speaks of.
+                  if (current == null &&
+                      ref.watch(mayAddEventsProvider(office))) ...[
+                    const Padding(padding: EdgeInsets.only(top: 12)),
+                    Text(
+                      l.speechWantedHint,
+                      style: text.bodyMedium?.copyWith(
+                        fontSize: 14,
+                        color: Palette.muted,
                       ),
-                    if (sends)
-                      PillButton(
-                        label: current == null
-                            ? l.speechSend
-                            : l.speechSendVersion,
-                        kind: current == null
-                            ? PillKind.gold
-                            : PillKind.outline,
-                        height: 48,
-                        icon: const Icon(AppIcons.uploadSimple, size: 18),
-                        onPressed: () => showSpeechUpload(context, event),
-                      ),
-                  ]),
-                ),
-            ],
+                    ),
+                  ],
+                  if (current != null) ...[
+                    const Padding(padding: EdgeInsets.only(top: 12)),
+                    PillButton(
+                      label: l.speechRead,
+                      height: 48,
+                      expand: true,
+                      icon: const Icon(AppIcons.bookOpenText, size: 18),
+                      onPressed: () => openSpeech(context, current),
+                    ),
+                  ],
+                  if (sends) ...[
+                    const Padding(padding: EdgeInsets.only(top: 12)),
+                    PillButton(
+                      label: current == null
+                          ? l.speechSend
+                          : l.speechSendVersion,
+                      kind: current == null ? PillKind.gold : PillKind.outline,
+                      height: 48,
+                      expand: true,
+                      icon: const Icon(AppIcons.uploadSimple, size: 18),
+                      onPressed: () => showSpeechUpload(context, event),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -197,34 +198,39 @@ class _VersionRow extends ConsumerWidget {
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
+              borderRadius: BorderRadius.circular(Radii.button),
               onTap: () => openSpeech(context, s),
               child: Container(
-                constraints: const BoxConstraints(minHeight: 60),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Space.m,
-                  vertical: Space.s,
-                ),
+                constraints: const BoxConstraints(minHeight: 48),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      AppIcons.filePdf,
-                      size: 20,
-                      color: current ? Palette.text : Palette.muted,
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        top: 2,
+                        end: 10,
+                      ),
+                      child: Icon(
+                        AppIcons.filePdf,
+                        size: 20,
+                        color: current ? Palette.ok : Palette.muted,
+                      ),
                     ),
-                    const SizedBox(width: Space.sm),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          NameText(
-                            s.name,
-                            maxLines: current ? 2 : 1,
-                            style: current
-                                ? text.titleSmall
-                                : text.bodyMedium?.copyWith(
-                                    color: Palette.muted,
-                                  ),
+                          Text(
+                            isolate(s.name),
+                            style: text.titleSmall?.copyWith(
+                              fontSize: 15,
+                              height: 1.4,
+                              fontWeight: current
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
                           ),
                           Text(
                             facts([
@@ -234,9 +240,7 @@ class _VersionRow extends ConsumerWidget {
                                 dayAndTime(context, s.uploadedAt),
                               ),
                             ]),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall,
+                            style: text.bodySmall?.copyWith(height: 1.67),
                           ),
                         ],
                       ),
@@ -712,13 +716,15 @@ class _EventSheet extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],
-      child: FormStack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Wrap(
             spacing: Space.s,
             runSpacing: Space.xs,
             children: [EventKindPill(e.kind), if (e.urgent) const UrgentPill()],
           ),
+          const SizedBox(height: Space.m),
           DetailBox(
             rows: [
               DetailFact(

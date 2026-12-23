@@ -123,20 +123,23 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
       isFocused: open,
       isEmpty: current == null,
       decoration: InputDecoration(
-        labelText: widget.dense ? null : widget.label,
+        label: widget.dense ? null : FieldLabel(widget.label),
         errorText: widget.field.errorText,
         prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 20),
-        suffixIcon: AnimatedRotation(
-          turns: open ? .5 : 0,
-          duration: const Duration(milliseconds: 200),
-          child: const Icon(AppIcons.caretUpDown, size: 18),
+        suffixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 1.5),
+          child: AnimatedRotation(
+            turns: open ? .5 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const Icon(AppIcons.caretUpDown, size: 18),
+          ),
         ),
         contentPadding: widget.dense
             ? const EdgeInsets.fromLTRB(13, 11, 13, 11)
             : null,
       ),
       child: current == null
-          ? const SizedBox(height: 21)
+          ? const Padding(padding: EdgeInsets.only(top: 21))
           : Row(
               children: [
                 if (current.leading != null) ...[
@@ -147,7 +150,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                   const SizedBox(width: Space.s),
                 ],
                 // As tall as an empty field, so that they line up.
-                const SizedBox(height: 21),
+                const Padding(padding: EdgeInsets.only(top: 21)),
                 Expanded(
                   child: Text(
                     isolate(current.label),

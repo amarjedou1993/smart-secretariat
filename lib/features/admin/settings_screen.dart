@@ -458,7 +458,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       controller: _fr,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        labelText: l.ministryFrLabel,
+                        label: FieldLabel(l.ministryFrLabel),
                         errorText: frMissing ? l.errMinistryName : null,
                       ),
                     ),
@@ -467,7 +467,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onChanged: (_) => setState(() {}),
                       textDirection: TextDirection.rtl,
                       decoration: InputDecoration(
-                        labelText: l.ministryArLabel,
+                        label: FieldLabel(l.ministryArLabel),
                         errorText: arMissing ? l.errMinistryName : null,
                       ),
                     ),
