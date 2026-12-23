@@ -151,7 +151,7 @@ export function DelegationBox({ members }: { members?: Delegate[] | null }) {
     <FactBox title={t('delegation')} count={members.length}>
       <ul>
         {members.map((m, i) => (
-          <li key={i} className="companion">
+          <li key={i} className="delegate-row">
             <bdi>{m.name}</bdi>
             {m.title && <small dir="auto">{m.title}</small>}
           </li>

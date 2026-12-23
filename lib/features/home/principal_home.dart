@@ -1081,7 +1081,6 @@ class _TodaySection extends ConsumerWidget {
         tone: BoxTone.agenda,
         icon: AppIconsFill.calendarBlank,
         title: l.homeToday,
-        count: entries.where((e) => e.$2.isAfter(now)).length,
         action: l.seeAll,
         onAction: () => context.go('/agenda'),
       ),
@@ -1239,7 +1238,7 @@ class TimelineRow extends StatelessWidget {
 class _Heading extends StatelessWidget {
   const _Heading({
     required this.title,
-    required this.count,
+    this.count = 0,
     required this.tone,
     required this.icon,
     this.action,

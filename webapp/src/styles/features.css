@@ -192,8 +192,8 @@
 .field-hint { color: var(--muted); font-size: 0.875rem; padding: 0 16px; }
 .companion { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
 .with-n { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 600; color: var(--muted); }
-.companion { display: grid; gap: 2px; }
-.companion small { color: var(--muted); font-size: 0.8125rem; }
+.delegate-row { display: grid; gap: 2px; }
+.delegate-row small { color: var(--muted); font-size: 0.8125rem; }
 .dlg-body > .visitor-photo + .chips { justify-content: center; }
 .delegation { text-align: start; }
 .delegation h4 { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9375rem; font-weight: 600; margin-block-end: 8px; }
@@ -211,3 +211,4 @@
 .rank .visitor-photo { width: 56px; height: 56px; }
 .rank .visitor-photo i { position: absolute; inset-block-end: -4px; inset-inline-end: -4px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--card); display: grid; place-items: center; background: var(--inner-high); color: var(--text); font: 700 0.8125rem/1 inherit; font-style: normal; }
 .focus-card .rank .visitor-photo i { background: var(--tint-fill); color: var(--on-fill); }
+.with-top h2 > i { flex: none; }

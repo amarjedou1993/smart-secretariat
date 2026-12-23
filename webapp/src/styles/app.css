@@ -228,7 +228,7 @@ dialog:has(.menu-tiles) { background: var(--page); }
 .square { width: 28px; height: 28px; border-radius: 9px; background: var(--fill); color: var(--on-fill); display: grid; place-items: center; flex: none; }
 .square svg { width: 60%; height: 60%; }
 .box-head .end { margin-inline-start: auto; }
-.box-head .link.end { margin-inline-end: -8px; margin-block: -4px; }
+.box-head .link.end { white-space: nowrap; margin-inline-end: -8px; margin-block: -4px; }
 
 /* On its own on the page or in a window, a small white card; in a box, a flat
    line (layers.css). */
@@ -747,6 +747,8 @@ a.figure-tile:active { transform: scale(0.985); }
   .visitor, [dir='rtl'] .visitor { padding: 14px 8px 14px 12px; gap: 0 11px; }
   .rank::after { content: ''; position: absolute; width: 48px; height: 48px; margin: -4px; }
   .who h3 { font-size: 1.0625rem; }
+}
+@media (max-width: 1279px) {
   .drag-hint { display: none; }
   .drag-hint + .count { margin-inline-start: auto !important; }
 }
