@@ -13,24 +13,28 @@ import 'segmented.dart';
 /// « Ministre | Secrétaire général »: which office the screens show. Only
 /// for those who work for both (super-admin, reception); hidden otherwise.
 class OfficeSwitch extends ConsumerWidget {
-  const OfficeSwitch({super.key, this.label});
+  const OfficeSwitch({super.key, this.label, this.height});
+  final double? height;
 
   /// A caption above, such as « Pour qui ? » in the visitor form.
   final String? label;
 
+  /// Members of staff work for neither office's desk: nothing to switch.
+  static bool shows(WidgetRef ref) {
+    final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
+    return role != null &&
+        role.office == null &&
+        role.canReceiveVisitors &&
+        ref.watch(moduleOnProvider(AppModule.sgOffice));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
-    // Members of staff work for neither office's desk: nothing to switch.
-    if (role == null || role.office != null || !role.canReceiveVisitors) {
-      return const SizedBox.shrink();
-    }
-    if (!ref.watch(moduleOnProvider(AppModule.sgOffice))) {
-      return const SizedBox.shrink();
-    }
+    if (!shows(ref)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final office = ref.watch(officeProvider);
     final pill = Segmented<Office>(
+      height: height,
       value: office,
       segments: [
         Segment(Office.minister, l.officeMinister),

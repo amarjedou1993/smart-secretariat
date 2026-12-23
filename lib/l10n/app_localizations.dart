@@ -347,6 +347,12 @@ abstract class AppLocalizations {
   /// **'Aucune'**
   String get noneOption;
 
+  /// No description provided for @nobodyOption.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne en particulier'**
+  String get nobodyOption;
+
   /// No description provided for @choosePhoto.
   ///
   /// In fr, this message translates to:
@@ -3304,6 +3310,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Réglages enregistrés'**
   String get settingsSaved;
+
+  /// No description provided for @errEndAfterStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fin doit venir après le début.'**
+  String get errEndAfterStart;
 
   /// No description provided for @errMinistryName.
   ///

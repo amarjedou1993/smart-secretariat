@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/modal.dart';
 import '../../app/admin.dart';
 import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
@@ -114,8 +115,12 @@ class AdminOverview extends ConsumerWidget {
                 : Column(
                     children: [
                       for (var i = 0; i < audit.length && i < 6; i++) ...[
-                        if (i > 0) Divider(height: 1, color: Palette.border),
-                        AuditRow(entry: audit[i]),
+                        Hairline(
+                          shown: i > 0,
+                          indent: 0,
+                          endIndent: 0,
+                          child: AuditRow(entry: audit[i]),
+                        ),
                       ],
                     ],
                   ),
@@ -167,8 +172,12 @@ class AdminOverview extends ConsumerWidget {
                 : Column(
                     children: [
                       for (var i = 0; i < shown.length; i++) ...[
-                        if (i > 0) Divider(height: 1, color: Palette.border),
-                        _DeviceRow(device: shown[i], now: now),
+                        Hairline(
+                          shown: i > 0,
+                          indent: 0,
+                          endIndent: 0,
+                          child: _DeviceRow(device: shown[i], now: now),
+                        ),
                       ],
                     ],
                   ),
@@ -244,7 +253,10 @@ class _DeviceRow extends StatelessWidget {
     return Semantics(
       container: true,
       child: Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 8.5),
+        padding: EdgeInsets.only(
+          top: 10,
+          bottom: isRoomyScreen(context) ? 8.5 : 8.9 - arabicAir(context, .6),
+        ),
         child: Row(
           children: [
             Container(
@@ -262,13 +274,16 @@ class _DeviceRow extends StatelessWidget {
                 children: [
                   Text(
                     device.name,
-                    style: text.titleMedium?.copyWith(fontSize: 14),
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 14,
+                      height: 1.45,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     status,
-                    style: text.bodySmall,
+                    style: text.bodySmall?.copyWith(height: 1.45),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

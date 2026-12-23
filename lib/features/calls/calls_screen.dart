@@ -105,7 +105,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: sectionGap(context, Space.l)),
+              SizedBox(height: sectionGap(context)),
             ],
             BoxSection(
               rows: true,
@@ -228,7 +228,7 @@ class _CallRow extends ConsumerWidget {
                   maxLines: 2,
                   style: TextStyle(
                     fontSize: 15,
-                    height: 1.45,
+                    height: readLine(context),
                     fontWeight: FontWeight.w600,
                     color: missed ? Palette.alert : Palette.text,
                   ),
@@ -239,11 +239,11 @@ class _CallRow extends ConsumerWidget {
                     const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
                     Flexible(
                       child: Text(
-                        [
+                        facts([
                           kind,
                           '${dayHeading(context, l, c.createdAt, ref.read(clockProvider)())} ${hm(context, c.createdAt)}',
                           if (talked != null) clockOf(talked),
-                        ].map(isolate).join(' · '),
+                        ]),
                         maxLines: 2,
                         style: text.bodySmall,
                       ),

@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import { BuildingsIcon, CaretRightIcon, PencilSimpleIcon, PhoneIcon, PlusIcon, XIcon } from '../ui/icons';
 import { useState } from 'react';
 import { useOrgans } from '../app/data';
@@ -119,7 +120,7 @@ export function OrganCard({ organ: o, onOpen }: { organ: Organ; onOpen: () => vo
       </span>
       <span>
         <b>{pick(o.nameFr, o.nameAr)}</b>
-        <small dir="auto">{[o.headName, o.headTitle].filter(Boolean).join(' · ')}</small>
+        <small dir="auto">{facts([o.headName, o.headTitle])}</small>
         <small>{t('organPeople', { count: peopleOf(o).length })}</small>
       </span>
       <CaretRightIcon size={18} className="flip" aria-hidden />

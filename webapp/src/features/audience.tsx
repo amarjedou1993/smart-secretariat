@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import {
   CalendarBlankIcon,
   CalendarCheckIcon,
@@ -235,9 +236,7 @@ export function TimeDialog({
         <p>
           <b style={{ fontWeight: 600 }}>{r.fromName}</b>
           <br />
-          <span className="muted">
-            {r.subject} · {t('minutesShort', { count: r.minutes })}
-          </span>
+          <span className="muted">{facts([r.subject, t('minutesShort', { count: r.minutes })])}</span>
         </p>
         {wished.length > 0 && (
           <Chips

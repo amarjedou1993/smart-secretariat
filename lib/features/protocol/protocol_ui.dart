@@ -58,53 +58,50 @@ String? hijriTodayText(BuildContext context, WidgetRef ref) {
   return hijriLabel(h, ar: isArabic(context));
 }
 
-/// Hijri date and the protocol dates of [day], on one quiet line.
-class ProtocolDayStrip extends ConsumerWidget {
-  const ProtocolDayStrip({super.key, required this.day});
+/// « 12 Rajab 1448 », the Hijri date of a day.
+class HijriLine extends ConsumerWidget {
+  const HijriLine({super.key, required this.day});
   final DateTime day;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final h = ref.watch(hijriOfDayProvider(day));
     if (h == null) return const SizedBox.shrink();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(AppIcons.moonStars, size: 16, color: Palette.muted),
+        const SizedBox(width: Space.s),
+        Flexible(
+          child: Text(
+            hijriLabel(h, ar: isArabic(context)),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontSize: 14, color: Palette.muted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The holidays and ceremonies of a day.
+class ProtocolEvents extends ConsumerWidget {
+  const ProtocolEvents({super.key, required this.day});
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final ar = isArabic(context);
-    final events = ref.watch(protocolOfDayProvider(day));
-    final prayer = ref.watch(prayerOfDayProvider(day));
-    final text = Theme.of(context).textTheme;
     return Wrap(
       spacing: Space.s,
       runSpacing: Space.s,
-      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.moonStars, size: 16, color: Palette.muted),
-            const SizedBox(width: Space.s),
-            Flexible(
-              child: Text(
-                hijriLabel(h, ar: ar),
-                style: text.bodyMedium?.copyWith(
-                  fontSize: 14,
-                  color: Palette.muted,
-                ),
-              ),
-            ),
-          ],
-        ),
-        for (final e in events)
+        for (final e in ref.watch(protocolOfDayProvider(day)))
           Pill(
             label: protocolTitle(l, e.day, ar),
             icon: protocolIcon(e.day.kind),
             color: protocolColor(e.day.kind),
-          ),
-        if (prayer != null)
-          Pill(
-            label:
-                '${l.fridayPrayer} · ${hmRange(context, prayer.start, prayer.end)}',
-            icon: AppIcons.mosque,
-            color: Palette.muted,
           ),
       ],
     );
@@ -452,10 +449,7 @@ class DelegationList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: Space.xs),
             child: Text(
-              [
-                isolate(m.name),
-                if (m.title != null) isolate(m.title!),
-              ].map(isolate).join(' · '),
+              facts([m.name, m.title]),
               textAlign: TextAlign.center,
               style: text.bodyMedium,
             ),
@@ -627,7 +621,9 @@ class _ProtocolCalendarScreenState
                 Align(alignment: AlignmentDirectional.centerStart, child: add),
               ],
               Padding(
-                padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
+                padding: EdgeInsets.only(
+                  top: isPhoneWidth(context) ? 14 : 22.1,
+                ),
               ),
               Bleed(
                 vertical: Space.xs,
@@ -705,7 +701,12 @@ class _ProtocolRow extends ConsumerWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+            padding: EdgeInsets.fromLTRB(
+              15,
+              14,
+              15,
+              14 - arabicWide(context, .9, .6),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 14,
@@ -734,7 +735,7 @@ class _ProtocolRow extends ConsumerWidget {
                       Text(when, style: text.bodySmall),
                       const SizedBox(height: Space.s),
                       Wrap(
-                        spacing: Space.s,
+                        spacing: 6,
                         runSpacing: 6,
                         children: [
                           Pill(

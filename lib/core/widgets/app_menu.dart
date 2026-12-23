@@ -170,7 +170,7 @@ class _MenuBox extends StatelessWidget {
     final up = below < guess + 8 && above > below;
     final right = at.center.dx > size.width / 2;
     final width = math.min(_width(context, items), size.width - 2 * _margin);
-    final left = (right ? at.right - width : at.left).clamp(
+    final left = (right ? at.right - 2 - width : at.left).clamp(
       _margin,
       math.max(_margin, size.width - _margin - width),
     );
@@ -187,7 +187,7 @@ class _MenuBox extends StatelessWidget {
           side: BorderSide(color: Palette.edge),
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: Space.s),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,7 +203,7 @@ class _MenuBox extends StatelessWidget {
                     endIndent: 22,
                   ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 9),
                   child: _MenuLine(
                     item: item,
                     focus: i == 0 ? state._first : null,
@@ -225,7 +225,7 @@ class _MenuBox extends StatelessWidget {
         Positioned(
           left: left.toDouble(),
           width: width,
-          top: up ? null : at.bottom + 8,
+          top: up ? null : at.bottom + 5.5,
           bottom: up ? size.height - at.top + 8 : null,
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -333,7 +333,7 @@ class _MenuLine extends StatelessWidget {
                         ? Icon(AppIcons.check, size: 16, color: Palette.text)
                         : null,
                   ),
-                  const SizedBox(width: Space.sm),
+                  const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
                 ],
                 if (item.icon != null) ...[
                   Icon(item.icon, size: 20, color: ink),

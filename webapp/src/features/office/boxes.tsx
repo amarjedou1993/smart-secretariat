@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../../app/clock';
@@ -161,7 +162,7 @@ function Line({
           <b className="clip" dir="auto">
             {title}
           </b>
-          <small className={`clip ${late ? 'late' : ''}`}>{detail.filter(Boolean).join(' · ')}</small>
+          <small className={`clip ${late ? 'late' : ''}`}>{facts(detail)}</small>
         </span>
       </button>
       {children}
@@ -252,7 +253,7 @@ function WaitingBox() {
               >
                 <Button
                   kind="outline"
-                  aria-label={`${t('admit')} · ${v.visitorName}`}
+                  aria-label={facts([t('admit'), v.visitorName])}
                   onClick={() => void act(() => api.admit(v))}
                 >
                   {t('admit')}

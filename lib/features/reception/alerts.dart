@@ -1550,7 +1550,7 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
           textAlign: TextAlign.center,
           style: text.headlineLarge?.copyWith(
             fontSize: low ? 21 : 30,
-            height: 1.2,
+            height: headLine(context, 1.2),
             letterSpacing: -.5,
             fontWeight: FontWeight.w700,
           ),

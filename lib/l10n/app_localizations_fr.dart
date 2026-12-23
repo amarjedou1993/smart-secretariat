@@ -154,6 +154,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noneOption => 'Aucune';
 
   @override
+  String get nobodyOption => 'Personne en particulier';
+
+  @override
   String get choosePhoto => 'Choisir une photo';
 
   @override
@@ -1828,6 +1831,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSaved => 'Réglages enregistrés';
+
+  @override
+  String get errEndAfterStart => 'La fin doit venir après le début.';
 
   @override
   String get errMinistryName => 'Saisissez le nom du ministère.';

@@ -7,20 +7,36 @@ import '../../core/theme/tokens.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/widgets/app_shell.dart' show pageEndPadding;
+import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart'
-    show BoxTone, PageListView, cardDecoration, isolate;
+    show
+        BoxTone,
+        PageListView,
+        cardDecoration,
+        headLine,
+        isolate,
+        readLine,
+        smallLine;
 import '../../core/widgets/urgency.dart' show appointmentColor;
 import '../reception/reception_ui.dart';
 
 /// Monday on or before the first of [month]: where the month grid starts.
 DateTime monthGridStart(DateTime month) {
   final first = DateTime(month.year, month.month);
-  return first.subtract(Duration(days: first.weekday - 1));
+  return DateTime(first.year, first.month, 2 - first.weekday);
 }
 
-/// The month at a glance, like Apple Calendar: six rows of seven days, a
-/// few appointments per day as soft chips (short bars on phones), « + n » for the
-/// rest. A tap opens that day.
+/// The weeks a month needs: four, five or six.
+int monthWeeks(DateTime month) =>
+    ((DateTime(month.year, month.month + 1, 0).day +
+                DateTime(month.year, month.month).weekday -
+                1) /
+            7)
+        .ceil();
+
+/// The month at a glance, like Apple Calendar: its weeks, up to three
+/// appointments per day as soft chips (short bars on phones), « + n » for
+/// the rest. A tap opens that day.
 class MonthGrid extends ConsumerWidget {
   const MonthGrid({
     super.key,
@@ -29,8 +45,11 @@ class MonthGrid extends ConsumerWidget {
     required this.selected,
     required this.items,
     required this.onOpenDay,
+    this.onOpen,
   });
 
+  /// A tap on an appointment written in its day.
+  final ValueChanged<Appointment>? onOpen;
   final DateTime month;
   final DateTime today;
   final DateTime selected;
@@ -58,19 +77,16 @@ class MonthGrid extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final compact = box.maxWidth < 600;
-          // Phones: only the weeks this month needs, in a page that scrolls.
-          final weeks = !compact
-              ? 6
-              : ((DateTime(month.year, month.month + 1, 0).day +
-                            DateTime(month.year, month.month).weekday -
-                            1) /
-                        7)
-                    .ceil();
+          final weeks = monthWeeks(month);
+          DateTime at(int i) =>
+              DateTime(start.year, start.month, start.day + i);
           return Column(
             children: [
               // Weekday initials.
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.s),
+                padding: compact
+                    ? const EdgeInsets.fromLTRB(1, 14, 1, 6)
+                    : const EdgeInsets.symmetric(vertical: Space.sm),
                 child: Row(
                   children: [
                     for (var i = 0; i < 7; i++)
@@ -79,13 +95,18 @@ class MonthGrid extends ConsumerWidget {
                           DateFormat(
                             compact ? 'ccccc' : 'E',
                             locale,
-                          ).format(start.add(Duration(days: i))).toUpperCase(),
+                          ).format(at(i)).toUpperCase(),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: .8,
+                            fontSize: compact ? 12 : 11,
+                            height: compact
+                                ? readLine(context)
+                                : headLine(context, 1.4),
+                            fontWeight: compact
+                                ? FontWeight.w600
+                                : FontWeight.w700,
+                            letterSpacing: compact || locale == 'ar' ? 0 : 1.1,
                             color: Palette.muted,
                           ),
                         ),
@@ -93,76 +114,47 @@ class MonthGrid extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (!compact) Divider(height: 1, color: Palette.line),
-              _MonthRows(
-                compact: compact,
-                height: weeks * 56,
-                child: Column(
-                  children: [
-                    for (var w = 0; w < weeks; w++)
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var d = 0; d < 7; d++)
-                              Expanded(
-                                child: _DayCell(
-                                  day: start.add(Duration(days: w * 7 + d)),
-                                  inMonth:
-                                      start
-                                          .add(Duration(days: w * 7 + d))
-                                          .month ==
-                                      month.month,
-                                  isToday:
-                                      start.add(Duration(days: w * 7 + d)) ==
-                                      today,
-                                  isSelected:
-                                      start.add(Duration(days: w * 7 + d)) ==
-                                      selected,
-                                  items:
-                                      byDay[start.add(
-                                        Duration(days: w * 7 + d),
-                                      )] ??
-                                      const [],
-                                  categories: categories,
-                                  compact: compact,
-                                  lastColumn: d == 6,
-                                  lastRow: w == weeks - 1,
-                                  onTap: () => onOpenDay(
-                                    start.add(Duration(days: w * 7 + d)),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+              for (var w = 0; w < weeks; w++)
+                _week(context, [
+                  for (var d = 0; d < 7; d++)
+                    Expanded(
+                      child: _DayCell(
+                        day: at(w * 7 + d),
+                        inMonth: at(w * 7 + d).month == month.month,
+                        isToday: at(w * 7 + d) == today,
+                        isSelected: at(w * 7 + d) == selected,
+                        items: byDay[at(w * 7 + d)] ?? const [],
+                        categories: categories,
+                        compact: compact,
+                        lastColumn: d == 6,
+                        lastRow: w == weeks - 1,
+                        onTap: () => onOpenDay(at(w * 7 + d)),
+                        onOpen: onOpen,
                       ),
-                  ],
-                ),
-              ),
+                    ),
+                ]),
             ],
           );
         },
       ),
     );
   }
-}
 
-/// The weeks fill the window on wide screens and have their own height on
-/// phones, where the chosen day follows below.
-class _MonthRows extends StatelessWidget {
-  const _MonthRows({
-    required this.compact,
-    required this.height,
-    required this.child,
-  });
-  final bool compact;
-  final double height;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => compact
-      ? SizedBox(height: height + Space.s, child: child)
-      : Expanded(child: child);
+  /// A phone's weeks all have one height; elsewhere a full day makes its
+  /// week taller.
+  static Widget _week(BuildContext context, List<Widget> days) {
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: days,
+    );
+    if (MediaQuery.sizeOf(context).width < 600) {
+      return SizedBox(height: 56, child: row);
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: isLowScreen(context) ? 72 : 104),
+      child: IntrinsicHeight(child: row),
+    );
+  }
 }
 
 class _DayCell extends StatelessWidget {
@@ -177,8 +169,10 @@ class _DayCell extends StatelessWidget {
     required this.lastColumn,
     required this.lastRow,
     required this.onTap,
+    this.onOpen,
   });
 
+  final ValueChanged<Appointment>? onOpen;
   final DateTime day;
   final bool inMonth;
   final bool isToday;
@@ -202,117 +196,110 @@ class _DayCell extends StatelessWidget {
           '${l.appointmentsCount(items.length)}',
       excludeSemantics: true,
       child: Material(
-        color: isSelected && !compact ? Palette.inner : Colors.transparent,
+        type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               // Phones: only a hairline between the weeks, as in Apple's
               // Calendar.
-              border: BorderDirectional(
-                end: lastColumn || compact
-                    ? BorderSide.none
-                    : BorderSide(color: Palette.line),
-                bottom: lastRow
-                    ? BorderSide.none
-                    : BorderSide(color: Palette.line),
-              ),
-            ),
-            padding: EdgeInsets.all(compact ? 4 : Space.s),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // How many chips fit under the day number.
-                final room = ((box.maxHeight - 30) / 22).floor();
-                // With a « + n » line, that line takes its own room.
-                final withMore = ((box.maxHeight - 30 - 16) / 22).floor();
-                final shown = compact
-                    ? 0
-                    : (items.length > room ? withMore : items.length).clamp(
-                        0,
-                        items.length,
-                      );
-                return Column(
-                  crossAxisAlignment: compact
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: compact ? 34 : 28,
-                      height: compact ? 34 : 28,
-                      alignment: Alignment.center,
-                      // The chosen day in a disc; today in Apple's red.
-                      decoration: isToday && (isSelected || !compact)
-                          ? BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Palette.redFill,
-                            )
-                          : isSelected && compact
-                          ? BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Palette.ink,
-                            )
-                          : null,
-                      child: Text(
-                        '${day.day}',
-                        style: TextStyle(
-                          fontSize: compact ? 16 : 13,
-                          fontWeight: isToday || isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color:
-                              (isToday && !compact) || (isSelected && compact)
-                              ? (isToday ? Palette.onRed : Palette.onInk)
-                              : isToday
-                              ? BoxTone.agenda.ink
-                              : (inMonth ? Palette.text : Palette.placeholder),
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
+              border: compact
+                  ? Border(
+                      bottom: lastRow
+                          ? BorderSide.none
+                          : BorderSide(color: Palette.line),
+                    )
+                  : BorderDirectional(
+                      top: BorderSide(color: Palette.line),
+                      end: lastColumn
+                          ? BorderSide.none
+                          : BorderSide(color: Palette.line),
                     ),
-                    if (compact && items.isNotEmpty) ...[
-                      const Padding(padding: EdgeInsets.only(top: 2)),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final a in items.take(3))
-                            Container(
-                              width: 10,
-                              height: 5,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(3),
-                                color: appointmentColor(
-                                  a,
-                                  categories[a.categoryId],
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                    if (!compact) ...[
-                      const SizedBox(height: Space.xs),
-                      for (final a in items.take(shown))
-                        _Chip(
-                          appointment: a,
-                          color: appointmentColor(a, categories[a.categoryId]),
-                        ),
-                      if (items.length > shown && shown >= 0)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 6),
-                          child: Text(
-                            '+ ${items.length - shown}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Palette.muted,
+            ),
+            padding: compact
+                ? const EdgeInsets.only(top: 6)
+                : const EdgeInsets.fromLTRB(6, 6, 6, 6),
+            child: Column(
+              crossAxisAlignment: compact
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: compact ? 34 : 30,
+                  height: compact ? 34 : 30,
+                  alignment: Alignment.center,
+                  // The chosen day in a disc; today in Apple's red.
+                  decoration: isToday && (isSelected || !compact)
+                      ? BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Palette.redFill,
+                        )
+                      : isSelected && compact
+                      ? BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Palette.ink,
+                        )
+                      : null,
+                  child: Text(
+                    '${day.day}',
+                    style: TextStyle(
+                      fontSize: compact ? 17 : 15,
+                      fontWeight: !compact
+                          ? FontWeight.w500
+                          : isToday || isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                      color: (isToday && !compact) || (isSelected && compact)
+                          ? (isToday ? Palette.onRed : Palette.onInk)
+                          : isToday
+                          ? BoxTone.agenda.ink
+                          : (inMonth ? Palette.text : Palette.placeholder),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                if (compact && items.isNotEmpty) ...[
+                  const Padding(padding: EdgeInsets.only(top: 3)),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final a in items.take(_shown))
+                        Container(
+                          width: 10,
+                          height: 5,
+                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(9),
+                            color: appointmentColor(
+                              a,
+                              categories[a.categoryId],
                             ),
                           ),
                         ),
                     ],
-                  ],
-                );
-              },
+                  ),
+                ],
+                if (!compact) ...[
+                  for (final a in items.take(_shown))
+                    _Chip(
+                      appointment: a,
+                      color: appointmentColor(a, categories[a.categoryId]),
+                      onTap: onOpen == null ? null : () => onOpen!(a),
+                    ),
+                  if (items.length > _shown)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '+ ${items.length - _shown}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: smallLine(context),
+                          color: Palette.muted,
+                        ),
+                      ),
+                    ),
+                ],
+              ],
             ),
           ),
         ),
@@ -321,43 +308,67 @@ class _DayCell extends StatelessWidget {
   }
 }
 
+/// How many appointments a day names before « + n ».
+const _shown = 3;
+
 class _Chip extends StatelessWidget {
-  const _Chip({required this.appointment, required this.color});
+  const _Chip({required this.appointment, required this.color, this.onTap});
   final Appointment appointment;
   final Color color;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 20,
-    margin: const EdgeInsets.only(bottom: 2),
-    padding: const EdgeInsets.symmetric(horizontal: 6),
-    decoration: BoxDecoration(
-      color: Palette.soft(color),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Row(
-      children: [
-        Text(
-          hm(context, appointment.start),
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: Palette.text,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+  Widget build(BuildContext context) {
+    // A phone on its side has no room for the words.
+    if (isLowScreen(context)) {
+      return Container(
+        height: 5,
+        margin: const EdgeInsets.only(top: 3),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(9),
         ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: Text(
-            isolate(appointment.visitorName),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: Palette.text),
-          ),
+      );
+    }
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(top: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(color.withValues(alpha: .11), Palette.card),
+          borderRadius: BorderRadius.circular(7),
         ),
-      ],
-    ),
-  );
+        child: Row(
+          spacing: 5,
+          children: [
+            Text(
+              hm(context, appointment.start),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.3,
+                fontWeight: FontWeight.w700,
+                color: color,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Expanded(
+              child: Text(
+                isolate(appointment.visitorName),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.3,
+                  color: Palette.text,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The year: twelve small months, the current one in red. A tap opens the
@@ -374,32 +385,31 @@ class YearGrid extends StatelessWidget {
   final ValueChanged<DateTime> onOpenMonth;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final cols = box.maxWidth >= 1000
-          ? 4
-          : box.maxWidth >= 480
-          ? 3
-          : 2;
+  Widget build(BuildContext context) => Builder(
+    builder: (context) {
+      final width = MediaQuery.sizeOf(context).width;
+      final cols = width >= 1200 ? 4 : (width >= 560 ? 3 : 2);
       return PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           for (var r = 0; r < 12; r += cols) ...[
             if (r > 0) const SizedBox(height: Space.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var c = 0; c < cols; c++) ...[
-                  if (c > 0) const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: _SmallMonth(
-                      month: DateTime(year, r + c + 1),
-                      today: today,
-                      onTap: () => onOpenMonth(DateTime(year, r + c + 1)),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var c = 0; c < cols; c++) ...[
+                    if (c > 0) const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: _SmallMonth(
+                        month: DateTime(year, r + c + 1),
+                        today: today,
+                        onTap: () => onOpenMonth(DateTime(year, r + c + 1)),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ],
         ],
@@ -437,19 +447,26 @@ class _SmallMonth extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(Space.sm),
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name[0].toUpperCase() + name.substring(1),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: current ? red : Palette.text,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 4,
+                      bottom: 8,
+                    ),
+                    child: Text(
+                      name[0].toUpperCase() + name.substring(1),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontSize: 17,
+                        height: readLine(context),
+                        fontWeight: FontWeight.w700,
+                        color: current ? red : Palette.text,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: Space.xs),
-                  for (var w = 0; w < 6; w++)
+                  for (var w = 0; w < monthWeeks(month); w++)
                     Row(
                       children: [
                         for (var d = 0; d < 7; d++)

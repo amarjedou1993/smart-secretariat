@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import {
   ArrowSquareOutIcon,
   BookOpenTextIcon,
@@ -246,7 +247,7 @@ export function SpeechUpload({ event: e, onClose }: { event: SharedEvent; onClos
           <h3 dir="auto" className="speech-for">
             {e.title}
           </h3>
-          <p className="muted small">{[dayTime(e.start), e.location].filter(Boolean).join(' · ')}</p>
+          <p className="muted small">{facts([dayTime(e.start), e.location])}</p>
         </div>
         <div>
           <button

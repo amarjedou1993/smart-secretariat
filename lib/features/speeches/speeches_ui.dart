@@ -111,7 +111,7 @@ class SpeechBox extends ConsumerWidget {
                     ],
                   ),
                   if (versions.isNotEmpty)
-                    const Padding(padding: EdgeInsets.only(top: 12)),
+                    const Padding(padding: EdgeInsets.only(top: 14)),
                   for (final (i, s) in versions.indexed)
                     Hairline(
                       shown: i > 0,
@@ -209,7 +209,7 @@ class _VersionRow extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
                         top: 2,
-                        end: 10,
+                        end: 11,
                       ),
                       child: Icon(
                         AppIcons.filePdf,
@@ -222,14 +222,18 @@ class _VersionRow extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            isolate(s.name),
-                            style: text.titleSmall?.copyWith(
-                              fontSize: 15,
-                              height: 1.4,
-                              fontWeight: current
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
+                          TrueLines(
+                            size: 15,
+                            height: 1.4,
+                            child: Text(
+                              isolate(s.name),
+                              style: text.titleSmall?.copyWith(
+                                fontSize: 15,
+                                height: 1.4,
+                                fontWeight: current
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
                             ),
                           ),
                           Text(
@@ -360,15 +364,33 @@ class _UploadState extends ConsumerState<_Upload> {
           label: _busy ? l.speechSending : l.send,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
           busy: _busy,
-          onPressed: f == null || _busy ? null : _send,
+          onPressed: _busy
+              ? null
+              : f == null
+              ? () => setState(() => _refusal ??= SpeechRefusal.notPdf)
+              : _send,
         ),
       ],
       child: FormStack(
         children: [
-          NameText(e.title ?? '', maxLines: 2, style: text.titleMedium),
-          Text(
-            facts([dayAndTime(context, e.start), e.location]),
-            style: text.bodySmall,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              NameText(
+                e.title ?? '',
+                maxLines: 2,
+                style: text.titleMedium?.copyWith(
+                  fontSize: 18,
+                  height: headLine(context, 1.2),
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: isArabic(context) ? 0 : -.36,
+                ),
+              ),
+              Text(
+                facts([dayAndTime(context, e.start), e.location]),
+                style: text.bodySmall?.copyWith(height: 1.5),
+              ),
+            ],
           ),
           Semantics(
             button: true,
@@ -376,28 +398,27 @@ class _UploadState extends ConsumerState<_Upload> {
               type: MaterialType.transparency,
               child: InkWell(
                 onTap: _busy ? null : _pick,
-                borderRadius: BorderRadius.circular(Radii.boxPhone),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.all(Space.m),
-                  decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.inner),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(19.5, 19.5, 19.5, 19.5),
+                  decoration: ShapeDecoration(
                     color: Palette.card,
-                    borderRadius: BorderRadius.circular(Radii.boxPhone),
-                    border: problem != null || f != null
-                        ? Border.all(
-                            color: problem != null
-                                ? Palette.urgent
-                                : Palette.ok,
-                            width: 1.5,
-                          )
-                        : boxEdge(),
+                    shape: DashedBox(
+                      color: problem != null
+                          ? Palette.urgent
+                          : f != null
+                          ? Palette.ok
+                          : Palette.border,
+                      dashed: f == null || problem != null,
+                    ),
                   ),
                   child: Row(
                     children: [
                       IconBadge(
                         f == null ? AppIcons.fileArrowUp : AppIcons.filePdf,
-                        size: 48,
-                        color: f == null ? null : Palette.ok,
+                        size: 52,
+                        iconSize: 24,
+                        color: f == null ? Palette.accent : Palette.ok,
                       ),
                       const SizedBox(width: Space.m),
                       Expanded(
@@ -407,14 +428,19 @@ class _UploadState extends ConsumerState<_Upload> {
                             NameText(
                               f?.name ?? l.speechPick,
                               maxLines: 2,
-                              style: text.titleSmall,
+                              style: text.titleSmall?.copyWith(
+                                fontSize: 15,
+                                height: readLine(context),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                            const SizedBox(height: Space.xs),
                             Text(
                               f == null
                                   ? l.speechPickHint(max)
                                   : fileSize(l, f.bytes.length),
-                              style: text.bodySmall,
+                              style: text.bodyMedium?.copyWith(
+                                color: Palette.muted,
+                              ),
                             ),
                           ],
                         ),
@@ -457,6 +483,37 @@ class _UploadState extends ConsumerState<_Upload> {
   }
 }
 
+/// A box with a dashed edge, where a file is dropped off; the edge is whole
+/// once the file is there.
+class DashedBox extends RoundedRectangleBorder {
+  const DashedBox({required this.color, required this.dashed})
+    : super(borderRadius: const BorderRadius.all(Radius.circular(Radii.inner)));
+  final Color color;
+  final bool dashed;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final brush = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final edge = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          rect.deflate(.75),
+          const Radius.circular(Radii.inner - .75),
+        ),
+      );
+    if (!dashed) return canvas.drawPath(edge, brush);
+    for (final line in edge.computeMetrics()) {
+      final step = line.length / (line.length / 7).round();
+      for (var at = 0.0; at < line.length; at += step) {
+        canvas.drawPath(line.extractPath(at, at + step * .6), brush);
+      }
+    }
+  }
+}
+
 // ---- Events -------------------------------------------------------------------
 
 /// One event of an office's calendar, seen by the people entrusted with it.
@@ -468,8 +525,14 @@ class EventRow extends StatelessWidget {
     this.speech,
     this.speechKnown = true,
     this.onTap,
+    this.over = false,
+    this.under = false,
   });
   final SharedEvent event;
+
+  /// Another row over or under it: the box's edge is not on that side.
+  final bool over;
+  final bool under;
   final Speech? speech;
 
   /// False for the people who may not see speeches: an event would
@@ -484,7 +547,7 @@ class EventRow extends StatelessWidget {
     final e = event;
     final hours = text.titleMedium?.copyWith(
       fontSize: 18,
-      height: isPhoneWidth(context) ? 1.45 : 1.2,
+      height: isPhoneWidth(context) ? readLine(context) : 1.2,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final length = duration(l, Duration(minutes: e.minutes));
@@ -526,7 +589,12 @@ class EventRow extends StatelessWidget {
       radius: Radii.inner,
       semanticLabel: '${hm(context, e.start)}, ${e.title}',
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+        padding: EdgeInsets.fromLTRB(
+          17,
+          over ? 14 : 15,
+          17,
+          (isPhoneWidth(context) ? 16 : 15) - (under ? 1 : 0),
+        ),
         child: LayoutBuilder(
           builder: (context, box) => isPhoneWidth(context) || box.maxWidth < 300
               // Phones: the time above, so the words keep the full width.
@@ -539,7 +607,12 @@ class EventRow extends StatelessWidget {
                         const Padding(
                           padding: EdgeInsetsDirectional.only(end: 9),
                         ),
-                        Expanded(child: Text(length, style: text.bodySmall)),
+                        Expanded(
+                          child: Seat(
+                            phone: 1.8,
+                            child: Text(length, style: text.bodySmall),
+                          ),
+                        ),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
                           child: caret,
@@ -567,9 +640,20 @@ class EventRow extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Padding(padding: EdgeInsets.only(top: 2)),
-                                Text(hm(context, e.start), style: hours),
+                                Seat(
+                                  upright: 1.4,
+                                  big: 1.5,
+                                  child: Text(
+                                    hm(context, e.start),
+                                    style: hours,
+                                  ),
+                                ),
                                 const SizedBox(height: Space.xs),
-                                Text(length, style: text.bodySmall),
+                                Seat(
+                                  upright: 1,
+                                  big: 2,
+                                  child: Text(length, style: text.bodySmall),
+                                ),
                               ],
                             ),
                           ),
@@ -587,6 +671,7 @@ class EventRow extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const Padding(padding: EdgeInsets.only(left: 14)),
                     caret,
                   ],
                 ),
@@ -599,7 +684,14 @@ class EventRow extends StatelessWidget {
 /// The hours already taken, side by side: one sees when the head of the
 /// office is free, and nothing else.
 class BusyRow extends StatelessWidget {
-  const BusyRow({super.key, required this.events});
+  const BusyRow({
+    super.key,
+    required this.events,
+    this.over = false,
+    this.under = false,
+  });
+  final bool over;
+  final bool under;
   final List<SharedEvent> events;
 
   @override
@@ -607,7 +699,7 @@ class BusyRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 5),
+      padding: EdgeInsets.fromLTRB(17, over ? 4 : 5, 17, under ? 4 : 5),
       child: Wrap(
         spacing: Space.s,
         runSpacing: Space.s,
@@ -653,14 +745,19 @@ class EventDay extends ConsumerWidget {
     final locale = Localizations.localeOf(context).languageCode;
     final date = latinDigits(DateFormat.MMMMEEEEd(locale).format(day));
     return Padding(
-      padding: EdgeInsets.fromLTRB(Space.l, first ? 0 : 22, Space.l, 10),
+      padding: EdgeInsets.fromLTRB(
+        Space.l,
+        first ? 0 : 22,
+        Space.l,
+        10 + lineDrift(context, const [(17, 1.25)]),
+      ),
       child: Text(
         DateUtils.isSameDay(day, now) ? facts([l.today, date]) : date,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
           fontSize: 17,
           fontWeight: FontWeight.w600,
-          height: 1.25,
-          letterSpacing: -.3,
+          height: headLine(context, 1.25),
+          letterSpacing: isArabic(context) ? 0 : -.3,
           color: Palette.muted,
         ),
       ),
@@ -697,7 +794,7 @@ class _EventSheet extends ConsumerWidget {
     return FormDialog(
       title: e.title ?? l.programmeBusy,
       icon: eventKindIcon(e.kind),
-      maxWidth: 520,
+      maxWidth: 560,
       actions: [
         if (edits)
           PillButton(
@@ -708,6 +805,7 @@ class _EventSheet extends ConsumerWidget {
               context,
               existing: appointmentOf(e),
               eventsFor: office,
+              instead: true,
             ),
           ),
         PillButton(

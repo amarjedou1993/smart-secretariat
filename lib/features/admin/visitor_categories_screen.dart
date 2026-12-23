@@ -80,7 +80,12 @@ class _CategoryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 18),
+        padding: EdgeInsets.fromLTRB(
+          19,
+          18 + arabicAir(context, 1.2),
+          19,
+          isPhoneWidth(context) ? 17.05 : 18 + arabicWide(context, 0, 2.1),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -97,7 +102,14 @@ class _CategoryRow extends StatelessWidget {
                         style: text.titleMedium?.copyWith(fontSize: 15),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: 7, bottom: 5),
+                        padding: EdgeInsets.only(
+                          top: 7,
+                          bottom: isPhoneWidth(context)
+                              ? 6
+                              : isRoomyScreen(context)
+                              ? 9.6
+                              : 6.8,
+                        ),
                         child: PriorityDots(value: c.priority),
                       ),
                     ],
@@ -247,7 +259,7 @@ class _EditorState extends ConsumerState<_Editor> {
           ? l.addVisitorCategory
           : l.editVisitorCategory,
       icon: AppIcons.identificationBadge,
-      maxWidth: 600,
+      maxWidth: 560,
       actions: [
         if (widget.existing != null)
           PillButton(

@@ -153,7 +153,7 @@ class SplitSelectable extends StatelessWidget {
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: on ? Palette.gold.withValues(alpha: .7) : Colors.transparent,
+          color: on ? Palette.ink : Colors.transparent,
           width: 1.5,
         ),
       ),

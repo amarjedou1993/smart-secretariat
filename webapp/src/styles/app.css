@@ -2,6 +2,29 @@
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
+
+/* ---- Scrollbars ---- */
+/* One thin rounded thumb everywhere: faint on the page, unseen in a box until
+   the pointer is over it, darker while it moves (lib/scrollbars.ts). Fingers
+   get the phone's own bar, which already comes and goes. */
+@property --bar { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  :is(html, textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .report-scroll, .calling, .stage) { --bar: transparent; transition: --bar 0.25s ease; }
+  html { --bar: color-mix(in srgb, var(--text) 18%, transparent); }
+  :is(textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .report-scroll, .calling, .stage):is(:hover, :focus-within) { --bar: color-mix(in srgb, var(--text) 22%, transparent); }
+  :is(html, textarea, .nav, .side, .dlg-body, .option-list, .pop-panel, .cal-scroll, .notices, .finder, .report-scroll, .calling, .stage)[data-scrolling] { --bar: color-mix(in srgb, var(--text) 42%, transparent); }
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+  ::-webkit-scrollbar-track { background: transparent; margin: 4px; }
+  ::-webkit-scrollbar-thumb { min-height: 40px; min-width: 40px; border: 3px solid transparent; border-radius: 99px; background: var(--bar) padding-box; }
+  ::-webkit-scrollbar-thumb:is(:hover, :active) { border-width: 2px; background-color: color-mix(in srgb, var(--text) 50%, transparent); }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+}
+/* Firefox has its own two switches. */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 32%, transparent) transparent; }
+}
+
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -62,7 +85,7 @@ svg { flex: none; }
 .brand > div:nth-child(2) { flex: 1; min-width: 0; }
 .fold { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
 .fold:hover { background: var(--inner-high); }
-.nav { flex: 1; overflow-y: auto; min-height: 0; margin-inline: -4px; padding-inline: 4px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.nav { flex: 1; overflow-y: auto; min-height: 0; margin-inline: -4px; padding-inline: 4px; }
 .nav .kicker { padding: 16px 14px 8px; font-size: max(0.6875rem, 11px); }
 .nav a, .nav button.navrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; margin-block-end: 2px; padding-inline: 14px 12px; border-radius: 12px; font-size: 0.9375rem; transition: background 0.15s; }
 .nav a:hover { background: color-mix(in srgb, var(--inner) 60%, transparent); }
@@ -448,10 +471,12 @@ html[dir='rtl'] .with-icon .input { padding-right: 44px; }
 .field-group .err { padding: 0 16px 10px; }
 
 /* A day or a time: its name, then its value on a grey pill. */
-.fcell.dated > .input { display: flex; align-items: center; min-height: 56px; padding: 9px 12px 9px 16px; }
-.fcell.dated > .input::before { content: ''; flex: 1; }
-.fcell.dated > label:not(.sr) { inset-block: 0; display: flex; align-items: center; font-size: 1rem; font-weight: 400; color: var(--text); transform: none; max-width: 36%; white-space: normal; line-height: 1.25; }
-.fcell.dated .value { flex: none; max-width: 68%; padding: 7px 13px; border-radius: var(--r-button); background: var(--quiet); font-size: 1rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+/* The value takes the room it needs, the name what is left; both open it. */
+.fcell.dated { display: flex; align-items: center; }
+.fcell.dated > .input { flex: none; width: auto; min-height: 56px; padding: 9px 12px 9px 8px; }
+.fcell.dated > .input::before { content: ''; position: absolute; inset: 0; }
+.fcell.dated > label:not(.sr) { position: static; flex: 1 1 0; min-width: 0; padding-inline-start: 16px; font-size: 1rem; font-weight: 400; color: var(--text); transform: none; white-space: normal; line-height: 1.25; }
+.fcell.dated .value { padding: 7px 13px; border-radius: var(--r-button); background: var(--quiet); font-size: 1rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .fcell.dated .value.none { color: var(--tint); }
 .fcell.dated > .clear { position: static; display: none; }
 .fcell.dated:has(> .clear) > .input { padding-inline-end: 48px; }
@@ -604,7 +629,7 @@ html[dir='rtl'] .password .input { padding-left: 50px; }
 .next-cards time { font-size: 1.75rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .next-cards .box { margin: 0; }
 .next-cards .now-card time { color: var(--agenda); }
-.next-cards b { font-size: 1.0625rem; font-weight: 600; }
+.next-cards b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }
 .next-cards small { color: var(--muted); font-size: 0.875rem; }
 .next-cards .pills { display: flex; gap: 8px; margin-block-start: 12px; }
 .figure-tile.wide { grid-column: 1 / -1; }
@@ -769,7 +794,7 @@ a.figure-tile:active { transform: scale(0.985); }
 .agenda .box { margin: 0; }
 .agenda-title { font-size: 1.25rem; font-weight: 700; }
 .cal { padding: 0; overflow: hidden; }
-.cal-scroll { max-height: calc(100dvh - 210px); min-height: 460px; overflow: auto; position: relative; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.cal-scroll { max-height: calc(100dvh - 210px); min-height: 460px; overflow: auto; position: relative; }
 .cal-days { position: sticky; inset-block-start: 0; z-index: 6; display: grid; background: var(--card); border-block-end: 1px solid var(--line); }
 .cal-days > button { display: grid; justify-items: center; gap: 4px; padding: 12px 4px 10px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .cal-days > button b { font-size: 1.25rem; font-weight: 400; color: var(--text); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
@@ -1026,8 +1051,10 @@ a.figure-tile:active { transform: scale(0.985); }
 .modules .switch-row { padding: 12px 16px; min-height: 64px; }
 .places { background: var(--card); border: 1px solid var(--box-edge); border-radius: var(--r-box); overflow: clip; }
 .places .inner { background: none; border: 0; border-radius: 0; }
-.places li + li { border-block-start: 1px solid var(--line); }
-.places li { display: flex; align-items: center; gap: 10px; padding-inline-start: 14px; min-height: 48px; }
+.places li + li::before { content: ''; position: absolute; inset-block-start: 0; inset-inline: 16px; height: 1px; background: var(--line); }
+.places { margin-block-start: 11px; }
+.places + form { margin-block-start: 12px; }
+.places li { position: relative; display: flex; align-items: center; gap: 10px; padding-inline-start: 14px; min-height: 48px; }
 .places li span { flex: 1; }
 .savebar { position: sticky; inset-block-end: 20px; z-index: 5; display: flex; align-items: center; gap: 10px; margin-block-start: var(--gap); padding: 10px 10px 10px 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--r-box); box-shadow: var(--shadow-lift); animation: rise 0.3s var(--spring); }
 [dir='rtl'] .savebar { padding: 10px 20px 10px 10px; }
@@ -1195,6 +1222,10 @@ span.call-round { pointer-events: none; }
 .invitees .person-line { min-width: 0; flex: 1; }
 .invitees .person-line b { font-size: 0.9375rem; }
 .invitees .person-line small { display: block; font-size: 0.8125rem; line-height: 1.35; }
+/* Beside the list the answer goes under the name, so that names stay whole. */
+.split > aside .invitees > li { flex-wrap: wrap; gap: 4px 10px; }
+.split > aside .invitees .person-line { flex-basis: 100%; }
+.split > aside .invitees .person-line + .pill { margin-inline-start: 52px; }
 .invitees .portrait { width: 40px; height: 40px; font-size: 0.8125rem; flex: none; }
 .decisions { display: grid; gap: 8px; margin-block-start: 10px; }
 .decisions li { display: flex; gap: 11px; padding: 13px 14px; align-items: flex-start; }

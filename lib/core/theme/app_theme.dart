@@ -29,7 +29,8 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
   final displaySpacing = lookSansTitles && !isArabic ? -.5 : null;
   // Mockups: big titles in a calm w500, section and card titles w600.
   final bigWeight = isArabic ? FontWeight.w600 : FontWeight.w500;
-  final fallback = isArabic ? const [Fonts.arabic] : null;
+  // Arabic names keep their letters on a French screen too.
+  const fallback = [Fonts.arabic];
 
   // Lining figures: old-style digits make times look like letters. Tabular
   // ones only where a column asks for them: in Inter they also widen every
@@ -233,7 +234,14 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       backgroundColor: Palette.card,
       selectedColor: Palette.ink,
       checkmarkColor: Palette.onInk,
-      side: BorderSide.none,
+      // By night a hairline, as around every white box.
+      side: sc.isDark
+          ? WidgetStateBorderSide.resolveWith(
+              (s) => s.contains(WidgetState.selected)
+                  ? BorderSide.none
+                  : BorderSide(color: Palette.boxEdge),
+            )
+          : BorderSide.none,
       shape: const StadiumBorder(),
       labelStyle: textTheme.labelMedium?.copyWith(
         color: WidgetStateColor.resolveWith(
@@ -345,42 +353,6 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
         surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
-    // Slim gold rail: always there when a list overflows, so people see
-    // there is more; it widens and brightens under the pointer.
-    scrollbarTheme: ScrollbarThemeData(
-      thumbVisibility: const WidgetStatePropertyAll(true),
-      trackVisibility: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.hovered),
-      ),
-      thickness: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.hovered) || s.contains(WidgetState.dragged)
-            ? 8
-            : 4,
-      ),
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) => lookQuiet
-            ? Palette.text.withValues(
-                alpha: s.contains(WidgetState.dragged)
-                    ? .6
-                    : s.contains(WidgetState.hovered)
-                    ? .4
-                    : .2,
-              )
-            : s.contains(WidgetState.dragged)
-            ? Palette.gold
-            : s.contains(WidgetState.hovered)
-            ? Palette.gold.withValues(alpha: .75)
-            : Palette.gold.withValues(alpha: .38),
-      ),
-      trackColor: WidgetStatePropertyAll(Palette.text.withValues(alpha: .05)),
-      trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
-      radius: const Radius.circular(999),
-      crossAxisMargin: 2,
-      mainAxisMargin: 6,
-      minThumbLength: 36,
-      interactive: true,
-    ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: Palette.gold,
       selectionColor: Palette.selected,
@@ -464,10 +436,13 @@ class CellBorder extends InputBorder {
   int get hashCode => Object.hash(borderSide, radius);
 }
 
-/// Vertical lists keep the gold rail visible (themed above); sideways chip
-/// rows only show it while they move, so they stay clean.
+/// How every page and window scrolls, with one bar for all of them: a thin
+/// rounded thumb over the content, there while the list moves, gone after.
 class AppScrollBehavior extends MaterialScrollBehavior {
-  const AppScrollBehavior();
+  const AppScrollBehavior({this.outside = false});
+
+  /// On a page the thumb runs in the margin, never over the white boxes.
+  final bool outside;
 
   /// Pages stretch past their end and spring back, on every device.
   @override
@@ -487,27 +462,45 @@ class AppScrollBehavior extends MaterialScrollBehavior {
     Widget child,
     ScrollableDetails details,
   ) {
-    final bar = super.buildScrollbar(context, child, details);
-    if (bar is! Scrollbar) return bar; // touch platforms: none
-    final phone = MediaQuery.sizeOf(context).width < 600;
-    final vertical = axisDirectionToAxis(details.direction) == Axis.vertical;
-    if (phone || !vertical) {
-      return Scrollbar(
-        controller: details.controller,
-        thumbVisibility: false,
-        child: child,
-      );
+    // Rows of chips and cards scroll sideways without a bar.
+    if (axisDirectionToAxis(details.direction) == Axis.horizontal) {
+      return child;
     }
-    // The rail gets its own lane so it never sits on top of cards.
-    return Scrollbar(
+    final touch = switch (getPlatform(context)) {
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.fuchsia => true,
+      _ => false,
+    };
+    return RawScrollbar(
       controller: details.controller,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(end: 14),
-        child: child,
-      ),
+      thumbVisibility: false,
+      interactive: !touch,
+      thickness: touch ? 3 : 6,
+      radius: const Radius.circular(99),
+      thumbColor: Palette.text.withValues(alpha: .32),
+      crossAxisMargin: outside ? -10 : 3,
+      mainAxisMargin: outside ? 3 : 10,
+      minThumbLength: 36,
+      fadeDuration: const Duration(milliseconds: 250),
+      timeToFade: const Duration(milliseconds: 700),
+      // A list inside the page keeps its own bar inside.
+      child: outside
+          ? ScrollConfiguration(
+              behavior: const AppScrollBehavior(),
+              child: child,
+            )
+          : child,
     );
   }
+
+  @override
+  bool shouldNotify(AppScrollBehavior oldDelegate) =>
+      outside != oldDelegate.outside;
 }
+
+/// The theme of an Arabic screen, whose letters are never spaced.
+bool _onArabic(TextTheme t) => t.labelLarge?.letterSpacing == 0;
 
 /// Phones: Apple's calmer sizes. Lists read at 15 and 13, buttons at 14,
 /// titles at 26 at most; tablets and desktops keep the larger set.
@@ -517,24 +510,30 @@ ThemeData phoneTheme(ThemeData base) {
   final latin = t.bodyMedium?.fontFamily == Fonts.sans;
   final title = latin ? Fonts.title : null;
   final body = latin ? Fonts.sans : null;
-  final tight = latin ? -.22 : null;
+  // Arabic screens keep their letters apart, Latin names in them too.
+  double? track(double v) => !latin
+      ? null
+      : _onArabic(t)
+      ? 0
+      : v;
+  final tight = track(-.22);
   return base.copyWith(
     textTheme: t.copyWith(
       displaySmall: t.displaySmall?.copyWith(fontSize: 26, fontFamily: title),
       headlineMedium: t.headlineMedium?.copyWith(
         fontSize: 24,
         fontFamily: title,
-        letterSpacing: latin ? -.42 : null,
+        letterSpacing: track(-.42),
       ),
       headlineSmall: t.headlineSmall?.copyWith(
         fontSize: 18,
         fontFamily: body,
-        letterSpacing: latin ? -.33 : null,
+        letterSpacing: track(-.33),
       ),
       titleLarge: t.titleLarge?.copyWith(
         fontSize: 15,
         fontFamily: body,
-        letterSpacing: latin ? -.28 : null,
+        letterSpacing: track(-.28),
       ),
       titleMedium: t.titleMedium?.copyWith(fontSize: 15, letterSpacing: tight),
       titleSmall: t.titleSmall?.copyWith(fontSize: 13, letterSpacing: tight),
@@ -549,9 +548,17 @@ ThemeData phoneTheme(ThemeData base) {
 
 /// Tablets and desktops: the smaller titles in the cut Inter draws for their
 /// size, each tracked as on the web; [factor] is the room of larger letters.
-ThemeData wideTheme(ThemeData base, {double factor = 1}) {
+ThemeData wideTheme(ThemeData given, {double factor = 1}) {
+  // A written line is taller here than on a phone, the field is not.
+  final base = given.copyWith(
+    inputDecorationTheme: given.inputDecorationTheme.copyWith(
+      contentPadding: factor == 1
+          ? const EdgeInsets.fromLTRB(13, 15, 13, 9.9)
+          : const EdgeInsets.fromLTRB(13, 13.7, 13, 8.6),
+    ),
+  );
   final t = base.textTheme;
-  if (t.bodyMedium?.fontFamily != Fonts.sans) return base;
+  if (t.bodyMedium?.fontFamily != Fonts.sans || _onArabic(t)) return base;
   final set = t.copyWith(
     displaySmall: t.displaySmall?.copyWith(letterSpacing: -.76),
     headlineSmall: t.headlineSmall?.copyWith(

@@ -18,6 +18,7 @@ import '../../core/widgets/segmented.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/split.dart';
+import '../../core/widgets/pickers.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
@@ -143,10 +144,6 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
           ),
         );
     final manage = _canManage(role);
-    final wanted = [
-      for (final f in waiting)
-        if (f.isWanted) f,
-    ];
 
     final segments = Segmented<_Tab>(
       height: 50,
@@ -168,6 +165,44 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
       onChanged: (v) => setState(() => _tab = v),
     );
 
+    // The most pressing first, each level under its own title. Groups fold
+    // away too, when their last folder is dealt with.
+    Widget byPriority(List<SignFolder> list, String name) {
+      final levels = [
+        for (final p in FolderPriority.values.reversed)
+          if (list.any((f) => f.priority == p)) p,
+      ];
+      return AnimatedItems(
+        children: [
+          for (final p in levels)
+            Column(
+              key: ValueKey('$name-group-${p.name}'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isPhoneWidth(context) && p == levels.first)
+                  const Padding(padding: EdgeInsets.only(top: 10)),
+                HeadingLine(
+                  _GroupLabel(
+                    priority: p,
+                    count: list.where((f) => f.priority == p).length,
+                  ),
+                ),
+                _FolderGrid(
+                  key: ValueKey('$name-${p.name}'),
+                  folders: [
+                    for (final f in list)
+                      if (f.priority == p) f,
+                  ],
+                  now: now,
+                ),
+                // The list leaves 14 of its own under each card.
+                Padding(padding: EdgeInsets.only(top: groupGap(context) - 14)),
+              ],
+            ),
+        ],
+      );
+    }
+
     final List<Widget> body;
     if (failedEmpty(async)) {
       body = [LoadError(onRetry: () => ref.invalidate(foldersProvider))];
@@ -185,13 +220,6 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               head: headOfHost(l, host),
               sg: host == Office.sg.hostId,
             ),
-          if (manage && wanted.isNotEmpty) ...[
-            const SizedBox(height: Space.m),
-            for (final f in wanted) ...[
-              _WantedBanner(folder: f),
-              const SizedBox(height: Space.s),
-            ],
-          ],
           Padding(
             padding: EdgeInsets.only(
               top: !isPhoneWidth(context)
@@ -210,42 +238,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                   : l.foldersEmptyDesk(headOf(l, Office.fromHost(host))),
             )
           else
-            // Groups fold away too, when their last folder is signed.
-            AnimatedItems(
-              children: [
-                for (final p in FolderPriority.values.reversed)
-                  if (waiting.any((f) => f.priority == p))
-                    Column(
-                      key: ValueKey('group-${p.name}'),
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (isPhoneWidth(context) &&
-                            p ==
-                                FolderPriority.values.reversed.firstWhere(
-                                  (x) => waiting.any((f) => f.priority == x),
-                                ))
-                          const Padding(padding: EdgeInsets.only(top: 10)),
-                        HeadingLine(
-                          _GroupLabel(
-                            priority: p,
-                            count: waiting.where((f) => f.priority == p).length,
-                          ),
-                        ),
-                        _FolderGrid(
-                          grouped: true,
-                          key: ValueKey('wait-${p.name}'),
-                          folders: [
-                            for (final f in waiting)
-                              if (f.priority == p) f,
-                          ],
-                          now: now,
-                        ),
-                        // The list leaves 14 of its own under each card.
-                        SizedBox(height: groupGap(context) - 14),
-                      ],
-                    ),
-              ],
-            ),
+            byPriority(waiting, 'wait'),
         ],
         _Tab.toHandBack => [
           if (toHandBack.isEmpty)
@@ -255,11 +248,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               message: l.foldersEmptyHandBack,
             )
           else
-            _FolderGrid(
-              key: const ValueKey('back'),
-              folders: toHandBack,
-              now: now,
-            ),
+            byPriority(toHandBack, 'back'),
         ],
         _Tab.done => [
           if (done.isEmpty)
@@ -271,22 +260,22 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
           else
             // One white box, a hairline between the letters.
             Container(
+              margin: EdgeInsets.only(top: isPhoneWidth(context) ? 10 : 0),
               decoration: cardDecoration(context),
               clipBehavior: Clip.antiAlias,
-              child: ShowMore<SignFolder>(
-                items: done,
-                builder: (context, f, i) => Column(
-                  children: [
+              child: Column(
+                children: [
+                  for (final (i, f) in done.indexed) ...[
                     if (i > 0)
                       Divider(
                         height: 1,
-                        indent: Space.m + 20 + Space.sm,
-                        endIndent: Space.m,
+                        indent: 17,
+                        endIndent: 17,
                         color: Palette.line,
                       ),
                     _DoneRow(folder: f),
                   ],
-                ),
+                ],
               ),
             ),
         ],
@@ -319,6 +308,8 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
       child: SplitPane(
         // Each tab starts on its own first folder.
         key: ValueKey(_tab),
+        // Beside a list without a heading the pane starts a little lower.
+        detailTop: _tab == _Tab.done ? Space.xl : 0,
         initial: firstShown == null
             ? null
             : SplitDetail(firstShown.id, (_) => folderPane(firstShown)),
@@ -383,14 +374,19 @@ class _DeskSummary extends StatelessWidget {
               color: accent.withValues(alpha: .12),
               border: Border.all(color: accent.withValues(alpha: .45)),
             ),
-            child: Text(
-              '${waiting.length}',
-              style: TextStyle(
-                fontFamily: Fonts.serif,
-                fontSize: 26,
-                height: 1,
-                color: Color.lerp(accent, Palette.text, .25),
-                fontFeatures: const [FontFeature.liningFigures()],
+            child: Seat(
+              upright: 2,
+              big: 1,
+              child: Text(
+                '${waiting.length}',
+                style: TextStyle(
+                  fontFamily: Fonts.serif,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w500,
+                  height: 1,
+                  color: accent,
+                  fontFeatures: const [FontFeature.liningFigures()],
+                ),
               ),
             ),
           ),
@@ -405,12 +401,11 @@ class _DeskSummary extends StatelessWidget {
                             ? l.foldersWaitingVisa(waiting.length)
                             : l.foldersWaitingCount(waiting.length))
                       : l.foldersWaitingDesk(head, waiting.length),
-                  style: text.titleLarge,
+                  style: text.titleLarge?.copyWith(height: readLine(context)),
                 ),
                 if (details.isNotEmpty) ...[
-                  const Padding(padding: EdgeInsets.only(top: 2)),
                   Text(
-                    details.map(isolate).join(' · '),
+                    facts(details),
                     style: text.bodyMedium?.copyWith(
                       color: veryUrgent > 0 || late > 0
                           ? Palette.alert
@@ -459,17 +454,9 @@ class _GroupLabel extends StatelessWidget {
 }
 
 class _FolderGrid extends ConsumerWidget {
-  const _FolderGrid({
-    super.key,
-    required this.folders,
-    required this.now,
-    this.grouped = false,
-  });
+  const _FolderGrid({super.key, required this.folders, required this.now});
   final List<SignFolder> folders;
   final DateTime now;
-
-  /// Under a priority kicker: the cards leave the priority pill out.
-  final bool grouped;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -505,15 +492,12 @@ class _FolderGrid extends ConsumerWidget {
         Widget item(int i) => SplitSelectable(
           key: ValueKey(folders[i].id),
           id: folders[i].id,
-          child: swipe(
-            folders[i],
-            FolderCard(folder: folders[i], now: now, showPriority: !grouped),
-          ),
+          child: swipe(folders[i], FolderCard(folder: folders[i], now: now)),
         );
         // One column: a signed or handed-back folder folds away.
         if (cols == 1) {
           return AnimatedItems(
-            gap: isPhoneWidth(context) ? 14 : Space.m,
+            gap: 14,
             children: [for (var i = 0; i < folders.length; i++) item(i)],
           );
         }
@@ -535,65 +519,17 @@ class _FolderGrid extends ConsumerWidget {
 /// One parapheur. Wide screens show every action; phones keep the card
 /// light (one action) and open the rest in a sheet.
 class FolderCard extends ConsumerWidget {
-  const FolderCard({
-    super.key,
-    required this.folder,
-    required this.now,
-    this.showPriority = true,
-  });
+  const FolderCard({super.key, required this.folder, required this.now});
   final SignFolder folder;
   final DateTime now;
 
-  /// False in the lists grouped by priority.
-  final bool showPriority;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final f = folder;
     final ar = isArabic(context);
     final phone = compactCards(context);
     final role = ref.watch(currentUserProvider).value?.role;
-    final host = ref.watch(hostIdProvider);
-    final forwarded = forwardedFrom(f, host);
-    final late = f.isLate(now);
-    final color = forwarded
-        ? Palette.muted
-        : f.isWaiting
-        ? folderPriorityColor(f.priority)
-        : folderStatusColor(f.status);
-    final meta = <(IconData, String, Color)>[
-      if (forwarded)
-        (
-          AppIcons.paperPlaneRight,
-          folderStatusName(l, f, viewer: host),
-          Palette.muted,
-        )
-      else if (f.isWaiting && phone && f.dueAt != null)
-        // The date it is due says enough on a small card.
-        ...const <(IconData, String, Color)>[]
-      else if (f.isWaiting)
-        (
-          AppIcons.hourglassMedium,
-          l.folderWaitingSince(waitedFor(l, now.difference(f.receivedAt))),
-          Palette.muted,
-        )
-      else
-        (
-          AppIcons.checkCircle,
-          folderStatusName(l, f, viewer: host),
-          folderStatusColor(f.status),
-        ),
-      if (f.visaed && !forwarded)
-        (AppIcons.sealCheck, l.folderVisaed, Palette.ok),
-      if (f.isWaiting && f.dueAt != null)
-        (
-          AppIcons.calendarBlank,
-          late ? l.folderOverdue : folderDue(context, l, f.dueAt!, now),
-          late ? Palette.alert : Palette.muted,
-        ),
-    ];
     return Pressable(
       onTap: () => showFolderSheet(context, f),
       semanticLabel: f.subject,
@@ -608,7 +544,12 @@ class FolderCard extends ConsumerWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 21),
+          padding: EdgeInsets.fromLTRB(
+            21,
+            21,
+            21,
+            21 - arabicWide(context, 1.4),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -627,33 +568,6 @@ class FolderCard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if ((f.isWaiting && showPriority) || f.isWanted)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 7),
-                            child: Wrap(
-                              spacing: Space.s,
-                              runSpacing: Space.xs,
-                              children: [
-                                // Under a « Très urgent » kicker the
-                                // card does not say it again.
-                                if (f.isWaiting && showPriority)
-                                  Pill(
-                                    label: folderPriorityName(l, f.priority),
-                                    color: color,
-                                    icon: folderPriorityIcon(f.priority),
-                                  ),
-                                if (f.isWanted)
-                                  Pill(
-                                    label: l.folderWanted(
-                                      headOfHost(l, f.hostId),
-                                    ),
-                                    color: Palette.gold,
-                                    icon: AppIcons.handArrowUp,
-                                    filled: true,
-                                  ),
-                              ],
-                            ),
-                          ),
                         // Its own direction: a French subject on an
                         // Arabic screen ends with "…" on the right.
                         NameText(
@@ -674,42 +588,7 @@ class FolderCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: Space.s),
-                        Wrap(
-                          spacing: 14,
-                          runSpacing: Space.xs,
-                          children: [
-                            for (final (icon, label, c) in meta)
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(icon, size: 15, color: c),
-                                  const SizedBox(width: Space.xs + 1),
-                                  Flexible(
-                                    child: Text(
-                                      label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: text.bodySmall?.copyWith(
-                                        color: c,
-                                        fontWeight: c == Palette.muted
-                                            ? null
-                                            : FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                          ],
-                        ),
-                        if (f.status == FolderStatus.returned &&
-                            f.remark != null) ...[
-                          const SizedBox(height: Space.s),
-                          _Quote(text: f.remark!),
-                        ],
-                        if (f.isWaiting && f.note != null && !phone) ...[
-                          const SizedBox(height: Space.s),
-                          _Quote(text: f.note!),
-                        ],
+                        _FolderFacts(folder: f, now: now),
                       ],
                     ),
                   ),
@@ -743,28 +622,89 @@ class FolderCard extends ConsumerWidget {
   }
 }
 
-class _Quote extends StatelessWidget {
-  const _Quote({required this.text});
-  final String text;
+/// Where a folder stands, on one line. With [due], in its own window: the
+/// path below says the rest.
+class _FolderFacts extends ConsumerWidget {
+  const _FolderFacts({
+    required this.folder,
+    required this.now,
+    this.due = false,
+  });
+  final SignFolder folder;
+  final DateTime now;
+  final bool due;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsetsDirectional.fromSTEB(
-      Space.sm,
-      Space.s,
-      Space.sm,
-      Space.s,
-    ),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(Radii.field),
-      color: Palette.inner,
-    ),
-    child: Text(
-      isolate(text),
-      style: Theme.of(context).textTheme.bodySmall
-          ?.copyWith(color: Palette.text),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final f = folder;
+    final host = ref.watch(hostIdProvider);
+    final forwarded = forwardedFrom(f, host);
+    final late = f.isLate(now);
+    final meta = <(IconData, String, Color)>[
+      if (forwarded)
+        (
+          AppIcons.paperPlaneRight,
+          folderStatusName(l, f, viewer: host),
+          Palette.muted,
+        )
+      else if (f.isWaiting && f.dueAt == null && !due)
+        // Otherwise the date it is due says enough.
+        (
+          AppIcons.hourglassMedium,
+          l.folderWaitingSince(waitedFor(l, now.difference(f.receivedAt))),
+          Palette.muted,
+        )
+      else if (!f.isWaiting)
+        (
+          f.status == FolderStatus.returned
+              ? AppIcons.arrowUUpLeft
+              : AppIcons.check,
+          folderStatusName(l, f, viewer: host),
+          f.status == FolderStatus.returned ? Palette.accent : Palette.ok,
+        ),
+      if (f.visaed && !forwarded && !due)
+        (AppIcons.sealCheck, l.folderVisaed, Palette.ok),
+      if (f.isWanted)
+        (
+          AppIcons.handArrowUp,
+          l.folderWanted(headOfHost(l, f.hostId)),
+          Palette.accent,
+        ),
+      if (f.isWaiting && f.dueAt != null)
+        (
+          AppIcons.calendarBlank,
+          late ? l.folderOverdue : folderDue(context, l, f.dueAt!, now),
+          late ? Palette.alert : Palette.muted,
+        ),
+    ];
+    return Wrap(
+      spacing: 14,
+      runSpacing: Space.xs,
+      children: [
+        for (final (icon, label, c) in meta)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: c),
+              const SizedBox(width: Space.xs + 1),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(
+                    color: c,
+                    fontWeight: c == Palette.muted ? null : FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 }
 
 /// The thumbnail of the first page, like a sheet of paper on the desk.
@@ -969,7 +909,7 @@ class FolderActions extends ConsumerWidget {
           label: l.folderHandBack,
           height: tall,
           expand: inSheet,
-          icon: const Icon(AppIcons.trayArrowDown, size: 20),
+          icon: const Icon(AppIcons.check, size: 20),
           onPressed: () {
             close();
             handBackFolder(context, ref, f);
@@ -1090,59 +1030,6 @@ Future<void> handBackFolder(
   );
 }
 
-/// Secretariat: the minister asked for this folder.
-class _WantedBanner extends ConsumerWidget {
-  const _WantedBanner({required this.folder});
-  final SignFolder folder;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: EdgeInsets.all(Space.m),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card),
-        color: Palette.card,
-        border: boxEdge(),
-      ),
-      child: Row(
-        children: [
-          IconBadge(AppIcons.handArrowUp, size: 40),
-          const SizedBox(width: Space.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l.alertFolderWanted(headOfHost(l, folder.hostId)),
-                  style: text.titleSmall,
-                ),
-                Text(
-                  folder.subject,
-                  style: text.bodySmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Space.s),
-          PillButton(
-            label: l.folderBrought,
-            height: 40,
-            icon: const Icon(AppIcons.check, size: 18),
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              ref.read(folderServiceProvider).brought(folder);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _DoneRow extends StatelessWidget {
   const _DoneRow({required this.folder});
   final SignFolder folder;
@@ -1156,11 +1043,13 @@ class _DoneRow extends StatelessWidget {
     return Pressable(
       onTap: () => showFolderSheet(context, f),
       radius: Radii.field,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.m,
-          vertical: Space.sm,
-        ),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 59),
+        // The one open in the pane beside the list.
+        color: splitSelectedId(context) == f.id
+            ? Palette.text.withValues(alpha: .05)
+            : null,
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
         child: Row(
           children: [
             Icon(
@@ -1175,23 +1064,27 @@ class _DoneRow extends StatelessWidget {
                 children: [
                   Text(
                     f.subject,
-                    style: text.titleSmall,
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 15,
+                      height: readLine(context),
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
                     '${f.fromName(isArabic(context))} · '
                     '${dayAndTime(context, f.handedBackAt ?? f.receivedAt)}',
-                    style: text.bodySmall,
+                    style: text.bodySmall?.copyWith(fontSize: 12.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
+            const SizedBox(width: Space.sm),
             Text(
               signed ? l.folderEvSigned : l.folderEvReturned,
-              style: text.bodySmall,
+              style: text.bodySmall?.copyWith(fontSize: 12.5),
             ),
           ],
         ),
@@ -1208,7 +1101,7 @@ Future<void> showFolderSheet(BuildContext context, SignFolder initial) async {
   await showDetailSheet<void>(
     context: context,
     title: AppLocalizations.of(context).folderDetailTitle,
-    maxWidth: 620,
+    maxWidth: 560,
     child: _LiveFolder(initial: initial),
   );
 }
@@ -1249,13 +1142,7 @@ class _FolderDetail extends ConsumerWidget {
     final ar = isArabic(context);
     final now = ref.watch(minuteProvider);
     final role = ref.watch(currentUserProvider).value?.role;
-    final host = ref.watch(hostIdProvider);
     final head = headOfHost(l, f.hostId);
-    final color = forwardedFrom(f, host)
-        ? Palette.muted
-        : f.isWaiting
-        ? folderPriorityColor(f.priority)
-        : folderStatusColor(f.status);
     final events = <(IconData, String, DateTime, Color)>[
       (
         AppIcons.tray,
@@ -1301,6 +1188,7 @@ class _FolderDetail extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!inDetailPane(context)) const SizedBox(height: Space.s),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1316,30 +1204,20 @@ class _FolderDetail extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: Space.s,
-                      runSpacing: Space.xs,
-                      children: [
-                        Pill(
-                          label: f.isWaiting && !forwardedFrom(f, host)
-                              ? folderPriorityName(l, f.priority)
-                              : folderStatusName(l, f, viewer: host),
-                          color: color,
-                          icon: f.isWaiting
-                              ? folderPriorityIcon(f.priority)
-                              : null,
-                        ),
-                        if (f.isLate(now))
-                          Pill(
-                            label: l.folderOverdue,
-                            color: Palette.alert,
-                            filled: true,
-                          ),
-                      ],
+                    Pill(
+                      label: folderPriorityName(l, f.priority),
+                      color: folderPriorityColor(f.priority),
+                      icon: f.priority == FolderPriority.normal
+                          ? null
+                          : folderPriorityIcon(f.priority),
                     ),
                     const Padding(padding: EdgeInsets.only(top: 14)),
                     DetailTitle(f.subject),
-                    const SizedBox(height: Space.s),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: inDetailPane(context) ? 9.2 : Space.s,
+                      ),
+                    ),
                     Text(
                       f.fromName(ar),
                       style: text.bodyMedium?.copyWith(
@@ -1347,28 +1225,9 @@ class _FolderDetail extends ConsumerWidget {
                         color: Palette.muted,
                       ),
                     ),
-                    if (f.isWaiting && f.dueAt != null) ...[
-                      Row(
-                        children: [
-                          Icon(
-                            AppIcons.calendarBlank,
-                            size: 16,
-                            color: f.isLate(now)
-                                ? Palette.alert
-                                : Palette.muted,
-                          ),
-                          const SizedBox(width: Space.xs),
-                          Expanded(
-                            child: Text(
-                              folderDue(context, l, f.dueAt!, now),
-                              style: text.bodySmall?.copyWith(
-                                color: f.isLate(now) ? Palette.alert : null,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    if (inDetailPane(context))
+                      const Padding(padding: EdgeInsets.only(top: 1.4)),
+                    _FolderFacts(folder: f, now: now, due: true),
                   ],
                 ),
               ),
@@ -1412,7 +1271,12 @@ class _Event extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
+      padding: EdgeInsets.fromLTRB(
+        17,
+        11,
+        17,
+        inDetailPane(context) && !isArabic(context) ? 12.1 : 11,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1421,13 +1285,18 @@ class _Event extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: text.bodyMedium?.copyWith(fontSize: 15, height: 1.45),
+              style: text.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: readLine(context),
+              ),
             ),
           ),
           const SizedBox(width: Space.s),
           // Beside a list the column is narrow: the time may take two lines.
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 150),
+            constraints: BoxConstraints(
+              maxWidth: 150 + arabicWide(context, 16),
+            ),
             child: Text(
               dayAndTime(context, at),
               textAlign: TextAlign.end,
@@ -1480,7 +1349,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
 
   DateTime _endOfDay(DateTime d) => DateTime(d.year, d.month, d.day, 17);
 
-  Future<void> _setDue(_Due kind) async {
+  void _setDue(_Due kind) {
     final now = ref.read(clockProvider)();
     DateTime? due;
     switch (kind) {
@@ -1495,12 +1364,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
         final toThursday = (DateTime.thursday - now.weekday) % 7;
         due = _endOfDay(now.add(Duration(days: toThursday)));
       case _Due.pick:
-        due = await pickDateTime(
-          context,
-          initial: _due ?? _endOfDay(now.add(const Duration(days: 2))),
-          first: now,
-        );
-        if (due == null) return;
+        due = _due ?? _endOfDay(now.add(const Duration(days: 2)));
     }
     setState(() {
       _dueKind = kind;
@@ -1566,7 +1430,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
     return FormDialog(
       title: widget.existing == null ? l.folderNew : l.folderEditTitle,
       icon: AppIcons.signature,
-      maxWidth: 620,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1648,7 +1512,6 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
             children: [
               TextField(
                 controller: _subject,
-                autofocus: !isPhoneWidth(context) && widget.existing == null,
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
@@ -1699,12 +1562,7 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                 (_Due.today, l.folderDueTodayChip),
                 (_Due.tomorrow, l.folderDueTomorrow),
                 (_Due.week, l.folderDueWeek),
-                (
-                  _Due.pick,
-                  _dueKind == _Due.pick && _due != null
-                      ? folderDue(context, l, _due!, now)
-                      : l.folderDuePick,
-                ),
+                (_Due.pick, l.folderDuePick),
               ])
                 Choice(
                   label: label,
@@ -1713,6 +1571,23 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
                 ),
             ],
           ),
+          if (_dueKind == _Due.pick)
+            DateTimeField(
+              label: l.folderDue,
+              value: _due,
+              dayOnly: true,
+              onTap: () async {
+                final t = await pickDueDay(
+                  context,
+                  title: l.folderDue,
+                  initial: _due!,
+                  first: now,
+                );
+                if (t == null) return;
+                // The same day keeps the hour it was given.
+                if (!DateUtils.isSameDay(t, _due)) setState(() => _due = t);
+              },
+            ),
           TextField(
             controller: _note,
             minLines: 3,
@@ -1769,14 +1644,10 @@ class MyFolders extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, f) in open.indexed) ...[
-                if (i > 0)
-                  Divider(
-                    height: 1,
-                    indent: 16,
-                    endIndent: 16,
-                    color: Palette.line,
-                  ),
-                _MyFolderRow(folder: f),
+                Hairline(
+                  shown: i > 0,
+                  child: _MyFolderRow(folder: f),
+                ),
               ],
             ],
           ),
@@ -1806,7 +1677,12 @@ class _MyFolderRow extends StatelessWidget {
       onTap: () => showFolderSheet(context, f),
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+        padding: EdgeInsets.fromLTRB(
+          15,
+          13,
+          15,
+          13 + lineDrift(context, const [(15, 1.4), (15, 1.4)]),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,

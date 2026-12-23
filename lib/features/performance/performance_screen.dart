@@ -9,7 +9,7 @@ import '../../app/performance.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
+import '../../core/widgets/modal.dart' show isPhoneWidth, isRoomyScreen;
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
@@ -126,8 +126,10 @@ class _PerfBodyState extends State<_PerfBody> {
                     padding: EdgeInsets.only(bottom: widget.bottom),
                     children: [
                       tabs[_tab].$2,
-                      const Padding(padding: EdgeInsets.only(top: 14)),
-                      note,
+                      if (_tab == 0) ...[
+                        const Padding(padding: EdgeInsets.only(top: 14)),
+                        note,
+                      ],
                     ],
                   ),
                 ),
@@ -167,7 +169,14 @@ class _PeriodPicker extends StatelessWidget {
     // The capsules are 34 high in a 48 px finger area.
     return Padding(
       padding: EdgeInsets.only(bottom: phone ? 4 : 0),
-      child: Bleed(vertical: 7, child: chips),
+      child: Bleed(
+        vertical: phone
+            ? 7
+            : isRoomyScreen(context)
+            ? 8.1
+            : 7.85,
+        child: Seat(upright: 1.2, big: 1, child: chips),
+      ),
     );
   }
 }
@@ -339,7 +348,7 @@ class _FigureTile extends StatelessWidget {
       f.label,
       style: text.titleMedium?.copyWith(
         fontSize: compact ? 14 : 18,
-        height: compact ? 1.15 : 1.2,
+        height: headLine(context, compact ? 1.15 : 1.2),
         fontWeight: FontWeight.w700,
         color: f.tone.ink,
       ),
@@ -347,7 +356,12 @@ class _FigureTile extends StatelessWidget {
     return GlassCard(
       padding: compact
           ? const EdgeInsets.fromLTRB(17, 17, 17, 15.5)
-          : const EdgeInsets.all(Space.card),
+          : EdgeInsets.fromLTRB(
+              Space.card,
+              Space.card,
+              Space.card,
+              isRoomyScreen(context) ? 21.2 : 20.3,
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -355,7 +369,7 @@ class _FigureTile extends StatelessWidget {
             children: [
               ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
               const SizedBox(width: Space.s),
-              Expanded(child: label),
+              Expanded(child: Seat(upright: 1.9, big: 1.4, child: label)),
             ],
           ),
           if (f.value == null)
@@ -371,34 +385,48 @@ class _FigureTile extends StatelessWidget {
               ),
             )
           else ...[
-            SizedBox(height: compact ? 8 : 14),
-            Text(
-              f.value!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: Theme.of(context)
-                    .textTheme
-                    .displaySmall
-                    ?.fontFamily,
-                fontSize: compact ? 30 : 38,
-                height: compact ? 1.25 : 1.1,
-                fontWeight: FontWeight.w700,
-                letterSpacing: compact ? -.75 : -.5,
-                color: Palette.text,
+            Padding(padding: EdgeInsets.only(top: compact ? 8 : 11)),
+            Seat(
+              phone: 1.6,
+              upright: .5,
+              big: 1.5,
+              child: Text(
+                f.value!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: Theme.of(context)
+                      .textTheme
+                      .displaySmall
+                      ?.fontFamily,
+                  fontSize: compact ? 30 : 38,
+                  height: 1.25,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: isArabic(context)
+                      ? -.02 * (compact ? 30 : 38) * .92
+                      : compact
+                      ? -.75
+                      : -.5,
+                  color: Palette.text,
+                ),
               ),
             ),
-            Padding(padding: EdgeInsets.only(top: compact ? 0 : 3)),
             Text(
               f.sub,
               style: text.bodySmall?.copyWith(
-                height: compact ? 1.67 : null,
+                height: compact || isArabic(context)
+                    ? smallLine(context)
+                    : 1.785,
                 color: Palette.muted,
               ),
             ),
             if (f.now != null && f.before != null) ...[
-              Padding(padding: EdgeInsets.only(top: compact ? 12 : 14)),
-              _Trend(figure: f, compact: compact),
+              Padding(padding: EdgeInsets.only(top: compact ? 12 : 10.3)),
+              Seat(
+                phone: -1.3,
+                big: 1,
+                child: _Trend(figure: f, compact: compact),
+              ),
             ],
           ],
         ],
@@ -509,7 +537,8 @@ class _WaitChartState extends State<_WaitChart> {
                 : perfDuration(l, picked.averageWait!),
           );
     final small = text.labelSmall?.copyWith(
-      fontSize: 11,
+      fontSize: 12,
+      height: readLine(context),
       letterSpacing: 0,
       fontWeight: FontWeight.w400,
       color: Palette.muted,
@@ -542,15 +571,27 @@ class _WaitChartState extends State<_WaitChart> {
               message: l.perfNoData,
             )
           : Padding(
-              padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+              padding: isPhoneWidth(context)
+                  ? const EdgeInsets.fromLTRB(17, 21, 17, 18)
+                  : const EdgeInsets.fromLTRB(21, 26, 21, 21),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l.perfWaitChartHint,
-                    style: text.bodyMedium?.copyWith(color: Palette.muted),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      8,
+                      0,
+                      8,
+                      isPhoneWidth(context) ? 10 : 11.7,
+                    ),
+                    child: Text(
+                      l.perfWaitChartHint,
+                      style: text.bodyMedium?.copyWith(
+                        fontSize: 14,
+                        color: Palette.muted,
+                      ),
+                    ),
                   ),
-                  const Padding(padding: EdgeInsets.only(top: 14)),
                   SizedBox(
                     height: height,
                     child: Row(
@@ -558,14 +599,16 @@ class _WaitChartState extends State<_WaitChart> {
                       spacing: Space.s,
                       children: [
                         SizedBox(
-                          width: 20,
+                          width: 28,
                           child: Stack(
                             clipBehavior: Clip.none,
                             children: [
                               for (var n = 0; n <= top; n += step)
                                 PositionedDirectional(
                                   end: 0,
-                                  bottom: n / top * height - 7,
+                                  bottom:
+                                      n / top * height -
+                                      (isArabic(context) ? 9 : 8),
                                   child: Text('$n', style: small),
                                 ),
                             ],
@@ -579,7 +622,7 @@ class _WaitChartState extends State<_WaitChart> {
                   ),
                   const SizedBox(height: Space.s),
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 28),
+                    padding: const EdgeInsetsDirectional.only(start: 36),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -635,36 +678,38 @@ class _WaitChartState extends State<_WaitChart> {
                     bottom: v / top * height,
                     child: Container(height: 1, color: Palette.line),
                   ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    for (final (i, d) in days.indexed)
-                      SizedBox(
-                        width: slot,
-                        child: Center(
-                          heightFactor: 1,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Motion.out,
-                            width: math.min(24, math.max(1, slot - 2)),
-                            height: d.averageWait == null
-                                ? 0
-                                : math.max(
-                                    2,
-                                    d.averageWait!.inMinutes / top * height,
-                                  ),
-                            decoration: BoxDecoration(
-                              color: _hover == null || _hover == i
-                                  ? fill
-                                  : fill.withValues(alpha: .45),
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(4),
+                Positioned.fill(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final (i, d) in days.indexed)
+                        SizedBox(
+                          width: slot,
+                          child: Center(
+                            heightFactor: 1,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Motion.out,
+                              width: math.min(24, math.max(1, slot - 2)),
+                              height: d.averageWait == null
+                                  ? 0
+                                  : math.max(
+                                      2,
+                                      d.averageWait!.inMinutes / top * height,
+                                    ),
+                              decoration: BoxDecoration(
+                                color: _hover == null || _hover == i
+                                    ? fill
+                                    : fill.withValues(alpha: .45),
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(4),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
                 if (average != null)
                   Positioned(
@@ -810,17 +855,21 @@ class _DirectorateRow extends StatelessWidget {
         Text(
           ar ? line.directorate.nameAr : line.directorate.nameFr,
           style: text.titleMedium?.copyWith(
-            fontSize: phone ? 15 : 16,
+            fontSize: 15,
+            height: headLine(context, 1.45),
             fontWeight: FontWeight.w600,
           ),
         ),
         Text(
-          [
+          facts([
             l.perfLine(line.folders, line.given, line.lateNow),
             if (line.averageDelay != null)
               l.perfLateBy(perfDuration(l, line.averageDelay!)),
-          ].map(isolate).join(' · '),
-          style: text.bodySmall?.copyWith(color: Palette.muted),
+          ]),
+          style: text.bodySmall?.copyWith(
+            height: phone ? smallLine(context) : readLine(context),
+            color: Palette.muted,
+          ),
         ),
       ],
     );
@@ -876,7 +925,10 @@ class _DirectorateRow extends StatelessWidget {
             );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 14),
+      padding: EdgeInsets.symmetric(
+        horizontal: 17,
+        vertical: isRoomyScreen(context) ? 15.6 : 14,
+      ),
       child: phone
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -134,7 +134,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
     return FormDialog(
       title: l.registerVisitor,
       icon: AppIcons.userPlus,
-      maxWidth: 620,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -175,7 +175,6 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
             ],
             TextFormField(
               controller: _name,
-              autofocus: expected.isEmpty && !isPhoneWidth(context),
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 label: FieldLabel(l.visitorNameLabel),

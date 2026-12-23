@@ -12,6 +12,7 @@ import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/pickers.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
@@ -132,6 +133,7 @@ class InstructionsScreen extends ConsumerWidget {
                       message: l.noOpenInstructions,
                     ),
                   ShowMore<Instruction>(
+                    airy: true,
                     items: items,
                     keyOf: (i) => i.id,
                     builder: (context, item, k) => GroupedItem(
@@ -456,12 +458,12 @@ class InstructionCard extends ConsumerWidget {
                 if (decider)
                   Bleed(
                     vertical: isPhoneWidth(context) ? 0 : 3,
-                    end: isPhoneWidth(context) ? 0 : 4,
+                    start: isPhoneWidth(context) ? 0 : 4,
                     child: PersonTap(
                       person: person,
                       child: GoldAvatar(
                         initials: person?.initials ?? '?',
-                        size: 40,
+                        size: isRoomyScreen(context) ? 44 : 40,
                         photo: photoProvider(person?.photoUrl),
                       ),
                     ),
@@ -470,12 +472,16 @@ class InstructionCard extends ConsumerWidget {
                   IconBadge(AppIcons.clipboardText, color: color, size: 40),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: NameText(
-                    decider ? i.toName : officeName(l, i.fromName),
-                    style: text.titleSmall?.copyWith(
-                      color: Palette.text,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                  child: Seat(
+                    upright: grouped ? 1 : 0,
+                    big: grouped ? 1.6 : 0,
+                    child: NameText(
+                      decider ? i.toName : officeName(l, i.fromName),
+                      style: text.titleSmall?.copyWith(
+                        color: Palette.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -488,16 +494,23 @@ class InstructionCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 16),
-            NameText(
-              instructionName(l, i),
-              maxLines: compact ? 2 : null,
-              style: compact
-                  ? text.titleMedium?.copyWith(
-                      fontSize: cardTitleSize(context),
-                      fontWeight: Weights.name,
-                      height: 1.35,
-                    )
-                  : text.titleLarge?.copyWith(height: 1.25),
+            Seat(
+              phone: compact ? arabicAir(context, 1.6) : 0,
+              upright: grouped && compact ? 1.6 : 0,
+              big: grouped && compact ? 2.2 : 0,
+              child: NameText(
+                instructionName(l, i),
+                maxLines: compact ? 2 : null,
+                style: compact
+                    ? text.titleMedium?.copyWith(
+                        fontSize: cardTitleSize(context),
+                        fontWeight: Weights.name,
+                        height: headLine(context, 1.35),
+                      )
+                    : text.titleLarge?.copyWith(
+                        height: headLine(context, 1.25),
+                      ),
+              ),
             ),
             if (i.details != null && !compact) ...[
               const SizedBox(height: 8),
@@ -505,11 +518,21 @@ class InstructionCard extends ConsumerWidget {
                 isolate(i.details!),
                 style: text.bodyMedium?.copyWith(
                   color: Palette.muted,
-                  height: 1.45,
+                  height: readLine(context),
                 ),
               ),
             ],
-            Padding(padding: EdgeInsets.only(top: compact ? 10 : 16)),
+            Padding(
+              padding: EdgeInsets.only(
+                top: !compact
+                    ? 16
+                    : isPhoneWidth(context)
+                    ? 10
+                    : decider
+                    ? 11.8
+                    : 10,
+              ),
+            ),
             // One quiet line of facts instead of a row of pills.
             if ((compact && !grouped) ||
                 i.dueAt != null ||
@@ -588,7 +611,9 @@ class InstructionCard extends ConsumerWidget {
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontWeight: FontWeight.w500,
+                                fontWeight: late
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
                                 color: late ? Palette.alert : Palette.text,
                               ),
                             ),
@@ -648,42 +673,53 @@ class InstructionCard extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // The state stands at the end of the line, or below a long name.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
             children: [
-              if (decider)
-                Bleed(
-                  vertical: 2,
-                  start: 2,
-                  end: 2,
-                  child: PersonTap(
-                    person: person,
-                    child: GoldAvatar(
-                      initials: person?.initials ?? '?',
-                      size: 44,
-                      photo: photoProvider(person?.photoUrl),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (decider)
+                    Bleed(
+                      vertical: 2,
+                      start: 2,
+                      end: 2,
+                      child: PersonTap(
+                        person: person,
+                        child: GoldAvatar(
+                          initials: person?.initials ?? '?',
+                          size: 44,
+                          photo: photoProvider(person?.photoUrl),
+                        ),
+                      ),
+                    )
+                  else
+                    IconBadge(AppIcons.clipboardText, color: color, size: 40),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: NameText(
+                      decider ? i.toName : officeName(l, i.fromName),
+                      style: text.titleMedium?.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                )
-              else
-                IconBadge(AppIcons.clipboardText, color: color, size: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: NameText(
-                  decider ? i.toName : officeName(l, i.fromName),
-                  style: text.titleMedium?.copyWith(
-                    fontSize: isPhoneWidth(context) ? 15 : 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                ],
               ),
+              statusPill,
             ],
           ),
-          const Padding(padding: EdgeInsets.only(top: 10)),
-          Align(alignment: AlignmentDirectional.centerStart, child: statusPill),
           const Padding(padding: EdgeInsets.only(top: 14)),
           DetailTitle(instructionName(l, i)),
           if (i.priority != InstructionPriority.normal || i.dueAt != null) ...[
-            const SizedBox(height: Space.s),
+            Padding(
+              padding: EdgeInsets.only(top: inDetailPane(context) ? 8 : 10.5),
+            ),
             Wrap(
               spacing: Space.sm,
               runSpacing: Space.xs,
@@ -708,7 +744,9 @@ class InstructionCard extends ConsumerWidget {
             VoiceList(i.recordings),
           ],
           if (i.details != null || i.progressNote != null) ...[
-            const SizedBox(height: Space.m),
+            Padding(
+              padding: EdgeInsets.only(top: isRoomyScreen(context) ? 18.6 : 16),
+            ),
             DetailBox(
               rows: [
                 if (i.details != null)
@@ -796,13 +834,13 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 16, color: color ?? Palette.muted),
-      const SizedBox(width: Space.xs),
+      Icon(icon, size: 15, color: color ?? Palette.muted),
+      const Padding(padding: EdgeInsetsDirectional.only(end: 5)),
       Flexible(
         child: Text(
           text,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
+            fontWeight: color == null ? FontWeight.w500 : FontWeight.w600,
             color: color ?? Palette.text,
           ),
         ),
@@ -842,7 +880,7 @@ class _InstructionRow extends ConsumerWidget {
     final i = instruction;
     final small = text.bodySmall?.copyWith(fontWeight: FontWeight.w600);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+      padding: EdgeInsets.fromLTRB(17, 16, 17, 16 + arabicAir(context, .6)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -894,7 +932,7 @@ class _InstructionRow extends ConsumerWidget {
                   maxLines: 2,
                   style: text.titleMedium?.copyWith(
                     fontWeight: Weights.name,
-                    height: 1.35,
+                    height: headLine(context, 1.35),
                   ),
                 ),
                 if (i.recordings.isNotEmpty ||
@@ -969,7 +1007,7 @@ Future<void> showInstructionSheet(
     context: context,
     title: AppLocalizations.of(context).instructionDetailTitle,
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.l),
+      padding: detailPadding(context).copyWith(top: Space.s),
       child: _LiveInstruction(initial: initial, decider: decider, bare: true),
     ),
   );
@@ -1090,6 +1128,7 @@ class _NoteDialogState extends State<_NoteDialog> {
   @override
   Widget build(BuildContext context) => FormDialog(
     title: widget.title,
+    maxWidth: 460,
     icon: widget.icon,
     actions: [
       PillButton(
@@ -1168,7 +1207,6 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
     final written = [
       TextField(
         controller: _title,
-        autofocus: !widget.spoken && !isPhoneWidth(context),
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
           label: FieldLabel(
@@ -1195,7 +1233,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
     return FormDialog(
       title: widget.spoken ? l.voiceInstruction : l.newInstruction,
       icon: widget.spoken ? AppIcons.microphone : AppIcons.clipboardText,
-      maxWidth: 620,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -1250,7 +1288,7 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
           if (_tried && nothing && widget.spoken)
             Near(child: _Missing(l.errVoice)),
           if (!widget.spoken) ...[...written],
-          FormLabel(l.recipients),
+          FormLabel(l.recipients, group: true),
           PeoplePick(
             people: people,
             selected: _to,
@@ -1276,12 +1314,14 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
           DateTimeField(
             label: l.dueDate,
             value: _due,
+            dayOnly: true,
             onClear: () => setState(() => _due = null),
             onTap: () async {
               final now = ref.read(clockProvider)();
-              final t = await pickDateTime(
+              final t = await pickDueDay(
                 context,
-                initial: _due ?? DateTime(now.year, now.month, now.day + 2, 12),
+                title: l.dueDate,
+                initial: _due ?? now,
                 first: now,
               );
               if (t != null) setState(() => _due = t);

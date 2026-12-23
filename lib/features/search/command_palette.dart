@@ -102,7 +102,7 @@ class SearchLauncher extends StatelessWidget {
           // On the side menu, drawn 44 high in the finger's 48.
           height: 44,
           margin: const EdgeInsets.symmetric(vertical: 2),
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 14, 0),
           decoration: BoxDecoration(
             color: Palette.card,
             border: Border.all(color: Palette.edge),
@@ -133,11 +133,10 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.symmetric(horizontal: 7, vertical: 4.5),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
       color: Palette.surfaceHigh,
       borderRadius: BorderRadius.circular(7),
-      border: Border.all(color: Palette.cardBorder),
     ),
     child: Text(
       label,
@@ -419,9 +418,9 @@ class _PaletteState extends ConsumerState<_Palette> {
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             Space.m,
-            phone ? Space.m : Space.sm,
-            phone ? Space.m : Space.sm,
-            Space.s,
+            phone ? 14 : Space.sm,
+            phone ? 14 : Space.sm,
+            phone ? 7 : Space.s,
           ),
           child: Row(
             children: [
@@ -432,7 +431,7 @@ class _PaletteState extends ConsumerState<_Palette> {
                     controller: _query,
                     hint: l.searchHint,
                     tall: true,
-                    inForm: true,
+                    trim: .5,
                     autofocus: true,
                     width: double.infinity,
                     onChanged: (_) => setState(() => _cursor = 0),
@@ -448,7 +447,7 @@ class _PaletteState extends ConsumerState<_Palette> {
           child: ListView(
             controller: _scroll,
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+            padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 20),
             children: [
               if (hits.isEmpty)
                 EmptyState(

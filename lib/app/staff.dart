@@ -253,8 +253,13 @@ class StaffService {
   );
 
   /// Accepts the time proposed by the minister: the appointment is created.
-  Future<void> confirmProposal(AudienceRequest r) =>
-      _schedule(r.copyWith(status: AudienceStatus.accepted), r.scheduledStart!);
+  /// Only the office convenes a meeting: it gets the agreed time back.
+  Future<void> confirmProposal(AudienceRequest r) => r.isMeeting
+      ? askAnotherTime(r, r.scheduledStart!, null)
+      : _schedule(
+          r.copyWith(status: AudienceStatus.accepted),
+          r.scheduledStart!,
+        );
 
   /// Asks for another time instead of the one proposed.
   Future<void> askAnotherTime(AudienceRequest r, DateTime time, String? note) =>

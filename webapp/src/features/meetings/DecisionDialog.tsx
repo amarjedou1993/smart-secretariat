@@ -60,7 +60,7 @@ export function DecisionDialog({ meeting: m, onClose }: { meeting: Meeting; onCl
           value={who}
           onChange={setWho}
           options={[
-            { value: '', label: t('webNobody') },
+            { value: '', label: t('nobodyOption') },
             ...people.map((p) => ({
               value: p.id,
               label: p.fullName,

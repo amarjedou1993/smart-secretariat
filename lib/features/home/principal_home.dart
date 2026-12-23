@@ -88,7 +88,7 @@ class PrincipalHome extends ConsumerWidget {
                       (phone
                           ? 5
                           : MediaQuery.sizeOf(context).width < 1000
-                          ? 0
+                          ? 2
                           : 4),
                 ),
               ),
@@ -181,7 +181,11 @@ class _Top extends ConsumerWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                Padding(padding: const EdgeInsets.only(top: 9)),
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.sizeOf(context).width < 1000 ? 10.7 : 7.2,
+                  ),
+                ),
                 Text(greeting, style: title?.copyWith(color: Palette.muted)),
                 Text(
                   address,
@@ -191,7 +195,7 @@ class _Top extends ConsumerWidget {
                 ),
                 Padding(
                   padding: EdgeInsets.only(
-                    top: MediaQuery.sizeOf(context).width < 1000 ? 12 : 9,
+                    top: MediaQuery.sizeOf(context).width < 1000 ? 8.6 : 9,
                   ),
                 ),
                 const MinisterAvailability(),
@@ -203,12 +207,14 @@ class _Top extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Bleed(
-                vertical: MediaQuery.sizeOf(context).width < 1000 ? 0 : 4,
+                vertical: MediaQuery.sizeOf(context).width < 1000 ? 2 : 4,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const BigScreenButton(),
-                    const Padding(padding: EdgeInsetsDirectional.only(end: 12)),
+                    const Padding(
+                      padding: EdgeInsetsDirectional.only(end: 13.5),
+                    ),
                     const HeaderTools(),
                     if (MediaQuery.sizeOf(context).width < 1000) ...[
                       const SizedBox(width: Space.s),
@@ -220,7 +226,7 @@ class _Top extends ConsumerWidget {
               // Beside the greeting's two lines, as large letters need.
               Padding(
                 padding: EdgeInsets.only(
-                  top: MediaQuery.sizeOf(context).width < 1000 ? 12 : 20,
+                  top: MediaQuery.sizeOf(context).width < 1000 ? 18 : 20,
                 ),
               ),
               const HeaderClock(showDate: false),
@@ -277,7 +283,7 @@ class HomeNowCard extends ConsumerWidget {
     final _NowData data = switch (()) {
       _ when inside.isNotEmpty => (
         l.homeInAudience,
-        inside.map((v) => v.visitorName).map(isolate).join(' · '),
+        facts(inside.map((v) => v.visitorName)),
         inside.first.organisation ??
             categoryName(
               context,
@@ -290,7 +296,7 @@ class HomeNowCard extends ConsumerWidget {
         PillButton(
           label: l.finishVisit,
           kind: PillKind.outline,
-          height: 44,
+          height: 48,
           icon: const Icon(AppIcons.check, size: 18),
           onPressed: () {
             HapticFeedback.mediumImpact();
@@ -317,7 +323,7 @@ class HomeNowCard extends ConsumerWidget {
         categoryIcon(cats[waiting.first.categoryId]),
         PillButton(
           label: l.admit,
-          height: isPhoneWidth(context) ? 44 : 48,
+          height: 48,
           icon: const Icon(AppIcons.signIn, size: 18),
           onPressed: () {
             HapticFeedback.mediumImpact();
@@ -385,7 +391,7 @@ class HomeNowCard extends ConsumerWidget {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             color: Palette.soft(accent),
           ),
           child: Icon(icon, color: accent, size: 24),
@@ -425,9 +431,13 @@ class HomeNowCard extends ConsumerWidget {
               NameText(
                 title,
                 maxLines: 2,
-                style: text.headlineSmall?.copyWith(
-                  fontSize: phone ? 17 : 22,
-                  height: 1.2,
+                style: titleTracking(
+                  context,
+                  text.headlineSmall?.copyWith(
+                    fontSize: phone ? 17 : 22,
+                    height: headLine(context, 1.2),
+                  ),
+                  -.02,
                 ),
               ),
               if (subtitle != null && subtitle.isNotEmpty) ...[
@@ -831,6 +841,7 @@ class _DecideSection extends ConsumerWidget {
                                 l.homeDecideMore(more),
                                 style: text.labelLarge?.copyWith(
                                   fontSize: 15,
+                                  height: isArabic(context) ? 1.2 : null,
                                   color: Palette.gold,
                                 ),
                               ),
@@ -979,6 +990,11 @@ class DecideRow extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final it = item;
     final phone = narrow ?? MediaQuery.sizeOf(context).width < 600;
+    final drift = lineDrift(context, [
+      (11, 1.4),
+      (phone ? 15 : 16, 1.3),
+      (13, 1.45),
+    ]);
     final handedOver = ref.watch(delegatedItemsProvider).contains(it.id);
     final action = CapsuleButton(label: it.action, onPressed: it.onAction);
     // The second way out: hand it to the secretariat.
@@ -993,20 +1009,37 @@ class DecideRow extends ConsumerWidget {
         color: handedOver ? Palette.ghost : Palette.muted,
       ),
     );
-    final meta = Text(
-      handedOver ? l.delegateDone : it.meta,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: text.bodySmall?.copyWith(
-        color: handedOver ? Palette.gold : Palette.muted,
+    final meta = Seat(
+      phone: 1,
+      upright: 1.5,
+      big: 1,
+      child: Text(
+        handedOver ? l.delegateDone : it.meta,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: text.bodySmall?.copyWith(
+          color: handedOver ? Palette.gold : Palette.muted,
+        ),
       ),
     );
     return InkWell(
       onTap: it.onOpen,
       child: Padding(
         padding: phone
-            ? const EdgeInsetsDirectional.fromSTEB(13, 14, Space.s, 12)
-            : const EdgeInsetsDirectional.fromSTEB(17, 14, 17, 14),
+            ? EdgeInsetsDirectional.fromSTEB(
+                13,
+                14,
+                Space.s,
+                12 + drift - arabicAir(context, .4),
+              )
+            : EdgeInsetsDirectional.fromSTEB(
+                17,
+                14,
+                17,
+                (stacked ? 10.5 : 14) +
+                    drift -
+                    arabicWide(context, stacked ? 2 : 1, -.25),
+              ),
         child: Row(
           crossAxisAlignment: phone || stacked
               ? CrossAxisAlignment.start
@@ -1023,20 +1056,35 @@ class DecideRow extends ConsumerWidget {
                     style: text.labelSmall?.copyWith(color: it.color),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 2.2, bottom: 4),
-                    child: NameText(
-                      it.title,
-                      maxLines: 2,
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: Weights.name,
-                        height: 1.3,
+                    padding: phone
+                        ? const EdgeInsetsDirectional.only(
+                            top: 2.2,
+                            end: 5,
+                            bottom: 2.8,
+                          )
+                        : const EdgeInsets.only(top: 3.7, bottom: 1.3),
+                    child: Seat(
+                      phone: arabicAir(context, 1.6),
+                      upright: .9,
+                      big: 1.1,
+                      child: NameText(
+                        it.title,
+                        maxLines: 2,
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: Weights.name,
+                          height: headLine(context, 1.3),
+                        ),
                       ),
                     ),
                   ),
                   meta,
                   // Always at the same place, row after row.
                   if (phone || stacked) ...[
-                    const Padding(padding: EdgeInsets.only(top: 10)),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: stacked && !phone ? 13.5 : 10,
+                      ),
+                    ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1231,7 +1279,7 @@ class TimelineRow extends StatelessWidget {
               height: 12,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: live ? Palette.gold : Palette.card,
+                color: live ? Palette.ink : Palette.card,
                 border: Border.all(
                   color: live
                       ? Palette.gold
@@ -1242,23 +1290,35 @@ class TimelineRow extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(vertical: air),
+            padding: EdgeInsets.only(
+              top: air,
+              bottom:
+                  air +
+                  lineDrift(context, [
+                    (isPhoneWidth(context) ? 15 : 16, readLine(context)),
+                    (13, readLine(context)),
+                  ]) -
+                  arabicWide(context, .7),
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // One line in every language ("09:00" wrapped in Arabic).
                 SizedBox(
                   width: 100,
-                  child: Text(
-                    hm(context, start),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: text.titleMedium?.copyWith(
-                      fontSize: isPhoneWidth(context) ? 15 : 18,
-                      height: 1.2,
-                      fontWeight: FontWeight.w400,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: past ? Palette.muted : Palette.text,
+                  child: Seat(
+                    upright: 1.3,
+                    child: Text(
+                      hm(context, start),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: text.titleMedium?.copyWith(
+                        fontSize: isPhoneWidth(context) ? 15 : 18,
+                        height: 1.2,
+                        fontWeight: FontWeight.w400,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: past ? Palette.muted : Palette.text,
+                      ),
                     ),
                   ),
                 ),

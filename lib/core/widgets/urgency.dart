@@ -6,6 +6,7 @@ import '../../features/reception/reception_ui.dart'
 import 'boxes.dart' show FormLabel;
 import '../../l10n/app_localizations.dart';
 import '../theme/app_icons.dart';
+import '../theme/scheme.dart' show BoxTone;
 import '../theme/tokens.dart';
 import 'app_shell.dart' show Pill;
 import 'segmented.dart';
@@ -89,22 +90,45 @@ String appointmentTypeName(
 Color appointmentColor(Appointment a, VisitorCategory? c) =>
     a.kind.isVisit ? categoryColor(c) : eventKindColor(a.kind);
 
+/// The same colour as a plain surface, without letters on it: a stripe.
+Color appointmentFill(Appointment a, VisitorCategory? c) =>
+    !a.kind.isVisit && a.kind != EventKind.visit
+    ? BoxTone.progress.fill
+    : switch (a.kind.isVisit ? c?.alert : null) {
+        AlertStyle.special => BoxTone.people.fill,
+        AlertStyle.priority => BoxTone.instructions.fill,
+        _ => BoxTone.past.fill,
+      };
+
 IconData appointmentIcon(Appointment a, VisitorCategory? c) =>
     a.kind.isVisit ? categoryIcon(c) : eventKindIcon(a.kind);
 
 class AppointmentPill extends StatelessWidget {
-  const AppointmentPill({super.key, required this.appointment, this.category});
+  const AppointmentPill({
+    super.key,
+    required this.appointment,
+    this.category,
+    this.wash = .12,
+  });
+
+  /// How strong its colour is behind the word.
+  final double wash;
   final Appointment appointment;
   final VisitorCategory? category;
 
   @override
   Widget build(BuildContext context) => appointment.kind.isVisit
-      ? CategoryPill(category: category, detail: appointment.categoryDetail)
-      : EventKindPill(appointment.kind);
+      ? CategoryPill(
+          category: category,
+          detail: appointment.categoryDetail,
+          wash: wash,
+        )
+      : EventKindPill(appointment.kind, wash: wash);
 }
 
 class EventKindPill extends StatelessWidget {
-  const EventKindPill(this.kind, {super.key});
+  const EventKindPill(this.kind, {super.key, this.wash = .12});
+  final double wash;
 
   /// Null: a meeting.
   final EventKind? kind;
@@ -116,6 +140,7 @@ class EventKindPill extends StatelessWidget {
       label: kind == null ? l.kindMeeting : eventKindName(l, kind!),
       icon: eventKindIcon(kind),
       color: eventKindColor(kind),
+      wash: wash,
     );
   }
 }

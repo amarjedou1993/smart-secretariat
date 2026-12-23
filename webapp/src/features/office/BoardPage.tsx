@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useBigScreen, useBoard, useWindowSize } from '../../app/board';
@@ -360,7 +361,7 @@ function Greeting({ onEdit }: { onEdit: () => void }) {
   return (
     <>
       <div className="board-words">
-        <p className="clip">{[longDay(now), hijri].filter(Boolean).join(' · ')}</p>
+        <p className="clip">{facts([longDay(now), hijri])}</p>
         <Shrunk>
           <h1 className="hi">
             {greeting(i18n, now)}

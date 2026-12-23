@@ -46,7 +46,7 @@ class VisitorsScreen extends ConsumerWidget {
           PillButton(
             label: l.registerVisitor,
             icon: const Icon(AppIcons.userPlus, size: 20),
-            height: 44,
+            height: 48,
             onPressed: () => showRegisterVisitor(context),
           ),
       ],
@@ -65,9 +65,17 @@ class VisitorsScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         _WithMinister(),
-                        SizedBox(height: Space.l),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: isRoomyScreen(context) ? 25.4 : 24,
+                          ),
+                        ),
                         _Received(),
-                        SizedBox(height: Space.l),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: isRoomyScreen(context) ? 25.4 : 24,
+                          ),
+                        ),
                         _Expected(),
                       ],
                     ),
@@ -373,11 +381,11 @@ class VisitCard extends ConsumerWidget {
               child: Container(
                 padding: isPhoneWidth(context)
                     ? const EdgeInsetsDirectional.fromSTEB(13, 14, 9, 14)
-                    : const EdgeInsetsDirectional.fromSTEB(
-                        Space.m,
-                        Space.m,
-                        Space.s,
-                        Space.m,
+                    : EdgeInsetsDirectional.fromSTEB(
+                        17,
+                        17,
+                        9,
+                        isRoomyScreen(context) ? 15.7 : 16.3,
                       ),
                 // Who, from where, how long. One action at most.
                 child: Column(
@@ -390,7 +398,11 @@ class VisitCard extends ConsumerWidget {
                           highlight: first,
                           photo: v.photo,
                         ),
-                        SizedBox(width: isPhoneWidth(context) ? 11 : Space.m),
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            end: isPhoneWidth(context) ? 11 : 14,
+                          ),
+                        ),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,42 +412,60 @@ class VisitCard extends ConsumerWidget {
                                 maxLines: 2,
                                 style: text.titleMedium?.copyWith(
                                   fontSize: isPhoneWidth(context) ? 15 : 18,
-                                  height: 1.2,
+                                  height: headLine(context, 1.2),
                                   fontWeight: Weights.name,
                                 ),
                               ),
-                              const Padding(padding: EdgeInsets.only(top: 3)),
-                              Text.rich(
-                                TextSpan(
-                                  text: [
-                                    if (v.organisation != null)
-                                      isolate(v.organisation!),
-                                    categoryName(
-                                      context,
-                                      category,
-                                      detail: v.categoryDetail,
-                                    ),
-                                  ].join(' · '),
-                                  children: [
-                                    if (v.delegation.isNotEmpty)
-                                      WidgetSpan(
-                                        alignment: PlaceholderAlignment.middle,
-                                        child: _Companions(v.delegation.length),
-                                      ),
-                                  ],
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: isPhoneWidth(context) ? 3 : 1.5,
                                 ),
-                                // Two lines: a long organisation
-                                // would otherwise be cut mid-word.
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall?.copyWith(
-                                  color: first ? Palette.accent : Palette.muted,
+                              ),
+                              Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  end: isRoomyScreen(context) ? 2 : 0,
+                                ),
+                                child: Text.rich(
+                                  TextSpan(
+                                    text: [
+                                      if (v.organisation != null)
+                                        isolate(v.organisation!),
+                                      categoryName(
+                                        context,
+                                        category,
+                                        detail: v.categoryDetail,
+                                      ),
+                                    ].join(' · '),
+                                    children: [
+                                      if (v.delegation.isNotEmpty)
+                                        WidgetSpan(
+                                          alignment:
+                                              PlaceholderAlignment.middle,
+                                          child: _Companions(
+                                            v.delegation.length,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  // Two lines: a long organisation
+                                  // would otherwise be cut mid-word.
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall?.copyWith(
+                                    color: first
+                                        ? Palette.accent
+                                        : Palette.muted,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            end: isPhoneWidth(context) ? 8 : 14,
+                          ),
+                        ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
@@ -463,7 +493,7 @@ class VisitCard extends ConsumerWidget {
                       ],
                     ),
                     if (first) ...[
-                      SizedBox(height: isPhoneWidth(context) ? 14 : Space.m),
+                      const Padding(padding: EdgeInsets.only(top: 14)),
                       // The next visitor: one big, thumb-sized action.
                       Row(
                         children: [
@@ -478,6 +508,8 @@ class VisitCard extends ConsumerWidget {
                               },
                             ),
                           ),
+                          if (!isPhoneWidth(context))
+                            const SizedBox(width: Space.xs),
                           menu,
                         ],
                       ),
@@ -529,7 +561,7 @@ Future<void> showVisitSheet(
 ) => showAppDialog<void>(
   context: context,
   builder: (_) => SheetFrame(
-    maxWidth: 480,
+    maxWidth: 460,
     child: Consumer(
       builder: (context, ref, _) {
         final waiting = ref.watch(waitingVisitsProvider);
@@ -581,17 +613,18 @@ class _VisitDetails extends ConsumerWidget {
     return SingleChildScrollView(
       padding: isPhoneWidth(context)
           ? detailPadding(context).copyWith(bottom: 14.5)
-          : detailPadding(context),
+          : detailPadding(context).copyWith(bottom: 25),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Padding(padding: EdgeInsets.only(top: 6)),
+          const SizedBox(height: Space.s),
           if (v.photo != null) ...[
             Center(
               child: GoldAvatar(
                 initials: '',
                 size: 96,
+                letters: 26,
                 photo: photoProvider(v.photo),
               ),
             ),
@@ -664,7 +697,9 @@ class _VisitDetails extends ConsumerWidget {
               ],
             ),
           ],
-          const Padding(padding: EdgeInsets.only(top: 26)),
+          Padding(
+            padding: EdgeInsets.only(top: isPhoneWidth(context) ? 26 : 30),
+          ),
           StackedButtons(slim: true, [
             PillButton(
               label: l.admit,
@@ -838,6 +873,8 @@ class _WithMinister extends ConsumerWidget {
         );
     final available = ref.watch(ministerAvailableProvider);
     final busy = inside.isNotEmpty;
+    final canSwitch =
+        ref.watch(currentUserProvider).value?.role.isPrincipal ?? false;
 
     return AnimatedSize(
       clipBehavior: Clip.none,
@@ -851,12 +888,7 @@ class _WithMinister extends ConsumerWidget {
         child: Stack(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                17,
-                17,
-                17,
-                busy || isPhoneWidth(context) ? 17 : 19,
-              ),
+              padding: EdgeInsets.fromLTRB(17, 17, 17, 17),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -884,13 +916,17 @@ class _WithMinister extends ConsumerWidget {
                                   inside.length > 1
                                       ? '${l.withMinister(head)} · ${inside.length}'
                                       : l.withMinister(head),
-                                  style: text.titleMedium?.copyWith(
-                                    fontSize: boxTitleSize(context),
-                                    letterSpacing: isArabic(context)
-                                        ? 0
-                                        : -.022 * boxTitleSize(context),
-                                    height: 1.25,
-                                    fontWeight: FontWeight.w700,
+                                  style: titleTracking(
+                                    context,
+                                    text.titleMedium?.copyWith(
+                                      fontSize: boxTitleSize(context),
+                                      letterSpacing: isArabic(context)
+                                          ? 0
+                                          : -.022 * boxTitleSize(context),
+                                      height: headLine(context, 1.25),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    -.02,
                                   ),
                                 ),
                               ),
@@ -898,7 +934,7 @@ class _WithMinister extends ConsumerWidget {
                           ],
                         ),
                         Bleed(
-                          vertical: isPhoneWidth(context) ? 0 : 2,
+                          vertical: isPhoneWidth(context) || !canSwitch ? 0 : 2,
                           child: const MinisterAvailability(),
                         ),
                       ],
@@ -906,18 +942,23 @@ class _WithMinister extends ConsumerWidget {
                   ),
                   // Phones: the green or red pill already says it.
                   if (busy || !isPhoneWidth(context))
-                    SizedBox(height: isPhoneWidth(context) ? Space.m : 12),
+                    SizedBox(height: isPhoneWidth(context) ? Space.m : 10),
                   if (!busy && isPhoneWidth(context))
                     const SizedBox.shrink()
                   else if (!busy)
-                    Text(
-                      available
-                          ? l.nobodyWithMinister(head)
-                          : l.ministerUnavailableLine(head),
-                      style: text.titleLarge?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: available ? Palette.muted : unavailableColor,
+                    Seat(
+                      upright: 2.5,
+                      big: 2.5,
+                      child: Text(
+                        available
+                            ? l.nobodyWithMinister(head)
+                            : l.ministerUnavailableLine(head),
+                        style: text.titleLarge?.copyWith(
+                          fontSize: 18,
+                          height: readLine(context),
+                          fontWeight: FontWeight.w500,
+                          color: available ? Palette.muted : unavailableColor,
+                        ),
                       ),
                     )
                   else
@@ -1193,7 +1234,11 @@ class _Expected extends ConsumerWidget {
       final h = d.inHours;
       final m = d.inMinutes % 60;
       return l.expectedIn(
-        h == 0 ? '$m min' : '$h h ${m.toString().padLeft(2, '0')}',
+        h == 0
+            ? l.minutesShort(m)
+            : isArabic(context)
+            ? '$h س${m == 0 ? '' : ' $m'}'
+            : '$h h ${m.toString().padLeft(2, '0')}',
       );
     }
 
@@ -1221,10 +1266,19 @@ class _Expected extends ConsumerWidget {
                           endIndent: Space.m,
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(
-                              isPhoneWidth(context) ? 17 : Space.m,
-                              i == 0 ? 14 : 13,
-                              isPhoneWidth(context) ? 17 : Space.m,
-                              i == next.length - 1 || i == 5 ? 14 : 13,
+                              17,
+                              i == 0 && isPhoneWidth(context) ? 14 : 13,
+                              17,
+                              (isPhoneWidth(context)
+                                      ? (i == 0 ? 12.2 : 13)
+                                      : (i == next.length - 1 || i == 5)
+                                      ? 13.4
+                                      : 13) +
+                                  lineDrift(context, [
+                                    (15, readLine(context)),
+                                    if (i == 0) (13, readLine(context)),
+                                  ]) -
+                                  arabicWide(context, .3),
                             ),
                             child: Row(
                               children: [
@@ -1238,7 +1292,15 @@ class _Expected extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                const SizedBox(width: Space.m),
+                                Padding(
+                                  padding: EdgeInsetsDirectional.only(
+                                    end: isPhoneWidth(context)
+                                        ? 16
+                                        : isRoomyScreen(context)
+                                        ? 11
+                                        : 13.5,
+                                  ),
+                                ),
                                 Icon(
                                   categoryIcon(categories[next[i].categoryId]),
                                   size: 18,
@@ -1306,9 +1368,9 @@ class _NoneYet extends StatelessWidget {
         ? const EdgeInsetsDirectional.fromSTEB(19, 13, 19, 13)
         : EdgeInsetsDirectional.fromSTEB(
             isPhoneWidth(context) ? 27 : 31,
-            isPhoneWidth(context) ? 21 : 26,
+            isPhoneWidth(context) ? 21 : 24.5,
             19,
-            isPhoneWidth(context) ? 21 : 26,
+            isPhoneWidth(context) ? 21 : 25.5,
           ),
     child: Row(
       spacing: 14,

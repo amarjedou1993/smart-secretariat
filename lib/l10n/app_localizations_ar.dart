@@ -156,6 +156,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noneOption => 'لا شيء';
 
   @override
+  String get nobodyOption => 'لا أحد بعينه';
+
+  @override
   String get choosePhoto => 'اختيار صورة';
 
   @override
@@ -1094,7 +1097,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get audienceDeclinedBody => 'لم يُقبل طلبك.';
 
   @override
-  String get photosToApprove => 'صور للمصادقة';
+  String get photosToApprove => 'صور في انتظار الموافقة';
 
   @override
   String get approve => 'مصادقة';
@@ -1819,6 +1822,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSaved => 'تم حفظ الإعدادات';
+
+  @override
+  String get errEndAfterStart => 'يجب أن تكون النهاية بعد البداية.';
 
   @override
   String get errMinistryName => 'أدخل اسم الوزارة.';
@@ -3729,7 +3735,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get adminRecentActivity => 'آخر النشاطات';
+  String get adminRecentActivity => 'النشاط الأخير';
 
   @override
   String get adminFullJournal => 'السجل الكامل';

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/scheduler.dart';
@@ -9,7 +10,6 @@ import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth, isRoomyScreen;
 import 'boxes.dart';
-import 'split.dart' show inDetailPane;
 export 'boxes.dart';
 export 'segmented.dart';
 export 'focus_halo.dart';
@@ -21,12 +21,16 @@ class GoldAvatar extends StatelessWidget {
     super.key,
     required this.initials,
     this.size = 48,
+    this.letters = 13,
     this.photo,
     this.semanticLabel,
   });
 
   final String initials;
   final double size;
+
+  /// Of the initials: the same on every portrait of a list.
+  final double letters;
   final ImageProvider? photo;
   final String? semanticLabel;
 
@@ -57,7 +61,7 @@ class GoldAvatar extends StatelessWidget {
                       initials,
                       style: TextStyle(
                         fontFamily: Fonts.sans,
-                        fontSize: size * .32,
+                        fontSize: letters,
                         fontWeight: FontWeight.w700,
                         color: BoxTone.onFill,
                       ),
@@ -157,7 +161,7 @@ class _PillButtonState extends State<PillButton> {
     // across its whole foot, keeps 52.
     // A big tablet draws them a little taller.
     final height = expand
-        ? this.height
+        ? (isRoomyScreen(context) && this.height == 48 ? 50.0 : this.height)
         : isRoomyScreen(context) && this.height >= 44
         ? 50.0
         : this.height == 52
@@ -218,7 +222,11 @@ class _PillButtonState extends State<PillButton> {
     final child = icon == null
         ? FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1, softWrap: false),
+            child: Seat(
+              upright: height < 40 ? 1.4 : .6,
+              big: 1,
+              child: Text(label, maxLines: 1, softWrap: false),
+            ),
           )
         : FittedBox(
             fit: BoxFit.scaleDown,
@@ -231,7 +239,11 @@ class _PillButtonState extends State<PillButton> {
                   final other => other,
                 },
                 const SizedBox(width: 8),
-                Text(label, maxLines: 1, softWrap: false),
+                Seat(
+                  upright: height < 40 ? 1.4 : .6,
+                  big: 1,
+                  child: Text(label, maxLines: 1, softWrap: false),
+                ),
               ],
             ),
           );
@@ -719,6 +731,28 @@ class PersonPortrait extends StatelessWidget {
   }
 }
 
+/// The line of running text, and of a heading that is [latin] in French:
+/// Arabic letters stand taller, as on the web.
+double readLine(BuildContext context) => isArabic(context) ? 1.6 : 1.45;
+double headLine(BuildContext context, double latin) =>
+    isArabic(context) ? 1.45 : latin;
+
+/// The line of small words (13) that share their line with the larger text
+/// around them, as under a figure.
+double smallLine(BuildContext context) => isArabic(context) ? 1.846 : 1.67;
+
+/// The little more a row takes on a phone in Arabic, [more] pixels of it.
+double arabicAir(BuildContext context, double more) =>
+    isArabic(context) && isPhoneWidth(context) ? more : 0;
+
+/// The same on big screens, and [upright] pixels on an upright tablet.
+double arabicWide(BuildContext context, double big, [double upright = 0]) =>
+    !isArabic(context) || isPhoneWidth(context)
+    ? 0
+    : MediaQuery.sizeOf(context).width >= 1000
+    ? big
+    : upright;
+
 /// The interface is in Arabic.
 bool isArabic(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar';
@@ -732,11 +766,13 @@ String isolate(String s) => s.isEmpty ? s : '\u2068$s\u2069';
 /// Facts joined by « · », each in its own direction: an Arabic category
 /// beside a French department name, or a Latin name beside « 24 د », keeps
 /// its order in both interfaces.
-String facts(Iterable<String?> parts) => parts
-    .whereType<String>()
-    .where((s) => s.isNotEmpty)
-    .map(isolate)
-    .join(' · ');
+String facts(Iterable<String?> parts) {
+  final list = [...parts.whereType<String>().where((s) => s.isNotEmpty)];
+  final mixed = list.any(_arabic.hasMatch) && list.any(_latin.hasMatch);
+  return (mixed ? list.map(isolate) : list).join(' · ');
+}
+
+final _latin = RegExp('[A-Za-z\u00C0-\u024F]');
 
 final _arabic = RegExp(
   r'[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
@@ -757,11 +793,118 @@ TextStyle? titleTracking(BuildContext context, TextStyle? s, double em) {
       : s.copyWith(letterSpacing: px * em - math.max(0, px - 14) * .035);
 }
 
+/// What the lines of a row, given as size and height, measure beyond whole
+/// pixels: Flutter rounds each one, a browser does not, and a long list would
+/// end a few pixels off. Goes into the row's padding.
+double lineDrift(BuildContext context, List<(double, double)> lines) {
+  final scaler = MediaQuery.textScalerOf(context);
+  var drift = 0.0;
+  for (final (size, height) in lines) {
+    final line = scaler.scale(size) * height;
+    drift += line - line.roundToDouble();
+  }
+  return drift;
+}
+
+/// Gives a text of any number of lines the height it has in a browser, which
+/// does not round its lines to whole pixels as Flutter does.
+class TrueLines extends SingleChildRenderObjectWidget {
+  const TrueLines({
+    super.key,
+    required this.size,
+    required this.height,
+    required Widget super.child,
+  });
+
+  /// The font size and the line height of the text.
+  final double size;
+  final double height;
+
+  double _drift(BuildContext context) => lineDrift(context, [(size, height)]);
+  double _line(BuildContext context) =>
+      (MediaQuery.textScalerOf(context).scale(size) * height).roundToDouble();
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _TrueLinesBox(_line(context), _drift(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _TrueLinesBox)
+        ..line = _line(context)
+        ..drift = _drift(context)
+        ..markNeedsLayout();
+}
+
+class _TrueLinesBox extends RenderProxyBox {
+  _TrueLinesBox(this.line, this.drift);
+  double line;
+  double drift;
+
+  /// Any height, but the whole width: an Arabic line starts on the right.
+  static BoxConstraints _line(BoxConstraints c) => c.copyWith(minHeight: 0);
+
+  double _true(double h) => math.max(0, h + (h / line).round() * drift);
+
+  @override
+  void performLayout() {
+    child!.layout(_line(constraints), parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, _true(child!.size.height)),
+    );
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final s = child!.getDryLayout(_line(constraints));
+    return constraints.constrain(Size(s.width, _true(s.height)));
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _true(child!.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _true(child!.getMaxIntrinsicHeight(width));
+}
+
+/// Moves its letters by a pixel or so without touching the layout: the app
+/// seats a line on whole pixels, a browser between them. One value for
+/// phones, one for upright tablets, one for big screens.
+class Seat extends StatelessWidget {
+  const Seat({
+    super.key,
+    this.phone = 0,
+    this.upright = 0,
+    this.big = 0,
+    required this.child,
+  });
+  final double phone;
+  final double upright;
+  final double big;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(
+      0,
+      isPhoneWidth(context)
+          ? phone
+          : isRoomyScreen(context)
+          ? big
+          : upright,
+    ),
+    child: child,
+  );
+}
+
 /// Tracks the title of a page: looser than a figure of the same size.
 TextStyle? pageTitle(BuildContext context, TextStyle? s) {
   if (s == null || isPhoneWidth(context) || isArabic(context)) return s;
   final px = MediaQuery.textScalerOf(context).scale(s.fontSize ?? 28);
-  return s.copyWith(letterSpacing: -.013 * px);
+  // Below 30 the web's cut of the letters is a little wider.
+  return s.copyWith(letterSpacing: (px < 30 ? -.006 : -.013) * px);
 }
 
 class NameText extends StatelessWidget {
@@ -1357,17 +1500,29 @@ class Choice extends StatelessWidget {
     final fg = selected ? Palette.onInk : Palette.text;
     // The room around the words belongs to the label: a chip measures it
     // without its own padding and would cut the second line of a long name.
+    // By night the hairline of the chip takes a pixel of it on each side.
+    final rim = Scheme.current.isDark && !selected && !error ? 1.0 : 0.0;
     final room = EdgeInsets.symmetric(
-      horizontal: slim
-          ? 21
-          : isPhoneWidth(context)
-          ? 17
-          : 16.5,
-      vertical: slim
-          ? 9.6
-          : icon == null
-          ? 5
-          : 12.5,
+      horizontal:
+          -rim +
+          (slim
+              ? 21
+              : isPhoneWidth(context)
+              ? 17
+              : isRoomyScreen(context)
+              ? 16.5
+              : 16.85),
+      vertical:
+          -rim +
+          (slim
+              ? (isRoomyScreen(context) ? 8 : 9.6)
+              : icon == null
+              ? 5
+              : section || isRoomyScreen(context)
+              ? 11
+              : isPhoneWidth(context)
+              ? 12.5
+              : 12),
     );
     return ChoiceChip(
       padding: EdgeInsets.zero,
@@ -1425,8 +1580,7 @@ class Choice extends StatelessWidget {
 
 /// The space between lines of chips. Their 48 px touch area already sets
 /// them apart; Arabic letters fill more of it.
-double chipLines(BuildContext context) =>
-    Localizations.localeOf(context).languageCode == 'ar' ? Space.xs : 0;
+double chipLines(BuildContext context) => 0;
 
 /// The answers under a detail: one under the other on a phone, side by side
 /// where there is room.
@@ -1452,16 +1606,13 @@ class StackedButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => QuietButtons(
-    // Also in the column beside a list.
-    child: isPhoneWidth(context) || inDetailPane(context)
-        ? split && buttons.length > 1
-              ? LayoutBuilder(
-                  builder: (context, box) => _lines(context, box.maxWidth),
-                )
-              : _column([
-                  for (final b in buttons) [_tall(b)],
-                ])
-        : Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons),
+    child: split && buttons.length > 1
+        ? LayoutBuilder(
+            builder: (context, box) => _lines(context, box.maxWidth),
+          )
+        : _column([
+            for (final b in buttons) [_tall(b)],
+          ]),
   );
 
   Widget _tall(PillButton b) => PillButton(

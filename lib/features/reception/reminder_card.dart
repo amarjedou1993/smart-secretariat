@@ -101,8 +101,8 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
     final card = Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: BoxDecoration(
-        color: Palette.floating,
-        borderRadius: BorderRadius.circular(Radii.card),
+        color: Palette.card,
+        borderRadius: BorderRadius.circular(22),
         border: Border.all(color: Palette.edge),
         boxShadow: Elevation.lifted,
       ),
@@ -124,20 +124,24 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                         started ? l.reminderNow : l.reminderIn(minutes),
                         style: text.labelLarge?.copyWith(
                           fontSize: 14,
-                          height: 1.45,
+                          height: readLine(context),
                           color: color,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                     const Padding(padding: EdgeInsets.only(top: 3)),
-                    NameText(
-                      e.title ?? '',
-                      maxLines: 2,
-                      style: text.headlineSmall?.copyWith(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
+                    Seat(
+                      upright: 1.5,
+                      big: .8,
+                      child: NameText(
+                        e.title ?? '',
+                        maxLines: 2,
+                        style: text.headlineSmall?.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          height: headLine(context, 1.3),
+                        ),
                       ),
                     ),
                     const Padding(padding: EdgeInsets.only(top: 3)),
@@ -182,30 +186,35 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
             ),
             const SizedBox(height: Space.s),
           ],
-          Row(
-            children: [
-              if (left > const Duration(minutes: 5)) ...[
+          LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                if (left > const Duration(minutes: 5)) ...[
+                  // Half the line, or more when its words ask for it.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: (box.maxWidth - Space.s) / 2,
+                      maxWidth: box.maxWidth * .66,
+                    ),
+                    child: PillButton(
+                      label: l.reminderSnooze,
+                      kind: PillKind.ghost,
+                      height: 48,
+                      onPressed: widget.onSnooze,
+                    ),
+                  ),
+                  const SizedBox(width: Space.s),
+                ],
                 Expanded(
-                  flex: 4,
                   child: PillButton(
-                    label: l.reminderSnooze,
-                    kind: PillKind.ghost,
+                    label: l.reminderOk,
+                    kind: speech == null ? PillKind.gold : PillKind.outline,
                     height: 48,
-                    onPressed: widget.onSnooze,
+                    onPressed: widget.onDone,
                   ),
                 ),
-                const SizedBox(width: Space.s),
               ],
-              Expanded(
-                flex: 3,
-                child: PillButton(
-                  label: l.reminderOk,
-                  kind: speech == null ? PillKind.gold : PillKind.outline,
-                  height: 48,
-                  onPressed: widget.onDone,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),

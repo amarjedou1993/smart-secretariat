@@ -1,3 +1,4 @@
+import { facts } from '../../lib/facts';
 import {
   CalendarBlankIcon,
   CaretRightIcon,
@@ -189,9 +190,7 @@ function Days({
         }
         return (
           <section key={day[0].start.getTime()}>
-            <h3 className="group-title">
-              {[sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)].filter(Boolean).join(' · ')}
-            </h3>
+            <h3 className="group-title">{facts([sameDay(day[0].start, now) && t('today'), dayWords(day[0].start)])}</h3>
             <ul>
               {runs.map((run) => (
                 <li key={run[0].id}>
@@ -298,7 +297,7 @@ export function EventSheet({ event: e, onClose }: { event: SharedEvent; onClose:
       </p>
       <FactBox
         facts={[
-          [t('meetingWhen'), `${longDay(e.start)} · ${range(e.start, endOf(e))}`],
+          [t('meetingWhen'), facts([longDay(e.start), range(e.start, endOf(e))])],
           [t('locationLabel'), e.location],
           [t('eventNotes'), e.notes],
         ]}

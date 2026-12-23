@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -407,7 +408,7 @@ function VisitorRow({
         <button
           type="button"
           className={`dots ${lift ? 'grip' : ''}`}
-          aria-label={`${t('webMore')} · ${v.visitorName}`}
+          aria-label={facts([t('webMore'), v.visitorName])}
           onPointerDown={lift}
           {...p}
         >
@@ -439,8 +440,8 @@ function VisitorRow({
             {v.visitorName}
           </button>
         </h3>
-        <p className="org" dir="auto">
-          {[v.organisation, kind].filter(Boolean).join('  ·  ')}
+        <p className="org">
+          {facts([v.organisation, kind])}
           {v.urgent && <UrgentPill />}
           <DelegationPill members={v.delegation} />
         </p>
@@ -510,9 +511,7 @@ function Received({ done }: { done: Visit[] }) {
                   <CheckIcon size={18} aria-hidden />
                   <span>
                     <b dir="auto">{v.visitorName}</b>{' '}
-                    <span className="muted">
-                      {[v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation].filter(Boolean).join(' · ')}
-                    </span>
+                    <span className="muted">{facts([v.categoryDetail || (c && pick(c.nameFr, c.nameAr)), v.organisation])}</span>
                   </span>
                   <time className="end">{hm(v.admittedAt ?? v.arrivedAt)}</time>
                 </li>

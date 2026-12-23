@@ -137,6 +137,7 @@ class _OpenPosts extends StatelessWidget {
                           textDirection: TextDirection.ltr,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: Palette.muted,
                               ),
@@ -182,12 +183,21 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    // The lines of a row as the web measures them, tenths included.
+    final drift = lineDrift(context, [
+      (15, open ? 1.35 : 1.25),
+      if (detail != null) (13, open ? 1.45 : 1.35),
+      if (status != null) (13, 1.35),
+    ]);
     final row = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         17,
         Space.sm,
         open ? 17 : 9,
-        Space.sm,
+        Space.sm +
+            drift -
+            (open && isPhoneWidth(context) ? .3 : 0) -
+            (open ? arabicWide(context, .8, 1) : 0),
       ),
       child: Row(
         children: [
@@ -215,12 +225,17 @@ class _ContactRow extends StatelessWidget {
                           ),
                         ),
                         if (detail != null)
-                          Text(
-                            detail!,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(
-                              height: open ? null : 1.35,
+                          Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              end: isRoomyScreen(context) ? 3 : 0,
+                            ),
+                            child: Text(
+                              detail!,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall?.copyWith(
+                                height: open ? null : 1.35,
+                              ),
                             ),
                           ),
                         if (status != null) ...[
@@ -301,7 +316,7 @@ class _RankBox extends StatelessWidget {
               Space.m,
               Space.s,
               Space.m,
-              isPhoneWidth(context) ? 18 : 10,
+              isPhoneWidth(context) ? 18 : 12,
             ),
             child: ToneTitle(
               label: title,
@@ -450,7 +465,13 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
           child: PageScrollView(
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.zero,
+                padding: EdgeInsets.only(
+                  top: isRoomyScreen(context)
+                      ? 2.6
+                      : isPhoneWidth(context)
+                      ? 0
+                      : 3.3,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: FadingRow(
                     children: [
@@ -649,7 +670,11 @@ class _Chip extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(99),
                           color: selected
-                              ? Color.lerp(Palette.ink, Palette.hero, .34)
+                              ? Color.lerp(
+                                  Palette.ink,
+                                  Palette.callBottom.first,
+                                  .34,
+                                )
                               : Palette.inner,
                         ),
                         child: Text(
@@ -809,7 +834,7 @@ class _PersonDetails extends ConsumerWidget {
     final summon = SummonButton.shows(ref, person);
     final call = CallButton.shows(ref, person);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.l),
+      padding: detailPadding(context).copyWith(top: Space.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -826,11 +851,12 @@ class _PersonDetails extends ConsumerWidget {
                 initials: person.initials,
                 photo: photoProvider(person.photoUrl),
                 size: 106,
+                letters: 32,
                 semanticLabel: person.fullName,
               ),
             ),
           ),
-          const Padding(padding: EdgeInsets.only(top: 16)),
+          const Padding(padding: EdgeInsets.only(top: 17.5)),
           Text(
             isolate(person.fullName),
             textAlign: TextAlign.center,
@@ -911,13 +937,13 @@ class _PersonDetails extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 17,
-                      vertical: 12,
+                      vertical: 11,
                     ),
                     child: Text(
                       ar ? s.nameAr : s.nameFr,
                       style: text.bodyLarge?.copyWith(
                         fontSize: 15,
-                        height: 1.45,
+                        height: readLine(context),
                       ),
                     ),
                   ),

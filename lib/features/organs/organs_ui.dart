@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/widgets/boxes.dart';
 
@@ -22,7 +23,15 @@ import '../reception/reception_ui.dart';
 
 /// The body's acronym in a gold-ringed tile: no logos or official arms.
 class OrganMonogram extends StatelessWidget {
-  const OrganMonogram({super.key, required this.organ, this.size = 56});
+  const OrganMonogram({
+    super.key,
+    required this.organ,
+    this.size = 56,
+    this.white = false,
+  });
+
+  /// On the grey of a window rather than on a white box.
+  final bool white;
   final Organ? organ;
   final double size;
 
@@ -46,7 +55,11 @@ class OrganMonogram extends StatelessWidget {
             style: TextStyle(
               fontFamily: Fonts.sans,
               color: Palette.muted,
-              fontSize: isPhoneWidth(context) ? 12 : 11,
+              fontSize: isPhoneWidth(context)
+                  ? 12
+                  : isRoomyScreen(context)
+                  ? 10
+                  : 11,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -58,9 +71,9 @@ class OrganMonogram extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * .28),
-        color: Palette.inner,
-        border: Border.all(color: Palette.border),
+        borderRadius: BorderRadius.circular(size * (white ? .295 : .28)),
+        color: white ? Palette.card : Palette.inner,
+        border: white ? boxEdge() : Border.all(color: Palette.border),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: size * .1),
@@ -71,7 +84,7 @@ class OrganMonogram extends StatelessWidget {
             style: TextStyle(
               fontFamily: Fonts.sans,
               color: Palette.text,
-              fontSize: size * .27,
+              fontSize: size * (white ? .25 : .27),
               fontWeight: FontWeight.w700,
               letterSpacing: .22,
             ),
@@ -98,7 +111,17 @@ class OrganCard extends StatelessWidget {
       onTap: onTap ?? () => showOrganSheet(context, o),
       semanticLabel: o.name(ar),
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+        padding: EdgeInsets.fromLTRB(
+          17,
+          16,
+          17,
+          16 +
+              lineDrift(context, [
+                (15, isArabic(context) ? 1.6 : 1.5),
+                if (o.headName != null) (13, 1.45),
+                (13, 1.45),
+              ]),
+        ),
         child: Row(
           children: [
             OrganMonogram(organ: o, size: 52),
@@ -113,15 +136,12 @@ class OrganCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium?.copyWith(
                       fontSize: 15,
-                      height: 1.5,
+                      height: isArabic(context) ? 1.6 : 1.5,
                     ),
                   ),
                   if (o.headName != null) ...[
                     Text(
-                      [
-                        isolate(o.headName!),
-                        if (o.headTitle != null) isolate(o.headTitle!),
-                      ].join(' · '),
+                      facts([o.headName, o.headTitle]),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: text.bodySmall?.copyWith(
@@ -130,7 +150,10 @@ class OrganCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  Text(l.organPeople(o.people.length), style: text.bodySmall),
+                  Text(
+                    l.organPeople(o.people.length),
+                    style: text.bodySmall?.copyWith(height: 1.45),
+                  ),
                 ],
               ),
             ),
@@ -172,19 +195,19 @@ class _OrganDetails extends StatelessWidget {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final o = organ;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+      padding: detailPadding(context).copyWith(top: Space.s),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Center(child: OrganMonogram(organ: o, size: 88)),
-          const SizedBox(height: Space.sm),
+          Center(child: OrganMonogram(organ: o, size: 88, white: true)),
+          const Padding(padding: EdgeInsets.only(top: 14)),
           Text(
             o.name(ar),
             textAlign: TextAlign.center,
             style: text.headlineSmall?.copyWith(
-              fontSize: 21,
-              height: 1.25,
+              fontSize: 24,
+              height: headLine(context, 1.2),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -192,7 +215,7 @@ class _OrganDetails extends StatelessWidget {
           Text(
             o.name(!ar),
             textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(color: Palette.muted),
+            style: text.bodyLarge?.copyWith(fontSize: 15, color: Palette.muted),
           ),
           const SizedBox(height: Space.m),
           if (o.people.isEmpty)
@@ -203,15 +226,12 @@ class _OrganDetails extends StatelessWidget {
             )
           else
             DetailBox(
-              indent: Space.m + 40 + Space.sm,
+              indent: 69,
               rows: [
                 for (final g in o.people)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.m,
-                      vertical: Space.sm,
-                    ),
-                    child: GuestRow(guest: g, organ: null),
+                    padding: const EdgeInsets.fromLTRB(17, 11, 17, 11),
+                    child: GuestRow(guest: g, organ: null, call: true),
                   ),
               ],
             ),
@@ -237,6 +257,46 @@ class _OrganDetails extends StatelessWidget {
   }
 }
 
+/// A number to call: a tap opens the telephone with it.
+class PhoneLink extends StatelessWidget {
+  const PhoneLink(this.number, {super.key});
+  final String number;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    link: true,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(Radii.chip),
+      onTap: () => launchUrl(
+        Uri(scheme: 'tel', path: number.replaceAll(RegExp(r'[^\d+]'), '')),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinTouch),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.s),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.ltr,
+            children: [
+              Icon(AppIcons.phone, size: 16, color: Palette.link),
+              const Padding(padding: EdgeInsets.only(left: 6)),
+              Text(
+                number,
+                textDirection: TextDirection.ltr,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: isPhoneWidth(context) ? 13 : 15,
+                  fontWeight: FontWeight.w600,
+                  color: Palette.link,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Someone from outside: initials, name, title, body and phone.
 class GuestRow extends StatelessWidget {
   const GuestRow({
@@ -244,7 +304,11 @@ class GuestRow extends StatelessWidget {
     required this.guest,
     required this.organ,
     this.onRemove,
+    this.call = false,
   });
+
+  /// The number stands at the end of the line, and a tap calls it.
+  final bool call;
   final MeetingGuest guest;
   final Organ? organ;
   final VoidCallback? onRemove;
@@ -255,7 +319,8 @@ class GuestRow extends StatelessWidget {
     final g = guest;
     final second = [
       if (g.title != null && g.title!.isNotEmpty) isolate(g.title!),
-      if (g.phone != null && g.phone!.isNotEmpty) '\u2066${g.phone!}\u2069',
+      if (!call && g.phone != null && g.phone!.isNotEmpty)
+        '\u2066${g.phone!}\u2069',
     ].join(' · ');
     return Row(
       children: [
@@ -267,6 +332,7 @@ class GuestRow extends StatelessWidget {
             children: [
               NameText(
                 g.name,
+                maxLines: call ? 3 : 1,
                 style: text.titleSmall?.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -277,6 +343,10 @@ class GuestRow extends StatelessWidget {
             ],
           ),
         ),
+        if (call && (g.phone ?? '').isNotEmpty) ...[
+          const Padding(padding: EdgeInsets.only(left: 10)),
+          PhoneLink(g.phone!),
+        ],
         if (onRemove != null)
           IconButton(
             onPressed: onRemove,
@@ -308,7 +378,7 @@ class OrganChip extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(
         Space.xs,
         Space.xs,
-        Space.sm,
+        14,
         Space.xs,
       ),
       decoration: BoxDecoration(
@@ -516,7 +586,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     return FormDialog(
       title: widget.existing == null ? l.addOrgan : l.editOrgan,
       icon: AppIcons.buildings,
-      maxWidth: 600,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -536,7 +606,6 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             children: [
               TextField(
                 controller: _fr,
-                autofocus: !isPhoneWidth(context) && widget.existing == null,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   label: FieldLabel(l.organNameFr),
@@ -577,7 +646,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
               ),
             ],
           ),
-          FormLabel(l.organContacts),
+          FormLabel(l.organContacts, group: true),
           for (var i = 0; i < _contacts.length; i++)
             Padding(
               padding: EdgeInsets.zero,

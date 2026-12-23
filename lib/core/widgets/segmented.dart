@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
+import 'ui.dart' show Seat;
 
 /// One choice of a [Segmented] control.
 class Segment<T> {
@@ -65,7 +66,7 @@ class Segmented<T> extends StatelessWidget {
       decoration: BoxDecoration(
         // Apple's segmented control: a white capsule with a hairline, and a
         // grey capsule under the chosen word.
-        color: Palette.floating,
+        color: Palette.card,
         borderRadius: BorderRadius.circular(Radii.chip),
         border: Border.all(color: Palette.edge),
       ),
@@ -247,19 +248,22 @@ class Segmented<T> extends StatelessWidget {
                           if (!iconsOnly || s.icon == null)
                             _Grow(
                               grow: !iconsOnly && s.short == null,
-                              child: Text(
-                                s.short ?? s.label,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: s.fontFamily,
-                                  fontSize: size,
-                                  height: 1.2,
-                                  fontWeight: on
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: color,
+                              child: Seat(
+                                upright: .4,
+                                child: Text(
+                                  s.short ?? s.label,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: s.fontFamily,
+                                    fontSize: size,
+                                    height: 1.2,
+                                    fontWeight: on
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: color,
+                                  ),
                                 ),
                               ),
                             ),

@@ -69,7 +69,9 @@ export function MonthView({
                   onClick={() => onOpen(a)}
                 >
                   <time>{hm(a.start)}</time>
-                  <span className="clip">{a.visitorName}</span>
+                  <span className="clip" dir="auto">
+                    {a.visitorName}
+                  </span>
                 </span>
               ))}
               {day.length > shownPerDay && <small className="muted">+ {day.length - shownPerDay}</small>}

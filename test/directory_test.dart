@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:smart_secretariat/core/widgets/select.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
+import 'package:smart_secretariat/app/router.dart';
 import 'package:smart_secretariat/app/structure.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
 import 'package:smart_secretariat/data/fake/fake_repositories.dart';
@@ -198,9 +199,9 @@ void main() {
       await tester.tap(findText('Se connecter'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(findText("Gérer l'annuaire").first);
-      await tester.pumpAndSettle();
-      await tester.tap(findText("Gérer l'annuaire").first);
+      ProviderScope.containerOf(tester.element(find.byType(Scaffold).first))
+          .read(routerProvider)
+          .go('/admin/directory');
       await tester.pumpAndSettle();
       expect(find.byType(DirectoryAdminScreen), findsOneWidget);
 

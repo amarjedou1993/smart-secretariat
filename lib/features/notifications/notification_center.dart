@@ -142,7 +142,7 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
   /// Phones: as wide as the page, and Android's back closes it.
   Future<void> _openOnPhone() {
     final bell = context.findRenderObject()! as RenderBox;
-    final top = bell.localToGlobal(Offset(0, bell.size.height)).dy + Space.s;
+    final top = bell.localToGlobal(Offset(0, bell.size.height)).dy + 7;
     return showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -387,7 +387,7 @@ class NotificationList extends ConsumerWidget {
                           l.notices,
                           style: text.titleLarge?.copyWith(
                             fontSize: 18,
-                            height: 1.2,
+                            height: headLine(context, 1.2),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -506,7 +506,7 @@ class _NotifRow extends ConsumerWidget {
           onTap: open,
           borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10.5),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -516,16 +516,20 @@ class _NotifRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      NameText(
-                        words,
-                        maxLines: 4,
-                        style: text.bodyLarge?.copyWith(
-                          fontSize: 15,
-                          height: 1.4,
-                          color: Palette.text,
-                          fontWeight: i.fresh
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                      TrueLines(
+                        size: 15,
+                        height: 1.4,
+                        child: NameText(
+                          words,
+                          maxLines: 4,
+                          style: text.bodyLarge?.copyWith(
+                            fontSize: 15,
+                            height: 1.4,
+                            color: Palette.text,
+                            fontWeight: i.fresh
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
                         ),
                       ),
                       const Padding(padding: EdgeInsets.only(top: 2)),

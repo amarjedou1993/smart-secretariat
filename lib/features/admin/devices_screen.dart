@@ -121,12 +121,18 @@ class _DeviceCard extends StatelessWidget {
     final ago = now.difference(d.lastSeen).inMinutes;
     final since = _since(context, l, d.lastSeen, now);
     return Container(
-      padding: const EdgeInsets.fromLTRB(19, 19, 19, 20),
+      padding: EdgeInsets.fromLTRB(
+        19,
+        19,
+        19,
+        isPhoneWidth(context) ? 19.4 : 20.5,
+      ),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               IconBadge(
                 d.role == Role.wallScreen
@@ -143,14 +149,26 @@ class _DeviceCard extends StatelessWidget {
                       d.name,
                       style: text.titleMedium?.copyWith(fontSize: 15),
                     ),
-                    const Padding(padding: EdgeInsets.only(top: 2)),
-                    Text(roleName(l, d.role), style: text.bodySmall),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: isRoomyScreen(context) ? 1.4 : .5,
+                      ),
+                    ),
+                    Text(
+                      roleName(l, d.role),
+                      style: text.bodySmall?.copyWith(
+                        fontSize: isPhoneWidth(context) ? null : 14,
+                        height: isRoomyScreen(context)
+                            ? 1.6
+                            : readLine(context),
+                      ),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: Space.sm),
+          SizedBox(height: Space.sm + arabicAir(context, 2)),
           Pill(
             label: on
                 ? '${l.deviceOnline} · ${l.minutesAgo(ago < 1 ? 1 : ago).toLowerCase()}'
@@ -160,7 +178,9 @@ class _DeviceCard extends StatelessWidget {
           ),
           const SizedBox(height: Space.m),
           Divider(height: 1, color: Palette.stroke),
-          const Padding(padding: EdgeInsets.only(top: 7)),
+          Padding(
+            padding: EdgeInsets.only(top: isPhoneWidth(context) ? 7.6 : 8.6),
+          ),
           if (d.platform != null)
             _Fact(icon: AppIcons.androidLogo, text: d.platform!),
           _Fact(
@@ -195,7 +215,7 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 7),
+    padding: EdgeInsets.only(top: isPhoneWidth(context) ? 7 : 6),
     child: Row(
       children: [
         Icon(icon, size: 15, color: Palette.muted),
@@ -206,10 +226,10 @@ class _Fact extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(height: 1.45),
-            strutStyle: const StrutStyle(
+                ?.copyWith(height: readLine(context)),
+            strutStyle: StrutStyle(
               fontSize: 13,
-              height: 1.45,
+              height: readLine(context),
               forceStrutHeight: true,
             ),
           ),

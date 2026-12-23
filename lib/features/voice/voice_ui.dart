@@ -253,7 +253,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
 
   /// Nothing said yet: the microphone alone, in the centre.
   Widget _large(AppLocalizations l, TextTheme text) => Padding(
-    padding: const EdgeInsets.all(Space.m),
+    padding: const EdgeInsets.fromLTRB(Space.m, 17, Space.m, Space.m),
     child: Column(
       children: [
         _button(
@@ -264,7 +264,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
             child: _disc(88),
           ),
         ),
-        const SizedBox(height: Space.m),
+        const Padding(padding: EdgeInsets.only(top: 14)),
         // One height for both states, so the form below never jumps.
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 66),
@@ -290,7 +290,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
                         textAlign: TextAlign.center,
                         style: text.bodySmall?.copyWith(
                           fontSize: 14,
-                          height: 1.67,
+                          height: 1.6,
                         ),
                       ),
                     ],
@@ -337,7 +337,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
                             l.voiceStartHint,
                             style: text.bodySmall?.copyWith(
                               fontSize: 14,
-                              height: 1.67,
+                              height: 1.6,
                             ),
                           ),
                         ],
@@ -701,23 +701,35 @@ class VoiceInstructionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      l.voiceInstruction,
-                      style: text.titleMedium?.copyWith(
-                        fontSize: boxTitleSize(context),
-                        letterSpacing:
-                            Directionality.of(context) == TextDirection.rtl
-                            ? 0
-                            : -.022 * boxTitleSize(context),
-                        fontWeight: FontWeight.w700,
-                        color: BoxTone.instructions.ink,
+                    Seat(
+                      upright: -1.3,
+                      big: -.8,
+                      child: Text(
+                        l.voiceInstruction,
+                        style: titleTracking(
+                          context,
+                          text.titleMedium?.copyWith(
+                            fontSize: boxTitleSize(context),
+                            height: isArabic(context) ? 1.25 : null,
+                            letterSpacing: -.022 * boxTitleSize(context),
+                            fontWeight: FontWeight.w700,
+                            color: BoxTone.instructions.ink,
+                          ),
+                          -.02,
+                        ),
                       ),
                     ),
-                    Text(
-                      l.voiceInstructionHint,
-                      style: text.bodySmall?.copyWith(color: Palette.muted),
+                    Seat(
+                      phone: 1.5,
+                      upright: -.6,
+                      big: -1.3,
+                      child: Text(
+                        l.voiceInstructionHint,
+                        style: text.bodySmall?.copyWith(color: Palette.muted),
+                      ),
                     ),
-                    if (phone) const Padding(padding: EdgeInsets.only(top: 4)),
+                    if (phone && !isArabic(context))
+                      const Padding(padding: EdgeInsets.only(top: 4)),
                   ],
                 ),
               ),

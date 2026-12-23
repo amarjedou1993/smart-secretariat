@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme/tokens.dart';
 
-/// Smoothness meter for real devices, hidden by default: tap "Version …"
-/// five times to show or hide it. It counts the frames drawn over the last
+/// Smoothness meter for real devices, hidden by default: tap the title of
+/// the menu five times to show or hide it. It counts the frames drawn over the last
 /// two seconds, the share of frames whose own work missed the 60 Hz budget,
 /// and the slowest UI (build/layout) and GPU (raster) times at the 90th
 /// percentile, so a number can be reported from the tablet itself.
@@ -13,6 +13,10 @@ import 'theme/tokens.dart';
 /// the budget. The total span (vsync to raster end) is not used: build and
 /// raster of consecutive frames overlap on two threads, so that span runs
 /// past 16 ms on frames that were shown on time.
+/// Which build is running, so a report can always be matched to the code. Set
+/// by CI with --dart-define=BUILD=<commit>; shown by the meter.
+const buildId = String.fromEnvironment('BUILD', defaultValue: 'dev');
+
 final frameMeterOn = ValueNotifier<bool>(false);
 
 class FrameMeter extends StatefulWidget {
@@ -101,7 +105,7 @@ class _FrameMeterState extends State<FrameMeter> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
-                '$fps img/s · $pct % lentes · UI ${ms(ui)} · GPU ${ms(gpu)} ms',
+                'Version $buildId · $fps img/s · $pct % lentes · UI ${ms(ui)} · GPU ${ms(gpu)} ms',
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: Fonts.sans,

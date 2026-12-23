@@ -8,10 +8,10 @@ import '../../app/providers.dart';
 import '../../app/summons.dart';
 import '../../core/photo.dart';
 import '../../app/staff.dart' show presenceProvider;
-import '../staff/staff_ui.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ui.dart';
+import '../staff/staff_ui.dart' show PresenceDot;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
@@ -138,7 +138,7 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
     return FormDialog(
       title: l.summon,
       icon: AppIcons.megaphoneSimple,
-      maxWidth: 520,
+      maxWidth: 460,
       actions: [
         PillButton(
           label: l.cancel,
@@ -158,10 +158,21 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
         children: [
           Row(
             children: [
-              GoldAvatar(
-                initials: p.initials,
-                size: 44,
-                photo: photoProvider(p.photoUrl),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  GoldAvatar(
+                    initials: p.initials,
+                    size: 44,
+                    photo: photoProvider(p.photoUrl),
+                  ),
+                  if (ref.watch(presenceProvider).value?[p.id] case final at?)
+                    PositionedDirectional(
+                      end: -1,
+                      bottom: -1,
+                      child: PresenceDot(at),
+                    ),
+                ],
               ),
               const SizedBox(width: Space.sm),
               Expanded(
@@ -183,40 +194,38 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
           Builder(
             builder: (context) {
               final presence = ref.watch(presenceProvider).value?[p.id];
-              if (presence == null) return const SizedBox.shrink();
-              final warn = presence != Presence.office;
-              return Padding(
-                padding: const EdgeInsets.only(top: Space.m),
-                child: warn
-                    ? Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Palette.soft(Palette.accent),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              AppIcons.warning,
-                              size: 18,
-                              color: Palette.accent,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                presence == Presence.away
-                                    ? l.currentlyAway(p.fullName)
-                                    : l.currentlyInMeeting(p.fullName),
-                                style: text.bodyMedium,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: PresencePill(presence),
+              final away = presence == Presence.away;
+              if (!away && presence != Presence.meeting) {
+                return const SizedBox.shrink();
+              }
+              final tone = away ? Palette.urgent : Palette.accent;
+              return Container(
+                padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+                decoration: BoxDecoration(
+                  color: Color.alphaBlend(
+                    tone.withValues(alpha: .1),
+                    Palette.card,
+                  ),
+                  borderRadius: BorderRadius.circular(Radii.inner),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(AppIcons.warning, size: 18, color: tone),
+                    ),
+                    const Padding(padding: EdgeInsets.only(left: 9)),
+                    Expanded(
+                      child: Text(
+                        away
+                            ? l.currentlyAway(p.fullName)
+                            : l.currentlyInMeeting(p.fullName),
+                        style: text.bodyMedium,
                       ),
+                    ),
+                  ],
+                ),
               );
             },
           ),

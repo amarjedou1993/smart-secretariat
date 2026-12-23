@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smart_secretariat/core/widgets/app_shell.dart';
 import 'package:smart_secretariat/app/app.dart';
 import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/data/fake/demo_data.dart';
@@ -83,8 +84,17 @@ void main() {
     await tester.tap(findText('Menu'));
     await tester.pumpAndSettle();
     expect(findText('Annuaire'), findsOneWidget);
-    // The running build is named at the bottom of the menu.
-    expect(findText('Version dev', skipOffstage: false), findsOneWidget);
+    // Five taps on the title name the running build, five more hide it.
+    for (final shown in [true, false]) {
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byType(MeterTap).last);
+      }
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.textContaining('Version dev'),
+        shown ? findsOneWidget : findsNothing,
+      );
+    }
     // The language switch sits at the end of the menu: scroll to it.
     await tester.ensureVisible(findText('العربية'));
     await tester.pumpAndSettle();

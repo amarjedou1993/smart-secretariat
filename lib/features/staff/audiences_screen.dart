@@ -160,73 +160,71 @@ class PhotoApprovals extends ConsumerWidget {
           label: l.photosToApprove,
           count: requests.length,
           tone: BoxTone.instructions,
-          icon: AppIconsFill.camera,
+          icon: AppIcons.camera,
         ),
-        child: Column(
+        child: RowGrid(
           children: [
-            for (final (i, r) in requests.indexed)
-              GroupedItem(
-                index: i,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 15,
-                    vertical: 14,
-                  ),
-                  child: Row(
-                    children: [
-                      GoldAvatar(
-                        initials: '',
-                        size: 84,
-                        photo: photoProvider(r.photo),
+            for (final r in requests)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    GoldAvatar(
+                      initials: '',
+                      size: 84,
+                      letters: 22,
+                      photo: photoProvider(r.photo),
+                    ),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          NameText(
+                            r.personName,
+                            maxLines: 2,
+                            style: text.titleMedium?.copyWith(fontSize: 15),
+                          ),
+                          Text(
+                            facts([
+                              ?switch (people[r.personId]) {
+                                final p? =>
+                                  isArabic(context) ? p.titleAr : p.titleFr,
+                                _ => null,
+                              },
+                              waitedFor(l, now.difference(r.requestedAt)),
+                            ]),
+                            style: text.bodySmall?.copyWith(height: 1.4),
+                          ),
+                          const Padding(padding: EdgeInsets.only(top: 10)),
+                          Bleed(
+                            vertical: 4,
+                            child: Wrap(
+                              spacing: Space.s,
+                              children: [
+                                PillButton(
+                                  label: l.approve,
+                                  height: 40,
+                                  icon: const Icon(AppIcons.check, size: 18),
+                                  onPressed: () => service.approvePhoto(r),
+                                ),
+                                PillButton(
+                                  label: l.reject,
+                                  kind: PillKind.ghost,
+                                  height: 40,
+                                  icon: const Icon(AppIcons.x, size: 18),
+                                  onPressed: () => service.rejectPhoto(r),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: Space.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            NameText(
-                              r.personName,
-                              maxLines: 2,
-                              style: text.titleMedium?.copyWith(fontSize: 15),
-                            ),
-                            Text(
-                              [
-                                ?switch (people[r.personId]) {
-                                  final p? =>
-                                    isArabic(context) ? p.titleAr : p.titleFr,
-                                  _ => null,
-                                },
-                                waitedFor(l, now.difference(r.requestedAt)),
-                              ].map(isolate).join(' · '),
-                              style: text.bodySmall?.copyWith(height: 1.4),
-                            ),
-                            const Padding(padding: EdgeInsets.only(top: 10)),
-                            Bleed(
-                              vertical: 4,
-                              child: Wrap(
-                                spacing: Space.s,
-                                children: [
-                                  PillButton(
-                                    label: l.approve,
-                                    height: 40,
-                                    icon: const Icon(AppIcons.check, size: 18),
-                                    onPressed: () => service.approvePhoto(r),
-                                  ),
-                                  PillButton(
-                                    label: l.reject,
-                                    kind: PillKind.ghost,
-                                    height: 40,
-                                    icon: const Icon(AppIcons.x, size: 18),
-                                    onPressed: () => service.rejectPhoto(r),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
           ],

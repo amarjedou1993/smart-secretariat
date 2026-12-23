@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import {
   CalendarBlankIcon,
   CaretRightIcon,
@@ -297,7 +298,7 @@ function Programme() {
                         <span>
                           <b dir="auto">{a.visitorName}</b>
                           <small>
-                            {[look.name, on && t('now').toLocaleLowerCase()].filter(Boolean).join(' · ')}
+                            {facts([look.name, on && t('now').toLocaleLowerCase()])}
                             {a.urgent && <b className="tone-urgent">{t('urgentPill')}</b>}
                           </small>
                         </span>

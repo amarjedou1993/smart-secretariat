@@ -93,12 +93,22 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.soundsSubtitle, style: text.bodyMedium),
-          const SizedBox(height: Space.m),
+          TrueLines(
+            size: 15,
+            height: readLine(context),
+            child: Text(
+              l.soundsSubtitle,
+              style: text.bodyLarge?.copyWith(
+                height: readLine(context),
+                color: Palette.muted,
+              ),
+            ),
+          ),
+          const Padding(padding: EdgeInsets.only(top: 14)),
           for (final (n, t) in AlertType.values.indexed) ...[
             if (n > 0) const SizedBox(height: Space.s),
             Container(
-              decoration: cardDecoration(context),
+              decoration: cardDecoration(context, tile: true),
               clipBehavior: Clip.antiAlias,
               child: Material(
                 type: MaterialType.transparency,
@@ -113,8 +123,8 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                             setState(() => _open = _open == t ? null : t),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: Space.m,
-                            vertical: Space.sm,
+                            horizontal: 15,
+                            vertical: 13,
                           ),
                           child: Row(
                             children: [
@@ -161,15 +171,10 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                       child: _open != t
                           ? const SizedBox(width: double.infinity)
                           : Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                Space.m,
-                                0,
-                                Space.m,
-                                Space.m,
-                              ),
+                              padding: const EdgeInsets.fromLTRB(15, 0, 15, 11),
                               child: Wrap(
                                 spacing: Space.s,
-                                runSpacing: Space.s,
+                                runSpacing: chipLines(context),
                                 children: [
                                   for (final s in [...alertSounds, silentSound])
                                     choice(t, s),

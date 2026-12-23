@@ -36,8 +36,11 @@ Future<Appointment?> showAppointmentEditor(
   DateTime? start,
   Visit? fromVisit,
   Office? eventsFor,
+  bool instead = false,
 }) => showAppDialog<Appointment>(
   context: context,
+  instead: instead,
+  back: false,
   builder: (_) => _AppointmentEditor(
     existing: existing,
     start: start ?? existing?.start ?? DateTime.now(),
@@ -117,11 +120,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   void _locationInit() {
     if (_locInit) return;
     _locInit = true;
-    _location = TextEditingController(
-      text:
-          widget.existing?.location ??
-          (_visit ? AppLocalizations.of(context).defaultLocation : ''),
-    );
+    _location = TextEditingController(text: widget.existing?.location ?? '');
   }
 
   @override
@@ -235,13 +234,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
   }
 
   void _chooseKind(EventKind k) => setState(() {
-    final office = AppLocalizations.of(context).defaultLocation;
-    // The usual room is right for a visit only.
-    if (_kind.isVisit && !k.isVisit && _location.text == office) {
-      _location.clear();
-    } else if (!_kind.isVisit && k.isVisit && _location.text.isEmpty) {
-      _location.text = office;
-    }
     _kind = k;
     if (!k.isVisit) _repeat = 'none';
   });
@@ -267,7 +259,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
     return FormDialog(
       title: title,
       icon: AppIcons.calendarDots,
-      maxWidth: 620,
+      maxWidth: 560,
       actions: [
         PillButton(
           label: l.cancel,
@@ -305,10 +297,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
             ],
             TextFormField(
               controller: _name,
-              autofocus:
-                  !isPhoneWidth(context) &&
-                  widget.existing == null &&
-                  widget.fromVisit == null,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 label: FieldLabel(
@@ -627,7 +615,7 @@ class ConflictNote extends ConsumerWidget {
                       : l.agendaConflict(isolate(name), range),
                   style: TextStyle(
                     fontSize: 14,
-                    height: 1.45,
+                    height: readLine(context),
                     color: Palette.text,
                     fontWeight: FontWeight.w400,
                   ),

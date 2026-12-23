@@ -69,7 +69,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
             controller: _search,
             width: double.infinity,
             tall: true,
-            inForm: true,
+            trim: 1.25,
             hint: l.filterSearchPeople,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
@@ -85,7 +85,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
           Container(
             decoration: cardDecoration(context),
             clipBehavior: Clip.antiAlias,
-            padding: EdgeInsets.symmetric(vertical: boxEdge() == null ? 1 : 0),
+            padding: const EdgeInsets.symmetric(vertical: 1),
             child: Material(
               type: MaterialType.transparency,
               child: ShowMore(
@@ -161,7 +161,7 @@ class _PickLine extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9.5),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9.65),
             child: Row(
               children: [
                 leading,

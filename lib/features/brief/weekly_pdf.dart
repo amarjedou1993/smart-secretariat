@@ -813,7 +813,7 @@ Future<void> showPdfViewer(
 }) => showAppDialog<void>(
   context: context,
   builder: (_) => SheetFrame(
-    maxWidth: 860,
+    maxWidth: 880,
     child: _ReportViewer(
       title: title,
       shortTitle: shortTitle,

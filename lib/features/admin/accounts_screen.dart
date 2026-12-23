@@ -289,7 +289,15 @@ class _AccountRow extends ConsumerWidget {
                     ),
                   ],
                 ),
-                Padding(padding: EdgeInsets.only(top: wide ? 8 : 10)),
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: isRoomyScreen(context)
+                        ? 10
+                        : wide
+                        ? 8
+                        : 10,
+                  ),
+                ),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 30),
                   child: _KindPill(a.kind),
@@ -624,7 +632,10 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                 ),
                 Segment(
                   AccountKind.dashboard,
-                  l.accountKindDashboard,
+                  // Two lines on a phone, one where there is room.
+                  isPhoneWidth(context)
+                      ? l.accountKindDashboard
+                      : l.accountKindDashboard.replaceAll('\n', ' '),
                   icon: AppIcons.desktop,
                 ),
               ],
@@ -642,7 +653,6 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                   AppSelect<String?>(
                     label: l.personLabel,
                     initialValue: _personId,
-                    searchHint: l.searchPeople,
                     options: [
                       if (_kind == AccountKind.dashboard)
                         SelectOption(value: null, label: l.noneOption),
@@ -657,7 +667,7 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                               : p.titleFr,
                           leading: GoldAvatar(
                             initials: p.initials,
-                            size: 36,
+                            size: 40,
                             photo: photoProvider(p.photoUrl),
                           ),
                         ),

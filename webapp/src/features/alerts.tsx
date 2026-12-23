@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import type { Icon } from '../ui/glyph';
 import {
   CaretRightIcon,
@@ -381,7 +382,7 @@ function ReminderCard({
             {left ? t('reminderIn', { n: Math.ceil(left / 60) }) : t('reminderNow')}
           </p>
           <h2 dir="auto">{e.title}</h2>
-          <p className="muted small">{[range(e.start, endOf(e)), e.location].filter(Boolean).join(' · ')}</p>
+          <p className="muted small">{facts([range(e.start, endOf(e)), e.location])}</p>
         </div>
       </div>
       <p className="chips">
@@ -445,7 +446,7 @@ function useNews(show: (b: Banner) => void, arrive: (v: Visit) => void) {
       title: t('arrivalTitle', {
         category: v.categoryDetail || (c ? pick(c.nameFr, c.nameAr) : ''),
       }),
-      body: [v.visitorName, v.organisation].filter(Boolean).join(' · '),
+      body: facts([v.visitorName, v.organisation]),
       seconds: v.urgent ? 60 : 10,
       act: {
         label: t('admit'),
@@ -482,7 +483,7 @@ function useNews(show: (b: Banner) => void, arrive: (v: Visit) => void) {
       icon: SignatureIcon,
       tone: 'urgent',
       title: t('alertFolderVeryUrgent'),
-      body: `${f.subject} · ${pick(f.fromNameFr, f.fromNameAr)}`,
+      body: facts([f.subject, pick(f.fromNameFr, f.fromNameAr)]),
       seconds: 40,
       to: `/folders?id=${f.id}`,
     });
@@ -496,7 +497,7 @@ function useNews(show: (b: Banner) => void, arrive: (v: Visit) => void) {
       icon: UsersFourIcon,
       tone: 'urgent',
       title: t('urgentMeetingRequest'),
-      body: `${r.fromName} · ${r.subject}`,
+      body: facts([r.fromName, r.subject]),
       seconds: 40,
       to: `/audiences?id=${r.id}`,
     });
@@ -536,9 +537,7 @@ function useNews(show: (b: Banner) => void, arrive: (v: Visit) => void) {
         : t('newInstructionAlert', {
             head: t(i.hostId === 'sg' ? 'headSg' : 'headMinister'),
           }),
-      body: [instructionName(i, i18n), back && i.reviewNote && t('sentBackLabel', { note: i.reviewNote })]
-        .filter(Boolean)
-        .join(' · '),
+      body: facts([instructionName(i, i18n), back && i.reviewNote && t('sentBackLabel', { note: i.reviewNote })]),
       seconds: 20,
       to: chief ? '/me' : '/',
     });
@@ -563,7 +562,7 @@ function useNews(show: (b: Banner) => void, arrive: (v: Visit) => void) {
       icon: UsersFourIcon,
       tone: m.cancelled || m.urgent ? 'urgent' : 'accent',
       title: t(title),
-      body: [m.title, dayTime(m.start), m.location].filter(Boolean).join(' · '),
+      body: facts([m.title, dayTime(m.start), m.location]),
       seconds: 20,
       to: chief ? '/me' : '/',
     });

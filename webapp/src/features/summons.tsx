@@ -1,3 +1,4 @@
+import { facts } from '../lib/facts';
 import type { Icon } from '../ui/glyph';
 import {
   ArrowCounterClockwiseIcon,
@@ -142,9 +143,7 @@ export function SummonAlert() {
       tone={urgencies[s.urgency][1]}
       kicker={`${t('summonAlertTitle', { head })} · ${t(urgencies[s.urgency][0])}`}
       title={t('summonAlertBody', { head })}
-      subtitle={[s.fromName && t('summonFrom', { name: officeName(s.fromName) }), t('sentAt', { time: hm(s.createdAt) })]
-        .filter(Boolean)
-        .join(' · ')}
+      subtitle={facts([s.fromName && t('summonFrom', { name: officeName(s.fromName) }), t('sentAt', { time: hm(s.createdAt) })])}
       facts={[s.note]}
       onLater={() => setLater([...later, s.id])}
     >

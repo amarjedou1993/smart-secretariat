@@ -24,6 +24,7 @@
 .box > .item-card.on::before, .box > .item-card.on + .item-card::before { display: none; }
 .group-box { padding: 0; overflow: clip; }
 .group-box > .btn { margin: 0 16px 14px; width: calc(100% - 32px); }
+.box.group-box > .btn.ghost { width: calc(100% - 32px); }
 .box .line li.live a { border-radius: var(--r-inner); }
 .box-head ~ .empty { border: 0; }
 

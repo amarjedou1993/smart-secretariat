@@ -18,10 +18,34 @@ Future<DateTime?> pickDateTime(
   BuildContext context, {
   required DateTime initial,
   DateTime? first,
+  String? title,
 }) => showAppDialog<DateTime>(
   context: context,
-  builder: (_) => _WhenSheet(initial: initial, first: first),
+  builder: (_) => _WhenSheet(initial: initial, first: first, title: title),
 );
+
+/// Picks the day something is due, which ends at 17:00. Returns null when
+/// cancelled.
+Future<DateTime?> pickDueDay(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime first,
+  required String title,
+}) async {
+  final d = await showAppDialog<DateTime>(
+    context: context,
+    builder: (_) =>
+        _WhenSheet(initial: initial, first: first, title: title, dayOnly: true),
+  );
+  return d == null ? null : DateTime(d.year, d.month, d.day, 17);
+}
+
+/// « Mercredi 23 décembre 2026 ».
+String fullDay(BuildContext context, DateTime d) {
+  final locale = Localizations.localeOf(context).languageCode;
+  final s = latinDigits(DateFormat.yMMMMEEEEd(locale).format(d));
+  return s[0].toUpperCase() + s.substring(1);
+}
 
 /// Picks an hour and a minute. Returns null when cancelled.
 Future<TimeOfDay?> pickTime(
@@ -34,9 +58,18 @@ Future<TimeOfDay?> pickTime(
 );
 
 class _WhenSheet extends StatefulWidget {
-  const _WhenSheet({required this.initial, this.first});
+  const _WhenSheet({
+    required this.initial,
+    this.first,
+    this.title,
+    this.dayOnly = false,
+  });
   final DateTime initial;
   final DateTime? first;
+  final String? title;
+
+  /// No wheels: only the day counts.
+  final bool dayOnly;
 
   @override
   State<_WhenSheet> createState() => _WhenSheetState();
@@ -54,7 +87,7 @@ class _WhenSheetState extends State<_WhenSheet> {
     );
     if (first.isAfter(_day)) first = _day;
     return FormDialog(
-      title: l.meetingWhen,
+      title: widget.title ?? l.meetingWhen,
       icon: AppIcons.calendarBlank,
       maxWidth: 420,
       actions: [
@@ -78,8 +111,10 @@ class _WhenSheetState extends State<_WhenSheet> {
             last: DateTime(widget.initial.year + 2),
             onChanged: (d) => setState(() => _day = d),
           ),
-          const SizedBox(height: Space.sm),
-          TimeWheels(value: _time, onChanged: (t) => _time = t),
+          if (!widget.dayOnly) ...[
+            const SizedBox(height: Space.sm),
+            TimeWheels(value: _time, onChanged: (t) => _time = t),
+          ],
         ],
       ),
     );
@@ -131,8 +166,8 @@ class _MonthPickState extends State<MonthPick> {
       onPressed: on ? () => _turn(by) : null,
       icon: Icon(
         icon,
-        size: 20,
-        color: on ? Palette.text : Palette.placeholder,
+        size: 18,
+        color: on ? Palette.text : Palette.text.withValues(alpha: .35),
       ),
     );
 
@@ -160,8 +195,8 @@ class _MonthPickState extends State<MonthPick> {
             child: Center(
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
@@ -172,13 +207,13 @@ class _MonthPickState extends State<MonthPick> {
                   child: Text(
                     '$n',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 17,
                       height: 1.1,
                       fontWeight: on || now ? FontWeight.w700 : FontWeight.w400,
                       color: on
                           ? Palette.onInk
                           : off
-                          ? Palette.placeholder
+                          ? Palette.placeholder.withValues(alpha: .6)
                           : now
                           ? Palette.alert
                           : Palette.text,
@@ -194,39 +229,47 @@ class _MonthPickState extends State<MonthPick> {
 
     return Container(
       decoration: cardDecoration(context),
-      padding: const EdgeInsets.fromLTRB(Space.sm, Space.s, Space.sm, Space.sm),
+      padding: const EdgeInsets.fromLTRB(13, 9, 13, 13),
       child: Material(
         type: MaterialType.transparency,
         child: Column(
           children: [
-            Row(
-              children: [
-                const SizedBox(width: Space.s),
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      name[0].toUpperCase() + name.substring(1),
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+            Bleed(
+              vertical: 2,
+              child: Row(
+                children: [
+                  const SizedBox(width: Space.s),
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        name[0].toUpperCase() + name.substring(1),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                arrow(
-                  rtl ? AppIcons.caretRight : AppIcons.caretLeft,
-                  loc.previousMonthTooltip,
-                  -1,
-                  _month.isAfter(
-                    DateTime(widget.first.year, widget.first.month),
+                  arrow(
+                    rtl ? AppIcons.caretRight : AppIcons.caretLeft,
+                    loc.previousMonthTooltip,
+                    -1,
+                    _month.isAfter(
+                      DateTime(widget.first.year, widget.first.month),
+                    ),
                   ),
-                ),
-                arrow(
-                  rtl ? AppIcons.caretLeft : AppIcons.caretRight,
-                  loc.nextMonthTooltip,
-                  1,
-                  DateTime(_month.year, _month.month + 1).isBefore(widget.last),
-                ),
-              ],
+                  arrow(
+                    rtl ? AppIcons.caretLeft : AppIcons.caretRight,
+                    loc.nextMonthTooltip,
+                    1,
+                    DateTime(
+                      _month.year,
+                      _month.month + 1,
+                    ).isBefore(widget.last),
+                  ),
+                ],
+              ),
             ),
             Row(
               children: [
@@ -534,11 +577,21 @@ class DateTimeField extends StatelessWidget {
     required this.onTap,
     this.label,
     this.onClear,
+    this.dayOnly = false,
+    this.words,
+    this.error = false,
   });
+
+  /// In place of the date: an hour alone.
+  final String? words;
+  final bool error;
   final DateTime? value;
   final VoidCallback onTap;
   final String? label;
   final VoidCallback? onClear;
+
+  /// Shows « Mercredi 23 décembre 2026 », without an hour.
+  final bool dayOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -546,7 +599,10 @@ class DateTimeField extends StatelessWidget {
     final v = value;
     // Apple's Calendar: the name at the start, the date in a grey pill.
     return Container(
-      decoration: cardDecoration(context),
+      decoration: error
+          ? cardDecoration(context)
+                .copyWith(border: Border.all(color: Palette.alert))
+          : cardDecoration(context),
       clipBehavior: Clip.antiAlias,
       child: Material(
         type: MaterialType.transparency,
@@ -569,10 +625,14 @@ class DateTimeField extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: Space.s),
-                  if (v == null)
+                  if (words case final w?)
+                    ValuePill(w)
+                  else if (v == null)
                     ValuePill(l.choose, color: Palette.gold)
                   else
-                    ValuePill(dayAndTime(context, v)),
+                    ValuePill(
+                      dayOnly ? fullDay(context, v) : dayAndTime(context, v),
+                    ),
                   if (v != null && onClear != null)
                     IconButton(
                       tooltip: l.clearDate,

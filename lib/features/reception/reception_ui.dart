@@ -78,7 +78,15 @@ String statusLabel(AppLocalizations l, Appointment a, DateTime now) =>
 
 /// Coloured label of a visitor category.
 class CategoryPill extends StatelessWidget {
-  const CategoryPill({super.key, required this.category, this.detail});
+  const CategoryPill({
+    super.key,
+    required this.category,
+    this.detail,
+    this.wash = .12,
+  });
+
+  /// How strong its colour is behind the word.
+  final double wash;
   final VisitorCategory? category;
 
   /// Typed for « Autre »: shown instead of the category's name.
@@ -90,6 +98,7 @@ class CategoryPill extends StatelessWidget {
     color: categoryColor(category),
     icon: categoryIcon(category),
     filled: category?.alert == AlertStyle.special,
+    wash: wash,
   );
 }
 
@@ -228,7 +237,7 @@ class EmptyState extends StatelessWidget {
   /// On a window, without a white box of its own.
   final bool bare;
 
-  /// A little more air under the words, on a phone.
+  /// A little more air around the words, on a page without tabs.
   final bool deep;
 
   /// One optional way out, e.g. « Réessayer ».
@@ -243,10 +252,17 @@ class EmptyState extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: !roomy
-          ? const EdgeInsets.fromLTRB(20, 34, 20, 38)
+          ? (isPhoneWidth(context)
+                ? EdgeInsets.fromLTRB(20, bare ? 34.2 : 35.6, 20, 38)
+                : EdgeInsets.fromLTRB(20, bare ? 34.1 : 35, 20, 37.8))
           : isPhoneWidth(context)
-          ? EdgeInsets.fromLTRB(20, 43, 20, deep ? 47 : 44.5)
-          : const EdgeInsets.fromLTRB(20, 47, 20, 51),
+          ? EdgeInsets.fromLTRB(20, 43, 20, 47)
+          : EdgeInsets.fromLTRB(
+              20,
+              bare || deep ? 47 : 45.8,
+              20,
+              bare || deep ? 51 : 50,
+            ),
       // Inside a box: no second frame.
       decoration: bare ? null : cardDecoration(context),
       child: Column(
@@ -266,7 +282,7 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: text.bodyMedium?.copyWith(
                 color: Palette.muted,
-                height: 1.45,
+                height: readLine(context),
               ),
             ),
           ],

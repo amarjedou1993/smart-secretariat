@@ -159,10 +159,10 @@ void main() {
     );
     c.read(routerProvider).go('/agenda');
     await tester.pumpAndSettle();
-    expect(find.byType(ProtocolDayStrip), findsOneWidget);
+    expect(find.byType(HijriLine), findsOneWidget);
     expect(findText('2 Rajab 1448'), findsOneWidget);
     expect(
-      find.textContaining('Prière du vendredi · \u206613:30 – 15:00'),
+      find.bySemanticsLabel(RegExp('Prière du vendredi, \u206613:30 – 15:00')),
       findsWidgets,
     );
 
@@ -181,7 +181,7 @@ void main() {
         .read(settingsServiceProvider)
         .save(s.copyWith(modulesOff: {AppModule.protocol}));
     await tester.pumpAndSettle();
-    expect(find.byType(ProtocolDayStrip), findsNothing);
+    expect(find.byType(HijriLine), findsNothing);
     expect(find.textContaining('Prière du vendredi'), findsNothing);
     expect(find.textContaining('Rajab'), findsNothing);
     expect(c.read(protocolWeekProvider), isEmpty);

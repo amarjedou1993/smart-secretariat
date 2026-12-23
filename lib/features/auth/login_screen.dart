@@ -727,6 +727,7 @@ class _PinPadState extends ConsumerState<PinPad>
       GoldAvatar(
         initials: widget.profile.initials,
         size: 88,
+        letters: 26,
         semanticLabel: widget.profile.displayName,
       ),
       const SizedBox(height: Space.m),
