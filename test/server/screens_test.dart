@@ -56,7 +56,8 @@ const _pages = {
   'secretariat.sg': ['/', '/folders', '/agenda', '/visitors'],
   'directeur': ['/', '/notifications'],
   'cabinet': ['/', '/notifications'],
-  'accueil': ['/', '/visitors', '/directory'],
+  // The front desk opens on the waiting room, as on the web.
+  'accueil': ['/visitors', '/directory'],
   'admin': [
     '/',
     '/agenda',
