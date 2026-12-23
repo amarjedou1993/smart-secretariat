@@ -547,6 +547,30 @@ ThemeData phoneTheme(ThemeData base) {
   );
 }
 
+/// Tablets and desktops: the smaller titles in the cut Inter draws for their
+/// size, each tracked as on the web; [factor] is the room of larger letters.
+ThemeData wideTheme(ThemeData base, {double factor = 1}) {
+  final t = base.textTheme;
+  if (t.bodyMedium?.fontFamily != Fonts.sans) return base;
+  final set = t.copyWith(
+    displaySmall: t.displaySmall?.copyWith(letterSpacing: -.76),
+    headlineSmall: t.headlineSmall?.copyWith(
+      fontFamily: Fonts.sans,
+      letterSpacing: -.42,
+    ),
+    titleLarge: t.titleLarge?.copyWith(
+      fontFamily: Fonts.sans,
+      letterSpacing: -.34,
+    ),
+  );
+  return base.copyWith(
+    // Larger letters stand a little closer, see [titleTracking].
+    textTheme: factor == 1
+        ? set
+        : set.apply(letterSpacingFactor: factor, letterSpacingDelta: -.08),
+  );
+}
+
 /// Letters on a phone. One size suits 393 points, so a narrower screen
 /// takes up to 8 % off, never going under 11. The person's own text size
 /// counts from a real step up: phones often come set 10 to 20 % larger,

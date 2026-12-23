@@ -178,7 +178,7 @@ class AdminOverview extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
-            SizedBox(height: sectionGap(context, Space.m)),
+            SizedBox(height: sectionGap(context)),
             if (box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

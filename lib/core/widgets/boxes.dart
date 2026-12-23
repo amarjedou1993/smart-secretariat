@@ -17,7 +17,8 @@ import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'split.dart';
 import 'modal.dart' show isPhoneWidth;
-import 'ui.dart' show ChipLines, Choice, LinkButton, isArabic, isolate;
+import 'ui.dart'
+    show ChipLines, Choice, LinkButton, isArabic, titleTracking, isolate;
 
 export '../theme/scheme.dart' show BoxTone;
 
@@ -54,12 +55,16 @@ bool isInnerBox(BuildContext context) => lookBoxed && BoxLevel.of(context) >= 1;
 /// screens and 18 on phones.
 TextStyle? boxTitleStyle(BuildContext context) {
   final wide = MediaQuery.sizeOf(context).width >= 1000;
-  return Theme.of(context).textTheme.titleLarge?.copyWith(
-    fontSize: wide ? 21 : 18,
-    fontWeight: FontWeight.w700,
-    letterSpacing: Directionality.of(context) == TextDirection.rtl
-        ? null
-        : (wide ? -.42 : -.34),
+  return titleTracking(
+    context,
+    Theme.of(context).textTheme.titleLarge?.copyWith(
+      fontSize: wide ? 21 : 18,
+      fontWeight: FontWeight.w700,
+      letterSpacing: Directionality.of(context) == TextDirection.rtl
+          ? null
+          : (wide ? -.42 : -.34),
+    ),
+    -.02,
   );
 }
 
@@ -408,14 +413,18 @@ class ToneTitle extends StatelessWidget {
             maxLines: label.contains(' ') ? 2 : 1,
             softWrap: label.contains(' '),
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontSize: size ?? boxTitleSize(context, small: small),
-              height: small ? 1.3 : 1.25,
-              letterSpacing: Directionality.of(context) == TextDirection.rtl
-                  ? 0
-                  : -.022 * (size ?? boxTitleSize(context, small: small)),
-              fontWeight: FontWeight.w700,
-              color: tone.ink,
+            style: titleTracking(
+              context,
+              Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontSize: size ?? boxTitleSize(context, small: small),
+                height: small ? 1.3 : 1.25,
+                letterSpacing: Directionality.of(context) == TextDirection.rtl
+                    ? 0
+                    : -.022 * (size ?? boxTitleSize(context, small: small)),
+                fontWeight: FontWeight.w700,
+                color: tone.ink,
+              ),
+              -.02,
             ),
           ),
         ),
@@ -630,13 +639,17 @@ class GroupTitle extends StatelessWidget {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: text.titleMedium?.copyWith(
-                fontSize: boxTitleSize(context),
-                height: 1.25,
-                letterSpacing: Directionality.of(context) == TextDirection.rtl
-                    ? 0
-                    : -.022 * boxTitleSize(context),
-                fontWeight: FontWeight.w700,
+              style: titleTracking(
+                context,
+                text.titleMedium?.copyWith(
+                  fontSize: boxTitleSize(context),
+                  height: 1.25,
+                  letterSpacing: Directionality.of(context) == TextDirection.rtl
+                      ? 0
+                      : -.022 * boxTitleSize(context),
+                  fontWeight: FontWeight.w700,
+                ),
+                -.02,
               ),
             ),
           ),
@@ -792,7 +805,7 @@ class ToneTile extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(
                 top: !isPhoneWidth(context)
-                    ? 8
+                    ? (unit == null && side == null && detail != null ? 12 : 8)
                     : side == null
                     ? 12
                     : 13,

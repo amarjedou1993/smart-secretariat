@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
+import '../../core/widgets/modal.dart' show isPhoneWidth, isRoomyScreen;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ui.dart';
@@ -141,6 +141,8 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A size up on a big tablet, like the other buttons there.
+    final size = !bare && isRoomyScreen(context) ? 50.0 : 44.0;
     // One node for screen readers: a button named by its tooltip, even
     // when a menu anchor wraps it.
     final button = Semantics(
@@ -158,8 +160,8 @@ class RoundIconButton extends StatelessWidget {
             onTap: onPressed,
             customBorder: const CircleBorder(),
             child: Container(
-              width: 44,
-              height: 44,
+              width: size,
+              height: size,
               margin: const EdgeInsets.all(2),
               decoration: bare ? null : floatDecoration(),
               child: Icon(

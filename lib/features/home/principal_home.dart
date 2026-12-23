@@ -143,13 +143,16 @@ class _Top extends ConsumerWidget {
       ref.watch(hijriTodayProvider),
       ar: locale.startsWith('ar'),
     );
-    final title = text.displaySmall?.copyWith(
-      fontSize: phone
-          ? 30
-          : MediaQuery.sizeOf(context).width < 1000
-          ? 40
-          : 38,
-      height: 1.12,
+    final title = pageTitle(
+      context,
+      text.displaySmall?.copyWith(
+        fontSize: phone
+            ? 30
+            : MediaQuery.sizeOf(context).width < 1000
+            ? 40
+            : 38,
+        height: 1.12,
+      ),
     );
     if (phone) {
       return PhoneHomeTop(
@@ -214,7 +217,12 @@ class _Top extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: Space.sm),
+              // Beside the greeting's two lines, as large letters need.
+              Padding(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.sizeOf(context).width < 1000 ? 12 : 20,
+                ),
+              ),
               const HeaderClock(showDate: false),
             ],
           ),

@@ -888,11 +888,12 @@ class FolderActions extends ConsumerWidget {
           ),
         );
       }
-      if (!sg || !compact) {
+      // The SG gives the visa, the Minister signs.
+      if (!sg) {
         buttons.add(
           PillButton(
             label: l.folderSign,
-            kind: sg ? PillKind.outline : PillKind.gold,
+            kind: PillKind.gold,
             height: tall,
             expand: inSheet,
             icon: const Icon(AppIcons.signature, size: 20),

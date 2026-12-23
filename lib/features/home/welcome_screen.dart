@@ -899,13 +899,16 @@ class _HeroBanner extends ConsumerWidget {
             ],
             Text(
               greeting,
-              style: (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: !upright || !wide
-                    ? null
-                    : subtitle == null
-                    ? 40
-                    : 28,
+              style: pageTitle(
+                context,
+                (wide ? text.displaySmall : text.headlineMedium)?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: !upright || !wide
+                      ? null
+                      : subtitle == null
+                      ? 40
+                      : 28,
+                ),
               ),
             ),
             Padding(padding: EdgeInsets.only(top: subtitle != null ? 4 : 18)),
@@ -924,7 +927,12 @@ class _HeroBanner extends ConsumerWidget {
         );
         return Padding(
           padding: EdgeInsets.only(
-            top: upright || subtitle != null ? 0 : Space.xl2,
+            top: subtitle != null
+                ? 2
+                : upright
+                ? 0
+                : Space.xl2,
+            bottom: subtitle != null && !upright ? 4 : 0,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -935,8 +943,8 @@ class _HeroBanner extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   // In the middle of the title and its line of help.
-                  if (upright && subtitle != null)
-                    const Padding(padding: EdgeInsets.only(top: 10)),
+                  if (subtitle != null)
+                    const Padding(padding: EdgeInsets.only(top: 8)),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

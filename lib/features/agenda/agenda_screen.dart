@@ -341,6 +341,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   ),
                   Row(
                     children: [
+                      if (MediaQuery.sizeOf(context).width >= 1100)
+                        const Padding(
+                          padding: EdgeInsetsDirectional.only(start: 4),
+                        ),
                       Flexible(child: views),
                       if (canEdit) ...[
                         const Padding(
@@ -847,9 +851,13 @@ class _WeekNavigator extends StatelessWidget {
               child: Text(
                 latinDigits(label),
                 maxLines: 1,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontSize: compact ? null : 20,
-                  fontWeight: compact ? null : FontWeight.w700,
+                style: titleTracking(
+                  context,
+                  Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: compact ? null : 20,
+                    fontWeight: compact ? null : FontWeight.w700,
+                  ),
+                  -.02,
                 ),
               ),
             ),
@@ -1715,17 +1723,6 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                                         ],
                                       ],
                                     ),
-                                    if (a.organisation != null &&
-                                        box.maxHeight >= 84 * scale)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 2),
-                                        child: NameText(
-                                          a.organisation!,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall,
-                                        ),
-                                      ),
                                   ],
                                 )
                               : Row(

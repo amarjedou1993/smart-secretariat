@@ -964,8 +964,11 @@ class _PageState extends State<_Page> {
     final big = compact
         ? text.displaySmall?.copyWith(fontSize: long ? 24 : 30, height: 1.15)
         : upright
-        ? text.displaySmall?.copyWith(fontSize: 28, height: 1.2)
-        : text.displaySmall;
+        ? pageTitle(
+            context,
+            text.displaySmall?.copyWith(fontSize: 28, height: 1.2),
+          )
+        : pageTitle(context, text.displaySmall);
     final small = text.displaySmall?.copyWith(fontSize: 21, height: 1.2);
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -1354,6 +1357,7 @@ class _Sidebar extends ConsumerWidget {
                             style: text.titleLarge?.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: ar ? null : -.16,
                             ),
                             maxLines: 1,
                           ),
@@ -1388,7 +1392,7 @@ class _Sidebar extends ConsumerWidget {
               ),
               SizedBox(height: Space.m),
             ] else
-              const SizedBox(height: Space.sm),
+              const Padding(padding: EdgeInsets.only(top: 14.4)),
             const Bleed(vertical: 2, child: SearchLauncher()),
             const Padding(padding: EdgeInsets.only(top: 14)),
             OfficeSwitch(),

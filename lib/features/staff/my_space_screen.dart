@@ -111,7 +111,7 @@ class MySpaceScreen extends ConsumerWidget {
                 );
           final instructionList = <Widget>[
             if (instructions.isNotEmpty) ...[
-              const SizedBox(height: Space.xl),
+              SizedBox(height: wide ? Space.card : Space.xl),
               HeadingLine(
                 SectionHeading(
                   tone: BoxTone.instructions,
@@ -131,7 +131,7 @@ class MySpaceScreen extends ConsumerWidget {
           ];
           final requestList = <Widget>[
             if (hasRequests) ...[
-              const SizedBox(height: Space.xl),
+              SizedBox(height: wide ? Space.card : Space.xl),
               HeadingLine(
                 SectionHeading(
                   tone: BoxTone.people,
@@ -188,7 +188,11 @@ class MySpaceScreen extends ConsumerWidget {
                       const SizedBox(height: Space.l),
                     // The tabs above bring the air of the first heading.
                     ...instructionList.skip(1),
-                    const Padding(padding: EdgeInsets.only(top: 13)),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: isPhoneWidth(context) ? 13 : 20,
+                      ),
+                    ),
                     const MyFolders(),
                   ],
                 ),
@@ -204,8 +208,9 @@ class MySpaceScreen extends ConsumerWidget {
                   padding: EdgeInsets.only(bottom: bottom),
                   children: [
                     profile,
-                    const SizedBox(height: Space.l),
+                    const SizedBox(height: Space.card),
                     calls,
+                    const Padding(padding: EdgeInsets.only(top: 20)),
                     const MyFolders(),
                   ],
                 ),
@@ -576,51 +581,66 @@ class _Calls extends ConsumerWidget {
         tone: BoxTone.progress,
         icon: AppIconsFill.megaphoneSimple,
       ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: Space.m,
-          vertical: calls.isEmpty && !isPhoneWidth(context) ? 12 : 8,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (calls.isEmpty)
-              EmptyState(
+      child: calls.isEmpty
+          ? Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: Space.m,
+                vertical: isPhoneWidth(context) ? 8 : 12,
+              ),
+              child: EmptyState(
                 icon: AppIcons.megaphoneSimple,
                 message: l.noCallsToday,
-              )
-            else
-              for (final s in calls.take(4))
-                Padding(
-                  padding: EdgeInsets.only(bottom: Space.s),
-                  child: Row(
-                    children: [
-                      Icon(
-                        summonStatusIcon(s.status),
-                        size: 18,
-                        color: summonStatusColor(s.status),
+              ),
+            )
+          : Column(
+              children: [
+                for (final (k, s) in calls.take(4).indexed)
+                  Hairline(
+                    shown: k > 0,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 19,
+                        vertical: 14,
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          '${hm(context, s.createdAt)} · ${officeName(l, s.fromName)}',
-                          style: text.bodyMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      child: Row(
+                        children: [
+                          Text(
+                            hm(context, s.createdAt),
+                            style: text.bodyLarge?.copyWith(
+                              fontSize: 15,
+                              height: 1.5,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(end: 14),
+                          ),
+                          Expanded(
+                            child: Text(
+                              officeName(l, s.fromName),
+                              style: text.bodyLarge?.copyWith(
+                                fontSize: 15,
+                                height: 1.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: Space.s),
+                          Pill(
+                            label: summonStatusName(l, s),
+                            color: summonStatusColor(s.status),
+                            icon: summonStatusIcon(s.status),
+                          ),
+                        ],
                       ),
-                      Text(
-                        summonStatusName(l, s),
-                        style: text.bodySmall?.copyWith(
-                          color: summonStatusColor(s.status),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-          ],
-        ),
-      ),
+              ],
+            ),
     );
   }
 }
@@ -666,9 +686,9 @@ class _Ask extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 color: main
                     ? Palette.onInk.withValues(alpha: .14)
-                    : Palette.soft(Palette.link),
+                    : Palette.soft(Palette.info),
               ),
-              child: Icon(icon, size: 24, color: main ? fg : Palette.link),
+              child: Icon(icon, size: 24, color: main ? fg : Palette.info),
             ),
             const SizedBox(width: Space.m),
             Expanded(
@@ -680,8 +700,13 @@ class _Ask extends StatelessWidget {
                     style: text.titleLarge?.copyWith(
                       fontSize: isPhoneWidth(context) ? 16 : 17,
                       height: 1.35,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: fg,
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: isPhoneWidth(context) ? 0 : 1,
                     ),
                   ),
                   Text(
@@ -695,7 +720,7 @@ class _Ask extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: Space.sm),
+            const SizedBox(width: Space.m),
             Icon(
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft

@@ -797,50 +797,69 @@ class _ProgrammeRow extends StatelessWidget {
                   borderRadius: shape,
                   color: current ? Palette.inner : null,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        if (vip) ...[
-                          Icon(AppIcons.crown, size: 16, color: Palette.text),
-                          const Padding(padding: EdgeInsets.only(left: 6)),
-                        ],
-                        if (meeting != null) ...[
-                          Icon(
-                            AppIcons.usersFour,
-                            size: 16,
-                            color: Palette.text,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              if (vip) ...[
+                                Icon(
+                                  AppIcons.crown,
+                                  size: 16,
+                                  color: Palette.text,
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 6),
+                                ),
+                              ],
+                              if (meeting != null) ...[
+                                Icon(
+                                  AppIcons.usersFour,
+                                  size: 16,
+                                  color: Palette.text,
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 6),
+                                ),
+                              ],
+                              Expanded(
+                                child: NameText(
+                                  title,
+                                  maxLines: 2,
+                                  style: text.titleMedium?.copyWith(
+                                    fontSize: 15,
+                                    height: 1.45,
+                                    fontWeight: past
+                                        ? FontWeight.w500
+                                        : Weights.name,
+                                    color: past ? Palette.muted : Palette.text,
+                                  ),
+                                ),
+                              ),
+                              if (past)
+                                Text(l.briefDone, style: text.bodySmall),
+                            ],
                           ),
-                          const Padding(padding: EdgeInsets.only(left: 6)),
-                        ],
-                        Expanded(
-                          child: NameText(
-                            title,
-                            maxLines: 2,
-                            style: text.titleMedium?.copyWith(
-                              fontSize: 15,
-                              height: 1.45,
-                              fontWeight: past ? FontWeight.w500 : Weights.name,
-                              color: past ? Palette.muted : Palette.text,
+                          if (detail.isNotEmpty || (current && phone))
+                            Text(
+                              [
+                                if (current && phone) l.briefNow,
+                                if (detail.isNotEmpty) detail,
+                              ].join(' · '),
+                              style: text.bodySmall,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ),
-                        if (current && !phone)
-                          Pill(label: l.briefNow, color: Palette.gold)
-                        else if (past)
-                          Text(l.briefDone, style: text.bodySmall),
-                      ],
+                        ],
+                      ),
                     ),
-                    if (detail.isNotEmpty || (current && phone))
-                      Text(
-                        [
-                          if (current && phone) l.briefNow,
-                          if (detail.isNotEmpty) detail,
-                        ].join(' · '),
-                        style: text.bodySmall,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                    if (current && !phone)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 12),
+                        child: Pill(label: l.briefNow, plain: true),
                       ),
                   ],
                 ),
@@ -1131,7 +1150,7 @@ class _LineRow extends StatelessWidget {
                       height: 1.35,
                       fontWeight: FontWeight.w500,
                     ),
-                    maxLines: 2,
+                    maxLines: 3,
                   ),
                   // Phones: the urgency opens the second line, so the title
                   // keeps the whole width.

@@ -745,6 +745,25 @@ final _arabic = RegExp(
 /// A single-line name in its own script direction but on the interface's
 /// reading side, so a Latin name in the Arabic interface is cut at its end
 /// ("Ahmed Salem Ould…") and not at its start.
+/// Tracks a title as the web does, [em] of its size, and a touch closer as it
+/// grows: a browser draws each size in its own cut of Inter, the app has only
+/// a few. From 22 up the cut for titles takes over. Phones keep the tracking
+/// their theme gives, Arabic its own.
+TextStyle? titleTracking(BuildContext context, TextStyle? s, double em) {
+  if (s == null || isPhoneWidth(context) || isArabic(context)) return s;
+  final px = MediaQuery.textScalerOf(context).scale(s.fontSize ?? 16);
+  return px >= 22
+      ? s.copyWith(fontFamily: Fonts.title, letterSpacing: px * em)
+      : s.copyWith(letterSpacing: px * em - math.max(0, px - 14) * .035);
+}
+
+/// Tracks the title of a page: looser than a figure of the same size.
+TextStyle? pageTitle(BuildContext context, TextStyle? s) {
+  if (s == null || isPhoneWidth(context) || isArabic(context)) return s;
+  final px = MediaQuery.textScalerOf(context).scale(s.fontSize ?? 28);
+  return s.copyWith(letterSpacing: -.013 * px);
+}
+
 class NameText extends StatelessWidget {
   const NameText(
     this.name, {
@@ -776,7 +795,9 @@ class NameText extends StatelessWidget {
       textAlign: center
           ? TextAlign.center
           : (rtlUi ? TextAlign.right : TextAlign.left),
-      style: style,
+      style: style?.fontWeight == Weights.name
+          ? titleTracking(context, style, -.02)
+          : style,
     );
   }
 }

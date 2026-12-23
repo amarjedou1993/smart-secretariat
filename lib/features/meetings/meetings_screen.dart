@@ -387,7 +387,7 @@ class _Faces extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // A white ring of 2 round each photo, over the one before.
-    final size = isPhoneWidth(context) ? 32.0 : 36.0;
+    const size = 32.0;
     final shown = meeting.invitees.take(6).toList();
     final more = meeting.invitees.length - shown.length;
     return SizedBox(
@@ -541,14 +541,14 @@ class AnswerBar extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Divider(height: 1, thickness: 1, color: Palette.line),
-        const Padding(padding: EdgeInsets.only(top: 14)),
+        const Padding(padding: EdgeInsets.only(top: 11)),
         Text(
           l.yourAnswer.toUpperCase(),
           style: text.labelSmall?.copyWith(
             color: Palette.accent,
             fontWeight: FontWeight.w700,
-            fontSize: 13,
-            letterSpacing: 1.2,
+            fontSize: isPhoneWidth(context) ? 13 : 11,
+            letterSpacing: isArabic(context) ? 0 : 1.2,
           ),
         ),
         const Padding(padding: EdgeInsets.only(top: 9)),
@@ -1549,7 +1549,7 @@ class MyMeetings extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(padding: EdgeInsets.only(top: isPhoneWidth(context) ? 16 : 20)),
+        Padding(padding: EdgeInsets.only(top: isPhoneWidth(context) ? 13 : 20)),
         HeadingLine(
           SectionHeading(
             label: l.myMeetings,
@@ -1559,11 +1559,7 @@ class MyMeetings extends ConsumerWidget {
           ),
         ),
         if (mine.isEmpty)
-          EmptyState(
-            roomy: !isPhoneWidth(context),
-            icon: AppIcons.usersFour,
-            message: l.noMeetings,
-          ),
+          EmptyState(icon: AppIcons.usersFour, message: l.noMeetings),
         ShowMore<Meeting>(
           items: mine,
           pageSize: 4,

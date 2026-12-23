@@ -341,7 +341,8 @@ class InstructionCard extends ConsumerWidget {
       await service.report(i, s, note: note);
     }
 
-    final compact = !full && compactCards(context);
+    // In « Mon espace » the column is always narrow.
+    final compact = !full && (compactCards(context) || !decider);
     final actions = <PillButton>[
       if (decider && i.status == InstructionStatus.done) ...[
         PillButton(
