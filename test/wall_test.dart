@@ -157,7 +157,7 @@ void main() {
     }
     expect(c.read(routerProvider).state.uri.path, '/wall');
     // The heads of both offices are on the board, never a visitor's name.
-    expect(find.text('Ahmed Salem Ould Mohamed'), findsWidgets);
+    expect(find.text('Secrétaire général'), findsWidgets);
     expect(find.textContaining('Brahim'), findsNothing);
   });
 

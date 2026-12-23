@@ -689,26 +689,32 @@ class _CallCard extends ConsumerWidget {
       for (final o in shown)
         SizedBox(
           width: 184,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _HeadPortrait(person: heads[o]!),
-              const Padding(padding: EdgeInsets.only(top: 13)),
-              _Fr(
-                heads[o]!.titleFr,
-                size: 15,
-                weight: FontWeight.w600,
-                align: TextAlign.center,
-                maxLines: 2,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: 184,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _HeadPortrait(person: heads[o]!),
+                  const Padding(padding: EdgeInsets.only(top: 13)),
+                  _Fr(
+                    heads[o]!.titleFr,
+                    size: 15,
+                    weight: FontWeight.w600,
+                    align: TextAlign.center,
+                    maxLines: 2,
+                  ),
+                  _Ar(
+                    heads[o]!.titleAr,
+                    size: 15,
+                    color: Palette.muted,
+                    align: TextAlign.center,
+                    maxLines: 1,
+                  ),
+                ],
               ),
-              _Ar(
-                heads[o]!.titleAr,
-                size: 15,
-                color: Palette.muted,
-                align: TextAlign.center,
-                maxLines: 1,
-              ),
-            ],
+            ),
           ),
         ),
     ];

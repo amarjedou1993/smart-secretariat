@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,14 +42,18 @@ class BringIn extends ConsumerWidget {
         const gap = Space.s;
         // Phones: narrow tiles, up to three in one row, so what waits for a
         // decision stays on the first screen.
-        final tall = !list && box.maxWidth < 220.0 * targets.length;
+        final tall =
+            box.maxWidth < 150 ||
+            (!list && box.maxWidth < 220.0 * targets.length);
         final columns = list
             ? 1
             : tall
-            ? targets.length.clamp(
-                2,
-                (box.maxWidth / (dense ? 84 : 96)).floor().clamp(2, 4),
-              )
+            ? math
+                  .max(2, targets.length)
+                  .clamp(
+                    1,
+                    (box.maxWidth / (dense ? 90 : 96)).floor().clamp(1, 4),
+                  )
             : targets.length;
         final width = ((box.maxWidth - gap * (columns - 1)) / columns)
             .floorToDouble();

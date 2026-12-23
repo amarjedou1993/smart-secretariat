@@ -2216,9 +2216,7 @@ class Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: plain
-            ? Palette.innerHigh
-            : Palette.soft(color, filled ? .14 : .12),
+        color: plain ? Palette.innerHigh : Palette.soft(color),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

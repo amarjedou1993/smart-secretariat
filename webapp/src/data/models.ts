@@ -278,12 +278,7 @@ export interface Notice extends Stored {
 
 export type Presence = 'office' | 'meeting' | 'away';
 
-export type AudienceStatus =
-  | 'pending'
-  | 'accepted'
-  | 'proposed'
-  | 'declined'
-  | 'cancelled';
+export type AudienceStatus = 'pending' | 'accepted' | 'proposed' | 'declined' | 'cancelled';
 
 export interface AudienceRequest extends Stored {
   hostId: OfficeId;
@@ -329,8 +324,7 @@ export interface Summon extends Stored {
   respondedAt?: Date | null;
   etaMinutes?: number | null;
 }
-export const isSummonOpen = (s: Summon) =>
-  s.status === 'sent' || s.status === 'coming' || s.status === 'delayed';
+export const isSummonOpen = (s: Summon) => s.status === 'sent' || s.status === 'coming' || s.status === 'delayed';
 
 /** A new portrait, waiting for the secretariat. Its id is the person's. */
 export interface PhotoRequest extends Stored {
@@ -427,14 +421,7 @@ export interface Organ extends Stored {
   active?: boolean;
 }
 
-export type InstructionStatus =
-  | 'sent'
-  | 'acknowledged'
-  | 'inProgress'
-  | 'blocked'
-  | 'done'
-  | 'validated'
-  | 'cancelled';
+export type InstructionStatus = 'sent' | 'acknowledged' | 'inProgress' | 'blocked' | 'done' | 'validated' | 'cancelled';
 
 /** One recording of a spoken instruction. */
 export interface VoiceRecording {
@@ -516,25 +503,19 @@ export const defaultSettings: AppSettings = {
   hijriAdjust: 0,
 };
 
-export const endOf = (a: Pick<Appointment, 'start' | 'minutes'>) =>
-  new Date(a.start.getTime() + a.minutes * 60_000);
+export const endOf = (a: Pick<Appointment, 'start' | 'minutes'>) => new Date(a.start.getTime() + a.minutes * 60_000);
 
 export const isMeetingLive = (m: Meeting, now: Date) => !m.cancelled && m.start <= now && now < endOf(m);
 
 /** Still in the hands of the person who received it. */
-export const isInstructionOpen = (i: Instruction) =>
-  i.status !== 'validated' && i.status !== 'cancelled' && i.status !== 'done';
-export const isInstructionLate = (i: Instruction, now: Date) =>
-  isInstructionOpen(i) && !!i.dueAt && i.dueAt < now;
+export const isInstructionOpen = (i: Instruction) => i.status !== 'validated' && i.status !== 'cancelled' && i.status !== 'done';
+export const isInstructionLate = (i: Instruction, now: Date) => isInstructionOpen(i) && !!i.dueAt && i.dueAt < now;
 
-export const isFolderLate = (f: SignFolder, now: Date) =>
-  f.status === 'waiting' && !!f.dueAt && f.dueAt < now;
+export const isFolderLate = (f: SignFolder, now: Date) => f.status === 'waiting' && !!f.dueAt && f.dueAt < now;
 
 /** The principal asked for it and is still waiting for it to be brought. */
 export const isFolderWanted = (f: SignFolder) =>
-  f.status === 'waiting' &&
-  !!f.wantedAt &&
-  (!f.broughtAt || f.broughtAt < f.wantedAt);
+  f.status === 'waiting' && !!f.wantedAt && (!f.broughtAt || f.broughtAt < f.wantedAt);
 
 const priorityOrder: Record<FolderPriority, number> = {
   veryUrgent: 0,

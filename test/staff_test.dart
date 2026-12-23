@@ -73,13 +73,18 @@ void main() {
     tester,
   ) async {
     final (container, announcer) = await _pump(tester, _director);
+    // The reminder that opens over the corner leaves first.
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(findText('Demander une audience').first);
+    await tester.pumpAndSettle();
     await tester.tap(findText('Demander une audience').first);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField).first,
       'Programme du festival des villes anciennes',
     );
-    await tester.tap(findText('Urgente'));
+    await tester.tap(findText('Urgent'));
     await tester.pump();
     await tester.tap(findText('Envoyer la demande'));
     await tester.pumpAndSettle();

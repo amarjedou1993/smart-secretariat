@@ -1204,7 +1204,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                 top: phone ? 13 : Space.m,
                 bottom: phone
                     ? pageEndPadding(context) + Space.m
-                    : Space.xl + Space.s,
+                    : Space.xl + Space.sm,
               ),
               child: SizedBox(
                 height: total + 1,

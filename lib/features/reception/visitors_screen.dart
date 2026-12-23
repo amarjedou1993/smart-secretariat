@@ -139,30 +139,6 @@ class _Queue extends ConsumerWidget {
                 icon: AppIconsFill.armchair,
                 label: l.waitingNow,
                 count: waiting.length,
-                trailing:
-                    canReorder &&
-                        waiting.length > 1 &&
-                        MediaQuery.sizeOf(context).width >= 600
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            AppIcons.arrowsDownUp,
-                            size: 16,
-                            color: Palette.muted,
-                          ),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              l.dragToReorder,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ),
-                        ],
-                      )
-                    : null,
               ),
             ),
           ),
