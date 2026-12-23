@@ -253,7 +253,17 @@ function Queue({ day }: { day: Visit[] }) {
 }
 
 /** Who this visitor is, and what for. */
-export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visit[]; onClose: () => void }) {
+export function VisitSheet({
+  visit: v,
+  day,
+  onGive,
+  onClose,
+}: {
+  visit: Visit;
+  day: Visit[];
+  onGive?: () => void;
+  onClose: () => void;
+}) {
   const { t, hm, waited } = useI18n();
   const { api } = useSession();
   const act = useAct();
@@ -265,15 +275,39 @@ export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visi
       title={v.visitorName}
       onClose={onClose}
       foot={
-        <Button
-          flip
-          onClick={() => {
-            onClose();
-            void act(() => api.admit(v));
-          }}
-        >
-          {t('admit')}
-        </Button>
+        <>
+          <Button
+            icon={SignInIcon}
+            flip
+            onClick={() => {
+              onClose();
+              void act(() => api.admit(v));
+            }}
+          >
+            {t('admit')}
+          </Button>
+          {onGive && (
+            <Button
+              kind="soft"
+              icon={CalendarPlusIcon}
+              onClick={() => {
+                onClose();
+                onGive();
+              }}
+            >
+              {t('giveAppointment')}
+            </Button>
+          )}
+          <Button
+            kind="soft"
+            onClick={() => {
+              onClose();
+              void act(() => api.leave(v));
+            }}
+          >
+            {t('visitorLeft')}
+          </Button>
+        </>
       }
     >
       <VisitorPhoto photo={v.photo} />
@@ -429,7 +463,14 @@ function VisitorRow({
       ) : (
         menu(<DotsSixVerticalIcon size={22} aria-hidden />, onLift)
       )}
-      {shown && <VisitSheet visit={v} day={day} onClose={() => setShown(false)} />}
+      {shown && (
+        <VisitSheet
+          visit={v}
+          day={day}
+          onGive={canManageAgenda(user.role) ? () => setGiving(true) : undefined}
+          onClose={() => setShown(false)}
+        />
+      )}
       {giving && (
         <AppointmentEditor
           preset={{

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -8,6 +10,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../reception/reception_ui.dart';
@@ -464,17 +467,20 @@ class _WaitChartState extends State<_WaitChart> {
     final text = Theme.of(context).textTheme;
     final days = widget.stats.days;
     final ar = isArabic(context);
-    final top = days
+    final worst = days
         .map((d) => d.averageWait?.inMinutes ?? 0)
-        .fold<int>(0, (a, b) => a > b ? a : b);
-    final scale = top <= 0 ? 1 : top;
+        .fold<int>(0, math.max);
+    // Whole quarters of an hour; four lines at most.
+    final step = const [
+      5, 10, 15, 30, 60, 120, 240, //
+    ].firstWhere((s) => worst / s <= 4, orElse: () => 480);
+    final top = math.max(1, (worst / step).ceil()) * step;
     final picked = _hover == null ? null : days[_hover!];
     String dayLabel(DateTime d) =>
         latinDigits(DateFormat.MMMEd(ar ? 'ar' : 'fr').format(d));
-    final caption = picked == null
-        ? (widget.stats.averageWait == null
-              ? l.perfNoData
-              : l.perfAverage(perfDuration(l, widget.stats.averageWait!)))
+    final average = widget.stats.averageWait;
+    final tip = picked == null
+        ? null
         : l.perfWaitTip(
             dayLabel(picked.day),
             picked.visitors,
@@ -482,149 +488,210 @@ class _WaitChartState extends State<_WaitChart> {
                 ? l.perfNoVisitors
                 : perfDuration(l, picked.averageWait!),
           );
-    return GlassCard(
-      padding: EdgeInsets.all(Space.card),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final small = text.labelSmall?.copyWith(
+      fontSize: 11,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w400,
+      color: Palette.muted,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final height = isPhoneWidth(context) ? 190.0 : 230.0;
+    return BoxSection(
+      rows: true,
+      heading: Row(
+        spacing: Space.s,
         children: [
-          Row(
-            children: [
-              IconBadge(AppIcons.chartBar, size: 40),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.perfWaitChart, style: text.titleLarge),
-                    Text(
-                      l.perfWaitChartHint,
-                      style: text.bodySmall?.copyWith(color: Palette.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.m),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 150),
-            child: Text(
-              caption,
-              key: ValueKey(caption),
-              style: text.labelLarge?.copyWith(
-                color: picked == null ? Palette.muted : Palette.text,
-              ),
+          Expanded(
+            child: ToneTitle(
+              label: l.perfWaitChart,
+              tone: BoxTone.waiting,
+              icon: AppIcons.hourglassMedium,
             ),
           ),
-          const SizedBox(height: Space.sm),
-          SizedBox(
-            height: 160,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final n = days.length;
-                if (n == 0) return const SizedBox.shrink();
-                final slot = box.maxWidth / n;
-                final gap = slot > 8 ? 2.0 : 1.0;
-                return MouseRegion(
-                  onExit: (_) => setState(() => _hover = null),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (e) => _pick(e.localPosition.dx, slot, n),
-                    onHorizontalDragUpdate: (e) =>
-                        _pick(e.localPosition.dx, slot, n),
-                    child: Listener(
-                      onPointerHover: (e) => _pick(e.localPosition.dx, slot, n),
-                      child: Stack(
-                        children: [
-                          // One recessive gridline at the top value.
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: 0,
-                            child: Container(height: 1, color: Palette.line),
-                          ),
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: Container(height: 1, color: Palette.line),
-                          ),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+          if (average != null)
+            Text(
+              l.perfAverage(perfDuration(l, average)),
+              style: text.bodyMedium?.copyWith(color: Palette.muted),
+            ),
+        ],
+      ),
+      child: worst == 0
+          ? EmptyState(icon: AppIcons.hourglassMedium, message: l.perfNoData)
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l.perfWaitChartHint,
+                    style: text.bodyMedium?.copyWith(color: Palette.muted),
+                  ),
+                  const Padding(padding: EdgeInsets.only(top: 14)),
+                  SizedBox(
+                    height: height,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: Space.s,
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          child: Stack(
+                            clipBehavior: Clip.none,
                             children: [
-                              for (var i = 0; i < n; i++)
-                                SizedBox(
-                                  width: slot,
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: gap / 2,
-                                    ),
-                                    child: AnimatedContainer(
-                                      duration: const Duration(
-                                        milliseconds: 300,
-                                      ),
-                                      curve: Curves.easeOutCubic,
-                                      height:
-                                          ((days[i].averageWait?.inMinutes ??
-                                                      0) /
-                                                  scale *
-                                                  150)
-                                              .clamp(
-                                                days[i].visitors > 0 ? 2.0 : 0,
-                                                150.0,
-                                              ),
-                                      decoration: BoxDecoration(
-                                        color: _hover == null || _hover == i
-                                            ? Palette.gold
-                                            : Palette.gold.withValues(
-                                                alpha: .35,
-                                              ),
-                                        borderRadius:
-                                            const BorderRadius.vertical(
-                                              top: Radius.circular(4),
-                                            ),
-                                      ),
-                                    ),
-                                  ),
+                              for (var n = 0; n <= top; n += step)
+                                PositionedDirectional(
+                                  end: 0,
+                                  bottom: n / top * height - 7,
+                                  child: Text('$n', style: small),
                                 ),
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                        Expanded(
+                          child: _plot(days, top, step, average, tip, height),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
+                  const SizedBox(height: Space.s),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 28),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        for (final d in [
+                          days.first,
+                          days[days.length ~/ 2],
+                          days.last,
+                        ])
+                          Flexible(
+                            child: Text(
+                              dayLabel(d.day),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: small,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(height: Space.s),
-          if (days.isNotEmpty)
-            Row(
+    );
+  }
+
+  Widget _plot(
+    List<WaitDay> days,
+    int top,
+    int step,
+    Duration? average,
+    String? tip,
+    double height,
+  ) => LayoutBuilder(
+    builder: (context, box) {
+      final n = days.length;
+      final slot = box.maxWidth / n;
+      final fill = BoxTone.progress.fill;
+      return MouseRegion(
+        onExit: (_) => setState(() => _hover = null),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (e) => _pick(e.localPosition.dx, slot, n),
+          onHorizontalDragUpdate: (e) => _pick(e.localPosition.dx, slot, n),
+          child: Listener(
+            onPointerHover: (e) => _pick(e.localPosition.dx, slot, n),
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                for (final (i, t) in [
-                  dayLabel(days.first.day),
-                  top > 0 ? 'max ${duration(l, Duration(minutes: top))}' : '',
-                  dayLabel(days.last.day),
-                ].indexed)
-                  Expanded(
-                    child: Text(
-                      t,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: [
-                        TextAlign.start,
-                        TextAlign.center,
-                        TextAlign.end,
-                      ][i],
-                      style: text.bodySmall?.copyWith(color: Palette.muted),
+                for (var v = 0; v <= top; v += step)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: v / top * height,
+                    child: Container(height: 1, color: Palette.line),
+                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final (i, d) in days.indexed)
+                      SizedBox(
+                        width: slot,
+                        child: Center(
+                          heightFactor: 1,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutCubic,
+                            width: math.min(24, math.max(1, slot - 2)),
+                            height: d.averageWait == null
+                                ? 0
+                                : math.max(
+                                    2,
+                                    d.averageWait!.inMinutes / top * height,
+                                  ),
+                            decoration: BoxDecoration(
+                              color: _hover == null || _hover == i
+                                  ? fill
+                                  : fill.withValues(alpha: .45),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(4),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                if (average != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: math.min(1, average.inMinutes / top) * height,
+                    child: CustomPaint(
+                      size: const Size.fromHeight(1.5),
+                      painter: _Dashes(Palette.text),
+                    ),
+                  ),
+                if (tip != null)
+                  PositionedDirectional(
+                    top: -Space.s,
+                    start: ((_hover! + .5) * slot - 110).clamp(
+                      0,
+                      math.max(0, box.maxWidth - 220),
+                    ),
+                    width: math.min(220, box.maxWidth),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Palette.ink,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            tip,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Palette.onInk,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
               ],
             ),
-        ],
-      ),
-    );
-  }
+          ),
+        ),
+      );
+    },
+  );
 
   void _pick(double dx, double slot, int n) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -637,6 +704,29 @@ class _WaitChartState extends State<_WaitChart> {
   }
 }
 
+/// The period's average, as a dashed line over the bars.
+class _Dashes extends CustomPainter {
+  const _Dashes(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    for (var x = 0.0; x < size.width; x += 6) {
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(math.min(x + 3, size.width), 0),
+        pen,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashes old) => old.color != color;
+}
+
 class _Directorates extends StatelessWidget {
   const _Directorates({required this.stats});
   final PerfStats stats;
@@ -644,35 +734,32 @@ class _Directorates extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ar = isArabic(context);
     final lines = stats.directorates;
-    return GlassCard(
-      padding: EdgeInsets.all(Space.card),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              IconBadge(AppIcons.buildings, size: 40),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: Text(l.perfByDirectorate, style: text.titleLarge),
-              ),
-            ],
-          ),
-          const SizedBox(height: Space.m),
-          if (lines.isEmpty)
-            Text(
-              l.perfNoData,
-              style: text.bodyMedium?.copyWith(color: Palette.muted),
-            ),
-          for (var i = 0; i < lines.length; i++) ...[
-            if (i > 0) Divider(height: Space.l, color: Palette.line),
-            _DirectorateRow(line: lines[i], ar: ar),
-          ],
-        ],
+    return BoxSection(
+      rows: true,
+      heading: ToneTitle(
+        label: l.perfByDirectorate,
+        tone: BoxTone.progress,
+        icon: AppIconsFill.buildings,
       ),
+      child: lines.isEmpty
+          ? EmptyState(icon: AppIcons.clipboardText, message: l.perfNoData)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, line) in lines.indexed) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: Space.m,
+                      endIndent: Space.m,
+                      color: Palette.line,
+                    ),
+                  _DirectorateRow(line: line, ar: ar),
+                ],
+              ],
+            ),
     );
   }
 }
@@ -687,47 +774,18 @@ class _DirectorateRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final rate = line.onTimeRate;
-    final weak = rate != null && rate < 60;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final color = rate != null && rate < 60 ? Palette.alert : Palette.ok;
+    final phone = isPhoneWidth(context);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                ar ? line.directorate.nameAr : line.directorate.nameFr,
-                style: text.titleMedium,
-              ),
-            ),
-            const SizedBox(width: Space.s),
-            if (weak) ...[
-              Icon(AppIcons.warning, size: 16, color: Palette.alert),
-              const SizedBox(width: Space.xs),
-            ],
-            Text(
-              rate == null ? '—' : l.perfOnTimeShort(rate),
-              style: text.labelLarge?.copyWith(color: Palette.text),
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.s),
-        // On-time share as a thin meter.
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: SizedBox(
-            height: 6,
-            child: Stack(
-              children: [
-                Positioned.fill(child: ColoredBox(color: Palette.surfaceHigh)),
-                FractionallySizedBox(
-                  widthFactor: (rate ?? 0) / 100,
-                  child: Container(color: weak ? Palette.alert : Palette.gold),
-                ),
-              ],
-            ),
+        Text(
+          ar ? line.directorate.nameAr : line.directorate.nameFr,
+          style: text.titleMedium?.copyWith(
+            fontSize: phone ? 15 : 16,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        SizedBox(height: Space.s),
         Text(
           [
             l.perfLine(line.folders, line.given, line.lateNow),
@@ -737,6 +795,73 @@ class _DirectorateRow extends StatelessWidget {
           style: text.bodySmall?.copyWith(color: Palette.muted),
         ),
       ],
+    );
+    final Widget meter;
+    if (rate == null) {
+      meter = Text('—', style: text.bodyMedium?.copyWith(color: Palette.muted));
+    } else {
+      final bar = ClipRRect(
+        borderRadius: BorderRadius.circular(9),
+        child: ColoredBox(
+          color: color.withValues(alpha: .18),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FractionallySizedBox(
+              widthFactor: rate / 100,
+              child: Container(
+                height: 7,
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final share = Text(
+        l.perfOnTimeShort(rate),
+        style: text.labelLarge?.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      );
+      meter = phone
+          ? Row(
+              spacing: 10,
+              children: [
+                Expanded(child: SizedBox(height: 7, child: bar)),
+                share,
+              ],
+            )
+          : SizedBox(
+              width: 168,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                spacing: 6,
+                children: [
+                  SizedBox(height: 7, child: bar),
+                  share,
+                ],
+              ),
+            );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 14),
+      child: phone
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 10,
+              children: [words, meter],
+            )
+          : Row(
+              spacing: 20,
+              children: [
+                Expanded(child: words),
+                meter,
+              ],
+            ),
     );
   }
 }

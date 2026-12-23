@@ -249,10 +249,11 @@ class _EditorState extends ConsumerState<_Editor> {
       maxWidth: 600,
       actions: [
         if (widget.existing != null)
-          TextButton(
+          PillButton(
+            label: l.deleteCategory,
+            kind: PillKind.danger,
+            height: 46,
             onPressed: _delete,
-            style: TextButton.styleFrom(foregroundColor: Palette.alert),
-            child: Text(l.deleteCategory),
           ),
         PillButton(
           label: l.cancel,

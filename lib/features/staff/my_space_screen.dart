@@ -180,11 +180,7 @@ class MySpaceScreen extends ConsumerWidget {
                   ],
                 ),
                 if (hasRequests)
-                  (
-                    l.mySpaceTabRequests,
-                    null,
-                    [requestCta, ...requestList],
-                  ),
+                  (l.mySpaceTabRequests, null, [requestCta, ...requestList]),
                 (
                   l.mySpaceTabFollow,
                   openInstructions == 0 ? null : openInstructions,

@@ -1660,15 +1660,13 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
           const SizedBox(height: Space.l),
           FormLabel(l.folderPriority),
           const SizedBox(height: Space.s),
-          Segmented<FolderPriority>(
-            value: _priority,
-            onChanged: (p) => setState(() => _priority = p),
-            segments: [
+          ChipLines(
+            children: [
               for (final p in FolderPriority.values)
-                Segment(
-                  p,
-                  folderPriorityName(l, p),
-                  icon: folderPriorityIcon(p),
+                Choice(
+                  label: folderPriorityName(l, p),
+                  selected: _priority == p,
+                  onSelected: (_) => setState(() => _priority = p),
                 ),
             ],
           ),
@@ -1701,8 +1699,8 @@ class _FolderFormState extends ConsumerState<_FolderForm> {
           const SizedBox(height: Space.l),
           TextField(
             controller: _note,
-            minLines: 1,
-            maxLines: 3,
+            minLines: 3,
+            maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l.folderNote(headOfHost(l, ref.watch(hostIdProvider))),

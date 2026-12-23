@@ -67,7 +67,7 @@ class Segmented<T> extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth / segments.length;
-          final (size, icons) = _fit(context, w);
+          final (size, icons, tight) = _fit(context, w);
           return Stack(
             children: [
               if (index >= 0 && box.maxWidth.isFinite)
@@ -99,6 +99,7 @@ class Segmented<T> extends StatelessWidget {
                         s.value == value,
                         size,
                         icons,
+                        tight,
                         height,
                       ),
                     ),
@@ -114,16 +115,16 @@ class Segmented<T> extends StatelessWidget {
   /// One size for the whole control: a long label makes them all a little
   /// smaller, then drops every icon, and only then wraps on two lines. The
   /// icons stay or go together.
-  (double, bool) _fit(BuildContext context, double width) {
-    if (iconsOnly || !width.isFinite) return (14, true);
+  (double, bool, bool) _fit(BuildContext context, double width) {
+    if (iconsOnly || !width.isFinite) return (14, true, false);
     final phone = isPhoneWidth(context);
     final scale = MediaQuery.textScalerOf(context);
-    final room = width - 6 - 2 * Space.s;
-    for (final (size, icons) in const [
-      (14.0, true),
-      (13.0, true),
-      (14.0, false),
-      (13.0, false),
+    for (final (size, icons, tight) in const [
+      (14.0, true, false),
+      (13.0, true, false),
+      (13.0, true, true),
+      (14.0, false, false),
+      (13.0, false, false),
     ]) {
       if (phone && size > 13) continue;
       var fits = true;
@@ -141,13 +142,14 @@ class Segmented<T> extends StatelessWidget {
           textScaler: scale,
           maxLines: 1,
         )..layout();
-        if (p.width + (s.icon == null || !icons ? 0 : 16 + 7) > room)
-          fits = false;
+        final icon = s.icon == null || !icons ? 0 : (tight ? 14 + 4 : 16 + 7);
+        final room = width - 6 - 2 * (tight ? Space.xs : Space.s);
+        if (p.width + icon > room) fits = false;
         p.dispose();
       }
-      if (fits) return (size, icons);
+      if (fits) return (size, icons, tight);
     }
-    return (13, false);
+    return (13, false, false);
   }
 
   Widget _segment(
@@ -156,6 +158,7 @@ class Segmented<T> extends StatelessWidget {
     bool on,
     double size,
     bool icons,
+    bool tight,
     double height,
   ) {
     final color = on ? Palette.text : Palette.muted;
@@ -177,7 +180,9 @@ class Segmented<T> extends StatelessWidget {
             child: Container(
               height: height - 6,
               padding: EdgeInsets.symmetric(
-                horizontal: iconsOnly || s.short != null ? Space.xs : Space.s,
+                horizontal: iconsOnly || tight || s.short != null
+                    ? Space.xs
+                    : Space.s,
               ),
               alignment: Alignment.center,
               child: ExcludeSemantics(
@@ -188,9 +193,9 @@ class Segmented<T> extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (s.icon != null && icons)
-                        Icon(s.icon, size: 16, color: color),
+                        Icon(s.icon, size: tight ? 14 : 16, color: color),
                       if (s.icon != null && icons && !iconsOnly)
-                        const Padding(padding: EdgeInsets.only(left: 7)),
+                        Padding(padding: EdgeInsets.only(left: tight ? 4 : 7)),
                       if (!iconsOnly || s.icon == null)
                         _Grow(
                           grow: !iconsOnly && s.short == null,

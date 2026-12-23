@@ -274,6 +274,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 _page(state, const NotificationsScreen()),
           ),
           GoRoute(
+            path: '/organs',
+            pageBuilder: (_, state) =>
+                _page(state, const OrgansAdminScreen(readOnly: true)),
+          ),
+          GoRoute(
             path: '/admin/organs',
             pageBuilder: (_, state) => _page(state, const OrgansAdminScreen()),
           ),

@@ -839,6 +839,12 @@ abstract class AppLocalizations {
   /// **'Visible'**
   String get statusVisible;
 
+  /// No description provided for @organHideHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désactivé, l\'organisme disparaît des listes ; rien n\'est supprimé.'**
+  String get organHideHint;
+
   /// No description provided for @statusHidden.
   ///
   /// In fr, this message translates to:

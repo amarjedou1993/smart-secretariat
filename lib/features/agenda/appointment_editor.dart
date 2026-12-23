@@ -392,12 +392,13 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                     textInputAction: TextInputAction.next,
                     decoration: InputDecoration(labelText: l.organisationLabel),
                   ),
-                TextFormField(
-                  controller: _subject,
-                  maxLines: 2,
-                  minLines: 1,
-                  decoration: InputDecoration(labelText: l.subjectLabel),
-                ),
+                if (_visit || _subject.text.isNotEmpty)
+                  TextFormField(
+                    controller: _subject,
+                    maxLines: 2,
+                    minLines: 1,
+                    decoration: InputDecoration(labelText: l.subjectLabel),
+                  ),
                 TextFormField(
                   controller: _location,
                   decoration: InputDecoration(labelText: l.locationLabel),
@@ -408,8 +409,8 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               const SizedBox(height: Space.m),
               TextFormField(
                 controller: _notes,
-                minLines: 1,
-                maxLines: 4,
+                minLines: 3,
+                maxLines: 5,
                 decoration: InputDecoration(labelText: l.eventNotesLabel),
               ),
               if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
@@ -544,7 +545,6 @@ class SpeechWantedSwitch extends StatelessWidget {
         onChanged: onChanged,
         title: l.speechWanted,
         subtitle: l.speechWantedHint,
-        icon: AppIcons.microphoneStage,
       ),
     );
   }

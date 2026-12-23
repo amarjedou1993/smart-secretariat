@@ -416,6 +416,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusVisible => 'Visible';
 
   @override
+  String get organHideHint =>
+      'Désactivé, l\'organisme disparaît des listes ; rien n\'est supprimé.';
+
+  @override
   String get statusHidden => 'Masqué';
 
   @override

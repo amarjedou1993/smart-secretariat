@@ -187,6 +187,7 @@ export function adminCommands(link: ServerLink) {
     },
     visitorCategories: () =>
       list<VisitorCategory>('visitorCategories', '/api/visitor-categories', (a, b) => b.priority - a.priority),
+    deleteVisitorCategory: (id) => link.delete(`/api/visitor-categories/${id}`),
     async saveVisitorCategory(d, id) {
       // What this screen does not show is sent back as it is.
       const before = id && (await link.get<VisitorCategory[]>('/api/visitor-categories')).find((c) => c.id === id);

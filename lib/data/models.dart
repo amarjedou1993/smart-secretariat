@@ -2185,7 +2185,7 @@ enum AppModule {
     '/meetings' => meetings,
     '/folders' => folders,
     '/brief' => brief,
-    '/admin/organs' => organs,
+    '/admin/organs' || '/organs' => organs,
     '/performance' => performance,
     '/admin/protocol' || '/protocol' => protocol,
     '/wall' => wall,

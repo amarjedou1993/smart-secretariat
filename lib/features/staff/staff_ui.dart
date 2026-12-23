@@ -19,8 +19,6 @@ import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show PersonTap;
 import '../directory/people_pick.dart';
-import '../../core/widgets/segmented.dart';
-import '../../core/widgets/urgency.dart';
 import '../reception/reception_ui.dart';
 import '../protocol/protocol_ui.dart';
 import '../../core/widgets/modal.dart';
@@ -887,8 +885,8 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           TextField(
             controller: _subject,
             autofocus: !isPhoneWidth(context),
-            maxLines: 3,
-            minLines: 2,
+            maxLines: 5,
+            minLines: 3,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.audienceSubject,
@@ -897,8 +895,9 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             ),
           ),
           const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
+          SwitchBox(
+            title: l.audienceUrgent,
+            value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),
@@ -972,12 +971,17 @@ class WithWhom extends ConsumerWidget {
         children: [
           FormLabel(l.requestWithWhom),
           const SizedBox(height: Space.s),
-          Segmented<Office>(
-            value: value,
-            onChanged: onChanged,
-            segments: [
-              Segment(Office.minister, l.officeMinister, icon: AppIcons.crown),
-              Segment(Office.sg, l.officeSg, icon: AppIcons.briefcase),
+          ChipLines(
+            children: [
+              for (final (o, label) in [
+                (Office.minister, l.officeMinister),
+                (Office.sg, l.officeSg),
+              ])
+                Choice(
+                  label: label,
+                  selected: value == o,
+                  onSelected: (_) => onChanged(o),
+                ),
             ],
           ),
         ],
@@ -1122,10 +1126,14 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(r.fromName, style: text.titleLarge),
-                const SizedBox(height: 4),
                 Text(
-                  r.subject,
+                  r.fromName,
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  '${r.subject} · ${duration(l, Duration(minutes: r.minutes))}',
                   style: text.bodyMedium?.copyWith(color: Palette.muted),
                 ),
               ],
@@ -1139,19 +1147,13 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
               spacing: Space.s,
               runSpacing: chipLines(context),
               children: [
-                if (d == AudienceStatus.accepted)
-                  for (final t in r.preferred)
-                    Choice(
-                      label: when(context, t),
-                      selected: _time == t,
-                      onSelected: (_) => setState(() => _time = t),
-                    ),
-                ActionChip(
-                  avatar: Icon(
-                    AppIcons.calendarBlank,
-                    size: 16,
-                    color: Palette.gold,
+                for (final t in r.preferred)
+                  Choice(
+                    label: when(context, t),
+                    selected: _time == t,
+                    onSelected: (_) => setState(() => _time = t),
                   ),
+                ActionChip(
                   label: Text(
                     _time != null && !r.preferred.contains(_time)
                         ? when(context, _time!)
@@ -1165,8 +1167,8 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
           const SizedBox(height: Space.l),
           TextField(
             controller: _note,
-            maxLines: 3,
-            minLines: 2,
+            maxLines: 5,
+            minLines: 3,
             decoration: InputDecoration(
               labelText: l.optionalNote,
               hintText: l.optionalNoteHint,
@@ -1259,8 +1261,8 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
           const SizedBox(height: Space.l),
           TextField(
             controller: _note,
-            maxLines: 3,
-            minLines: 2,
+            maxLines: 5,
+            minLines: 3,
             decoration: InputDecoration(labelText: l.optionalNote),
           ),
         ],
@@ -1388,8 +1390,8 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
           TextField(
             controller: _subject,
             autofocus: !isPhoneWidth(context),
-            maxLines: 3,
-            minLines: 2,
+            maxLines: 5,
+            minLines: 3,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: l.meetingTitleLabel,
@@ -1424,8 +1426,9 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             ),
           ),
           const SizedBox(height: Space.l),
-          UrgencyChoice(
-            urgent: _urgent,
+          SwitchBox(
+            title: l.audienceUrgent,
+            value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
           const SizedBox(height: Space.l),

@@ -344,7 +344,10 @@ class OrganChip extends StatelessWidget {
 // Management page (secretariat, super-admin).
 
 class OrgansAdminScreen extends ConsumerWidget {
-  const OrgansAdminScreen({super.key});
+  const OrgansAdminScreen({super.key, this.readOnly = false});
+
+  /// For the principals, who only look.
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -352,15 +355,16 @@ class OrgansAdminScreen extends ConsumerWidget {
     final async = ref.watch(organsProvider);
     final organs = async.value ?? const <Organ>[];
     return AppShell(
-      location: '/admin/organs',
+      location: readOnly ? '/organs' : '/admin/organs',
       title: l.organsTitle,
       subtitle: l.organsSubtitle,
       actions: [
-        PillButton(
-          label: l.addOrgan,
-          icon: const Icon(AppIcons.plus, size: 20),
-          onPressed: () => showOrganEditor(context),
-        ),
+        if (!readOnly)
+          PillButton(
+            label: l.addOrgan,
+            icon: const Icon(AppIcons.plus, size: 20),
+            onPressed: () => showOrganEditor(context),
+          ),
       ],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
@@ -383,7 +387,8 @@ class OrgansAdminScreen extends ConsumerWidget {
                         index: i,
                         child: OrganCard(
                           organ: o,
-                          onTap: () => showOrganSheet(context, o, manage: true),
+                          onTap: () =>
+                              showOrganSheet(context, o, manage: !readOnly),
                         ),
                       ),
                   ],
@@ -409,7 +414,7 @@ class OrgansAdminScreen extends ConsumerWidget {
                             onTap: () => showOrganSheet(
                               context,
                               organs[i],
-                              manage: true,
+                              manage: !readOnly,
                             ),
                           ),
                         ),
@@ -430,6 +435,12 @@ Future<void> showOrganEditor(BuildContext context, {Organ? existing}) =>
       builder: (_) => _OrganEditor(existing: existing),
     );
 
+typedef _Contact = (
+  TextEditingController name,
+  TextEditingController title,
+  TextEditingController phone,
+);
+
 class _OrganEditor extends ConsumerStatefulWidget {
   const _OrganEditor({this.existing});
   final Organ? existing;
@@ -447,13 +458,15 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     text: widget.existing?.headTitle,
   );
   late final _phone = TextEditingController(text: widget.existing?.phone);
-  late final List<(TextEditingController, TextEditingController)> _contacts = [
+  late final List<_Contact> _contacts = [
     for (final c in widget.existing?.contacts ?? const <MeetingGuest>[])
       (
         TextEditingController(text: c.name),
         TextEditingController(text: c.title),
+        TextEditingController(text: c.phone),
       ),
   ];
+  late bool _active = widget.existing?.active ?? true;
   bool _tried = false;
   bool _busy = false;
 
@@ -462,9 +475,10 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
     for (final c in [_fr, _ar, _short, _head, _headTitle, _phone]) {
       c.dispose();
     }
-    for (final (a, b) in _contacts) {
+    for (final (a, b, c) in _contacts) {
       a.dispose();
       b.dispose();
+      c.dispose();
     }
     super.dispose();
   }
@@ -487,11 +501,11 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
       headTitle: _t(_headTitle),
       phone: _t(_phone),
       contacts: [
-        for (final (n, t) in _contacts)
+        for (final (n, t, p) in _contacts)
           if (n.text.trim().isNotEmpty)
-            MeetingGuest(name: n.text.trim(), title: _t(t)),
+            MeetingGuest(name: n.text.trim(), title: _t(t), phone: _t(p)),
       ],
-      active: widget.existing?.active ?? true,
+      active: _active,
       version: widget.existing?.version,
     );
     await ref.read(organRepositoryProvider).save(o).whenRefused(() {
@@ -551,18 +565,23 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                 decoration: InputDecoration(labelText: l.organShort),
               ),
               TextField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textDirection: TextDirection.ltr,
+                decoration: InputDecoration(labelText: l.organPhone),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.l),
+          FieldGroup(
+            children: [
+              TextField(
                 controller: _head,
                 decoration: InputDecoration(labelText: l.organHead),
               ),
               TextField(
                 controller: _headTitle,
                 decoration: InputDecoration(labelText: l.organHeadTitle),
-              ),
-              TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l.organPhone),
               ),
             ],
           ),
@@ -584,11 +603,7 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                       suffixIcon: IconButton(
                         tooltip: l.removeContact,
                         onPressed: () => setState(() => _contacts.removeAt(i)),
-                        icon: Icon(
-                          AppIconsFill.minusCircle,
-                          size: 22,
-                          color: Palette.urgent,
-                        ),
+                        icon: Icon(AppIcons.x, size: 18, color: Palette.muted),
                       ),
                     ),
                   ),
@@ -596,22 +611,37 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
                     controller: _contacts[i].$2,
                     decoration: InputDecoration(labelText: l.contactTitle),
                   ),
+                  TextField(
+                    controller: _contacts[i].$3,
+                    keyboardType: TextInputType.phone,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(labelText: l.organPhone),
+                  ),
                 ],
               ),
             ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ActionChip(
-              avatar: Icon(AppIcons.plus, size: 16, color: Palette.gold),
-              label: Text(l.addContact),
-              onPressed: () => setState(
-                () => _contacts.add((
-                  TextEditingController(),
-                  TextEditingController(),
-                )),
-              ),
+          PillButton(
+            label: l.addContact,
+            kind: PillKind.outline,
+            expand: true,
+            icon: const Icon(AppIcons.plus, size: 18),
+            onPressed: () => setState(
+              () => _contacts.add((
+                TextEditingController(),
+                TextEditingController(),
+                TextEditingController(),
+              )),
             ),
           ),
+          if (widget.existing != null) ...[
+            const SizedBox(height: Space.l),
+            SwitchBox(
+              title: l.statusVisible,
+              subtitle: l.organHideHint,
+              value: _active,
+              onChanged: (v) => setState(() => _active = v),
+            ),
+          ],
         ],
       ),
     );

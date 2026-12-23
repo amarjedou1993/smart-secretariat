@@ -1268,7 +1268,7 @@ class Choice extends StatelessWidget {
       labelStyle: Theme.of(context).textTheme.labelMedium
           ?.copyWith(fontSize: 14, height: 1.15, letterSpacing: 0, color: fg),
       label: icon == null
-          ? Text(label)
+          ? Text(label, overflow: TextOverflow.ellipsis)
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [

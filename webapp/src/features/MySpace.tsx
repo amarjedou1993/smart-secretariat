@@ -325,7 +325,7 @@ function Meetings({ all }: { all: Meeting[] }) {
   const { t } = useI18n();
   const [opened, open] = useState<string | null>(null);
   const current = all.find((m) => m.id === opened);
-  if (!all.length) return <Nothing icon={UsersFourIcon}>{t('webNoMyMeetings')}</Nothing>;
+  if (!all.length) return <Nothing icon={UsersFourIcon}>{t('noMeetings')}</Nothing>;
   return (
     <>
       <More items={all} size={4} row={(m) => <MeetingCard key={m.id} mine meeting={m} onOpen={() => open(m.id)} />} />

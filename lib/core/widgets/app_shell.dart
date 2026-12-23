@@ -157,6 +157,8 @@ List<NavDest> _navAll(
       AppIconsFill.squaresFour,
       (role?.isPrincipal ?? false) ? l.navNow : l.navHome,
     ),
+  if (role?.isPrincipal ?? false)
+    NavDest('/decide', AppIcons.tray, AppIconsFill.tray, l.navDecide),
   if (role == Role.secretaryGeneral)
     NavDest('/me', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace),
   if (role?.handlesAudiences ?? false)
@@ -270,6 +272,15 @@ List<NavDest> _navAll(
   if (role?.canManageDirectory ?? false)
     NavDest(
       '/admin/organs',
+      AppIcons.buildings,
+      AppIconsFill.buildings,
+      l.navOrgans,
+      group: NavGroup.resources,
+    )
+  // The principals read it; their secretariat keeps it.
+  else if (role?.handlesAudiences ?? false)
+    NavDest(
+      '/organs',
       AppIcons.buildings,
       AppIconsFill.buildings,
       l.navOrgans,
@@ -1579,7 +1590,7 @@ class _UserCard extends ConsumerWidget {
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             tooltip: l.signOut,
-            icon: Icon(AppIcons.signOut, size: 20, color: Palette.muted),
+            icon: Icon(AppIcons.signOut, size: 20, color: Palette.text),
             onPressed: () {
               Navigator.of(context).maybePop();
               ref.read(authRepositoryProvider).signOut();
@@ -2837,7 +2848,9 @@ BoxTone toneOfPage(String path) => switch (path) {
   '/calls' || '/admin/protocol' => BoxTone.done,
   '/summons' || '/performance' || '/admin/directory' => BoxTone.progress,
   '/audiences' || '/meetings' || '/directory' || '/me' => BoxTone.people,
-  '/admin/organs' || '/admin/visitor-categories' => BoxTone.waiting,
+  '/organs' ||
+  '/admin/organs' ||
+  '/admin/visitor-categories' => BoxTone.waiting,
   _ => BoxTone.past,
 };
 

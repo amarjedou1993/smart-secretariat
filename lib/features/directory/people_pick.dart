@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/staff.dart' show presenceProvider;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -9,11 +11,11 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../organs/organs_ui.dart' show OrganMonogram;
+import '../staff/staff_ui.dart' show PresenceDot;
 
 /// Chooses several people, as Apple's « Add people »: a white box with one
 /// line per person, their portrait first and a round tick last.
-class PeoplePick extends StatefulWidget {
+class PeoplePick extends ConsumerStatefulWidget {
   const PeoplePick({
     super.key,
     required this.people,
@@ -25,10 +27,10 @@ class PeoplePick extends StatefulWidget {
   final ValueChanged<Person> onToggle;
 
   @override
-  State<PeoplePick> createState() => _PeoplePickState();
+  ConsumerState<PeoplePick> createState() => _PeoplePickState();
 }
 
-class _PeoplePickState extends State<PeoplePick> {
+class _PeoplePickState extends ConsumerState<PeoplePick> {
   final _search = TextEditingController();
   String _query = '';
 
@@ -46,6 +48,7 @@ class _PeoplePickState extends State<PeoplePick> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final ar = Directionality.of(context) == TextDirection.rtl;
+    final presence = ref.watch(presenceProvider).value ?? const {};
     bool matches(Person p) =>
         _query.isEmpty ||
         '${p.fullName} ${p.titleFr} ${p.titleAr}'.toLowerCase().contains(
@@ -64,7 +67,7 @@ class _PeoplePickState extends State<PeoplePick> {
           SearchField(
             controller: _search,
             width: double.infinity,
-            hint: l.searchPeople,
+            hint: l.filterSearchPeople,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
           const SizedBox(height: Space.sm),
@@ -98,10 +101,21 @@ class _PeoplePickState extends State<PeoplePick> {
                         endIndent: Space.m,
                       ),
                     _PickLine(
-                      leading: GoldAvatar(
-                        initials: p.initials,
-                        size: 40,
-                        photo: photoProvider(p.photoUrl),
+                      leading: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          GoldAvatar(
+                            initials: p.initials,
+                            size: 40,
+                            photo: photoProvider(p.photoUrl),
+                          ),
+                          if (presence[p.id] case final state?)
+                            PositionedDirectional(
+                              end: -1,
+                              bottom: -1,
+                              child: PresenceDot(state, size: 12),
+                            ),
+                        ],
                       ),
                       title: p.fullName,
                       detail: ar ? p.titleAr : p.titleFr,
@@ -170,7 +184,7 @@ class _PickLine extends StatelessWidget {
                       if (detail != null)
                         Text(
                           detail!,
-                          maxLines: 1,
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: text.bodySmall?.copyWith(height: 1.3),
                         ),
@@ -188,7 +202,7 @@ class _PickLine extends StatelessWidget {
   }
 }
 
-/// Chooses bodies under supervision, in the same box of lines.
+/// Chooses bodies under supervision.
 class OrgansPick extends StatelessWidget {
   const OrgansPick({
     super.key,
@@ -203,37 +217,18 @@ class OrgansPick extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = Directionality.of(context) == TextDirection.rtl;
-    return Container(
-      decoration: cardDecoration(context),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        type: MaterialType.transparency,
-        child: ShowMore(
-          items: organs,
-          pageSize: 6,
-          builder: (context, o, i) => Column(
-            children: [
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  color: Palette.line,
-                  indent: Space.m + 40 + Space.sm,
-                  endIndent: Space.m,
-                ),
-              _PickLine(
-                leading: OrganMonogram(organ: o, size: 40),
-                title: o.name(ar),
-                selected: selected.contains(o.id),
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onToggle(o);
-                },
-              ),
-            ],
+    return ChipLines(
+      children: [
+        for (final o in organs)
+          Choice(
+            label: o.name(ar),
+            selected: selected.contains(o.id),
+            onSelected: (_) {
+              HapticFeedback.selectionClick();
+              onToggle(o);
+            },
           ),
-        ),
-      ),
+      ],
     );
   }
 }

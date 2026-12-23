@@ -409,6 +409,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusVisible => 'ظاهر';
 
   @override
+  String get organHideHint =>
+      'عند التعطيل تختفي الهيئة من القوائم ولا يُحذف شيء.';
+
+  @override
   String get statusHidden => 'مخفي';
 
   @override

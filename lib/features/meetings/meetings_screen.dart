@@ -1445,8 +1445,8 @@ class _DecisionFormState extends ConsumerState<_DecisionForm> {
               TextField(
                 controller: _text,
                 autofocus: true,
-                minLines: 2,
-                maxLines: 4,
+                minLines: 3,
+                maxLines: 5,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   labelText: l.decisionText,
@@ -1528,7 +1528,6 @@ class MyMeetings extends ConsumerWidget {
       for (final m in ref.watch(myMeetingsProvider).value ?? const <Meeting>[])
         if (!m.cancelled && !m.isOver(now)) m,
     ];
-    if (mine.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1542,6 +1541,8 @@ class MyMeetings extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: Space.m),
+        if (mine.isEmpty)
+          EmptyState(icon: AppIcons.usersFour, message: l.noMeetings),
         ShowMore<Meeting>(
           items: mine,
           pageSize: 3,

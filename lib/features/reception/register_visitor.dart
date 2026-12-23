@@ -80,7 +80,6 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
 
   /// Organisation and purpose wait behind one tap: a busy desk registers
   /// a visitor with a name and a category.
-  bool _more = false;
   bool _urgent = false;
 
   Future<void> _save() async {
@@ -225,89 +224,24 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                   : const SizedBox(width: double.infinity),
             ),
             const SizedBox(height: Space.m),
-            _MoreToggle(
-              open: _more || _org.text.isNotEmpty || _purpose.text.isNotEmpty,
-              label: l.visitorMoreDetails,
-              onTap: () => setState(() => _more = !_more),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: (_more || _org.text.isNotEmpty || _purpose.text.isNotEmpty)
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: Space.s),
-                        FieldGroup(
-                          children: [
-                            TextFormField(
-                              controller: _org,
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                labelText: l.organisationLabel,
-                              ),
-                            ),
-                            TextFormField(
-                              controller: _purpose,
-                              minLines: 1,
-                              maxLines: 3,
-                              decoration: InputDecoration(
-                                labelText: l.purposeLabel,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    )
-                  : const SizedBox(width: double.infinity),
+            FieldGroup(
+              children: [
+                TextFormField(
+                  controller: _org,
+                  textInputAction: TextInputAction.next,
+                  decoration: InputDecoration(labelText: l.organisationLabel),
+                ),
+                TextFormField(
+                  controller: _purpose,
+                  minLines: 1,
+                  maxLines: 3,
+                  decoration: InputDecoration(labelText: l.purposeLabel),
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
-}
-
-/// « Organisation et motif (facultatif) »: opens the optional fields.
-class _MoreToggle extends StatelessWidget {
-  const _MoreToggle({
-    required this.open,
-    required this.label,
-    required this.onTap,
-  });
-  final bool open;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: cardDecoration(context),
-    clipBehavior: Clip.antiAlias,
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
-              AnimatedRotation(
-                turns: open ? .5 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: Icon(AppIcons.caretDown, size: 18, color: Palette.muted),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

@@ -1145,8 +1145,8 @@ class _NewInstructionState extends ConsumerState<_NewInstruction> {
       const SizedBox(height: Space.m),
       TextField(
         controller: _details,
-        minLines: 2,
-        maxLines: 4,
+        minLines: 3,
+        maxLines: 5,
         decoration: InputDecoration(labelText: l.instructionDetails),
       ),
     ];

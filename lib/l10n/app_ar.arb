@@ -124,6 +124,7 @@
   "colRole": "الدور",
   "colCode": "رمز الجهاز",
   "statusVisible": "ظاهر",
+  "organHideHint": "عند التعطيل تختفي الهيئة من القوائم ولا يُحذف شيء.",
   "statusHidden": "مخفي",
   "filterSearchPeople": "تصفية بالاسم أو الوظيفة",
   "filterSearchAccounts": "تصفية بالاسم أو البريد",

@@ -87,9 +87,7 @@ export function clientApi(
   });
 
   const notice = (n: Omit<Notice, 'id' | 'createdAt' | 'read'>) =>
-    store.commit([
-      set('notices', store.newId('notices'), { ...n, createdAt: clock(), read: false }),
-    ]);
+    store.commit([set('notices', store.newId('notices'), { ...n, createdAt: clock(), read: false })]);
 
   /**
    * Whoever did not make the change is told: the desk when the principal
@@ -177,16 +175,11 @@ export function clientApi(
       organIds: r.organIds,
       guests: r.organIds.flatMap((organId) => {
         const o = organs.find((x) => x.id === organId);
-        return o?.headName
-          ? [{ name: o.headName, title: o.headTitle ?? null, organId, phone: o.phone ?? null }]
-          : [];
+        return o?.headName ? [{ name: o.headName, title: o.headTitle ?? null, organId, phone: o.phone ?? null }] : [];
       }),
       requestId: r.id,
     };
-    await store.commit([
-      set('meetings', id, meeting),
-      patch('audiences', r.id, { ...decided, meetingId: id }),
-    ]);
+    await store.commit([set('meetings', id, meeting), patch('audiences', r.id, { ...decided, meetingId: id })]);
   }
 
   const decision = (note: string) => ({
@@ -201,27 +194,18 @@ export function clientApi(
     ...callCommands({ store, clock, user, list }),
     ...speechCommands({ store, clock, user, list, audit }),
     settings: () => (next, fail) =>
-      store.watchDoc(
-        'meta',
-        'settings',
-        (d) => next({ ...defaultSettings, ...(d as Partial<AppSettings> | null) }),
-        fail,
-      ),
+      store.watchDoc('meta', 'settings', (d) => next({ ...defaultSettings, ...(d as Partial<AppSettings> | null) }), fail),
     people: () =>
-      list<Person>(
-        { collection: 'people', where: [['active', '==', true]] },
-        (r) => r.sort((a, b) => a.fullName.localeCompare(b.fullName)),
+      list<Person>({ collection: 'people', where: [['active', '==', true]] }, (r) =>
+        r.sort((a, b) => a.fullName.localeCompare(b.fullName)),
       ),
-    staffCategories: () =>
-      list({ collection: 'staffCategories', orderBy: ['order', 'asc'] }),
+    staffCategories: () => list({ collection: 'staffCategories', orderBy: ['order', 'asc'] }),
     directorates: () => list({ collection: 'directorates' }),
-    visitorCategories: () =>
-      list({ collection: 'visitorCategories', orderBy: ['priority', 'desc'] }),
+    visitorCategories: () => list({ collection: 'visitorCategories', orderBy: ['priority', 'desc'] }),
     presence: () => (next, fail) =>
       store.watch(
         { collection: 'presence' },
-        (rows) =>
-          next(Object.fromEntries(rows.map((d: Doc) => [d.id, d.status as Presence]))),
+        (rows) => next(Object.fromEntries(rows.map((d: Doc) => [d.id, d.status as Presence]))),
         fail,
       ),
     appointments: (host, from, to) =>
@@ -242,36 +226,25 @@ export function clientApi(
         (r) => r.filter((v) => v.hostId === host).sort((a, b) => a.rank - b.rank),
       ),
     notices: (audience) =>
-      list<Notice>(
-        { collection: 'notices', where: [['audience', '==', audience]] },
-        (r) => r.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+      list<Notice>({ collection: 'notices', where: [['audience', '==', audience]] }, (r) =>
+        r.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
       ),
     audiences: (host) =>
-      list<AudienceRequest>(
-        { collection: 'audiences', orderBy: ['createdAt', 'desc'], limit: 200 },
-        (r) => r.filter((x) => (x.hostId ?? 'minister') === host),
+      list<AudienceRequest>({ collection: 'audiences', orderBy: ['createdAt', 'desc'], limit: 200 }, (r) =>
+        r.filter((x) => (x.hostId ?? 'minister') === host),
       ),
     folders: (host) =>
-      list<SignFolder>(
-        { collection: 'folders', orderBy: ['receivedAt', 'desc'], limit: 300 },
-        (r) =>
-          // The SG keeps seeing what he approved and sent on to the Minister.
-          r.filter(
-            (f) => (f.hostId ?? 'minister') === host || (host === 'sg' && !!f.visaAt),
-          ),
+      list<SignFolder>({ collection: 'folders', orderBy: ['receivedAt', 'desc'], limit: 300 }, (r) =>
+        // The SG keeps seeing what he approved and sent on to the Minister.
+        r.filter((f) => (f.hostId ?? 'minister') === host || (host === 'sg' && !!f.visaAt)),
       ),
     instructions: (host) =>
-      list<Instruction>(
-        { collection: 'instructions', orderBy: ['createdAt', 'desc'], limit: 300 },
-        (r) => r.filter((i) => (i.hostId ?? 'minister') === host),
+      list<Instruction>({ collection: 'instructions', orderBy: ['createdAt', 'desc'], limit: 300 }, (r) =>
+        r.filter((i) => (i.hostId ?? 'minister') === host),
       ),
     meetings: (host) =>
-      list<Meeting>(
-        { collection: 'meetings', orderBy: ['start', 'desc'], limit: 200 },
-        (r) =>
-          r
-            .filter((m) => (m.hostId ?? 'minister') === host)
-            .sort((a, b) => a.start.getTime() - b.start.getTime()),
+      list<Meeting>({ collection: 'meetings', orderBy: ['start', 'desc'], limit: 200 }, (r) =>
+        r.filter((m) => (m.hostId ?? 'minister') === host).sort((a, b) => a.start.getTime() - b.start.getTime()),
       ),
     organs: () =>
       list<Organ>({ collection: 'organs' }, (r) =>
@@ -294,12 +267,8 @@ export function clientApi(
           where: range('arrivedAt', startOfDay(clock()), addDays(startOfDay(clock()), 1)),
         }),
       ]);
-      const byId = new Map(
-        (cats as unknown as VisitorCategory[]).map((c) => [c.id, c]),
-      );
-      const waiting = (today as unknown as Visit[]).filter(
-        (v) => v.hostId === host && v.status === 'waiting',
-      );
+      const byId = new Map((cats as unknown as VisitorCategory[]).map((c) => [c.id, c]));
+      const waiting = (today as unknown as Visit[]).filter((v) => v.hostId === host && v.status === 'waiting');
       await store.commit([
         set('visits', store.newId('visits'), {
           hostId: host,
@@ -328,9 +297,7 @@ export function clientApi(
     finish: (v) =>
       store.commit([
         patch('visits', v.id, { status: 'done' }),
-        ...(v.appointmentId
-          ? [patch('appointments', v.appointmentId, { status: 'done' })]
-          : []),
+        ...(v.appointmentId ? [patch('appointments', v.appointmentId, { status: 'done' })] : []),
       ]),
     leave: (v) => store.commit([patch('visits', v.id, { status: 'left' })]),
     async moveVisit(waiting, v, index) {
@@ -398,18 +365,11 @@ export function clientApi(
       audit('agenda', moved ? 'appointmentMoved' : 'appointmentSaved', a.visitorName);
       if (moved) await tell(a, 'rescheduled', start);
     },
-    completeAppointment: (a) =>
-      store.commit([patch('appointments', a.id, { status: 'done' })]),
+    completeAppointment: (a) => store.commit([patch('appointments', a.id, { status: 'done' })]),
     async cancelAppointment(a, wholeSeries) {
       const all = wholeSeries ? await laterOf(a) : [a];
-      await store.commit(
-        all.map((s) => patch('appointments', s.id, { status: 'cancelled' })),
-      );
-      audit(
-        'agenda',
-        'appointmentCancelled',
-        all.length > 1 ? `${a.visitorName} ×${all.length}` : a.visitorName,
-      );
+      await store.commit(all.map((s) => patch('appointments', s.id, { status: 'cancelled' })));
+      audit('agenda', 'appointmentCancelled', all.length > 1 ? `${a.visitorName} ×${all.length}` : a.visitorName);
       await tell(a, 'cancelled');
     },
 
@@ -450,9 +410,7 @@ export function clientApi(
       audit('audiences', 'audienceProposed', r.fromName, r.subject);
     },
     async declineAudience(r, note) {
-      await store.commit([
-        patch('audiences', r.id, { status: 'declined', ...decision(note) }),
-      ]);
+      await store.commit([patch('audiences', r.id, { status: 'declined', ...decision(note) })]);
       audit('audiences', 'audienceDeclined', r.fromName, r.subject);
     },
 
@@ -465,6 +423,7 @@ export function clientApi(
         priority: d.priority,
         dueAt: d.dueAt,
         note: blank(d.note),
+        photo: d.photo,
       };
       if (existing) {
         await store.commit([patch('folders', existing.id, fields)]);
@@ -474,7 +433,6 @@ export function clientApi(
         set('folders', store.newId('folders'), {
           ...fields,
           hostId: host,
-          photo: null,
           receivedAt: clock(),
           receivedBy: user().displayName,
           status: 'waiting',
@@ -517,8 +475,7 @@ export function clientApi(
       await store.commit([patch('folders', f.id, { wantedAt: clock() })]);
       audit('folders', 'folderWanted', f.subject);
     },
-    folderBrought: (f) =>
-      store.commit([patch('folders', f.id, { broughtAt: clock() })]),
+    folderBrought: (f) => store.commit([patch('folders', f.id, { broughtAt: clock() })]),
     reopenFolder: (f) =>
       store.commit([
         patch('folders', f.id, {
@@ -531,16 +488,12 @@ export function clientApi(
         }),
       ]),
     async handBackFolder(f) {
-      await store.commit([
-        patch('folders', f.id, { status: 'handedBack', handedBackAt: clock() }),
-      ]);
+      await store.commit([patch('folders', f.id, { status: 'handedBack', handedBackAt: clock() })]);
       audit('folders', 'folderHandedBack', f.subject);
     },
 
     async validateInstruction(i) {
-      await store.commit([
-        patch('instructions', i.id, { status: 'validated', updatedAt: clock() }),
-      ]);
+      await store.commit([patch('instructions', i.id, { status: 'validated', updatedAt: clock() })]);
       audit('instructions', 'instructionValidated', i.toName, i.title);
     },
     delegate: (host, title, link, note) =>

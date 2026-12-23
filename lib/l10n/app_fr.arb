@@ -166,6 +166,7 @@
   "colRole": "Rôle",
   "colCode": "Code tablette",
   "statusVisible": "Visible",
+  "organHideHint": "Désactivé, l'organisme disparaît des listes ; rien n'est supprimé.",
   "statusHidden": "Masqué",
   "filterSearchPeople": "Filtrer par nom ou fonction",
   "filterSearchAccounts": "Filtrer par nom ou e-mail",

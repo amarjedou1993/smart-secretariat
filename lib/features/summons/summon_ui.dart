@@ -232,8 +232,8 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
           const SizedBox(height: Space.m),
           TextField(
             controller: _note,
-            minLines: 2,
-            maxLines: 3,
+            minLines: 3,
+            maxLines: 5,
             decoration: InputDecoration(labelText: l.summonNote),
           ),
         ],

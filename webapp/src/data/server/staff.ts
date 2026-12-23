@@ -77,7 +77,7 @@ export function staffCommands(link: ServerLink) {
         hostId,
         ...d,
         fromDirectorateId: from.id,
-        photo: existing?.photo ?? null,
+        photo: await stored(link, d.photo, undefined, hostId),
         version: existing?.version ?? 0,
       };
       if (existing) await link.put(`/api/folders/${existing.id}`, form);
