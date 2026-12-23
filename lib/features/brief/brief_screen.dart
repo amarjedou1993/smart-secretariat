@@ -1159,7 +1159,7 @@ class _LineRow extends StatelessWidget {
                       height: 1.35,
                       fontWeight: FontWeight.w500,
                     ),
-                    maxLines: 3,
+                    maxLines: 5,
                   ),
                   // Phones: the urgency opens the second line, so the title
                   // keeps the whole width.

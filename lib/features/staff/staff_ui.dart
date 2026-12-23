@@ -418,7 +418,8 @@ class AudienceCard extends ConsumerWidget {
                       padding: EdgeInsets.only(
                         top:
                             (r.isMeeting ? 15 : 12) +
-                            (isRoomyScreen(context) ? 1.7 : 0),
+                            (isRoomyScreen(context) ? 1.7 : 0) +
+                            (bare ? arabicWide(context, 2.4) : 0),
                       ),
                     ),
                     if (r.isMeeting) ...[
@@ -470,7 +471,7 @@ class AudienceCard extends ConsumerWidget {
             padding: EdgeInsets.only(
               top: bare && !isPhoneWidth(context) && !inDetailPane(context)
                   ? 12.3
-                  : 10,
+                  : 10 + (bare ? arabicWide(context, 1.2) : 0),
             ),
           ),
           // Urgency and length as one quiet line; dates stay as chips.

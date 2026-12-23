@@ -12,6 +12,7 @@ import {
   UsersIcon,
 } from '../../ui/icons';
 import type { AuditArea, AuditEntry, Role } from '../../data/models';
+import { useOfficeName } from '../../app/words';
 import { roleKey } from '../../data/roles';
 import { allWords, type I18n, useI18n } from '../../i18n';
 import { Tile } from '../../ui/kit';
@@ -45,6 +46,7 @@ export function auditDetail(e: AuditEntry, { t }: I18n) {
 
 export function LogRow({ entry: e }: { entry: AuditEntry }) {
   const i18n = useI18n();
+  const officeName = useOfficeName();
   const about = [e.target, auditDetail(e, i18n)].filter(Boolean);
   return (
     <li>
@@ -52,7 +54,7 @@ export function LogRow({ entry: e }: { entry: AuditEntry }) {
       <Tile icon={areaIcons[e.area] ?? GearSixIcon} />
       <p className="what">
         <b>
-          <bdi>{e.actorName}</bdi>
+          <bdi>{officeName(e.actorName)}</bdi>
         </b>{' '}
         {auditVerb(e, i18n)}
         {about.map((x) => (

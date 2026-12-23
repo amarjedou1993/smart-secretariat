@@ -82,9 +82,11 @@ class _CategoryRow extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           19,
-          18 + arabicAir(context, 1.2),
+          18,
           19,
-          isPhoneWidth(context) ? 17.05 : 18 + arabicWide(context, 0, 2.1),
+          isPhoneWidth(context)
+              ? 17.05 + arabicAir(context, 2.1)
+              : 18 + arabicWide(context, 0, 2.1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

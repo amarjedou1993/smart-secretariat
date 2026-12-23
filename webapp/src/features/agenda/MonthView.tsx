@@ -155,7 +155,7 @@ export function YearView({ year, onMonth }: { year: number; onMonth: (d: Date) =
 }
 
 export function MiniMonth({ day, items, onPick }: { day: Date; items: Appointment[]; onPick: (d: Date) => void }) {
-  const { t, month, weekday, longDay } = useI18n();
+  const { t, month, dayMark, longDay } = useI18n();
   const now = useNow();
   const [browsed, setBrowsed] = useState<Date | null>(null);
   const shown = browsed ?? day;
@@ -176,7 +176,7 @@ export function MiniMonth({ day, items, onPick }: { day: Date; items: Appointmen
       <div className="mini">
         {days.slice(0, 7).map((d) => (
           <span key={d.getTime()} aria-hidden>
-            {weekday(d).charAt(0).toUpperCase()}
+            {dayMark(d)}
           </span>
         ))}
         {days.map((d) => (

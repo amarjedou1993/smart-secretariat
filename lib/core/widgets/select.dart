@@ -131,13 +131,17 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
         errorText: widget.field.errorText,
         prefixIcon: widget.icon == null ? null : Icon(widget.icon, size: 20),
         suffixIcon: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 1.5),
+          padding: EdgeInsetsDirectional.only(end: widget.dense ? 13.5 : 1.5),
           child: AnimatedRotation(
             turns: open ? .5 : 0,
             duration: const Duration(milliseconds: 200),
             child: const Icon(AppIcons.caretUpDown, size: 18),
           ),
         ),
+        // Narrow: long roles are read whole.
+        suffixIconConstraints: widget.dense
+            ? const BoxConstraints(minWidth: 36, minHeight: 48)
+            : null,
         contentPadding: widget.dense
             ? const EdgeInsets.fromLTRB(13, 11, 13, 11)
             : null,

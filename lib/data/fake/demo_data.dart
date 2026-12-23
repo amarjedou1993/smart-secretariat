@@ -473,6 +473,7 @@ abstract final class DemoData {
         displayName: 'Super-administrateur',
         initials: 'SA',
         role: Role.superAdmin,
+        email: 'admin@demo.mr',
       ),
     ),
   };

@@ -166,7 +166,7 @@ class WelcomeScreen extends ConsumerWidget {
         (AppIconsFill.signature, l.navFolders, l.foldersSubtitle, '/folders'),
       if (role?.handlesAudiences ?? false)
         (
-          AppIconsFill.usersThree,
+          AppIconsFill.usersFour,
           l.navMeetings,
           l.meetingsSubtitle,
           '/meetings',
@@ -771,7 +771,7 @@ class _QuickCard extends StatelessWidget {
                           ? 1.66
                           : 1.69,
                     ),
-                    maxLines: 2,
+                    maxLines: 4,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
@@ -967,7 +967,7 @@ class PhoneHomeTop extends ConsumerWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final big = text.displaySmall?.copyWith(
       fontSize: 26,
-      height: 1.15,
+      height: plain && rtl ? 1.45 : 1.15,
       fontWeight: FontWeight.w700,
       letterSpacing: rtl ? null : -.23,
     );

@@ -107,6 +107,7 @@ class ServerAuthRepository implements AuthRepository {
       displayName: m['displayName'] as String,
       initials: (m['initials'] as String?) ?? '',
       role: Role.values.byName(m['role'] as String),
+      email: m['email'] as String?,
     );
   }
 

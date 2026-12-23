@@ -1015,7 +1015,7 @@ class DecideRow extends ConsumerWidget {
       big: 1,
       child: Text(
         handedOver ? l.delegateDone : it.meta,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: text.bodySmall?.copyWith(
           color: handedOver ? Palette.gold : Palette.muted,
@@ -1069,7 +1069,7 @@ class DecideRow extends ConsumerWidget {
                       big: 1.1,
                       child: NameText(
                         it.title,
-                        maxLines: 2,
+                        maxLines: 4,
                         style: text.titleMedium?.copyWith(
                           fontWeight: Weights.name,
                           height: headLine(context, 1.3),

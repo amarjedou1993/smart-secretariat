@@ -1738,7 +1738,10 @@ class _UserCard extends ConsumerWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    roleName(l, user.role).replaceAll('-', '\u2011'),
+                    // Its name says the role already.
+                    user.role == Role.superAdmin && (user.email ?? '') != ''
+                        ? user.email!
+                        : roleName(l, user.role).replaceAll('-', '\u2011'),
                     style: text.bodySmall?.copyWith(
                       fontSize: 12,
                       color: Palette.muted,

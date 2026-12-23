@@ -64,6 +64,7 @@ class FirebaseAuthRepository implements AuthRepository {
       displayName: (m['displayName'] as String?) ?? (u.email ?? ''),
       initials: (m['initials'] as String?) ?? '',
       role: _role(m['role']),
+      email: u.email,
     );
     if (user.role == Role.superAdmin) {
       unawaited(_seedDemoAgendaOnce());
@@ -280,6 +281,7 @@ class FirebaseAuthRepository implements AuthRepository {
         displayName: 'Super-administrateur',
         initials: 'SA',
         role: Role.superAdmin,
+        email: user.email,
       );
       final batch = _db.batch()
         ..set(_db.collection('users').doc(user.uid), {
