@@ -311,7 +311,14 @@ function ClockBox() {
   return (
     <div className="bx-clock">
       <p>
-        <time dateTime={now.toISOString()}>{hm(now)}</time>
+        {/* A drawing, so that the hour always fits its box, enlarged screens included. */}
+        <time dateTime={now.toISOString()}>
+          <svg viewBox="0 0 100 38" direction="ltr">
+            <text x="50" y="19" dy="0.36em" textAnchor="middle">
+              {hm(now)}
+            </text>
+          </svg>
+        </time>
       </p>
       <div>
         <b className="clip">{longDay(now)}</b>

@@ -166,8 +166,9 @@
 }
 @container face (max-width: 219px) or (max-height: 78px) { .bx-voice small { display: none; } }
 .bx-clock { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px; text-align: center; }
-.bx-clock p { container-type: size; width: 100%; flex: 1; min-height: 0; display: grid; place-items: center; }
-.bx-clock time { font-size: min(36cqw, 95cqh); font-weight: 700; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bx-clock p { position: relative; width: 100%; flex: 1; min-height: 0; }
+.bx-clock svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bx-clock text { fill: currentColor; font-size: 36px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .bx-clock div { display: none; margin-block-start: 8px; }
 @container face (min-height: 150px) { .bx-clock div { display: block; } }
 .bx-clock b { display: block; font-weight: 600; }

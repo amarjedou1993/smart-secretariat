@@ -172,7 +172,10 @@ describe('on screen', () => {
     URL.revokeObjectURL = () => {};
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => void heard.push('play'));
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => void heard.push('pause'));
+    // Early in the day: ten minutes before a meeting the reminder rings too.
+    vi.useFakeTimers({ toFake: ['Date'] });
     try {
+      vi.setSystemTime(new Date().setHours(6, 0, 0, 0));
       await enter('ministre');
       const tap = (name: string | RegExp) => act(async () => fireEvent.click(screen.getByRole('button', { name })));
       const bars = () => screen.queryAllByRole('button', { name: /Écouter|Pause/ }).map((b) => b.getAttribute('aria-label'));
@@ -198,6 +201,7 @@ describe('on screen', () => {
     } finally {
       play.mockRestore();
       pause.mockRestore();
+      vi.useRealTimers();
     }
   });
   it('a director without permission is sent home', async () => {
