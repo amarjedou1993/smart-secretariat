@@ -2777,6 +2777,48 @@ abstract class AppLocalizations {
   /// **'Réunion close'**
   String get meetingClosed;
 
+  /// No description provided for @minutesButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte rendu'**
+  String get minutesButton;
+
+  /// No description provided for @minutesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte rendu de réunion'**
+  String get minutesTitle;
+
+  /// No description provided for @minutesDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Provisoire'**
+  String get minutesDraft;
+
+  /// No description provided for @minutesChair.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le président de séance'**
+  String get minutesChair;
+
+  /// No description provided for @minutesSecretary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le secrétaire de séance'**
+  String get minutesSecretary;
+
+  /// No description provided for @minutesFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'compte-rendu'**
+  String get minutesFile;
+
+  /// No description provided for @minutesShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get minutesShare;
+
   /// No description provided for @cancelMeeting.
   ///
   /// In fr, this message translates to:
@@ -3920,7 +3962,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportPreparing.
   ///
   /// In fr, this message translates to:
-  /// **'Préparation du rapport…'**
+  /// **'Préparation du document…'**
   String get reportPreparing;
 
   /// No description provided for @reportFile.

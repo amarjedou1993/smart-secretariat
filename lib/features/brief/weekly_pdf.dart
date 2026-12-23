@@ -20,7 +20,6 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart' show latinDigits;
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
-import '../reception/reception_ui.dart' show RoundIconButton;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -786,7 +785,6 @@ Future<Uint8List> buildDaySheetPdf({
 Future<void> showWeeklyReport(BuildContext context) => showPdfViewer(
   context,
   title: (l) => l.reportTitle,
-  shortTitle: (l) => l.reportButton,
   fileName: (l, now) =>
       '${l.reportFile}-${DateFormat('yyyy-MM-dd').format(now)}.pdf',
   make: (ref) async {
@@ -802,123 +800,82 @@ Future<void> showWeeklyReport(BuildContext context) => showPdfViewer(
   },
 );
 
-/// A PDF in a sheet: its preview, with print and share (download on the
-/// web) in the header.
+/// A PDF in a sheet: its pages, « Imprimer · PDF » below them, and at the
+/// top the sharing to other apps (a download on the web).
 Future<void> showPdfViewer(
   BuildContext context, {
   required String Function(AppLocalizations) title,
-  required String Function(AppLocalizations) shortTitle,
   required String Function(AppLocalizations, DateTime) fileName,
   required Future<Uint8List> Function(WidgetRef) make,
 }) => showAppDialog<void>(
   context: context,
   builder: (_) => SheetFrame(
     maxWidth: 880,
-    child: _ReportViewer(
-      title: title,
-      shortTitle: shortTitle,
-      fileName: fileName,
-      make: make,
-    ),
+    child: _PdfViewer(title: title, fileName: fileName, make: make),
   ),
 );
 
-class _ReportViewer extends ConsumerStatefulWidget {
-  const _ReportViewer({
+class _PdfViewer extends ConsumerStatefulWidget {
+  const _PdfViewer({
     required this.title,
-    required this.shortTitle,
     required this.fileName,
     required this.make,
   });
 
   final String Function(AppLocalizations) title;
-  final String Function(AppLocalizations) shortTitle;
   final String Function(AppLocalizations, DateTime) fileName;
   final Future<Uint8List> Function(WidgetRef) make;
 
   @override
-  ConsumerState<_ReportViewer> createState() => _ReportViewerState();
+  ConsumerState<_PdfViewer> createState() => _PdfViewerState();
 }
 
-class _ReportViewerState extends ConsumerState<_ReportViewer> {
+class _PdfViewerState extends ConsumerState<_PdfViewer> {
   /// Made once: the preview asks again on every resize.
   late final Future<Uint8List> _pdf = widget.make(ref);
+
+  int _pages = 1;
 
   Future<void> _print(String name) async {
     final bytes = await _pdf;
     await Printing.layoutPdf(onLayout: (_) => bytes, name: name);
   }
 
-  /// Download on the web, the share sheet on a tablet.
+  /// Download on the web, the share sheet on a phone or a tablet.
   Future<void> _share(String name) async =>
       Printing.sharePdf(bytes: await _pdf, filename: name);
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final now = ref.read(clockProvider)();
     final fileName = widget.fileName(l, now);
-    final height = MediaQuery.sizeOf(context).height * .86;
     final phone = isPhoneWidth(context);
-    return SizedBox(
-      height: height,
+    final side = phone ? Space.m : 25.0;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * .9,
+      ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              Space.sm,
-              phone ? 16 : Space.sm,
-              Space.sm,
-              Space.s,
-            ),
-            child: Row(
-              children: [
-                const SheetClose(),
-                const SizedBox(width: Space.s),
-                Expanded(
-                  child: Text(
-                    phone ? widget.shortTitle(l) : widget.title(l),
-                    textAlign: phone ? TextAlign.center : TextAlign.start,
-                    style: text.titleLarge?.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (!phone) ...[
-                  PillButton(
-                    label: l.reportDownload,
-                    kind: PillKind.ghost,
-                    height: 44,
-                    icon: const Icon(AppIcons.downloadSimple, size: 20),
-                    onPressed: () => _share(fileName),
-                  ),
-                  const SizedBox(width: Space.s),
-                ],
-                if (phone)
-                  RoundIconButton(
-                    icon: AppIcons.printer,
-                    tooltip: l.reportPrint,
-                    onPressed: () => _print(fileName),
-                  )
-                else
-                  PillButton(
-                    label: l.reportPrint,
-                    height: 44,
-                    icon: const Icon(AppIcons.printer, size: 20),
-                    onPressed: () => _print(fileName),
-                  ),
-              ],
+          SheetHeader(
+            title: widget.title(l),
+            end: SheetRound(
+              icon: AppIcons.share,
+              iconSize: 20,
+              tooltip: l.minutesShare,
+              onPressed: () => _share(fileName),
             ),
           ),
-          Expanded(
-            child: PdfPreview(
+          _PagesRoom(
+            pages: _pages,
+            side: side,
+            child: PdfPreview.builder(
               build: (_) => _pdf,
               pdfFileName: fileName,
-              // The app's own buttons sit in the header instead.
+              // The window has its own buttons.
               useActions: false,
               canChangePageFormat: false,
               canChangeOrientation: false,
@@ -932,27 +889,163 @@ class _ReportViewerState extends ConsumerState<_ReportViewer> {
                   ),
                 ),
               ),
-              maxPageWidth: 720,
+              maxPageWidth: 880,
               scrollViewDecoration: const BoxDecoration(
                 color: Colors.transparent,
               ),
-              pdfPreviewPageDecoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: Elevation.card,
-              ),
+              pagesBuilder: (context, pages) {
+                if (pages.length != _pages) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) setState(() => _pages = pages.length);
+                  });
+                }
+                return _PdfPages(pages: pages, side: side);
+              },
               loadingWidget: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     CircularProgressIndicator(color: Palette.brand),
                     const SizedBox(height: Space.m),
-                    Text(l.reportPreparing, style: text.bodyMedium),
+                    Text(
+                      l.reportPreparing,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ],
                 ),
               ),
             ),
           ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              side,
+              phone ? 8 : 10,
+              side,
+              phone ? 14 : 25,
+            ),
+            child: PillButton(
+              label: '${l.reportPrint} · PDF',
+              height: 52,
+              expand: true,
+              onPressed: () => _print(fileName),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// As tall as its A4 pages, and no taller than what the window has left.
+class _PagesRoom extends StatelessWidget {
+  const _PagesRoom({
+    required this.pages,
+    required this.side,
+    required this.child,
+  });
+
+  final int pages;
+  final double side;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Flexible(
+    child: LayoutBuilder(
+      builder: (context, box) => SizedBox(
+        height:
+            8 +
+            pages * (box.maxWidth - 2 * side) * 297 / 210 +
+            (pages - 1) * Space.m +
+            20,
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// White pages under each other. A double tap brings one closer, right where
+/// the finger is; another one goes back to them all.
+class _PdfPages extends StatefulWidget {
+  const _PdfPages({required this.pages, required this.side});
+
+  final List<PdfPreviewPageData> pages;
+  final double side;
+
+  @override
+  State<_PdfPages> createState() => _PdfPagesState();
+}
+
+class _PdfPagesState extends State<_PdfPages> {
+  final _view = TransformationController();
+  int? _near;
+  Offset _finger = Offset.zero;
+
+  @override
+  void dispose() {
+    _view.dispose();
+    super.dispose();
+  }
+
+  Widget _page(int i) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      boxShadow: Elevation.lifted,
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: AspectRatio(
+        aspectRatio: widget.pages[i].aspectRatio,
+        child: Image(
+          image: widget.pages[i].image,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+          // The words come softly on the white page.
+          frameBuilder: (_, page, frame, _) => AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: const Duration(milliseconds: 200),
+            child: page,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final near = _near;
+    if (near != null && near < widget.pages.length) {
+      return GestureDetector(
+        onDoubleTap: () => setState(() => _near = null),
+        child: InteractiveViewer(
+          transformationController: _view,
+          maxScale: 5,
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: widget.side),
+              child: _page(near),
+            ),
+          ),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: EdgeInsets.fromLTRB(widget.side, 8, widget.side, 20),
+      itemCount: widget.pages.length,
+      separatorBuilder: (_, _) => const SizedBox(height: Space.m),
+      itemBuilder: (_, i) => GestureDetector(
+        onDoubleTapDown: (d) => _finger = d.localPosition,
+        onDoubleTap: () {
+          const closer = 2.4;
+          _view.value = Matrix4.diagonal3Values(closer, closer, 1)
+            ..setTranslationRaw(
+              -_finger.dx * (closer - 1),
+              -_finger.dy * (closer - 1),
+              0,
+            );
+          setState(() => _near = i);
+        },
+        child: _page(i),
       ),
     );
   }

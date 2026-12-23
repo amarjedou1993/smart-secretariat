@@ -281,4 +281,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(findText('Khadijetou Mint Ahmed'), findsOneWidget);
   });
+
+  testWidgets('the minutes: for the desk as they are written, for the others '
+      'once the meeting is closed', (tester) async {
+    const size = Size(420, 1600);
+    final button = findText('Compte rendu');
+    Future<void> open(ProviderContainer c, String title) async {
+      c.read(routerProvider).go('/meetings');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(findText(title).first);
+      await tester.pumpAndSettle();
+      await tester.tap(findText(title).first);
+      await tester.pumpAndSettle();
+    }
+
+    const running = 'Préparation du Festival des villes anciennes';
+    const closed = 'Numérisation des manuscrits de Chinguetti';
+    var (c, _) = await _pump(tester, _minister, size: size);
+    await open(c, running);
+    // It starts at 16:00.
+    expect(button, findsNothing);
+
+    (c, _) = await _pump(
+      tester,
+      _minister,
+      size: size,
+      at: DateTime(2026, 12, 7, 16, 20),
+    );
+    await open(c, running);
+    expect(button, findsOneWidget);
+
+    (c, _) = await _pump(tester, _minister, size: size);
+    await open(c, closed);
+    await tester.tap(button);
+    await tester.pump(const Duration(seconds: 1));
+    expect(findText('Compte rendu de réunion'), findsOneWidget);
+    expect(findText('Imprimer · PDF'), findsOneWidget);
+    expect(find.byTooltip('Partager'), findsOneWidget);
+  });
 }

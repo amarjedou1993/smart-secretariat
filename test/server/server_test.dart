@@ -15,6 +15,7 @@ import 'package:smart_secretariat/app/providers.dart';
 import 'package:smart_secretariat/app/reception.dart';
 import 'package:smart_secretariat/app/server_address.dart';
 import 'package:smart_secretariat/app/staff.dart';
+import 'package:smart_secretariat/app/structure.dart';
 import 'package:smart_secretariat/app/summons.dart';
 import 'package:smart_secretariat/core/photo.dart';
 import 'package:smart_secretariat/data/models.dart';
@@ -990,6 +991,37 @@ void main() {
         (l) => l.any((c) => c.id == id),
       );
       await categories.delete(id);
+
+      // The official posts, and who holds them.
+      final parts = await desk.sees(structureProvider, (l) => l.isNotEmpty);
+      final people = await desk.sees(staffPeopleProvider, (l) => l.isNotEmpty);
+      bool deputyIsOpen(List<Person> l) =>
+          openPosts(parts, l).any((o) => o.post.id == 'arts-deputy');
+      expect(deputyIsOpen(people), true);
+      expect(
+        openPosts(parts, people).any((o) => o.post.id == 'arts-head'),
+        false,
+      );
+      final adviser = people.firstWhere((p) => p.id == 'p-adviser');
+      Person holding(String? post, int? version) => Person(
+        id: adviser.id,
+        fullName: adviser.fullName,
+        titleFr: adviser.titleFr,
+        titleAr: adviser.titleAr,
+        categoryId: adviser.categoryId,
+        role: adviser.role,
+        postId: post,
+        version: version,
+      );
+      await directory.savePerson(holding('arts-deputy', adviser.version));
+      final now = await admin.sees(
+        staffPeopleProvider,
+        (l) => !deputyIsOpen(l),
+      );
+      await directory.savePerson(
+        holding(null, now.firstWhere((p) => p.id == adviser.id).version),
+      );
+      await admin.sees(staffPeopleProvider, deputyIsOpen);
 
       final log = await admin.read(auditRepositoryProvider).watchRecent().first;
       expect(

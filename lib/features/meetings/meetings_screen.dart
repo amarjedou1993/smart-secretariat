@@ -29,9 +29,11 @@ import '../organs/organs_ui.dart';
 import '../reception/reception_ui.dart';
 import '../protocol/protocol_ui.dart';
 import '../agenda/appointment_editor.dart' show SpeechWantedSwitch;
+import '../brief/weekly_pdf.dart' show showPdfViewer;
 import '../speeches/speeches_ui.dart' show SpeechBox;
 import '../staff/instructions_screen.dart' show askNote;
 import '../staff/staff_ui.dart' show when;
+import 'minutes_pdf.dart';
 
 /// Meetings: the board of the minister and the secretariat (convene,
 /// follow the answers, record decisions), and each person's invitations.
@@ -737,6 +739,10 @@ class _MeetingDetails extends ConsumerWidget {
     final live = m.isLive(now);
     final over = m.isOver(now);
     final started = !m.start.isAfter(now);
+    final editable = manage && !m.cancelled && m.closedAt == null;
+    // Whoever leads the meeting sees them being written, the others once
+    // closed.
+    final minutes = started && !m.cancelled && (manage || m.closedAt != null);
     final points = [
       for (final p in (m.agenda ?? '').split('\n'))
         if (p.trim().isNotEmpty) p.trim(),
@@ -772,7 +778,11 @@ class _MeetingDetails extends ConsumerWidget {
                       color: _live,
                       filled: true,
                     )
-                  : Pill(label: l.meetingClosed, icon: AppIcons.sealCheck),
+                  : Pill(
+                      label: l.meetingClosed,
+                      icon: AppIcons.sealCheck,
+                      color: Palette.accent,
+                    ),
             ),
           Padding(
             padding: EdgeInsets.only(top: inDetailPane(context) ? 14 : 22),
@@ -998,10 +1008,10 @@ class _MeetingDetails extends ConsumerWidget {
               ],
             ),
           ],
-          if (manage && !m.cancelled && m.closedAt == null) ...[
+          if (editable || minutes) ...[
             const Padding(padding: EdgeInsets.only(top: 22)),
             StackedButtons([
-              if (started) ...[
+              if (editable && started) ...[
                 PillButton(
                   label: l.addDecision,
                   icon: const Icon(AppIcons.plus, size: 18),
@@ -1017,17 +1027,24 @@ class _MeetingDetails extends ConsumerWidget {
                   },
                 ),
               ],
-              if (!over)
+              if (minutes)
+                PillButton(
+                  label: l.minutesButton,
+                  kind: PillKind.outline,
+                  icon: const Icon(AppIcons.filePdf, size: 18),
+                  onPressed: () => showMinutes(context, m),
+                ),
+              if (editable && !over)
                 PillButton(
                   label: l.edit,
-                  kind: PillKind.outline,
+                  kind: started ? PillKind.ghost : PillKind.outline,
                   icon: const Icon(AppIcons.pencilSimple, size: 18),
                   onPressed: () {
                     closeDetail(context);
                     showMeetingEditor(context, existing: m);
                   },
                 ),
-              if (!over)
+              if (editable && !over)
                 PillButton(
                   label: l.cancelMeeting,
                   kind: PillKind.danger,
@@ -1052,6 +1069,24 @@ class _MeetingDetails extends ConsumerWidget {
     );
   }
 }
+
+/// The minutes on A4: read here, then printed or shared.
+Future<void> showMinutes(BuildContext context, Meeting m) => showPdfViewer(
+  context,
+  title: (l) => l.minutesTitle,
+  fileName: (l, _) =>
+      '${l.minutesFile}-${DateFormat('yyyy-MM-dd').format(m.start)}.pdf',
+  make: (ref) async {
+    final settings = ref.read(settingsProvider);
+    return buildMinutesPdf(
+      m,
+      organs: await ref.read(organsProvider.future),
+      ministryFr: settings.ministry(false),
+      ministryAr: settings.ministry(true),
+      printedAt: ref.read(clockProvider)(),
+    );
+  },
+);
 
 /// « Ajouter… » as the last line of its box, in blue.
 class _DecisionRow extends ConsumerWidget {

@@ -51,8 +51,22 @@ describe('who sees what', () => {
     expect(nav()).toEqual(['/', '/decide', '/calls', '/agenda', '/speeches', '/brief', '/directory']);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: /^Tout afficher/ })));
     expect(nav()).toEqual([
-      '/', '/decide', '/brief', '/agenda', '/speeches', '/visitors', '/summons', '/audiences', '/calls',
-      '/folders', '/performance', '/meetings', '/instructions', '/directory', '/organs', '/protocol',
+      '/',
+      '/decide',
+      '/brief',
+      '/agenda',
+      '/speeches',
+      '/visitors',
+      '/summons',
+      '/audiences',
+      '/calls',
+      '/folders',
+      '/performance',
+      '/meetings',
+      '/instructions',
+      '/directory',
+      '/organs',
+      '/protocol',
     ]);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Monsieur le Ministre');
   });
@@ -167,6 +181,21 @@ describe('what the head of an office reads', () => {
     await act(async () => fireEvent.click(within(sheet).getByRole('button', { name: /Imprimer/ })));
     expect(print).toHaveBeenCalledOnce();
   });
+  it('prints the minutes of a meeting in both languages', async () => {
+    await enter('secretariat', '/meetings', 'fr');
+    await act(async () => fireEvent.click(screen.getByText(/^Semaine du livre/)));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Compte rendu' })));
+    const sheet = screen.getAllByRole('dialog').at(-1)!;
+    expect(within(sheet).getByText('Le président de séance')).toBeTruthy();
+    expect(within(sheet).getByText('رئيس الجلسة')).toBeTruthy();
+    const decisions = within(sheet).getByRole('heading', { name: /Décisions/ }).nextElementSibling!;
+    expect(decisions.children).toHaveLength(1);
+    expect(sheet.textContent).not.toMatch(/\{\w+\}|undefined|NaN|Invalid Date/);
+    let name = '';
+    vi.spyOn(window, 'print').mockImplementation(() => void (name = document.title));
+    await act(async () => fireEvent.click(within(sheet).getByRole('button', { name: /Imprimer/ })));
+    expect(name).toMatch(/^compte-rendu-\d{4}-\d\d-\d\d$/);
+  });
   it('calls from the page, and hangs up', async () => {
     await enter('ministre', '/calls', 'fr');
     await act(async () => fireEvent.click(document.querySelector('.contact-row button')!));
@@ -178,8 +207,15 @@ describe('what the head of an office reads', () => {
 
 describe('super-admin', () => {
   const pages = [
-    '/', '/admin/accounts', '/admin/devices', '/admin/audit', '/admin/categories', '/admin/settings',
-    '/admin/protocol', '/manage', '/wall',
+    '/',
+    '/admin/accounts',
+    '/admin/devices',
+    '/admin/audit',
+    '/admin/categories',
+    '/admin/settings',
+    '/admin/protocol',
+    '/manage',
+    '/wall',
   ];
   it.each(pages)('%s opens in both languages with no missing word', async (path) => {
     for (const lang of ['fr', 'ar'] as const) {

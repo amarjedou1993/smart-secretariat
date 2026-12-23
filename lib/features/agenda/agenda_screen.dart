@@ -186,7 +186,6 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       showPdfViewer(
         context,
         title: (l) => l.daySheetTitle,
-        shortTitle: (l) => l.daySheetTitle,
         fileName: (l, _) =>
             '${l.daySheetFile}-${DateFormat('yyyy-MM-dd').format(d)}.pdf',
         make: (ref) {

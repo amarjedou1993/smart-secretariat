@@ -341,4 +341,28 @@ class WorkflowTest extends ApiTest {
     assertThat(admin.get("/api/accounts").ok().body().toString()).doesNotContain("argon2", "secretHash");
     admin.post("/api/accounts/dashboard", Map.of("displayName", "")).refused(400, "invalid");
   }
+
+  @Test
+  void anOfficialPostIsHeldByAsManyPeopleAsItHasSeats() {
+    var desk = as(DESK);
+    desk.put("/api/directorates/books", directorate("Livre", "books-head", "books-deputy")).ok();
+    desk.post("/api/people", person("Aïcha", "nowhere")).refused(400, "wrong-post");
+    var first = desk.post("/api/people", person("Aïcha", "books-head")).ok();
+    assertThat(first.text("postId")).isEqualTo("books-head");
+    desk.post("/api/people", person("Sidi", "books-head")).refused(409, "conflict");
+    var second = desk.post("/api/people", person("Sidi", "books-deputy")).ok();
+    desk.put("/api/people/" + second.text("id"), person("Sidi", "books-head")).refused(409, "conflict");
+
+    // Whoever leaves frees the post, and comes back without it once it is taken.
+    desk.put("/api/people/" + first.text("id") + "/active", Map.of("active", false)).ok();
+    var moved = desk.put("/api/people/" + second.text("id"), person("Sidi", "books-head")).ok();
+    assertThat(moved.text("postId")).isEqualTo("books-head");
+    var back = desk.put("/api/people/" + first.text("id") + "/active", Map.of("active", true)).ok();
+    assertThat(back.body().path("postId").isString()).isFalse();
+
+    // A post is given up by leaving it out.
+    var free = person("Sidi", null);
+    free.put("version", moved.body().path("version").asLong());
+    assertThat(desk.put("/api/people/" + second.text("id"), free).ok().body().path("postId").isString()).isFalse();
+  }
 }

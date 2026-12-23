@@ -3954,6 +3954,9 @@
           "directorateId" : {
             "type" : "string"
           },
+          "postId" : {
+            "type" : "string"
+          },
           "attachedTo" : {
             "type" : "string",
             "enum" : [ "minister", "sg" ]
@@ -4004,6 +4007,9 @@
             "enum" : [ "minister", "secretariat", "reception", "secretaryGeneral", "director", "deputyDirector", "adviser", "chargeDeMission", "superAdmin", "sgSecretariat", "wallScreen", "cabinetDirector" ]
           },
           "directorateId" : {
+            "type" : "string"
+          },
+          "postId" : {
             "type" : "string"
           },
           "attachedTo" : {
@@ -4492,6 +4498,77 @@
           "id" : {
             "type" : "string"
           },
+          "nameFr" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "nameAr" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "order" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "services" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Service"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
+          },
+          "posts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Post"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "arToCheck" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "arToCheck", "nameAr", "nameFr", "order", "posts", "services" ]
+      },
+      "Post" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9_-]{1,64}"
+          },
+          "titleFr" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "titleAr" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "categoryId" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "seats" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "categoryId", "id", "seats", "titleAr", "titleFr" ]
+      },
+      "Service" : {
+        "type" : "object",
+        "properties" : {
           "nameFr" : {
             "type" : "string",
             "maxLength" : 200,

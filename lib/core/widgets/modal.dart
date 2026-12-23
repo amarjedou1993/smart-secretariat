@@ -269,21 +269,45 @@ class _PullSheetState extends State<_PullSheet>
 class SheetClose extends StatelessWidget {
   const SheetClose({super.key, this.onPressed});
 
-  /// The white round; the finger gets 48 at least.
-  static double size(BuildContext context) => isRoomyScreen(context) ? 50 : 44;
+  static double size(BuildContext context) => SheetRound.size(context);
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) => SheetRound(
+    icon: AppIcons.x,
     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+    onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+  );
+}
+
+/// A white round button at the top of a window.
+class SheetRound extends StatelessWidget {
+  const SheetRound({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.iconSize = 18,
+  });
+
+  /// The white round; the finger gets 48 at least.
+  static double size(BuildContext context) => isRoomyScreen(context) ? 50 : 44;
+  final IconData icon;
+  final double iconSize;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
     constraints: BoxConstraints.tight(Size.square(math.max(48, size(context)))),
     padding: EdgeInsets.zero,
-    onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+    onPressed: onPressed,
     icon: Container(
       width: size(context),
       height: size(context),
       decoration: floatDecoration(),
-      child: Icon(AppIcons.x, size: 18, color: Palette.text),
+      child: Icon(icon, size: iconSize, color: Palette.text),
     ),
   );
 }
@@ -291,11 +315,14 @@ class SheetClose extends StatelessWidget {
 /// Top of a window, always in view: the round ✕ first and the title in the
 /// middle, as in Apple's own sheets.
 class SheetHeader extends StatelessWidget {
-  const SheetHeader({super.key, required this.title, this.onClose});
+  const SheetHeader({super.key, required this.title, this.onClose, this.end});
 
   /// Empty when the content opens with its own title.
   final String title;
   final VoidCallback? onClose;
+
+  /// A round button of the ✕'s own size, at the other end.
+  final Widget? end;
 
   static double _side(BuildContext context) => isPhoneWidth(context)
       ? 14
@@ -329,7 +356,12 @@ class SheetHeader extends StatelessWidget {
           ),
         ),
         // As wide as the ✕, so the title is in the true middle.
-        SizedBox(width: Space.sm + SheetClose.size(context)),
+        SizedBox(
+          width: Space.sm + SheetClose.size(context),
+          child: end == null
+              ? null
+              : Align(alignment: AlignmentDirectional.centerEnd, child: end),
+        ),
       ],
     ),
   );

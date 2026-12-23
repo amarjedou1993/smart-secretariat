@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -21,6 +22,7 @@ import mr.smartsecretariat.security.Role;
 import mr.smartsecretariat.security.Sessions;
 import mr.smartsecretariat.security.User;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -71,7 +73,25 @@ public class Directory {
 
   @Table("directorates")
   public record Directorate(
-      String id, @NotBlank @Size(max = 200) String nameFr, @NotBlank @Size(max = 200) String nameAr) {}
+      String id,
+      @NotBlank @Size(max = 200) String nameFr,
+      @NotBlank @Size(max = 200) String nameAr,
+      int order,
+      @NotNull @Valid @Size(max = 50) List<Service> services,
+      @NotNull @Valid @Size(max = 100) List<Post> posts,
+      boolean arToCheck) {}
+
+  /** A service of a directorate. */
+  public record Service(
+      @NotBlank @Size(max = 200) String nameFr, @NotBlank @Size(max = 200) String nameAr) {}
+
+  /** A post of the official organigramme; seats: how many people the text gives it. */
+  public record Post(
+      @NotBlank @Pattern(regexp = KEY) String id,
+      @NotBlank @Size(max = 200) String titleFr,
+      @NotBlank @Size(max = 200) String titleAr,
+      @NotBlank @Size(max = 64) String categoryId,
+      @Min(1) @Max(1000) int seats) {}
 
   public enum AlertStyle {
     standard,
@@ -109,6 +129,7 @@ public class Directory {
       @NotBlank String categoryId,
       @NotNull Role role,
       String directorateId,
+      String postId,
       Office attachedTo,
       String photoUrl,
       @Size(max = 100) String office,
@@ -159,6 +180,8 @@ public class Directory {
   @PostMapping("/people")
   public Person addPerson(@AuthenticationPrincipal User me, @Valid @RequestBody PersonForm f) {
     me.mustManageDirectory();
+    var post = Text.clean(f.postId());
+    if (post != null && !hasSeat(post, null)) throw taken();
     var p =
         db.insert(
             new Person(
@@ -169,6 +192,7 @@ public class Directory {
                 f.categoryId(),
                 f.role(),
                 Text.clean(f.directorateId()),
+                post,
                 f.attachedTo(),
                 files.check(f.photoUrl(), Files.Kind.portrait, null),
                 Text.clean(f.office()),
@@ -184,6 +208,10 @@ public class Directory {
       @AuthenticationPrincipal User me, @PathVariable String id, @Valid @RequestBody PersonForm f) {
     me.mustManageDirectory();
     var before = db.get(Person.class, id);
+    var post = Text.clean(f.postId());
+    if (post != null && !post.equals(before.postId()) && before.active() && !hasSeat(post, id)) {
+      throw taken();
+    }
     var photo =
         f.photoUrl() != null && f.photoUrl().equals(before.photoUrl())
             ? before.photoUrl()
@@ -197,6 +225,7 @@ public class Directory {
             .set("categoryId", f.categoryId())
             .set("role", f.role())
             .set("directorateId", Text.clean(f.directorateId()))
+            .set("postId", post)
             .set("attachedTo", f.attachedTo())
             .set("photoUrl", photo)
             .set("office", Text.clean(f.office()))
@@ -204,6 +233,42 @@ public class Directory {
             .set("canBeSummoned", f.canBeSummoned())
             .run();
     return saved(me, p);
+  }
+
+  /**
+   * Whether the official post still has room, not counting this person. It stays locked until the
+   * end of the transaction: two people never take the last seat together.
+   */
+  private boolean hasSeat(String post, String personId) {
+    db.lockName("post:" + post);
+    var seats =
+        db.sql(
+                "select (p ->> 'seats')::int from directorates, jsonb_array_elements(posts) p"
+                    + " where p ->> 'id' = ?",
+                post)
+            .query(Integer.class)
+            .optional()
+            .orElseThrow(() -> ApiException.invalid("wrong-post"));
+    var held =
+        db.sql(
+                "select count(*) from people where active and post_id = ? and id is distinct from ?",
+                post,
+                personId)
+            .query(Integer.class)
+            .single();
+    return held < seats;
+  }
+
+  private boolean stillFree(Person p) {
+    try {
+      return hasSeat(p.postId(), p.id());
+    } catch (ApiException gone) {
+      return false;
+    }
+  }
+
+  private static ApiException taken() {
+    return new ApiException(HttpStatus.CONFLICT, "conflict");
   }
 
   private Person saved(User me, Person p) {
@@ -226,7 +291,12 @@ public class Directory {
             .query(Integer.class)
             .single();
     if (before.role().isPrincipal() || hasPower > 0) me.mustBeSuperAdmin();
-    var p = db.update(Person.class, id).set("active", body.active()).run();
+    var change = db.update(Person.class, id).set("active", body.active());
+    // Whoever comes back finds their post again, unless someone else holds it now.
+    if (body.active() && !before.active() && before.postId() != null && !stillFree(before)) {
+      change.set("postId", null);
+    }
+    var p = change.run();
     if (!body.active()) sessions.endOfPerson(id);
     audit.record(
         me,
@@ -267,14 +337,24 @@ public class Directory {
   @GetMapping("/directorates")
   @Transactional(readOnly = true)
   public List<Directorate> directorates() {
-    return db.list(Directorate.class, "order by name_fr");
+    return db.list(Directorate.class, "order by \"order\", name_fr");
   }
 
   @PutMapping("/directorates/{id:" + KEY + "}")
   public Directorate saveDirectorate(
       @AuthenticationPrincipal User me, @PathVariable String id, @Valid @RequestBody Directorate d) {
     me.mustManageDirectory();
-    var saved = db.upsert(new Directorate(id, d.nameFr().strip(), d.nameAr().strip()), "id");
+    var saved =
+        db.upsert(
+            new Directorate(
+                id,
+                d.nameFr().strip(),
+                d.nameAr().strip(),
+                d.order(),
+                d.services(),
+                d.posts(),
+                d.arToCheck()),
+            "id");
     return listSaved(me, "directorates", id, d.nameFr(), saved);
   }
 

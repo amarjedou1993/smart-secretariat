@@ -1530,6 +1530,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meetingClosed => 'Réunion close';
 
   @override
+  String get minutesButton => 'Compte rendu';
+
+  @override
+  String get minutesTitle => 'Compte rendu de réunion';
+
+  @override
+  String get minutesDraft => 'Provisoire';
+
+  @override
+  String get minutesChair => 'Le président de séance';
+
+  @override
+  String get minutesSecretary => 'Le secrétaire de séance';
+
+  @override
+  String get minutesFile => 'compte-rendu';
+
+  @override
+  String get minutesShare => 'Partager';
+
+  @override
   String get cancelMeeting => 'Annuler la réunion';
 
   @override
@@ -2202,7 +2223,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportOpen => 'Voir le rapport';
 
   @override
-  String get reportPreparing => 'Préparation du rapport…';
+  String get reportPreparing => 'Préparation du document…';
 
   @override
   String get reportFile => 'rapport-hebdomadaire';

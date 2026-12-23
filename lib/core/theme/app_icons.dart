@@ -147,6 +147,7 @@ abstract final class AppIcons {
   static const shieldCheck = IconData(0xf5cd, fontFamily: 'CupertinoIcons');
   static const sidebarSimple = IconData(0xf7d6, fontFamily: 'CupertinoIcons');
   static const signIn = IconData(0xf90e, fontFamily: 'CupertinoIcons');
+  static const share = IconData(0xf4ca, fontFamily: 'CupertinoIcons');
   static const signOut = IconData(0xf90c, fontFamily: 'CupertinoIcons');
   static const signature = IconData(0xf7d8, fontFamily: 'CupertinoIcons');
   static const sparkle = IconData(0xf7e8, fontFamily: 'CupertinoIcons');
