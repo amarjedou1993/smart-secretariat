@@ -190,7 +190,11 @@
 .vip-photo .link { min-height: 44px; }
 .vip-photo .link.muted { color: var(--muted); }
 .field-hint { color: var(--muted); font-size: 0.875rem; padding: 0 16px; }
-.delegate { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
+.companion { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
+.with-n { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 600; color: var(--muted); }
+.companion { display: grid; gap: 2px; }
+.companion small { color: var(--muted); font-size: 0.8125rem; }
+.dlg-body > .visitor-photo + .chips { justify-content: center; }
 .delegation { text-align: start; }
 .delegation h4 { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9375rem; font-weight: 600; margin-block-end: 8px; }
 .delegation ul { display: grid; gap: 5px; }

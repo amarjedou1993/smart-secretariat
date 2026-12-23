@@ -3,7 +3,7 @@ import type { Delegate } from '../data/models';
 import { useI18n } from '../i18n';
 import { portraitOf } from '../lib/image';
 import { CameraPlusIcon, UserPlusIcon, UsersThreeIcon, XIcon } from '../ui/icons';
-import { Button, Field, FieldGroup, Pill } from '../ui/kit';
+import { Button, FactBox, Field, FieldGroup } from '../ui/kit';
 import { photoUrl } from '../ui/photos';
 
 export interface DelegateRow {
@@ -85,7 +85,7 @@ export function VipFields({
         </span>
         <p className="field-hint">{t('delegationHint')}</p>
         {rows.map((r, i) => (
-          <div key={r.id} className="delegate">
+          <div key={r.id} className="companion">
             <FieldGroup>
               <Field
                 label={t('delegateName')}
@@ -129,14 +129,39 @@ export function VipFields({
   );
 }
 
-/** « 3 personnes l'accompagnent », in the queue. */
+/** How many come with the visitor, in the queue. */
 export function DelegationPill({ members }: { members?: Delegate[] | null }) {
   const { t } = useI18n();
   if (!members?.length) return null;
-  return <Pill icon={UsersThreeIcon}>{t('delegationCount', { count: members.length })}</Pill>;
+  const words = t('delegationCount', { count: members.length });
+  return (
+    <span className="with-n" title={words}>
+      <UsersThreeIcon size={16} aria-hidden />
+      <span aria-hidden>+{members.length}</span>
+      <span className="sr">{words}</span>
+    </span>
+  );
 }
 
-/** Who comes with the visitor, and what each one does. */
+/** The same people in the visitor's window: a white box, one line each. */
+export function DelegationBox({ members }: { members?: Delegate[] | null }) {
+  const { t } = useI18n();
+  if (!members?.length) return null;
+  return (
+    <FactBox title={t('delegation')} count={members.length}>
+      <ul>
+        {members.map((m, i) => (
+          <li key={i} className="companion">
+            <bdi>{m.name}</bdi>
+            {m.title && <small dir="auto">{m.title}</small>}
+          </li>
+        ))}
+      </ul>
+    </FactBox>
+  );
+}
+
+/** Who comes with the visitor, and what each one does (full-screen alert). */
 export function DelegationList({ members }: { members?: Delegate[] | null }) {
   const { t } = useI18n();
   if (!members?.length) return null;

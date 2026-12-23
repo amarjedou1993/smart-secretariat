@@ -422,9 +422,8 @@ class _VipFieldsState extends State<VipFields> {
 
 /// The delegation under a visitor: who, and their function.
 class DelegationList extends StatelessWidget {
-  const DelegationList({super.key, required this.members, this.center = false});
+  const DelegationList({super.key, required this.members});
   final List<DelegationMember> members;
-  final bool center;
 
   @override
   Widget build(BuildContext context) {
@@ -432,9 +431,6 @@ class DelegationList extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Column(
-      crossAxisAlignment: center
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -458,7 +454,7 @@ class DelegationList extends StatelessWidget {
                 isolate(m.name),
                 if (m.title != null) isolate(m.title!),
               ].map(isolate).join(' · '),
-              textAlign: center ? TextAlign.center : TextAlign.start,
+              textAlign: TextAlign.center,
               style: text.bodyMedium,
             ),
           ),

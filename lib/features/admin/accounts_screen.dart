@@ -60,7 +60,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               (a.email ?? '').contains(q),
         )
         .toList();
-    final phone = isPhoneWidth(context);
+    final phone = isPhoneWidth(context) || isLowScreen(context);
     final tools = [
       SearchField(
         controller: _search,

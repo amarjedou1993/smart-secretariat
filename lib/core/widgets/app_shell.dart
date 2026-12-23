@@ -1142,7 +1142,8 @@ class HeaderClock extends ConsumerWidget {
               hhmm,
               style: TextStyle(
                 fontFamily: Fonts.sans,
-                fontSize: 30,
+                fontSize: showDate ? 30 : 46,
+                letterSpacing: showDate ? 0 : -1.8,
                 fontWeight: FontWeight.w200,
                 height: 1,
                 color: Palette.text,

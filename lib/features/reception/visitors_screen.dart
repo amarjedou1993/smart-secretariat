@@ -24,7 +24,6 @@ import 'availability.dart';
 import 'reception_ui.dart';
 import 'register_visitor.dart';
 import '../../core/photo.dart';
-import '../protocol/protocol_ui.dart';
 
 /// The waiting room: visitors in the order they will be received, who is
 /// with the minister now, and who was received today.
@@ -302,11 +301,6 @@ class VisitCard extends ConsumerWidget {
 
     final now = ref.watch(minuteProvider);
     final role = ref.watch(currentUserProvider).value?.role;
-    final appointment = v.appointmentId == null
-        ? null
-        : (ref.watch(todayAgendaProvider).value ?? const <Appointment>[])
-              .where((a) => a.id == v.appointmentId)
-              .firstOrNull;
     final waited = now.difference(v.arrivedAt);
     final long = waited.inMinutes >= 30;
     final first = position == 1;
@@ -346,58 +340,13 @@ class VisitCard extends ConsumerWidget {
       ),
     );
 
-    final admit = PillButton(
-      label: l.admit,
-      kind: first ? PillKind.gold : PillKind.outline,
-      height: 42,
-      icon: const Icon(AppIcons.signIn, size: 18),
-      onPressed: () {
-        HapticFeedback.mediumImpact();
-        service.admit(v);
-      },
+    // The row shows the essentials; a tap grows it into a sheet with
+    // everything (purpose, appointment, every action).
+    Widget openable(Widget card) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showVisitSheet(context, v, position),
+      child: card,
     );
-
-    final waitedLabel = Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              AppIcons.clock,
-              size: 16,
-              color: long ? Palette.alert : Palette.muted,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              duration(l, waited),
-              style: text.titleMedium?.copyWith(
-                color: long ? Palette.alert : Palette.text,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(l.arrivedAt(hm(context, v.arrivedAt)), style: text.bodySmall),
-        if (_ticket(ref, v) case final n?)
-          Text(
-            l.wallTicket(n),
-            style: text.labelMedium?.copyWith(color: Palette.text),
-          ),
-      ],
-    );
-
-    // Phones: the card shows the essentials; a tap grows it into a sheet
-    // with everything (purpose, appointment, every action).
-    Widget openable(Widget card) => !isPhoneWidth(context)
-        ? card
-        : GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => showVisitSheet(context, v, position),
-            child: card,
-          );
 
     // Swipe towards the reading end to admit, like archiving a mail. The
     // card springs back; the queue updates by itself.
@@ -442,197 +391,110 @@ class VisitCard extends ConsumerWidget {
             child: Container(
               decoration: cardDecoration(context),
               clipBehavior: Clip.antiAlias,
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final narrow = box.maxWidth < 700;
-                  final identity = Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Position(
-                        position: position,
-                        highlight: first,
-                        photo: v.photo,
-                      ),
-                      const SizedBox(width: Space.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Its amber frame and black number say « next ».
-                            Text(
-                              isolate(v.visitorName),
-                              style: text.titleLarge,
-                            ),
-                            if (v.organisation != null)
-                              Text(
-                                isolate(v.organisation!),
-                                style: text.bodyMedium?.copyWith(
+              child: Container(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  Space.m,
+                  Space.m,
+                  Space.s,
+                  Space.m,
+                ),
+                // Who, from where, how long. One action at most.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        _Position(
+                          position: position,
+                          highlight: first,
+                          photo: v.photo,
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              NameText(
+                                v.visitorName,
+                                maxLines: 2,
+                                style: text.titleLarge,
+                              ),
+                              const SizedBox(height: 4),
+                              Text.rich(
+                                TextSpan(
+                                  text: [
+                                    if (v.organisation != null)
+                                      isolate(v.organisation!),
+                                    categoryName(
+                                      context,
+                                      category,
+                                      detail: v.categoryDetail,
+                                    ),
+                                  ].join(' · '),
+                                  children: [
+                                    if (v.delegation.isNotEmpty)
+                                      WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: _Companions(v.delegation.length),
+                                      ),
+                                  ],
+                                ),
+                                // Two lines: a long organisation
+                                // would otherwise be cut mid-word.
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: text.bodySmall?.copyWith(
                                   color: first ? Palette.accent : Palette.muted,
                                 ),
                               ),
-                            const SizedBox(height: Space.s),
-                            Wrap(
-                              spacing: Space.s,
-                              runSpacing: 6,
-                              children: [
-                                CategoryPill(
-                                  category: category,
-                                  detail: v.categoryDetail,
-                                ),
-                                if (v.urgent) const UrgentPill(),
-                                if (appointment != null)
-                                  Pill(
-                                    label: l.appointmentAt(
-                                      hm(context, appointment.start),
-                                    ),
-                                    icon: AppIcons.calendarCheck,
-                                    color: Palette.text,
-                                  )
-                                else
-                                  Pill(
-                                    label: l.withoutAppointment,
-                                    color: Palette.muted,
-                                  ),
-                                if (v.delegation.isNotEmpty)
-                                  Pill(
-                                    label: l.delegationCount(
-                                      v.delegation.length,
-                                    ),
-                                    icon: AppIcons.usersThree,
-                                  ),
-                              ],
-                            ),
-                            if (v.purpose != null) ...[
-                              const SizedBox(height: Space.s),
-                              NameText(
-                                v.purpose!,
-                                maxLines: 2,
-                                style: text.bodySmall,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                  return Container(
-                    padding: const EdgeInsetsDirectional.fromSTEB(
-                      Space.m,
-                      Space.m,
-                      Space.s,
-                      Space.m,
-                    ),
-                    child: narrow
-                        // Phones: who, from where, how long. One action at most.
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Row(
-                                children: [
-                                  _Position(
-                                    position: position,
-                                    highlight: first,
-                                    photo: v.photo,
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        NameText(
-                                          v.visitorName,
-                                          maxLines: 2,
-                                          style: text.titleLarge,
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          [
-                                            if (v.organisation != null)
-                                              isolate(v.organisation!),
-                                            categoryName(
-                                              context,
-                                              category,
-                                              detail: v.categoryDetail,
-                                            ),
-                                          ].join(' · '),
-                                          // Two lines: a long organisation
-                                          // would otherwise be cut mid-word.
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: text.bodySmall?.copyWith(
-                                            color: first
-                                                ? Palette.accent
-                                                : Palette.muted,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        duration(l, waited),
-                                        style: text.titleMedium?.copyWith(
-                                          color: long
-                                              ? Palette.alert
-                                              : Palette.text,
-                                          fontWeight: FontWeight.w700,
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                      Text(
-                                        hm(context, v.arrivedAt),
-                                        style: text.bodySmall,
-                                      ),
-                                    ],
-                                  ),
-                                  dragHandle ?? const SizedBox(width: Space.s),
-                                ],
-                              ),
-                              if (first) ...[
-                                const SizedBox(height: Space.m),
-                                // The next visitor: one big, thumb-sized action.
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: PillButton(
-                                        label: l.admit,
-                                        height: 52,
-                                        icon: const Icon(
-                                          AppIcons.signIn,
-                                          size: 20,
-                                        ),
-                                        onPressed: () {
-                                          HapticFeedback.mediumImpact();
-                                          service.admit(v);
-                                        },
-                                      ),
-                                    ),
-                                    menu,
-                                  ],
-                                ),
-                              ],
-                            ],
-                          )
-                        : Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(child: identity),
-                              const SizedBox(width: Space.m),
-                              waitedLabel,
-                              const SizedBox(width: Space.l),
-                              admit,
-                              menu,
-                              ?dragHandle,
                             ],
                           ),
-                  );
-                },
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              duration(l, waited),
+                              style: text.titleMedium?.copyWith(
+                                color: long ? Palette.alert : Palette.text,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              hm(context, v.arrivedAt),
+                              style: text.bodySmall,
+                            ),
+                          ],
+                        ),
+                        dragHandle ?? const SizedBox(width: Space.s),
+                      ],
+                    ),
+                    if (first) ...[
+                      const SizedBox(height: Space.m),
+                      // The next visitor: one big, thumb-sized action.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PillButton(
+                              label: l.admit,
+                              height: 52,
+                              icon: const Icon(AppIcons.signIn, size: 20),
+                              onPressed: () {
+                                HapticFeedback.mediumImpact();
+                                service.admit(v);
+                              },
+                            ),
+                          ),
+                          menu,
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -640,6 +502,34 @@ class VisitCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// How many come with a visitor: « +2 » beside the category.
+class _Companions extends StatelessWidget {
+  const _Companions(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: AppLocalizations.of(context).delegationCount(count),
+    excludeSemantics: true,
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(start: Space.s),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AppIcons.usersThree, size: 16, color: Palette.muted),
+          const SizedBox(width: Space.xs),
+          Text(
+            '+$count',
+            textDirection: TextDirection.ltr,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Everything about one waiting visitor, with every action.
@@ -685,6 +575,7 @@ class _VisitDetails extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
     final v = visit;
     final category = ref.watch(visitorCategoryMapProvider)[v.categoryId];
     final now = ref.watch(minuteProvider);
@@ -715,6 +606,9 @@ class _VisitDetails extends ConsumerWidget {
             const SizedBox(height: Space.m),
           ],
           Wrap(
+            alignment: v.photo == null
+                ? WrapAlignment.start
+                : WrapAlignment.center,
             spacing: Space.s,
             runSpacing: Space.s,
             children: [
@@ -756,7 +650,27 @@ class _VisitDetails extends ConsumerWidget {
           ),
           if (v.delegation.isNotEmpty) ...[
             const SizedBox(height: Space.m),
-            DelegationList(members: v.delegation),
+            DetailBox(
+              title: l.delegation,
+              count: v.delegation.length,
+              rows: [
+                for (final m in v.delegation)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.m,
+                      vertical: 12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(isolate(m.name), style: text.bodyLarge),
+                        if (m.title != null)
+                          Text(isolate(m.title!), style: text.bodySmall),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ],
           const SizedBox(height: Space.m),
           StackedButtons([

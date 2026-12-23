@@ -44,7 +44,7 @@ import { AppointmentEditor } from './agenda/AppointmentEditor';
 import { UrgentPill } from './events';
 import { Availability } from './home';
 import { VisitDialog } from './VisitDialog';
-import { DelegationList, DelegationPill, VisitorPhoto } from './vip';
+import { DelegationBox, DelegationPill, VisitorPhoto } from './vip';
 
 /** Waiting longer than this is shown in red. */
 const longWait = 30 * 60_000;
@@ -290,7 +290,7 @@ export function VisitSheet({ visit: v, day, onClose }: { visit: Visit; day: Visi
           [t('subjectLabel'), v.purpose],
         ]}
       />
-      <DelegationList members={v.delegation} />
+      <DelegationBox members={v.delegation} />
     </Dialog>
   );
 }

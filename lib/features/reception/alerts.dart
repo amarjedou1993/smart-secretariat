@@ -1406,7 +1406,7 @@ class SpecialArrival extends ConsumerWidget {
       image: photoProvider(v.photo),
       footer: v.delegation.isEmpty
           ? null
-          : DelegationList(members: v.delegation, center: true),
+          : DelegationList(members: v.delegation),
       actions: [
         PillButton(
           label: l.admit,
