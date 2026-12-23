@@ -944,7 +944,7 @@ class _WeekStrip extends StatelessWidget {
           onTap: () => onSelect(d),
           radius: 28,
           child: SizedBox(
-            height: short ? 56 : 72,
+            height: short ? 66 : 72,
             // Scales down instead of overflowing with large text sizes.
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -2451,11 +2451,12 @@ class _DayCard extends StatelessWidget {
         a.status == AppointmentStatus.scheduled &&
         !a.start.isAfter(now) &&
         a.end.isAfter(now);
+    final phone = isPhoneWidth(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final figures = text.titleMedium?.copyWith(
-      fontSize: 15,
+      fontSize: phone ? 15 : 16,
       height: 1.3,
-      fontWeight: FontWeight.w600,
+      fontWeight: live ? FontWeight.w700 : FontWeight.w600,
       color: live
           ? _now
           : over
@@ -2470,17 +2471,20 @@ class _DayCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              Space.m,
-              Space.sm,
-              Space.sm,
-              Space.sm,
-            ),
+            padding: phone
+                ? const EdgeInsetsDirectional.fromSTEB(
+                    Space.m,
+                    Space.sm,
+                    Space.sm,
+                    Space.sm,
+                  )
+                : const EdgeInsets.all(Space.m),
             child: IntrinsicHeight(
               child: Row(
                 children: [
                   SizedBox(
-                    width: MediaQuery.textScalerOf(context).scale(48),
+                    width: MediaQuery.textScalerOf(context)
+                        .scale(phone ? 48 : 50),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2495,7 +2499,7 @@ class _DayCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: Space.s),
+                  SizedBox(width: phone ? Space.s : Space.sm),
                   Container(
                     width: 4,
                     decoration: BoxDecoration(
@@ -2513,9 +2517,9 @@ class _DayCard extends StatelessWidget {
                           a.visitorName,
                           maxLines: 2,
                           style: text.titleMedium?.copyWith(
-                            fontSize: 15,
+                            fontSize: phone ? 15 : 17,
                             height: 1.25,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: Weights.name,
                             color: over || cancelled
                                 ? Palette.muted
                                 : Palette.text,
@@ -2732,32 +2736,38 @@ class _PhoneBar extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Semantics(
-            button: onTitle != null,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onTitle,
-              child: SizedBox(
-                height: 48,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: boxTitleSize(context),
-                      fontWeight: FontWeight.w700,
+          child: Row(
+            children: [
+              Flexible(
+                child: Semantics(
+                  button: onTitle != null,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTitle,
+                    child: SizedBox(
+                      height: 48,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontSize: boxTitleSize(context),
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+              arrow(true),
+              arrow(false),
+            ],
           ),
         ),
-        arrow(true),
-        arrow(false),
-        const SizedBox(width: Space.xs),
         if (trailing != null) ...[trailing!],
         AppMenu(
           items: [

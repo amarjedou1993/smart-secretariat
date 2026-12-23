@@ -69,7 +69,7 @@ export function Timeline({
 
   const shown = items.map((a) => (moving?.id === a.id ? { ...a, ...moving } : a));
   const first = Math.min(7, ...shown.map((a) => a.start.getHours()));
-  const last = Math.max(20, ...shown.map((a) => (sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24)));
+  const last = Math.max(21, ...shown.map((a) => (sameDay(a.start, endOf(a)) ? Math.ceil(minuteOfDay(endOf(a)) / 60) : 24)));
   const top = (d: Date) => ((minuteOfDay(d) - first * 60) / 60) * hour;
   const week = days.length > 1;
   const columns = `${gutter}px repeat(${days.length}, minmax(${week ? 104 : 0}px, 1fr))`;

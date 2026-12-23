@@ -37,8 +37,8 @@ class MinisterAvailability extends ConsumerWidget {
       curve: Curves.easeOutCubic,
       height: h,
       padding: EdgeInsetsDirectional.only(
-        start: large ? Space.s : 6,
-        end: canSwitch ? 6 : 14,
+        start: large ? Space.s : 5,
+        end: canSwitch ? 5 : 14,
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
@@ -64,21 +64,24 @@ class MinisterAvailability extends ConsumerWidget {
           Flexible(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // A narrow phone or large text: smaller, never cut.
+              child: FittedBox(
                 key: ValueKey(available),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Palette.text,
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Palette.text,
+                  ),
                 ),
               ),
             ),
           ),
           if (canSwitch) ...[
-            const SizedBox(width: 12),
+            const SizedBox(width: Space.s),
             AppSwitch(value: available),
           ],
         ],

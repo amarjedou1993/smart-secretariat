@@ -45,6 +45,7 @@ export function PhoneDay({
   onOpen,
   filter,
   hijriShown,
+  low,
   children,
 }: {
   day: Date;
@@ -52,6 +53,8 @@ export function PhoneDay({
   onOpen: (a: Appointment) => void;
   filter: ReactNode;
   hijriShown: boolean;
+  /** A phone on its side: the chosen day is already in the week above. */
+  low?: boolean;
   /** The day hour by hour, in place of the list. */
   children?: ReactNode;
 }) {
@@ -64,11 +67,13 @@ export function PhoneDay({
   return (
     <>
       {hijriShown && hijri && <HijriLine date={hijri} />}
-      <div className="day-title">
-        <h2 className="group-title">{longDay(day)}</h2>
-        <span className="muted">{t('appointmentsCount', { count: items.length })}</span>
-        {filter}
-      </div>
+      {!low && (
+        <div className="day-title">
+          <h2 className="group-title">{longDay(day)}</h2>
+          <span className="muted">{t('appointmentsCount', { count: items.length })}</span>
+          {filter}
+        </div>
+      )}
       <ProtocolLine day={day} />
       {!children && prayer && (
         <p className="note tone-muted" style={{ marginBlockEnd: 10 }}>

@@ -765,16 +765,13 @@ class _PhoneHeader extends StatelessWidget {
     required this.action,
     this.low = false,
     this.person = false,
-    this.tools = const [],
   });
 
   /// The page is the whole app of the person: their initials close the line.
   final bool person;
 
-  /// A phone on its side: one line for good. The page's own bar, when it
-  /// has one, takes the title's place (the tab says where one is).
+  /// A phone on its side: the title shares the line of the tools.
   final bool low;
-  final List<Widget> tools;
   final String title;
   final bool folded;
   final PillButton? action;
@@ -801,22 +798,8 @@ class _PhoneHeader extends StatelessWidget {
         Row(
           children: [
             const _BackArrow(),
-            if (low && tools.isNotEmpty)
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  label: title,
-                  explicitChildNodes: true,
-                  child: Wrap(
-                    spacing: Space.s,
-                    runSpacing: Space.s,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: tools,
-                  ),
-                ),
-              )
-            else if (low)
-              Expanded(child: Semantics(header: true, child: heading(21)))
+            if (low)
+              Expanded(child: Semantics(header: true, child: heading(28)))
             else
               Expanded(
                 child: AnimatedOpacity(
@@ -920,6 +903,13 @@ class _PageState extends State<_Page> {
     if (!widget.compact || !widget.showHeader) return false;
     if (n.metrics.axis != Axis.vertical) return false;
     final y = n.metrics.pixels;
+    // On its side the whole header leaves with the page, as long as the page
+    // stays longer than the room it gains.
+    if (!_collapsed &&
+        isLowScreen(context) &&
+        n.metrics.maxScrollExtent < 180) {
+      return false;
+    }
     // Hysteresis: fold past 32 px, unfold back near the top, so the
     // header never flickers while the list moves.
     if (!_collapsed && y > 32) {
@@ -942,6 +932,8 @@ class _PageState extends State<_Page> {
     final upright = MediaQuery.sizeOf(context).width < NavFrame.wideWidth;
     final pad = phone
         ? Space.m
+        : low
+        ? Space.l
         : compact
         ? 20.0
         : upright
@@ -958,7 +950,6 @@ class _PageState extends State<_Page> {
       for (final a in widget.actions)
         if (a != round) a,
     ];
-    final inLine = low && widget.showHeader && actions.isNotEmpty;
     const motion = Duration(milliseconds: 220);
     // Long phone titles step down a size so they hold on one line.
     final long = widget.title.characters.length > 16;
@@ -972,7 +963,7 @@ class _PageState extends State<_Page> {
       padding: EdgeInsets.fromLTRB(
         pad,
         low
-            ? Space.s
+            ? 14
             : compact
             ? Space.m
             : Space.l,
@@ -990,13 +981,34 @@ class _PageState extends State<_Page> {
               person: widget.person,
             )
           else if (widget.showHeader && low)
-            _PhoneHeader(
-              title: widget.title,
-              folded: true,
-              low: true,
-              person: widget.person,
-              action: round,
-              tools: actions,
+            AnimatedSize(
+              duration: motion,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.bottomCenter,
+              child: folded
+                  ? const SizedBox(width: double.infinity)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PhoneHeader(
+                          title: widget.title,
+                          folded: true,
+                          low: true,
+                          person: widget.person,
+                          action: round,
+                        ),
+                        if (actions.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Wrap(
+                              spacing: Space.s,
+                              runSpacing: Space.s,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: actions,
+                            ),
+                          ),
+                      ],
+                    ),
             )
           else if (widget.showHeader) ...[
             Row(
@@ -1045,7 +1057,7 @@ class _PageState extends State<_Page> {
               ],
             ),
           ],
-          if (actions.isNotEmpty && !inLine) ...[
+          if (actions.isNotEmpty && !(low && widget.showHeader)) ...[
             AnimatedContainer(
               duration: motion,
               height: folded ? Space.s : Space.l,
@@ -1064,7 +1076,7 @@ class _PageState extends State<_Page> {
             height: phone && !widget.showHeader
                 ? 0
                 : low
-                ? Space.sm
+                ? (folded ? 0 : 14)
                 : compact
                 ? (folded ? Space.s : (phone ? 20 : Space.m))
                 : Space.l,
@@ -1640,7 +1652,7 @@ class _BottomNav extends ConsumerWidget {
   static const _barHeight = 62.0;
 
   /// On its side the phone gets a slim bar, icon and name on one line.
-  static const _lowHeight = 48.0;
+  static const _lowHeight = 50.0;
 
   /// The bar and the air under it.
   static double spaceOf(BuildContext context) =>
@@ -1736,14 +1748,17 @@ class _BottomNav extends ConsumerWidget {
                 Flexible(
                   flex: low ? 1 : 0,
                   child: ExcludeSemantics(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: low ? 13 : 11,
-                        fontWeight: FontWeight.w600,
-                        color: on ? Palette.gold : Palette.text,
+                    // Large text: a name a little smaller, never cut.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: low ? 13 : 11,
+                          fontWeight: FontWeight.w600,
+                          color: on ? Palette.gold : Palette.text,
+                        ),
                       ),
                     ),
                   ),
@@ -1776,7 +1791,7 @@ class _BottomNav extends ConsumerWidget {
           child: Align(
             heightFactor: 1,
             child: Container(
-              constraints: BoxConstraints(maxWidth: low ? 640 : 560),
+              constraints: const BoxConstraints(maxWidth: 560),
               height: low ? _lowHeight : _barHeight,
               margin: EdgeInsets.fromLTRB(
                 Space.m,
