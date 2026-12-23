@@ -9,9 +9,9 @@ import {
   SignInIcon,
   SignOutIcon,
   UserPlusIcon,
+  UsersIcon,
   ArrowsDownUpIcon,
   CalendarBlankIcon,
-  CoffeeIcon,
   SunHorizonIcon,
   DotsSixVerticalIcon,
   CheckCircleIcon,
@@ -520,7 +520,7 @@ function Received({ done }: { done: Visit[] }) {
           </ul>
         ) : (
           <p className="inner received muted">
-            <CoffeeIcon size={20} aria-hidden />
+            <UsersIcon size={20} aria-hidden />
             {t('receivedNone')}
           </p>
         )}

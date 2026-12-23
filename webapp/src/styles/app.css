@@ -663,9 +663,12 @@ a.figure-tile:active { transform: scale(0.985); }
 .quick small { color: var(--muted); font-size: 0.8125rem; }
 .quick a > div:nth-child(2) { flex: 1; }
 .now { display: flex; align-items: center; gap: 18px; }
-.now .kicker span { text-transform: none; font-weight: 600; }
+.now .tile.filled svg { width: 30px; height: 30px; }
+.now .now-state { color: var(--tone); font-size: 0.8125rem; font-weight: 600; line-height: 1.4; }
+.now-state span { font-weight: 500; }
 .now-text { flex: 1; min-width: 0; }
-.now h2 { font-size: 1.375rem; margin-block: 3px 4px; }
+.now h2 { font-size: 1.375rem; margin-block: 2px 3px; }
+.now.calm h2 { margin-block-start: 0; }
 .now p { color: var(--muted); }
 .cols { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .cols > :is(.box, .part) { margin: 0; }
@@ -709,9 +712,7 @@ a.figure-tile:active { transform: scale(0.985); }
   .now { flex-wrap: wrap; gap: 14px; }
   .now .now-text { flex-basis: calc(100% - 70px); }
   .now .btn { width: 100%; min-height: 48px; }
-  .now .tile { align-self: flex-start; }
-  .now p { font-size: 0.875rem; }
-  .now .kicker { font-size: max(0.6875rem, 11px); }
+  .now:not(.calm) .tile { align-self: flex-start; }
   .box-title { font-size: 0.875rem; gap: 9px; letter-spacing: -0.01em; }
   .box-head { min-height: 40px; gap: 4px; }
   .box { padding: 8px; }

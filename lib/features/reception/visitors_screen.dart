@@ -1145,7 +1145,7 @@ class _Received extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (visits.isEmpty)
-            _Frame(child: _NoneYet(AppIcons.coffee, l.receivedNone))
+            _Frame(child: _NoneYet(AppIcons.usersThree, l.receivedNone))
           else
             _Frame(
               child: ShowMore<Visit>(

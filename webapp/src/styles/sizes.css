@@ -77,7 +77,7 @@ dialog .me { background: var(--card); border: 1px solid var(--box-edge); border-
   .brief-facts .tile { width: 28px; height: 28px; border-radius: 9px; }
   .brief-facts strong { font-size: 1.875rem; }
   .mail .btn { border-radius: 99px; }
-  .now h2 { font-size: 1.0625rem; }
+  .now h2 { font-size: 1.25rem; }
   .target .words b { font-size: 0.8125rem; }
   .detail-title { font-size: 1.0625rem; }
 

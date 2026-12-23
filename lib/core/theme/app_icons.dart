@@ -63,7 +63,6 @@ abstract final class AppIcons {
   static const clockCountdown = IconData(0xf868, fontFamily: 'CupertinoIcons');
   static const clockCounterClockwise = IconData(0xe1a0, fontFamily: 'Phosphor');
   static const cloudSlash = IconData(0xe1b6, fontFamily: 'Phosphor');
-  static const coffee = IconData(0xe1c2, fontFamily: 'Phosphor');
   static const columns = IconData(0xf7b3, fontFamily: 'CupertinoIcons');
   static const confetti = IconData(0xe81a, fontFamily: 'Phosphor');
   static const couch = IconData(0xe7f6, fontFamily: 'Phosphor');
@@ -229,6 +228,7 @@ abstract final class AppIconsFill {
   static const microphoneStage = IconData(0xf725, fontFamily: 'CupertinoIcons');
   static const minusCircle = IconData(0xf710, fontFamily: 'CupertinoIcons');
   static const moon = IconData(0xf719, fontFamily: 'CupertinoIcons');
+  static const moonStars = IconData(0xf71b, fontFamily: 'CupertinoIcons');
   static const notePencil = IconData(0xf417, fontFamily: 'CupertinoIcons');
   static const paperPlaneTilt = IconData(0xf734, fontFamily: 'CupertinoIcons');
   static const pause = IconData(0xf478, fontFamily: 'CupertinoIcons');
@@ -245,6 +245,7 @@ abstract final class AppIconsFill {
   static const speakerHigh = IconData(0xf7ec, fontFamily: 'CupertinoIcons');
   static const squaresFour = IconData(0xf805, fontFamily: 'CupertinoIcons');
   static const stop = IconData(0xf82b, fontFamily: 'CupertinoIcons');
+  static const sun = IconData(0xf4b7, fontFamily: 'CupertinoIcons');
   static const sunHorizon = IconData(0xf83f, fontFamily: 'CupertinoIcons');
   static const television = IconData(0xf884, fontFamily: 'CupertinoIcons');
   static const tray = IconData(0xf878, fontFamily: 'CupertinoIcons');

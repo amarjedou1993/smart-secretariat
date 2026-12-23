@@ -137,6 +137,7 @@ class _TargetState extends ConsumerState<_Target> {
     final face = p == null
         ? IconBadge(
             AppIcons.desk,
+            iconSize: 20,
             size: widget.tall
                 ? 32
                 : isPhoneWidth(context)
