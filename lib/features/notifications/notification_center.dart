@@ -11,6 +11,7 @@ import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/boxes.dart';
+import '../../core/widgets/app_menu.dart' show PopIn;
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -148,19 +149,8 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 220),
-      transitionBuilder: (context, t, _, child) => FadeTransition(
-        opacity: t,
-        child: ScaleTransition(
-          scale: Tween(
-            begin: .96,
-            end: 1.0,
-          ).animate(CurvedAnimation(parent: t, curve: Curves.easeOutCubic)),
-          alignment: AlignmentDirectional.topEnd.resolve(
-            Directionality.of(context),
-          ),
-          child: child,
-        ),
-      ),
+      transitionBuilder: (context, t, _, child) =>
+          PopIn(animation: t, child: child),
       pageBuilder: (context, _, _) {
         final screen = MediaQuery.sizeOf(context);
         return Padding(
@@ -249,13 +239,12 @@ class _DropPanel extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.scale(
-          scale: .96 + .04 * t,
-          alignment: alignment,
-          child: child,
+        child: Transform.translate(
+          offset: Offset(0, -6 * (1 - t)),
+          child: Transform.scale(scale: .98 + .02 * t, child: child),
         ),
       ),
       child: SizedBox(

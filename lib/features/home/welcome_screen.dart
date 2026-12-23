@@ -20,7 +20,6 @@ import '../../app/reception.dart';
 import '../../core/photo.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
@@ -90,11 +89,11 @@ class WelcomeScreen extends ConsumerWidget {
     final comma = Localizations.localeOf(context).languageCode == 'ar'
         ? '،'
         : ',';
-    // The minister is addressed by title, everyone else by first name.
+    // The minister is addressed by title, everyone else by name.
     final firstName = switch (user?.role) {
       Role.minister => l.ministerAddress,
       Role.secretaryGeneral => l.sgAddress,
-      _ => (user?.displayName ?? '').split(' ').first,
+      _ => user?.displayName ?? '',
     };
 
     final off = ref.watch(modulesOffProvider);
@@ -226,23 +225,19 @@ class WelcomeScreen extends ConsumerWidget {
             padding: EdgeInsets.only(bottom: pageEndPadding(context)),
             children: [
               if (phone) ...[
-                Reveal(
-                  child: PhoneHomeTop(
-                    greeting: greeting,
-                    name: firstName,
-                    now: now,
-                    initials: user?.initials ?? '',
-                    plain: isAdmin,
-                  ),
+                PhoneHomeTop(
+                  greeting: greeting,
+                  name: firstName,
+                  now: now,
+                  initials: user?.initials ?? '',
+                  plain: isAdmin,
                 ),
                 const SizedBox(height: 20),
               ] else ...[
-                Reveal(
-                  child: _HeroBanner(
-                    greeting: '$greeting$comma $firstName',
-                    now: now,
-                    subtitle: isAdmin ? l.adminHomeSubtitle : null,
-                  ),
+                _HeroBanner(
+                  greeting: '$greeting$comma $firstName',
+                  now: now,
+                  subtitle: isAdmin ? l.adminHomeSubtitle : null,
                 ),
                 SizedBox(
                   height: isAdmin || MediaQuery.sizeOf(context).width >= 1000
@@ -257,29 +252,23 @@ class WelcomeScreen extends ConsumerWidget {
                 // subject (Amar's pick, 22 Dec).
                 if (phone) ...[
                   if (upcoming != null) ...[
-                    Reveal(
-                      index: 2,
-                      child: _ProgrammeBox(
-                        items: upcoming,
-                        now: now,
-                        canEdit: role?.canManageAgenda ?? false,
-                      ),
+                    _ProgrammeBox(
+                      items: upcoming,
+                      now: now,
+                      canEdit: role?.canManageAgenda ?? false,
                     ),
                     const Padding(padding: EdgeInsets.only(top: 10)),
                   ],
-                  Reveal(
-                    index: 3,
-                    child: ToneTileRow(
-                      tiles: [
-                        for (final s in stats)
-                          if (_firstTiles.contains(s.$4))
-                            _phoneTile(context, ref, s),
-                      ],
-                    ),
+                  ToneTileRow(
+                    tiles: [
+                      for (final s in stats)
+                        if (_firstTiles.contains(s.$4))
+                          _phoneTile(context, ref, s),
+                    ],
                   ),
                   if (stats.any((s) => s.$4 == '/instructions')) ...[
                     const Padding(padding: EdgeInsets.only(top: 14)),
-                    const Reveal(index: 4, child: _InstructionsBox()),
+                    const _InstructionsBox(),
                   ],
                   if (stats.any((s) => _isOtherTile(s.$4))) ...[
                     const Padding(padding: EdgeInsets.only(top: 14)),
@@ -319,15 +308,12 @@ class WelcomeScreen extends ConsumerWidget {
                                   padding: EdgeInsets.only(left: tileGap),
                                 ),
                               Expanded(
-                                child: Reveal(
-                                  index: 1 + i,
-                                  child: _StatTile(
-                                    icon: stats[i].$1,
-                                    value: stats[i].$2,
-                                    label: stats[i].$3,
-                                    tone: toneOfPage(stats[i].$4),
-                                    onTap: () => context.go(stats[i].$4),
-                                  ),
+                                child: _StatTile(
+                                  icon: stats[i].$1,
+                                  value: stats[i].$2,
+                                  label: stats[i].$3,
+                                  tone: toneOfPage(stats[i].$4),
+                                  onTap: () => context.go(stats[i].$4),
                                 ),
                               ),
                             ],
@@ -348,6 +334,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     child: upcoming.isEmpty
                         ? EmptyState(
+                            roomy: true,
                             icon: AppIcons.sunHorizon,
                             message: l.noMoreToday,
                           )
@@ -402,15 +389,12 @@ class WelcomeScreen extends ConsumerWidget {
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final cols = box.maxWidth >= 1100 ? 4 : 2;
-                        Widget card(int i) => Reveal(
-                          index: 5 + i,
-                          child: _QuickCard(
-                            icon: quick[i].$1,
-                            title: quick[i].$2,
-                            body: quick[i].$3,
-                            tone: toneOfPage(quick[i].$4),
-                            onTap: () => context.go(quick[i].$4),
-                          ),
+                        Widget card(int i) => _QuickCard(
+                          icon: quick[i].$1,
+                          title: quick[i].$2,
+                          body: quick[i].$3,
+                          tone: toneOfPage(quick[i].$4),
+                          onTap: () => context.go(quick[i].$4),
                         );
                         // The cards of a row are as tall as its longest.
                         return Column(
@@ -551,14 +535,17 @@ class _SectionTitle extends StatelessWidget {
             : quiet
             ? Bleed(
                 vertical: isPhoneWidth(context) ? 4 : 0,
+                end: Space.xs,
                 child: TextButton(
                   onPressed: onAction,
                   style: TextButton.styleFrom(
                     foregroundColor: Palette.link,
                     minimumSize: const Size(48, 48),
                     padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-                    textStyle: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : null),
+                    textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: isPhoneWidth(context) ? 14 : null,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   child: Text(action!),
                 ),
@@ -630,8 +617,8 @@ class _StatTile extends StatelessWidget {
               children: [
                 ToneIcon(icon, tone, size: 32),
                 const Spacer(),
-                CountUp(
-                  value,
+                Text(
+                  '${value}',
                   style: TextStyle(
                     fontFamily: Fonts.serif,
                     fontSize: 38,
@@ -1023,7 +1010,7 @@ class PhoneHomeTop extends ConsumerWidget {
       fontSize: 26,
       height: 1.15,
       fontWeight: FontWeight.w700,
-      letterSpacing: rtl ? null : -.35,
+      letterSpacing: rtl ? null : -.23,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1054,6 +1041,7 @@ class PhoneHomeTop extends ConsumerWidget {
                   style: text.labelMedium?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
+                    letterSpacing: 0,
                     color: Palette.muted,
                   ),
                 ),
@@ -1207,12 +1195,12 @@ class _Ring extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
-      dimension: 48,
+      dimension: 44,
       child: Padding(
         padding: const EdgeInsets.all(Space.xs),
         child: CircularProgressIndicator(
           value: part,
-          strokeWidth: 7,
+          strokeWidth: 6,
           strokeCap: StrokeCap.round,
           color: color,
           backgroundColor: color.withValues(alpha: .18),
@@ -1253,7 +1241,11 @@ class _ProgrammeBox extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (shown.isEmpty)
-            EmptyState(icon: AppIcons.sunHorizon, message: l.noMoreToday),
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.sunHorizon,
+              message: l.noMoreToday,
+            ),
           for (final (i, a) in shown.indexed)
             GroupedItem(
               index: i,
@@ -1414,11 +1406,15 @@ class _InstructionsBox extends ConsumerWidget {
                               height: 1.1,
                               fontWeight: FontWeight.w700,
                               color: Palette.text,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                             children: [
                               TextSpan(
                                 text: ' ${l.homeDoneOf(all.length)}',
                                 style: text.bodyMedium?.copyWith(
+                                  fontSize: isPhoneWidth(context) ? 13 : null,
                                   fontWeight: FontWeight.w600,
                                   color: Palette.muted,
                                 ),

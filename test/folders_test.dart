@@ -179,7 +179,7 @@ void main() {
     final (c, _) = await _pump(tester, _secretariat);
     c.read(routerProvider).go('/folders');
     await tester.pumpAndSettle();
-    await tester.tap(findText('Enregistrer un parapheur'));
+    await tester.tap(findText('Nouveau parapheur'));
     await tester.pumpAndSettle();
     await tester.tap(findText('Enregistrer').last);
     await tester.pumpAndSettle();

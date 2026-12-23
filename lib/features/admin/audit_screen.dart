@@ -230,6 +230,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     const SkeletonList(count: 6, height: 64)
                   else if (shown.isEmpty)
                     EmptyState(
+                      roomy: true,
                       icon: AppIcons.clipboardText,
                       message: l.auditEmpty,
                     )
@@ -273,27 +274,28 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                         ),
                       ),
                   ],
-                  Padding(
-                    padding: EdgeInsets.only(top: Space.l),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          AppIcons.lockSimple,
-                          size: 14,
-                          color: Palette.muted,
-                        ),
-                        SizedBox(width: Space.s),
-                        Flexible(
-                          child: Text(
-                            l.auditSubtitle,
-                            style: text.bodySmall,
-                            textAlign: TextAlign.center,
+                  if (shown.isNotEmpty)
+                    Padding(
+                      padding: EdgeInsets.only(top: Space.l),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            AppIcons.lockSimple,
+                            size: 14,
+                            color: Palette.muted,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: Space.s),
+                          Flexible(
+                            child: Text(
+                              l.auditSubtitle,
+                              style: text.bodySmall,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -356,7 +358,9 @@ class AuditRow extends StatelessWidget {
     final detail = _detail(l, e);
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: EdgeInsets.symmetric(
+          vertical: isPhoneWidth(context) ? 11.5 : Space.sm,
+        ),
         child: Row(
           crossAxisAlignment: isPhoneWidth(context)
               ? CrossAxisAlignment.start
@@ -396,7 +400,7 @@ class AuditRow extends StatelessWidget {
                 ),
                 style: text.bodyMedium?.copyWith(
                   height: isPhoneWidth(context) && !isArabic(context)
-                      ? 1.435
+                      ? 1.44
                       : null,
                   color: Palette.muted,
                 ),

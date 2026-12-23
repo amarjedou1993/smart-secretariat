@@ -145,21 +145,19 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
         PillButton(
           label: l.save,
           height: 46,
+          busy: _saving,
           onPressed: _saving ? null : _save,
         ),
       ],
       child: Form(
         key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: FormStack(
           children: [
             if (ref.watch(currentUserProvider).value?.role.office == null) ...[
               OfficeSwitch(label: l.visitorFor),
-              const SizedBox(height: Space.l),
             ],
             if (expected.isNotEmpty) ...[
               FormLabel(l.linkAppointment),
-              const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
                 runSpacing: chipLines(context),
@@ -174,7 +172,6 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                     ),
                 ],
               ),
-              const SizedBox(height: Space.l),
             ],
             TextFormField(
               controller: _name,
@@ -184,9 +181,7 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? l.errVisitorName : null,
             ),
-            const SizedBox(height: Space.l),
             FormLabel(l.visitorCategoryLabel),
-            const SizedBox(height: Space.s),
             CategoryChoice(
               categories: categories,
               selected: _category,
@@ -199,14 +194,13 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
             if (ref.watch(visitorCategoryMapProvider)[_category]?.needsDetail ??
                 false)
               CategoryDetailField(controller: _detail),
-            const SizedBox(height: Space.l),
             UrgencyChoice(
               urgent: _urgent,
               onChanged: (v) => setState(() => _urgent = v),
             ),
             AnimatedSize(
               duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               alignment: Alignment.topCenter,
               child:
                   ref.watch(protocolOnProvider) &&
@@ -223,7 +217,6 @@ class _RegisterVisitorState extends ConsumerState<_RegisterVisitor> {
                     )
                   : const SizedBox(width: double.infinity),
             ),
-            const SizedBox(height: Space.m),
             FieldGroup(
               children: [
                 TextFormField(

@@ -71,7 +71,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       PillButton(
         label: l.addAccount,
         icon: const Icon(AppIcons.plus, size: 20),
-        onPressed: () => _showCreate(context, ref),
+        onPressed: () => showCreateAccount(context, ref),
       ),
     ];
 
@@ -236,7 +236,7 @@ class _AccountRow extends ConsumerWidget {
         : _RoleSelect(a);
     return Padding(
       padding: isPhoneWidth(context)
-          ? const EdgeInsetsDirectional.fromSTEB(13, 12, 7, 12)
+          ? const EdgeInsetsDirectional.fromSTEB(13, 13, 7, 11.5)
           : const EdgeInsetsDirectional.fromSTEB(17, 11, 7, 11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,7 +289,7 @@ class _AccountRow extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const Padding(padding: EdgeInsets.only(top: 8)),
+                Padding(padding: EdgeInsets.only(top: wide ? 8 : 10)),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 30),
                   child: _KindPill(a.kind),
@@ -308,7 +308,7 @@ class _AccountRow extends ConsumerWidget {
                 ],
                 if (!wide) ...[
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(top: 14, end: 56),
+                    padding: const EdgeInsetsDirectional.only(top: 12, end: 56),
                     child: role,
                   ),
                 ],
@@ -421,12 +421,11 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
         ),
         PillButton(
           label: l.save,
+          busy: _busy,
           onPressed: _busy || _secret.text.isEmpty ? null : _reset,
         ),
       ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           if (_device) ...[
             if (_code != null) ...[
@@ -444,14 +443,13 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
                 textAlign: TextAlign.center,
                 style: text.bodyMedium,
               ),
-              const SizedBox(height: Space.m),
             ],
             PillButton(
               label: l.newEnrolmentCode,
               icon: const Icon(AppIcons.deviceTablet, size: 18),
+              busy: _busy,
               onPressed: _busy ? null : _newCode,
             ),
-            const SizedBox(height: Space.l),
           ],
           TextField(
             controller: _secret,
@@ -472,7 +470,8 @@ class _KeysDialogState extends ConsumerState<_KeysDialog> {
   }
 }
 
-Future<void> _showCreate(BuildContext context, WidgetRef ref) =>
+/// The window « Créer un compte », also behind « Ajouter une tablette ».
+Future<void> showCreateAccount(BuildContext context, WidgetRef ref) =>
     showAppDialog<void>(
       context: context,
       barrierColor: Palette.scrim,
@@ -614,15 +613,13 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
     } else {
       body = Form(
         key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: FormStack(
           children: [
             Segmented<AccountKind>(
               segments: [
                 Segment(
                   AccountKind.device,
-                  l.accountKindDevice,
+                  l.accountKindDevice.replaceAll('\n', ' '),
                   icon: AppIcons.deviceTablet,
                 ),
                 Segment(
@@ -639,7 +636,6 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
                     : Role.secretariat;
               }),
             ),
-            const SizedBox(height: Space.l),
             FieldGroup(
               children: [
                 if (!_noPerson)
@@ -698,7 +694,6 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               ],
             ),
             if (_kind == AccountKind.device) ...[
-              const SizedBox(height: Space.m),
               FieldGroup(
                 children: [
                   TextFormField(
@@ -720,7 +715,6 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               ),
             ],
             if (_kind == AccountKind.dashboard) ...[
-              const SizedBox(height: Space.m),
               FieldGroup(
                 children: [
                   TextFormField(
@@ -753,18 +747,11 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
               ),
             ],
             if (_error != null) ...[
-              const SizedBox(height: Space.s),
               Text(
                 _error!(l),
                 style: text.bodySmall?.copyWith(color: Palette.alert),
               ),
             ],
-            const SizedBox(height: Space.l),
-            PillButton(
-              label: l.save,
-              expand: true,
-              onPressed: _busy ? null : () => _save(people),
-            ),
           ],
         ),
       );
@@ -774,6 +761,14 @@ class _CreateAccountDialogState extends ConsumerState<_CreateAccountDialog> {
       title: _created == null ? l.addAccount : l.accountsTitle,
       icon: _created == null ? AppIcons.userPlus : AppIcons.sealCheck,
       maxWidth: 560,
+      actions: [
+        if (_created == null)
+          PillButton(
+            label: l.save,
+            busy: _busy,
+            onPressed: _busy ? null : () => _save(people),
+          ),
+      ],
       child: body,
     );
   }

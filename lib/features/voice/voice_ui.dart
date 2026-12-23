@@ -192,6 +192,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
             label: l.voiceAdd,
             kind: PillKind.ghost,
             icon: const Icon(AppIcons.microphone, size: 18),
+            busy: _busy,
             onPressed: _busy ? null : _start,
           ),
         if (_refused)
@@ -252,7 +253,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
 
   /// Nothing said yet: the microphone alone, in the centre.
   Widget _large(AppLocalizations l, TextTheme text) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.m),
+    padding: const EdgeInsets.all(Space.m),
     child: Column(
       children: [
         _button(
@@ -266,7 +267,7 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
         const SizedBox(height: Space.m),
         // One height for both states, so the form below never jumps.
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
+          constraints: const BoxConstraints(minHeight: 66),
           child: _on
               ? Column(
                   children: [
@@ -277,12 +278,20 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
               : ExcludeSemantics(
                   child: Column(
                     children: [
-                      Text(l.voiceStart, style: text.titleMedium),
-                      const Padding(padding: EdgeInsets.only(top: 2)),
+                      Text(
+                        l.voiceStart,
+                        style: text.titleMedium?.copyWith(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                       Text(
                         l.voiceStartHint,
                         textAlign: TextAlign.center,
-                        style: text.bodySmall,
+                        style: text.bodySmall?.copyWith(
+                          fontSize: 14,
+                          height: 1.67,
+                        ),
                       ),
                     ],
                   ),
@@ -301,15 +310,15 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
         borderRadius: BorderRadius.circular(Radii.inner),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(Space.sm),
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
           decoration: BoxDecoration(
             color: _on ? Palette.urgentSoft : Palette.card,
             borderRadius: BorderRadius.circular(Radii.boxPhone),
           ),
           child: Row(
             children: [
-              _disc(48),
-              const SizedBox(width: Space.m),
+              _disc(52),
+              const Padding(padding: EdgeInsets.only(left: 14)),
               Expanded(
                 child: _on
                     ? _wave()
@@ -320,10 +329,17 @@ class _VoiceBoxState extends ConsumerState<VoiceBox> {
                             l.voiceStart,
                             style: text.titleSmall?.copyWith(
                               fontSize: 15,
+                              height: 1.4,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          Text(l.voiceStartHint, style: text.bodySmall),
+                          Text(
+                            l.voiceStartHint,
+                            style: text.bodySmall?.copyWith(
+                              fontSize: 14,
+                              height: 1.67,
+                            ),
+                          ),
                         ],
                       ),
               ),
@@ -371,38 +387,19 @@ class _LivePainter extends CustomPainter {
 
 /// The recordings of an instruction that was sent.
 class VoiceList extends ConsumerWidget {
-  const VoiceList(this.recordings, {super.key, this.short = false});
+  const VoiceList(this.recordings, {super.key});
   final List<Recording> recordings;
-
-  /// In a list of instructions: the first one, and how many follow.
-  final bool short;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final shown = short ? recordings.take(1) : recordings;
-    final more = recordings.length - shown.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DetailBox(
-          rows: [
-            for (final (i, r) in shown.indexed)
-              VoiceBar(
-                key: ValueKey(r.file),
-                number: recordings.length > 1 ? i + 1 : null,
-                seconds: r.seconds,
-                load: () => ref.read(fileRepositoryProvider).read(r.file),
-              ),
-          ],
-        ),
-        if (more > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.xs),
-            child: Text(
-              l.voiceMore(more),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+    return DetailBox(
+      rows: [
+        for (final (i, r) in recordings.indexed)
+          VoiceBar(
+            key: ValueKey(r.file),
+            number: recordings.length > 1 ? i + 1 : null,
+            seconds: r.seconds,
+            load: () => ref.read(fileRepositoryProvider).read(r.file),
           ),
       ],
     );
@@ -708,6 +705,10 @@ class VoiceInstructionCard extends StatelessWidget {
                       l.voiceInstruction,
                       style: text.titleMedium?.copyWith(
                         fontSize: boxTitleSize(context),
+                        letterSpacing:
+                            Directionality.of(context) == TextDirection.rtl
+                            ? 0
+                            : -.022 * boxTitleSize(context),
                         fontWeight: FontWeight.w700,
                         color: BoxTone.instructions.ink,
                       ),

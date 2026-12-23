@@ -72,7 +72,7 @@ class SheetFrame extends StatelessWidget {
               child: Material(
                 color: Palette.sheet,
                 clipBehavior: Clip.antiAlias,
-                shape: RoundedSuperellipseBorder(
+                shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Radii.sheet),
                   side: BorderSide(color: Palette.edge),
                 ),
@@ -97,7 +97,7 @@ class SheetFrame extends StatelessWidget {
             ),
             child: Material(
               color: Palette.sheet,
-              shape: RoundedSuperellipseBorder(
+              shape: RoundedRectangleBorder(
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(Radii.sheet),
                 ),
@@ -272,9 +272,9 @@ class SheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      Space.sm,
+      isPhoneWidth(context) ? 14 : Space.sm,
       isPhoneWidth(context) ? 16 : Space.sm,
-      Space.sm,
+      isPhoneWidth(context) ? 14 : Space.sm,
       Space.s,
     ),
     child: Row(
@@ -290,7 +290,7 @@ class SheetHeader extends StatelessWidget {
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: 18,
+                fontSize: 17,
                 height: 1.25,
                 fontWeight: FontWeight.w700,
               ),
@@ -447,7 +447,7 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       reverseCurve: Curves.easeInCubic,
     );
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -461,7 +461,7 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
           CurvedAnimation(
             parent: animation,
             curve: Motion.sheet,
-            reverseCurve: Motion.sheet.flipped,
+            reverseCurve: Motion.sheetAway.flipped,
           ),
         ),
         child: child,
@@ -480,13 +480,13 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
     final grow = CurvedAnimation(
       parent: animation,
       curve: Motion.spring,
-      reverseCurve: Curves.easeInCubic,
+      reverseCurve: Motion.away.flipped,
     );
     return FadeTransition(
       opacity: CurvedAnimation(
         parent: animation,
-        curve: const Interval(0, .6, curve: Curves.easeOut),
-        reverseCurve: Curves.easeIn,
+        curve: const Interval(0, .53, curve: Curves.easeOut),
+        reverseCurve: Motion.away.flipped,
       ),
       child: ScaleTransition(
         alignment: alignment,
@@ -495,16 +495,6 @@ class _FrostedDialogRoute<T> extends DialogRoute<T> {
       ),
     );
   }
-}
-
-/// Motion tokens shared by sheets, dialogs and cards.
-abstract final class Motion {
-  /// A soft spring: quick out, a hair of overshoot, settles (≈ iOS
-  /// default spring, damping 0.85).
-  static const Curve spring = Cubic(.2, .9, .25, 1.04);
-
-  /// iPhone's sheet: quick start, long soft landing, never past the end.
-  static const Curve sheet = Cubic(.32, .72, 0, 1);
 }
 
 /// Where the last tap landed, so a window can grow out of the card that

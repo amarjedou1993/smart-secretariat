@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'modal.dart' show Motion;
 
 /// One line of an [AppMenu].
 class AppMenuItem {
@@ -69,8 +68,8 @@ class _AppMenuState extends State<AppMenu> with SingleTickerProviderStateMixin {
   final _menu = MenuController();
   late final _open = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 300),
-    reverseDuration: const Duration(milliseconds: 160),
+    duration: const Duration(milliseconds: 220),
+    reverseDuration: const Duration(milliseconds: 120),
   );
   final _first = FocusNode(debugLabel: 'menu');
 
@@ -160,11 +159,6 @@ class _MenuBox extends StatelessWidget {
       _margin,
       math.max(_margin, size.width - _margin - width),
     );
-    // Grows from the middle of its button.
-    final origin = Alignment(
-      (((at.center.dx - left) / width) * 2 - 1).clamp(-1.0, 1.0),
-      up ? 1 : -1,
-    );
     final ticks = items.any((i) => i.checked != null);
     final box = DecoratedBox(
       decoration: BoxDecoration(
@@ -174,7 +168,7 @@ class _MenuBox extends StatelessWidget {
       child: Material(
         color: Scheme.current.isDark ? Palette.inner : Palette.card,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedSuperellipseBorder(
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.menu),
           side: BorderSide(color: Palette.edge),
         ),
@@ -238,24 +232,7 @@ class _MenuBox extends StatelessWidget {
                 child: Focus(
                   focusNode: state._box,
                   child: FocusTraversalGroup(
-                    child: FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: open,
-                        curve: const Interval(0, .5, curve: Curves.easeOut),
-                        reverseCurve: Curves.easeIn,
-                      ),
-                      child: ScaleTransition(
-                        alignment: origin,
-                        scale: Tween(begin: .35, end: 1.0).animate(
-                          CurvedAnimation(
-                            parent: open,
-                            curve: Motion.spring,
-                            reverseCurve: Curves.easeInCubic,
-                          ),
-                        ),
-                        child: box,
-                      ),
-                    ),
+                    child: PopIn(animation: open, child: box),
                   ),
                 ),
               ),
@@ -265,6 +242,44 @@ class _MenuBox extends StatelessWidget {
       ],
     );
   }
+}
+
+/// How the web app's panels open (`@keyframes pop`): six pixels down into
+/// place, hardly smaller at first. They leave with a short fade.
+class PopIn extends StatefulWidget {
+  const PopIn({super.key, required this.animation, required this.child});
+  final Animation<double> animation;
+  final Widget child;
+
+  @override
+  State<PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<PopIn> {
+  late final _t = CurvedAnimation(
+    parent: widget.animation,
+    curve: Motion.out,
+    reverseCurve: Curves.easeOut,
+  );
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _t,
+    child: AnimatedBuilder(
+      animation: _t,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -6 * (1 - _t.value)),
+        child: Transform.scale(scale: .98 + .02 * _t.value, child: child),
+      ),
+      child: widget.child,
+    ),
+  );
 }
 
 class _MenuLine extends StatelessWidget {

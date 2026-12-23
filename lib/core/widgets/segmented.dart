@@ -77,8 +77,8 @@ class Segmented<T> extends StatelessWidget {
           final widths = own != null && natural <= box.maxWidth + .5
               ? own
               : List.filled(segments.length, even);
-          final (size, icons, tight) = identical(widths, own)
-              ? (14.0, true, false)
+          final (size, icons, tight, small) = identical(widths, own)
+              ? (14.0, true, false, false)
               : _fit(context, even);
           return Stack(
             children: [
@@ -87,7 +87,7 @@ class Segmented<T> extends StatelessWidget {
                   duration: still
                       ? Duration.zero
                       : const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
+                  curve: Motion.out,
                   start: widths.take(index).fold<double>(4, (a, b) => a + b),
                   top: 4,
                   width: widths[index],
@@ -117,6 +117,7 @@ class Segmented<T> extends StatelessWidget {
                           size,
                           icons,
                           tight,
+                          small,
                           height,
                         ),
                       ),
@@ -160,27 +161,29 @@ class Segmented<T> extends StatelessWidget {
   /// One size for the whole control: a long label makes them all a little
   /// smaller, then drops every icon, and only then wraps on two lines. The
   /// icons stay or go together.
-  (double, bool, bool) _fit(BuildContext context, double width) {
-    if (iconsOnly || !width.isFinite) return (14, true, false);
+  (double, bool, bool, bool) _fit(BuildContext context, double width) {
+    if (iconsOnly || !width.isFinite) return (14, true, false, false);
     final phone = isPhoneWidth(context);
-    for (final (size, icons, tight) in const [
-      (14.0, true, false),
-      (13.0, true, false),
-      (13.0, true, true),
-      (14.0, false, false),
-      (13.0, false, false),
+    for (final (size, icons, tight, small) in const [
+      (14.0, true, false, false),
+      (13.0, true, false, false),
+      // The words may come close to the edges before the icons shrink.
+      (13.0, true, true, false),
+      (13.0, true, true, true),
+      (14.0, false, false, false),
+      (13.0, false, false, false),
     ]) {
       if (phone && size > 13) continue;
       var fits = true;
       for (final s in segments) {
         final word = _wordWidth(context, s, size);
-        final icon = s.icon == null || !icons ? 0 : (tight ? 14 + 4 : 16 + 7);
-        final room = width - 6 - 2 * (tight ? Space.xs : Space.s);
+        final icon = s.icon == null || !icons ? 0 : (small ? 14 + 4 : 16 + 7);
+        final room = width - 6 - 2 * (tight ? (small ? Space.xs : 1) : Space.s);
         if (word + icon > room) fits = false;
       }
-      if (fits) return (size, icons, tight);
+      if (fits) return (size, icons, tight, small);
     }
-    return (13, false, false);
+    return (13, false, false, false);
   }
 
   Widget _segment(
@@ -190,6 +193,7 @@ class Segmented<T> extends StatelessWidget {
     double size,
     bool icons,
     bool tight,
+    bool small,
     double height,
   ) {
     final color = on ? Palette.text : Palette.muted;
@@ -211,7 +215,9 @@ class Segmented<T> extends StatelessWidget {
             child: Container(
               height: height - 6,
               padding: EdgeInsets.symmetric(
-                horizontal: iconsOnly || tight || s.short != null
+                horizontal: tight && !small
+                    ? 1
+                    : iconsOnly || tight || s.short != null
                     ? Space.xs
                     : Space.s,
               ),
@@ -224,9 +230,9 @@ class Segmented<T> extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (s.icon != null && icons)
-                        Icon(s.icon, size: tight ? 14 : 16, color: color),
+                        Icon(s.icon, size: small ? 14 : 16, color: color),
                       if (s.icon != null && icons && !iconsOnly)
-                        Padding(padding: EdgeInsets.only(left: tight ? 4 : 7)),
+                        Padding(padding: EdgeInsets.only(left: small ? 4 : 7)),
                       if (!iconsOnly || s.icon == null)
                         _Grow(
                           grow: !iconsOnly && s.short == null,

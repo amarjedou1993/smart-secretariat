@@ -14,7 +14,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/pickers.dart' show pickTime;
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
@@ -256,7 +255,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 type: MaterialType.transparency,
                 child: SwitchRow(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: Space.m,
+                    horizontal: 17,
                     vertical: Space.sm,
                   ),
                   value: !_off.contains(m),
@@ -386,44 +385,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       String? hint,
       required List<Widget> children,
       int index = 0,
-    }) => Reveal(
-      index: index,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: text.titleMedium?.copyWith(
-                      fontSize: 20,
-                      height: isArabic(context) ? 1.45 : 1.2,
-                      fontWeight: FontWeight.w700,
-                    ),
+    }) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: text.titleMedium?.copyWith(
+                    fontSize: 20,
+                    height: isArabic(context) ? 1.45 : 1.2,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                if (hint != null) ...[
-                  const Padding(padding: EdgeInsets.only(top: 2)),
-                  Text(
-                    hint,
-                    style: text.bodyMedium?.copyWith(
-                      fontSize: 15,
-                      color: Palette.muted,
-                    ),
+              ),
+              if (hint != null) ...[
+                const Padding(padding: EdgeInsets.only(top: 2)),
+                Text(
+                  hint,
+                  style: text.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    color: Palette.muted,
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
-          const Padding(padding: EdgeInsets.only(top: 14)),
-          ...children,
-        ],
-      ),
+        ),
+        const Padding(padding: EdgeInsets.only(top: 14)),
+        ...children,
+      ],
     );
 
     final frMissing = _tried && _fr.text.trim().isEmpty;
@@ -568,15 +564,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ];
+          final at = _section.clamp(0, parts.length - 1);
+          final n = parts.length - 2;
           final titles = [
-            (AppIcons.squaresFour, l.settingsModules),
+            (
+              at == 0 ? AppIconsFill.squaresFour : AppIcons.squaresFour,
+              l.settingsModules,
+            ),
             if (!_off.contains(AppModule.protocol))
               (AppIcons.starAndCrescent, l.settingsProtocol),
             (AppIcons.bank, l.settingsMinistry),
-            (AppIcons.usersFour, l.settingsMeetings),
-            (AppIcons.speakerHigh, l.settingsVoice),
+            (
+              at == n ? AppIconsFill.usersFour : AppIcons.usersFour,
+              l.settingsMeetings,
+            ),
+            (
+              at == n + 1 ? AppIconsFill.speakerHigh : AppIcons.speakerHigh,
+              l.settingsVoice,
+            ),
           ];
-          final at = _section.clamp(0, parts.length - 1);
           // One short section at a time, picked from a row of chips that
           // stays on top: no long scroll through every setting. Changes
           // raise a save bar at the bottom, as in native settings.
@@ -592,6 +598,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         child: Bleed(
                           vertical: Space.xs,
                           child: FadingRow(
+                            edge: isPhoneWidth(context) ? Space.m : null,
                             children: [
                               for (final (i, (icon, title)) in titles.indexed)
                                 Padding(
@@ -606,6 +613,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       setState(() => _section = i);
                                     },
                                     icon: icon,
+                                    section: true,
                                   ),
                                 ),
                             ],
@@ -756,6 +764,7 @@ class _SaveBar extends StatelessWidget {
                       icon: phone
                           ? null
                           : const Icon(AppIcons.checkCircle, size: 20),
+                      busy: busy,
                       onPressed: busy ? null : onSave,
                     ),
                   ],

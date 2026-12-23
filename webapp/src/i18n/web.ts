@@ -1,7 +1,7 @@
 /** Words only the web app needs; everything else comes from lib/l10n. */
 export const webWords = {
   fr: {
-    webVisitorsWord: '{count, plural, =1{visiteur} other{visiteurs}}',
+    webVisitorsWord: '{count, plural, =0{visiteur} =1{visiteur} other{visiteurs}}',
     webUrgentOf: '{count, plural, =0{aucun urgent} =1{dont 1 urgent} other{dont {count} urgents}}',
     webDoneOf: 'sur {total} faites',
     webInsDetail: '{late} en retard · {validate} à valider',

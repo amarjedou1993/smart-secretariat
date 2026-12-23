@@ -192,7 +192,7 @@ abstract final class AppIconsFill {
   static const bellRinging = IconData(0xe5e8, fontFamily: 'PhosphorFill');
   static const briefcase = IconData(0xf5a2, fontFamily: 'CupertinoIcons');
   static const broadcast = IconData(0xf4dc, fontFamily: 'CupertinoIcons');
-  static const buildings = IconData(0xf8b5, fontFamily: 'CupertinoIcons');
+  static const buildings = IconData(0xe102, fontFamily: 'PhosphorFill');
   static const calendarBlank = IconData(0xf5b0, fontFamily: 'CupertinoIcons');
   static const calendarCheck = IconData(0xf8b6, fontFamily: 'CupertinoIcons');
   static const calendarStar = IconData(0xe8b2, fontFamily: 'PhosphorFill');

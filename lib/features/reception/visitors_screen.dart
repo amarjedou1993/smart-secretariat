@@ -15,7 +15,6 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_menu.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../data/models.dart';
@@ -151,6 +150,7 @@ class _Queue extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _Frame(
                 child: EmptyState(
+                  roomy: true,
                   icon: AppIcons.armchair,
                   message: l.emptyQueue,
                 ),
@@ -187,49 +187,46 @@ class _Queue extends ConsumerWidget {
                 final v = waiting[i];
                 final card = GroupedItem(
                   index: i,
-                  child: Reveal(
-                    index: i,
-                    child: VisitCard(
-                      visit: v,
-                      position: i + 1,
-                      onUp: canReorder && i > 0
-                          ? () => ref
-                                .read(receptionProvider)
-                                .move(waiting, i, i - 1)
-                          : null,
-                      onDown: canReorder && i < waiting.length - 1
-                          ? () => ref
-                                .read(receptionProvider)
-                                .move(waiting, i, i + 1)
-                          : null,
-                      dragHandle: canReorder && waiting.length > 1
-                          ? ReorderableDragStartListener(
-                              index: i,
-                              child: MouseRegion(
-                                cursor: SystemMouseCursors.grab,
-                                child: Padding(
-                                  padding: isPhoneWidth(context)
-                                      ? const EdgeInsetsDirectional.fromSTEB(
-                                          16,
-                                          11,
-                                          5,
-                                          11,
-                                        )
-                                      : const EdgeInsetsDirectional.fromSTEB(
-                                          20,
-                                          Space.s,
-                                          Space.s,
-                                          Space.s,
-                                        ),
-                                  child: Icon(
-                                    AppIcons.dotsSixVertical,
-                                    color: Palette.muted,
-                                  ),
+                  child: VisitCard(
+                    visit: v,
+                    position: i + 1,
+                    onUp: canReorder && i > 0
+                        ? () => ref
+                              .read(receptionProvider)
+                              .move(waiting, i, i - 1)
+                        : null,
+                    onDown: canReorder && i < waiting.length - 1
+                        ? () => ref
+                              .read(receptionProvider)
+                              .move(waiting, i, i + 1)
+                        : null,
+                    dragHandle: canReorder && waiting.length > 1
+                        ? ReorderableDragStartListener(
+                            index: i,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.grab,
+                              child: Padding(
+                                padding: isPhoneWidth(context)
+                                    ? const EdgeInsetsDirectional.fromSTEB(
+                                        16,
+                                        11,
+                                        5,
+                                        11,
+                                      )
+                                    : const EdgeInsetsDirectional.fromSTEB(
+                                        20,
+                                        Space.s,
+                                        Space.s,
+                                        Space.s,
+                                      ),
+                                child: Icon(
+                                  AppIcons.dotsSixVertical,
+                                  color: Palette.muted,
                                 ),
                               ),
-                            )
-                          : null,
-                    ),
+                            ),
+                          )
+                        : null,
                   ),
                 );
                 return KeyedSubtree(
@@ -449,9 +446,6 @@ class VisitCard extends ConsumerWidget {
                                 height: 1.4,
                                 color: long ? Palette.alert : Palette.text,
                                 fontWeight: FontWeight.w700,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
                               ),
                             ),
                             Text(
@@ -845,7 +839,7 @@ class _WithMinister extends ConsumerWidget {
     return AnimatedSize(
       clipBehavior: Clip.none,
       duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       alignment: Alignment.topCenter,
       child: Container(
         width: double.infinity,
@@ -877,7 +871,9 @@ class _WithMinister extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _LiveDot(active: busy),
-                            const SizedBox(width: Space.s),
+                            const Padding(
+                              padding: EdgeInsetsDirectional.only(end: 10),
+                            ),
                             Flexible(
                               child: Semantics(
                                 header: true,
@@ -887,6 +883,9 @@ class _WithMinister extends ConsumerWidget {
                                       : l.withMinister(head),
                                   style: text.titleMedium?.copyWith(
                                     fontSize: boxTitleSize(context),
+                                    letterSpacing: isArabic(context)
+                                        ? 0
+                                        : -.022 * boxTitleSize(context),
                                     height: 1.25,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -1109,7 +1108,7 @@ class _Received extends ConsumerWidget {
                 items: visits,
                 builder: (context, _, i) => Hairline(
                   shown: i > 0,
-                  indent: Space.m,
+                  indent: 17,
                   endIndent: Space.m,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -1209,13 +1208,13 @@ class _Expected extends ConsumerWidget {
         children: [
           _Frame(
             child: next.isEmpty
-                ? _NoneYet(AppIcons.sunHorizon, l.expectedNone)
+                ? _NoneYet(AppIcons.sunHorizon, l.expectedNone, low: true)
                 : Column(
                     children: [
                       for (var i = 0; i < next.length && i < 6; i++)
                         Hairline(
                           shown: i > 0,
-                          indent: Space.m,
+                          indent: 17,
                           endIndent: Space.m,
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(
@@ -1291,18 +1290,23 @@ int? _ticket(WidgetRef ref, Visit v) =>
 
 /// One quiet line where a short list has nothing yet.
 class _NoneYet extends StatelessWidget {
-  const _NoneYet(this.icon, this.words);
+  const _NoneYet(this.icon, this.words, {this.low = false});
+
+  /// The slimmer line of the coming visitors.
+  final bool low;
   final IconData icon;
   final String words;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsetsDirectional.fromSTEB(
-      isPhoneWidth(context) ? 27 : 31,
-      isPhoneWidth(context) ? 21 : 26,
-      19,
-      isPhoneWidth(context) ? 21 : 26,
-    ),
+    padding: low && isPhoneWidth(context)
+        ? const EdgeInsetsDirectional.fromSTEB(19, 13, 19, 13)
+        : EdgeInsetsDirectional.fromSTEB(
+            isPhoneWidth(context) ? 27 : 31,
+            isPhoneWidth(context) ? 21 : 26,
+            19,
+            isPhoneWidth(context) ? 21 : 26,
+          ),
     child: Row(
       spacing: 14,
       children: [

@@ -420,7 +420,7 @@ class _WheelState extends State<_Wheel> {
     _scroll.animateToItem(
       _at + by,
       duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
     );
   }
 
@@ -555,9 +555,9 @@ class DateTimeField extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 56),
+              constraints: const BoxConstraints(minHeight: 58),
               padding: const EdgeInsetsDirectional.only(
-                start: Space.m,
+                start: 17,
                 end: Space.sm,
               ),
               child: Row(
@@ -570,10 +570,9 @@ class DateTimeField extends StatelessWidget {
                   ),
                   const SizedBox(width: Space.s),
                   if (v == null)
-                    Icon(AppIcons.calendarBlank, size: 20, color: Palette.gold)
+                    ValuePill(l.choose, color: Palette.gold)
                   else
                     ValuePill(dayAndTime(context, v)),
-                  if (v == null) const SizedBox(width: Space.xs),
                   if (v != null && onClear != null)
                     IconButton(
                       tooltip: l.clearDate,

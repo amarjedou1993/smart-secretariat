@@ -73,7 +73,7 @@ class OrganMonogram extends StatelessWidget {
               color: Palette.text,
               fontSize: size * .27,
               fontWeight: FontWeight.w700,
-              letterSpacing: .3,
+              letterSpacing: .22,
             ),
           ),
         ),
@@ -397,7 +397,11 @@ class OrgansAdminScreen extends ConsumerWidget {
           if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 4, height: 104)
           else if (organs.isEmpty)
-            EmptyState(icon: AppIcons.buildings, message: l.noOrgans)
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.buildings,
+              message: l.noOrgans,
+            )
           else
             Container(
               decoration: cardDecoration(context),
@@ -532,11 +536,11 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
         PillButton(
           label: l.save,
           icon: const Icon(AppIcons.checkCircle, size: 18),
+          busy: _busy,
           onPressed: _busy ? null : _save,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           FieldGroup(
             children: [
@@ -569,7 +573,6 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
               ),
             ],
           ),
-          const SizedBox(height: Space.l),
           FieldGroup(
             children: [
               TextField(
@@ -582,12 +585,10 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
               ),
             ],
           ),
-          const SizedBox(height: Space.l),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: BoxLabel(l.organContacts),
           ),
-          const SizedBox(height: Space.s),
           for (var i = 0; i < _contacts.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: Space.sm),
@@ -631,7 +632,6 @@ class _OrganEditorState extends ConsumerState<_OrganEditor> {
             ),
           ),
           if (widget.existing != null) ...[
-            const SizedBox(height: Space.l),
             SwitchBox(
               title: l.statusVisible,
               subtitle: l.organHideHint,

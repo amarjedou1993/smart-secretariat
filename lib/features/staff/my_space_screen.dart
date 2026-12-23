@@ -16,7 +16,6 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/segmented.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../app/admin.dart' show moduleOnProvider;
 import '../../data/models.dart';
@@ -73,46 +72,42 @@ class MySpaceScreen extends ConsumerWidget {
         builder: (context, box) {
           final wide =
               box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000;
-          final profile = Reveal(
-            child: _ProfileCard(
-              me: me,
-              fallbackName: user?.displayName ?? '',
-              greeting: greeting,
-            ),
+          final profile = _ProfileCard(
+            me: me,
+            fallbackName: user?.displayName ?? '',
+            initials: user?.initials ?? '',
+            greeting: greeting,
           );
-          final calls = Reveal(index: 2, child: _Calls());
+          final calls = _Calls();
           final requestCta = !hasRequests
               ? const SizedBox.shrink()
-              : Reveal(
-                  index: 3,
-                  child: Column(
-                    children: [
+              : Column(
+                  children: [
+                    _Ask(
+                      main: true,
+                      icon: AppIcons.handWaving,
+                      title: l.requestAudience,
+                      body: l.requestAudienceBody,
+                      onTap: me == null
+                          ? null
+                          : () => showAudienceRequestForm(context, me),
+                    ),
+                    if (hasMeetings) ...[
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: isPhoneWidth(context) ? 12 : 20,
+                        ),
+                      ),
                       _Ask(
-                        main: true,
-                        icon: AppIcons.handWaving,
-                        title: l.requestAudience,
-                        body: l.requestAudienceBody,
+                        icon: AppIcons.usersFour,
+                        title: l.requestMeeting,
+                        body: l.requestMeetingHint,
                         onTap: me == null
                             ? null
-                            : () => showAudienceRequestForm(context, me),
+                            : () => showMeetingRequestForm(context, me),
                       ),
-                      if (hasMeetings) ...[
-                        Padding(
-                          padding: EdgeInsets.only(
-                            top: isPhoneWidth(context) ? 12 : 20,
-                          ),
-                        ),
-                        _Ask(
-                          icon: AppIcons.usersFour,
-                          title: l.requestMeeting,
-                          body: l.requestMeetingHint,
-                          onTap: me == null
-                              ? null
-                              : () => showMeetingRequestForm(context, me),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 );
           final instructionList = <Widget>[
             if (instructions.isNotEmpty) ...[
@@ -286,10 +281,14 @@ class _ProfileCard extends ConsumerWidget {
   const _ProfileCard({
     required this.me,
     required this.fallbackName,
+    required this.initials,
     required this.greeting,
   });
   final Person? me;
   final String fallbackName;
+
+  /// Of the account, until it has a card in the directory.
+  final String initials;
   final String greeting;
 
   @override
@@ -330,7 +329,7 @@ class _ProfileCard extends ConsumerWidget {
         children: [
           Padding(
             padding: isPhoneWidth(context)
-                ? const EdgeInsets.fromLTRB(19, 18, 19, 16)
+                ? const EdgeInsets.fromLTRB(19, 19, 19, 16)
                 : const EdgeInsets.fromLTRB(23, 23, 23, 16),
             child: Row(
               children: [
@@ -344,7 +343,7 @@ class _ProfileCard extends ConsumerWidget {
                       clipBehavior: Clip.none,
                       children: [
                         GoldAvatar(
-                          initials: me?.initials ?? '?',
+                          initials: me?.initials ?? initials,
                           size: 84,
                           photo: photoProvider(pending?.photo ?? me?.photoUrl),
                         ),
@@ -375,6 +374,8 @@ class _ProfileCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (isPhoneWidth(context))
+                        const Padding(padding: EdgeInsets.only(top: 3)),
                       Text(
                         greeting,
                         style: text.bodyMedium?.copyWith(
@@ -387,6 +388,8 @@ class _ProfileCard extends ConsumerWidget {
                         maxLines: 3,
                         style: text.headlineSmall?.copyWith(
                           fontSize: 22,
+                          fontFamily: isArabic(context) ? null : Fonts.title,
+                          letterSpacing: isArabic(context) ? 0 : -.19,
                           fontWeight: FontWeight.w600,
                           height: 1.25,
                         ),
@@ -442,7 +445,7 @@ class _ProfileCard extends ConsumerWidget {
             ),
           Padding(
             padding: isPhoneWidth(context)
-                ? const EdgeInsets.fromLTRB(23, 13, 23, 22)
+                ? const EdgeInsets.fromLTRB(23, 13, 23, 23.5)
                 : const EdgeInsets.fromLTRB(27, 12, 27, 27),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,9 +455,12 @@ class _ProfileCard extends ConsumerWidget {
                   style: text.titleSmall?.copyWith(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: isArabic(context) ? 0 : -.26,
                   ),
                 ),
-                const Padding(padding: EdgeInsets.only(top: 9)),
+                Padding(
+                  padding: EdgeInsets.only(top: isPhoneWidth(context) ? 7 : 9),
+                ),
                 Row(
                   children: [
                     for (final (i, p) in Presence.values.indexed) ...[
@@ -517,10 +523,7 @@ class _PresenceTile extends StatelessWidget {
               color: chosen
                   ? Color.alphaBlend(color.withValues(alpha: .1), Palette.card)
                   : Palette.card,
-              border: Border.all(
-                color: chosen ? color : Palette.edge,
-                width: 1.5,
-              ),
+              border: Border.all(color: chosen ? color : Palette.edge),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -534,7 +537,7 @@ class _PresenceTile extends StatelessWidget {
                     color: color,
                   ),
                 ),
-                const SizedBox(height: Space.s),
+                const Padding(padding: EdgeInsets.only(top: 7)),
                 Text(
                   presenceName(l, presence),
                   textAlign: TextAlign.center,

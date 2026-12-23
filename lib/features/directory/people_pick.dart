@@ -68,13 +68,19 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
           SearchField(
             controller: _search,
             width: double.infinity,
+            tall: true,
+            inForm: true,
             hint: l.filterSearchPeople,
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
           ),
-          const SizedBox(height: Space.sm),
+          const SizedBox(height: Space.s),
         ],
         if (people.isEmpty)
-          EmptyState(icon: AppIcons.userFocus, message: l.noResults)
+          EmptyState(
+            roomy: true,
+            icon: AppIcons.userFocus,
+            message: l.noResults,
+          )
         else
           Container(
             decoration: cardDecoration(context),
@@ -84,6 +90,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
               child: ShowMore(
                 items: people,
                 pageSize: 6,
+                inset: 13,
                 builder: (context, p, i) => Column(
                   children: [
                     if (i > 0)
@@ -91,8 +98,8 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
                         height: 1,
                         thickness: 1,
                         color: Palette.line,
-                        indent: Space.m + 40 + Space.sm,
-                        endIndent: Space.m,
+                        indent: 69,
+                        endIndent: 17,
                       ),
                     _PickLine(
                       leading: Stack(
@@ -107,7 +114,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
                             PositionedDirectional(
                               end: -1,
                               bottom: -1,
-                              child: PresenceDot(state, size: 12),
+                              child: PresenceDot(state),
                             ),
                         ],
                       ),
@@ -153,10 +160,7 @@ class _PickLine extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.m,
-              vertical: Space.sm,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9.5),
             child: Row(
               children: [
                 leading,
@@ -237,7 +241,7 @@ class RoundTick extends StatelessWidget {
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 180),
-    curve: Curves.easeOutCubic,
+    curve: Motion.out,
     width: 24,
     height: 24,
     decoration: BoxDecoration(
@@ -245,7 +249,7 @@ class RoundTick extends StatelessWidget {
       color: on ? Palette.ink : null,
       border: Border.all(
         color: on ? Palette.ink : Palette.placeholder,
-        width: 1.5,
+        width: 1.25,
       ),
     ),
     child: on ? Icon(AppIcons.check, size: 14, color: Palette.onInk) : null,

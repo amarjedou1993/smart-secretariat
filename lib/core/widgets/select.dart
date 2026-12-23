@@ -132,11 +132,11 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
           child: const Icon(AppIcons.caretUpDown, size: 18),
         ),
         contentPadding: widget.dense
-            ? const EdgeInsets.fromLTRB(16, 11, 16, 11)
+            ? const EdgeInsets.fromLTRB(13, 11, 13, 11)
             : null,
       ),
       child: current == null
-          ? const SizedBox(height: 24)
+          ? const SizedBox(height: 21)
           : Row(
               children: [
                 if (current.leading != null) ...[
@@ -147,7 +147,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                   const SizedBox(width: Space.s),
                 ],
                 // As tall as an empty field, so that they line up.
-                const SizedBox(height: 24),
+                const SizedBox(height: 21),
                 Expanded(
                   child: Text(
                     isolate(current.label),
@@ -233,12 +233,13 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
             },
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
+              duration: const Duration(milliseconds: 240),
+              curve: Motion.spring,
               builder: (context, t, child) => Opacity(
-                opacity: t,
-                child: Transform.translate(
-                  offset: Offset(0, (up ? 6 : -6) * (1 - t)),
+                opacity: t.clamp(0, 1),
+                child: Transform.scale(
+                  scale: .94 + .06 * t,
+                  alignment: up ? Alignment.bottomCenter : Alignment.topCenter,
                   child: child,
                 ),
               ),

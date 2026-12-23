@@ -9,7 +9,6 @@ import '../../app/performance.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../l10n/app_localizations.dart';
@@ -84,24 +83,14 @@ class _PerfBodyState extends State<_PerfBody> {
           return PageListView(
             padding: EdgeInsets.only(bottom: widget.bottom),
             children: [
-              Reveal(child: _Figures(report: r)),
+              _Figures(report: r),
               const SizedBox(height: Space.l),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Reveal(
-                      index: 1,
-                      child: _WaitChart(stats: r.current),
-                    ),
-                  ),
+                  Expanded(child: _WaitChart(stats: r.current)),
                   const SizedBox(width: Space.l),
-                  Expanded(
-                    child: Reveal(
-                      index: 2,
-                      child: _Directorates(stats: r.current),
-                    ),
-                  ),
+                  Expanded(child: _Directorates(stats: r.current)),
                 ],
               ),
               const SizedBox(height: Space.m),
@@ -357,7 +346,7 @@ class _FigureTile extends StatelessWidget {
     );
     return GlassCard(
       padding: compact
-          ? const EdgeInsets.symmetric(horizontal: 17, vertical: 17)
+          ? const EdgeInsets.fromLTRB(17, 17, 17, 15.5)
           : const EdgeInsets.all(Space.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +365,7 @@ class _FigureTile extends StatelessWidget {
                 l.perfNoData,
                 style: text.bodyMedium?.copyWith(
                   fontSize: 15,
-                  height: 1.31,
+                  height: compact ? 1.355 : 1.31,
                   color: Palette.muted,
                 ),
               ),
@@ -395,9 +384,8 @@ class _FigureTile extends StatelessWidget {
                 fontSize: compact ? 30 : 38,
                 height: compact ? 1.25 : 1.1,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -.5,
+                letterSpacing: compact ? -.75 : -.5,
                 color: Palette.text,
-                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             Padding(padding: EdgeInsets.only(top: compact ? 0 : 3)),
@@ -461,7 +449,10 @@ class _Trend extends StatelessWidget {
         : '';
     return Row(
       children: [
-        Icon(icon, size: 18, color: color),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 1.5),
+          child: Icon(icon, size: 18, color: color),
+        ),
         const Padding(padding: EdgeInsets.only(left: 8)),
         Flexible(
           child: Text(
@@ -545,7 +536,11 @@ class _WaitChartState extends State<_WaitChart> {
         ],
       ),
       child: worst == 0
-          ? EmptyState(icon: AppIcons.hourglassMedium, message: l.perfNoData)
+          ? EmptyState(
+              roomy: true,
+              icon: AppIcons.hourglassMedium,
+              message: l.perfNoData,
+            )
           : Padding(
               padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
               child: Column(
@@ -650,7 +645,7 @@ class _WaitChartState extends State<_WaitChart> {
                           heightFactor: 1,
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeOutCubic,
+                            curve: Motion.out,
                             width: math.min(24, math.max(1, slot - 2)),
                             height: d.averageWait == null
                                 ? 0
@@ -773,7 +768,11 @@ class _Directorates extends StatelessWidget {
         icon: AppIconsFill.buildings,
       ),
       child: lines.isEmpty
-          ? EmptyState(icon: AppIcons.clipboardText, message: l.perfNoData)
+          ? EmptyState(
+              roomy: true,
+              icon: AppIcons.clipboardText,
+              message: l.perfNoData,
+            )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

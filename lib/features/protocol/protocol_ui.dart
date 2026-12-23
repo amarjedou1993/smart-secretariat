@@ -16,7 +16,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/select.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -545,18 +544,8 @@ class _ProtocolCalendarScreenState
     final q = _search.text.trim().toLowerCase();
 
     // Next occurrence of each date, so the list reads like an agenda.
-    DateTime next(ProtocolDay d) {
-      if (d.hijri) {
-        final h = hijriOf(today, adjust: s.hijriAdjust);
-        for (final y in [h.year, h.year + 1]) {
-          final g = gregorianOf(y, d.month, d.day, adjust: s.hijriAdjust);
-          if (!g.isBefore(today)) return g;
-        }
-        return today;
-      }
-      final g = DateTime(today.year, d.month, d.day);
-      return g.isBefore(today) ? DateTime(today.year + 1, d.month, d.day) : g;
-    }
+    DateTime next(ProtocolDay d) =>
+        nextProtocolDate(d, today, adjust: s.hijriAdjust);
 
     final shown = [
       for (final d in all)
@@ -576,26 +565,23 @@ class _ProtocolCalendarScreenState
       (months[m[0].toUpperCase() + m.substring(1)] ??= []).add(e);
     }
     final rows = [
-      for (final (i, e) in months.entries.indexed)
+      for (final e in months.entries)
         Padding(
           padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
-          child: Reveal(
-            index: i.clamp(0, 6),
-            child: BoxSection(
-              rows: true,
-              heading: GroupTitle(e.key),
-              child: RowGrid(
-                pageSize: 60,
-                children: [
-                  for (final d in e.value)
-                    _ProtocolRow(
-                      day: d.day,
-                      date: d.date,
-                      today: today,
-                      onTap: widget.readOnly ? null : () => _edit(all, d.day),
-                    ),
-                ],
-              ),
+          child: BoxSection(
+            rows: true,
+            heading: GroupTitle(e.key),
+            child: RowGrid(
+              pageSize: 60,
+              children: [
+                for (final d in e.value)
+                  _ProtocolRow(
+                    day: d.day,
+                    date: d.date,
+                    today: today,
+                    onTap: widget.readOnly ? null : () => _edit(all, d.day),
+                  ),
+              ],
             ),
           ),
         ),
@@ -650,7 +636,7 @@ class _ProtocolCalendarScreenState
                     for (final k in [null, ...ProtocolKind.values])
                       Choice(
                         label: k == null
-                            ? '${l.allCategories} · ${all.length}'
+                            ? '${l.auditAll} · ${all.length}'
                             : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
                         selected: _kind == k,
                         onSelected: (_) => setState(() => _kind = k),
@@ -663,6 +649,7 @@ class _ProtocolCalendarScreenState
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xl),
                   child: EmptyState(
+                    roomy: true,
                     icon: AppIcons.calendarDots,
                     message: l.protocolEmpty,
                   ),
@@ -781,21 +768,51 @@ class _EditResult {
   final bool delete;
 }
 
-class _ProtocolDayEditor extends StatefulWidget {
+class _ProtocolDayEditor extends ConsumerStatefulWidget {
   const _ProtocolDayEditor({this.existing});
   final ProtocolDay? existing;
 
   @override
-  State<_ProtocolDayEditor> createState() => _ProtocolDayEditorState();
+  ConsumerState<_ProtocolDayEditor> createState() => _ProtocolDayEditorState();
 }
 
-class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
+class _ProtocolDayEditorState extends ConsumerState<_ProtocolDayEditor> {
+  late final _today = DateUtils.dateOnly(ref.read(minuteProvider));
+  int get _adjust => ref.read(settingsProvider).hijriAdjust;
+
+  /// The next time this day falls.
+  DateTime _next(int maxDay) => nextProtocolDate(
+    ProtocolDay(
+      id: '',
+      kind: _kind,
+      nameFr: '',
+      nameAr: '',
+      month: _month,
+      day: _day.clamp(1, maxDay),
+      hijri: _hijri,
+    ),
+    _today,
+    adjust: _adjust,
+  );
+
+  /// The same day, said in the other calendar.
+  void _switchCalendar(bool hijri, int maxDay) {
+    if (hijri == _hijri) return;
+    final next = _next(maxDay);
+    final h = hijriOf(next, adjust: _adjust);
+    setState(() {
+      _hijri = hijri;
+      _month = hijri ? h.month : next.month;
+      _day = hijri ? h.day : next.day;
+    });
+  }
+
   late final _fr = TextEditingController(text: widget.existing?.nameFr);
   late final _ar = TextEditingController(text: widget.existing?.nameAr);
-  late ProtocolKind _kind = widget.existing?.kind ?? ProtocolKind.nationalDay;
+  late ProtocolKind _kind = widget.existing?.kind ?? ProtocolKind.observance;
   late bool _hijri = widget.existing?.hijri ?? false;
-  late int _month = widget.existing?.month ?? 1;
-  late int _day = widget.existing?.day ?? 1;
+  late int _month = widget.existing?.month ?? _today.month;
+  late int _day = widget.existing?.day ?? _today.day;
   bool _tried = false;
 
   @override
@@ -836,7 +853,9 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
         ? (ar ? hijriMonthsAr : hijriMonthsFr)
         : [
             for (var m = 1; m <= 12; m++)
-              DateFormat.MMMM(ar ? 'ar' : 'fr').format(DateTime(2028, m)),
+              _capital(
+                DateFormat.MMMM(ar ? 'ar' : 'fr').format(DateTime(2028, m)),
+              ),
           ];
     final maxDay = _hijri ? 30 : DateUtils.getDaysInMonth(2028, _month);
     return FormDialog(
@@ -863,8 +882,7 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
           onPressed: _save,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           Wrap(
             spacing: Space.s,
@@ -879,46 +897,38 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                 ),
             ],
           ),
-          const SizedBox(height: Space.l),
-          FieldGroup(
-            children: [
-              TextField(
-                controller: _fr,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: national ? l.protocolCountryFr : l.protocolNameFr,
-                  errorText: _tried && _fr.text.trim().isEmpty
-                      ? l.errProtocolNameFr
-                      : null,
-                ),
-              ),
-              TextField(
-                controller: _ar,
-                onChanged: (_) => setState(() {}),
-                textDirection: TextDirection.rtl,
-                decoration: InputDecoration(
-                  labelText: national ? l.protocolCountryAr : l.protocolNameAr,
-                  errorText: _tried && _ar.text.trim().isEmpty
-                      ? l.errProtocolNameAr
-                      : null,
-                ),
-              ),
-            ],
+          TextField(
+            controller: _fr,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: national ? l.protocolCountryFr : l.protocolNameFr,
+              errorText: _tried && _fr.text.trim().isEmpty
+                  ? l.errProtocolNameFr
+                  : null,
+            ),
           ),
-          const SizedBox(height: Space.l),
+          TextField(
+            controller: _ar,
+            onChanged: (_) => setState(() {}),
+            textDirection: TextDirection.rtl,
+            decoration: InputDecoration(
+              labelText: national ? l.protocolCountryAr : l.protocolNameAr,
+              errorText: _tried && _ar.text.trim().isEmpty
+                  ? l.errProtocolNameAr
+                  : null,
+            ),
+          ),
           Segmented<bool>(
             value: _hijri,
-            onChanged: (h) => setState(() => _hijri = h),
+            onChanged: (h) => _switchCalendar(h, maxDay),
             segments: [
               Segment(false, l.protocolGregorian),
               Segment(true, l.protocolHijri),
             ],
           ),
-          const SizedBox(height: Space.m),
           Row(
             children: [
               Expanded(
-                flex: 2,
                 child: AppSelect<int>(
                   key: ValueKey('day-$_hijri-$_month'),
                   label: l.protocolDay,
@@ -930,9 +940,8 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
                   onChanged: (d) => setState(() => _day = d),
                 ),
               ),
-              const SizedBox(width: Space.s),
+              const SizedBox(width: Space.sm),
               Expanded(
-                flex: 3,
                 child: AppSelect<int>(
                   key: ValueKey('month-$_hijri'),
                   label: l.protocolMonth,
@@ -946,11 +955,17 @@ class _ProtocolDayEditorState extends State<_ProtocolDayEditor> {
               ),
             ],
           ),
+          Text(
+            l.protocolNextOn(_dayDate(context, _next(maxDay))),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         ],
       ),
     );
   }
 }
+
+String _capital(String s) => s[0].toUpperCase() + s.substring(1);
 
 String _dayDate(BuildContext context, DateTime d) {
   final s = latinDigits(

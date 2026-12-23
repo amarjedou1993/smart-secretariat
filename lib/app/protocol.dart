@@ -101,6 +101,20 @@ List<ProtocolEvent> protocolBetween(
     ),
 ];
 
+/// The next time [d] falls, today included.
+DateTime nextProtocolDate(ProtocolDay d, DateTime today, {int adjust = 0}) {
+  if (d.hijri) {
+    final h = hijriOf(today, adjust: adjust);
+    for (final y in [h.year, h.year + 1]) {
+      final g = gregorianOf(y, d.month, d.day, adjust: adjust);
+      if (!g.isBefore(today)) return g;
+    }
+    return today;
+  }
+  final g = DateTime(today.year, d.month, d.day);
+  return g.isBefore(today) ? DateTime(today.year + 1, d.month, d.day) : g;
+}
+
 /// The Friday prayer on [day], or null on other days.
 ({DateTime start, DateTime end})? fridayPrayer(DateTime day, AppSettings s) {
   if (day.weekday != DateTime.friday) return null;

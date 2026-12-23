@@ -170,29 +170,15 @@ class _Pane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = detail;
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      switchInCurve: Curves.easeOutCubic,
-      transitionBuilder: (child, a) => FadeTransition(
-        opacity: a,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0, .015),
-            end: Offset.zero,
-          ).animate(a),
-          child: child,
-        ),
-      ),
-      child: d == null
-          ? KeyedSubtree(
-              key: const ValueKey('_empty'),
-              child: placeholder ?? const _NothingPicked(),
-            )
-          : KeyedSubtree(
-              key: ValueKey(d.id),
-              child: _InPane(child: Builder(builder: d.builder)),
-            ),
-    );
+    return d == null
+        ? KeyedSubtree(
+            key: const ValueKey('_empty'),
+            child: placeholder ?? const _NothingPicked(),
+          )
+        : KeyedSubtree(
+            key: ValueKey(d.id),
+            child: _InPane(child: Builder(builder: d.builder)),
+          );
   }
 }
 

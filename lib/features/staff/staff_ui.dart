@@ -47,9 +47,9 @@ String presenceName(AppLocalizations l, Presence? p) => switch (p) {
   null => l.presenceUnknown,
 };
 
-/// Small coloured dot with a dark ring, laid over portraits.
+/// Small coloured dot with a ring of the box behind, laid over portraits.
 class PresenceDot extends StatelessWidget {
-  const PresenceDot(this.presence, {super.key, this.size = 14});
+  const PresenceDot(this.presence, {super.key, this.size = 13});
   final Presence presence;
   final double size;
 
@@ -60,7 +60,7 @@ class PresenceDot extends StatelessWidget {
     decoration: BoxDecoration(
       color: presenceColor(presence),
       shape: BoxShape.circle,
-      border: Border.all(color: Palette.night, width: size / 6),
+      border: Border.all(color: Palette.card, width: 2.5),
     ),
   );
 }
@@ -124,7 +124,7 @@ class _Fact extends StatelessWidget {
           alignment: PlaceholderAlignment.middle,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: 5),
-            child: Icon(icon, size: 15, color: Palette.muted),
+            child: Icon(icon, size: 16.5, color: Palette.muted),
           ),
         ),
         TextSpan(text: words),
@@ -305,7 +305,8 @@ class AudienceCard extends ConsumerWidget {
                             children: [
                               Bleed(
                                 vertical: 2,
-                                end: 4,
+                                start: 2,
+                                end: 2,
                                 child: PersonTap(
                                   person: person,
                                   child: GoldAvatar(
@@ -885,6 +886,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
         PillButton(
           label: l.sendRequest,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
+          busy: _busy,
           onPressed: _busy
               ? null
               : () async {
@@ -915,8 +917,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                 },
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           WithWhom(
             me: widget.me,
@@ -930,20 +931,18 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             minLines: 3,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
+              alignLabelWithHint: true,
               labelText: l.audienceSubject,
               hintText: l.audienceSubjectHint,
               errorText: missing ? l.errMeetingSubject : null,
             ),
           ),
-          const SizedBox(height: Space.l),
           SwitchBox(
             title: l.audienceUrgent,
             value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
-          const SizedBox(height: Space.l),
           FormLabel(l.audienceDuration),
-          const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
             runSpacing: chipLines(context),
@@ -956,9 +955,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
                 ),
             ],
           ),
-          const SizedBox(height: Space.l),
           FormLabel(l.preferredTimes),
-          const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
             runSpacing: chipLines(context),
@@ -1122,6 +1119,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
           kind: widget.decision == AudienceStatus.declined
               ? PillKind.danger
               : PillKind.gold,
+          busy: _busy,
           onPressed: _busy || (needsTime && _time == null)
               ? null
               : () async {
@@ -1160,8 +1158,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
                 },
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           PageHeading(
             Column(
@@ -1181,9 +1178,7 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
             ),
           ),
           if (needsTime) ...[
-            const SizedBox(height: Space.l),
             FormLabel(l.chooseTime),
-            const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
               runSpacing: chipLines(context),
@@ -1205,12 +1200,12 @@ class _DecisionDialogState extends ConsumerState<_DecisionDialog> {
               ],
             ),
           ],
-          const SizedBox(height: Space.l),
           TextField(
             controller: _note,
             maxLines: 5,
             minLines: 3,
             decoration: InputDecoration(
+              alignLabelWithHint: true,
               labelText: l.optionalNote,
               hintText: l.optionalNoteHint,
             ),
@@ -1271,8 +1266,7 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
                 },
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -1299,12 +1293,14 @@ class _AnotherTimeState extends ConsumerState<_AnotherTime> {
               },
             ),
           ),
-          const SizedBox(height: Space.l),
           TextField(
             controller: _note,
             maxLines: 5,
             minLines: 3,
-            decoration: InputDecoration(labelText: l.optionalNote),
+            decoration: InputDecoration(
+              alignLabelWithHint: true,
+              labelText: l.optionalNote,
+            ),
           ),
         ],
       ),
@@ -1417,11 +1413,11 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
         PillButton(
           label: l.sendRequest,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
+          busy: _busy,
           onPressed: _busy ? null : _send,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           WithWhom(
             me: widget.me,
@@ -1435,15 +1431,14 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
             minLines: 3,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
+              alignLabelWithHint: true,
               labelText: l.meetingTitleLabel,
               hintText: l.meetingRequestSubjectHint,
               errorText: missing ? l.errMeetingSubject : null,
             ),
           ),
           if (organs.isNotEmpty) ...[
-            const SizedBox(height: Space.l),
             FormLabel(l.bodiesLabel),
-            const SizedBox(height: Space.s),
             OrgansPick(
               organs: organs,
               selected: _organIds,
@@ -1454,9 +1449,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
               ),
             ),
           ],
-          const SizedBox(height: Space.l),
           FormLabel(l.attendeesWanted),
-          const SizedBox(height: Space.s),
           PeoplePick(
             people: colleagues,
             selected: _attendees,
@@ -1466,15 +1459,12 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
                   : _attendees.add(p.id),
             ),
           ),
-          const SizedBox(height: Space.l),
           SwitchBox(
             title: l.audienceUrgent,
             value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
           ),
-          const SizedBox(height: Space.l),
           FormLabel(l.audienceDuration),
-          const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
             runSpacing: chipLines(context),
@@ -1487,9 +1477,7 @@ class _MeetingRequestFormState extends ConsumerState<_MeetingRequestForm> {
                 ),
             ],
           ),
-          const SizedBox(height: Space.l),
           FormLabel(l.preferredTimes),
-          const SizedBox(height: Space.s),
           Wrap(
             spacing: Space.s,
             runSpacing: chipLines(context),

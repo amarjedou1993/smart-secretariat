@@ -100,8 +100,8 @@ class SearchLauncher extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           // On the side menu, drawn 44 high in the finger's 48.
-          height: menu ? 48 : 44,
-          margin: EdgeInsets.symmetric(vertical: menu ? 0 : 2),
+          height: 44,
+          margin: const EdgeInsets.symmetric(vertical: 2),
           padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
           decoration: BoxDecoration(
             color: Palette.card,

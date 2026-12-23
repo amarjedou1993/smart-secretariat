@@ -99,14 +99,11 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
     final still = MediaQuery.disableAnimationsOf(context);
 
     final card = Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isPhoneWidth(context) ? 15 : 19,
-        vertical: isPhoneWidth(context) ? 13 : 19,
-      ),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: BoxDecoration(
         color: Palette.floating,
         borderRadius: BorderRadius.circular(Radii.card),
-        border: boxEdge(),
+        border: Border.all(color: Palette.edge),
         boxShadow: Elevation.lifted,
       ),
       child: Column(
@@ -220,13 +217,10 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
         child: still
             ? card
             : SlideTransition(
-                position: Tween(begin: const Offset(0, -.25), end: Offset.zero)
-                    .animate(
-                      CurvedAnimation(
-                        parent: _enter,
-                        curve: Curves.easeOutCubic,
-                      ),
-                    ),
+                position: Tween(
+                  begin: const Offset(0, -.25),
+                  end: Offset.zero,
+                ).animate(CurvedAnimation(parent: _enter, curve: Motion.out)),
                 child: card,
               ),
       ),
@@ -251,10 +245,11 @@ class _Ring extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             SizedBox.square(
-              dimension: 64,
+              dimension: 62,
               child: CircularProgressIndicator(
                 value: (s / (lead * 60)).clamp(0.0, 1.0),
                 strokeWidth: 4,
+                strokeAlign: BorderSide.strokeAlignInside,
                 strokeCap: StrokeCap.round,
                 color: color,
                 backgroundColor: Palette.soft(color),
@@ -267,6 +262,7 @@ class _Ring extends StatelessWidget {
                 '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}',
                 textDirection: TextDirection.ltr,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),

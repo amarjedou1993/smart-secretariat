@@ -236,7 +236,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher une personne, un parapheur, une réunion…'**
+  /// **'Personne, parapheur, réunion'**
   String get searchHint;
 
   /// No description provided for @allCategories.
@@ -716,7 +716,7 @@ abstract class AppLocalizations {
   /// No description provided for @statAccounts.
   ///
   /// In fr, this message translates to:
-  /// **'Comptes actifs'**
+  /// **'Comptes'**
   String get statAccounts;
 
   /// No description provided for @statTablets.
@@ -854,13 +854,13 @@ abstract class AppLocalizations {
   /// No description provided for @filterSearchPeople.
   ///
   /// In fr, this message translates to:
-  /// **'Filtrer par nom ou fonction'**
+  /// **'Nom ou fonction'**
   String get filterSearchPeople;
 
   /// No description provided for @filterSearchAccounts.
   ///
   /// In fr, this message translates to:
-  /// **'Filtrer par nom ou e-mail'**
+  /// **'Nom ou e-mail'**
   String get filterSearchAccounts;
 
   /// No description provided for @menu.
@@ -884,7 +884,7 @@ abstract class AppLocalizations {
   /// No description provided for @navVisitorCategories.
   ///
   /// In fr, this message translates to:
-  /// **'Catégories de visiteurs'**
+  /// **'Catégories'**
   String get navVisitorCategories;
 
   /// No description provided for @agendaTitle.
@@ -1052,7 +1052,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerVisitor.
   ///
   /// In fr, this message translates to:
-  /// **'Enregistrer un visiteur'**
+  /// **'Nouveau visiteur'**
   String get registerVisitor;
 
   /// No description provided for @waitingNow.
@@ -1082,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @finishVisit.
   ///
   /// In fr, this message translates to:
-  /// **'Terminer l\'audience'**
+  /// **'Terminer'**
   String get finishVisit;
 
   /// No description provided for @visitorLeft.
@@ -1166,13 +1166,13 @@ abstract class AppLocalizations {
   /// No description provided for @notices.
   ///
   /// In fr, this message translates to:
-  /// **'Notifications'**
+  /// **'Alertes'**
   String get notices;
 
   /// No description provided for @noNotices.
   ///
   /// In fr, this message translates to:
-  /// **'Aucune notification.'**
+  /// **'Aucune alerte.'**
   String get noNotices;
 
   /// No description provided for @noticeInformVisitor.
@@ -1424,7 +1424,7 @@ abstract class AppLocalizations {
   /// No description provided for @unreadNotices.
   ///
   /// In fr, this message translates to:
-  /// **'{count, plural, =0{Aucune notification non lue} =1{1 notification non lue} other{{count} notifications non lues}}'**
+  /// **'{count, plural, =0{Aucune alerte non lue} =1{1 alerte non lue} other{{count} alertes non lues}}'**
   String unreadNotices(int count);
 
   /// No description provided for @queuePosition.
@@ -1484,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendSummon.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer la convocation'**
+  /// **'Convoquer'**
   String get sendSummon;
 
   /// No description provided for @summonSent.
@@ -1664,7 +1664,7 @@ abstract class AppLocalizations {
   /// No description provided for @now.
   ///
   /// In fr, this message translates to:
-  /// **'Maintenant'**
+  /// **'En cours'**
   String get now;
 
   /// No description provided for @navMySpace.
@@ -1814,7 +1814,7 @@ abstract class AppLocalizations {
   /// No description provided for @preferredTimes.
   ///
   /// In fr, this message translates to:
-  /// **'Moments qui vous conviennent'**
+  /// **'Moments possibles'**
   String get preferredTimes;
 
   /// No description provided for @addTime.
@@ -1826,7 +1826,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendRequest.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer la demande'**
+  /// **'Envoyer'**
   String get sendRequest;
 
   /// No description provided for @requestSent.
@@ -1850,7 +1850,7 @@ abstract class AppLocalizations {
   /// No description provided for @audienceProposed.
   ///
   /// In fr, this message translates to:
-  /// **'Autre moment proposé'**
+  /// **'Autre moment'**
   String get audienceProposed;
 
   /// No description provided for @audienceDeclined.
@@ -1886,13 +1886,13 @@ abstract class AppLocalizations {
   /// No description provided for @confirmTime.
   ///
   /// In fr, this message translates to:
-  /// **'Confirmer ce moment'**
+  /// **'Confirmer'**
   String get confirmTime;
 
   /// No description provided for @askAnotherTime.
   ///
   /// In fr, this message translates to:
-  /// **'Demander un autre moment'**
+  /// **'Autre moment'**
   String get askAnotherTime;
 
   /// No description provided for @cancelRequest.
@@ -1910,7 +1910,7 @@ abstract class AppLocalizations {
   /// No description provided for @proposeTime.
   ///
   /// In fr, this message translates to:
-  /// **'Proposer un autre moment'**
+  /// **'Autre moment'**
   String get proposeTime;
 
   /// No description provided for @decline.
@@ -2042,7 +2042,7 @@ abstract class AppLocalizations {
   /// No description provided for @statPendingAudiences.
   ///
   /// In fr, this message translates to:
-  /// **'Demandes d\'audience'**
+  /// **'Audiences'**
   String get statPendingAudiences;
 
   /// No description provided for @requesterAsks.
@@ -2276,7 +2276,7 @@ abstract class AppLocalizations {
   /// No description provided for @acknowledge.
   ///
   /// In fr, this message translates to:
-  /// **'Accusé de réception'**
+  /// **'Bien reçu'**
   String get acknowledge;
 
   /// No description provided for @markInProgress.
@@ -2504,7 +2504,7 @@ abstract class AppLocalizations {
   /// No description provided for @markAllRead.
   ///
   /// In fr, this message translates to:
-  /// **'Tout marquer comme lu'**
+  /// **'Tout lu'**
   String get markAllRead;
 
   /// No description provided for @notifPhoto.
@@ -2870,7 +2870,7 @@ abstract class AppLocalizations {
   /// No description provided for @navAudit.
   ///
   /// In fr, this message translates to:
-  /// **'Journal d\'activité'**
+  /// **'Journal'**
   String get navAudit;
 
   /// No description provided for @auditSubtitle.
@@ -2936,7 +2936,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditSearch.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher dans le journal'**
+  /// **'Rechercher'**
   String get auditSearch;
 
   /// No description provided for @auditEmpty.
@@ -3662,13 +3662,13 @@ abstract class AppLocalizations {
   /// No description provided for @briefToValidate.
   ///
   /// In fr, this message translates to:
-  /// **'Travail rendu, à valider'**
+  /// **'À valider'**
   String get briefToValidate;
 
   /// No description provided for @briefDecisionToAssign.
   ///
   /// In fr, this message translates to:
-  /// **'Décision de réunion à confier'**
+  /// **'Décision à confier'**
   String get briefDecisionToAssign;
 
   /// No description provided for @briefLateBy.
@@ -3890,7 +3890,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportButton.
   ///
   /// In fr, this message translates to:
-  /// **'Rapport de la semaine'**
+  /// **'Rapport hebdo'**
   String get reportButton;
 
   /// No description provided for @reportReady.
@@ -4130,7 +4130,7 @@ abstract class AppLocalizations {
   /// No description provided for @folderNew.
   ///
   /// In fr, this message translates to:
-  /// **'Enregistrer un parapheur'**
+  /// **'Nouveau parapheur'**
   String get folderNew;
 
   /// No description provided for @folderEditTitle.
@@ -4886,7 +4886,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleCore.
   ///
   /// In fr, this message translates to:
-  /// **'Toujours actifs : agenda, salle d\'attente, convocations, annuaire, notifications et Mon espace.'**
+  /// **'Toujours actifs : agenda, salle d\'attente, convocations, annuaire, alertes et Mon espace.'**
   String get moduleCore;
 
   /// No description provided for @packEssential.
@@ -4952,7 +4952,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleSgOffice.
   ///
   /// In fr, this message translates to:
-  /// **'Bureau du Secrétaire général'**
+  /// **'Bureau du SG'**
   String get moduleSgOffice;
 
   /// No description provided for @moduleSgOfficeBody.
@@ -4964,7 +4964,7 @@ abstract class AppLocalizations {
   /// No description provided for @navPerformance.
   ///
   /// In fr, this message translates to:
-  /// **'Performance'**
+  /// **'Bilan'**
   String get navPerformance;
 
   /// No description provided for @modulePerformanceBody.
@@ -4988,7 +4988,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfOnTime.
   ///
   /// In fr, this message translates to:
-  /// **'Instructions à temps'**
+  /// **'À temps'**
   String get perfOnTime;
 
   /// No description provided for @perfOnTimeSub.
@@ -5000,7 +5000,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfWait.
   ///
   /// In fr, this message translates to:
-  /// **'Attente moyenne'**
+  /// **'Attente'**
   String get perfWait;
 
   /// No description provided for @perfWaitSub.
@@ -5012,7 +5012,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfSummons.
   ///
   /// In fr, this message translates to:
-  /// **'Réponse aux convocations'**
+  /// **'Réponse'**
   String get perfSummons;
 
   /// No description provided for @perfSummonsSub.
@@ -5024,7 +5024,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfRequests.
   ///
   /// In fr, this message translates to:
-  /// **'Demandes traitées'**
+  /// **'Demandes'**
   String get perfRequests;
 
   /// No description provided for @perfRequestsSub.
@@ -5042,7 +5042,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfSign.
   ///
   /// In fr, this message translates to:
-  /// **'Délai de signature'**
+  /// **'Signature'**
   String get perfSign;
 
   /// No description provided for @perfSignSub.
@@ -5054,7 +5054,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfDecisions.
   ///
   /// In fr, this message translates to:
-  /// **'Décisions exécutées'**
+  /// **'Décisions'**
   String get perfDecisions;
 
   /// No description provided for @perfDecisionsSub.
@@ -5066,7 +5066,7 @@ abstract class AppLocalizations {
   /// No description provided for @perfNoData.
   ///
   /// In fr, this message translates to:
-  /// **'Pas encore de données'**
+  /// **'Aucune donnée'**
   String get perfNoData;
 
   /// No description provided for @perfBetter.
@@ -5366,7 +5366,7 @@ abstract class AppLocalizations {
   /// No description provided for @protocolSearch.
   ///
   /// In fr, this message translates to:
-  /// **'Chercher un pays ou une fête'**
+  /// **'Pays ou fête'**
   String get protocolSearch;
 
   /// No description provided for @protocolEmpty.
@@ -5576,7 +5576,7 @@ abstract class AppLocalizations {
   /// No description provided for @wallOfficeSg.
   ///
   /// In fr, this message translates to:
-  /// **'Bureau du Secrétaire général'**
+  /// **'Bureau du SG'**
   String get wallOfficeSg;
 
   /// No description provided for @wallNobodyWaiting.
@@ -5966,7 +5966,7 @@ abstract class AppLocalizations {
   /// No description provided for @navNow.
   ///
   /// In fr, this message translates to:
-  /// **'Maintenant'**
+  /// **'En cours'**
   String get navNow;
 
   /// No description provided for @navDecide.
@@ -6374,7 +6374,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminActiveAccounts.
   ///
   /// In fr, this message translates to:
-  /// **'Comptes actifs'**
+  /// **'Comptes'**
   String get adminActiveAccounts;
 
   /// No description provided for @adminPendingCodes.
@@ -6386,7 +6386,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminDevicesOnline.
   ///
   /// In fr, this message translates to:
-  /// **'Appareils en ligne'**
+  /// **'En ligne'**
   String get adminDevicesOnline;
 
   /// No description provided for @adminAllOnline.
@@ -6404,7 +6404,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminModulesOn.
   ///
   /// In fr, this message translates to:
-  /// **'Modules activés'**
+  /// **'Modules'**
   String get adminModulesOn;
 
   /// No description provided for @adminAllModules.
@@ -6422,7 +6422,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminLastBackup.
   ///
   /// In fr, this message translates to:
-  /// **'Dernière sauvegarde'**
+  /// **'Sauvegarde'**
   String get adminLastBackup;
 
   /// No description provided for @adminBackupToday.
@@ -7016,7 +7016,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceStop.
   ///
   /// In fr, this message translates to:
-  /// **'Arrêter l\'enregistrement'**
+  /// **'Arrêter'**
   String get voiceStop;
 
   /// No description provided for @clearDate.
@@ -7118,7 +7118,7 @@ abstract class AppLocalizations {
   /// No description provided for @bringInDesk.
   ///
   /// In fr, this message translates to:
-  /// **'Votre secrétariat'**
+  /// **'Secrétariat'**
   String get bringInDesk;
 
   /// No description provided for @reminderIn.
@@ -7286,7 +7286,7 @@ abstract class AppLocalizations {
   /// No description provided for @grantsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Autorisations'**
+  /// **'Droits'**
   String get grantsTitle;
 
   /// No description provided for @grantsFor.
@@ -7622,7 +7622,7 @@ abstract class AppLocalizations {
   /// No description provided for @boxNow.
   ///
   /// In fr, this message translates to:
-  /// **'Maintenant'**
+  /// **'En cours'**
   String get boxNow;
 
   /// No description provided for @boxNowAbout.

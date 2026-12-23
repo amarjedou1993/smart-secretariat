@@ -68,7 +68,11 @@ export function Button({
       onClick={(e) => (busy ? e.preventDefault() : onClick?.(e))}
       {...rest}
     >
-      {I && <I size={18} className={flip ? 'flip' : undefined} aria-hidden />}
+      {busy ? (
+        <span className="wheel" aria-hidden />
+      ) : (
+        I && <I size={18} className={flip ? 'flip' : undefined} aria-hidden />
+      )}
       {children}
     </button>
   );

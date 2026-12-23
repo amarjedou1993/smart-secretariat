@@ -14,7 +14,6 @@ import '../../core/photo.dart';
 import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -72,6 +71,7 @@ class SummonsScreen extends ConsumerWidget {
                       vertical: isPhoneWidth(context) ? 8 : 12,
                     ),
                     child: EmptyState(
+                      bare: true,
                       icon: AppIcons.megaphoneSimple,
                       message: '${l.noSummons}\n${l.summonFromDirectory}',
                     ),
@@ -83,10 +83,9 @@ class SummonsScreen extends ConsumerWidget {
                         GroupedItem(
                           index: i,
                           gapAbove: true,
-                          child: Reveal(
+                          child: SummonCard(
                             key: ValueKey(open[i].id),
-                            index: i,
-                            child: SummonCard(summon: open[i]),
+                            summon: open[i],
                           ),
                         ),
                     ],
@@ -158,7 +157,8 @@ class SummonCard extends ConsumerWidget {
         : Bleed(
             // The finger area runs past a small portrait.
             vertical: size < 48 ? (48 - size) / 2 : 0,
-            end: size < 48 ? 48 - size : 0,
+            start: size < 48 ? (48 - size) / 2 : 0,
+            end: size < 48 ? (48 - size) / 2 : 0,
             child: PersonTap(
               person: person,
               child: GoldAvatar(
@@ -191,7 +191,7 @@ class SummonCard extends ConsumerWidget {
             Text(
               hm(context, s.createdAt),
               style: text.bodySmall?.copyWith(
-                fontSize: 15,
+                fontSize: 14,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -219,8 +219,8 @@ class SummonCard extends ConsumerWidget {
                   portrait(56),
                   if (presence != null && !s.toDesk)
                     PositionedDirectional(
-                      end: 0,
-                      bottom: 0,
+                      end: -1,
+                      bottom: -1,
                       child: PresenceDot(presence),
                     ),
                 ],

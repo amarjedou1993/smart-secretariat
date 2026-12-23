@@ -88,8 +88,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openDirectory => 'Ouvrir l\'annuaire';
 
   @override
-  String get searchHint =>
-      'Rechercher une personne, un parapheur, une réunion…';
+  String get searchHint => 'Personne, parapheur, réunion';
 
   @override
   String get allCategories => 'Tous';
@@ -347,7 +346,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statCategories => 'Catégories';
 
   @override
-  String get statAccounts => 'Comptes actifs';
+  String get statAccounts => 'Comptes';
 
   @override
   String get statTablets => 'Tablettes attribuées';
@@ -423,10 +422,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusHidden => 'Masqué';
 
   @override
-  String get filterSearchPeople => 'Filtrer par nom ou fonction';
+  String get filterSearchPeople => 'Nom ou fonction';
 
   @override
-  String get filterSearchAccounts => 'Filtrer par nom ou e-mail';
+  String get filterSearchAccounts => 'Nom ou e-mail';
 
   @override
   String get menu => 'Menu';
@@ -438,7 +437,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navVisitors => 'Salle d\'attente';
 
   @override
-  String get navVisitorCategories => 'Catégories de visiteurs';
+  String get navVisitorCategories => 'Catégories';
 
   @override
   String agendaTitle(String head) {
@@ -526,7 +525,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les visiteurs arrivés, dans l\'ordre où ils seront reçus.';
 
   @override
-  String get registerVisitor => 'Enregistrer un visiteur';
+  String get registerVisitor => 'Nouveau visiteur';
 
   @override
   String get waitingNow => 'En attente';
@@ -543,7 +542,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get admit => 'Faire entrer';
 
   @override
-  String get finishVisit => 'Terminer l\'audience';
+  String get finishVisit => 'Terminer';
 
   @override
   String get visitorLeft => 'Parti sans être reçu';
@@ -590,10 +589,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get later => 'Plus tard';
 
   @override
-  String get notices => 'Notifications';
+  String get notices => 'Alertes';
 
   @override
-  String get noNotices => 'Aucune notification.';
+  String get noNotices => 'Aucune alerte.';
 
   @override
   String get noticeInformVisitor => 'Pensez à prévenir le visiteur.';
@@ -761,9 +760,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count notifications non lues',
-      one: '1 notification non lue',
-      zero: 'Aucune notification non lue',
+      other: '$count alertes non lues',
+      one: '1 alerte non lue',
+      zero: 'Aucune alerte non lue',
     );
     return '$_temp0';
   }
@@ -798,7 +797,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get summonNote => 'Message (facultatif)';
 
   @override
-  String get sendSummon => 'Envoyer la convocation';
+  String get sendSummon => 'Convoquer';
 
   @override
   String get summonSent => 'Convocation envoyée.';
@@ -906,7 +905,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noMoreToday => 'Plus de rendez-vous';
 
   @override
-  String get now => 'Maintenant';
+  String get now => 'En cours';
 
   @override
   String get navMySpace => 'Mon espace';
@@ -983,13 +982,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get audienceDuration => 'Durée souhaitée';
 
   @override
-  String get preferredTimes => 'Moments qui vous conviennent';
+  String get preferredTimes => 'Moments possibles';
 
   @override
   String get addTime => 'Ajouter un moment';
 
   @override
-  String get sendRequest => 'Envoyer la demande';
+  String get sendRequest => 'Envoyer';
 
   @override
   String requestSent(String head) {
@@ -1003,7 +1002,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get audienceAccepted => 'Acceptée';
 
   @override
-  String get audienceProposed => 'Autre moment proposé';
+  String get audienceProposed => 'Autre moment';
 
   @override
   String get audienceDeclined => 'Refusée';
@@ -1027,10 +1026,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get confirmTime => 'Confirmer ce moment';
+  String get confirmTime => 'Confirmer';
 
   @override
-  String get askAnotherTime => 'Demander un autre moment';
+  String get askAnotherTime => 'Autre moment';
 
   @override
   String get cancelRequest => 'Retirer la demande';
@@ -1039,7 +1038,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accept => 'Accepter';
 
   @override
-  String get proposeTime => 'Proposer un autre moment';
+  String get proposeTime => 'Autre moment';
 
   @override
   String get decline => 'Refuser';
@@ -1112,7 +1111,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reject => 'Refuser';
 
   @override
-  String get statPendingAudiences => 'Demandes d\'audience';
+  String get statPendingAudiences => 'Audiences';
 
   @override
   String get requesterAsks => 'Demande un autre moment';
@@ -1238,7 +1237,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noInstructions => 'Aucune instruction pour le moment.';
 
   @override
-  String get acknowledge => 'Accusé de réception';
+  String get acknowledge => 'Bien reçu';
 
   @override
   String get markInProgress => 'En cours';
@@ -1367,7 +1366,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifNew => 'Nouveau';
 
   @override
-  String get markAllRead => 'Tout marquer comme lu';
+  String get markAllRead => 'Tout lu';
 
   @override
   String notifPhoto(String name) {
@@ -1586,7 +1585,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get meetingMovedAlert => 'Réunion déplacée';
 
   @override
-  String get navAudit => 'Journal d\'activité';
+  String get navAudit => 'Journal';
 
   @override
   String get auditSubtitle =>
@@ -1637,7 +1636,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get auditSearch => 'Rechercher dans le journal';
+  String get auditSearch => 'Rechercher';
 
   @override
   String get auditEmpty => 'Aucune action';
@@ -2055,10 +2054,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get briefNothingLate => 'Aucun retard, rien à rendre aujourd\'hui.';
 
   @override
-  String get briefToValidate => 'Travail rendu, à valider';
+  String get briefToValidate => 'À valider';
 
   @override
-  String get briefDecisionToAssign => 'Décision de réunion à confier';
+  String get briefDecisionToAssign => 'Décision à confier';
 
   @override
   String briefLateBy(int days) {
@@ -2188,7 +2187,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get reportButton => 'Rapport de la semaine';
+  String get reportButton => 'Rapport hebdo';
 
   @override
   String get reportReady => 'Le rapport de la semaine est prêt.';
@@ -2332,7 +2331,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get myFoldersTitle => 'Parapheurs de ma direction';
 
   @override
-  String get folderNew => 'Enregistrer un parapheur';
+  String get folderNew => 'Nouveau parapheur';
 
   @override
   String get folderEditTitle => 'Modifier le parapheur';
@@ -2791,7 +2790,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moduleCore =>
-      'Toujours actifs : agenda, salle d\'attente, convocations, annuaire, notifications et Mon espace.';
+      'Toujours actifs : agenda, salle d\'attente, convocations, annuaire, alertes et Mon espace.';
 
   @override
   String get packEssential => 'Essentiel';
@@ -2827,14 +2826,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get moduleOrgansBody => 'Fiches des organismes sous tutelle.';
 
   @override
-  String get moduleSgOffice => 'Bureau du Secrétaire général';
+  String get moduleSgOffice => 'Bureau du SG';
 
   @override
   String get moduleSgOfficeBody =>
       'Agenda, visiteurs et parapheurs propres au SG.';
 
   @override
-  String get navPerformance => 'Performance';
+  String get navPerformance => 'Bilan';
 
   @override
   String get modulePerformanceBody =>
@@ -2850,7 +2849,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfOnTime => 'Instructions à temps';
+  String get perfOnTime => 'À temps';
 
   @override
   String perfOnTimeSub(Object done, Object late) {
@@ -2858,7 +2857,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfWait => 'Attente moyenne';
+  String get perfWait => 'Attente';
 
   @override
   String perfWaitSub(Object long, Object visitors) {
@@ -2866,7 +2865,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfSummons => 'Réponse aux convocations';
+  String get perfSummons => 'Réponse';
 
   @override
   String perfSummonsSub(Object count) {
@@ -2874,7 +2873,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfRequests => 'Demandes traitées';
+  String get perfRequests => 'Demandes';
 
   @override
   String perfRequestsSub(Object answered, Object time, Object total) {
@@ -2887,7 +2886,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfSign => 'Délai de signature';
+  String get perfSign => 'Signature';
 
   @override
   String perfSignSub(Object decided, Object received) {
@@ -2895,7 +2894,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfDecisions => 'Décisions exécutées';
+  String get perfDecisions => 'Décisions';
 
   @override
   String perfDecisionsSub(Object done, Object total) {
@@ -2903,7 +2902,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get perfNoData => 'Pas encore de données';
+  String get perfNoData => 'Aucune donnée';
 
   @override
   String get perfBetter => 'Mieux qu\'avant';
@@ -3079,7 +3078,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get protocolDelete => 'Retirer du calendrier';
 
   @override
-  String get protocolSearch => 'Chercher un pays ou une fête';
+  String get protocolSearch => 'Pays ou fête';
 
   @override
   String get protocolEmpty => 'Aucune date ne correspond';
@@ -3207,7 +3206,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get wallOfficeMinister => 'Bureau du Ministre';
 
   @override
-  String get wallOfficeSg => 'Bureau du Secrétaire général';
+  String get wallOfficeSg => 'Bureau du SG';
 
   @override
   String get wallNobodyWaiting => 'Personne en attente';
@@ -3410,7 +3409,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get retry => 'Réessayer';
 
   @override
-  String get navNow => 'Maintenant';
+  String get navNow => 'En cours';
 
   @override
   String get navDecide => 'À décider';
@@ -3653,7 +3652,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'état du système et du cabinet aujourd\'hui.';
 
   @override
-  String get adminActiveAccounts => 'Comptes actifs';
+  String get adminActiveAccounts => 'Comptes';
 
   @override
   String adminPendingCodes(int count) {
@@ -3668,7 +3667,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get adminDevicesOnline => 'Appareils en ligne';
+  String get adminDevicesOnline => 'En ligne';
 
   @override
   String get adminAllOnline => 'Tous en ligne';
@@ -3679,7 +3678,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get adminModulesOn => 'Modules activés';
+  String get adminModulesOn => 'Modules';
 
   @override
   String get adminAllModules => 'Tous activés';
@@ -3696,7 +3695,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get adminLastBackup => 'Dernière sauvegarde';
+  String get adminLastBackup => 'Sauvegarde';
 
   @override
   String get adminBackupToday => 'Aujourd\'hui, réussie';
@@ -4028,7 +4027,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Touchez, parlez, touchez encore. Trois minutes au plus.';
 
   @override
-  String get voiceStop => 'Arrêter l\'enregistrement';
+  String get voiceStop => 'Arrêter';
 
   @override
   String get clearDate => 'Effacer la date';
@@ -4092,7 +4091,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get bringInCancel => 'Annuler l\'appel';
 
   @override
-  String get bringInDesk => 'Votre secrétariat';
+  String get bringInDesk => 'Secrétariat';
 
   @override
   String reminderIn(int n) {
@@ -4187,7 +4186,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get soundSilent => 'Silencieux';
 
   @override
-  String get grantsTitle => 'Autorisations';
+  String get grantsTitle => 'Droits';
 
   @override
   String grantsFor(String name) {
@@ -4411,7 +4410,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get boxNow => 'Maintenant';
+  String get boxNow => 'En cours';
 
   @override
   String get boxNowAbout =>

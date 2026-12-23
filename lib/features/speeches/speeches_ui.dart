@@ -355,19 +355,17 @@ class _UploadState extends ConsumerState<_Upload> {
         PillButton(
           label: _busy ? l.speechSending : l.send,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
+          busy: _busy,
           onPressed: f == null || _busy ? null : _send,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           NameText(e.title ?? '', maxLines: 2, style: text.titleMedium),
-          const SizedBox(height: Space.xs),
           Text(
             facts([dayAndTime(context, e.start), e.location]),
             style: text.bodySmall,
           ),
-          const SizedBox(height: Space.l),
           Semantics(
             button: true,
             child: Material(
@@ -424,7 +422,6 @@ class _UploadState extends ConsumerState<_Upload> {
             ),
           ),
           if (_busy) ...[
-            const SizedBox(height: Space.sm),
             ClipRRect(
               borderRadius: BorderRadius.circular(Radii.chip),
               child: LinearProgressIndicator(
@@ -446,7 +443,6 @@ class _UploadState extends ConsumerState<_Upload> {
                 ),
               ),
             ),
-          const SizedBox(height: Space.l),
           UrgencyChoice(
             urgent: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
@@ -508,7 +504,9 @@ class EventRow extends StatelessWidget {
     final name = NameText(
       e.title!,
       maxLines: 2,
-      style: text.titleMedium?.copyWith(height: 1.35),
+      style: text.titleMedium?.copyWith(
+        height: isPhoneWidth(context) ? 1.304 : 1.35,
+      ),
     );
     final place = e.location == null
         ? null
@@ -538,7 +536,10 @@ class EventRow extends StatelessWidget {
                           padding: EdgeInsetsDirectional.only(end: 9),
                         ),
                         Expanded(child: Text(length, style: text.bodySmall)),
-                        caret,
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: caret,
+                        ),
                       ],
                     ),
                     const Padding(padding: EdgeInsets.only(top: 6)),
@@ -711,15 +712,13 @@ class _EventSheet extends ConsumerWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           Wrap(
             spacing: Space.s,
             runSpacing: Space.xs,
             children: [EventKindPill(e.kind), if (e.urgent) const UrgentPill()],
           ),
-          const SizedBox(height: Space.m),
           DetailBox(
             rows: [
               DetailFact(

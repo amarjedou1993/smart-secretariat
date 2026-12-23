@@ -12,7 +12,6 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/split.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -84,6 +83,7 @@ class AudiencesScreen extends ConsumerWidget {
                       const SkeletonList(count: 3, height: 168)
                     else if (pending.isEmpty)
                       EmptyState(
+                        bare: true,
                         icon: AppIcons.handWaving,
                         message: l.noPendingAudiences,
                       ),
@@ -91,15 +91,12 @@ class AudiencesScreen extends ConsumerWidget {
                       gap: 14,
                       children: [
                         for (var i = 0; i < pending.length; i++)
-                          Reveal(
+                          SplitSelectable(
                             key: ValueKey(pending[i].id),
-                            index: i,
-                            child: SplitSelectable(
-                              id: pending[i].id,
-                              child: AudienceCard(
-                                request: pending[i],
-                                decider: true,
-                              ),
+                            id: pending[i].id,
+                            child: AudienceCard(
+                              request: pending[i],
+                              decider: true,
                             ),
                           ),
                       ],

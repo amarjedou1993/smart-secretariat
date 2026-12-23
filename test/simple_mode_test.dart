@@ -42,7 +42,7 @@ void main() {
     tester,
   ) async {
     final c = await _pump(tester, const Size(390, 844));
-    for (final tab in ['Maintenant', 'À décider', 'Appels', 'Menu']) {
+    for (final tab in ['En cours', 'À décider', 'Appels', 'Menu']) {
       expect(findText(tab), findsWidgets, reason: tab);
     }
     // The secretariat's pages are not in his way.

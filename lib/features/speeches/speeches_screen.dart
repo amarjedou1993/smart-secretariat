@@ -8,7 +8,6 @@ import '../../core/office_text.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart' show Reveal;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -47,7 +46,7 @@ class _Column extends StatelessWidget {
                   padding: EdgeInsets.only(
                     top: i == 0 ? 0 : sectionGap(context),
                   ),
-                  child: Reveal(index: i, child: c),
+                  child: c,
                 ),
             ],
           ),
@@ -306,7 +305,11 @@ class _ProgrammeScreenState extends ConsumerState<ProgrammeScreen> {
           else if (async != null && !async.hasValue)
             const SkeletonList(count: 4, height: 96)
           else if (events.isEmpty)
-            EmptyState(icon: AppIcons.calendarBlank, message: l.programmeEmpty)
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.calendarBlank,
+              message: l.programmeEmpty,
+            )
           else
             BoxSection(
               heading: SectionHeading(

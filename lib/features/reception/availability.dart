@@ -39,7 +39,7 @@ class MinisterAvailability extends ConsumerWidget {
     final color = available ? availableColor : unavailableColor;
     final label = available ? l.ministerAvailable : l.ministerUnavailable;
     final top = head && !canSwitch;
-    final h = top
+    final h = top || (head && canSwitch)
         ? 40.0
         : large || canSwitch
         ? 44.0
@@ -55,12 +55,12 @@ class MinisterAvailability extends ConsumerWidget {
 
     final pill = AnimatedContainer(
       duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       height: h,
       padding: EdgeInsetsDirectional.only(
         start: large ? Space.s : 5,
         end: canSwitch
-            ? (isPhoneWidth(context) ? 5 : 12)
+            ? (head && isPhoneWidth(context) ? 5 : 14)
             : top
             ? 18
             : 14,
@@ -133,7 +133,14 @@ class MinisterAvailability extends ConsumerWidget {
             // The pill stays slim; its tap area is a full thumb high.
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
-              child: Align(widthFactor: 1, heightFactor: 1, child: pill),
+              child: Align(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Padding(
+                  padding: EdgeInsets.only(top: head ? 2 : 0),
+                  child: pill,
+                ),
+              ),
             ),
           ),
         ),

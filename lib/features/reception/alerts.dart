@@ -1155,16 +1155,16 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
             child: SafeArea(
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
-                  16,
-                  16,
-                  phone ? 16 : 20,
+                  phone ? 12 : 16,
+                  phone ? 10 : 16,
+                  phone ? 12 : 20,
                   16,
                 ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: (MediaQuery.sizeOf(context).width - 32).clamp(
+                    maxWidth: (MediaQuery.sizeOf(context).width - 24).clamp(
                       200,
-                      400,
+                      phone ? 700 : 400,
                     ),
                   ),
                   child: Material(
@@ -1498,7 +1498,7 @@ class _AlertStageState extends State<AlertStage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final color = widget.color;
-    final curve = CurvedAnimation(parent: _enter, curve: Curves.easeOutCubic);
+    final curve = CurvedAnimation(parent: _enter, curve: Motion.out);
     // A phone on its side: who on one half, the answers on the other.
     final low = isLowScreen(context);
 

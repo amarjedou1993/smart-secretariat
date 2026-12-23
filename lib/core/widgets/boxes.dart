@@ -1,14 +1,23 @@
-import 'split.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart'
-    show BoxHitTestResult, BoxParentData, RenderShiftedBox;
+    show
+        BoxHitTestResult,
+        BoxParentData,
+        ContainerBoxParentData,
+        ContainerRenderObjectMixin,
+        RenderBoxContainerDefaultsMixin,
+        RenderShiftedBox,
+        ViewportOffset;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
+import 'split.dart';
 import 'modal.dart' show isPhoneWidth;
-import 'ui.dart' show LinkButton;
+import 'ui.dart' show ChipLines, Choice, LinkButton;
 
 export '../theme/scheme.dart' show BoxTone;
 
@@ -48,7 +57,9 @@ TextStyle? boxTitleStyle(BuildContext context) {
   return Theme.of(context).textTheme.titleLarge?.copyWith(
     fontSize: wide ? 21 : 18,
     fontWeight: FontWeight.w700,
-    letterSpacing: Directionality.of(context) == TextDirection.rtl ? null : -.3,
+    letterSpacing: Directionality.of(context) == TextDirection.rtl
+        ? null
+        : (wide ? -.42 : -.34),
   );
 }
 
@@ -105,8 +116,8 @@ class Hairline extends StatelessWidget {
     super.key,
     required this.child,
     this.shown = true,
-    this.indent = Space.m,
-    this.endIndent = Space.m,
+    this.indent = 17,
+    this.endIndent = 17,
   });
   final Widget child;
 
@@ -335,8 +346,8 @@ class ToneIcon extends StatelessWidget {
     height: size,
     decoration: ShapeDecoration(
       color: tone.fill,
-      shape: RoundedSuperellipseBorder(
-        borderRadius: BorderRadius.circular(size * .34),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(size * .32),
       ),
     ),
     child: Icon(icon, size: size * .6, color: BoxTone.onFill),
@@ -402,7 +413,7 @@ class ToneTitle extends StatelessWidget {
               height: small ? 1.3 : 1.25,
               letterSpacing: Directionality.of(context) == TextDirection.rtl
                   ? 0
-                  : -.3,
+                  : -.022 * (size ?? boxTitleSize(context, small: small)),
               fontWeight: FontWeight.w700,
               color: tone.ink,
             ),
@@ -624,7 +635,7 @@ class GroupTitle extends StatelessWidget {
                 height: 1.25,
                 letterSpacing: Directionality.of(context) == TextDirection.rtl
                     ? 0
-                    : -.3,
+                    : -.022 * boxTitleSize(context),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -712,6 +723,7 @@ class ToneTile extends StatelessWidget {
               ? 34
               : 38,
           height: 1.1,
+          letterSpacing: isPhoneWidth(context) ? -.8 : null,
           fontWeight: FontWeight.w700,
           fontFeatures: const [FontFeature.tabularFigures()],
           color: Palette.text,
@@ -721,6 +733,7 @@ class ToneTile extends StatelessWidget {
             TextSpan(
               text: ' $unit',
               style: text.bodyMedium?.copyWith(
+                fontSize: isPhoneWidth(context) ? 13 : null,
                 fontWeight: FontWeight.w600,
                 color: Palette.muted,
               ),
@@ -776,7 +789,15 @@ class ToneTile extends StatelessWidget {
               small: true,
               iconSize: isPhoneWidth(context) ? 24 : 28,
             ),
-            SizedBox(height: isPhoneWidth(context) ? 12 : 8),
+            Padding(
+              padding: EdgeInsets.only(
+                top: !isPhoneWidth(context)
+                    ? 8
+                    : side == null
+                    ? 12
+                    : 13,
+              ),
+            ),
           ],
           if (narrow)
             const SizedBox.shrink()
@@ -785,9 +806,10 @@ class ToneTile extends StatelessWidget {
             ?detail,
           ] else
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 side!,
-                const SizedBox(width: Space.sm),
+                const SizedBox(width: Space.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1011,6 +1033,44 @@ class _SideRoom extends CustomClipper<Rect> {
   bool shouldReclip(_SideRoom oldClipper) => false;
 }
 
+/// What a page shows of its list. Its first picture draws only what is on
+/// the screen, so a page answers the finger at once; what lies just below
+/// is made ready right after.
+class _PageViewport extends StatefulWidget {
+  const _PageViewport({
+    required this.offset,
+    required this.axisDirection,
+    required this.slivers,
+  });
+  final ViewportOffset offset;
+  final AxisDirection axisDirection;
+  final List<Widget> slivers;
+
+  @override
+  State<_PageViewport> createState() => _PageViewportState();
+}
+
+class _PageViewportState extends State<_PageViewport> {
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _open = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Viewport(
+    offset: widget.offset,
+    axisDirection: widget.axisDirection,
+    slivers: widget.slivers,
+    clipBehavior: Clip.none,
+    scrollCacheExtent: ScrollCacheExtent.pixels(_open ? 400 : 0),
+  );
+}
+
 /// The scrolling list of a page: a [ListView] that keeps its boxes' shadows
 /// whole at the sides.
 class PageListView extends ListView {
@@ -1026,6 +1086,20 @@ class PageListView extends ListView {
   }) : super.separated(clipBehavior: Clip.none);
 
   @override
+  Widget buildViewport(
+    BuildContext context,
+    ViewportOffset offset,
+    AxisDirection axisDirection,
+    List<Widget> slivers,
+  ) => shrinkWrap
+      ? super.buildViewport(context, offset, axisDirection, slivers)
+      : _PageViewport(
+          offset: offset,
+          axisDirection: axisDirection,
+          slivers: slivers,
+        );
+
+  @override
   Widget build(BuildContext context) =>
       ClipRect(clipper: const _SideRoom(), child: super.build(context));
 }
@@ -1034,6 +1108,20 @@ class PageListView extends ListView {
 class PageScrollView extends CustomScrollView {
   const PageScrollView({super.key, super.slivers})
     : super(clipBehavior: Clip.none);
+
+  @override
+  Widget buildViewport(
+    BuildContext context,
+    ViewportOffset offset,
+    AxisDirection axisDirection,
+    List<Widget> slivers,
+  ) => shrinkWrap
+      ? super.buildViewport(context, offset, axisDirection, slivers)
+      : _PageViewport(
+          offset: offset,
+          axisDirection: axisDirection,
+          slivers: slivers,
+        );
 
   @override
   Widget build(BuildContext context) =>
@@ -1055,6 +1143,7 @@ class FieldGroup extends StatelessWidget {
       child: Theme(
         data: theme.copyWith(
           inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+            contentPadding: const EdgeInsets.fromLTRB(13, 9, 13, 10),
             // The field one writes in is a shade darker than its neighbours.
             fillColor: WidgetStateColor.resolveWith(
               (s) => s.contains(WidgetState.focused)
@@ -1077,8 +1166,8 @@ class FieldGroup extends StatelessWidget {
                   height: 1,
                   thickness: 1,
                   color: Palette.line,
-                  indent: Space.m, // where the fields' text starts
-                  endIndent: Space.m,
+                  indent: 17, // where the fields' text starts
+                  endIndent: 17,
                 ),
               c,
             ],
@@ -1087,6 +1176,140 @@ class FieldGroup extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The blocks of a form, one rhythm in every window: 20 between two blocks,
+/// a heading or a [Near] close to what it belongs to. A block that shows
+/// nothing for now takes no room.
+class FormStack extends MultiChildRenderObjectWidget {
+  FormStack({super.key, required super.children})
+    : _gaps = [
+        for (final (i, c) in children.indexed)
+          (i > 0 && children[i - 1] is FormLabel
+                  ? 10.0
+                  : c is Near
+                  ? 8.0
+                  : 20.0) -
+              (_chips(c) ? 4 : 0) -
+              (i > 0 && _chips(children[i - 1]) ? 4 : 0),
+      ];
+
+  /// Chips have 4 px of tap area over and under what one sees.
+  static bool _chips(Widget w) => switch (w) {
+    Near(:final child) => _chips(child),
+    Wrap(:final children) => children.any((c) => c is Choice),
+    ChipLines(:final children) => children.any((c) => c is Choice),
+    Bleed(:final child?) => _chips(child),
+    _ => false,
+  };
+
+  final List<double> _gaps;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _FormStackBox(_gaps);
+
+  @override
+  void updateRenderObject(BuildContext context, _FormStackBox renderObject) =>
+      renderObject.gaps = _gaps;
+}
+
+/// A block of a [FormStack] that goes with the one above it.
+class Near extends StatelessWidget {
+  const Near({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+class _FormStackData extends ContainerBoxParentData<RenderBox> {}
+
+class _FormStackBox extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FormStackData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FormStackData> {
+  _FormStackBox(this._gaps);
+
+  List<double> _gaps;
+  set gaps(List<double> v) {
+    if (listEquals(v, _gaps)) return;
+    _gaps = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FormStackData) {
+      child.parentData = _FormStackData();
+    }
+  }
+
+  double _run(
+    double Function(RenderBox child) height, [
+    void Function(RenderBox child, double y)? place,
+  ]) {
+    var y = 0.0;
+    var i = 0;
+    for (var c = firstChild; c != null; c = childAfter(c), i++) {
+      final h = height(c);
+      if (h > 0 && y > 0) y += _gaps[i];
+      place?.call(c, y);
+      y += h;
+    }
+    return y;
+  }
+
+  @override
+  void performLayout() {
+    final w = constraints.maxWidth;
+    final inner = BoxConstraints.tightFor(width: w);
+    final h = _run((c) {
+      c.layout(inner, parentUsesSize: true);
+      return c.size.height;
+    }, (c, y) => (c.parentData! as _FormStackData).offset = Offset(0, y));
+    size = constraints.constrain(Size(w, h));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final w = constraints.maxWidth;
+    final inner = BoxConstraints.tightFor(width: w);
+    return constraints.constrain(
+      Size(w, _run((c) => c.getDryLayout(inner).height)),
+    );
+  }
+
+  double _widest(double Function(RenderBox c) of) {
+    var w = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      w = math.max(w, of(c));
+    }
+    return w;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _widest((c) => c.getMinIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _widest((c) => c.getMaxIntrinsicWidth(double.infinity));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _run((c) => c.getMinIntrinsicHeight(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _run((c) => c.getMaxIntrinsicHeight(width));
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// A switch of a form in its own white box, as in Apple's Settings.
@@ -1114,10 +1337,7 @@ class SwitchBox extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: SwitchRow(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
-            vertical: Space.sm,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
           value: value,
           onChanged: onChanged,
           secondary: icon == null ? null : Icon(icon, color: Palette.text),
@@ -1127,7 +1347,7 @@ class SwitchBox extends StatelessWidget {
           ),
           subtitle: subtitle == null
               ? null
-              : Text(subtitle!, style: text.bodySmall),
+              : Text(subtitle!, style: text.bodySmall?.copyWith(height: 1.67)),
         ),
       ),
     );
@@ -1204,7 +1424,7 @@ class AppSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final time = still ? Duration.zero : const Duration(milliseconds: 240);
+    final time = still ? Duration.zero : const Duration(milliseconds: 280);
     return Opacity(
       opacity: enabled ? 1 : .45,
       child: AnimatedContainer(
@@ -1218,7 +1438,7 @@ class AppSwitch extends StatelessWidget {
         ),
         child: AnimatedAlign(
           duration: time,
-          curve: Curves.easeOutCubic,
+          curve: Motion.glide,
           alignment: value
               ? AlignmentDirectional.centerEnd
               : AlignmentDirectional.centerStart,
@@ -1329,22 +1549,25 @@ class ActionRow extends StatelessWidget {
 
 /// A date or a time one can change, in its grey pill (Apple's Calendar).
 class ValuePill extends StatelessWidget {
-  const ValuePill(this.value, {super.key});
+  const ValuePill(this.value, {super.key, this.color});
   final String value;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 36,
+    height: 32,
     alignment: Alignment.center,
-    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+    padding: const EdgeInsets.symmetric(horizontal: 11),
     decoration: BoxDecoration(
-      color: Palette.fill,
-      borderRadius: BorderRadius.circular(Radii.chip),
+      color: Palette.innerHigh,
+      borderRadius: BorderRadius.circular(99),
     ),
     child: Text(
       value,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w500,
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+        color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     ),
@@ -1354,13 +1577,14 @@ class ValuePill extends StatelessWidget {
 /// The name over a field or a row of choices of a form, set in like the
 /// words inside the box below it.
 class FormLabel extends StatelessWidget {
-  const FormLabel(this.label, {super.key});
+  const FormLabel(this.label, {super.key, this.count});
   final String label;
+  final int? count;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: Space.m),
-    child: BoxLabel(label),
+    child: BoxLabel(label, count: count),
   );
 }
 

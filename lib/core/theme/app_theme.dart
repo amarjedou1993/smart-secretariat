@@ -94,35 +94,35 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       height: 1.25,
       spacing: isArabic ? null : -.2,
     ),
-    // Tracking tightens as text grows, as in Apple's type tables; without
-    // these, Material adds its own looser tracking.
+    // One tracking for all running text, as the web page has; without it,
+    // Material adds its own looser one.
     titleMedium: t(
       body,
       16,
       FontWeight.w600,
       height: line,
-      spacing: isArabic ? 0 : -.3,
+      spacing: isArabic ? 0 : -.24,
     ),
     titleSmall: t(
       body,
       14,
       FontWeight.w500,
       height: line,
-      spacing: isArabic ? 0 : -.2,
+      spacing: isArabic ? 0 : -.24,
     ),
     bodyLarge: t(
       body,
       16,
       FontWeight.w400,
       height: line,
-      spacing: isArabic ? 0 : -.3,
+      spacing: isArabic ? 0 : -.24,
     ),
     bodyMedium: t(
       body,
       14,
       FontWeight.w400,
       height: line,
-      spacing: isArabic ? 0 : -.2,
+      spacing: isArabic ? 0 : -.24,
     ),
     bodySmall: t(
       body,
@@ -130,10 +130,10 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       FontWeight.w400,
       height: line,
       color: Palette.muted,
-      spacing: isArabic ? 0 : -.18,
+      spacing: isArabic ? 0 : -.24,
     ),
-    labelLarge: t(body, 15, FontWeight.w600, spacing: isArabic ? 0 : -.25),
-    labelMedium: t(body, 13, FontWeight.w500, spacing: isArabic ? 0 : -.18),
+    labelLarge: t(body, 15, FontWeight.w600, spacing: isArabic ? 0 : -.24),
+    labelMedium: t(body, 13, FontWeight.w500, spacing: isArabic ? 0 : -.24),
     labelSmall: t(
       body,
       11,
@@ -198,7 +198,7 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       fillColor: Palette.card,
       hoverColor: Palette.inner.withValues(alpha: .5),
       isDense: false,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      contentPadding: const EdgeInsets.fromLTRB(13, 10, 13, 12.5),
       labelStyle: textTheme.bodyLarge?.copyWith(
         fontSize: 15,
         fontWeight: FontWeight.w500,
@@ -208,6 +208,8 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
       floatingLabelStyle: WidgetStateTextStyle.resolveWith(
         (s) => textTheme.bodyLarge!.copyWith(
           fontSize: 18,
+          // Room between the name of a field and what is written in it.
+          height: textTheme.bodyLarge!.height! + .59,
           fontWeight: FontWeight.w500,
           color: s.contains(WidgetState.error)
               ? Palette.urgent
@@ -517,28 +519,41 @@ ThemeData phoneTheme(ThemeData base) {
   final latin = t.bodyMedium?.fontFamily == Fonts.sans;
   final title = latin ? Fonts.title : null;
   final body = latin ? Fonts.sans : null;
+  final tight = latin ? -.22 : null;
   return base.copyWith(
     textTheme: t.copyWith(
       displaySmall: t.displaySmall?.copyWith(fontSize: 26, fontFamily: title),
       headlineMedium: t.headlineMedium?.copyWith(
         fontSize: 24,
         fontFamily: title,
+        letterSpacing: latin ? -.42 : null,
       ),
-      headlineSmall: t.headlineSmall?.copyWith(fontSize: 18, fontFamily: body),
-      titleLarge: t.titleLarge?.copyWith(fontSize: 15, fontFamily: body),
-      titleMedium: t.titleMedium?.copyWith(fontSize: 15),
-      titleSmall: t.titleSmall?.copyWith(fontSize: 13),
-      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15),
-      labelLarge: t.labelLarge?.copyWith(fontSize: 14),
+      headlineSmall: t.headlineSmall?.copyWith(
+        fontSize: 18,
+        fontFamily: body,
+        letterSpacing: latin ? -.33 : null,
+      ),
+      titleLarge: t.titleLarge?.copyWith(
+        fontSize: 15,
+        fontFamily: body,
+        letterSpacing: latin ? -.28 : null,
+      ),
+      titleMedium: t.titleMedium?.copyWith(fontSize: 15, letterSpacing: tight),
+      titleSmall: t.titleSmall?.copyWith(fontSize: 13, letterSpacing: tight),
+      bodyLarge: t.bodyLarge?.copyWith(fontSize: 15, letterSpacing: tight),
+      bodyMedium: t.bodyMedium?.copyWith(letterSpacing: tight),
+      bodySmall: t.bodySmall?.copyWith(letterSpacing: tight),
+      labelLarge: t.labelLarge?.copyWith(fontSize: 14, letterSpacing: tight),
+      labelMedium: t.labelMedium?.copyWith(letterSpacing: tight),
     ),
   );
 }
 
 /// Letters on a phone. One size suits 393 points, so a narrower screen
 /// takes up to 8 % off, never going under 11. The person's own text size
-/// counts from a real step up: phones often come set 10 to 15 % larger,
-/// which only wraps titles; from there it grows to reach the full setting
-/// at 1.3, and follows it exactly beyond.
+/// counts from a real step up: phones often come set 10 to 20 % larger,
+/// which only wraps titles and which no browser follows; from there it grows
+/// to reach the full setting at 1.3, and follows it exactly beyond.
 class PhoneTextScaler extends TextScaler {
   const PhoneTextScaler(this.user, this.factor);
   final TextScaler user;
@@ -549,9 +564,9 @@ class PhoneTextScaler extends TextScaler {
 
   static double _step(double asked) => asked <= 1 || asked >= 1.3
       ? asked
-      : asked <= 1.15
+      : asked <= 1.2
       ? 1
-      : 1 + (asked - 1.15) * 2;
+      : 1 + (asked - 1.2) * 3;
 
   @override
   double scale(double fontSize) {

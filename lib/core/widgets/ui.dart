@@ -96,10 +96,18 @@ class PillButton extends StatefulWidget {
     this.height = 52,
     this.expand = false,
     this.icon,
+    this.busy = false,
+    this.fontSize,
   });
 
+  /// Letters of another size than usual.
+  final double? fontSize;
   final String label;
   final VoidCallback? onPressed;
+
+  /// At work on the last tap: it keeps its colours, a small wheel turns in
+  /// place of its icon, and no tap counts until it is done.
+  final bool busy;
   final PillKind kind;
   final double height;
   final bool expand;
@@ -137,11 +145,11 @@ class _PillButtonState extends State<PillButton> {
   }
 
   String get label => widget.label;
-  VoidCallback? get onPressed => widget.onPressed;
+  VoidCallback? get onPressed => widget.busy ? null : widget.onPressed;
   PillKind get kind => widget.kind;
   double get height => widget.height;
   bool get expand => widget.expand;
-  Widget? get icon => widget.icon;
+  bool get busy => widget.busy;
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +173,11 @@ class _PillButtonState extends State<PillButton> {
       PillKind.danger => (Palette.urgentSoft, Palette.urgent),
       PillKind.soft => (Palette.innerHigh, Palette.text),
     };
+    final icon = busy ? ButtonWheel(color: fg) : widget.icon;
     final style = ButtonStyle(
+      // Background and letters change together: fading apart, they left dark
+      // letters on the blue for a moment.
+      animationDuration: Duration.zero,
       minimumSize: WidgetStatePropertyAll(
         Size(expand ? double.infinity : kMinTouch, height),
       ),
@@ -173,7 +185,7 @@ class _PillButtonState extends State<PillButton> {
         EdgeInsets.symmetric(horizontal: 22),
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled)
+        (s) => s.contains(WidgetState.disabled) && !busy
             ? (kind == PillKind.gold
                   ? Palette.innerHigh
                   : bg.withValues(alpha: bg.a * .4))
@@ -182,7 +194,7 @@ class _PillButtonState extends State<PillButton> {
                   : bg),
       ),
       foregroundColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.disabled) ? Palette.muted : fg,
+        (s) => s.contains(WidgetState.disabled) && !busy ? Palette.muted : fg,
       ),
       overlayColor: WidgetStatePropertyAll(fg.withValues(alpha: .08)),
       // Rounded rectangles (Apple / Airbnb), not pills.
@@ -194,8 +206,9 @@ class _PillButtonState extends State<PillButton> {
         ),
       ),
       textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.labelLarge
-            ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : 15),
+        Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: widget.fontSize ?? (isPhoneWidth(context) ? 14 : 15),
+        ),
       ),
       elevation: const WidgetStatePropertyAll(0),
     );
@@ -215,7 +228,7 @@ class _PillButtonState extends State<PillButton> {
                 // 18 in every button, whatever the page asked for.
                 switch (icon) {
                   Icon(:final icon?) => Icon(icon, size: 18),
-                  final other => other!,
+                  final other => other,
                 },
                 const SizedBox(width: 8),
                 Text(label, maxLines: 1, softWrap: false),
@@ -235,14 +248,14 @@ class _PillButtonState extends State<PillButton> {
     return AnimatedScale(
       scale: down && !still ? .98 : 1,
       duration: still ? Duration.zero : const Duration(milliseconds: 120),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       child: AnimatedSlide(
         offset: Offset(0, hover && !down && !still ? -1 / height : 0),
         duration: still ? Duration.zero : t,
-        curve: Curves.easeOutCubic,
+        curve: Motion.out,
         child: AnimatedContainer(
           duration: still ? Duration.zero : t,
-          curve: Curves.easeOutCubic,
+          curve: Motion.out,
           decoration: BoxDecoration(borderRadius: radius),
           child: TextButton(
             onPressed: onPressed,
@@ -254,6 +267,23 @@ class _PillButtonState extends State<PillButton> {
       ),
     );
   }
+}
+
+/// The small wheel of a button at work, in the colour of its letters.
+class ButtonWheel extends StatelessWidget {
+  const ButtonWheel({super.key, required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 18,
+    child: Center(
+      child: SizedBox.square(
+        dimension: 16,
+        child: CircularProgressIndicator(strokeWidth: 2, color: color),
+      ),
+    ),
+  );
 }
 
 /// The card of the design: a raised tonal surface with a soft shadow and a
@@ -931,7 +961,10 @@ class SkeletonList extends StatelessWidget {
 /// A sideways row (filter chips) that fades out at the edge where more
 /// content waits, so nothing looks cut off.
 class FadingRow extends StatefulWidget {
-  const FadingRow({super.key, required this.children});
+  const FadingRow({super.key, required this.children, this.edge});
+
+  /// Runs to the edge of the screen, over this margin, and fades nowhere.
+  final double? edge;
   final List<Widget> children;
 
   @override
@@ -955,7 +988,7 @@ class _FadingRowState extends State<FadingRow> {
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
     );
   }
 
@@ -991,6 +1024,30 @@ class _FadingRowState extends State<FadingRow> {
     // In RTL the scroll start is on the right.
     final left = rtl ? _end : _start;
     final right = rtl ? _start : _end;
+    final row = SingleChildScrollView(
+      controller: _controller,
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: widget.edge ?? 0),
+      child: Row(
+        children: [
+          for (final c in widget.children)
+            Builder(
+              builder: (chip) => Listener(
+                onPointerDown: (e) => _down = e.position,
+                onPointerUp: (e) {
+                  // A tap, not the end of a swipe.
+                  if ((e.position - _down).distance < kTouchSlop) {
+                    _centre(chip);
+                  }
+                },
+                child: c,
+              ),
+            ),
+        ],
+      ),
+    );
+    final edge = widget.edge;
+    if (edge != null) return Bleed(start: edge, end: edge, child: row);
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (_) {
         _update();
@@ -1007,27 +1064,7 @@ class _FadingRowState extends State<FadingRow> {
           ],
           stops: const [0, .06, .94, 1],
         ).createShader(rect),
-        child: SingleChildScrollView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final c in widget.children)
-                Builder(
-                  builder: (chip) => Listener(
-                    onPointerDown: (e) => _down = e.position,
-                    onPointerUp: (e) {
-                      // A tap, not the end of a swipe.
-                      if ((e.position - _down).distance < kTouchSlop) {
-                        _centre(chip);
-                      }
-                    },
-                    child: c,
-                  ),
-                ),
-            ],
-          ),
-        ),
+        child: row,
       ),
     );
   }
@@ -1083,7 +1120,7 @@ class _LinkButtonState extends State<LinkButton> {
           Flexible(
             child: AnimatedDefaultTextStyle(
               duration: still ? Duration.zero : t,
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               style: style!.copyWith(
                 decoration: TextDecoration.underline,
                 decorationThickness: 1.5,
@@ -1097,10 +1134,10 @@ class _LinkButtonState extends State<LinkButton> {
             ),
           ),
           if (widget.icon == null) ...[
-            const SizedBox(width: Space.xs),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
             AnimatedSlide(
               duration: still ? Duration.zero : t,
-              curve: Curves.easeOutCubic,
+              curve: Motion.out,
               offset: Offset(_hover ? (rtl ? -.2 : .2) : 0, 0),
               child: Icon(
                 rtl ? AppIcons.caretLeft : AppIcons.caretRight,
@@ -1122,6 +1159,7 @@ class CapsuleButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.busy = false,
     this.kind = PillKind.soft,
     this.tall = false,
   });
@@ -1130,13 +1168,17 @@ class CapsuleButton extends StatelessWidget {
   factory CapsuleButton.of(PillButton b) => CapsuleButton(
     tall: true,
     label: b.label,
-    onPressed: b.onPressed,
+    onPressed: b.busy ? null : b.onPressed,
+    busy: b.busy,
     icon: b.kind == PillKind.gold ? b.icon : null,
     kind: b.kind,
   );
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// At work: its colours stay, a small wheel in place of its icon.
+  final bool busy;
   final Widget? icon;
   final PillKind kind;
 
@@ -1157,6 +1199,13 @@ class CapsuleButton extends StatelessWidget {
         PillKind.soft => Palette.text,
         _ => Palette.link,
       },
+      disabledBackgroundColor: busy && kind == PillKind.gold
+          ? Palette.ink
+          : Palette.innerHigh,
+      disabledForegroundColor: busy && kind == PillKind.gold
+          ? Palette.onInk
+          : Palette.muted,
+      animationDuration: Duration.zero,
       elevation: 0,
       minimumSize: Size(0, tall ? 38 : 36),
       padding: EdgeInsets.symmetric(horizontal: tall ? 18 : Space.m),
@@ -1173,7 +1222,15 @@ class CapsuleButton extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[icon!, const SizedBox(width: Space.s)],
+        if (busy) ...[
+          ButtonWheel(
+            color: kind == PillKind.gold ? Palette.onInk : Palette.link,
+          ),
+          const SizedBox(width: Space.s),
+        ] else if (icon != null) ...[
+          icon!,
+          const SizedBox(width: Space.s),
+        ],
         Flexible(child: Text(label)),
       ],
     ),
@@ -1253,7 +1310,11 @@ class Choice extends StatelessWidget {
     this.error = false,
     this.backgroundColor,
     this.slim = false,
+    this.section = false,
   });
+
+  /// A section of the page: a bigger icon, blue until it is chosen.
+  final bool section;
 
   /// 34 high with wider sides, for the few choices of a page's top.
   final bool slim;
@@ -1281,6 +1342,7 @@ class Choice extends StatelessWidget {
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
       labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
         fontSize: 14,
+        fontWeight: section ? FontWeight.w500 : null,
         height: 1.15,
         letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
             ? 0
@@ -1292,7 +1354,11 @@ class Choice extends StatelessWidget {
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 15, color: fg),
+                Icon(
+                  icon,
+                  size: section ? 18 : 15,
+                  color: section && !selected ? Palette.link : fg,
+                ),
                 const Padding(padding: EdgeInsets.only(left: 7)),
                 Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
               ],
@@ -1336,6 +1402,7 @@ class StackedButtons extends StatelessWidget {
         PillButton(
           label: b.label,
           onPressed: b.onPressed,
+          busy: b.busy,
           kind: b.kind,
           icon: b.icon,
           height: height,

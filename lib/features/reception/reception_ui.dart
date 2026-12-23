@@ -218,6 +218,7 @@ class EmptyState extends StatelessWidget {
     this.onAction,
     this.roomy = false,
     this.bare = false,
+    this.deep = false,
   });
   final IconData icon;
   final String message;
@@ -227,6 +228,9 @@ class EmptyState extends StatelessWidget {
 
   /// On a window, without a white box of its own.
   final bool bare;
+
+  /// A little more air under the words, on a phone.
+  final bool deep;
 
   /// One optional way out, e.g. « Réessayer ».
   final String? action;
@@ -242,7 +246,7 @@ class EmptyState extends StatelessWidget {
       padding: !roomy
           ? const EdgeInsets.fromLTRB(20, 34, 20, 38)
           : isPhoneWidth(context)
-          ? const EdgeInsets.fromLTRB(20, 43, 20, 47)
+          ? EdgeInsets.fromLTRB(20, 43, 20, deep ? 47 : 44.5)
           : const EdgeInsets.fromLTRB(20, 47, 20, 51),
       // Inside a box: no second frame.
       decoration: bare ? null : cardDecoration(context),

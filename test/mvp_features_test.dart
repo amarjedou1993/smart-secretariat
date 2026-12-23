@@ -541,7 +541,7 @@ void main() {
   });
 
   testWidgets('news on a narrow phone, in large letters: the sounds and '
-      '« Tout marquer comme lu » both fit', (tester) async {
+      '« Tout lu » both fit', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final app = await _open(tester, 'minister', size: const Size(360, 740));
@@ -561,7 +561,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(findText('Sons des alertes'), findsOneWidget);
-    expect(findText('Tout marquer comme lu'), findsOneWidget);
+    expect(findText('Tout lu'), findsOneWidget);
   });
 
   testWidgets('the super-admin entrusts speeches to a named person', (

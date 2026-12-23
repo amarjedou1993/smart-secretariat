@@ -76,6 +76,7 @@ class _GrantsDialogState extends ConsumerState<_GrantsDialog> {
         ),
         PillButton(
           label: l.save,
+          busy: _busy,
           onPressed: _busy || _edited == null ? null : save,
         ),
       ],

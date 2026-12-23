@@ -1,3 +1,5 @@
+export 'motion.dart';
+
 import 'package:flutter/widgets.dart';
 
 import 'scheme.dart';
@@ -90,7 +92,7 @@ abstract final class Palette {
   static Color get onInk => lookBlue ? const Color(0xFFFFFFFF) : _s.onInk;
 
   /// Apple's soft second button: a wash of the blue under blue words.
-  static Color get tintSoft => soft(gold, _s.isDark ? .22 : .10);
+  static Color get tintSoft => soft(gold, _s.isDark ? .22 : .114);
   static Color get accent => _s.accent;
   static Color get accentSoft => _s.accentSoft;
   static Color get urgent => _s.urgent;

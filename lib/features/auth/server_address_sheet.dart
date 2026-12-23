@@ -76,6 +76,7 @@ class _DialogState extends ConsumerState<_ServerAddressDialog> {
         ),
         PillButton(
           label: _address.text.trim().isEmpty ? l.save : l.serverConnect,
+          busy: _busy,
           onPressed: _busy ? null : _connect,
         ),
       ],

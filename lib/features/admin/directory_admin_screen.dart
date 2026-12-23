@@ -181,7 +181,11 @@ class _People extends ConsumerWidget {
         icon: AppIconsFill.usersThree,
       ),
       child: people.isEmpty
-          ? EmptyState(icon: AppIcons.usersThree, message: l.noResults)
+          ? EmptyState(
+              roomy: true,
+              icon: AppIcons.usersThree,
+              message: l.noResults,
+            )
           : ShowMore<Person>(
               key: ValueKey(query),
               items: people,
@@ -193,9 +197,9 @@ class _People extends ConsumerWidget {
                   child: Opacity(
                     opacity: p.active ? 1 : .55,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Space.m,
-                        vertical: Space.sm,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: wide ? Space.m : 13,
+                        vertical: wide ? Space.sm : 11,
                       ),
                       child: Row(
                         children: [
@@ -220,7 +224,7 @@ class _People extends ConsumerWidget {
                                   ar ? p.titleAr : p.titleFr,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall,
+                                  style: text.bodySmall?.copyWith(height: 1.4),
                                 ),
                               ],
                             ),
@@ -246,11 +250,14 @@ class _People extends ConsumerWidget {
                               ),
                             ],
                           ],
-                          const SizedBox(width: Space.sm),
-                          Icon(
-                            AppIcons.pencilSimple,
-                            size: 18,
-                            color: Palette.muted,
+                          SizedBox(width: wide ? Space.sm : Space.m),
+                          SizedBox(
+                            width: 20,
+                            child: Icon(
+                              AppIcons.pencilSimple,
+                              size: 18,
+                              color: Palette.muted,
+                            ),
                           ),
                         ],
                       ),
@@ -560,17 +567,16 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
           PillButton(
             label: l.save,
             icon: const Icon(AppIcons.check, size: 18),
+            busy: _busy,
             onPressed: _busy ? null : _save,
           ),
         ],
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+        child: FormStack(
           children: [
             // Portrait and buttons on one line; two buttons go under it on
             // a phone.
             Wrap(
-              spacing: Space.m,
+              spacing: 18,
               runSpacing: Space.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
@@ -582,7 +588,7 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                       shape: BoxShape.circle,
                       color: Palette.innerHigh,
                     ),
-                    child: Icon(AppIcons.user, size: 34, color: Palette.text),
+                    child: Icon(AppIcons.user, size: 41, color: Palette.text),
                   )
                 else
                   GoldAvatar(
@@ -611,13 +617,11 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
               ],
             ),
             if (_photoError != null) ...[
-              const SizedBox(height: Space.s),
               Text(
                 _photoError!(l),
                 style: text.bodySmall?.copyWith(color: Palette.alert),
               ),
             ],
-            const SizedBox(height: Space.l),
             FieldGroup(
               children: [
                 TextFormField(
@@ -655,7 +659,6 @@ class _PersonEditorState extends ConsumerState<_PersonEditor> {
                 ),
               ],
             ),
-            const SizedBox(height: Space.m),
             FieldGroup(
               children: [
                 AppSelect<String?>(
@@ -773,9 +776,7 @@ Future<void> _showCategoryEditor(
               },
             ),
           ],
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: FormStack(
             children: [
               FieldGroup(
                 children: [

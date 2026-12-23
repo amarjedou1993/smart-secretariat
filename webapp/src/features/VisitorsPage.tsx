@@ -11,6 +11,7 @@ import {
   ArrowsDownUpIcon,
   CalendarBlankIcon,
   CoffeeIcon,
+  SunHorizonIcon,
   DotsSixVerticalIcon,
   CheckCircleIcon,
 } from '../ui/icons';
@@ -575,7 +576,10 @@ function Expected({ day }: { day: Visit[] }) {
             })}
           </ul>
         ) : (
-          <p className="inner received muted">{t('expectedNone')}</p>
+          <p className="inner received muted">
+            <SunHorizonIcon size={20} aria-hidden />
+            {t('expectedNone')}
+          </p>
         )}
       </div>
     </section>

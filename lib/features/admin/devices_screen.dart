@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'accounts_screen.dart' show showCreateAccount;
 import '../../app/admin.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -41,7 +40,7 @@ class DevicesScreen extends ConsumerWidget {
     final add = PillButton(
       label: l.addTablet,
       icon: const Icon(AppIcons.plus, size: 20),
-      onPressed: () => context.go('/admin/accounts'),
+      onPressed: () => showCreateAccount(context, ref),
     );
 
     return AppShell(
@@ -58,7 +57,11 @@ class DevicesScreen extends ConsumerWidget {
           else if (async.isLoading && !async.hasValue)
             const SkeletonList(count: 3, height: 120)
           else if (devices.isEmpty)
-            EmptyState(icon: AppIcons.deviceTablet, message: l.devicesEmpty)
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.deviceTablet,
+              message: l.devicesEmpty,
+            )
           else ...[
             HeadingLine(
               SectionHeading(
@@ -88,10 +91,7 @@ class DevicesScreen extends ConsumerWidget {
                     for (var i = 0; i < sorted.length; i++)
                       SizedBox(
                         width: w,
-                        child: Reveal(
-                          index: i + 1,
-                          child: _DeviceCard(device: sorted[i], now: now),
-                        ),
+                        child: _DeviceCard(device: sorted[i], now: now),
                       ),
                   ],
                 );

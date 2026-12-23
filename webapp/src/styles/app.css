@@ -117,7 +117,7 @@ svg { flex: none; }
   .tabs::before { content: ''; position: fixed; z-index: -2; inset: auto 0 0; height: calc(96px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--page) 78%); pointer-events: none; }
   .tabs::after { content: ''; position: absolute; z-index: -1; inset: -1px; background: var(--card); border: 1px solid var(--edge); border-radius: 99px; }
   .tabs > .glider { position: absolute; z-index: 0; inset-block: 3px; inset-inline-start: calc(3px + var(--at) * (100% - 6px) / var(--n)); flex: none; width: calc((100% - 6px) / var(--n)); min-height: 0; border-radius: 99px; background: var(--inner-high); transition: inset-inline-start 0.38s cubic-bezier(0.3, 1.25, 0.5, 1); }
-  .tabs > :is(a, button) { position: relative; z-index: 1; flex: 1; min-width: 0; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: max(0.6875rem, 11px); font-weight: 600; letter-spacing: -0.01em; border-radius: 99px; }
+  .tabs > :is(a, button) { position: relative; z-index: 1; flex: 1; min-width: 0; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: max(0.6875rem, 11px); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; border-radius: 99px; }
   .tabs [aria-current='page'] { color: var(--tint); }
   .tabs .ico { position: relative; }
 }
@@ -210,6 +210,7 @@ dialog:has(.menu-tiles) { background: var(--page); }
   .hello .clock { display: none; }
   .hello span.avail { min-height: 40px; font-size: 0.8125rem; padding-inline-end: 14px; }
   .hello span.avail i { width: 26px; height: 26px; }
+  .hello .avail:has(.switch) { padding-inline-end: 5px; }
   .hello .avail { order: -1; min-height: 40px !important; margin-block-start: 3px; margin-block-end: 14px; margin-inline-start: -4px; }
   .hello .date { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 }
@@ -269,8 +270,15 @@ dialog:has(.menu-tiles) { background: var(--page); }
 .btn.danger { background: var(--urgent-soft); color: var(--urgent); }
 .btn.danger:hover { background: color-mix(in srgb, var(--urgent) 8%, var(--urgent-soft));
 }
-/* Not ready yet: grey, never a pale blue. */
-.btn[aria-disabled='true'], .btn:disabled { background: var(--quiet); color: var(--muted); cursor: default; }
+/* Not ready yet: grey, never a pale blue. Also under the pointer (a tapped
+   button keeps its :hover on a phone), and both colours at once: dark letters
+   never stand on the blue. */
+.btn.btn.btn:is([aria-disabled='true'], :disabled):not([aria-busy='true']) { background: var(--quiet); color: var(--muted); cursor: default; transition: none; }
+/* At work: it keeps its colours, a small wheel turns in place of its icon. */
+.btn[aria-busy='true'] { cursor: default; }
+.btn .wheel { flex: none; width: 18px; height: 18px; padding: 1px; }
+.btn .wheel::before { content: ''; display: block; height: 100%; border-radius: 50%; border: 2px solid currentColor; border-block-start-color: transparent; animation: turn 0.8s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
 .btn.wide { width: 100%; }
 .btn.tall { min-height: 52px; }
 .dots { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -1206,6 +1214,7 @@ span.call-round { pointer-events: none; }
 .who-am-i h2 { font-size: 1.375rem; line-height: 1.25; }
 .who-am-i .role { color: var(--tint); font-weight: 600; font-size: 0.875rem; line-height: 1.4; margin-block-start: 2px; }
 .who-am-i > button { position: relative; flex: none; border-radius: 50%; }
+:is(.who-am-i, .photo-ask, .photo-edit, .profile) .portrait .avatar { font-size: inherit; }
 .who-am-i .portrait { display: grid; width: 84px; height: 84px; font-size: 1.5rem; }
 .who-am-i > button > i { position: absolute; inset-block-end: 0; inset-inline-end: -2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--tint-fill); color: var(--on-fill); border: 2.5px solid var(--card); transition: background 0.15s; }
 .who-am-i > button:hover > i { background: var(--tint-hover); }

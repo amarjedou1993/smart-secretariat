@@ -1037,18 +1037,11 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
           const SizedBox(height: Space.m),
           PillButton(
             label: l.signInButton,
+            busy: _busy,
             onPressed: _busy ? null : _submit,
             expand: true,
             height: 52,
-            icon: _busy
-                ? SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Palette.onInk,
-                    ),
-                  )
-                : const Icon(AppIcons.arrowRight, size: 18),
+            icon: const Icon(AppIcons.arrowRight, size: 18),
           ),
         ],
       ),
@@ -1139,6 +1132,7 @@ class _EnrolFormState extends ConsumerState<EnrolForm> {
           label: l.enrolButton,
           expand: true,
           height: 52,
+          busy: _busy,
           onPressed: _busy ? null : _submit,
         ),
       ],

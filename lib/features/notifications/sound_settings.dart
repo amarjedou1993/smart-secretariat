@@ -156,7 +156,7 @@ class _SoundSettingsState extends ConsumerState<_SoundSettings> {
                     ),
                     AnimatedSize(
                       duration: Duration(milliseconds: still ? 1 : 220),
-                      curve: Curves.easeOutCubic,
+                      curve: Motion.out,
                       alignment: Alignment.topCenter,
                       child: _open != t
                           ? const SizedBox(width: double.infinity)

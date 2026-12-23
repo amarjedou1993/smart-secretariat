@@ -20,7 +20,6 @@ import '../../core/office_text.dart' show instructionName;
 import '../../core/widgets/urgency.dart' show appointmentTypeName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -77,18 +76,18 @@ class BriefScreen extends ConsumerWidget {
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
-          Reveal(child: _Masthead(brief: b)),
+          _Masthead(brief: b),
           // Thursday afternoon: the week's report is ready for the cabinet.
           if (b.now.weekday == DateTime.thursday && b.now.hour >= 12) ...[
             SizedBox(height: Space.m),
-            Reveal(index: 1, child: _ReportReady()),
+            _ReportReady(),
           ],
           SizedBox(height: isPhoneWidth(context) ? 24 : Space.l),
           if (wide)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 132, child: Reveal(index: 1, child: programme)),
+                Expanded(flex: 132, child: programme),
                 const SizedBox(width: Space.card),
                 Expanded(
                   flex: 100,
@@ -96,7 +95,7 @@ class BriefScreen extends ConsumerWidget {
                     children: [
                       for (var i = 0; i < side.length; i++) ...[
                         if (i > 0) const SizedBox(height: Space.l),
-                        Reveal(index: i + 2, child: side[i]),
+                        side[i],
                       ],
                     ],
                   ),
@@ -112,7 +111,7 @@ class BriefScreen extends ConsumerWidget {
               if (protocol.isNotEmpty) protocolCard,
             ].indexed) ...[
               if (i > 0) SizedBox(height: sectionGap(context, Space.m)),
-              Reveal(index: i + 1, child: w),
+              w,
             ],
           ],
         ],
@@ -160,7 +159,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
       // Read on the ink hero band.
       style: text.bodyLarge?.copyWith(
         fontSize: 15,
-        color: Palette.onHero.withValues(alpha: b.calm ? 1 : .72),
+        color: Palette.onHero.withValues(alpha: .72),
       ),
     );
     final off = ref.watch(modulesOffProvider);
@@ -190,21 +189,21 @@ class _MastheadState extends ConsumerState<_Masthead> {
         AppIcons.scales,
         b.toDecide,
         l.briefFactDecide,
-        Palette.accent,
+        b.toDecide > 0 ? Palette.accent : Palette.muted,
         '/audiences',
       ),
       _Fact(
         AppIcons.signature,
         b.folders.length,
         l.briefFactSign,
-        b.veryUrgentFolders > 0 ? _late : Palette.accent,
+        b.folders.isEmpty ? Palette.muted : _late,
         '/folders',
       ),
       _Fact(
         AppIcons.hourglassMedium,
         b.late.length,
         l.briefFactLate,
-        b.late.isEmpty ? _calm : _late,
+        b.late.isEmpty ? Palette.muted : _late,
         '/instructions',
       ),
     ].where((f) => !off.contains(AppModule.ofPath(f.route))).toList();
@@ -219,7 +218,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
     // in a calm white box below.
     final hero = Container(
       padding: phone
-          ? const EdgeInsets.symmetric(horizontal: 20, vertical: 22)
+          ? const EdgeInsets.fromLTRB(20, 22, 20, 21)
           : EdgeInsets.fromLTRB(Space.xl, Space.xl - 3, Space.xl, Space.xl),
       decoration: BoxDecoration(
         color: Palette.hero,
@@ -247,6 +246,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               color: onInk,
               fontWeight: FontWeight.w600,
               fontSize: phone ? 21 : 36,
+              letterSpacing: phone && !ar ? -.13 : null,
               height: ar ? null : 1.2,
             ),
           ),
@@ -301,7 +301,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
             Padding(
               padding: EdgeInsets.only(
                 top: phone
-                    ? 8
+                    ? 11
                     : isRoomyScreen(context)
                     ? 9
                     : 14,
@@ -516,13 +516,12 @@ class _FactTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final f = fact;
-    final quiet = f.value == 0;
     return Pressable(
       onTap: () => context.go(f.route),
       semanticLabel: '${f.value} ${f.label}',
       child: Container(
         padding: isPhoneWidth(context)
-            ? const EdgeInsetsDirectional.fromSTEB(11, 11, 10, 13)
+            ? const EdgeInsetsDirectional.fromSTEB(11, 11, 10, 12.5)
             : const EdgeInsetsDirectional.fromSTEB(17, 20, 17, 16),
         // A soft grey tile, as in the mockups' figures box.
         decoration: cardDecoration(context, radius: Radii.inner),
@@ -535,15 +534,15 @@ class _FactTile extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: CountUp(
-                      f.value,
+                    child: Text(
+                      '${f.value}',
                       style: TextStyle(
                         fontFamily: Fonts.serif,
                         fontSize: isPhoneWidth(context) ? 30 : 32,
                         height: isPhoneWidth(context) ? 1.3 : 1,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -.6,
-                        color: quiet ? Palette.placeholder : Palette.text,
+                        color: Palette.text,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -552,13 +551,15 @@ class _FactTile extends StatelessWidget {
                 const SizedBox(width: Space.xs),
                 IconBadge(
                   f.icon,
-                  color: quiet ? Palette.muted : f.color,
+                  color: f.color,
                   size: isRoomyScreen(context) ? 34 : 28,
                   iconSize: 20,
                 ),
               ],
             ),
-            if (!isPhoneWidth(context)) const SizedBox(height: Space.xs),
+            Padding(
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 1 : 4),
+            ),
             // Shrinks a little rather than « Rendez-v… ».
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -591,7 +592,11 @@ class _Panel extends StatelessWidget {
     this.count,
     required this.tone,
     this.rail = false,
+    this.always = false,
   });
+
+  /// The way to the page stays when the list is empty.
+  final bool always;
 
   /// Its rows hang on a rail of hours.
   final bool rail;
@@ -616,7 +621,9 @@ class _Panel extends StatelessWidget {
             label: title,
             tone: tone,
             icon: icon,
-            trailing: route == null
+            trailing:
+                route == null ||
+                    (!always && !children.any((c) => c is _LineRow))
                 ? (count == null || count == 0 ? null : BoxCount(count!))
                 : LinkButton(
                     label: l.seeAll,
@@ -671,10 +678,15 @@ class _ProgrammeCard extends ConsumerWidget {
       tone: BoxTone.agenda,
       title: l.briefProgramme,
       route: '/agenda',
+      always: true,
       rail: items.isNotEmpty,
       children: [
         if (items.isEmpty)
-          EmptyState(icon: AppIcons.sunHorizon, message: l.briefNoProgramme)
+          EmptyState(
+            roomy: true,
+            icon: AppIcons.sunHorizon,
+            message: l.briefNoProgramme,
+          )
         else
           for (var i = 0; i < items.length; i++)
             _ProgrammeRow(
@@ -779,14 +791,11 @@ class _ProgrammeRow extends StatelessWidget {
               child: Container(
                 margin: const EdgeInsets.only(bottom: Space.s),
                 // And the edge's own pixel.
-                padding: const EdgeInsets.fromLTRB(13, 10, 12, 10),
+                padding: const EdgeInsets.fromLTRB(14, 12, 13, 11),
                 // The one going on now sits on a soft tile.
                 decoration: BoxDecoration(
                   borderRadius: shape,
                   color: current ? Palette.inner : null,
-                  border: Border.all(
-                    color: current ? Palette.placeholder : Colors.transparent,
-                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -794,11 +803,7 @@ class _ProgrammeRow extends StatelessWidget {
                     Row(
                       children: [
                         if (vip) ...[
-                          Icon(
-                            AppIconsFill.crown,
-                            size: 16,
-                            color: Palette.text,
-                          ),
+                          Icon(AppIcons.crown, size: 16, color: Palette.text),
                           const Padding(padding: EdgeInsets.only(left: 6)),
                         ],
                         if (meeting != null) ...[
@@ -1176,7 +1181,7 @@ class _Quiet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(0, 14, 0, 20),
+    padding: const EdgeInsets.fromLTRB(0, 14.5, 0, 19.5),
     child: Row(
       children: [
         Icon(AppIcons.checkCircle, size: 18, color: _calm),

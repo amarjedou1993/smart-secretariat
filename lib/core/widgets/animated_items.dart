@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/motion.dart';
+
 /// A column whose keyed children fold away when they leave (accepted,
 /// signed, handed back) and unfold when they arrive, instead of jumping.
 ///
 /// Every child needs a unique [Key]. The first build shows the children as
-/// they are, so pages still open with their own [Reveal] stagger. Exits run
-/// faster than entries; reduced motion turns both off.
+/// they are. Exits run faster than entries; reduced motion turns both off.
 class AnimatedItems extends StatefulWidget {
   const AnimatedItems({super.key, required this.children, this.gap = 0});
 
@@ -32,6 +33,17 @@ class _AnimatedItemsState extends State<AnimatedItems>
   static const _exit = Duration(milliseconds: 200);
 
   final List<_Entry> _entries = [];
+
+  /// A long list arrives a few rows per picture, from the top: made all at
+  /// once, it held up the opening of its page.
+  int _made = 6;
+
+  void _more() {
+    if (_made >= _entries.length) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _made < _entries.length) setState(() => _made += 4);
+    });
+  }
 
   @override
   void initState() {
@@ -121,10 +133,11 @@ class _AnimatedItemsState extends State<AnimatedItems>
 
   @override
   Widget build(BuildContext context) {
+    _more();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final e in _entries)
+        for (final e in _entries.take(_made))
           KeyedSubtree(
             key: e.key,
             child: _Fold(
@@ -158,7 +171,7 @@ class _Fold extends StatefulWidget {
 class _FoldState extends State<_Fold> {
   late final CurvedAnimation _size = CurvedAnimation(
     parent: widget.animation,
-    curve: Curves.easeOutCubic,
+    curve: Motion.out,
     reverseCurve: Curves.easeInCubic,
   );
   // Fade leads the fold on the way out, trails it on the way in.

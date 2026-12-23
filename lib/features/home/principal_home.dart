@@ -21,7 +21,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/animated_items.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
@@ -75,14 +74,12 @@ class PrincipalHome extends ConsumerWidget {
               bottom: pageEndPadding(context),
             ),
             children: [
-              Reveal(
-                child: _Top(
-                  greeting: greeting,
-                  address: address,
-                  now: now,
-                  initials: user?.initials ?? '',
-                  phone: phone,
-                ),
+              _Top(
+                greeting: greeting,
+                address: address,
+                now: now,
+                initials: user?.initials ?? '',
+                phone: phone,
               ),
               Padding(
                 padding: EdgeInsets.only(
@@ -95,23 +92,23 @@ class PrincipalHome extends ConsumerWidget {
                           : 4),
                 ),
               ),
-              const Reveal(index: 1, child: HomeNowCard()),
+              const HomeNowCard(),
               SizedBox(height: sectionGap(context, Space.xl2)),
-              const Reveal(index: 2, child: _Calling()),
+              const _Calling(),
               SizedBox(height: sectionGap(context, Space.xl2)),
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 132, child: Reveal(index: 2, child: decide)),
+                    Expanded(flex: 132, child: decide),
                     const SizedBox(width: Space.xl2),
-                    Expanded(flex: 100, child: Reveal(index: 3, child: today)),
+                    Expanded(flex: 100, child: today),
                   ],
                 )
               else ...[
-                Reveal(index: 2, child: decide),
+                decide,
                 SizedBox(height: sectionGap(context, Space.xl2)),
-                Reveal(index: 3, child: today),
+                today,
               ],
             ],
           );
@@ -350,7 +347,7 @@ class HomeNowCard extends ConsumerWidget {
                 hm(context, agenda.first.start),
               ),
         null,
-        Palette.gold,
+        Palette.muted,
         AppIcons.coffee,
         null,
         null,
@@ -445,7 +442,7 @@ class HomeNowCard extends ConsumerWidget {
 
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
+      curve: Motion.out,
       // The web's own padding and its hairline.
       padding: EdgeInsets.symmetric(
         horizontal: phone ? 19 : 21,
@@ -854,7 +851,11 @@ class _DecideNone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return EmptyState(icon: AppIcons.sealCheck, message: l.homeDecideNone);
+    return EmptyState(
+      roomy: true,
+      icon: AppIcons.sealCheck,
+      message: l.homeDecideNone,
+    );
   }
 }
 
@@ -894,6 +895,7 @@ class _DecideList extends StatelessWidget {
                             DecideRow(item: items[i], stacked: stacked)
                           else
                             Hairline(
+                              indent: 71,
                               child: DecideRow(
                                 item: items[i],
                                 stacked: stacked,
@@ -934,10 +936,12 @@ class DecideScreen extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 860),
               child: items.isEmpty
                   ? EmptyState(
+                      roomy: true,
+                      deep: true,
                       icon: AppIcons.sealCheck,
                       message: l.homeDecideNone,
                     )
-                  : Reveal(child: _DecideList(items: items)),
+                  : _DecideList(items: items),
             ),
           ),
         ],
@@ -1108,7 +1112,11 @@ class _TodaySection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (entries.isEmpty)
-          EmptyState(icon: AppIcons.sunHorizon, message: l.homeTodayEmpty)
+          EmptyState(
+            roomy: true,
+            icon: AppIcons.sunHorizon,
+            message: l.homeTodayEmpty,
+          )
         else
           for (var i = 0; i < entries.length; i++)
             TimelineRow(

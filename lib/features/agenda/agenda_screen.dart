@@ -489,7 +489,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               },
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOutCubic,
+                switchInCurve: Motion.out,
                 switchOutCurve: Curves.easeInCubic,
                 layoutBuilder: (current, previous) => Stack(
                   alignment: Alignment.topCenter,
@@ -664,61 +664,53 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       const SizedBox(width: Space.l),
                       SizedBox(
                         width: box.maxWidth >= 1200 ? 380 : 320,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 260),
-                          switchInCurve: Curves.easeOutCubic,
-                          layoutBuilder: (current, previous) => Stack(
-                            alignment: Alignment.topCenter,
-                            children: [...previous, ?current],
-                          ),
-                          child: selected == null
-                              ? SingleChildScrollView(
-                                  key: const ValueKey('summary'),
-                                  padding: EdgeInsets.only(
-                                    bottom: pageEndPadding(context),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      _Panel(
-                                        padding: Space.card,
-                                        child: _MiniMonth(
-                                          selected: day,
-                                          today: today,
-                                          busy: {
-                                            for (final a in week)
-                                              if (a.status !=
-                                                  AppointmentStatus.cancelled)
-                                                _dateOf(a.start),
-                                          },
-                                          onSelect: _select,
-                                        ),
-                                      ),
-                                      const SizedBox(height: Space.m),
-                                      _DaySummary(
-                                        day: day,
-                                        items: dayItems,
-                                        onSelect: (a) =>
-                                            setState(() => _selectedId = a.id),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : SingleChildScrollView(
-                                  key: ValueKey(selected.id),
-                                  padding: EdgeInsets.only(
-                                    bottom: pageEndPadding(context),
-                                  ),
-                                  child: AppointmentDetails(
-                                    appointment: selected,
-                                    canEdit: canEdit,
-                                    onClose: () =>
-                                        setState(() => _selectedId = null),
-                                    onMoved: (a) => setState(() {
-                                      _day = _dateOf(a);
-                                    }),
-                                  ),
+                        child: selected == null
+                            ? SingleChildScrollView(
+                                key: const ValueKey('summary'),
+                                padding: EdgeInsets.only(
+                                  bottom: pageEndPadding(context),
                                 ),
-                        ),
+                                child: Column(
+                                  children: [
+                                    _Panel(
+                                      padding: Space.card,
+                                      child: _MiniMonth(
+                                        selected: day,
+                                        today: today,
+                                        busy: {
+                                          for (final a in week)
+                                            if (a.status !=
+                                                AppointmentStatus.cancelled)
+                                              _dateOf(a.start),
+                                        },
+                                        onSelect: _select,
+                                      ),
+                                    ),
+                                    const SizedBox(height: Space.m),
+                                    _DaySummary(
+                                      day: day,
+                                      items: dayItems,
+                                      onSelect: (a) =>
+                                          setState(() => _selectedId = a.id),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : SingleChildScrollView(
+                                key: ValueKey(selected.id),
+                                padding: EdgeInsets.only(
+                                  bottom: pageEndPadding(context),
+                                ),
+                                child: AppointmentDetails(
+                                  appointment: selected,
+                                  canEdit: canEdit,
+                                  onClose: () =>
+                                      setState(() => _selectedId = null),
+                                  onMoved: (a) => setState(() {
+                                    _day = _dateOf(a);
+                                  }),
+                                ),
+                              ),
                       ),
                     ],
                   ),
@@ -977,7 +969,7 @@ class _WeekStrip extends StatelessWidget {
                   const SizedBox(height: Space.xs),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
+                    curve: Motion.out,
                     width: 40,
                     height: 40,
                     alignment: Alignment.center,
@@ -1190,7 +1182,6 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
     final categories = ref.watch(visitorCategoryMapProvider);
     final now = ref.watch(minuteProvider);
     final total = (_lastHour - _firstHour) * _hourHeight;
@@ -1363,18 +1354,15 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                   clipBehavior: Clip.none,
                                   children: [
                                     Positioned.fill(
-                                      child: Reveal(
-                                        index: widget.items.indexOf(a),
-                                        child: _AppointmentBlock(
-                                          appointment: a,
-                                          category: categories[a.categoryId],
-                                          selected:
-                                              a.id == widget.selectedId ||
-                                              a.id == _dragId,
-                                          past: a.end.isBefore(now),
-                                          height: phone ? _drawn(a) : null,
-                                          onTap: () => widget.onSelect(a),
-                                        ),
+                                      child: _AppointmentBlock(
+                                        appointment: a,
+                                        category: categories[a.categoryId],
+                                        selected:
+                                            a.id == widget.selectedId ||
+                                            a.id == _dragId,
+                                        past: a.end.isBefore(now),
+                                        height: phone ? _drawn(a) : null,
+                                        onTap: () => widget.onSelect(a),
                                       ),
                                     ),
                                     if (!phone &&
@@ -1452,26 +1440,6 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
               ),
             ),
           ),
-          if (widget.items.isEmpty)
-            IgnorePointer(
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Space.l,
-                    vertical: Space.m,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Palette.card.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(Radii.card),
-                    border: boxEdge(),
-                  ),
-                  child: EmptyState(
-                    icon: AppIcons.sunHorizon,
-                    message: l.noAppointments,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -2318,7 +2286,11 @@ class _DayList extends ConsumerWidget {
     if (items.isEmpty) {
       return Align(
         alignment: Alignment.topCenter,
-        child: EmptyState(icon: AppIcons.sunHorizon, message: l.noAppointments),
+        child: EmptyState(
+          roomy: true,
+          icon: AppIcons.sunHorizon,
+          message: l.noAppointments,
+        ),
       );
     }
     final body = <Widget>[
@@ -2791,6 +2763,11 @@ class _PhoneBar extends StatelessWidget {
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
                                   fontSize: boxTitleSize(context),
+                                  letterSpacing:
+                                      Directionality.of(context) ==
+                                          TextDirection.rtl
+                                      ? 0
+                                      : -.4,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),

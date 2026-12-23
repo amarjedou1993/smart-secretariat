@@ -24,7 +24,7 @@ class _FocusHaloState extends State<FocusHalo> {
       onFocusChange: (v) => setState(() => _on = v),
       child: AnimatedContainer(
         duration: still ? Duration.zero : const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
+        curve: Motion.out,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Radii.field + 2),
           boxShadow: [

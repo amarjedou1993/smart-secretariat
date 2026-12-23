@@ -12,7 +12,6 @@ import '../../app/reception.dart';
 import '../../app/speeches.dart' show upcomingEventsProvider;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
-import '../../core/widgets/segmented.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
 import '../../core/refusal.dart';
@@ -279,17 +278,16 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
         PillButton(
           label: l.save,
           height: 46,
+          busy: _saving,
           onPressed: _saving ? null : _save,
         ),
       ],
       child: Form(
         key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: FormStack(
           children: [
             if (widget.fromVisit == null) ...[
               FormLabel(l.kindLabel),
-              const SizedBox(height: Space.s),
               Wrap(
                 spacing: Space.s,
                 runSpacing: chipLines(context),
@@ -304,7 +302,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                       ),
                 ],
               ),
-              const SizedBox(height: Space.l),
             ],
             TextFormField(
               controller: _name,
@@ -320,7 +317,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   ? (_visit ? l.errVisitorName : l.errEventTitle)
                   : null,
             ),
-            const SizedBox(height: Space.m),
             DateTimeField(
               value: _start,
               onTap: () async {
@@ -328,9 +324,7 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 if (t != null) setState(() => _start = t);
               },
             ),
-            const SizedBox(height: Space.m),
             FormLabel(l.durationLabel),
-            const SizedBox(height: Space.s),
             Wrap(
               spacing: Space.s,
               runSpacing: chipLines(context),
@@ -351,7 +345,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               office: widget.eventsFor,
             ),
             if (widget.existing?.seriesId != null) ...[
-              const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
                 child: SwitchBox(
@@ -363,15 +356,12 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                 ),
               ),
             ],
-            const SizedBox(height: Space.l),
             UrgencyChoice(
               urgent: _urgent,
               onChanged: (v) => setState(() => _urgent = v),
             ),
             if (_visit) ...[
-              const SizedBox(height: Space.l),
               FormLabel(l.visitorCategoryLabel),
-              const SizedBox(height: Space.s),
               CategoryChoice(
                 categories: categories,
                 selected: _category,
@@ -383,7 +373,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ),
               if (_detailWanted) CategoryDetailField(controller: _detail),
             ],
-            const SizedBox(height: Space.l),
             FieldGroup(
               children: [
                 if (_visit)
@@ -406,38 +395,43 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ],
             ),
             if (!_visit) ...[
-              const SizedBox(height: Space.m),
               TextFormField(
                 controller: _notes,
                 minLines: 3,
                 maxLines: 5,
-                decoration: InputDecoration(labelText: l.eventNotesLabel),
-              ),
-              if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
-                const SizedBox(height: Space.s),
-                SpeechWantedSwitch(
-                  value: _speech,
-                  onChanged: (v) => setState(() => _speech = v),
+                decoration: InputDecoration(
+                  alignLabelWithHint: true,
+                  labelText: l.eventNotesLabel,
                 ),
-              ],
+              ),
+            ],
+            if (ref.watch(moduleOnProvider(AppModule.speeches))) ...[
+              SpeechWantedSwitch(
+                value: _speech,
+                onChanged: (v) => setState(() => _speech = v),
+              ),
             ],
             if (widget.existing == null &&
                 widget.fromVisit == null &&
                 _visit) ...[
-              const SizedBox(height: Space.m),
               FormLabel(l.repeatLabel),
-              const SizedBox(height: Space.s),
-              Segmented<String>(
-                value: _repeat,
-                onChanged: (v) => setState(() => _repeat = v),
-                segments: [
-                  Segment('none', l.repeatNone),
-                  Segment('daily', l.repeatDaily),
-                  Segment('weekly', l.repeatWeekly),
+              Wrap(
+                spacing: Space.s,
+                runSpacing: chipLines(context),
+                children: [
+                  for (final (v, label) in [
+                    ('none', l.repeatNone),
+                    ('daily', l.repeatDaily),
+                    ('weekly', l.repeatWeekly),
+                  ])
+                    _chip(
+                      label,
+                      _repeat == v,
+                      () => setState(() => _repeat = v),
+                    ),
                 ],
               ),
               if (_repeat != 'none') ...[
-                const SizedBox(height: Space.s),
                 Wrap(
                   spacing: Space.s,
                   runSpacing: chipLines(context),
@@ -453,7 +447,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
               ],
             ],
             if (_visit && ref.watch(moduleOnProvider(AppModule.wall))) ...[
-              const SizedBox(height: Space.s),
               Material(
                 type: MaterialType.transparency,
                 child: SwitchBox(
@@ -461,7 +454,6 @@ class _EditorState extends ConsumerState<_AppointmentEditor> {
                   onChanged: (v) => setState(() => _onWall = v),
                   title: l.wallShow,
                   subtitle: l.wallShowHint,
-                  icon: AppIcons.television,
                 ),
               ),
             ],
@@ -600,30 +592,33 @@ class ConflictNote extends ConsumerWidget {
     final range = hmRange(context, clash.$2, clash.$3);
     final name = clash.$1;
     return Padding(
-      padding: const EdgeInsets.only(top: Space.s),
+      padding: EdgeInsets.zero,
       child: Semantics(
         liveRegion: true,
         child: Container(
-          padding: const EdgeInsets.all(Space.sm),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: Palette.soft(Palette.accent),
+            color: Color.alphaBlend(
+              Palette.accent.withValues(alpha: .1),
+              Palette.card,
+            ),
             borderRadius: BorderRadius.circular(Radii.field),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(AppIcons.warning, size: 18, color: Palette.accent),
-              const SizedBox(width: Space.s),
+              const Padding(padding: EdgeInsets.only(left: 9)),
               Expanded(
                 child: Text(
                   name == null
                       ? l.agendaConflictBusy(range)
                       : l.agendaConflict(isolate(name), range),
                   style: TextStyle(
-                    fontSize: 13,
-                    height: 1.4,
+                    fontSize: 14,
+                    height: 1.45,
                     color: Palette.text,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),

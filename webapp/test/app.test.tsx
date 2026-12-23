@@ -101,7 +101,7 @@ describe('screens', () => {
     const first = screen.getAllByRole('listitem').find((li) => li.className.includes('focus-card'))!;
     const name = within(first).getByRole('heading').textContent!;
     await act(async () => fireEvent.click(within(first).getByRole('button', { name: 'Faire entrer' })));
-    expect(screen.getByRole('button', { name: "Terminer l'audience" })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Terminer' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name })).toBeNull();
   });
   it('signs a folder and offers to undo', async () => {
@@ -133,7 +133,7 @@ describe('screens', () => {
   });
   it('shows a hostile name as plain text', async () => {
     await enter('secretariat', '/visitors');
-    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer un visiteur' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nouveau visiteur' }));
     fireEvent.change(screen.getByLabelText('Nom du visiteur'), { target: { value: '<img src=x onerror=alert(1)>' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Citoyen' }));
     await act(async () => fireEvent.click(screen.getByText('Enregistrer')));

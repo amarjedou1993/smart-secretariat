@@ -7,7 +7,6 @@ import '../../app/providers.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -77,7 +76,7 @@ class AdminOverview extends ConsumerWidget {
       ),
       _figure(
         context,
-        icon: AppIconsFill.shieldCheck,
+        icon: AppIconsFill.shieldStar,
         tone: BoxTone.done,
         value: backup == null ? '–' : hm(context, backup),
         label: l.adminLastBackup,
@@ -108,6 +107,7 @@ class AdminOverview extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 17),
             child: audit.isEmpty
                 ? EmptyState(
+                    roomy: true,
                     icon: AppIcons.clipboardText,
                     message: l.auditEmpty,
                   )
@@ -132,13 +132,16 @@ class AdminOverview extends ConsumerWidget {
             label: l.navDevices,
             trailing: devices.isEmpty
                 ? null
-                : Text(
-                    '\u2066$online / ${devices.length}\u2069',
-                    textDirection: TextDirection.ltr,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: Palette.muted,
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: Text(
+                      '\u2066$online / ${devices.length}\u2069',
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: Palette.muted,
+                      ),
                     ),
                   ),
           ),
@@ -148,6 +151,7 @@ class AdminOverview extends ConsumerWidget {
               label: l.adminCreateAccount,
               expand: true,
               height: 48,
+              fontSize: 15,
               icon: const Icon(AppIcons.plus, size: 18),
               onPressed: () => context.go('/admin/accounts'),
             ),
@@ -156,6 +160,7 @@ class AdminOverview extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 17),
             child: devices.isEmpty
                 ? EmptyState(
+                    roomy: true,
                     icon: AppIcons.deviceTablet,
                     message: l.devicesEmpty,
                   )
@@ -172,24 +177,21 @@ class AdminOverview extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Reveal(
-              index: 1,
-              child: ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
-            ),
+            ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
             SizedBox(height: sectionGap(context, Space.m)),
             if (box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 16, child: Reveal(index: 5, child: activity)),
+                  Expanded(flex: 16, child: activity),
                   const SizedBox(width: Space.card),
-                  Expanded(flex: 10, child: Reveal(index: 6, child: deviceBox)),
+                  Expanded(flex: 10, child: deviceBox),
                 ],
               )
             else ...[
-              Reveal(index: 5, child: activity),
+              activity,
               SizedBox(height: sectionGap(context, Space.m)),
-              Reveal(index: 6, child: deviceBox),
+              deviceBox,
             ],
           ],
         );

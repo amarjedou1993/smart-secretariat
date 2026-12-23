@@ -167,7 +167,7 @@ void main() {
     await tester.tap(findText("Salle d'attente").first);
     await tester.pumpAndSettle();
     expect(find.byType(VisitCard), findsWidgets);
-    await tester.tap(findText('Enregistrer un visiteur').first);
+    await tester.tap(findText('Nouveau visiteur').first);
     await tester.pumpAndSettle();
     // Today's appointments are offered; the UNESCO delegation is a VIP.
     // The page behind also lists it under « Attendus aujourd'hui »: look
@@ -285,7 +285,7 @@ void main() {
         .map((v) => v.visitorName);
     expect(inside, containsAll(['Premier invité', 'Second invité']));
     expect(findText('Avec le Ministre · 2'), findsOneWidget);
-    expect(findText("Terminer l'audience"), findsNWidgets(2));
+    expect(findText('Terminer'), findsNWidgets(2));
   });
 
   test(

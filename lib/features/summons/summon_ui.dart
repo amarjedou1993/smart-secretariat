@@ -150,11 +150,11 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
           label: l.send,
           height: 46,
           icon: const Icon(AppIcons.paperPlaneTilt, size: 18),
+          busy: _sending,
           onPressed: _sending ? null : _send,
         ),
       ],
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: FormStack(
         children: [
           Row(
             children: [
@@ -220,7 +220,6 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
               );
             },
           ),
-          const SizedBox(height: Space.m),
           Segmented<SummonUrgency>(
             value: _urgency,
             onChanged: (u) => setState(() => _urgency = u),
@@ -229,12 +228,14 @@ class _SummonDialogState extends ConsumerState<_SummonDialog> {
                 Segment(u, urgencyName(l, u)),
             ],
           ),
-          const SizedBox(height: Space.m),
           TextField(
             controller: _note,
             minLines: 3,
             maxLines: 5,
-            decoration: InputDecoration(labelText: l.summonNote),
+            decoration: InputDecoration(
+              alignLabelWithHint: true,
+              labelText: l.summonNote,
+            ),
           ),
         ],
       ),
