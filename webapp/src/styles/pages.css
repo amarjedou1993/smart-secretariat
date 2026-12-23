@@ -88,6 +88,43 @@ ul + .panel-hint { padding: 12px 8px 4px; }
 .report th { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .report .nothing { color: var(--muted); padding-block: 8px; }
 .report footer { margin-block-start: 26px; color: var(--muted); font-size: 0.75rem; }
+/* ---- Minutes of a meeting: an A4 page, always white. Its lengths are those of the app's PDF. ---- */
+.paper { display: flex; width: 794px; min-height: 1123px; padding: 40pt; border-radius: 14px; background: #fff; box-shadow: var(--shadow-lift); }
+.minutes { display: flex; flex: 1; flex-direction: column; --muted: #55555b; --box: #f2f2f7; --hair: #dcdce1; color: #1c1c1e; font-size: 10pt; line-height: 1.4; color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.minutes .tone-tint { --tone: #0062d6; --soft: #dfeafa; }
+.minutes .tone-violet { --tone: #6d28d9; --soft: #e9e0fa; }
+.minutes .tone-ok { --tone: #166534; --soft: #dcefe2; }
+.minutes .tone-info { --tone: #1d4ed8; --soft: #dfe7fb; }
+.minutes .tone-urgent { --tone: #b91c1c; --soft: #f8dfdf; }
+.minutes .tone-accent { --tone: #8a5005; --soft: #f7ecd2; }
+.minutes .tone-muted { --tone: #55555b; --soft: #e3e3e8; }
+.minutes [dir='rtl'] { font-family: 'Inter', 'Noto Kufi Arabic', sans-serif; letter-spacing: 0; }
+.minutes :is(header p, header h2, h3, .none, footer) { display: flex; justify-content: space-between; align-items: baseline; gap: 20pt; }
+.minutes header p { color: var(--muted); font-size: 9pt; font-weight: 600; }
+.minutes header h2 { margin-block: 12pt 16pt; font-size: 22pt; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.minutes header h2 [dir='rtl'] { font-size: 18pt; }
+.minutes h3 { margin: 18pt 10pt 6pt; color: var(--tone); font-size: 12pt; font-weight: 700; line-height: 1.3; }
+.minutes h3 i { margin-inline-start: 6pt; color: var(--muted); font-size: 10pt; font-style: normal; font-weight: 500; }
+.minutes h3 [dir='rtl'] { font-size: 11pt; }
+.minutes ul { border-radius: 12pt; background: var(--box); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.minutes li { position: relative; display: flex; align-items: center; gap: 10pt; padding: 8pt 12pt; }
+.minutes li + li::before { content: ''; position: absolute; inset: 0 12pt auto; border-block-start: 0.6pt solid var(--hair); }
+.minutes li > :is(div, p) { flex: 1; min-width: 0; }
+.minutes li b { display: block; font-size: 10.5pt; font-weight: 600; }
+.minutes li small { display: block; color: var(--muted); font-size: 8.5pt; }
+.minutes li > i { display: grid; place-items: center; align-self: flex-start; width: 16pt; height: 16pt; border-radius: 50%; background: var(--soft); color: var(--tone); font-size: 8.5pt; font-style: normal; font-weight: 700; }
+.minutes li em { flex: none; padding: 2.5pt 8pt; border-radius: 99pt; background: var(--soft); color: var(--tone); font-size: 8.5pt; font-style: normal; font-weight: 600; }
+.minutes .subject { padding-block: 11pt; }
+.minutes .subject b { flex: 1; font-size: 13pt; font-weight: 700; line-height: 1.3; }
+.minutes .about { align-items: flex-start; }
+.minutes .about small { flex: none; width: 72pt; font-size: 9pt; line-height: 14pt; }
+.minutes .about p { line-height: 14pt; }
+.minutes .about :is(small:last-child, p + p) { text-align: right; }
+.minutes [dir='auto'] { text-align: left; }
+.minutes .none { color: var(--muted); }
+.minutes .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; margin-block-start: 22pt; break-inside: avoid; }
+.minutes .signs p { display: flex; justify-content: space-between; gap: 8pt; height: 78pt; padding: 9pt 12pt; border: 0.6pt solid var(--hair); border-radius: 12pt; color: var(--muted); font-size: 9pt; }
+.minutes footer { margin-block-start: auto; padding-block-start: 14pt; color: var(--muted); font-size: 7.5pt; }
 .print-only { display: none; }
 @page { margin: 14mm; }
 @media print {
@@ -96,6 +133,8 @@ ul + .panel-hint { padding: 12px 8px 4px; }
   .print-only .report { font-size: 9.5pt; padding: 0; border: 0; }
   .print-only :is(tr, dl > div, h3) { break-inside: avoid; }
   .print-only h3 { break-after: avoid; }
+  .print-only .minutes { min-height: 266mm; }
+  .print-only .minutes li { break-inside: avoid; }
 }
 
 /* ---- Performance ---- */

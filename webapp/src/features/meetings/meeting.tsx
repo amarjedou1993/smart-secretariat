@@ -4,6 +4,7 @@ import {
   BuildingsIcon,
   CheckIcon,
   CircleIcon,
+  FilePdfIcon,
   HourglassIcon,
   PencilSimpleIcon,
   PlusIcon,
@@ -37,6 +38,7 @@ import { UrgentPill } from '../events';
 import { SpeechBox } from '../speeches/speech';
 import { DecisionDialog } from './DecisionDialog';
 import { MeetingEditor } from './MeetingEditor';
+import { MinutesDialog } from './Minutes';
 
 const answers: Record<MeetingResponse, [string, Tone, Icon]> = {
   present: ['responsePresent', 'ok', CheckIcon],
@@ -240,7 +242,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
   const officeName = useOfficeName();
   const people = usePeople().data ?? [];
   const organs = (useOrgans().data ?? []).filter((o) => m.organIds?.includes(o.id));
-  const [open, setOpen] = useState<'edit' | 'decide' | 'cancel' | null>(null);
+  const [open, setOpen] = useState<'edit' | 'decide' | 'cancel' | 'minutes' | null>(null);
   const close = () => setOpen(null);
   const manage = handlesAudiences(user.role);
   const me = m.invitees.find((i) => i.personId === user.personId);
@@ -249,6 +251,8 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
   const points = (m.agenda ?? '').split('\n').filter((p) => p.trim());
   const decisions = m.decisions ?? [];
   const editable = manage && !m.closedAt && !m.cancelled;
+  // Whoever leads the meeting sees them being written, the others once closed.
+  const minutes = started && !m.cancelled && (manage || !!m.closedAt);
   return (
     <div>
       <p className="chips">
@@ -357,9 +361,9 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
           )}
         </FactBox>
       )}
-      {editable && (
+      {(editable || minutes) && (
         <div className="detail-acts">
-          {started && (
+          {editable && started && (
             <>
               <Button wide icon={PlusIcon} onClick={() => setOpen('decide')}>
                 {t('addDecision')}
@@ -374,7 +378,12 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
               </Button>
             </>
           )}
-          {!over && (
+          {minutes && (
+            <Button wide kind="outline" icon={FilePdfIcon} onClick={() => setOpen('minutes')}>
+              {t('minutesButton')}
+            </Button>
+          )}
+          {editable && !over && (
             <>
               <Button wide kind={started ? 'ghost' : 'outline'} icon={PencilSimpleIcon} onClick={() => setOpen('edit')}>
                 {t('edit')}
@@ -387,6 +396,7 @@ export function MeetingDetail({ meeting: m }: { meeting: Meeting }) {
         </div>
       )}
       {open === 'edit' && <MeetingEditor existing={m} onClose={close} />}
+      {open === 'minutes' && <MinutesDialog meeting={m} onClose={close} />}
       {open === 'decide' && <DecisionDialog meeting={m} onClose={close} />}
       {open === 'cancel' && (
         <Dialog

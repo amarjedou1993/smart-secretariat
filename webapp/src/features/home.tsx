@@ -1,5 +1,6 @@
 import { facts } from '../lib/facts';
-import { CheckCircleIcon, CheckIcon, CoffeeIcon, ProhibitIcon, SignInIcon, UsersFourIcon } from '../ui/icons';
+import { CheckCircleIcon, CheckIcon, MoonStarsIcon, ProhibitIcon, SealCheckIcon, SignInIcon, SunIcon, UsersFourIcon } from '../ui/icons';
+import type { Icon } from '../ui/glyph';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useNow } from '../app/clock';
@@ -215,11 +216,12 @@ export function NowCard({ fill }: { fill?: boolean }) {
     icon: Parameters<typeof Tile>[0]['icon'],
     tone: Tone,
     action?: ReactNode,
+    calm?: Tone,
   ) =>
     fill ? (
       <div className={`bx-now tone-${tone}`}>
         <p className="bx-now-top">
-          <Tile icon={icon} tone={tone} />
+          <Tile icon={icon} tone={calm ?? tone} filled={!!calm} />
           <b>{facts([kicker, since])}</b>
         </p>
         <div className="bx-now-foot">
@@ -231,13 +233,15 @@ export function NowCard({ fill }: { fill?: boolean }) {
         </div>
       </div>
     ) : (
-      <section className="box pad now" aria-label={t('now')}>
-        <Tile icon={icon} tone={tone} big />
+      <section className={`box pad now ${calm ? 'calm' : ''}`} aria-label={t('now')}>
+        <Tile icon={icon} tone={calm ?? tone} filled={!!calm} big />
         <div className="now-text">
-          <p className={`kicker tone-${tone}`}>
-            {kicker}
-            {since && <span className="muted"> · {since}</span>}
-          </p>
+          {!calm && (
+            <p className={`now-state tone-${tone}`}>
+              {kicker}
+              {since && <span className="muted"> · {since}</span>}
+            </p>
+          )}
           <h2 dir="auto">{title}</h2>
           <p>{detail}</p>
         </div>
@@ -304,12 +308,20 @@ export function NowCard({ fill }: { fill?: boolean }) {
       ),
     );
   }
+  // The sun while something is still to come, then the day is done, then the evening.
+  const [calmIcon, calm]: [Icon, Tone] = next
+    ? [SunIcon, 'instructions']
+    : now.getHours() >= 18
+      ? [MoonStarsIcon, 'folders']
+      : [SealCheckIcon, 'ok'];
   return card(
     t('now'),
     null,
     t('homeCalmTitle'),
     next ? t('homeCalmNext', { what: next.visitorName, time: hm(next.start) }) : t('homeCalmFree'),
-    CoffeeIcon,
+    calmIcon,
     'muted',
+    undefined,
+    calm,
   );
 }

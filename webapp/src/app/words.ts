@@ -16,9 +16,7 @@ export const instructionName = (i: Pick<Instruction, 'title'>, { t }: Pick<I18n,
 
 export function noticeText(n: Notice, { t, dayTime }: I18n): string {
   const chief = isPrincipal(n.audience);
-  const head = t(
-    n.audience === 'sgSecretariat' || n.audience === 'secretaryGeneral' ? 'headSg' : 'headMinister',
-  );
+  const head = t(n.audience === 'sgSecretariat' || n.audience === 'secretaryGeneral' ? 'headSg' : 'headMinister');
   const name = n.visitorName;
   const from = n.from ? dayTime(n.from) : '';
   const to = n.to ? dayTime(n.to) : '';
@@ -26,13 +24,9 @@ export function noticeText(n: Notice, { t, dayTime }: I18n): string {
     case 'added':
       return t('noticeAgendaAdded', { name, when: from });
     case 'rescheduled':
-      return chief
-        ? t('noticeAgendaMoved', { name, from, to })
-        : t('noticeRescheduled', { head, name, from, to });
+      return chief ? t('noticeAgendaMoved', { name, from, to }) : t('noticeRescheduled', { head, name, from, to });
     case 'cancelled':
-      return chief
-        ? t('noticeAgendaCancelled', { name, from })
-        : t('noticeCancelled', { head, name, from });
+      return chief ? t('noticeAgendaCancelled', { name, from }) : t('noticeCancelled', { head, name, from });
     case 'speechAdded':
       return t('noticeSpeechAdded', { event: name, when: from });
     case 'speechMissing':
@@ -46,13 +40,14 @@ export function noticeText(n: Notice, { t, dayTime }: I18n): string {
  * Records keep the sender's name as it was typed in French: the four offices
  * are said in the reader's language, a person's own name stays as it is.
  */
+export const officeNames: Record<string, string | undefined> = {
+  'Monsieur le Ministre': 'ministerAddress',
+  Secrétariat: 'roleSecretariat',
+  'Secrétariat du SG': 'roleSgSecretariat',
+  'Super-administrateur': 'roleSuperAdmin',
+};
+
 export function useOfficeName() {
   const { t } = useI18n();
-  const known: Record<string, string> = {
-    'Monsieur le Ministre': 'ministerAddress',
-    Secrétariat: 'roleSecretariat',
-    'Secrétariat du SG': 'roleSgSecretariat',
-    'Super-administrateur': 'roleSuperAdmin',
-  };
-  return (name: string) => (known[name] ? t(known[name]) : name);
+  return (name: string) => (officeNames[name] ? t(officeNames[name]) : name);
 }

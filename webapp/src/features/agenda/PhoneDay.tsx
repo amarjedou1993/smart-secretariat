@@ -1,4 +1,4 @@
-import { CaretRightIcon, CoffeeIcon, MosqueIcon, SunHorizonIcon } from '../../ui/icons';
+import { CaretRightIcon, ClockIcon, MosqueIcon, SunHorizonIcon } from '../../ui/icons';
 import { Fragment, type ReactNode } from 'react';
 import { useNow } from '../../app/clock';
 import { useSettings, useVisitorCategories } from '../../app/data';
@@ -91,7 +91,7 @@ export function PhoneDay({
                 <Fragment key={a.id}>
                   {free >= 30 && (
                     <p className="free">
-                      <CoffeeIcon size={16} aria-hidden />
+                      <ClockIcon size={16} aria-hidden />
                       {t('agendaFree', { duration: duration(free) })}
                     </p>
                   )}

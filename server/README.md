@@ -53,7 +53,7 @@ After a wanted change: `./mvnw test -Dtest=OpenApiTest -Dopenapi.write=true`.
   `wrong-code`, `locked`, `invalid` (with `fields`), `not-found`, `wrong-state`,
   `stale` (read again, someone changed it), `conflict`, `email-in-use`,
   `weak-password`, `weak-pin`, `last-super-admin`, `person-needed`,
-  `wrong-person`, `wrong-photo`, `photo-too-large`, `wrong-category`,
+  `wrong-person`, `wrong-photo`, `photo-too-large`, `wrong-category`, `wrong-post`,
   `detail-needed`, `file-too-large`, `wrong-file`, `wrong-pdf`, `locked-pdf`,
   `wrong-sound`, `wrong-appointment`, `cannot-be-summoned`, `wrong-line`, `range-too-long`.
 - **Edits** (`PUT`) send the `version` that was read.
@@ -69,6 +69,9 @@ After a wanted change: `./mvnw test -Dtest=OpenApiTest -Dopenapi.write=true`.
   person for one office (`/api/grants`). They read `/api/calendar`, where
   everything that is not their work is only a busy time without a title.
 - **Events:** an appointment whose `kind` is not `visit`; `visitorName` is its title.
+- **Official posts:** each directorate carries its `services` and its `posts`
+  (`PUT /api/directorates/{id}`); a person holds one through `postId`. A post
+  with no seat left answers `conflict`.
 - **Speeches:** `POST /api/files?kind=speech`, then `POST /api/speeches`. The
   highest `number` is the current version. With `speechWanted`, the writer and
   the secretary are told 30 minutes before the event if it is missing.

@@ -242,6 +242,25 @@ abstract class ApiTest {
     return form;
   }
 
+  /** A directorate with one post for each id. */
+  Map<String, Object> directorate(String name, String... posts) {
+    var all =
+        java.util.Arrays.stream(posts)
+            .map(p -> Map.of("id", p, "titleFr", p, "titleAr", p, "categoryId", "director", "seats", 1))
+            .toList();
+    return Map.of(
+        "nameFr", name, "nameAr", name, "order", 3, "services", java.util.List.of(), "posts", all,
+        "arToCheck", false);
+  }
+
+  Map<String, Object> person(String name, String post) {
+    var form = new java.util.HashMap<String, Object>();
+    form.putAll(Map.of("fullName", name, "titleFr", "Directeur", "titleAr", "مدير", "categoryId", "director"));
+    form.putAll(Map.of("role", "director", "canBeSummoned", true, "version", 0));
+    form.put("postId", post);
+    return form;
+  }
+
   Map<String, Object> visitor(String host, String name, String category) {
     return new java.util.HashMap<>(
         Map.of("hostId", host, "visitorName", name, "categoryId", category, "urgent", false));

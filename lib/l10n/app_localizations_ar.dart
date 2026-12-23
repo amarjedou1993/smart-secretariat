@@ -1518,6 +1518,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get meetingClosed => 'اجتماع مختتم';
 
   @override
+  String get minutesButton => 'المحضر';
+
+  @override
+  String get minutesTitle => 'محضر اجتماع';
+
+  @override
+  String get minutesDraft => 'مسودة';
+
+  @override
+  String get minutesChair => 'رئيس الجلسة';
+
+  @override
+  String get minutesSecretary => 'مقرر الجلسة';
+
+  @override
+  String get minutesFile => 'محضر-اجتماع';
+
+  @override
+  String get minutesShare => 'مشاركة';
+
+  @override
   String get cancelMeeting => 'إلغاء الاجتماع';
 
   @override
@@ -2206,7 +2227,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportOpen => 'عرض التقرير';
 
   @override
-  String get reportPreparing => 'جارٍ إعداد التقرير…';
+  String get reportPreparing => 'جارٍ إعداد الوثيقة…';
 
   @override
   String get reportFile => 'التقرير-الأسبوعي';

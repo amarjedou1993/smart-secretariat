@@ -186,7 +186,6 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       showPdfViewer(
         context,
         title: (l) => l.daySheetTitle,
-        shortTitle: (l) => l.daySheetTitle,
         fileName: (l, _) =>
             '${l.daySheetFile}-${DateFormat('yyyy-MM-dd').format(d)}.pdf',
         make: (ref) {
@@ -2454,7 +2453,7 @@ class _GapLine extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
       child: Row(
         children: [
-          Icon(AppIcons.coffee, size: 16, color: Palette.muted),
+          Icon(AppIcons.clock, size: 16, color: Palette.muted),
           const SizedBox(width: Space.s),
           Expanded(
             child: Text(

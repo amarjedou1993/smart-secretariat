@@ -279,6 +279,14 @@ class HomeNowCard extends ConsumerWidget {
     ]..sort((a, b) => a.start.compareTo(b.start));
     final reception = ref.read(receptionProvider);
 
+    // The sun while something is still to come, then the day is done, then
+    // the evening.
+    final (IconData, BoxTone) calm = agenda.isNotEmpty
+        ? (AppIconsFill.sun, BoxTone.instructions)
+        : now.hour >= 18
+        ? (AppIconsFill.moonStars, BoxTone.folders)
+        : (AppIconsFill.sealCheck, BoxTone.done);
+
     // Who, what, when, and one action.
     final _NowData data = switch (()) {
       _ when inside.isNotEmpty => (
@@ -291,7 +299,7 @@ class HomeNowCard extends ConsumerWidget {
               detail: inside.first.categoryDetail,
             ),
         duration(l, now.difference(inside.first.admittedAt ?? now)),
-        Palette.muted,
+        Palette.accent,
         AppIcons.doorOpen,
         PillButton(
           label: l.finishVisit,
@@ -319,7 +327,7 @@ class HomeNowCard extends ConsumerWidget {
           waiting.first.organisation,
         ]),
         duration(l, now.difference(waiting.first.arrivedAt)),
-        categoryColor(cats[waiting.first.categoryId]),
+        Palette.accent,
         categoryIcon(cats[waiting.first.categoryId]),
         PillButton(
           label: l.admit,
@@ -362,13 +370,15 @@ class HomeNowCard extends ConsumerWidget {
               ),
         null,
         Palette.muted,
-        AppIcons.coffee,
+        calm.$1,
         null,
         null,
       ),
     };
 
     final (kicker, title, subtitle, since, accent, icon, action, onTap) = data;
+    // Nothing to do: a white drawing on its colour, as on the home screen.
+    final solid = icon == calm.$1 ? calm.$2 : null;
     if (fill) {
       return _NowFill(
         kicker: since == null ? kicker : '$kicker · $since',
@@ -376,13 +386,14 @@ class HomeNowCard extends ConsumerWidget {
         subtitle: subtitle,
         accent: accent,
         icon: icon,
+        solid: solid,
         action: action,
         onTap: onTap,
       );
     }
     final phone = isPhoneWidth(context);
     final body = Row(
-      crossAxisAlignment: phone
+      crossAxisAlignment: phone && solid == null
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
@@ -392,63 +403,66 @@ class HomeNowCard extends ConsumerWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            color: Palette.soft(accent),
+            color: solid?.fill ?? Palette.soft(accent),
           ),
-          child: Icon(icon, color: accent, size: 24),
+          child: Icon(
+            icon,
+            color: solid == null ? accent : BoxTone.onFill,
+            size: solid == null ? 24 : 30,
+          ),
         ),
         SizedBox(width: phone ? 14 : 18),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      kicker.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelSmall?.copyWith(
-                        color: accent,
-                        letterSpacing: 1.1,
-                      ),
-                    ),
+              // Nothing to do needs no state above it.
+              if (solid == null) ...[
+                Text.rich(
+                  TextSpan(
+                    text: kicker,
+                    children: [
+                      if (since != null)
+                        TextSpan(
+                          text: ' · $since',
+                          style: TextStyle(
+                            color: Palette.muted,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                    ],
                   ),
-                  if (since != null) ...[
-                    const SizedBox(width: Space.s),
-                    Flexible(
-                      child: Text(
-                        '· $since',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.labelSmall?.copyWith(color: Palette.muted),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const Padding(padding: EdgeInsets.only(top: 3)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w600,
+                    height: headLine(context, 1.4),
+                  ),
+                ),
+                const Padding(padding: EdgeInsets.only(top: 2)),
+              ],
               NameText(
                 title,
                 maxLines: 2,
                 style: titleTracking(
                   context,
                   text.headlineSmall?.copyWith(
-                    fontSize: phone ? 17 : 22,
+                    fontSize: phone ? 20 : 22,
                     height: headLine(context, 1.2),
                   ),
                   -.02,
                 ),
               ),
               if (subtitle != null && subtitle.isNotEmpty) ...[
-                const SizedBox(height: Space.xs),
+                const Padding(padding: EdgeInsets.only(top: 3)),
                 Text(
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodyMedium?.copyWith(
                     color: Palette.muted,
-                    fontSize: phone ? null : 15,
+                    fontSize: 15,
                   ),
                 ),
               ],
@@ -469,7 +483,7 @@ class HomeNowCard extends ConsumerWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(cardRadius(context)),
         // A plain white box: the colour lives in the small tile and the
-        // kicker only (mockup « Maintenant »).
+        // state above the name only (mockup « Maintenant »).
         color: Palette.card,
         border: boxEdge(),
         boxShadow: Elevation.card,
@@ -513,9 +527,11 @@ class _NowFill extends StatelessWidget {
     required this.subtitle,
     required this.accent,
     required this.icon,
+    required this.solid,
     required this.action,
     required this.onTap,
   });
+  final BoxTone? solid;
   final String kicker;
   final String title;
   final String? subtitle;
@@ -559,7 +575,9 @@ class _NowFill extends StatelessWidget {
                 children: [
                   Opacity(
                     opacity: BoardEditing.of(context) ? 0 : 1,
-                    child: IconBadge(icon, color: accent, size: 36),
+                    child: solid == null
+                        ? IconBadge(icon, color: accent, size: 36, iconSize: 20)
+                        : ToneIcon(icon, solid!, size: 36),
                   ),
                   const SizedBox(width: Space.sm),
                   Expanded(
@@ -1045,7 +1063,12 @@ class DecideRow extends ConsumerWidget {
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
-            IconBadge(it.icon, color: it.color, size: phone ? 36 : 40),
+            IconBadge(
+              it.icon,
+              color: it.color,
+              size: phone ? 36 : 40,
+              iconSize: 20,
+            ),
             SizedBox(width: phone ? Space.sm : 14),
             Expanded(
               child: Column(

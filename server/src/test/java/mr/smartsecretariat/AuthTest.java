@@ -40,15 +40,15 @@ class AuthTest extends ApiTest {
     var cookies = "session=" + value(session) + "; XSRF-TOKEN=" + csrf;
     send("GET", "/api/auth/me", null, "Cookie", cookies).ok();
     // Another site can make the browser send the cookies, not the header.
-    send("PUT", "/api/directorates/x", Map.of("nameFr", "X", "nameAr", "X"), "Cookie", cookies)
+    send("PUT", "/api/directorates/x", directorate("X"), "Cookie", cookies)
         .refused(403, "csrf");
     // A made-up bearer header must not switch the check off and use the cookie.
     send(
-            "PUT", "/api/directorates/x", Map.of("nameFr", "X", "nameAr", "X"),
+            "PUT", "/api/directorates/x", directorate("X"),
             "Cookie", cookies, "Authorization", "Bearer x")
         .refused(401, "signed-out");
     send(
-            "PUT", "/api/directorates/x", Map.of("nameFr", "X", "nameAr", "X"),
+            "PUT", "/api/directorates/x", directorate("X"),
             "Cookie", cookies, "X-XSRF-TOKEN", csrf)
         .ok();
 

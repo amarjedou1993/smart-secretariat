@@ -1,14 +1,19 @@
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
 export function useMedia(query: string) {
+  const last = useRef<boolean | null>(null);
   return useSyncExternalStore(
     (fn) => {
       const m = matchMedia(query);
       m.addEventListener('change', fn);
       return () => m.removeEventListener('change', fn);
     },
-    () => matchMedia(query).matches,
+    () => {
+      // A sheet of paper is narrower than the window: printing changes nothing on screen.
+      if (last.current === null || !matchMedia('print').matches) last.current = matchMedia(query).matches;
+      return last.current;
+    },
   );
 }
 

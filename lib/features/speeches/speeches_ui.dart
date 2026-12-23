@@ -37,7 +37,6 @@ String fileSize(AppLocalizations l, int bytes) => bytes < 1024 * 1024
 Future<void> openSpeech(BuildContext context, Speech s) => showPdfViewer(
   context,
   title: (_) => s.name.replaceAll(RegExp(r'\.pdf$', caseSensitive: false), ''),
-  shortTitle: (l) => l.speechVersion(s.number),
   fileName: (_, _) => s.name,
   make: (ref) => ref.read(fileRepositoryProvider).read(s.file),
 );
