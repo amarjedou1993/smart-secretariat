@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/reception.dart';
 import '../../app/office_board.dart' show officeBoardOnProvider;
 import '../../app/protocol.dart';
 import '../protocol/protocol_ui.dart';
@@ -122,9 +123,10 @@ class BriefScreen extends ConsumerWidget {
 }
 
 /// "Bonjour" until 17:00, then "Bonsoir": the brief can be reopened late.
-String briefGreeting(AppLocalizations l, DateTime now) =>
+String briefGreeting(AppLocalizations l, DateTime now, Office office) =>
     '${greetingFor(l, now)}'
-    '${l.localeName == 'ar' ? '، ' : ', '}${l.ministerAddress}';
+    '${l.localeName == 'ar' ? '، ' : ', '}'
+    '${office == Office.sg ? l.sgAddress : l.ministerAddress}';
 
 class _Masthead extends ConsumerStatefulWidget {
   const _Masthead({required this.brief});
@@ -154,7 +156,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
           : [
               l.briefDecideCount(b.toDecide),
               if (b.folders.isNotEmpty) l.briefSignCount(b.folders.length),
-              l.briefLateCount(b.late.length),
+              if (b.late.isNotEmpty) l.briefLateCount(b.late.length),
             ].map(isolate).join(' · '),
       // Read on the ink hero band.
       style: text.bodyLarge?.copyWith(
@@ -240,7 +242,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
             const SizedBox(height: Space.s),
           ],
           Text(
-            briefGreeting(l, b.now),
+            briefGreeting(l, b.now, ref.watch(officeProvider)),
             style: (phone ? text.headlineMedium : text.displaySmall)?.copyWith(
               color: onInk,
               fontWeight: FontWeight.w600,
