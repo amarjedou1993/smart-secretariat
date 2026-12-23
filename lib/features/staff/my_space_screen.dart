@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/greeting.dart';
 
 import 'package:flutter/services.dart';
@@ -68,7 +70,8 @@ class MySpaceScreen extends ConsumerWidget {
       subtitle: l.mySpaceSubtitle,
       child: LayoutBuilder(
         builder: (context, box) {
-          final wide = box.maxWidth >= 900;
+          final wide =
+              box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000;
           final profile = Reveal(
             child: _ProfileCard(
               me: me,
@@ -200,7 +203,7 @@ class MySpaceScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: 400,
+                width: math.min(400, box.maxWidth * .5),
                 child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
                   children: [
@@ -211,7 +214,7 @@ class MySpaceScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: Space.xl),
+              const SizedBox(width: Space.l),
               Expanded(
                 child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),

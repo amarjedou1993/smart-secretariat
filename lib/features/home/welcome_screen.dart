@@ -381,9 +381,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                     child: LayoutBuilder(
                       builder: (context, box) {
-                        final cols = box.maxWidth >= 1100
-                            ? 4
-                            : 2;
+                        final cols = box.maxWidth >= 1100 ? 4 : 2;
                         const gap = 14.0;
                         final w = (box.maxWidth - gap * (cols - 1)) / cols;
                         return Wrap(

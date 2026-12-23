@@ -67,8 +67,10 @@ final navCountsProvider = Provider<Map<String, NavCount>>((ref) {
     '/instructions': (count: toValidate + late, urgent: late > 0),
     '/visitors': (count: waiting.length, urgent: false),
     '/summons': (
-      count: summons.where((s) => s.status == SummonStatus.sent).length,
-      urgent: false,
+      count: summons.where((s) => s.isOpen).length,
+      urgent: summons.any(
+        (s) => s.isOpen && s.urgency == SummonUrgency.immediate,
+      ),
     ),
     '/meetings': (count: meetingsLeft, urgent: false),
     '/speeches': (count: missing.length, urgent: missing.any((e) => e.urgent)),

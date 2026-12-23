@@ -51,7 +51,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final q = _search.text.trim().toLowerCase();
     final accounts = (ref.watch(_accountsProvider).value ?? const <Account>[])
         .where(
@@ -61,7 +60,6 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
               (a.email ?? '').contains(q),
         )
         .toList();
-    final me = ref.watch(currentUserProvider).value;
     final phone = isPhoneWidth(context);
     final tools = [
       SearchField(
@@ -82,111 +80,32 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       title: l.accountsTitle,
       subtitle: l.accountsSubtitle,
       actions: phone ? const [] : tools,
-      child: phone
-          ? PageListView(
-              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-              children: [
-                PageTools(tools),
-                if (accounts.isEmpty)
-                  EmptyState(icon: AppIcons.usersThree, message: l.noResults)
-                else
-                  Container(
-                    decoration: cardDecoration(context),
-                    clipBehavior: Clip.antiAlias,
-                    child: BoxLevel(
-                      level: 1,
-                      rows: true,
-                      child: ShowMore<Account>(
-                        key: ValueKey(q),
-                        items: accounts,
-                        pageSize: 20,
-                        builder: (context, a, i) => GroupedItem(
-                          index: i,
-                          child: _PhoneAccount(account: a),
-                        ),
-                      ),
-                    ),
+      child: PageListView(
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+        children: [
+          if (phone) PageTools(tools),
+          if (accounts.isEmpty)
+            EmptyState(icon: AppIcons.usersThree, message: l.noResults)
+          else
+            Container(
+              decoration: cardDecoration(context),
+              clipBehavior: Clip.antiAlias,
+              child: BoxLevel(
+                level: 1,
+                rows: true,
+                child: ShowMore<Account>(
+                  key: ValueKey(q),
+                  items: accounts,
+                  pageSize: 20,
+                  builder: (context, a, i) => GroupedItem(
+                    index: i,
+                    child: _AccountRow(account: a),
                   ),
-              ],
-            )
-          : Padding(
-              // On its side the table scrolls whole and brings its own end.
-              padding: EdgeInsets.only(
-                bottom: isLowScreen(context) ? 0 : pageEndPadding(context),
-              ),
-              child: TableFrame(
-                columns: [
-                  TCol(l.colPerson, flex: 4),
-                  TCol(l.colType, flex: 3, minWidth: 700),
-                  TCol(l.colCode, flex: 2, minWidth: 900),
-                  TCol(l.colRole, flex: 3, minWidth: 520),
-                  TCol(l.colActions, flex: 1, end: true),
-                ],
-                rowCount: accounts.length,
-                empty: EmptyState(
-                  icon: AppIcons.usersThree,
-                  message: l.noResults,
                 ),
-                cell: (context, r, c) {
-                  final a = accounts[r];
-                  final isMe = a.uid == me?.uid;
-                  switch (c) {
-                    case 0:
-                      return Row(
-                        children: [
-                          GoldAvatar(initials: a.initials, size: 44),
-                          const SizedBox(width: Space.m),
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  a.displayName,
-                                  style: text.titleMedium,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (a.email != null)
-                                  Text(
-                                    a.email!,
-                                    style: text.bodySmall,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    case 1:
-                      return _KindPill(a.kind);
-                    case 2:
-                      if (a.enrolmentCode == null) {
-                        return Text('—', style: text.bodySmall);
-                      }
-                      return SelectableText(
-                        a.enrolmentCode!,
-                        style: text.titleMedium?.copyWith(
-                          letterSpacing: 4,
-                          fontWeight: FontWeight.w700,
-                          color: Palette.accent,
-                        ),
-                      );
-                    case 3:
-                      if (isMe) {
-                        return Text(
-                          roleLabel(l, a.role),
-                          style: text.bodyMedium,
-                        );
-                      }
-                      return _RoleSelect(a);
-                    default:
-                      return _AccountMenu(a);
-                  }
-                },
               ),
             ),
+        ],
+      ),
     );
   }
 }
@@ -291,9 +210,10 @@ class _AccountMenu extends ConsumerWidget {
   }
 }
 
-/// One account on a phone: who, how they sign in, their role.
-class _PhoneAccount extends ConsumerWidget {
-  const _PhoneAccount({required this.account});
+/// One account: who, how they sign in, their role (at the end of the line
+/// where the page has room for it).
+class _AccountRow extends ConsumerWidget {
+  const _AccountRow({required this.account});
   final Account account;
 
   @override
@@ -302,6 +222,13 @@ class _PhoneAccount extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final a = account;
     final isMe = a.uid == ref.watch(currentUserProvider).value?.uid;
+    final wide = !isPhoneWidth(context);
+    final role = isMe
+        ? Text(
+            roleLabel(l, a.role),
+            style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+          )
+        : _RoleSelect(a);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         Space.m,
@@ -342,6 +269,11 @@ class _PhoneAccount extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    if (wide) ...[
+                      const SizedBox(width: Space.m),
+                      SizedBox(width: 220, child: role),
+                      const SizedBox(width: Space.s),
+                    ],
                     ConstrainedBox(
                       constraints: const BoxConstraints(
                         minWidth: 48,
@@ -369,18 +301,13 @@ class _PhoneAccount extends ConsumerWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: Space.s),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: Space.xl),
-                  child: isMe
-                      ? Text(
-                          roleLabel(l, a.role),
-                          style: text.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        )
-                      : _RoleSelect(a),
-                ),
+                if (!wide) ...[
+                  const SizedBox(height: Space.s),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: Space.xl),
+                    child: role,
+                  ),
+                ],
               ],
             ),
           ),

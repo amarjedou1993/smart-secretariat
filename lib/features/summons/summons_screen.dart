@@ -285,9 +285,17 @@ class SummonCard extends ConsumerWidget {
                   children: [
                     Expanded(child: who),
                     const SizedBox(width: Space.m),
-                    withdraw,
-                    const SizedBox(width: Space.s),
-                    SizedBox(width: 200, child: arrived),
+                    SizedBox(
+                      width: 220,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          arrived,
+                          const SizedBox(height: Space.s),
+                          withdraw,
+                        ],
+                      ),
+                    ),
                   ],
                 );
         },

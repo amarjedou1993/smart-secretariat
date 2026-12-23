@@ -348,7 +348,7 @@ class InstructionCard extends ConsumerWidget {
         PillButton(
           label: l.validate,
           height: 44,
-          icon: const Icon(AppIcons.sealCheck, size: 18),
+          icon: const Icon(AppIcons.check, size: 18),
           onPressed: () => service.validate(i),
         ),
         PillButton(
@@ -944,8 +944,8 @@ Future<void> showInstructionSheet(
 /// The pane content beside a split list.
 Widget instructionPane(Instruction item, {required bool decider}) =>
     SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: Space.xl),
-      child: _LiveInstruction(initial: item, decider: decider),
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
+      child: _LiveInstruction(initial: item, decider: decider, bare: true),
     );
 
 /// The full card, kept live so actions update it.

@@ -24,7 +24,6 @@ class VisitorCategoriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final items = ref.watch(visitorCategoriesProvider).value ?? const [];
 
     final phone = isPhoneWidth(context);
@@ -38,109 +37,27 @@ class VisitorCategoriesScreen extends ConsumerWidget {
       title: l.visitorCategoriesTitle,
       subtitle: l.visitorCategoriesSubtitle,
       actions: phone ? const [] : [add],
-      child: phone
-          ? PageListView(
-              padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-              children: [
-                PageTools([add]),
-                BoxSection(
-                  rows: true,
-                  heading: SectionHeading(
-                    label: l.categoriesTab,
-                    count: items.length,
-                    tone: BoxTone.waiting,
-                    icon: AppIconsFill.tag,
-                  ),
-                  child: Column(
-                    children: [
-                      for (final (i, c) in items.indexed)
-                        GroupedItem(
-                          index: i,
-                          child: _PhoneCategory(
-                            category: c,
-                            onTap: () => _edit(context, c),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            )
-          : TableFrame(
-              columns: [
-                TCol(l.colCategory, flex: 3),
-                TCol(l.priorityLabel, flex: 2, minWidth: 520),
-                TCol(l.alertLabel, flex: 2),
-                TCol(l.colOptions, flex: 3, minWidth: 820),
-              ],
-              rowCount: items.length,
-              onTapRow: (r) => _edit(context, items[r]),
-              cell: (context, r, c) {
-                final cat = items[r];
-                return switch (c) {
-                  0 => Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: categoryColor(cat).withValues(alpha: .14),
-                          border: Border.all(
-                            color: categoryColor(cat).withValues(alpha: .6),
-                          ),
-                        ),
-                        child: Icon(
-                          categoryIcon(cat),
-                          size: 20,
-                          color: categoryColor(cat),
-                        ),
-                      ),
-                      const SizedBox(width: Space.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(cat.nameFr, style: text.titleMedium),
-                            Text(
-                              cat.nameAr,
-                              style: text.bodySmall?.copyWith(
-                                fontFamily: Fonts.arabic,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  1 => PriorityDots(value: cat.priority),
-                  2 => Pill(
-                    label: alertName(l, cat.alert),
-                    color: categoryColor(cat),
-                    filled: cat.alert == AlertStyle.special,
-                  ),
-                  _ => Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      if (cat.bypassDoNotDisturb)
-                        Pill(
-                          label: l.bypassDndShort,
-                          icon: AppIcons.bellSimpleSlash,
-                          color: Palette.muted,
-                        ),
-                      if (cat.notifySecretariatOnReschedule)
-                        Pill(
-                          label: l.notifyRescheduleShort,
-                          icon: AppIcons.arrowsLeftRight,
-                          color: Palette.muted,
-                        ),
-                    ],
-                  ),
-                };
-              },
+      child: PageListView(
+        padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+        children: [
+          if (phone) PageTools([add]),
+          BoxSection(
+            rows: true,
+            heading: SectionHeading(
+              label: l.categoriesTab,
+              count: items.length,
+              tone: BoxTone.waiting,
+              icon: AppIconsFill.tag,
             ),
+            child: RowGrid(
+              children: [
+                for (final c in items)
+                  _CategoryRow(category: c, onTap: () => _edit(context, c)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -150,8 +67,8 @@ class VisitorCategoriesScreen extends ConsumerWidget {
   );
 }
 
-class _PhoneCategory extends StatelessWidget {
-  const _PhoneCategory({required this.category, required this.onTap});
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.category, required this.onTap});
   final VisitorCategory category;
   final VoidCallback onTap;
 

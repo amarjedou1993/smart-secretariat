@@ -1,6 +1,7 @@
 import '../../core/office_text.dart';
 
 import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -214,11 +215,6 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
       _selectedId = null;
     });
     final filter = _CategoryFilter(hidden: _hidden, onChanged: setHidden);
-    final filterWithPrint = _CategoryFilter(
-      hidden: _hidden,
-      onChanged: setHidden,
-      onPrint: () => printDay(day, dayItems),
-    );
 
     Future<void> create() async {
       final now = ref.read(clockProvider)();
@@ -249,17 +245,18 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
           // turn days (the mini calendar jumps further), elsewhere weeks.
           child: LayoutBuilder(
             builder: (context, box) {
+              final low = isLowScreen(context);
               final byDay =
                   !_month &&
                   !_year &&
-                  box.maxWidth >= 920 &&
+                  box.maxWidth >= 600 &&
+                  !low &&
                   !(_week && box.maxWidth >= _weekMin);
               final step = byDay ? 1 : 7;
               final locale = Localizations.localeOf(context).languageCode;
               final monthName = DateFormat.yMMMM(locale).format(day);
               final monthTitle =
                   monthName[0].toUpperCase() + monthName.substring(1);
-              final low = isLowScreen(context);
               if (box.maxWidth < 600 || low) {
                 return _PhoneBar(
                   title: _year ? '${day.year}' : latinDigits(monthTitle),
@@ -276,68 +273,76 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   onCreate: canEdit ? create : null,
                 );
               }
-              return Row(
+              final title = _WeekNavigator(
+                weekStart: weekStart,
+                day: byDay ? day : null,
+                year: _year,
+                monthLabel: _year
+                    ? '${day.year}'
+                    : _month
+                    ? monthName[0].toUpperCase() + monthName.substring(1)
+                    : null,
+                isCurrentWeek: _year
+                    ? day.year == today.year
+                    : _month
+                    ? day.year == today.year && day.month == today.month
+                    : byDay
+                    ? day == today
+                    : weekStart == mondayOf(today),
+                onPrevious: () => _step(-step),
+                onNext: () => _step(step),
+                onToday: () => _select(today),
+              );
+              final views = _ViewSwitch(
+                view: _view,
+                withWeek: box.maxWidth >= _weekMin,
+                iconsOnly: false,
+                onChanged: _setView,
+              );
+              final add = PillButton(
+                label: l.newAppointment,
+                icon: const Icon(AppIcons.plus, size: 20),
+                height: 44,
+                onPressed: create,
+              );
+              final tools = [
+                RoundIconButton(
+                  icon: AppIcons.printer,
+                  tooltip: l.daySheetPrint,
+                  onPressed: () => printDay(day, dayItems),
+                ),
+                const SizedBox(width: Space.s),
+                filter,
+              ];
+              if (box.maxWidth >= 1100) {
+                return Row(
+                  children: [
+                    Expanded(child: title),
+                    ...tools,
+                    const SizedBox(width: Space.s),
+                    views,
+                    if (canEdit) ...[const SizedBox(width: Space.m), add],
+                  ],
+                );
+              }
+              // Narrower: the day and its tools, then the views.
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: _WeekNavigator(
-                      weekStart: weekStart,
-                      day: byDay ? day : null,
-                      year: _year,
-                      monthLabel: _year
-                          ? '${day.year}'
-                          : _month
-                          ? monthName[0].toUpperCase() + monthName.substring(1)
-                          : null,
-                      isCurrentWeek: _year
-                          ? day.year == today.year
-                          : _month
-                          ? day.year == today.year && day.month == today.month
-                          : byDay
-                          ? day == today
-                          : weekStart == mondayOf(today),
-                      onPrevious: () => _step(-step),
-                      onNext: () => _step(step),
-                      onToday: () => _select(today),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: Space.s),
+                      ...tools,
+                    ],
                   ),
-                  const SizedBox(width: Space.s),
-                  // Phones keep the filter beside the day's title instead.
-                  // Narrower windows find « Imprimer » in the filter's menu.
-                  if (box.maxWidth >= 900) ...[
-                    RoundIconButton(
-                      icon: AppIcons.printer,
-                      tooltip: l.daySheetPrint,
-                      onPressed: () => printDay(day, dayItems),
-                    ),
-                    const SizedBox(width: Space.s),
-                  ],
-                  if (box.maxWidth >= 600) ...[
-                    box.maxWidth >= 900 ? filter : filterWithPrint,
-                    const SizedBox(width: Space.s),
-                  ],
-                  _ViewSwitch(
-                    view: _view,
-                    withWeek: box.maxWidth >= _weekMin,
-                    iconsOnly: box.maxWidth < 1000,
-                    onChanged: _setView,
+                  const SizedBox(height: Space.s),
+                  Row(
+                    children: [
+                      Flexible(child: views),
+                      if (canEdit) ...[const SizedBox(width: Space.s), add],
+                    ],
                   ),
-                  if (canEdit) ...[
-                    const SizedBox(width: Space.m),
-                    LayoutBuilder(
-                      builder: (context, _) => box.maxWidth < 900
-                          ? RoundIconButton(
-                              icon: AppIcons.plus,
-                              tooltip: l.newAppointment,
-                              onPressed: create,
-                            )
-                          : PillButton(
-                              label: l.newAppointment,
-                              icon: const Icon(AppIcons.plus, size: 20),
-                              height: 44,
-                              onPressed: create,
-                            ),
-                    ),
-                  ],
                 ],
               );
             },
@@ -537,6 +542,38 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       ),
               ),
             );
+            // A tablet beside its menu: the day's hours over the whole
+            // width, an appointment opening in its window.
+            if (!wide &&
+                !phone &&
+                !short &&
+                !loading &&
+                !failedEmpty(weekAsync)) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ProtocolLine(day: day),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: pageEndPadding(context)),
+                      child: _DayTimeline(
+                        key: ValueKey(day),
+                        day: day,
+                        isToday: day == today,
+                        items: dayItems,
+                        selectedId: null,
+                        onSelect: (a) => _openDetails(context, a, canEdit),
+                        onMove: canEdit ? moveTo : null,
+                        onResize: canEdit ? resizeTo : null,
+                        onCreateAt: canEdit
+                            ? (t) => showAppointmentEditor(context, start: t)
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
             if (!wide && short) {
               // A phone on its side: the days scroll away with the list, so
               // the appointments get the whole height.
@@ -807,26 +844,6 @@ class _WeekNavigator extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => Row(
         children: [
-          RoundIconButton(
-            icon: rtl ? AppIcons.caretRight : AppIcons.caretLeft,
-            tooltip: year
-                ? l.previousYear
-                : monthLabel != null
-                ? l.previousMonth
-                : (day != null ? l.previousDay : l.previousWeek),
-            onPressed: onPrevious,
-          ),
-          const SizedBox(width: Space.s),
-          RoundIconButton(
-            icon: rtl ? AppIcons.caretLeft : AppIcons.caretRight,
-            tooltip: year
-                ? l.nextYear
-                : monthLabel != null
-                ? l.nextMonth
-                : (day != null ? l.nextDay : l.nextWeek),
-            onPressed: onNext,
-          ),
-          const SizedBox(width: Space.m),
           Flexible(
             // The whole week always shows; it shrinks a little on phones.
             child: FittedBox(
@@ -838,6 +855,25 @@ class _WeekNavigator extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
+          ),
+          const SizedBox(width: Space.s),
+          RoundIconButton(
+            icon: rtl ? AppIcons.caretRight : AppIcons.caretLeft,
+            tooltip: year
+                ? l.previousYear
+                : monthLabel != null
+                ? l.previousMonth
+                : (day != null ? l.previousDay : l.previousWeek),
+            onPressed: onPrevious,
+          ),
+          RoundIconButton(
+            icon: rtl ? AppIcons.caretLeft : AppIcons.caretRight,
+            tooltip: year
+                ? l.nextYear
+                : monthLabel != null
+                ? l.nextMonth
+                : (day != null ? l.nextDay : l.nextWeek),
+            onPressed: onNext,
           ),
           if (!isCurrentWeek) ...[
             const SizedBox(width: Space.s),
@@ -1294,45 +1330,17 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                                   _gutter +
                                   width * lanes[a.id]!.$1 / lanes[a.id]!.$2,
                               width: width / lanes[a.id]!.$2 - 6,
-                              child: GestureDetector(
-                                // Fingers scroll the day: a long press lifts
-                                // the appointment first, then it moves.
-                                onLongPressStart:
-                                    !phone ||
-                                        widget.onMove == null ||
+                              child: _LiftDrag(
+                                onStart:
+                                    widget.onMove == null ||
                                         a.status != AppointmentStatus.scheduled
                                     ? null
-                                    : (_) {
-                                        HapticFeedback.mediumImpact();
-                                        setState(() {
-                                          _dragId = a.id;
-                                          _dragDy = 0;
-                                        });
-                                      },
-                                onLongPressMoveUpdate: !phone
-                                    ? null
-                                    : (e) => setState(
-                                        () => _dragDy = e.offsetFromOrigin.dy,
-                                      ),
-                                onLongPressEnd: !phone ? null : (_) => _drop(a),
-                                onVerticalDragStart:
-                                    phone ||
-                                        widget.onMove == null ||
-                                        a.status != AppointmentStatus.scheduled
-                                    ? null
-                                    : (_) => setState(() {
+                                    : () => setState(() {
                                         _dragId = a.id;
                                         _dragDy = 0;
                                       }),
-                                onVerticalDragUpdate:
-                                    phone || widget.onMove == null
-                                    ? null
-                                    : (e) =>
-                                          setState(() => _dragDy += e.delta.dy),
-                                onVerticalDragEnd:
-                                    phone || widget.onMove == null
-                                    ? null
-                                    : (_) => _drop(a),
+                                onUpdate: (d) => setState(() => _dragDy = d.dy),
+                                onEnd: () => _drop(a),
                                 child: Stack(
                                   clipBehavior: Clip.none,
                                   children: [
@@ -3301,31 +3309,27 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
               start:
                   start + 3 + (moving ? days * col : inner * lane.$1 / lane.$2),
               width: moving ? inner : inner / lane.$2 - (lane.$2 > 1 ? 2 : 0),
-              child: GestureDetector(
-                onPanStart: editable
-                    ? (_) => setState(() {
+              child: _LiftDrag(
+                onStart: editable
+                    ? () => setState(() {
                         _dragId = a.id;
                         _drag = Offset.zero;
                       })
                     : null,
-                onPanUpdate: editable
-                    ? (e) => setState(() => _drag += e.delta)
-                    : null,
-                onPanEnd: editable
-                    ? (_) {
-                        final t = a.start.add(
-                          Duration(
-                            days: _days(_drag.dx, col, rtl),
-                            minutes: _snap(_drag.dy),
-                          ),
-                        );
-                        setState(() => _dragId = null);
-                        if (t != a.start) {
-                          HapticFeedback.mediumImpact();
-                          widget.onMove!(a, t);
-                        }
-                      }
-                    : null,
+                onUpdate: (d) => setState(() => _drag = d),
+                onEnd: () {
+                  final t = a.start.add(
+                    Duration(
+                      days: _days(_drag.dx, col, rtl),
+                      minutes: _snap(_drag.dy),
+                    ),
+                  );
+                  setState(() => _dragId = null);
+                  if (t != a.start) {
+                    HapticFeedback.mediumImpact();
+                    widget.onMove!(a, t);
+                  }
+                },
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -3416,6 +3420,59 @@ class _DragTag extends StatelessWidget {
   );
 }
 
+/// Moves an appointment on the page. Fingers scroll: a long press lifts it
+/// first, then it follows. A mouse takes it at once.
+class _LiftDrag extends StatefulWidget {
+  const _LiftDrag({
+    required this.onStart,
+    required this.onUpdate,
+    required this.onEnd,
+    required this.child,
+  });
+
+  /// Null: it stays where it is.
+  final VoidCallback? onStart;
+
+  /// How far from where it was lifted.
+  final ValueChanged<Offset> onUpdate;
+  final VoidCallback onEnd;
+  final Widget child;
+
+  @override
+  State<_LiftDrag> createState() => _LiftDragState();
+}
+
+class _LiftDragState extends State<_LiftDrag> {
+  static const _mouse = {PointerDeviceKind.mouse, PointerDeviceKind.trackpad};
+  Offset _moved = Offset.zero;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.onStart == null) return widget.child;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      supportedDevices: {...PointerDeviceKind.values}..removeAll(_mouse),
+      onLongPressStart: (_) {
+        HapticFeedback.mediumImpact();
+        widget.onStart!();
+      },
+      onLongPressMoveUpdate: (e) => widget.onUpdate(e.offsetFromOrigin),
+      onLongPressEnd: (_) => widget.onEnd(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        supportedDevices: _mouse,
+        onPanStart: (_) {
+          _moved = Offset.zero;
+          widget.onStart!();
+        },
+        onPanUpdate: (e) => widget.onUpdate(_moved += e.delta),
+        onPanEnd: (_) => widget.onEnd(),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 /// A grip on a block's lower edge: drag it to change the length by
 /// quarter hours. The editor's duration chips do the same without
 /// dragging.
@@ -3440,6 +3497,7 @@ class _ResizeHandle extends StatefulWidget {
 class _ResizeHandleState extends State<_ResizeHandle> {
   /// The grip stays faint until the pointer is on it (or it is dragged).
   bool _hover = false;
+  double _last = 0;
 
   @override
   Widget build(BuildContext context) => Positioned(
@@ -3452,11 +3510,16 @@ class _ResizeHandleState extends State<_ResizeHandle> {
         cursor: SystemMouseCursors.resizeUpDown,
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onVerticalDragStart: (_) => widget.onStart(),
-          onVerticalDragUpdate: (e) => widget.onUpdate(e.delta.dy),
-          onVerticalDragEnd: (_) => widget.onEnd(),
+        child: _LiftDrag(
+          onStart: () {
+            _last = 0;
+            widget.onStart();
+          },
+          onUpdate: (d) {
+            widget.onUpdate(d.dy - _last);
+            _last = d.dy;
+          },
+          onEnd: widget.onEnd,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
@@ -3852,17 +3915,10 @@ class _HatchPainter extends CustomPainter {
 /// The badge counts the hidden categories, so a filtered day never looks
 /// emptier than it is without saying so.
 class _CategoryFilter extends ConsumerWidget {
-  const _CategoryFilter({
-    required this.hidden,
-    required this.onChanged,
-    this.onPrint,
-  });
+  const _CategoryFilter({required this.hidden, required this.onChanged});
 
   final Set<String> hidden;
   final ValueChanged<Set<String>> onChanged;
-
-  /// Where the header has no room for its own print button.
-  final VoidCallback? onPrint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -3889,13 +3945,6 @@ class _CategoryFilter extends ConsumerWidget {
             icon: AppIcons.eye,
             gapAbove: true,
             onTap: () => onChanged(const {}),
-          ),
-        if (onPrint != null)
-          AppMenuItem(
-            label: l.daySheetPrint,
-            icon: AppIcons.printer,
-            gapAbove: true,
-            onTap: onPrint!,
           ),
       ],
       builder: (context, toggle) => RoundIconButton(

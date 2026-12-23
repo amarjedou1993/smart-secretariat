@@ -624,10 +624,7 @@ Future<void> showMeetingSheet(BuildContext context, Meeting initial) async {
 /// The pane content beside the split list.
 Widget meetingPane(Meeting m) => Padding(
   padding: const EdgeInsets.only(bottom: Space.l),
-  child: GlassCard(
-    padding: EdgeInsets.zero,
-    child: _LiveMeeting(initial: m),
-  ),
+  child: _LiveMeeting(initial: m),
 );
 
 class _LiveMeeting extends ConsumerWidget {
@@ -672,6 +669,12 @@ class _MeetingDetails extends ConsumerWidget {
       for (final p in (m.agenda ?? '').split('\n'))
         if (p.trim().isNotEmpty) p.trim(),
     ];
+
+    Widget answer(MeetingInvitee i) => Pill(
+      label: responseName(l, i.response),
+      icon: responseIcon(i.response),
+      color: responseColor(i.response),
+    );
 
     return SingleChildScrollView(
       padding: detailPadding(context),
@@ -815,15 +818,19 @@ class _MeetingDetails extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall,
                             ),
+                            // Beside the list, the answer goes under the
+                            // name.
+                            if (inDetailPane(context)) ...[
+                              const SizedBox(height: Space.xs),
+                              answer(i),
+                            ],
                           ],
                         ),
                       ),
-                      const SizedBox(width: Space.s),
-                      Pill(
-                        label: responseName(l, i.response),
-                        icon: responseIcon(i.response),
-                        color: responseColor(i.response),
-                      ),
+                      if (!inDetailPane(context)) ...[
+                        const SizedBox(width: Space.s),
+                        answer(i),
+                      ],
                     ],
                   ),
                 ),

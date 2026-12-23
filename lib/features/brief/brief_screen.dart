@@ -42,7 +42,7 @@ class BriefScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final b = ref.watch(morningBriefProvider);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = MediaQuery.sizeOf(context).width >= 1100;
     final programme = _ProgrammeCard(brief: b);
     final decide = _DecideCard(brief: b);
     final follow = _FollowCard(brief: b);

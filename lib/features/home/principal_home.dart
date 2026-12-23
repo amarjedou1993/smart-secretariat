@@ -64,12 +64,12 @@ class PrincipalHome extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, page) {
           final phone = page.maxWidth < 600;
-          final wide = page.maxWidth >= 880;
+          final wide = page.maxWidth >= 760;
           final decide = _DecideSection();
           final today = const _TodaySection();
           return PageListView(
             padding: EdgeInsets.only(
-              top: phone ? 0 : Space.l,
+              top: phone ? 0 : Space.s,
               bottom: pageEndPadding(context),
             ),
             children: [
@@ -92,7 +92,7 @@ class PrincipalHome extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(flex: 3, child: Reveal(index: 2, child: decide)),
-                    const SizedBox(width: Space.xl),
+                    const SizedBox(width: Space.l),
                     Expanded(flex: 2, child: Reveal(index: 3, child: today)),
                   ],
                 )
@@ -652,7 +652,7 @@ List<DecideItem> decideItems(BuildContext context, WidgetRef ref) {
           color: switch (f.priority) {
             FolderPriority.veryUrgent => Palette.alert,
             FolderPriority.urgent => Palette.accent,
-            FolderPriority.normal => Palette.gold,
+            FolderPriority.normal => Palette.muted,
           },
           kind: l.homeKindFolder,
           title: f.subject,

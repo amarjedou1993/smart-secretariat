@@ -399,8 +399,16 @@ class NotificationList extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    const Spacer(),
-                    ?readAll,
+                    if (!page) const Spacer(),
+                    if (readAll != null)
+                      page
+                          ? Expanded(
+                              child: Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: readAll,
+                              ),
+                            )
+                          : readAll,
                   ],
                 ),
               ),

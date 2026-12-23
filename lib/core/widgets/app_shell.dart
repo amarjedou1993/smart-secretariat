@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -596,7 +598,7 @@ class ModeSwitchLink extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: Palette.gold),
+            Icon(icon, size: 20, color: Palette.muted),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Column(
@@ -606,7 +608,7 @@ class ModeSwitchLink extends ConsumerWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.labelLarge?.copyWith(color: Palette.gold),
+                    style: text.labelLarge?.copyWith(color: Palette.text),
                   ),
                   Text(
                     hint,
@@ -1243,7 +1245,7 @@ class _Sidebar extends ConsumerWidget {
               child: Row(
                 children: [
                   AppMonogram(size: 40),
-                  SizedBox(width: 12),
+                  SizedBox(width: Space.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1271,7 +1273,11 @@ class _Sidebar extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  _FoldButton(),
+                  // Its thumb room runs over the row's own margin.
+                  Transform.translate(
+                    offset: Offset(ar ? -Space.s : Space.s, 0),
+                    child: _FoldButton(),
+                  ),
                 ],
               ),
             ),
@@ -1520,7 +1526,12 @@ class _UserCard extends ConsumerWidget {
     final user = ref.watch(currentUserProvider).value;
     if (user == null) return const SizedBox.shrink();
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Space.s,
+        Space.s,
+        0,
+        Space.s,
+      ),
       decoration: boxed(
         context,
         BoxDecoration(
@@ -1533,7 +1544,7 @@ class _UserCard extends ConsumerWidget {
       child: Row(
         children: [
           GoldAvatar(initials: user.initials, size: 40),
-          const SizedBox(width: 12),
+          const SizedBox(width: Space.s),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1549,18 +1560,18 @@ class _UserCard extends ConsumerWidget {
                     maxLines: 1,
                   ),
                 ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      roleName(l, user.role).replaceAll('-', '\u2011'),
-                      style: text.bodySmall?.copyWith(
-                        fontSize: 13,
-                        color: Palette.muted,
-                      ),
-                      maxLines: 1,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    roleName(l, user.role).replaceAll('-', '\u2011'),
+                    style: text.bodySmall?.copyWith(
+                      fontSize: 13,
+                      color: Palette.muted,
                     ),
+                    maxLines: 1,
                   ),
+                ),
               ],
             ),
           ),
@@ -2283,289 +2294,6 @@ class SearchField extends StatelessWidget {
       );
 }
 
-/// One column of [TableFrame]: header label and relative width.
-class TCol {
-  const TCol(this.label, {this.flex = 1, this.minWidth = 0, this.end = false});
-  final String label;
-  final int flex;
-
-  /// Hidden when the table is narrower than this.
-  final double minWidth;
-  final bool end;
-}
-
-/// Glass table with a header row and hairline-separated rows. Cells of
-/// columns whose [TCol.minWidth] exceeds the width are dropped.
-class TableFrame extends StatefulWidget {
-  const TableFrame({
-    super.key,
-    required this.columns,
-    required this.rowCount,
-    required this.cell,
-    this.onTapRow,
-    this.empty,
-    this.pageSize = 10,
-  });
-
-  final List<TCol> columns;
-  final int rowCount;
-  final Widget Function(BuildContext context, int row, int col) cell;
-  final ValueChanged<int>? onTapRow;
-  final Widget? empty;
-
-  /// Rows per page; a pager shows under the table when there are more.
-  final int pageSize;
-
-  @override
-  State<TableFrame> createState() => _TableFrameState();
-}
-
-class _TableFrameState extends State<TableFrame> {
-  int _page = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final columns = widget.columns;
-    final cell = widget.cell;
-    final onTapRow = widget.onTapRow;
-    final empty = widget.empty;
-    final pages = (widget.rowCount / widget.pageSize).ceil();
-    // A search can shrink the list under the current page.
-    final page = _page.clamp(0, pages == 0 ? 0 : pages - 1);
-    final first = page * widget.pageSize;
-    final rowCount = (widget.rowCount - first).clamp(0, widget.pageSize);
-    // On a phone's side the whole table scrolls, its head and its pages with
-    // it: fixed, they would leave room for a single row.
-    final low = isLowScreen(context);
-    Widget rows(Widget w) => low ? w : Flexible(child: w);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final visible = [
-          for (var i = 0; i < columns.length; i++)
-            if (box.maxWidth >= columns[i].minWidth) i,
-        ];
-        Widget line(List<Widget> cells) => Row(children: cells);
-        Widget wrapCell(int c, Widget w) => Expanded(
-          flex: columns[c].flex,
-          child: Align(
-            alignment: columns[c].end
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
-            child: w,
-          ),
-        );
-        final table = Container(
-          decoration: boxed(
-            context,
-            BoxDecoration(
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: Palette.border),
-              color: Palette.card,
-              boxShadow: Elevation.card,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Phones: the rows speak for themselves.
-              if (box.maxWidth >= 600)
-                Container(
-                  height: 48,
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.m,
-                    Space.sm,
-                    Space.m,
-                    0,
-                  ),
-                  child: line([
-                    for (final c in visible)
-                      wrapCell(
-                        c,
-                        Text(
-                          columns[c].label.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: Palette.muted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.1,
-                              ),
-                        ),
-                      ),
-                  ]),
-                ),
-              rows(
-                rowCount == 0 && empty != null
-                    ? Padding(
-                        padding: const EdgeInsets.all(Space.xl),
-                        child: Center(child: empty),
-                      )
-                    : Material(
-                        type: MaterialType.transparency,
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          physics: low
-                              ? const NeverScrollableScrollPhysics()
-                              : null,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: Space.xs,
-                          ),
-                          itemCount: rowCount,
-                          separatorBuilder: (_, _) => Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: Space.m,
-                            ),
-                            child: Divider(
-                              height: 1,
-                              color: Palette.line,
-                              endIndent: Space.m,
-                            ),
-                          ),
-                          itemBuilder: (context, i) => InkWell(
-                            onTap: onTapRow == null
-                                ? null
-                                : () => onTapRow(first + i),
-                            hoverColor: Palette.text.withValues(alpha: .04),
-                            splashColor: Palette.gold.withValues(alpha: .08),
-                            child: Container(
-                              constraints: const BoxConstraints(minHeight: 72),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Space.m,
-                                vertical: Space.s,
-                              ),
-                              child: line([
-                                for (final c in visible)
-                                  wrapCell(c, cell(context, first + i, c)),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-              if (pages > 1)
-                Pager(
-                  page: page,
-                  pages: pages,
-                  from: first + 1,
-                  to: first + rowCount,
-                  total: widget.rowCount,
-                  onPage: (p) => setState(() => _page = p),
-                ),
-            ],
-          ),
-        );
-        return low
-            ? SingleChildScrollView(
-                // The last row and the pages clear the tab bar.
-                padding: EdgeInsets.only(bottom: pageEndPadding(context)),
-                child: table,
-              )
-            : Align(alignment: Alignment.topCenter, child: table);
-      },
-    );
-  }
-}
-
-/// "11–20 of 57", page numbers and arrows, under a table.
-class Pager extends StatelessWidget {
-  const Pager({
-    super.key,
-    required this.page,
-    required this.pages,
-    required this.from,
-    required this.to,
-    required this.total,
-    required this.onPage,
-  });
-  final int page;
-  final int pages;
-  final int from;
-  final int to;
-  final int total;
-  final ValueChanged<int> onPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final m = MaterialLocalizations.of(context);
-    // At most five numbers, centred on the current page.
-    final start = (page - 2).clamp(0, (pages - 5).clamp(0, pages));
-    final numbers = [
-      for (var i = start; i < (start + 5).clamp(0, pages); i++) i,
-    ];
-
-    Widget arrow(IconData icon, String tip, int? target) => IconButton(
-      tooltip: tip,
-      onPressed: target == null ? null : () => onPage(target),
-      icon: Icon(icon, size: 18),
-      color: Palette.gold,
-      disabledColor: Palette.muted.withValues(alpha: .4),
-    );
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.m,
-        vertical: Space.s,
-      ),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Palette.stroke)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              latinDigits(l.pageRange(from, to, total)),
-              style: text.bodySmall,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          arrow(
-            rtl ? AppIcons.caretRight : AppIcons.caretLeft,
-            m.previousPageTooltip,
-            page > 0 ? page - 1 : null,
-          ),
-          for (final i in numbers)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Pressable(
-                radius: 99,
-                onTap: i == page ? null : () => onPage(i),
-                semanticLabel: '${i + 1}',
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i == page ? Palette.ink : Colors.transparent,
-                  ),
-                  child: Text(
-                    '${i + 1}',
-                    style: text.labelLarge?.copyWith(
-                      color: i == page ? Palette.onInk : Palette.text,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          arrow(
-            rtl ? AppIcons.caretLeft : AppIcons.caretRight,
-            m.nextPageTooltip,
-            page < pages - 1 ? page + 1 : null,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Long lists on any screen: the first [pageSize] items, then a "show
 /// more" button that adds the next ones, so a phone never loads hundreds
 /// of cards at once.
@@ -2576,7 +2304,14 @@ class ShowMore<T> extends StatefulWidget {
     required this.builder,
     this.pageSize = 10,
     this.keyOf,
+    this.perItem = 1,
+    this.total,
   });
+
+  /// How many things one item stands for (a row of two), and how many
+  /// there are in all: what « Show more » counts.
+  final int perItem;
+  final int? total;
   final List<T> items;
   final Widget Function(BuildContext context, T item, int index) builder;
   final int pageSize;
@@ -2597,7 +2332,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
     final l = AppLocalizations.of(context);
     final items = widget.items;
     final n = _shown.clamp(0, items.length);
-    final rest = items.length - n;
+    final rest = (widget.total ?? items.length) - n * widget.perItem;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2623,7 +2358,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
               child: PillButton(
                 expand: isPhoneWidth(context),
                 label: l.showMore(
-                  rest < widget.pageSize ? rest : widget.pageSize,
+                  math.min(rest, widget.pageSize * widget.perItem),
                 ),
                 kind: PillKind.outline,
                 height: 44,
@@ -2634,6 +2369,43 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
       ],
     );
   }
+}
+
+/// The rows of a white list box: one column on a phone, two where the page
+/// is wide, each cell under its own hairline. Long lists open little by
+/// little.
+class RowGrid extends StatelessWidget {
+  const RowGrid({super.key, required this.children, this.pageSize = 24});
+  final List<Widget> children;
+  final int pageSize;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final cols = box.maxWidth >= 700 ? 2 : 1;
+      final n = children.length;
+      return ShowMore<int>(
+        key: ValueKey(cols),
+        items: [for (var i = 0; i < n; i += cols) i],
+        pageSize: (pageSize / cols).ceil(),
+        perItem: cols,
+        total: n,
+        builder: (context, i, row) => cols == 1
+            ? GroupedItem(index: i, child: children[i])
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = i; c < i + cols; c++)
+                    Expanded(
+                      child: c < n
+                          ? GroupedItem(index: row, child: children[c])
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
+      );
+    },
+  );
 }
 
 /// A window with a form: its title and ✕ on top, the fields in white on

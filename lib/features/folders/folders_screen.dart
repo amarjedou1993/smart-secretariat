@@ -1187,10 +1187,7 @@ Future<void> showFolderSheet(BuildContext context, SignFolder initial) async {
 /// The pane content beside the split list.
 Widget folderPane(SignFolder f) => Padding(
   padding: const EdgeInsets.only(bottom: Space.l),
-  child: GlassCard(
-    padding: EdgeInsets.zero,
-    child: _LiveFolder(initial: f),
-  ),
+  child: _LiveFolder(initial: f),
 );
 
 /// Shows the folder as it is now.
@@ -1399,7 +1396,13 @@ class _Event extends StatelessWidget {
           const SizedBox(width: Space.s),
           Expanded(child: Text(label, style: text.bodyMedium)),
           const SizedBox(width: Space.s),
-          Text(dayAndTime(context, at), style: text.bodySmall),
+          Flexible(
+            child: Text(
+              dayAndTime(context, at),
+              textAlign: TextAlign.end,
+              style: text.bodySmall,
+            ),
+          ),
         ],
       ),
     );

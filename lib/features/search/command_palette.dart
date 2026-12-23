@@ -108,11 +108,7 @@ class SearchLauncher extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
-                AppIcons.magnifyingGlass,
-                size: 18,
-                color: Palette.muted,
-              ),
+              Icon(AppIcons.magnifyingGlass, size: 18, color: Palette.muted),
               SizedBox(width: Space.sm),
               Expanded(
                 child: Text(

@@ -24,7 +24,7 @@ class SplitPane extends StatefulWidget {
     required this.list,
     this.initial,
     this.placeholder,
-    this.minWidth = 900,
+    this.minWidth = 720,
     this.detailTop = 0,
   });
 
@@ -60,8 +60,12 @@ class _SplitPaneState extends State<SplitPane> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        if (box.maxWidth < widget.minWidth) return widget.list;
-        final paneWidth = (box.maxWidth * .42).clamp(380.0, 540.0);
+        // An upright tablet keeps the list whole.
+        if (box.maxWidth < widget.minWidth ||
+            MediaQuery.sizeOf(context).width < 1000) {
+          return widget.list;
+        }
+        final paneWidth = (box.maxWidth * .42).clamp(320.0, 540.0);
         return ValueListenableBuilder<SplitDetail?>(
           valueListenable: _picked,
           builder: (context, picked, _) {

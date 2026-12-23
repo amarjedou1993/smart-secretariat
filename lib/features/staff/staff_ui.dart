@@ -731,8 +731,8 @@ Future<void> showAudienceSheet(
 /// The pane content beside a split list.
 Widget audiencePane(AudienceRequest item, {required bool decider}) =>
     SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: Space.xl),
-      child: _LiveAudience(initial: item, decider: decider),
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
+      child: _LiveAudience(initial: item, decider: decider, bare: true),
     );
 
 /// The full card, kept live so actions update it.
