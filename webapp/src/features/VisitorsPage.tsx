@@ -76,7 +76,7 @@ export function VisitorsPage() {
             <Queue day={day} />
             <div className="hall-side">
               <Received done={day.filter((v) => v.status === 'done')} />
-              {canManageAgenda(user.role) && <Expected day={day} />}
+              <Expected day={day} />
             </div>
           </div>
         )}

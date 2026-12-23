@@ -7,8 +7,9 @@ import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
-import 'modal.dart' show isPhoneWidth;
+import 'modal.dart' show isPhoneWidth, isRoomyScreen;
 import 'boxes.dart';
+import 'split.dart' show inDetailPane;
 export 'boxes.dart';
 export 'segmented.dart';
 export 'focus_halo.dart';
@@ -146,7 +147,14 @@ class _PillButtonState extends State<PillButton> {
   Widget build(BuildContext context) {
     // A button is 48 high at most; only the one that closes a window,
     // across its whole foot, keeps 52.
-    final height = !expand && this.height == 52 ? 48.0 : this.height;
+    // A big tablet draws them a little taller.
+    final height = expand
+        ? this.height
+        : isRoomyScreen(context) && this.height >= 44
+        ? 50.0
+        : this.height == 52
+        ? 48.0
+        : this.height;
     final (bg, fg) = switch (kind) {
       PillKind.gold => (Palette.ink, Palette.onInk),
       PillKind.ghost || PillKind.outline when QuietButtons.of(context) => (
@@ -1070,7 +1078,7 @@ class _LinkButtonState extends State<LinkButton> {
         children: [
           if (widget.icon != null) ...[
             Icon(widget.icon, size: 18),
-            const SizedBox(width: Space.s),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
           ],
           Flexible(
             child: AnimatedDefaultTextStyle(
@@ -1267,22 +1275,24 @@ class Choice extends StatelessWidget {
             ? 17
             : isPhoneWidth(context)
             ? 13
-            : 11,
-        vertical: slim
-            ? 9.6
-            : isPhoneWidth(context)
-            ? 13
-            : 12,
+            : 12.5,
+        vertical: slim ? 9.6 : 12.5,
       ),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-      labelStyle: Theme.of(context).textTheme.labelMedium
-          ?.copyWith(fontSize: 14, height: 1.15, letterSpacing: 0, color: fg),
+      labelStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+        fontSize: 14,
+        height: 1.15,
+        letterSpacing: Localizations.localeOf(context).languageCode == 'ar'
+            ? 0
+            : -.2,
+        color: fg,
+      ),
       label: icon == null
           ? Text(label, overflow: TextOverflow.ellipsis)
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: fg),
+                Icon(icon, size: 15, color: fg),
                 const Padding(padding: EdgeInsets.only(left: 7)),
                 Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
               ],
@@ -1308,23 +1318,27 @@ class StackedButtons extends StatelessWidget {
   final List<PillButton> buttons;
 
   @override
-  Widget build(BuildContext context) =>
-      QuietButtons(child: isPhoneWidth(context) ? _column() : _wrap());
+  Widget build(BuildContext context) => QuietButtons(
+    // Also in the column beside a list.
+    child: isPhoneWidth(context) || inDetailPane(context)
+        ? _column(isRoomyScreen(context) ? 50 : 48)
+        : _wrap(),
+  );
 
   Widget _wrap() =>
       Wrap(spacing: Space.s, runSpacing: Space.s, children: buttons);
 
-  Widget _column() => Column(
+  Widget _column(double height) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (i, b) in buttons.indexed) ...[
-        if (i > 0) const SizedBox(height: Space.s),
+        if (i > 0) Padding(padding: EdgeInsets.only(top: height - 40)),
         PillButton(
           label: b.label,
           onPressed: b.onPressed,
           kind: b.kind,
           icon: b.icon,
-          height: 48,
+          height: height,
           expand: true,
         ),
       ],

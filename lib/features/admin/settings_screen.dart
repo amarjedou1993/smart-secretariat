@@ -187,12 +187,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         l.moduleInstructionsBody,
       ),
       (
-        AppModule.speeches,
-        AppIcons.microphoneStage,
-        l.moduleSpeeches,
-        l.moduleSpeechesBody,
-      ),
-      (
         AppModule.meetings,
         AppIcons.usersFour,
         l.navMeetings,
@@ -220,6 +214,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       (AppModule.wall, AppIcons.television, l.moduleWall, l.moduleWallBody),
       (AppModule.calls, AppIcons.phone, l.navCalls, l.moduleCallsBody),
+      (
+        AppModule.speeches,
+        AppIcons.microphoneStage,
+        l.moduleSpeeches,
+        l.moduleSpeechesBody,
+      ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

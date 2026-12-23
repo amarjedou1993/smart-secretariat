@@ -128,10 +128,9 @@ class MySpaceScreen extends ConsumerWidget {
               ShowMore<Instruction>(
                 items: instructions,
                 pageSize: 5,
-                builder: (context, i, _) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: InstructionCard(instruction: i, decider: false),
-                ),
+                box: true,
+                builder: (context, i, _) =>
+                    InstructionCard(instruction: i, decider: false),
               ),
             ],
           ];
@@ -151,10 +150,8 @@ class MySpaceScreen extends ConsumerWidget {
               ShowMore<AudienceRequest>(
                 items: [...open, ...past],
                 pageSize: 5,
-                builder: (context, r, _) => Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: MyRequestCard(request: r),
-                ),
+                box: true,
+                builder: (context, r, _) => MyRequestCard(request: r),
               ),
             ],
           ];
@@ -196,6 +193,7 @@ class MySpaceScreen extends ConsumerWidget {
                       const SizedBox(height: Space.l),
                     // The tabs above bring the air of the first heading.
                     ...instructionList.skip(1),
+                    const Padding(padding: EdgeInsets.only(top: 13)),
                     const MyFolders(),
                   ],
                 ),
@@ -217,7 +215,7 @@ class MySpaceScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: Space.l),
+              const SizedBox(width: Space.card),
               Expanded(
                 child: PageListView(
                   padding: EdgeInsets.only(bottom: bottom),
@@ -444,7 +442,7 @@ class _ProfileCard extends ConsumerWidget {
             ),
           Padding(
             padding: isPhoneWidth(context)
-                ? const EdgeInsets.fromLTRB(23, 11, 23, 23)
+                ? const EdgeInsets.fromLTRB(23, 13, 23, 22)
                 : const EdgeInsets.fromLTRB(27, 12, 27, 27),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

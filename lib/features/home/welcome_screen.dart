@@ -265,7 +265,7 @@ class WelcomeScreen extends ConsumerWidget {
                         canEdit: role?.canManageAgenda ?? false,
                       ),
                     ),
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 10)),
                   ],
                   Reveal(
                     index: 3,
@@ -1040,7 +1040,7 @@ class PhoneHomeTop extends ConsumerWidget {
             ),
             const SizedBox(width: Space.s),
             const HeaderTools(),
-            if (!plain) ...[const SizedBox(width: Space.xs), const UserDot()],
+            if (!plain) ...[const SizedBox(width: Space.s), const UserDot()],
           ],
         ),
         Padding(
@@ -1312,7 +1312,7 @@ class _ProgrammeRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(width: Space.sm),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 13)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1449,27 +1449,37 @@ class _InstructionsBox extends ConsumerWidget {
                                 Expanded(
                                   child: Column(
                                     children: [
-                                      Container(
-                                        width: 11,
-                                        height: due == 0 ? 4 : 44.0 * due / top,
-                                        clipBehavior: Clip.antiAlias,
-                                        alignment: Alignment.bottomCenter,
-                                        decoration: BoxDecoration(
-                                          color: color.withValues(alpha: .28),
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                                      // The track keeps its height with nothing due.
+                                      SizedBox(
+                                        height: 44,
+                                        child: Align(
+                                          alignment: Alignment.bottomCenter,
+                                          child: Container(
+                                            width: 11,
+                                            height: due == 0
+                                                ? 4
+                                                : 44.0 * due / top,
+                                            clipBehavior: Clip.antiAlias,
+                                            alignment: Alignment.bottomCenter,
+                                            decoration: BoxDecoration(
+                                              color: color.withValues(
+                                                alpha: .28,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                            child: due == 0
+                                                ? null
+                                                : FractionallySizedBox(
+                                                    heightFactor: ok / due,
+                                                    child: ColoredBox(
+                                                      color: color,
+                                                      child:
+                                                          const SizedBox.expand(),
+                                                    ),
+                                                  ),
                                           ),
                                         ),
-                                        child: due == 0
-                                            ? null
-                                            : FractionallySizedBox(
-                                                heightFactor: ok / due,
-                                                child: ColoredBox(
-                                                  color: color,
-                                                  child:
-                                                      const SizedBox.expand(),
-                                                ),
-                                              ),
                                       ),
                                       const Padding(
                                         padding: EdgeInsets.only(top: 5),

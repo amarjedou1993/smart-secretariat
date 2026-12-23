@@ -43,7 +43,7 @@ abstract final class Palette {
 
   /// Amber readable on an ink surface (the other look's amber).
   static Color get accentOnInk =>
-      _s.isDark ? Scheme.ivoire.accent : Scheme.nuit.accent;
+      _s.isDark ? Scheme.ivoire.accent : const Color(0xFFFBBF24);
   static Color get inner => _s.inner;
   static Color get innerHigh => _s.innerHigh;
   static Color get border => _s.border;

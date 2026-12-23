@@ -121,7 +121,7 @@ class _DeviceCard extends StatelessWidget {
     final ago = now.difference(d.lastSeen).inMinutes;
     final since = _since(context, l, d.lastSeen, now);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
+      padding: const EdgeInsets.fromLTRB(19, 19, 19, 20),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +155,7 @@ class _DeviceCard extends StatelessWidget {
             label: on
                 ? '${l.deviceOnline} · ${l.minutesAgo(ago < 1 ? 1 : ago).toLowerCase()}'
                 : l.deviceOffline(since),
-            icon: on ? AppIconsFill.circle : AppIcons.wifiSlash,
+            icon: AppIconsFill.circle,
             color: color,
           ),
           const SizedBox(height: Space.m),
@@ -198,7 +198,7 @@ class _Fact extends StatelessWidget {
     padding: const EdgeInsets.only(top: 7),
     child: Row(
       children: [
-        Icon(icon, size: 16, color: Palette.muted),
+        Icon(icon, size: 15, color: Palette.muted),
         const Padding(padding: EdgeInsets.only(left: 5)),
         Expanded(
           child: Text(

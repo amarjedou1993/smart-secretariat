@@ -380,7 +380,7 @@ class AudienceCard extends ConsumerWidget {
                       ],
                     ),
                     Padding(
-                      padding: EdgeInsets.only(top: r.isMeeting ? 16 : 12),
+                      padding: EdgeInsets.only(top: r.isMeeting ? 15 : 12),
                     ),
                     if (r.isMeeting) ...[
                       Row(
@@ -409,16 +409,20 @@ class AudienceCard extends ConsumerWidget {
                       r.subject,
                       maxLines: compact ? 2 : null,
                       style: text.titleLarge?.copyWith(
-                        fontSize: cardTitleSize(context),
+                        fontSize: bare && inDetailPane(context)
+                            ? 18
+                            : cardTitleSize(context),
                         fontWeight: Weights.name,
-                        height: 1.35,
+                        height: bare && inDetailPane(context)
+                            ? 1.3
+                            : cardTitleHeight(context),
                       ),
                     ),
                   ],
                 ),
               ),
               if (compact && primary == null) ...[
-                const Padding(padding: EdgeInsets.only(left: 14)),
+                const Padding(padding: EdgeInsets.only(left: 9)),
                 more,
               ],
             ],
@@ -543,7 +547,9 @@ class AudienceCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           card,
-          const SizedBox(height: Space.m),
+          Padding(
+            padding: EdgeInsets.only(top: inDetailPane(context) ? 20 : 16),
+          ),
           StackedButtons(actions),
         ],
       );
@@ -747,7 +753,7 @@ Future<void> showAudienceSheet(
 /// The pane content beside a split list.
 Widget audiencePane(AudienceRequest item, {required bool decider}) =>
     SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
+      padding: const EdgeInsets.only(bottom: Space.xl),
       child: _LiveAudience(initial: item, decider: decider, bare: true),
     );
 

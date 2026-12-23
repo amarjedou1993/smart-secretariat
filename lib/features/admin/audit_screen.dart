@@ -174,10 +174,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
           ? l.auditTodayCount(0)
           : '${l.auditTodayCount(today.length)} '
                 '${l.auditPeopleCount(actors)}',
-      style: text.bodyMedium?.copyWith(
-        color: Palette.muted,
-        fontSize: phone ? null : 15,
-      ),
+      style: text.bodyMedium?.copyWith(color: Palette.muted, fontSize: 15),
     );
 
     return AppShell(
@@ -196,7 +193,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                 children: [
                   if (phone) ...[
                     PageTools([search]),
-                    count,
+                    Bleed(vertical: 1, child: count),
                     const Padding(padding: EdgeInsets.only(top: 14)),
                   ],
                   Bleed(
@@ -212,16 +209,17 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                           }),
                         ),
                         for (final a in AuditArea.values)
-                          _AreaChip(
-                            key: ValueKey('area-${a.name}'),
-                            label: areaName(l, a),
-                            icon: areaIcon(a),
-                            selected: _area == a,
-                            onTap: () => setState(() {
-                              _area = _area == a ? null : a;
-                              _limit = 40;
-                            }),
-                          ),
+                          if (all.any((e) => e.action.area == a))
+                            _AreaChip(
+                              key: ValueKey('area-${a.name}'),
+                              label: areaName(l, a),
+                              icon: areaIcon(a),
+                              selected: _area == a,
+                              onTap: () => setState(() {
+                                _area = _area == a ? null : a;
+                                _limit = 40;
+                              }),
+                            ),
                       ],
                     ),
                   ),
@@ -232,7 +230,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                     const SkeletonList(count: 6, height: 64)
                   else if (shown.isEmpty)
                     EmptyState(
-                      icon: AppIcons.clockCounterClockwise,
+                      icon: AppIcons.clipboardText,
                       message: l.auditEmpty,
                     )
                   else ...[
@@ -252,7 +250,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                                 index: i,
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: Space.m,
+                                    horizontal: 17,
                                   ),
                                   child: AuditRow(entry: e),
                                 ),
@@ -365,7 +363,7 @@ class AuditRow extends StatelessWidget {
               : CrossAxisAlignment.center,
           children: [
             SizedBox(
-              width: isPhoneWidth(context) ? 56 : 48,
+              width: isPhoneWidth(context) ? 56 : 60,
               child: Text(
                 hm(context, e.at),
                 style: text.bodyMedium?.copyWith(
@@ -376,8 +374,8 @@ class AuditRow extends StatelessWidget {
               ),
             ),
             if (!isPhoneWidth(context)) ...[
-              IconBadge(areaIcon(e.action.area), size: 34),
-              const SizedBox(width: Space.sm),
+              IconBadge(areaIcon(e.action.area), size: 34, iconSize: 20),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
             ],
             Expanded(
               child: Text.rich(
@@ -396,7 +394,12 @@ class AuditRow extends StatelessWidget {
                     if (detail != null) TextSpan(text: ' · ${isolate(detail)}'),
                   ],
                 ),
-                style: text.bodyMedium?.copyWith(color: Palette.muted),
+                style: text.bodyMedium?.copyWith(
+                  height: isPhoneWidth(context) && !isArabic(context)
+                      ? 1.435
+                      : null,
+                  color: Palette.muted,
+                ),
               ),
             ),
           ],

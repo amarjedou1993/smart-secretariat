@@ -30,7 +30,6 @@ import '../folders/folders_screen.dart'
 import '../reception/reception_ui.dart';
 import 'weekly_pdf.dart';
 
-Color get _vipGold => Palette.goldLight;
 Color get _late => Palette.alert;
 Color get _calm => Palette.ok;
 
@@ -89,10 +88,10 @@ class BriefScreen extends ConsumerWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(flex: 5, child: Reveal(index: 1, child: programme)),
-                const SizedBox(width: Space.l),
+                Expanded(flex: 132, child: Reveal(index: 1, child: programme)),
+                const SizedBox(width: Space.card),
                 Expanded(
-                  flex: 4,
+                  flex: 100,
                   child: Column(
                     children: [
                       for (var i = 0; i < side.length; i++) ...[
@@ -275,7 +274,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '${l.homeNextAppointment}  ',
+                    text: '${l.homeNextAppointment} · ',
                     style: TextStyle(color: soft, fontWeight: FontWeight.w500),
                   ),
                   TextSpan(
@@ -292,14 +291,22 @@ class _MastheadState extends ConsumerState<_Masthead> {
               overflow: TextOverflow.ellipsis,
               style: text.bodyLarge?.copyWith(
                 color: onInk,
-                fontSize: 15,
+                fontSize: MediaQuery.sizeOf(context).width < 1000 ? 15 : 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ],
           // Phones: the figures just below say the same.
           if (!phone || b.calm) ...[
-            Padding(padding: EdgeInsets.only(top: phone ? 8 : 15)),
+            Padding(
+              padding: EdgeInsets.only(
+                top: phone
+                    ? 8
+                    : isRoomyScreen(context)
+                    ? 9
+                    : 14,
+              ),
+            ),
             summary,
           ],
         ],
@@ -349,7 +356,7 @@ class _DayRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 48,
+    height: isRoomyScreen(context) ? 55 : 48,
     width: double.infinity,
     child: CustomPaint(
       painter: _RibbonPainter(
@@ -362,6 +369,10 @@ class _DayRibbon extends StatelessWidget {
         onInk: Palette.onHero,
         accent: Palette.accentOnHero,
         ground: Palette.hero,
+        hour: isPhoneWidth(context)
+            ? 11
+            : MediaQuery.textScalerOf(context).scale(13),
+        hourGap: isRoomyScreen(context) ? 20 : 16,
       ),
     ),
   );
@@ -378,7 +389,13 @@ class _RibbonPainter extends CustomPainter {
     required this.onInk,
     required this.accent,
     required this.ground,
+    required this.hour,
+    required this.hourGap,
   });
+
+  /// The hours' size, and how far under the line they are.
+  final double hour;
+  final double hourGap;
   final DateTime now;
   final List<DateTime> dots;
   final Set<String> vip;
@@ -458,7 +475,7 @@ class _RibbonPainter extends CustomPainter {
         text: TextSpan(
           text: h.toString().padLeft(2, '0'),
           style: TextStyle(
-            fontSize: 11,
+            fontSize: hour,
             fontWeight: FontWeight.w400,
             color: onInk.withValues(alpha: .72),
             fontFeatures: const [FontFeature.tabularFigures()],
@@ -469,7 +486,7 @@ class _RibbonPainter extends CustomPainter {
       final x = _x(DateTime(now.year, now.month, now.day, h), w);
       // The first one starts with the line.
       final left = h > _from ? x - tp.width / 2 : (rtl ? x - tp.width : x);
-      tp.paint(canvas, Offset(left, y + 16));
+      tp.paint(canvas, Offset(left, y + hourGap));
     }
   }
 
@@ -478,6 +495,7 @@ class _RibbonPainter extends CustomPainter {
       old.now != now ||
       old.dots.length != dots.length ||
       old.onInk != onInk ||
+      old.hour != hour ||
       old.rtl != rtl;
 }
 
@@ -505,9 +523,9 @@ class _FactTile extends StatelessWidget {
       child: Container(
         padding: isPhoneWidth(context)
             ? const EdgeInsetsDirectional.fromSTEB(11, 11, 10, 13)
-            : const EdgeInsets.all(Space.m),
+            : const EdgeInsetsDirectional.fromSTEB(17, 20, 17, 16),
         // A soft grey tile, as in the mockups' figures box.
-        decoration: cardDecoration(context),
+        decoration: cardDecoration(context, radius: Radii.inner),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -535,12 +553,12 @@ class _FactTile extends StatelessWidget {
                 IconBadge(
                   f.icon,
                   color: quiet ? Palette.muted : f.color,
-                  size: 28,
+                  size: isRoomyScreen(context) ? 34 : 28,
                   iconSize: 20,
                 ),
               ],
             ),
-            if (!isPhoneWidth(context)) const SizedBox(height: Space.s),
+            if (!isPhoneWidth(context)) const SizedBox(height: Space.xs),
             // Shrinks a little rather than « Rendez-v… ».
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -608,7 +626,12 @@ class _Panel extends StatelessWidget {
         ),
         GlassCard(
           padding: rail
-              ? const EdgeInsets.fromLTRB(11, 17, 11, 18)
+              ? EdgeInsets.fromLTRB(
+                  isRoomyScreen(context) ? 20 : 11,
+                  17,
+                  isRoomyScreen(context) ? 20 : 11,
+                  18,
+                )
               : EdgeInsets.symmetric(
                   horizontal: isPhoneWidth(context) ? 17 : Space.card,
                   vertical: 1,
@@ -701,9 +724,6 @@ class _ProgrammeRow extends StatelessWidget {
     final appt = item is Appointment ? item as Appointment : null;
     final start = appt?.start ?? meeting!.start;
     final vip = category?.alert == AlertStyle.special;
-    final color = meeting != null
-        ? Palette.info
-        : (vip ? _vipGold : Palette.gold);
     final title = appt?.visitorName ?? meeting!.title;
     final detail = appt != null
         ? [
@@ -714,7 +734,7 @@ class _ProgrammeRow extends StatelessWidget {
             l.briefMeetingTag,
             if (meeting!.location != null) meeting.location!,
           ].map(isolate).join(' · ');
-    final shape = BorderRadius.circular(Radii.field);
+    final shape = BorderRadius.circular(Radii.inner);
     return Pressable(
       onTap: () => context.go(meeting != null ? '/meetings' : '/agenda'),
       radius: Radii.field,
@@ -758,10 +778,8 @@ class _ProgrammeRow extends StatelessWidget {
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(bottom: Space.s),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 10, // and the edge's own pixel
-                ),
+                // And the edge's own pixel.
+                padding: const EdgeInsets.fromLTRB(13, 10, 12, 10),
                 // The one going on now sits on a soft tile.
                 decoration: BoxDecoration(
                   borderRadius: shape,
@@ -776,11 +794,19 @@ class _ProgrammeRow extends StatelessWidget {
                     Row(
                       children: [
                         if (vip) ...[
-                          Icon(AppIconsFill.crown, size: 16, color: _vipGold),
+                          Icon(
+                            AppIconsFill.crown,
+                            size: 16,
+                            color: Palette.text,
+                          ),
                           const Padding(padding: EdgeInsets.only(left: 6)),
                         ],
                         if (meeting != null) ...[
-                          Icon(AppIcons.usersFour, size: 16, color: color),
+                          Icon(
+                            AppIcons.usersFour,
+                            size: 16,
+                            color: Palette.text,
+                          ),
                           const Padding(padding: EdgeInsets.only(left: 6)),
                         ],
                         Expanded(
@@ -896,7 +922,10 @@ class _DecideCard extends StatelessWidget {
           color: Palette.accent,
           kicker: l.briefDecisionToAssign,
           title: d.decision.text,
-          detail: d.meeting.title,
+          detail: [
+            ?d.decision.personName,
+            d.meeting.title,
+          ].map(isolate).join(' · '),
           onTap: () => context.go('/meetings'),
         ),
     ];
@@ -1064,7 +1093,9 @@ class _LineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final phone = isPhoneWidth(context);
+    // Two columns beside the side menu leave no room for a pill either.
+    final width = MediaQuery.sizeOf(context).width;
+    final phone = width < 600 || (width >= 1000 && width < 1280);
     return Pressable(
       onTap: onTap,
       radius: Radii.field,
@@ -1114,7 +1145,7 @@ class _LineRow extends StatelessWidget {
                       ],
                     ),
                     style: text.bodySmall,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],

@@ -85,7 +85,8 @@
 /* The marks on the corners give way to the buttons that stand there. */
 .editing .bx-title :is(.square, small, a > svg), .editing .bx-now-top .tile { visibility: hidden; }
 .bx-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.bx-none { flex: 1; display: grid; place-items: center; text-align: center; padding: 0 16px 16px; color: var(--muted); }
+.bx-none { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 0 16px 16px; color: var(--muted); }
+.bx-none i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: color-mix(in srgb, var(--tint) 12%, transparent); color: var(--tint); }
 .bx-face :is(button, a):not(.btn, .dots):hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
 
 .whole { flex: 1; min-height: 0; overflow: hidden; }

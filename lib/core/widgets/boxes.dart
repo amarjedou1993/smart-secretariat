@@ -1,3 +1,5 @@
+import 'split.dart';
+
 import 'package:flutter/rendering.dart'
     show BoxHitTestResult, BoxParentData, RenderShiftedBox;
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -256,11 +258,11 @@ class BoxSection extends StatelessWidget {
         ],
         if (note != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.m, 10, Space.m, 0),
+            padding: const EdgeInsets.fromLTRB(Space.m, 10, Space.m, 1),
             child: Text(
               note!,
               style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(height: 1.35, color: Palette.muted),
+                  ?.copyWith(height: 1.4, color: Palette.muted),
             ),
           ),
       ],
@@ -352,6 +354,7 @@ class ToneTitle extends StatelessWidget {
     this.trailing,
     this.small = false,
     this.size,
+    this.iconSize,
     this.iconShown = true,
   });
 
@@ -360,6 +363,7 @@ class ToneTitle extends StatelessWidget {
 
   /// Letters of another size than usual.
   final double? size;
+  final double? iconSize;
   final String label;
   final BoxTone tone;
   final IconData icon;
@@ -373,7 +377,11 @@ class ToneTitle extends StatelessWidget {
     children: [
       Opacity(
         opacity: iconShown ? 1 : 0,
-        child: ToneIcon(icon, tone, size: isPhoneWidth(context) ? 24 : 32),
+        child: ToneIcon(
+          icon,
+          tone,
+          size: iconSize ?? (isPhoneWidth(context) ? 24 : 32),
+        ),
       ),
       Padding(
         padding: EdgeInsetsDirectional.only(
@@ -426,10 +434,12 @@ class Bleed extends SingleChildRenderObjectWidget {
   const Bleed({
     super.key,
     this.vertical = 0,
+    this.start = 0,
     this.end = 0,
     required Widget super.child,
   });
   final double vertical;
+  final double start;
   final double end;
 
   @override
@@ -439,6 +449,7 @@ class Bleed extends SingleChildRenderObjectWidget {
   EdgeInsets _insets(BuildContext context) => EdgeInsetsDirectional.only(
     top: vertical,
     bottom: vertical,
+    start: start,
     end: end,
   ).resolve(Directionality.of(context));
 
@@ -522,10 +533,13 @@ double sectionGap(BuildContext context, [double wide = Space.card]) =>
     ? Space.card
     : wide;
 
-/// The title of a card that stands alone: a size up beside the menu of a
-/// wide screen.
-double cardTitleSize(BuildContext context) =>
-    MediaQuery.sizeOf(context).width < 1000 ? 17 : 18;
+/// The title of a card that stands alone: the size of a name on a phone, a
+/// size up elsewhere.
+double cardTitleSize(BuildContext context) => isPhoneWidth(context) ? 15 : 17;
+
+/// Its line height.
+double cardTitleHeight(BuildContext context) =>
+    isPhoneWidth(context) ? 1.375 : 1.35;
 
 /// Between two groups of cards on a page, each under its own heading.
 double groupGap(BuildContext context) => isPhoneWidth(context) ? 25 : Space.l;
@@ -740,7 +754,7 @@ class ToneTile extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 9 : 14),
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 7 : 14),
             ),
             Text(
               label,
@@ -755,8 +769,14 @@ class ToneTile extends StatelessWidget {
             ),
             ?detail,
           ] else ...[
-            ToneTitle(label: label, tone: tone, icon: icon, small: true),
-            const SizedBox(height: Space.sm),
+            ToneTitle(
+              label: label,
+              tone: tone,
+              icon: icon,
+              small: true,
+              iconSize: isPhoneWidth(context) ? 24 : 28,
+            ),
+            SizedBox(height: isPhoneWidth(context) ? 12 : 8),
           ],
           if (narrow)
             const SizedBox.shrink()
@@ -829,6 +849,9 @@ class ToneTileRow extends StatelessWidget {
 /// the pane beside a list.
 EdgeInsets detailPadding(BuildContext context) => isInnerBox(context)
     ? const EdgeInsets.all(Space.l)
+    // Beside its list the detail takes the whole column.
+    : inDetailPane(context)
+    ? const EdgeInsets.only(bottom: Space.m)
     : EdgeInsets.fromLTRB(
         isPhoneWidth(context) ? Space.m : Space.l,
         0,
@@ -936,7 +959,7 @@ class DetailFact extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 11),
         child: Row(
           children: [
             Expanded(
@@ -944,12 +967,16 @@ class DetailFact extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: text.bodySmall),
-                  const Padding(padding: EdgeInsets.only(top: 2)),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: inDetailPane(context) ? 3 : 2,
+                    ),
+                  ),
                   Text(
                     value,
                     style: text.bodyLarge?.copyWith(
-                      fontSize: 15,
-                      height: 1.35,
+                      fontSize: inDetailPane(context) ? 16 : 15,
+                      height: inDetailPane(context) ? 1.4 : 1.35,
                       color: tint ?? Palette.text,
                       fontWeight: tint == null
                           ? FontWeight.w500

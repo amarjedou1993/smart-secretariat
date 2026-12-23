@@ -60,7 +60,7 @@ class MinisterAvailability extends ConsumerWidget {
       padding: EdgeInsetsDirectional.only(
         start: large ? Space.s : 5,
         end: canSwitch
-            ? 5
+            ? (isPhoneWidth(context) ? 5 : 12)
             : top
             ? 18
             : 14,

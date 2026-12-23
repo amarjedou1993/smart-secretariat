@@ -29,6 +29,8 @@ import {
   ClipboardTextIcon,
   ClockIcon,
   MicrophoneIcon,
+  SealCheckIcon,
+  SunHorizonIcon,
   UserCircleIcon,
 } from '../../ui/icons';
 import { Button, categoryIcon, categoryTone, Dialog, Square, Tile, type Tone, useAct } from '../../ui/kit';
@@ -126,7 +128,14 @@ function Titled({
   );
 }
 
-const Nothing = ({ children }: { children: ReactNode }) => <p className="bx-none">{children}</p>;
+const Nothing = ({ icon: I, children }: { icon: Icon; children: ReactNode }) => (
+  <p className="bx-none">
+    <i aria-hidden>
+      <I size={24} />
+    </i>
+    {children}
+  </p>
+);
 
 /** Something at the start, two lines of words, something at the end. */
 function Line({
@@ -174,7 +183,7 @@ function DecideBox() {
           <DecideList whole items={items.slice(0, most)} />
         </div>
       ) : (
-        <Nothing>{t('homeDecideNone')}</Nothing>
+        <Nothing icon={SealCheckIcon}>{t('homeDecideNone')}</Nothing>
       )}
     </Titled>
   );
@@ -205,7 +214,7 @@ function TodayBox() {
           ))}
         </WholeRows>
       ) : (
-        <Nothing>{t(rows.length ? 'homeCalmFree' : 'homeTodayEmpty')}</Nothing>
+        <Nothing icon={SunHorizonIcon}>{t(rows.length ? 'homeCalmFree' : 'homeTodayEmpty')}</Nothing>
       )}
       {appointment && <AppointmentDetail appointment={appointment} onClose={close} />}
       {meeting && (
@@ -253,7 +262,7 @@ function WaitingBox() {
           })}
         </WholeRows>
       ) : (
-        <Nothing>{t('boxWaitingNone')}</Nothing>
+        <Nothing icon={ArmchairIcon}>{t('boxWaitingNone')}</Nothing>
       )}
       {current && <VisitSheet visit={current} day={day} onClose={() => setOpened(null)} />}
     </Titled>
@@ -338,7 +347,7 @@ function NextBox() {
           ))}
         </WholeRows>
       ) : (
-        <Nothing>{t('boxNextNone')}</Nothing>
+        <Nothing icon={CalendarBlankIcon}>{t('boxNextNone')}</Nothing>
       )}
       {opened && <EventSheet event={opened} onClose={() => setOpened(null)} />}
     </Titled>
@@ -376,7 +385,7 @@ function InstructionsBox() {
           })}
         </WholeRows>
       ) : (
-        <Nothing>{t('boxInstructionsNone')}</Nothing>
+        <Nothing icon={ClipboardTextIcon}>{t('boxInstructionsNone')}</Nothing>
       )}
       {current && (
         <Dialog title={t('instructionTitle')} onClose={() => setOpened(null)}>

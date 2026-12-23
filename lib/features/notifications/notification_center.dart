@@ -10,6 +10,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/office_text.dart' show instructionName;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/boxes.dart';
 import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -113,6 +114,12 @@ class NoticeBell extends ConsumerStatefulWidget {
   const NoticeBell({super.key, this.bare = false});
   final bool bare;
 
+  /// Not for everyone, and not on the notifications page: no bell pointing
+  /// to itself.
+  static bool shows(BuildContext context, WidgetRef ref) =>
+      hasNotifications(ref.watch(currentUserProvider).value?.role) &&
+      GoRouter.maybeOf(context)?.state.uri.path != '/notifications';
+
   @override
   ConsumerState<NoticeBell> createState() => _NoticeBellState();
 }
@@ -178,12 +185,7 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
 
   @override
   Widget build(BuildContext context) {
-    final role = ref.watch(currentUserProvider).value?.role;
-    if (!hasNotifications(role)) return const SizedBox.shrink();
-    // Already on the notifications page: no bell pointing to itself.
-    if (GoRouter.maybeOf(context)?.state.uri.path == '/notifications') {
-      return const SizedBox.shrink();
-    }
+    if (!NoticeBell.shows(context, ref)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final count = ref.watch(notificationsProvider).length;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -200,7 +202,8 @@ class _NoticeBellState extends ConsumerState<NoticeBell> {
             showWhenUnlinked: false,
             targetAnchor: rtl ? Alignment.bottomLeft : Alignment.bottomRight,
             followerAnchor: rtl ? Alignment.topLeft : Alignment.topRight,
-            offset: const Offset(0, 12),
+            // 8 under the drawn button, level with its edge.
+            offset: Offset(rtl ? 3 : -3, isRoomyScreen(context) ? 9 : 5),
             child: TapRegion(
               groupId: _group,
               onTapOutside: (_) => _close(),
@@ -379,14 +382,13 @@ class NotificationList extends ConsumerWidget {
         children: [
           if (!page || readAll != null)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                Space.m,
-                Space.xs,
-                Space.s,
-                0,
-              ),
+              padding: page
+                  ? const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 0)
+                  : const EdgeInsets.fromLTRB(14, 14, 14, 8),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(
+                  minHeight: readAll == null ? 20 : 40,
+                ),
                 child: Row(
                   children: [
                     if (!page)
@@ -395,7 +397,9 @@ class NotificationList extends ConsumerWidget {
                         child: Text(
                           l.notices,
                           style: text.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontSize: 18,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -408,7 +412,7 @@ class NotificationList extends ConsumerWidget {
                                 child: readAll,
                               ),
                             )
-                          : readAll,
+                          : Bleed(vertical: 4, child: readAll),
                   ],
                 ),
               ),
@@ -419,18 +423,20 @@ class NotificationList extends ConsumerWidget {
             Flexible(
               child: ListView(
                 shrinkWrap: true,
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 children: rows,
               ),
             ),
-          Divider(height: 1, thickness: 1, color: Palette.border),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: page ? 16 : 14),
+            child: Divider(height: 1, thickness: 1, color: Palette.border),
+          ),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Space.s,
-                vertical: Space.xs,
-              ),
+              padding: page
+                  ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+                  : const EdgeInsets.fromLTRB(24, 0, 24, 14),
               child: LinkButton(
                 label: l.soundsTitle,
                 icon: AppIcons.speakerHigh,
@@ -509,11 +515,9 @@ class _NotifRow extends ConsumerWidget {
         button: true,
         child: InkWell(
           onTap: open,
+          borderRadius: BorderRadius.circular(14),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.m,
-              vertical: Space.sm,
-            ),
+            padding: const EdgeInsets.all(12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -537,7 +541,7 @@ class _NotifRow extends ConsumerWidget {
                       ),
                       Text(
                         waitedFor(l, now.difference(i.time)),
-                        style: text.bodySmall,
+                        style: text.bodySmall?.copyWith(height: 1.6),
                       ),
                     ],
                   ),

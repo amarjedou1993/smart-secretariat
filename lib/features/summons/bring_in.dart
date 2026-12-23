@@ -137,7 +137,14 @@ class _TargetState extends ConsumerState<_Target> {
         ? null
         : ref.watch(presenceProvider).value?[p.id];
     final face = p == null
-        ? IconBadge(AppIcons.desk, size: widget.tall ? 32 : 44)
+        ? IconBadge(
+            AppIcons.desk,
+            size: widget.tall
+                ? 32
+                : isPhoneWidth(context)
+                ? 44
+                : 40,
+          )
         : Stack(
             clipBehavior: Clip.none,
             children: [

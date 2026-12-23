@@ -158,10 +158,7 @@ class _QuickRow extends ConsumerWidget {
           .call(line: line, name: name),
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 17,
-            vertical: Space.sm,
-          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(17, 12, 15, 12),
           child: Row(
             children: [
               LineAvatar(line: line, name: name, size: 48),
@@ -238,8 +235,8 @@ class _CallRow extends ConsumerWidget {
                 ),
                 Row(
                   children: [
-                    Icon(icon, size: 16, color: color),
-                    const SizedBox(width: Space.xs),
+                    Icon(icon, size: 15, color: color),
+                    const Padding(padding: EdgeInsetsDirectional.only(end: 6)),
                     Flexible(
                       child: Text(
                         [

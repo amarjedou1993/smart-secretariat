@@ -237,7 +237,7 @@ class MeetingCard extends ConsumerWidget {
         ? Pill(
             label: l.meetingClosed,
             icon: AppIcons.sealCheck,
-            color: Palette.muted,
+            color: Palette.accent,
           )
         : null;
 
@@ -288,7 +288,6 @@ class MeetingCard extends ConsumerWidget {
                               const UrgentPill(),
                           ],
                         ),
-                        const SizedBox(height: Space.s),
                       ],
                       NameText(
                         m.title,
@@ -296,13 +295,13 @@ class MeetingCard extends ConsumerWidget {
                         style: text.titleLarge?.copyWith(
                           fontSize: cardTitleSize(context),
                           fontWeight: Weights.name,
-                          height: 1.35,
+                          height: cardTitleHeight(context),
                           decoration: m.cancelled
                               ? TextDecoration.lineThrough
                               : null,
                         ),
                       ),
-                      const Padding(padding: EdgeInsets.only(top: 3)),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       Text(
                         hmRange(context, m.start, m.end),
                         style: text.bodySmall?.copyWith(height: 1.5),
@@ -361,7 +360,7 @@ class MeetingCard extends ConsumerWidget {
               ],
             ),
             if (mine && me != null && !over && !m.cancelled) ...[
-              const SizedBox(height: Space.m),
+              const Padding(padding: EdgeInsets.only(top: 14)),
               AnswerBar(meeting: m, me: me),
             ],
           ],
@@ -485,7 +484,10 @@ class _Tally extends StatelessWidget {
                     const Padding(padding: EdgeInsetsDirectional.only(end: 5)),
                     Text(
                       '${meeting.count(r)}',
-                      style: text.labelLarge?.copyWith(color: responseColor(r)),
+                      style: text.labelLarge?.copyWith(
+                        fontSize: isPhoneWidth(context) ? null : 14,
+                        color: responseColor(r),
+                      ),
                     ),
                   ],
                 ),
@@ -527,6 +529,8 @@ class AnswerBar extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Divider(height: 1, thickness: 1, color: Palette.line),
+        const Padding(padding: EdgeInsets.only(top: 14)),
         Text(
           l.yourAnswer.toUpperCase(),
           style: text.labelSmall?.copyWith(
@@ -535,7 +539,7 @@ class AnswerBar extends ConsumerWidget {
             letterSpacing: 1.1,
           ),
         ),
-        const SizedBox(height: Space.s),
+        const Padding(padding: EdgeInsets.only(top: 9)),
         Row(
           children: [
             for (final r in const [
@@ -587,18 +591,17 @@ class _AnswerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pressable(
-    radius: Radii.button,
+    radius: Radii.chip,
     onTap: onTap,
     semanticLabel: label,
-    // Mockup: the chosen answer in ink, the others plain white; the
-    // colour only marks the chosen answer's icon.
+    // The chosen answer in blue, the others grey, as on the web.
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: Space.s),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.button),
-        color: on ? Palette.ink : Palette.fill,
+        borderRadius: BorderRadius.circular(Radii.chip),
+        color: on ? Palette.ink : Palette.innerHigh,
       ),
       child: Center(
         child: FittedBox(
@@ -720,12 +723,14 @@ class _MeetingDetails extends ConsumerWidget {
                     )
                   : Pill(label: l.meetingClosed, icon: AppIcons.sealCheck),
             ),
-          const SizedBox(height: Space.s),
+          Padding(
+            padding: EdgeInsets.only(top: inDetailPane(context) ? 13 : 8),
+          ),
           Text(
             isolate(m.title),
             style: text.headlineSmall?.copyWith(
-              fontSize: 17,
-              height: 1.35,
+              fontSize: inDetailPane(context) ? 18 : 17,
+              height: inDetailPane(context) ? 1.3 : 1.35,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -750,7 +755,7 @@ class _MeetingDetails extends ConsumerWidget {
                 DetailFact(
                   label: l.bodiesLabel,
                   value: [for (final o in asked) ar ? o.nameAr : o.nameFr]
-                      .join('\n'),
+                      .join(inDetailPane(context) ? ' · ' : '\n'),
                 ),
             ],
           ),
@@ -789,7 +794,9 @@ class _MeetingDetails extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             isolate(points[i]),
-                            style: text.bodyMedium,
+                            style: text.bodyMedium?.copyWith(
+                              fontSize: inDetailPane(context) ? 15 : null,
+                            ),
                           ),
                         ),
                       ],
@@ -1554,11 +1561,9 @@ class MyMeetings extends ConsumerWidget {
           EmptyState(icon: AppIcons.usersFour, message: l.noMeetings),
         ShowMore<Meeting>(
           items: mine,
-          pageSize: 3,
-          builder: (context, m, _) => Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: MeetingCard(meeting: m, mine: true),
-          ),
+          pageSize: 4,
+          box: true,
+          builder: (context, m, _) => MeetingCard(meeting: m, mine: true),
         ),
       ],
     );

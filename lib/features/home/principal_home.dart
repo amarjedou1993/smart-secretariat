@@ -86,7 +86,13 @@ class PrincipalHome extends ConsumerWidget {
               ),
               Padding(
                 padding: EdgeInsets.only(
-                  top: sectionGap(context) + (phone ? 5 : 0),
+                  top:
+                      sectionGap(context) +
+                      (phone
+                          ? 5
+                          : MediaQuery.sizeOf(context).width < 1000
+                          ? 0
+                          : 4),
                 ),
               ),
               const Reveal(index: 1, child: HomeNowCard()),
@@ -97,9 +103,9 @@ class PrincipalHome extends ConsumerWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 3, child: Reveal(index: 2, child: decide)),
-                    const SizedBox(width: Space.l),
-                    Expanded(flex: 2, child: Reveal(index: 3, child: today)),
+                    Expanded(flex: 132, child: Reveal(index: 2, child: decide)),
+                    const SizedBox(width: Space.xl2),
+                    Expanded(flex: 100, child: Reveal(index: 3, child: today)),
                   ],
                 )
               else ...[
@@ -183,7 +189,11 @@ class _Top extends ConsumerWidget {
                     color: lookQuiet ? Palette.text : Palette.goldLight,
                   ),
                 ),
-                const SizedBox(height: Space.sm),
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: MediaQuery.sizeOf(context).width < 1000 ? 12 : 9,
+                  ),
+                ),
                 const MinisterAvailability(),
               ],
             ),
@@ -192,16 +202,20 @@ class _Top extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const BigScreenButton(),
-                  const HeaderTools(),
-                  if (MediaQuery.sizeOf(context).width < 1000) ...[
-                    const SizedBox(width: Space.s),
-                    const UserDot(),
+              Bleed(
+                vertical: MediaQuery.sizeOf(context).width < 1000 ? 0 : 4,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const BigScreenButton(),
+                    const Padding(padding: EdgeInsetsDirectional.only(end: 12)),
+                    const HeaderTools(),
+                    if (MediaQuery.sizeOf(context).width < 1000) ...[
+                      const SizedBox(width: Space.s),
+                      const UserDot(),
+                    ],
                   ],
-                ],
+                ),
               ),
               const SizedBox(height: Space.sm),
               const HeaderClock(showDate: false),
@@ -852,39 +866,49 @@ class _DecideList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: lookBoxed
-          ? cardDecoration(context)
-          : BoxDecoration(
-              color: Palette.surface,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: Palette.stroke),
-              boxShadow: Elevation.card,
-            ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(cardRadius(context)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AnimatedItems(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final stacked = !isPhoneWidth(context) && box.maxWidth < 520;
+        return DecoratedBox(
+          decoration: lookBoxed
+              ? cardDecoration(context)
+              : BoxDecoration(
+                  color: Palette.surface,
+                  borderRadius: BorderRadius.circular(Radii.card),
+                  border: Border.all(color: Palette.stroke),
+                  boxShadow: Elevation.card,
+                ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(cardRadius(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < items.length; i++)
-                  Column(
-                    key: ValueKey(items[i].id),
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (i == 0)
-                        DecideRow(item: items[i])
-                      else
-                        Hairline(child: DecideRow(item: items[i])),
-                    ],
-                  ),
+                AnimatedItems(
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Column(
+                        key: ValueKey(items[i].id),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (i == 0)
+                            DecideRow(item: items[i], stacked: stacked)
+                          else
+                            Hairline(
+                              child: DecideRow(
+                                item: items[i],
+                                stacked: stacked,
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+                ?footer,
               ],
             ),
-            ?footer,
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -923,8 +947,16 @@ class DecideScreen extends ConsumerWidget {
 }
 
 class DecideRow extends ConsumerWidget {
-  const DecideRow({super.key, required this.item, this.narrow});
+  const DecideRow({
+    super.key,
+    required this.item,
+    this.narrow,
+    this.stacked = false,
+  });
   final DecideItem item;
+
+  /// The buttons under the words, at a tablet's sizes: a narrow column.
+  final bool stacked;
 
   /// The buttons under the words, for a narrow box; by default on phones.
   final bool? narrow;
@@ -964,7 +996,7 @@ class DecideRow extends ConsumerWidget {
             ? const EdgeInsetsDirectional.fromSTEB(13, 14, Space.s, 12)
             : const EdgeInsetsDirectional.fromSTEB(17, 14, 17, 14),
         child: Row(
-          crossAxisAlignment: phone
+          crossAxisAlignment: phone || stacked
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
@@ -979,7 +1011,7 @@ class DecideRow extends ConsumerWidget {
                     style: text.labelSmall?.copyWith(color: it.color),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 2, bottom: 3),
+                    padding: const EdgeInsets.only(top: 2.2, bottom: 4),
                     child: NameText(
                       it.title,
                       maxLines: 2,
@@ -991,7 +1023,7 @@ class DecideRow extends ConsumerWidget {
                   ),
                   meta,
                   // Always at the same place, row after row.
-                  if (phone) ...[
+                  if (phone || stacked) ...[
                     const Padding(padding: EdgeInsets.only(top: 10)),
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1004,7 +1036,11 @@ class DecideRow extends ConsumerWidget {
                 ],
               ),
             ),
-            if (!phone) ...[const SizedBox(width: Space.sm), action, more],
+            if (!phone && !stacked) ...[
+              const SizedBox(width: Space.sm),
+              action,
+              more,
+            ],
           ],
         ),
       ),

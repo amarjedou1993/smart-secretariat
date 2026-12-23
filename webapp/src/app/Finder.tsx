@@ -13,7 +13,7 @@ import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n';
 import { matches } from '../lib/search';
-import { Dialog, Square, type Tone } from '../ui/kit';
+import { Dialog, Empty, Square, type Tone } from '../ui/kit';
 import { useAudiences, useFolders, useInstructions, useMeetings, usePeople, useTodayAppointments } from './data';
 import { toneOf, usePages } from './pages';
 import { instructionName } from './words';
@@ -187,9 +187,9 @@ export function Finder({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         {!hits.length && (
-          <p className="empty" role="status">
-            {t('searchNoResult', { query: q })}
-          </p>
+          <div role="status">
+            <Empty icon={MagnifyingGlassIcon}>{t('searchNoResult', { query: q })}</Empty>
+          </div>
         )}
       </div>
     </Dialog>

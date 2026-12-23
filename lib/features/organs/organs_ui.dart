@@ -29,14 +29,38 @@ class OrganMonogram extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = organ?.monogram ?? '?';
+    // On a chip: as wide as its letters need.
+    if (size < 40) {
+      return Container(
+        constraints: BoxConstraints(minWidth: size),
+        height: size,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          color: Palette.card,
+        ),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: Fonts.sans,
+              color: Palette.muted,
+              fontSize: isPhoneWidth(context) ? 12 : 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size < 40 ? 10 : size * .28),
-        color: size < 40 ? Palette.card : Palette.inner,
-        border: size < 40 ? null : Border.all(color: Palette.border),
+        borderRadius: BorderRadius.circular(size * .28),
+        color: Palette.inner,
+        border: Border.all(color: Palette.border),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: size * .1),
@@ -46,8 +70,8 @@ class OrganMonogram extends StatelessWidget {
             label,
             style: TextStyle(
               fontFamily: Fonts.sans,
-              color: size < 40 ? Palette.muted : Palette.text,
-              fontSize: size < 40 ? 11 : size * .27,
+              color: Palette.text,
+              fontSize: size * .27,
               fontWeight: FontWeight.w700,
               letterSpacing: .3,
             ),
@@ -89,7 +113,7 @@ class OrganCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium?.copyWith(
                       fontSize: 15,
-                      height: 1.45,
+                      height: 1.5,
                     ),
                   ),
                   if (o.headName != null) ...[
@@ -116,7 +140,7 @@ class OrganCard extends StatelessWidget {
                   ? AppIcons.caretLeft
                   : AppIcons.caretRight,
               size: 18,
-              color: Palette.muted,
+              color: Palette.text,
             ),
           ],
         ),
@@ -305,7 +329,7 @@ class OrganChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           OrganMonogram(organ: organ, size: 28),
-          const SizedBox(width: Space.s),
+          const Padding(padding: EdgeInsetsDirectional.only(end: 9)),
           Flexible(
             child: Text(
               organ.name(ar),

@@ -15,7 +15,7 @@ import '../../data/models.dart';
 import '../../app/meetings.dart' show organsProvider;
 import '../organs/organs_ui.dart';
 import '../../l10n/app_localizations.dart';
-import '../reception/reception_ui.dart' show LoadError, failedEmpty;
+import '../reception/reception_ui.dart' show EmptyState, LoadError, failedEmpty;
 import '../summons/summon_ui.dart';
 import '../../app/staff.dart' show presenceProvider;
 import '../staff/staff_ui.dart';
@@ -183,7 +183,12 @@ class _ContactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final row = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(17, Space.sm, 9, Space.sm),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        17,
+        Space.sm,
+        open ? 17 : 9,
+        Space.sm,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -360,7 +365,6 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final peopleAsync = ref.watch(_peopleProvider);
     final loading = peopleAsync.isLoading && !peopleAsync.hasValue;
@@ -398,7 +402,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
         if (matchesPost(o, query)) o,
     ];
     final showOrgans =
-        organs.isNotEmpty && (_category == null || _category == _organs);
+        organs.isNotEmpty &&
+        (_category == _organs || (q.isNotEmpty && _category == null));
     final groups = [
       if (_category != _organs)
         for (final c in categories)
@@ -422,7 +427,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       actions: [
         SearchField(
           controller: _search,
-          hint: l.searchPeople,
+          hint: l.searchHint,
+          tall: true,
           width: 520,
           onChanged: (_) => setState(() {}),
         ),
@@ -430,7 +436,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       child: PageScrollView(
         slivers: [
           SliverPadding(
-            padding: EdgeInsets.only(top: isPhoneWidth(context) ? 0 : 8),
+            padding: EdgeInsets.zero,
             sliver: SliverToBoxAdapter(
               child: FadingRow(
                 children: [
@@ -440,7 +446,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                     selected: _category == null,
                     onTap: () => setState(() => _category = null),
                   ),
-                  if (organs.isNotEmpty || _category == _organs)
+                  if ((ref.watch(organsProvider).value ?? const []).isNotEmpty)
                     _Chip(
                       label: l.organsTitle,
                       count: organs.length,
@@ -479,23 +485,13 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ),
             )
           else if (groups.isEmpty && !showOrgans)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      AppIcons.userFocus,
-                      size: 48,
-                      color: Palette.cardBorder,
-                    ),
-                    const SizedBox(height: Space.m),
-                    Text(
-                      l.noResults,
-                      style: text.bodyLarge?.copyWith(color: Palette.muted),
-                    ),
-                  ],
+            SliverPadding(
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 9 : 11),
+              sliver: SliverToBoxAdapter(
+                child: EmptyState(
+                  roomy: true,
+                  icon: AppIcons.userFocus,
+                  message: l.noResults,
                 ),
               ),
             ),
@@ -527,7 +523,9 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ),
             if (open.isNotEmpty)
               SliverPadding(
-                padding: EdgeInsets.only(top: members.isEmpty ? 16 : 14),
+                padding: EdgeInsets.only(
+                  top: members.isEmpty ? 16 : (isPhoneWidth(context) ? 14 : 20),
+                ),
                 sliver: SliverToBoxAdapter(child: _OpenPosts(posts: open)),
               ),
           ],
@@ -651,12 +649,15 @@ class _Chevron extends StatelessWidget {
   const _Chevron();
 
   @override
-  Widget build(BuildContext context) => Icon(
-    Directionality.of(context) == TextDirection.rtl
-        ? AppIcons.caretLeft
-        : AppIcons.caretRight,
-    size: 16,
-    color: Palette.placeholder,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(end: Space.s),
+    child: Icon(
+      Directionality.of(context) == TextDirection.rtl
+          ? AppIcons.caretLeft
+          : AppIcons.caretRight,
+      size: 16,
+      color: Palette.placeholder,
+    ),
   );
 }
 

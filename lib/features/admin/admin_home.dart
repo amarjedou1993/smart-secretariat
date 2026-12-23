@@ -105,7 +105,7 @@ class AdminOverview extends ConsumerWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            padding: const EdgeInsets.symmetric(horizontal: 17),
             child: audit.isEmpty
                 ? EmptyState(
                     icon: AppIcons.clipboardText,
@@ -136,18 +136,14 @@ class AdminOverview extends ConsumerWidget {
                     '\u2066$online / ${devices.length}\u2069',
                     textDirection: TextDirection.ltr,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontSize: 15,
                       fontWeight: FontWeight.w500,
                       color: Palette.muted,
                     ),
                   ),
           ),
           footer: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.m,
-              Space.sm,
-              Space.m,
-              Space.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(17, 13, 17, 17),
             child: PillButton(
               label: l.adminCreateAccount,
               expand: true,
@@ -157,7 +153,7 @@ class AdminOverview extends ConsumerWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
+            padding: const EdgeInsets.symmetric(horizontal: 17),
             child: devices.isEmpty
                 ? EmptyState(
                     icon: AppIcons.deviceTablet,
@@ -185,9 +181,9 @@ class AdminOverview extends ConsumerWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(flex: 3, child: Reveal(index: 5, child: activity)),
-                  const SizedBox(width: Space.l),
-                  Expanded(flex: 2, child: Reveal(index: 6, child: deviceBox)),
+                  Expanded(flex: 16, child: Reveal(index: 5, child: activity)),
+                  const SizedBox(width: Space.card),
+                  Expanded(flex: 10, child: Reveal(index: 6, child: deviceBox)),
                 ],
               )
             else ...[
@@ -216,12 +212,15 @@ Widget _figure(
   tone: tone,
   value: value,
   label: label,
-  detail: Text(
-    hint,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontSize: 14, height: 1.4, color: Palette.muted),
+  detail: Padding(
+    padding: const EdgeInsetsDirectional.only(end: 7),
+    child: Text(
+      hint,
+      maxLines: 3,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(fontSize: 14, height: 1.4, color: Palette.muted),
+    ),
   ),
   onTap: path == null ? null : () => context.go(path),
 );
@@ -243,7 +242,7 @@ class _DeviceRow extends StatelessWidget {
     return Semantics(
       container: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: const EdgeInsets.only(top: 10, bottom: 8.5),
         child: Row(
           children: [
             Container(

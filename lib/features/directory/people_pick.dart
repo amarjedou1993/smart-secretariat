@@ -11,6 +11,7 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../reception/reception_ui.dart' show EmptyState;
 import '../staff/staff_ui.dart' show PresenceDot;
 
 /// Chooses several people, as Apple's « Add people »: a white box with one
@@ -73,14 +74,7 @@ class _PeoplePickState extends ConsumerState<PeoplePick> {
           const SizedBox(height: Space.sm),
         ],
         if (people.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(Space.m),
-            child: Text(
-              l.noResults,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          )
+          EmptyState(icon: AppIcons.userFocus, message: l.noResults)
         else
           Container(
             decoration: cardDecoration(context),

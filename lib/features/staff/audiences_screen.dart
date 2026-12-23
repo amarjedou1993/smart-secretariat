@@ -5,6 +5,7 @@ import '../../app/reception.dart' show minuteProvider;
 import '../../app/staff.dart';
 import '../folders/folders_screen.dart' show waitedFor;
 import '../../core/widgets/boxes.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -155,7 +156,7 @@ class PhotoApprovals extends ConsumerWidget {
     };
     final now = ref.watch(minuteProvider);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: isPhoneWidth(context) ? 14 : 20),
       child: BoxSection(
         rows: true,
         heading: SectionHeading(
@@ -170,7 +171,10 @@ class PhotoApprovals extends ConsumerWidget {
               GroupedItem(
                 index: i,
                 child: Padding(
-                  padding: const EdgeInsets.all(Space.m),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 14,
+                  ),
                   child: Row(
                     children: [
                       GoldAvatar(
@@ -197,9 +201,9 @@ class PhotoApprovals extends ConsumerWidget {
                                 },
                                 waitedFor(l, now.difference(r.requestedAt)),
                               ].map(isolate).join(' · '),
-                              style: text.bodySmall,
+                              style: text.bodySmall?.copyWith(height: 1.4),
                             ),
-                            const SizedBox(height: Space.xs),
+                            const Padding(padding: EdgeInsets.only(top: 10)),
                             Bleed(
                               vertical: 4,
                               child: Wrap(
@@ -208,14 +212,14 @@ class PhotoApprovals extends ConsumerWidget {
                                   PillButton(
                                     label: l.approve,
                                     height: 40,
-                                    icon: const Icon(AppIcons.check, size: 16),
+                                    icon: const Icon(AppIcons.check, size: 18),
                                     onPressed: () => service.approvePhoto(r),
                                   ),
                                   PillButton(
                                     label: l.reject,
                                     kind: PillKind.ghost,
                                     height: 40,
-                                    icon: const Icon(AppIcons.x, size: 16),
+                                    icon: const Icon(AppIcons.x, size: 18),
                                     onPressed: () => service.rejectPhoto(r),
                                   ),
                                 ],

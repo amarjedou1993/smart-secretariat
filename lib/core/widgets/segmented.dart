@@ -34,7 +34,11 @@ class Segmented<T> extends StatelessWidget {
     required this.onChanged,
     this.iconsOnly = false,
     this.height,
+    this.hug = false,
   });
+
+  /// Each segment as wide as its word, where the control has its own line.
+  final bool hug;
 
   final T value;
   final List<Segment<T>> segments;
@@ -56,7 +60,8 @@ class Segmented<T> extends StatelessWidget {
     // the way iOS segmented controls move (a fade when motion is reduced).
     final index = segments.indexWhere((s) => s.value == value);
     final still = MediaQuery.disableAnimationsOf(context);
-    return DecoratedBox(
+    final own = hug ? _widths(context) : null;
+    final track = DecoratedBox(
       decoration: BoxDecoration(
         // Apple's segmented control: a white capsule with a hairline, and a
         // grey capsule under the chosen word.
@@ -66,8 +71,15 @@ class Segmented<T> extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = (box.maxWidth - 8) / segments.length;
-          final (size, icons, tight) = _fit(context, w);
+          final even = (box.maxWidth - 8) / segments.length;
+          // Words that would not fit share the room evenly instead.
+          final natural = own == null ? 0.0 : own.fold(8.0, (a, b) => a + b);
+          final widths = own != null && natural <= box.maxWidth + .5
+              ? own
+              : List.filled(segments.length, even);
+          final (size, icons, tight) = identical(widths, own)
+              ? (14.0, true, false)
+              : _fit(context, even);
           return Stack(
             children: [
               if (index >= 0 && box.maxWidth.isFinite)
@@ -76,9 +88,9 @@ class Segmented<T> extends StatelessWidget {
                       ? Duration.zero
                       : const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
-                  start: index * w + 4,
+                  start: widths.take(index).fold<double>(4, (a, b) => a + b),
                   top: 4,
-                  width: w,
+                  width: widths[index],
                   height: height - 8,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -93,8 +105,11 @@ class Segmented<T> extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Row(
                   children: [
-                    for (final s in segments)
+                    for (final (i, s) in segments.indexed)
                       Expanded(
+                        flex: (widths[i].isFinite ? widths[i] * 10 : 1)
+                            .round()
+                            .clamp(1, 100000),
                         child: _segment(
                           context,
                           s,
@@ -113,6 +128,33 @@ class Segmented<T> extends StatelessWidget {
         },
       ),
     );
+    if (own == null) return track;
+    return SizedBox(width: own.fold<double>(8, (a, b) => a + b), child: track);
+  }
+
+  /// Each word with its icon and the room around it.
+  List<double> _widths(BuildContext context) => [
+    for (final s in segments)
+      _wordWidth(context, s, 14) + (s.icon == null ? 0 : 23) + 32,
+  ];
+
+  double _wordWidth(BuildContext context, Segment<T> s, double size) {
+    final p = TextPainter(
+      text: TextSpan(
+        text: s.short ?? s.label,
+        style: DefaultTextStyle.of(context).style.copyWith(
+          fontFamily: s.fontFamily,
+          fontSize: size,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = p.width;
+    p.dispose();
+    return width;
   }
 
   /// One size for the whole control: a long label makes them all a little
@@ -121,7 +163,6 @@ class Segmented<T> extends StatelessWidget {
   (double, bool, bool) _fit(BuildContext context, double width) {
     if (iconsOnly || !width.isFinite) return (14, true, false);
     final phone = isPhoneWidth(context);
-    final scale = MediaQuery.textScalerOf(context);
     for (final (size, icons, tight) in const [
       (14.0, true, false),
       (13.0, true, false),
@@ -132,23 +173,10 @@ class Segmented<T> extends StatelessWidget {
       if (phone && size > 13) continue;
       var fits = true;
       for (final s in segments) {
-        final p = TextPainter(
-          text: TextSpan(
-            text: s.short ?? s.label,
-            style: DefaultTextStyle.of(context).style.copyWith(
-              fontFamily: s.fontFamily,
-              fontSize: size,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          textDirection: Directionality.of(context),
-          textScaler: scale,
-          maxLines: 1,
-        )..layout();
+        final word = _wordWidth(context, s, size);
         final icon = s.icon == null || !icons ? 0 : (tight ? 14 + 4 : 16 + 7);
         final room = width - 6 - 2 * (tight ? Space.xs : Space.s);
-        if (p.width + icon > room) fits = false;
-        p.dispose();
+        if (word + icon > room) fits = false;
       }
       if (fits) return (size, icons, tight);
     }

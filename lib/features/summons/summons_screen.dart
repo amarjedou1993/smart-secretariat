@@ -15,7 +15,7 @@ import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
-import '../../core/widgets/modal.dart' show isPhoneWidth;
+import '../../core/widgets/modal.dart';
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -225,7 +225,11 @@ class SummonCard extends ConsumerWidget {
                     ),
                 ],
               ),
-              const SizedBox(width: Space.sm),
+              Padding(
+                padding: EdgeInsetsDirectional.only(
+                  end: isPhoneWidth(context) ? 12 : 17,
+                ),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,12 +322,14 @@ class SummonCard extends ConsumerWidget {
                     Expanded(child: who),
                     const SizedBox(width: Space.m),
                     SizedBox(
-                      width: 220,
+                      width: MediaQuery.textScalerOf(context)
+                          .scale(isRoomyScreen(context) ? 166 : 174)
+                          .clamp(174, 260),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           arrived,
-                          const SizedBox(height: Space.s),
+                          const Padding(padding: EdgeInsets.only(top: 6)),
                           withdraw,
                         ],
                       ),

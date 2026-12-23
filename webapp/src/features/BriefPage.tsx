@@ -334,7 +334,10 @@ function Panel({
   hint?: string;
 }) {
   const { t } = useI18n();
-  const phone = usePhone();
+  const small = usePhone();
+  // Two columns beside the side menu leave no room for a pill either.
+  const beside = useMedia('(min-width: 1000px) and (max-width: 1279px)');
+  const phone = small || beside;
   return (
     <section className="part">
       <div className="box-head">

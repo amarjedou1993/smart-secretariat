@@ -167,7 +167,7 @@ class RoundIconButton extends StatelessWidget {
               decoration: bare ? null : floatDecoration(),
               child: Icon(
                 icon,
-                size: 22,
+                size: 20,
                 color: onPressed == null ? Palette.muted : Palette.text,
               ),
             ),
@@ -181,17 +181,16 @@ class RoundIconButton extends StatelessWidget {
       children: [
         button,
         PositionedDirectional(
-          top: -2,
-          end: -2,
+          top: bare ? -1 : -2,
+          end: bare ? -1 : -2,
           child: Container(
-            constraints: const BoxConstraints(minWidth: 20),
-            height: 20,
+            constraints: const BoxConstraints(minWidth: 18),
+            height: 18,
             padding: const EdgeInsets.symmetric(horizontal: 5),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: Palette.redFill,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Palette.page, width: 2),
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Text(
               '$badge',
@@ -218,12 +217,16 @@ class EmptyState extends StatelessWidget {
     this.action,
     this.onAction,
     this.roomy = false,
+    this.bare = false,
   });
   final IconData icon;
   final String message;
 
   /// Alone on its page: more air.
   final bool roomy;
+
+  /// On a window, without a white box of its own.
+  final bool bare;
 
   /// One optional way out, e.g. « Réessayer ».
   final String? action;
@@ -242,7 +245,7 @@ class EmptyState extends StatelessWidget {
           ? const EdgeInsets.fromLTRB(20, 43, 20, 47)
           : const EdgeInsets.fromLTRB(20, 47, 20, 51),
       // Inside a box: no second frame.
-      decoration: cardDecoration(context),
+      decoration: bare ? null : cardDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

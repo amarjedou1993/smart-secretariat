@@ -1154,12 +1154,17 @@ class _LiveAlertsState extends ConsumerState<LiveAlerts> {
                 Offstage(offstage: busy && phone, child: banners),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(Space.m),
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  16,
+                  16,
+                  phone ? 16 : 20,
+                  16,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: (MediaQuery.sizeOf(context).width - 32).clamp(
                       200,
-                      420,
+                      400,
                     ),
                   ),
                   child: Material(

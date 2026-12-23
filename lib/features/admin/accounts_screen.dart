@@ -65,7 +65,7 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
       SearchField(
         controller: _search,
         hint: l.filterSearchAccounts,
-        width: 340,
+        width: isRoomyScreen(context) ? 420 : 340,
         onChanged: (_) => setState(() {}),
       ),
       PillButton(
@@ -85,7 +85,11 @@ class _AccountsScreenState extends ConsumerState<AccountsScreen> {
         children: [
           if (phone) PageTools(tools),
           if (accounts.isEmpty)
-            EmptyState(icon: AppIcons.usersThree, message: l.noResults)
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.usersThree,
+              message: l.noResults,
+            )
           else
             Container(
               decoration: cardDecoration(context),
@@ -204,7 +208,7 @@ class _AccountMenu extends ConsumerWidget {
       ],
       builder: (context, toggle) => IconButton(
         tooltip: l.moreActions,
-        icon: Icon(AppIcons.dotsThree, color: Palette.text),
+        icon: Icon(AppIcons.dotsThree, color: Palette.muted),
         onPressed: toggle,
       ),
     );
@@ -232,7 +236,7 @@ class _AccountRow extends ConsumerWidget {
         : _RoleSelect(a);
     return Padding(
       padding: isPhoneWidth(context)
-          ? const EdgeInsetsDirectional.fromSTEB(13, 12, 7, 14)
+          ? const EdgeInsetsDirectional.fromSTEB(13, 12, 7, 12)
           : const EdgeInsetsDirectional.fromSTEB(17, 11, 7, 11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,7 +289,7 @@ class _AccountRow extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const Padding(padding: EdgeInsets.only(top: 10)),
+                const Padding(padding: EdgeInsets.only(top: 8)),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 30),
                   child: _KindPill(a.kind),
@@ -295,17 +299,16 @@ class _AccountRow extends ConsumerWidget {
                   SelectableText(
                     code,
                     style: text.titleMedium?.copyWith(
-                      fontSize: 15,
-                      letterSpacing: 4,
+                      fontSize: 14,
+                      letterSpacing: 2.8,
                       fontWeight: FontWeight.w700,
                       color: Palette.accent,
                     ),
                   ),
                 ],
                 if (!wide) ...[
-                  const SizedBox(height: Space.sm),
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 56),
+                    padding: const EdgeInsetsDirectional.only(top: 14, end: 56),
                     child: role,
                   ),
                 ],

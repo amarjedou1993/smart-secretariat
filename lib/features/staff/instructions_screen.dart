@@ -198,7 +198,7 @@ class InstructionsScreen extends ConsumerWidget {
                         onRetry: () => ref.invalidate(instructionsProvider),
                       )
                     else ...[
-                      if (tonedTitles(context) && all.isNotEmpty)
+                      if (tonedTitles(context) && !loading)
                         Padding(
                           padding: EdgeInsets.only(
                             bottom: groupGap(context) - Space.s,
@@ -410,6 +410,7 @@ class InstructionCard extends ConsumerWidget {
     ];
 
     final statusPill = Pill(
+      gap: compact ? 5 : 7,
       label: late ? l.late : instructionStatusName(l, i.status),
       icon: late ? AppIcons.warning : instructionIcon(i.status),
       color: color,
@@ -443,7 +444,10 @@ class InstructionCard extends ConsumerWidget {
           ),
         ),
         padding: compact
-            ? const EdgeInsets.symmetric(horizontal: 17, vertical: 17)
+            ? EdgeInsets.symmetric(
+                horizontal: 17,
+                vertical: isInnerBox(context) ? 16 : 17,
+              )
             : const EdgeInsets.all(Space.l - 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -492,9 +496,8 @@ class InstructionCard extends ConsumerWidget {
               maxLines: compact ? 2 : null,
               style: compact
                   ? text.titleMedium?.copyWith(
-                      fontSize: isPhoneWidth(context)
-                          ? 15
-                          : cardTitleSize(context),
+                      fontSize: cardTitleSize(context),
+                      fontWeight: Weights.name,
                       height: 1.35,
                     )
                   : text.titleLarge?.copyWith(height: 1.25),
@@ -532,10 +535,12 @@ class InstructionCard extends ConsumerWidget {
                         children: [
                           Icon(
                             AppIconsFill.flagBanner,
-                            size: 14,
+                            size: 15,
                             color: priorityColor(i.priority),
                           ),
-                          const SizedBox(width: Space.xs),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(end: 5),
+                          ),
                           Text(
                             priorityName(l, i.priority),
                             style: TextStyle(color: priorityColor(i.priority)),
@@ -548,17 +553,20 @@ class InstructionCard extends ConsumerWidget {
                         children: [
                           Icon(
                             AppIcons.calendarBlank,
-                            size: 14,
+                            size: 15,
                             color: late ? Palette.alert : Palette.muted,
                           ),
-                          const SizedBox(width: Space.xs),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(end: 5),
+                          ),
                           Flexible(
                             child: Text(
                               l.dueOn(when(context, i.dueAt!)),
                               softWrap: false,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: late ? Palette.alert : Palette.muted,
+                                fontWeight: FontWeight.w500,
+                                color: late ? Palette.alert : Palette.text,
                               ),
                             ),
                           ),
@@ -805,7 +813,7 @@ String _shortDue(BuildContext context, DateTime due, DateTime now) {
   return isolate(
     near
         ? '${latinDigits(DateFormat.E(locale).format(due))} ${hm(context, due)}'
-        : latinDigits(DateFormat.MMMd(locale).format(due)),
+        : latinDigits(DateFormat.MMMEd(locale).format(due)),
   );
 }
 
@@ -964,7 +972,7 @@ Future<void> showInstructionSheet(
 /// The pane content beside a split list.
 Widget instructionPane(Instruction item, {required bool decider}) =>
     SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
+      padding: const EdgeInsets.only(bottom: Space.xl),
       child: _LiveInstruction(initial: item, decider: decider, bare: true),
     );
 

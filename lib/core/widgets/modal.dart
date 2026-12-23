@@ -18,6 +18,13 @@ abstract final class Modal {
 bool isPhoneWidth(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 600;
 
+/// A big tablet or a computer: the side menu stays, texts and buttons are a
+/// size up.
+bool isRoomyScreen(BuildContext context) {
+  final s = MediaQuery.sizeOf(context);
+  return s.width >= 1000 && s.height >= 700;
+}
+
 /// A phone lying on its side: little height, so bars are slim and whatever
 /// can sits side by side.
 bool isLowScreen(BuildContext context) {

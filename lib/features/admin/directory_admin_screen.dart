@@ -73,7 +73,7 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
     final tools = [
       SizedBox(
         width: phone
-            ? 200
+            ? 192
             : low
             ? 300
             : 212,
@@ -201,7 +201,7 @@ class _People extends ConsumerWidget {
                         children: [
                           GoldAvatar(
                             initials: p.initials,
-                            size: 40,
+                            size: 44,
                             photo: photoProvider(p.photoUrl),
                           ),
                           const SizedBox(width: Space.sm),

@@ -132,7 +132,7 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
           child: const Icon(AppIcons.caretUpDown, size: 18),
         ),
         contentPadding: widget.dense
-            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+            ? const EdgeInsets.fromLTRB(16, 11, 16, 11)
             : null,
       ),
       child: current == null

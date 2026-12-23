@@ -64,11 +64,15 @@ class _SplitPaneState extends State<SplitPane> {
             MediaQuery.sizeOf(context).width < 1000) {
           return widget.list;
         }
-        final paneWidth = (box.maxWidth * .42).clamp(320.0, 540.0);
+        final paneWidth = ((box.maxWidth - 38) / 2.34).clamp(320.0, 720.0);
         return ValueListenableBuilder<SplitDetail?>(
           valueListenable: _picked,
           builder: (context, picked, _) {
             final shown = picked ?? widget.initial;
+            // Nothing to show beside it: the list takes the whole page.
+            if (shown == null && widget.placeholder == null) {
+              return widget.list;
+            }
             return _SplitScope(
               picked: _picked,
               selectedId: shown?.id,
@@ -76,7 +80,7 @@ class _SplitPaneState extends State<SplitPane> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: widget.list),
-                  const SizedBox(width: Space.l),
+                  const Padding(padding: EdgeInsetsDirectional.only(end: 38)),
                   Container(
                     width: paneWidth,
                     padding: EdgeInsets.only(top: widget.detailTop),

@@ -21,7 +21,7 @@ import '../../l10n/app_localizations.dart';
 import '../directory/directory_screen.dart' show showPersonDetails;
 import '../folders/folders_screen.dart' show showFolderSheet;
 import '../meetings/meetings_screen.dart' show showMeetingSheet;
-import '../reception/reception_ui.dart' show dayAndTime, isArabic;
+import '../reception/reception_ui.dart' show EmptyState, dayAndTime, isArabic;
 import '../staff/instructions_screen.dart' show showInstructionSheet;
 import '../staff/staff_ui.dart' show showAudienceSheet;
 
@@ -99,8 +99,10 @@ class SearchLauncher extends StatelessWidget {
       },
       child: ExcludeSemantics(
         child: Container(
-          height: 48,
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 8, 0),
+          // On the side menu, drawn 44 high in the finger's 48.
+          height: menu ? 48 : 44,
+          margin: EdgeInsets.symmetric(vertical: menu ? 0 : 2),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
           decoration: BoxDecoration(
             color: Palette.card,
             border: Border.all(color: Palette.edge),
@@ -109,7 +111,7 @@ class SearchLauncher extends StatelessWidget {
           child: Row(
             children: [
               Icon(AppIcons.magnifyingGlass, size: 18, color: Palette.muted),
-              SizedBox(width: Space.sm),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 10)),
               Expanded(
                 child: Text(
                   l.searchButton,
@@ -131,10 +133,10 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: EdgeInsets.symmetric(horizontal: 7, vertical: 4.5),
     decoration: BoxDecoration(
       color: Palette.surfaceHigh,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(7),
       border: Border.all(color: Palette.cardBorder),
     ),
     child: Text(
@@ -447,14 +449,10 @@ class _PaletteState extends ConsumerState<_Palette> {
             padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
             children: [
               if (hits.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Space.xl),
-                  child: Text(
-                    l.searchNoResult(_query.text.trim()),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: Palette.muted),
-                  ),
+                EmptyState(
+                  bare: true,
+                  icon: AppIcons.magnifyingGlass,
+                  message: l.searchNoResult(_query.text.trim()),
                 ),
               for (final g in groups.entries)
                 DetailBox(
@@ -502,7 +500,7 @@ class _PaletteState extends ConsumerState<_Palette> {
     );
     return SheetFrame(
       maxWidth: 640,
-      child: phone
+      child: phone || hits.isEmpty
           ? body
           // One height: the window never jumps while results change.
           : SizedBox(

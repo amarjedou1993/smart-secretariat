@@ -150,6 +150,7 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
     ];
 
     final segments = Segmented<_Tab>(
+      height: 50,
       segments: [
         Segment(_Tab.toSign, '${l.foldersToSign} · ${waiting.length}'),
         Segment(
@@ -662,7 +663,7 @@ class FolderCard extends ConsumerWidget {
                                   style: text.titleLarge?.copyWith(
                                     fontSize: cardTitleSize(context),
                                     fontWeight: Weights.name,
-                                    height: 1.35,
+                                    height: cardTitleHeight(context),
                                   ),
                                   maxLines: 3,
                                 ),
@@ -719,7 +720,7 @@ class FolderCard extends ConsumerWidget {
                           if (phone)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(
-                                start: 14,
+                                start: 12.5,
                                 top: Space.xs,
                               ),
                               child: Icon(
@@ -1348,15 +1349,18 @@ class _FolderDetail extends ConsumerWidget {
                     Text(
                       f.subject,
                       style: text.headlineSmall?.copyWith(
-                        fontSize: 16,
-                        height: 1.35,
+                        fontSize: inDetailPane(context) ? 18 : 16,
+                        height: inDetailPane(context) ? 1.3 : 1.35,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: Space.xs),
+                    SizedBox(height: inDetailPane(context) ? 8 : 4),
                     Text(
                       f.fromName(ar),
-                      style: text.bodyMedium?.copyWith(color: Palette.muted),
+                      style: text.bodyMedium?.copyWith(
+                        fontSize: inDetailPane(context) ? 15 : null,
+                        color: Palette.muted,
+                      ),
                     ),
                     if (f.isWaiting && f.dueAt != null) ...[
                       const SizedBox(height: Space.s),
@@ -1429,8 +1433,15 @@ class _Event extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 18, color: Palette.text),
-          const SizedBox(width: Space.s),
-          Expanded(child: Text(label, style: text.bodyMedium)),
+          const Padding(padding: EdgeInsetsDirectional.only(end: 11)),
+          Expanded(
+            child: Text(
+              label,
+              style: text.bodyMedium?.copyWith(
+                fontSize: inDetailPane(context) ? 15 : null,
+              ),
+            ),
+          ),
           const SizedBox(width: Space.s),
           Flexible(
             child: Text(

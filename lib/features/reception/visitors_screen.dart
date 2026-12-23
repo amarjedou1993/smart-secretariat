@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/office_text.dart';
 
 import 'package:flutter/services.dart';
@@ -56,16 +58,11 @@ class VisitorsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Expanded(child: _Queue(header: true)),
-                const SizedBox(width: Space.l),
+                const Padding(padding: EdgeInsetsDirectional.only(end: 38)),
                 SizedBox(
-                  width: box.maxWidth >= 1250 ? 400 : 300,
+                  width: math.max(290, (box.maxWidth - 38) / 3.36),
                   child: SingleChildScrollView(
-                    // Starts level with the first visitor card, under the
-                    // queue's heading row.
-                    padding: EdgeInsets.only(
-                      top: Space.xl,
-                      bottom: pageEndPadding(context),
-                    ),
+                    padding: EdgeInsets.only(bottom: pageEndPadding(context)),
                     child: Column(
                       children: [
                         _WithMinister(),
@@ -98,7 +95,7 @@ class VisitorsScreen extends ConsumerWidget {
   }
 }
 
-/// The waiting queue. The minister and the secretariat reorder it by drag.
+/// The waiting queue, put in another order by drag.
 class _Queue extends ConsumerWidget {
   const _Queue({
     this.header = false,
@@ -118,9 +115,7 @@ class _Queue extends ConsumerWidget {
     final loading = visitsAsync.isLoading && !visitsAsync.hasValue;
     final role = ref.watch(currentUserProvider).value?.role;
     final canReorder =
-        (role?.isPrincipal ?? false) ||
-        (role?.isDesk ?? false) ||
-        role == Role.superAdmin;
+        (role?.isPrincipal ?? false) || (role?.canReceiveVisitors ?? false);
     final touch = switch (Theme.of(context).platform) {
       TargetPlatform.android || TargetPlatform.iOS => true,
       _ => false,
@@ -216,11 +211,16 @@ class _Queue extends ConsumerWidget {
                                   padding: isPhoneWidth(context)
                                       ? const EdgeInsetsDirectional.fromSTEB(
                                           16,
-                                          Space.sm,
+                                          11,
                                           5,
-                                          Space.sm,
+                                          11,
                                         )
-                                      : const EdgeInsets.all(Space.s),
+                                      : const EdgeInsetsDirectional.fromSTEB(
+                                          20,
+                                          Space.s,
+                                          Space.s,
+                                          Space.s,
+                                        ),
                                   child: Icon(
                                     AppIcons.dotsSixVertical,
                                     color: Palette.muted,

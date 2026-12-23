@@ -371,12 +371,12 @@ class _FigureTile extends StatelessWidget {
           ),
           if (f.value == null)
             Padding(
-              padding: EdgeInsets.only(top: compact ? 2 : 10),
+              padding: const EdgeInsets.only(top: 2),
               child: Text(
                 l.perfNoData,
                 style: text.bodyMedium?.copyWith(
-                  fontSize: compact ? 15 : null,
-                  height: compact ? 1.31 : null,
+                  fontSize: 15,
+                  height: 1.31,
                   color: Palette.muted,
                 ),
               ),
@@ -409,7 +409,7 @@ class _FigureTile extends StatelessWidget {
               ),
             ),
             if (f.now != null && f.before != null) ...[
-              Padding(padding: EdgeInsets.only(top: compact ? 10 : 14)),
+              Padding(padding: EdgeInsets.only(top: compact ? 12 : 14)),
               _Trend(figure: f, compact: compact),
             ],
           ],

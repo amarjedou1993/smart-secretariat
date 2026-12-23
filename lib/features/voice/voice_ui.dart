@@ -702,6 +702,7 @@ class VoiceInstructionCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       l.voiceInstruction,
@@ -715,6 +716,7 @@ class VoiceInstructionCard extends StatelessWidget {
                       l.voiceInstructionHint,
                       style: text.bodySmall?.copyWith(color: Palette.muted),
                     ),
+                    if (phone) const Padding(padding: EdgeInsets.only(top: 4)),
                   ],
                 ),
               ),
@@ -730,7 +732,7 @@ class VoiceInstructionCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-              const SizedBox(width: Space.xs),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 2)),
             ],
           ),
         ),

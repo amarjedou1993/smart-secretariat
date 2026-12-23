@@ -514,7 +514,7 @@ class EventRow extends StatelessWidget {
         ? null
         : NameText(
             e.location!,
-            maxLines: 1,
+            maxLines: 2,
             style: text.bodySmall?.copyWith(
               fontSize: isPhoneWidth(context) ? null : 14,
             ),
