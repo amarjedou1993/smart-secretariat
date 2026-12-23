@@ -113,7 +113,7 @@ class InstructionsScreen extends ConsumerWidget {
         ? const SizedBox.shrink()
         : Padding(
             key: ValueKey('section-$label'),
-            padding: const EdgeInsets.only(bottom: Space.l),
+            padding: EdgeInsets.only(bottom: groupGap(context)),
             child: BoxSection(
               rows: true,
               heading: SectionHeading(
@@ -180,7 +180,7 @@ class InstructionsScreen extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 860),
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: Space.sm),
+                  padding: EdgeInsets.only(bottom: groupGap(context)),
                   child: VoiceInstructionCard(
                     onTap: () => showNewInstruction(context, spoken: true),
                   ),
@@ -200,7 +200,9 @@ class InstructionsScreen extends ConsumerWidget {
                     else ...[
                       if (tonedTitles(context) && all.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: Space.m),
+                          padding: EdgeInsets.only(
+                            bottom: groupGap(context) - Space.s,
+                          ),
                           child: _Counts(
                             toValidate: toValidate.length,
                             late: late.length,
@@ -343,18 +345,19 @@ class InstructionCard extends ConsumerWidget {
       await service.report(i, s, note: note);
     }
 
+    final compact = !full && compactCards(context);
     final actions = <PillButton>[
       if (decider && i.status == InstructionStatus.done) ...[
         PillButton(
           label: l.validate,
-          height: 44,
+          height: compact ? 40 : 44,
           icon: const Icon(AppIcons.check, size: 18),
           onPressed: () => service.validate(i),
         ),
         PillButton(
           label: l.sendBack,
           kind: PillKind.soft,
-          height: 44,
+          height: compact ? 40 : 44,
           icon: const Icon(AppIcons.arrowBendUpLeft, size: 18),
           onPressed: () async {
             final note = await askNote(
@@ -378,7 +381,7 @@ class InstructionCard extends ConsumerWidget {
       if (!decider && i.status == InstructionStatus.sent)
         PillButton(
           label: l.acknowledge,
-          height: 44,
+          height: compact ? 40 : 44,
           icon: const Icon(AppIcons.check, size: 18),
           onPressed: () => report(InstructionStatus.acknowledged),
         ),
@@ -387,26 +390,25 @@ class InstructionCard extends ConsumerWidget {
           PillButton(
             label: l.markInProgress,
             kind: PillKind.outline,
-            height: 44,
+            height: compact ? 40 : 44,
             onPressed: () => report(InstructionStatus.inProgress),
           ),
         if (i.status != InstructionStatus.blocked)
           PillButton(
             label: l.markBlocked,
             kind: PillKind.ghost,
-            height: 44,
+            height: compact ? 40 : 44,
             onPressed: () => report(InstructionStatus.blocked),
           ),
         PillButton(
           label: l.reportDone,
-          height: 44,
+          height: compact ? 40 : 44,
           icon: const Icon(AppIcons.check, size: 18),
           onPressed: () => report(InstructionStatus.done),
         ),
       ],
     ];
 
-    final compact = !full && compactCards(context);
     final statusPill = Pill(
       label: late ? l.late : instructionStatusName(l, i.status),
       icon: late ? AppIcons.warning : instructionIcon(i.status),
@@ -440,7 +442,9 @@ class InstructionCard extends ConsumerWidget {
             boxShadow: Elevation.card,
           ),
         ),
-        padding: const EdgeInsets.all(Space.l - 4),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 17, vertical: 17)
+            : const EdgeInsets.all(Space.l - 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -449,12 +453,16 @@ class InstructionCard extends ConsumerWidget {
             Row(
               children: [
                 if (decider)
-                  PersonTap(
-                    person: person,
-                    child: GoldAvatar(
-                      initials: person?.initials ?? '?',
-                      size: 40,
-                      photo: photoProvider(person?.photoUrl),
+                  Bleed(
+                    vertical: isPhoneWidth(context) ? 0 : 3,
+                    end: isPhoneWidth(context) ? 0 : 4,
+                    child: PersonTap(
+                      person: person,
+                      child: GoldAvatar(
+                        initials: person?.initials ?? '?',
+                        size: 40,
+                        photo: photoProvider(person?.photoUrl),
+                      ),
                     ),
                   )
                 else
@@ -482,7 +490,14 @@ class InstructionCard extends ConsumerWidget {
             NameText(
               instructionName(l, i),
               maxLines: compact ? 2 : null,
-              style: text.titleLarge?.copyWith(height: 1.25),
+              style: compact
+                  ? text.titleMedium?.copyWith(
+                      fontSize: isPhoneWidth(context)
+                          ? 15
+                          : cardTitleSize(context),
+                      height: 1.35,
+                    )
+                  : text.titleLarge?.copyWith(height: 1.25),
             ),
             if (i.recordings.isNotEmpty) ...[
               const SizedBox(height: Space.sm),
@@ -498,7 +513,7 @@ class InstructionCard extends ConsumerWidget {
                 ),
               ),
             ],
-            const SizedBox(height: Space.m),
+            Padding(padding: EdgeInsets.only(top: compact ? 10 : 16)),
             // One quiet line of facts instead of a row of pills.
             if ((compact && !grouped) ||
                 i.dueAt != null ||
@@ -507,8 +522,8 @@ class InstructionCard extends ConsumerWidget {
                 style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: Space.sm,
-                  runSpacing: Space.s,
+                  spacing: compact ? 14 : Space.sm,
+                  runSpacing: compact ? 4 : Space.s,
                   children: [
                     if (compact && !grouped) statusPill,
                     if (i.priority != InstructionPriority.normal)
@@ -571,13 +586,13 @@ class InstructionCard extends ConsumerWidget {
               ),
             ],
             if (compact && primary != null) ...[
-              const SizedBox(height: Space.m),
+              const Padding(padding: EdgeInsets.only(top: 14)),
               Row(
                 children: [
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: primary,
+                      child: Bleed(vertical: 4, child: primary),
                     ),
                   ),
                   const SizedBox(width: Space.s),
@@ -632,7 +647,7 @@ class InstructionCard extends ConsumerWidget {
           Text(
             isolate(instructionName(l, i)),
             style: text.titleLarge?.copyWith(
-              fontSize: 16,
+              fontSize: isPhoneWidth(context) ? 16 : 18,
               height: 1.35,
               fontWeight: FontWeight.w600,
             ),
@@ -814,16 +829,20 @@ class _InstructionRow extends ConsumerWidget {
     final i = instruction;
     final small = text.bodySmall?.copyWith(fontWeight: FontWeight.w600);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PersonTap(
-            person: person,
-            child: GoldAvatar(
-              initials: person?.initials ?? '?',
-              size: 42,
-              photo: photoProvider(person?.photoUrl),
+          Bleed(
+            vertical: 3,
+            end: 6,
+            child: PersonTap(
+              person: person,
+              child: GoldAvatar(
+                initials: person?.initials ?? '?',
+                size: 42,
+                photo: photoProvider(person?.photoUrl),
+              ),
             ),
           ),
           const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
@@ -855,7 +874,7 @@ class _InstructionRow extends ConsumerWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: Space.xs),
+                const Padding(padding: EdgeInsets.only(top: 3)),
                 NameText(
                   instructionName(l, i),
                   maxLines: 2,
@@ -866,7 +885,7 @@ class _InstructionRow extends ConsumerWidget {
                 ),
                 if (i.recordings.isNotEmpty ||
                     i.priority != InstructionPriority.normal) ...[
-                  const SizedBox(height: Space.s),
+                  const Padding(padding: EdgeInsets.only(top: 9)),
                   Wrap(
                     spacing: Space.s,
                     runSpacing: Space.xs,
@@ -896,13 +915,17 @@ class _InstructionRow extends ConsumerWidget {
                   ),
                 ],
                 if (actions.isNotEmpty) ...[
-                  const SizedBox(height: Space.s),
-                  Wrap(
-                    spacing: Space.s,
-                    children: [
-                      for (final a in actions)
-                        if (a is PillButton) CapsuleButton.of(a),
-                    ],
+                  const Padding(padding: EdgeInsets.only(top: 14)),
+                  // The buttons are 38 high in a 48 px finger area.
+                  Bleed(
+                    vertical: 5,
+                    child: Wrap(
+                      spacing: Space.s,
+                      children: [
+                        for (final a in actions)
+                          if (a is PillButton) CapsuleButton.of(a),
+                      ],
+                    ),
                   ),
                 ],
               ],

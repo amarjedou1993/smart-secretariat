@@ -679,8 +679,8 @@ class VoiceInstructionCard extends StatelessWidget {
       child: ExcludeSemantics(
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: phone ? 13 : Space.m,
-            vertical: phone ? 13 : Space.m,
+            horizontal: phone ? 13 : 17,
+            vertical: phone ? 13 : 17,
           ),
           decoration: cardDecoration(context),
           child: Row(

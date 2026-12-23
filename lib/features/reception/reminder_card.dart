@@ -99,7 +99,10 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
     final still = MediaQuery.disableAnimationsOf(context);
 
     final card = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
+      padding: EdgeInsets.symmetric(
+        horizontal: isPhoneWidth(context) ? 15 : 19,
+        vertical: isPhoneWidth(context) ? 13 : 19,
+      ),
       decoration: BoxDecoration(
         color: Palette.floating,
         borderRadius: BorderRadius.circular(Radii.card),
@@ -124,22 +127,23 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                         started ? l.reminderNow : l.reminderIn(minutes),
                         style: text.labelLarge?.copyWith(
                           fontSize: 14,
+                          height: 1.45,
                           color: color,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(height: Space.xs),
+                    const Padding(padding: EdgeInsets.only(top: 3)),
                     NameText(
                       e.title ?? '',
                       maxLines: 2,
                       style: text.headlineSmall?.copyWith(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        height: 1.25,
+                        height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: Space.xs),
+                    const Padding(padding: EdgeInsets.only(top: 3)),
                     Text(
                       facts([hmRange(context, e.start, e.end), e.location]),
                       maxLines: 2,
@@ -153,7 +157,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
               ),
             ],
           ),
-          const SizedBox(height: Space.sm),
+          const Padding(padding: EdgeInsets.only(top: 14)),
           Wrap(
             spacing: Space.s,
             runSpacing: Space.xs,
@@ -171,7 +175,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                 ),
             ],
           ),
-          const SizedBox(height: Space.m),
+          const Padding(padding: EdgeInsets.only(top: 14)),
           if (speech != null) ...[
             PillButton(
               label: l.speechRead,
@@ -185,7 +189,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
             children: [
               if (left > const Duration(minutes: 5)) ...[
                 Expanded(
-                  flex: 3,
+                  flex: 4,
                   child: PillButton(
                     label: l.reminderSnooze,
                     kind: PillKind.ghost,
@@ -196,7 +200,7 @@ class _ReminderCardState extends ConsumerState<ReminderCard>
                 const SizedBox(width: Space.s),
               ],
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: PillButton(
                   label: l.reminderOk,
                   kind: speech == null ? PillKind.gold : PillKind.outline,

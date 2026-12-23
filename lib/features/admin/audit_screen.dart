@@ -161,15 +161,30 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
     final search = SearchField(
       controller: _search,
       hint: l.auditSearch,
-      width: phone ? double.infinity : 340,
+      width: phone
+          ? double.infinity
+          : MediaQuery.sizeOf(context).width < 1000
+          ? 420
+          : 340,
       onChanged: (_) => setState(() => _limit = 40),
+    );
+
+    final count = Text(
+      today.isEmpty
+          ? l.auditTodayCount(0)
+          : '${l.auditTodayCount(today.length)} '
+                '${l.auditPeopleCount(actors)}',
+      style: text.bodyMedium?.copyWith(
+        color: Palette.muted,
+        fontSize: phone ? null : 15,
+      ),
     );
 
     return AppShell(
       location: '/admin/audit',
       title: l.navAudit,
       subtitle: l.auditSubtitle,
-      actions: phone ? const [] : [search],
+      actions: phone ? const [] : [search, count],
       child: PageListView(
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
@@ -179,42 +194,38 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (phone) PageTools([search]),
-                  Text(
-                    today.isEmpty
-                        ? l.auditTodayCount(0)
-                        : '${l.auditTodayCount(today.length)} '
-                              '${l.auditPeopleCount(actors)}',
-                    style: text.bodyMedium?.copyWith(color: Palette.muted),
-                  ),
-                  if (phone)
-                    const Padding(padding: EdgeInsets.only(top: 12))
-                  else
-                    const SizedBox(height: Space.sm),
-                  ChipLines(
-                    children: [
-                      _AreaChip(
-                        label: l.auditAll,
-                        selected: _area == null,
-                        onTap: () => setState(() {
-                          _area = null;
-                          _limit = 40;
-                        }),
-                      ),
-                      for (final a in AuditArea.values)
+                  if (phone) ...[
+                    PageTools([search]),
+                    count,
+                    const Padding(padding: EdgeInsets.only(top: 14)),
+                  ],
+                  Bleed(
+                    vertical: Space.xs,
+                    child: ChipLines(
+                      children: [
                         _AreaChip(
-                          key: ValueKey('area-${a.name}'),
-                          label: areaName(l, a),
-                          icon: areaIcon(a),
-                          selected: _area == a,
+                          label: l.auditAll,
+                          selected: _area == null,
                           onTap: () => setState(() {
-                            _area = _area == a ? null : a;
+                            _area = null;
                             _limit = 40;
                           }),
                         ),
-                    ],
+                        for (final a in AuditArea.values)
+                          _AreaChip(
+                            key: ValueKey('area-${a.name}'),
+                            label: areaName(l, a),
+                            icon: areaIcon(a),
+                            selected: _area == a,
+                            onTap: () => setState(() {
+                              _area = _area == a ? null : a;
+                              _limit = 40;
+                            }),
+                          ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: phone ? 16 : Space.l),
+                  const Padding(padding: EdgeInsets.only(top: 20)),
                   if (failedEmpty(async))
                     LoadError(onRetry: () => ref.invalidate(auditLogProvider))
                   else if (async.isLoading && !async.hasValue)

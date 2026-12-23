@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/boxes.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 
 import 'package:go_router/go_router.dart';
 
@@ -223,27 +224,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: Space.s,
-          runSpacing: chipLines(context),
-          children: [
-            for (final (p, label) in [
-              (ModulePack.essential, l.packEssential),
-              (ModulePack.cabinet, l.packCabinet),
-              (ModulePack.full, l.packFull),
-            ])
-              Choice(
-                label: label,
-                selected: pack == p,
-                onSelected: (_) => _setPack(p),
-              ),
-            if (pack == null)
-              Choice(label: l.packCustom, selected: true, onSelected: (_) {}),
-          ],
+        Bleed(
+          vertical: Space.xs,
+          child: Wrap(
+            spacing: Space.s,
+            runSpacing: chipLines(context),
+            children: [
+              for (final (p, label) in [
+                (ModulePack.essential, l.packEssential),
+                (ModulePack.cabinet, l.packCabinet),
+                (ModulePack.full, l.packFull),
+              ])
+                Choice(
+                  label: label,
+                  selected: pack == p,
+                  onSelected: (_) => _setPack(p),
+                ),
+              if (pack == null)
+                Choice(label: l.packCustom, selected: true, onSelected: (_) {}),
+            ],
+          ),
         ),
-        const Padding(padding: EdgeInsets.only(top: 14)),
+        const Padding(padding: EdgeInsets.only(top: 18)),
         PageHint(l.moduleCore, icon: AppIcons.lockSimple),
-        const SizedBox(height: Space.m),
+        const Padding(padding: EdgeInsets.only(top: 14)),
         DetailBox(
           indent: 56,
           rows: [
@@ -266,7 +270,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title,
                     style: text.titleMedium?.copyWith(fontSize: 15),
                   ),
-                  subtitle: Text(body, style: text.bodySmall),
+                  subtitle: Text(
+                    body,
+                    style: text.bodySmall?.copyWith(height: 1.67),
+                  ),
                 ),
               ),
           ],
@@ -395,6 +402,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title,
                     style: text.titleMedium?.copyWith(
                       fontSize: 20,
+                      height: isArabic(context) ? 1.45 : 1.2,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -405,7 +413,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     hint,
                     style: text.bodyMedium?.copyWith(
                       fontSize: 15,
-                      height: 1.35,
                       color: Palette.muted,
                     ),
                   ),
@@ -413,7 +420,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: Space.m),
+          const Padding(padding: EdgeInsets.only(top: 14)),
           ...children,
         ],
       ),
@@ -582,28 +589,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 760),
-                        child: FadingRow(
-                          children: [
-                            for (final (i, (icon, title)) in titles.indexed)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: Space.s,
+                        child: Bleed(
+                          vertical: Space.xs,
+                          child: FadingRow(
+                            children: [
+                              for (final (i, (icon, title)) in titles.indexed)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: Space.s,
+                                  ),
+                                  child: Choice(
+                                    label: title,
+                                    selected: i == at,
+                                    onSelected: (_) {
+                                      HapticFeedback.selectionClick();
+                                      setState(() => _section = i);
+                                    },
+                                    icon: icon,
+                                  ),
                                 ),
-                                child: Choice(
-                                  label: title,
-                                  selected: i == at,
-                                  onSelected: (_) {
-                                    HapticFeedback.selectionClick();
-                                    setState(() => _section = i);
-                                  },
-                                  icon: icon,
-                                ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: Space.m),
+                    SizedBox(height: isPhoneWidth(context) ? 22 : 20),
                     Expanded(
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),

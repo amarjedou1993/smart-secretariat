@@ -74,7 +74,11 @@ class SpeechesScreen extends ConsumerWidget {
       child: _Column(
         children: [
           if (offices.isEmpty)
-            EmptyState(icon: AppIcons.microphoneStage, message: l.speechesNone),
+            EmptyState(
+              roomy: true,
+              icon: AppIcons.microphoneStage,
+              message: l.speechesNone,
+            ),
           for (final o in offices)
             _OfficeSpeeches(o, named: offices.length > 1),
         ],
@@ -133,7 +137,11 @@ class _OfficeSpeeches extends ConsumerWidget {
         else if (!events.hasValue)
           const SkeletonList(count: 3, height: 112)
         else if (all.isEmpty)
-          EmptyState(icon: AppIcons.microphoneStage, message: l.speechesNone)
+          EmptyState(
+            roomy: true,
+            icon: AppIcons.microphoneStage,
+            message: l.speechesNone,
+          )
         else ...[
           LayoutBuilder(
             builder: (context, box) {
@@ -217,24 +225,18 @@ class _ByDay extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (n, run) in _runs(days[d]!).indexed) ...[
-                  if (n > 0)
-                    Divider(
-                      height: 1,
-                      indent: Space.m,
-                      endIndent: Space.m,
-                      color: Palette.line,
-                    ),
-                  if (run.first.isBusyOnly)
-                    BusyRow(events: run)
-                  else
-                    EventRow(
-                      event: run.first,
-                      speech: speechOf[run.first.id],
-                      speechKnown: speechKnown,
-                      onTap: () => showEventSheet(context, run.first),
-                    ),
-                ],
+                for (final (n, run) in _runs(days[d]!).indexed)
+                  Hairline(
+                    shown: n > 0,
+                    child: run.first.isBusyOnly
+                        ? BusyRow(events: run)
+                        : EventRow(
+                            event: run.first,
+                            speech: speechOf[run.first.id],
+                            speechKnown: speechKnown,
+                            onTap: () => showEventSheet(context, run.first),
+                          ),
+                  ),
               ],
             ),
           ),

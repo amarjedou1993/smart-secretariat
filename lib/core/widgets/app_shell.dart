@@ -787,7 +787,7 @@ class _PhoneHeader extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: text.displaySmall?.copyWith(
         fontSize: size,
-        height: 1.15,
+        height: rtl ? 1.45 : 1.2,
         fontWeight: FontWeight.w700,
         letterSpacing: rtl ? null : -.35,
       ),
@@ -964,6 +964,8 @@ class _PageState extends State<_Page> {
         pad,
         low
             ? 14
+            : phone
+            ? 17
             : compact
             ? Space.m
             : Space.l,
@@ -1016,7 +1018,12 @@ class _PageState extends State<_Page> {
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.start,
               children: [
-                const _BackArrow(),
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: folded || compact || widget.subtitle == null ? 0 : 10,
+                  ),
+                  child: const _BackArrow(),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1049,18 +1056,36 @@ class _PageState extends State<_Page> {
                 ),
                 // Title, day/night and bell only, as in Apple's apps: the
                 // clock lives on the home page.
-                const HeaderTools(),
-                if (widget.person && upright) ...[
-                  const SizedBox(width: Space.s),
-                  const UserDot(),
-                ],
+                // In the middle of the title and its line of help.
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: folded || compact || widget.subtitle == null ? 0 : 10,
+                  ),
+                  child: Row(
+                    children: [
+                      const HeaderTools(),
+                      if (widget.person && upright) ...[
+                        const SizedBox(width: Space.s),
+                        const UserDot(),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ],
           if (actions.isNotEmpty && !(low && widget.showHeader)) ...[
             AnimatedContainer(
               duration: motion,
-              height: folded ? Space.s : Space.l,
+              height: folded
+                  ? Space.s
+                  : phone
+                  ? 18
+                  : widget.subtitle == null && widget.showHeader
+                  ? 35
+                  : upright
+                  ? 26
+                  : 30,
             ),
             Wrap(
               spacing: Space.s,
@@ -1073,13 +1098,23 @@ class _PageState extends State<_Page> {
             duration: motion,
             // Pages that draw their own top (the home) start as high as
             // the others.
-            height: phone && !widget.showHeader
+            height: compact && !widget.showHeader
                 ? 0
                 : low
                 ? (folded ? 0 : 14)
                 : compact
-                ? (folded ? Space.s : (phone ? 20 : Space.m))
-                : Space.l,
+                ? (folded
+                      ? Space.s
+                      : !phone
+                      ? Space.m
+                      : actions.isEmpty
+                      ? 18
+                      : 14)
+                : !widget.showHeader
+                ? 0
+                : actions.isEmpty
+                ? (upright ? 26 : 30)
+                : 20,
           ),
           Expanded(
             child: NotificationListener<ScrollNotification>(
@@ -1181,8 +1216,8 @@ class HeaderClock extends ConsumerWidget {
               hhmm,
               style: TextStyle(
                 fontFamily: Fonts.sans,
-                fontSize: showDate ? 30 : 46,
-                letterSpacing: showDate ? 0 : -1.8,
+                fontSize: showDate ? 30 : 48,
+                letterSpacing: showDate ? 0 : -3.8,
                 fontWeight: FontWeight.w200,
                 height: 1,
                 color: Palette.text,
@@ -1339,9 +1374,9 @@ class _Sidebar extends ConsumerWidget {
               ),
               SizedBox(height: Space.m),
             ] else
-              SizedBox(height: Space.m),
-            SearchLauncher(),
-            SizedBox(height: Space.s),
+              const SizedBox(height: Space.sm),
+            const Bleed(vertical: 2, child: SearchLauncher()),
+            const SizedBox(height: Space.card),
             OfficeSwitch(),
             SizedBox(height: Space.s),
             Expanded(
@@ -2226,7 +2261,7 @@ class Pill extends StatelessWidget {
               // A lamp: its colour is the message, the word says the rest.
               Icon(icon, size: 8, color: color)
             else
-              Icon(icon, size: 14, color: plain ? Palette.text : color),
+              Icon(icon, size: 15, color: plain ? Palette.text : color),
             const Padding(padding: EdgeInsetsDirectional.only(end: 7)),
           ],
           Flexible(
@@ -2293,64 +2328,110 @@ class SearchField extends StatelessWidget {
       ),
       // Apple's search field: a capsule 44 high, white with a hairline on
       // the grey page, grey on a white sheet, never a shadow.
-      child: TextField(
-        controller: controller,
-        autofocus: autofocus,
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
-        decoration: InputDecoration(
-          isDense: true,
-          hintText: hint,
-          hintStyle: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w400,
-            color: Palette.muted,
-          ),
-          prefixIcon: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: Space.m,
-              end: Space.sm,
-            ),
-            child: Icon(
-              AppIcons.magnifyingGlass,
+      child: Bleed(
+        vertical: 2,
+        child: TextField(
+          controller: controller,
+          autofocus: autofocus,
+          onChanged: onChanged,
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: hint,
+            hintStyle: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
               color: Palette.muted,
-              size: 18,
             ),
-          ),
-          prefixIconConstraints: const BoxConstraints(minHeight: 48),
-          suffixIcon: controller.text.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-                  icon: Icon(
-                    AppIconsFill.xCircle,
-                    size: 20,
-                    color: Palette.muted,
+            prefixIcon: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: Space.m,
+                end: Space.sm,
+              ),
+              child: Icon(
+                AppIcons.magnifyingGlass,
+                color: Palette.muted,
+                size: 18,
+              ),
+            ),
+            prefixIconConstraints: const BoxConstraints(minHeight: 48),
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .clearButtonTooltip,
+                    icon: Icon(
+                      AppIconsFill.xCircle,
+                      size: 20,
+                      color: Palette.muted,
+                    ),
+                    onPressed: () {
+                      controller.clear();
+                      onChanged('');
+                    },
                   ),
-                  onPressed: () {
-                    controller.clear();
-                    onChanged('');
-                  },
-                ),
-          fillColor: onWhite ? Palette.innerHigh : Palette.card,
-          hoverColor: Colors.transparent,
-          contentPadding: const EdgeInsets.symmetric(vertical: 13),
-          border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
-          enabledBorder: _searchEdge(
-            onWhite ? Colors.transparent : Palette.edge,
+            fillColor: onWhite ? Palette.innerHigh : Palette.card,
+            hoverColor: Colors.transparent,
+            contentPadding: const EdgeInsets.symmetric(vertical: 13),
+            border: _searchEdge(onWhite ? Colors.transparent : Palette.edge),
+            enabledBorder: _searchEdge(
+              onWhite ? Colors.transparent : Palette.edge,
+            ),
+            focusedBorder: _searchEdge(Palette.ink, 1.6),
           ),
-          focusedBorder: _searchEdge(Palette.ink, 1.6),
         ),
       ),
     );
   }
 
-  static OutlineInputBorder _searchEdge(Color c, [double w = 1]) =>
-      OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.chip),
-        borderSide: BorderSide(color: c, width: w),
-      );
+  static OutlineInputBorder _searchEdge(Color c, [double w = 1]) => _SlimBorder(
+    borderRadius: BorderRadius.circular(Radii.chip),
+    borderSide: BorderSide(color: c, width: w),
+  );
+}
+
+/// The capsule drawn 44 high in a field that keeps 48 for the finger.
+class _SlimBorder extends OutlineInputBorder {
+  const _SlimBorder({super.borderSide, super.borderRadius});
+
+  static Rect _slim(Rect r) =>
+      Rect.fromLTRB(r.left, r.top + 2, r.right, r.bottom - 2);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      super.getOuterPath(_slim(rect), textDirection: textDirection);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      super.getInnerPath(_slim(rect), textDirection: textDirection);
+
+  @override
+  _SlimBorder copyWith({
+    BorderSide? borderSide,
+    BorderRadius? borderRadius,
+    double? gapPadding,
+  }) => _SlimBorder(
+    borderSide: borderSide ?? this.borderSide,
+    borderRadius: borderRadius ?? this.borderRadius,
+  );
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) => super.paint(
+    canvas,
+    _slim(rect),
+    gapStart: gapStart,
+    gapExtent: gapExtent,
+    gapPercentage: gapPercentage,
+    textDirection: textDirection,
+  );
 }
 
 /// Long lists on any screen: the first [pageSize] items, then a "show
@@ -2409,10 +2490,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
           for (var i = 0; i < n; i++) widget.builder(context, items[i], i),
         if (rest > 0)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.m,
-              vertical: Space.s,
-            ),
+            padding: const EdgeInsets.fromLTRB(Space.m, 4, Space.m, 14),
             child: Center(
               child: PillButton(
                 expand: true,
@@ -2420,7 +2498,7 @@ class _ShowMoreState<T> extends State<ShowMore<T>> {
                   math.min(rest, widget.pageSize * widget.perItem),
                 ),
                 kind: PillKind.outline,
-                height: 44,
+                height: 48,
                 onPressed: () => setState(() => _shown += widget.pageSize),
               ),
             ),

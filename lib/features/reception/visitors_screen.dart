@@ -80,16 +80,16 @@ class VisitorsScreen extends ConsumerWidget {
               ],
             );
           }
-          return const _Queue(
+          return _Queue(
             header: true,
             leading: [
-              _WithMinister(),
-              SizedBox(height: Space.l),
+              const _WithMinister(),
+              SizedBox(height: groupGap(context)),
             ],
             trailing: [
-              _Received(),
-              SizedBox(height: Space.l),
-              _Expected(),
+              const _Received(),
+              SizedBox(height: groupGap(context)),
+              const _Expected(),
             ],
           );
         },
@@ -132,9 +132,8 @@ class _Queue extends ConsumerWidget {
         // Boxed look: the queue sits in one box, its cards inside it.
         if (header)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.sm),
-              child: SectionHeading(
+            child: HeadingLine(
+              SectionHeading(
                 tone: BoxTone.waiting,
                 icon: AppIconsFill.armchair,
                 label: l.waitingNow,
@@ -214,12 +213,14 @@ class _Queue extends ConsumerWidget {
                               child: MouseRegion(
                                 cursor: SystemMouseCursors.grab,
                                 child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: isPhoneWidth(context)
-                                        ? 5
-                                        : Space.s,
-                                    vertical: Space.s,
-                                  ),
+                                  padding: isPhoneWidth(context)
+                                      ? const EdgeInsetsDirectional.fromSTEB(
+                                          16,
+                                          Space.sm,
+                                          5,
+                                          Space.sm,
+                                        )
+                                      : const EdgeInsets.all(Space.s),
                                   child: Icon(
                                     AppIcons.dotsSixVertical,
                                     color: Palette.muted,
@@ -244,7 +245,7 @@ class _Queue extends ConsumerWidget {
             ),
         ]),
         if (lookBoxed)
-          const SliverToBoxAdapter(child: SizedBox(height: Space.l)),
+          SliverToBoxAdapter(child: SizedBox(height: groupGap(context))),
         for (final w in trailing) SliverToBoxAdapter(child: w),
         const SliverToBoxAdapter(child: SizedBox(height: Space.l)),
         // Room for the floating phone bar.
@@ -402,10 +403,11 @@ class VisitCard extends ConsumerWidget {
                                 maxLines: 2,
                                 style: text.titleMedium?.copyWith(
                                   fontSize: isPhoneWidth(context) ? 15 : 18,
+                                  height: 1.2,
                                   fontWeight: Weights.name,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const Padding(padding: EdgeInsets.only(top: 3)),
                               Text.rich(
                                 TextSpan(
                                   text: [
@@ -444,6 +446,7 @@ class VisitCard extends ConsumerWidget {
                               duration(l, waited),
                               style: text.titleMedium?.copyWith(
                                 fontSize: 16,
+                                height: 1.4,
                                 color: long ? Palette.alert : Palette.text,
                                 fontWeight: FontWeight.w700,
                                 fontFeatures: const [
@@ -454,6 +457,7 @@ class VisitCard extends ConsumerWidget {
                             Text(
                               hm(context, v.arrivedAt),
                               style: text.bodySmall?.copyWith(
+                                height: 1.4,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
@@ -472,7 +476,7 @@ class VisitCard extends ConsumerWidget {
                           Expanded(
                             child: PillButton(
                               label: l.admit,
-                              height: 52,
+                              height: isPhoneWidth(context) ? 48 : 52,
                               icon: const Icon(AppIcons.signIn, size: 20),
                               onPressed: () {
                                 HapticFeedback.mediumImpact();
@@ -787,7 +791,8 @@ Widget _queueBox(BuildContext context, List<Widget> slivers) {
   return DecoratedSliver(
     decoration: cardDecoration(context),
     sliver: SliverPadding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xs),
+      // The place of the frame.
+      padding: const EdgeInsets.symmetric(vertical: 1),
       sliver: BoxLevel(
         level: BoxLevel.of(context) + 1,
         rows: true,
@@ -849,8 +854,11 @@ class _WithMinister extends ConsumerWidget {
         child: Stack(
           children: [
             Padding(
-              padding: EdgeInsets.all(
-                isPhoneWidth(context) ? Space.m : Space.l,
+              padding: EdgeInsets.fromLTRB(
+                17,
+                17,
+                17,
+                busy || isPhoneWidth(context) ? 17 : 19,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -863,7 +871,7 @@ class _WithMinister extends ConsumerWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: Space.s,
-                      runSpacing: Space.s,
+                      runSpacing: 10,
                       children: [
                         Row(
                           mainAxisSize: MainAxisSize.min,
@@ -879,6 +887,7 @@ class _WithMinister extends ConsumerWidget {
                                       : l.withMinister(head),
                                   style: text.titleMedium?.copyWith(
                                     fontSize: boxTitleSize(context),
+                                    height: 1.25,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -886,13 +895,16 @@ class _WithMinister extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const MinisterAvailability(),
+                        Bleed(
+                          vertical: isPhoneWidth(context) ? 0 : 2,
+                          child: const MinisterAvailability(),
+                        ),
                       ],
                     ),
                   ),
                   // Phones: the green or red pill already says it.
                   if (busy || !isPhoneWidth(context))
-                    const SizedBox(height: Space.m),
+                    SizedBox(height: isPhoneWidth(context) ? Space.m : 12),
                   if (!busy && isPhoneWidth(context))
                     const SizedBox.shrink()
                   else if (!busy)
@@ -901,6 +913,8 @@ class _WithMinister extends ConsumerWidget {
                           ? l.nobodyWithMinister(head)
                           : l.ministerUnavailableLine(head),
                       style: text.titleLarge?.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
                         color: available ? Palette.muted : unavailableColor,
                       ),
                     )
@@ -1079,6 +1093,7 @@ class _Received extends ConsumerWidget {
       rows: true,
       heading: SectionHeading(
         label: l.receivedToday,
+        size: isPhoneWidth(context) ? null : 18,
         count: received,
         tone: BoxTone.done,
         icon: AppIconsFill.checkCircle,
@@ -1092,59 +1107,53 @@ class _Received extends ConsumerWidget {
             _Frame(
               child: ShowMore<Visit>(
                 items: visits,
-                builder: (context, _, i) => Column(
-                  children: [
-                    if (i > 0)
-                      Divider(
-                        height: 1,
-                        color: Palette.line,
-                        indent: Space.m,
-                        endIndent: Space.m,
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Space.m,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: categoryColor(
-                                categories[visits[i].categoryId],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: Space.m),
-                          Expanded(
-                            child: Text(
-                              visits[i].visitorName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyMedium?.copyWith(
-                                color: visits[i].status == VisitStatus.left
-                                    ? Palette.muted
-                                    : Palette.text,
-                              ),
-                            ),
-                          ),
-                          if (visits[i].status == VisitStatus.left)
-                            Text(l.visitorLeft, style: text.bodySmall)
-                          else
-                            Text(
-                              hm(
-                                context,
-                                visits[i].admittedAt ?? visits[i].arrivedAt,
-                              ),
-                              style: text.bodySmall,
-                            ),
-                        ],
-                      ),
+                builder: (context, _, i) => Hairline(
+                  shown: i > 0,
+                  indent: Space.m,
+                  endIndent: Space.m,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.m,
+                      vertical: 13,
                     ),
-                  ],
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: categoryColor(
+                              categories[visits[i].categoryId],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: Space.m),
+                        Expanded(
+                          child: Text(
+                            visits[i].visitorName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyMedium?.copyWith(
+                              color: visits[i].status == VisitStatus.left
+                                  ? Palette.muted
+                                  : Palette.text,
+                            ),
+                          ),
+                        ),
+                        if (visits[i].status == VisitStatus.left)
+                          Text(l.visitorLeft, style: text.bodySmall)
+                        else
+                          Text(
+                            hm(
+                              context,
+                              visits[i].admittedAt ?? visits[i].arrivedAt,
+                            ),
+                            style: text.bodySmall,
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -1190,6 +1199,7 @@ class _Expected extends ConsumerWidget {
       rows: true,
       heading: SectionHeading(
         label: l.expectedToday,
+        size: isPhoneWidth(context) ? null : 18,
         count: next.length,
         tone: BoxTone.agenda,
         icon: AppIconsFill.calendarBlank,
@@ -1202,69 +1212,68 @@ class _Expected extends ConsumerWidget {
                 ? _NoneYet(AppIcons.sunHorizon, l.expectedNone)
                 : Column(
                     children: [
-                      for (var i = 0; i < next.length && i < 6; i++) ...[
-                        if (i > 0)
-                          Divider(
-                            height: 1,
-                            color: Palette.line,
-                            indent: Space.m,
-                            endIndent: Space.m,
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Space.m,
-                            vertical: Space.sm,
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                hm(context, next[i].start),
-                                style: text.titleSmall?.copyWith(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+                      for (var i = 0; i < next.length && i < 6; i++)
+                        Hairline(
+                          shown: i > 0,
+                          indent: Space.m,
+                          endIndent: Space.m,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              isPhoneWidth(context) ? 17 : Space.m,
+                              i == 0 ? 14 : 13,
+                              isPhoneWidth(context) ? 17 : Space.m,
+                              i == next.length - 1 || i == 5 ? 14 : 13,
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  hm(context, next[i].start),
+                                  style: text.titleSmall?.copyWith(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: Space.m),
-                              Icon(
-                                categoryIcon(categories[next[i].categoryId]),
-                                size: 18,
-                                color: categoryColor(
-                                  categories[next[i].categoryId],
+                                const SizedBox(width: Space.m),
+                                Icon(
+                                  categoryIcon(categories[next[i].categoryId]),
+                                  size: 18,
+                                  color: categoryColor(
+                                    categories[next[i].categoryId],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: Space.sm),
-                              // The countdown sits under the name, so a
-                              // long name is never cut for it.
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    NameText(
-                                      next[i].visitorName,
-                                      style: text.bodyMedium?.copyWith(
-                                        fontSize: 15,
-                                        height: 1.4,
-                                      ),
-                                    ),
-                                    if (i == 0)
-                                      Text(
-                                        until(next[i].start),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: text.bodySmall?.copyWith(
-                                          color: Palette.text,
+                                const SizedBox(width: Space.sm),
+                                // The countdown sits under the name, so a
+                                // long name is never cut for it.
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      NameText(
+                                        next[i].visitorName,
+                                        style: text.bodyMedium?.copyWith(
+                                          fontSize: 15,
                                         ),
                                       ),
-                                  ],
+                                      if (i == 0)
+                                        Text(
+                                          until(next[i].start),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: text.bodySmall?.copyWith(
+                                            color: Palette.text,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ],
                     ],
                   ),
           ),
@@ -1288,7 +1297,12 @@ class _NoneYet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(27, 22, 19, 22),
+    padding: EdgeInsetsDirectional.fromSTEB(
+      isPhoneWidth(context) ? 27 : 31,
+      isPhoneWidth(context) ? 21 : 26,
+      19,
+      isPhoneWidth(context) ? 21 : 26,
+    ),
     child: Row(
       spacing: 14,
       children: [
@@ -1297,7 +1311,7 @@ class _NoneYet extends StatelessWidget {
           child: Text(
             words,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(fontSize: 15, height: 1.2, color: Palette.muted),
+                ?.copyWith(fontSize: 15, color: Palette.muted),
           ),
         ),
       ],

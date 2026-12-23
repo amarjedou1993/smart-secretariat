@@ -45,7 +45,7 @@ class Segmented<T> extends StatelessWidget {
   final bool iconsOnly;
   final double? height;
 
-  /// The track inside its hairline: 50 with it on a phone, as on the web.
+  /// With its hairline, as on the web.
   static const _height = 48.0;
 
   @override
@@ -56,7 +56,7 @@ class Segmented<T> extends StatelessWidget {
     // the way iOS segmented controls move (a fade when motion is reduced).
     final index = segments.indexWhere((s) => s.value == value);
     final still = MediaQuery.disableAnimationsOf(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         // Apple's segmented control: a white capsule with a hairline, and a
         // grey capsule under the chosen word.
@@ -66,7 +66,7 @@ class Segmented<T> extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = box.maxWidth / segments.length;
+          final w = (box.maxWidth - 8) / segments.length;
           final (size, icons, tight) = _fit(context, w);
           return Stack(
             children: [
@@ -76,10 +76,10 @@ class Segmented<T> extends StatelessWidget {
                       ? Duration.zero
                       : const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
-                  start: index * w + 3,
-                  top: 3,
-                  width: w - 6,
-                  height: height - 6,
+                  start: index * w + 4,
+                  top: 4,
+                  width: w,
+                  height: height - 8,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Radii.chip),
@@ -89,21 +89,24 @@ class Segmented<T> extends StatelessWidget {
                     ),
                   ),
                 ),
-              Row(
-                children: [
-                  for (final s in segments)
-                    Expanded(
-                      child: _segment(
-                        context,
-                        s,
-                        s.value == value,
-                        size,
-                        icons,
-                        tight,
-                        height,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: [
+                    for (final s in segments)
+                      Expanded(
+                        child: _segment(
+                          context,
+                          s,
+                          s.value == value,
+                          size,
+                          icons,
+                          tight,
+                          height,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           );

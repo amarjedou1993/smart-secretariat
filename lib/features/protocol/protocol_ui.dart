@@ -86,7 +86,10 @@ class ProtocolDayStrip extends ConsumerWidget {
             Flexible(
               child: Text(
                 hijriLabel(h, ar: ar),
-                style: text.bodySmall?.copyWith(color: Palette.muted),
+                style: text.bodyMedium?.copyWith(
+                  fontSize: 14,
+                  color: Palette.muted,
+                ),
               ),
             ),
           ],
@@ -575,7 +578,7 @@ class _ProtocolCalendarScreenState
     final rows = [
       for (final (i, e) in months.entries.indexed)
         Padding(
-          padding: const EdgeInsets.only(top: Space.m),
+          padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
           child: Reveal(
             index: i.clamp(0, 6),
             child: BoxSection(
@@ -598,7 +601,10 @@ class _ProtocolCalendarScreenState
         ),
     ];
 
-    final phone = isPhoneWidth(context);
+    // Side by side as long as the letters leave room.
+    final apart =
+        isPhoneWidth(context) &&
+        MediaQuery.textScalerOf(context).scale(10) > 10.5;
     final add = widget.readOnly
         ? null
         : PillButton(
@@ -627,26 +633,31 @@ class _ProtocolCalendarScreenState
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
-                  if (!phone) ?add,
+                  if (!apart) ?add,
                 ],
               ),
-              const SizedBox(height: Space.sm),
-              if (phone && add != null) ...[
-                Align(alignment: AlignmentDirectional.centerStart, child: add),
+              if (apart && add != null) ...[
                 const SizedBox(height: Space.sm),
+                Align(alignment: AlignmentDirectional.centerStart, child: add),
               ],
-              ChipLines(
-                children: [
-                  for (final k in [null, ...ProtocolKind.values])
-                    Choice(
-                      label: k == null
-                          ? '${l.allCategories} · ${all.length}'
-                          : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
-                      selected: _kind == k,
-                      onSelected: (_) => setState(() => _kind = k),
-                      icon: k == null ? null : protocolIcon(k),
-                    ),
-                ],
+              Padding(
+                padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
+              ),
+              Bleed(
+                vertical: Space.xs,
+                child: ChipLines(
+                  children: [
+                    for (final k in [null, ...ProtocolKind.values])
+                      Choice(
+                        label: k == null
+                            ? '${l.allCategories} · ${all.length}'
+                            : '${protocolKindName(l, k)} · ${all.where((d) => d.kind == k).length}',
+                        selected: _kind == k,
+                        onSelected: (_) => setState(() => _kind = k),
+                        icon: k == null ? null : protocolIcon(k),
+                      ),
+                  ],
+                ),
               ),
               if (shown.isEmpty)
                 Padding(
@@ -737,7 +748,7 @@ class _ProtocolRow extends ConsumerWidget {
                       const SizedBox(height: Space.s),
                       Wrap(
                         spacing: Space.s,
-                        runSpacing: Space.xs,
+                        runSpacing: 6,
                         children: [
                           Pill(
                             label: protocolKindName(l, day.kind),

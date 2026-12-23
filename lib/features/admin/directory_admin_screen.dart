@@ -69,16 +69,21 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
     final cats =
         ref.watch(_categoriesProvider).value ?? const <StaffCategory>[];
     final phone = isPhoneWidth(context);
+    final low = isLowScreen(context);
     final tools = [
       SizedBox(
-        width: phone ? 200 : 300,
+        width: phone
+            ? 200
+            : low
+            ? 300
+            : 212,
         child: Segmented<int>(
           segments: [
-            Segment(0, l.peopleTab, icon: phone ? null : AppIcons.usersThree),
+            Segment(0, l.peopleTab, icon: low ? AppIcons.usersThree : null),
             Segment(
               1,
               l.categoriesTab,
-              icon: phone ? null : AppIcons.squaresFour,
+              icon: low ? AppIcons.squaresFour : null,
             ),
           ],
           value: _tab,
@@ -90,7 +95,7 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
           controller: _search,
           hint: l.filterSearchPeople,
           // Beside the switch, on the one line of a phone on its side.
-          width: isLowScreen(context) ? 160 : 340,
+          width: low ? 160 : 460,
           onChanged: (_) => setState(() {}),
         ),
         PillButton(
@@ -118,7 +123,9 @@ class _DirectoryAdminScreenState extends ConsumerState<DirectoryAdminScreen> {
         padding: EdgeInsets.only(bottom: pageEndPadding(context)),
         children: [
           const PhotoApprovals(),
-          PageTools(tools),
+          // Tablets: the switch alone, then the search and the button.
+          if (!phone && !low) ...[PageTools(tools.take(1).toList())],
+          PageTools(phone || low ? tools : tools.skip(1).toList()),
           if (_tab == 0) _People(query: _search.text) else const _Categories(),
         ],
       ),

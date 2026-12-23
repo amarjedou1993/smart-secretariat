@@ -73,7 +73,8 @@ flutter:
           weight: 700
         # The names in a list are set at 550, between medium and semibold,
         # as on the web. Flutter only knows hundreds: 800 stands for it
-        # (Weights.name in tokens.dart).
+        # (Weights.name in tokens.dart). The file itself must say 800 too
+        # (OS/2 weight), or Android picks 700 and the web draws it fatter.
         - asset: assets/fonts/Inter-550.ttf
           weight: 800
     # Page titles and figures on phones: the cut Inter draws at 26 points.
@@ -105,7 +106,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/NotoKufiArabic-700.ttf
           weight: 700
-        - asset: assets/fonts/NotoKufiArabic-600.ttf
+        - asset: assets/fonts/NotoKufiArabic-name.ttf
           weight: 800
     - family: PhosphorFill
       fonts:

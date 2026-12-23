@@ -96,7 +96,7 @@ class MeetingsScreen extends ConsumerWidget {
       BoxTone tone,
       IconData icon,
     ) => Padding(
-      padding: const EdgeInsets.only(bottom: Space.l),
+      padding: EdgeInsets.only(bottom: groupGap(context)),
       child: BoxSection(
         rows: true,
         heading: SectionHeading(
@@ -151,12 +151,20 @@ class MeetingsScreen extends ConsumerWidget {
                       LoadError(onRetry: () => ref.invalidate(meetingsProvider))
                     else if (loading)
                       const SkeletonList(count: 3, height: 150)
-                    else if (all.isEmpty)
+                    else if (all.isEmpty) ...[
+                      HeadingLine(
+                        SectionHeading(
+                          label: l.upcomingMeetings,
+                          count: 0,
+                          tone: BoxTone.people,
+                          icon: AppIconsFill.usersThree,
+                        ),
+                      ),
                       EmptyState(
                         icon: AppIcons.usersFour,
                         message: l.noMeetings,
-                      )
-                    else ...[
+                      ),
+                    ] else ...[
                       if (live.isNotEmpty)
                         section(
                           l.liveNow,
@@ -248,8 +256,8 @@ class MeetingCard extends ConsumerWidget {
         ),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: isInnerBox(context) ? 17 : 21,
-        vertical: isInnerBox(context) ? 17 : 21,
+        horizontal: isInnerBox(context) || isPhoneWidth(context) ? 17 : 21,
+        vertical: isInnerBox(context) || isPhoneWidth(context) ? 16 : 21,
       ),
       child: Opacity(
         opacity: m.cancelled ? .7 : 1,
@@ -286,6 +294,7 @@ class MeetingCard extends ConsumerWidget {
                         m.title,
                         maxLines: 2,
                         style: text.titleLarge?.copyWith(
+                          fontSize: cardTitleSize(context),
                           fontWeight: Weights.name,
                           height: 1.35,
                           decoration: m.cancelled
@@ -293,7 +302,7 @@ class MeetingCard extends ConsumerWidget {
                               : null,
                         ),
                       ),
-                      const SizedBox(height: Space.xs),
+                      const Padding(padding: EdgeInsets.only(top: 3)),
                       Text(
                         hmRange(context, m.start, m.end),
                         style: text.bodySmall?.copyWith(height: 1.5),
@@ -376,17 +385,18 @@ class _Faces extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = 32.0;
+    final size = isPhoneWidth(context) ? 28.0 : 32.0;
     final shown = meeting.invitees.take(6).toList();
     final more = meeting.invitees.length - shown.length;
     return SizedBox(
-      height: size + 4,
+      height: size,
       child: Stack(
         children: [
           for (var i = 0; i < shown.length; i++)
             PositionedDirectional(
-              start: i * 21 - 2,
+              start: i * 21,
               child: _Face(
+                size: size,
                 invitee: shown[i],
                 person: people[shown[i].personId],
               ),
@@ -394,7 +404,7 @@ class _Faces extends StatelessWidget {
           if (more > 0)
             PositionedDirectional(
               start: shown.length * 21 + 14,
-              top: Space.s,
+              top: size / 2 - 9,
               child: Text(
                 '+$more',
                 style: Theme.of(context).textTheme.labelMedium,
@@ -1531,8 +1541,8 @@ class MyMeetings extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: Space.xl),
-        PageHeading(
+        Padding(padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20)),
+        HeadingLine(
           SectionHeading(
             label: l.myMeetings,
             count: mine.length,
@@ -1540,14 +1550,13 @@ class MyMeetings extends ConsumerWidget {
             icon: AppIconsFill.usersThree,
           ),
         ),
-        const SizedBox(height: Space.m),
         if (mine.isEmpty)
           EmptyState(icon: AppIcons.usersFour, message: l.noMeetings),
         ShowMore<Meeting>(
           items: mine,
           pageSize: 3,
           builder: (context, m, _) => Padding(
-            padding: const EdgeInsets.only(bottom: Space.m),
+            padding: const EdgeInsets.only(bottom: 14),
             child: MeetingCard(meeting: m, mine: true),
           ),
         ),

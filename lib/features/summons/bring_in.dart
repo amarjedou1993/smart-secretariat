@@ -11,6 +11,7 @@ import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/modal.dart' show isLowScreen;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
@@ -39,7 +40,7 @@ class BringIn extends ConsumerWidget {
     if (targets.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, box) {
-        const gap = Space.s;
+        final gap = isPhoneWidth(context) || dense ? 8.0 : 10.0;
         // Phones: narrow tiles, up to three in one row, so what waits for a
         // decision stays on the first screen.
         final tall =
@@ -57,17 +58,26 @@ class BringIn extends ConsumerWidget {
             : targets.length;
         final width = ((box.maxWidth - gap * (columns - 1)) / columns)
             .floorToDouble();
-        return Wrap(
+        // The tiles of a row share the height of its longest name.
+        return Column(
           spacing: gap,
-          runSpacing: gap,
           children: [
-            for (final t in targets)
-              SizedBox(
-                width: width,
-                child: _Target(
-                  key: ValueKey(t.person?.id ?? 'desk'),
-                  t,
-                  tall: tall,
+            for (var i = 0; i < targets.length; i += columns)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: gap,
+                  children: [
+                    for (final t in targets.skip(i).take(columns))
+                      SizedBox(
+                        width: width,
+                        child: _Target(
+                          key: ValueKey(t.person?.id ?? 'desk'),
+                          t,
+                          tall: tall,
+                        ),
+                      ),
+                  ],
                 ),
               ),
           ],
@@ -148,12 +158,12 @@ class _TargetState extends ConsumerState<_Target> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Two lines kept for every name, so the tiles stay the same height.
         Text(
-          widget.tall ? '$title\n' : title,
-          maxLines: 2,
+          title,
+          maxLines: widget.tall ? 3 : 2,
           overflow: TextOverflow.ellipsis,
           style: text.titleSmall?.copyWith(
+            fontSize: widget.tall ? null : 15,
             fontWeight: Weights.name,
             height: 1.3,
           ),
@@ -178,7 +188,7 @@ class _TargetState extends ConsumerState<_Target> {
     );
     final action = open == null
         ? SizedBox.square(
-            dimension: widget.tall ? 32 : 36,
+            dimension: 32,
             child: Center(
               child: _sending
                   ? const SizedBox.square(
@@ -203,7 +213,7 @@ class _TargetState extends ConsumerState<_Target> {
         // Narrow: the action sits in the corner, so that its 48 px fit.
         padding: widget.tall
             ? const EdgeInsets.symmetric(horizontal: 11, vertical: 12)
-            : const EdgeInsets.all(Space.sm),
+            : const EdgeInsetsDirectional.fromSTEB(15, 14, 10, 14),
         decoration: cardDecoration(
           context,
           borderColor: open == null ? null : color,

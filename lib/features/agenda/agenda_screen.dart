@@ -258,19 +258,22 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               final monthTitle =
                   monthName[0].toUpperCase() + monthName.substring(1);
               if (box.maxWidth < 600 || low) {
-                return _PhoneBar(
-                  title: _year ? '${day.year}' : latinDigits(monthTitle),
-                  onTitle: _year ? null : () => _setView('year'),
-                  // The week needs the width of a phone on its side.
-                  withWeek: low,
-                  trailing: low ? filter : null,
-                  view: _view == 'week' && !low ? 'day' : _view,
-                  onView: _setView,
-                  onPrevious: () => _step(-7),
-                  onNext: () => _step(7),
-                  month: _month,
-                  onPrint: () => printDay(day, dayItems),
-                  onCreate: canEdit ? create : null,
+                return Bleed(
+                  vertical: low ? 0 : 2,
+                  child: _PhoneBar(
+                    title: _year ? '${day.year}' : latinDigits(monthTitle),
+                    onTitle: _year ? null : () => _setView('year'),
+                    // The week needs the width of a phone on its side.
+                    withWeek: low,
+                    trailing: low ? filter : null,
+                    view: _view == 'week' && !low ? 'day' : _view,
+                    onView: _setView,
+                    onPrevious: () => _step(-7),
+                    onNext: () => _step(7),
+                    month: _month,
+                    onPrint: () => printDay(day, dayItems),
+                    onCreate: canEdit ? create : null,
+                  ),
                 );
               }
               final title = _WeekNavigator(
@@ -302,7 +305,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               final add = PillButton(
                 label: l.newAppointment,
                 icon: const Icon(AppIcons.plus, size: 20),
-                height: 44,
+                height: 48,
                 onPressed: create,
               );
               final tools = [
@@ -336,7 +339,6 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       ...tools,
                     ],
                   ),
-                  const SizedBox(height: Space.s),
                   Row(
                     children: [
                       Flexible(child: views),
@@ -598,11 +600,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   strip,
-                  SizedBox(
-                    height: MediaQuery.sizeOf(context).height < 520
-                        ? Space.s
-                        : Space.m,
-                  ),
+                  Padding(padding: EdgeInsets.only(top: phone ? 10 : Space.m)),
                   _ProtocolLine(day: day),
                   // Phones turned sideways keep the room for the list.
                   if (MediaQuery.sizeOf(context).height >= 560) ...[
@@ -611,10 +609,10 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                       items: dayItems,
                       // Only where the header has no filter of its own.
                       trailing: MediaQuery.sizeOf(context).width < 600
-                          ? filter
+                          ? Bleed(vertical: 2, child: filter)
                           : null,
                     ),
-                    const SizedBox(height: Space.sm),
+                    Padding(padding: EdgeInsets.only(top: phone ? 14 : 12)),
                   ],
                   Expanded(child: dayBody),
                 ],
@@ -852,7 +850,10 @@ class _WeekNavigator extends StatelessWidget {
               child: Text(
                 latinDigits(label),
                 maxLines: 1,
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontSize: compact ? null : 20,
+                  fontWeight: compact ? null : FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -922,6 +923,7 @@ class _WeekStrip extends StatelessWidget {
     final days = [for (var i = 0; i < 7; i++) weekStart.add(Duration(days: i))];
     // A phone on its side: slimmer days, the list keeps the room.
     final short = MediaQuery.sizeOf(context).height < 520;
+    final tall = !short && isPhoneWidth(context);
     Widget tile(DateTime d) {
       final isSel = d == selected;
       final isToday = d == today;
@@ -944,18 +946,23 @@ class _WeekStrip extends StatelessWidget {
           onTap: () => onSelect(d),
           radius: 28,
           child: SizedBox(
-            height: short ? 66 : 72,
+            height: short
+                ? 66
+                : tall
+                ? 93
+                : 72,
             // Scales down instead of overflowing with large text sizes.
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (tall) const Padding(padding: EdgeInsets.only(top: 1)),
                   Text(
                     DateFormat('ccccc', locale).format(d).toUpperCase(),
                     style: TextStyle(
                       fontSize: 11,
-                      height: 1.2,
+                      height: tall ? 1.45 : 1.2,
                       fontWeight: FontWeight.w600,
                       color: isToday ? _now : Palette.muted,
                     ),
@@ -1047,7 +1054,7 @@ const _weekMin = 720.0;
 
 const _firstHour = 7;
 const _lastHour = 21;
-const _hourTall = 88.0;
+const _hourTall = 96.0;
 const _hourShort = 76.0; // Phones: five hours and more in view.
 
 /// Apple's red for today and for the current time.
@@ -1671,7 +1678,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 13,
-                      height: 1.2,
+                      height: 1.3,
                       fontWeight: FontWeight.w600,
                       color: Color.lerp(Palette.text, color, .86),
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -2643,6 +2650,10 @@ class _DayHeading extends StatelessWidget {
     final count = items
         .where((a) => a.status != AppointmentStatus.cancelled)
         .length;
+    // A little low beside the round button, near its own hours.
+    final low = EdgeInsets.only(
+      top: trailing != null && isPhoneWidth(context) ? 8 : 0,
+    );
     return Row(
       crossAxisAlignment: trailing == null
           ? CrossAxisAlignment.baseline
@@ -2650,21 +2661,27 @@ class _DayHeading extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              date[0].toUpperCase() + date.substring(1),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: text.titleLarge?.copyWith(
-                fontSize: boxTitleSize(context),
-                fontWeight: FontWeight.w700,
+          child: Padding(
+            padding: low,
+            child: Semantics(
+              header: true,
+              child: Text(
+                date[0].toUpperCase() + date.substring(1),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.titleLarge?.copyWith(
+                  fontSize: boxTitleSize(context),
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
         ),
         const SizedBox(width: Space.s),
-        Text(l.appointmentsCount(count), style: text.bodySmall),
+        Padding(
+          padding: low,
+          child: Text(l.appointmentsCount(count), style: text.bodySmall),
+        ),
         if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
       ],
     );
@@ -2834,7 +2851,13 @@ class _ViewSwitch extends StatelessWidget {
     final n = withWeek ? 4 : 3;
     // Segmented fills its width: give it one.
     return SizedBox(
-      width: n * (iconsOnly ? 52.0 : 104.0),
+      width:
+          n *
+          (iconsOnly
+              ? 52.0
+              : MediaQuery.sizeOf(context).width < 1000
+              ? 104.0
+              : 118.0),
       child: Segmented<String>(
         value: value,
         iconsOnly: iconsOnly,

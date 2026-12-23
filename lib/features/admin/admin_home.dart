@@ -221,7 +221,7 @@ Widget _figure(
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
     style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(height: 1.25, color: Palette.muted),
+        ?.copyWith(fontSize: 14, height: 1.4, color: Palette.muted),
   ),
   onTap: path == null ? null : () => context.go(path),
 );

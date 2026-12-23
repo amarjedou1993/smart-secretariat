@@ -93,18 +93,42 @@ class GroupedItem extends StatelessWidget {
         child: child,
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (index > 0)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m),
-            child: Divider(height: 1, thickness: 1, color: Palette.line),
-          ),
-        child,
-      ],
-    );
+    return index == 0 ? child : Hairline(child: child);
   }
+}
+
+/// A row under a hairline, which takes no room of its own.
+class Hairline extends StatelessWidget {
+  const Hairline({
+    super.key,
+    required this.child,
+    this.shown = true,
+    this.indent = Space.m,
+    this.endIndent = Space.m,
+  });
+  final Widget child;
+
+  /// False for the first row of a box.
+  final bool shown;
+  final double indent;
+  final double endIndent;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    // The row keeps the width it is given.
+    fit: StackFit.passthrough,
+    children: [
+      child,
+      if (shown)
+        PositionedDirectional(
+          start: indent,
+          end: endIndent,
+          top: 0,
+          height: 1,
+          child: IgnorePointer(child: ColoredBox(color: Palette.line)),
+        ),
+    ],
+  );
 }
 
 /// Corner radius of a card at this place.
@@ -203,27 +227,20 @@ class BoxSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            Space.m,
-            0,
-            Space.m,
-            isPhoneWidth(context)
-                ? 10
-                : tallHeading
-                ? 0
-                : Space.sm,
+          padding: EdgeInsets.fromLTRB(Space.m, 0, Space.m, 10),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: isPhoneWidth(context) ? 40 : 36,
+            ),
+            child: heading,
           ),
-          child: isPhoneWidth(context)
-              ? ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
-                  child: heading,
-                )
-              : heading,
         ),
         if (rows)
           Container(
             decoration: cardDecoration(context),
             clipBehavior: Clip.antiAlias,
+            // The place of the frame, which only shows at night.
+            padding: EdgeInsets.symmetric(vertical: boxEdge() == null ? 1 : 0),
             child: BoxLevel(
               level: BoxLevel.of(context) + 1,
               rows: true,
@@ -288,9 +305,9 @@ class HeadingLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final phone = isPhoneWidth(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(Space.m, 0, Space.m, phone ? 10 : Space.sm),
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 10),
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: phone ? 40 : 0),
+        constraints: BoxConstraints(minHeight: phone ? 40 : 36),
         child: child,
       ),
     );
@@ -358,7 +375,11 @@ class ToneTitle extends StatelessWidget {
         opacity: iconShown ? 1 : 0,
         child: ToneIcon(icon, tone, size: isPhoneWidth(context) ? 24 : 32),
       ),
-      const SizedBox(width: Space.s),
+      Padding(
+        padding: EdgeInsetsDirectional.only(
+          end: isPhoneWidth(context) ? 8 : 10,
+        ),
+      ),
       Expanded(
         child: Semantics(
           header: true,
@@ -370,7 +391,7 @@ class ToneTitle extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               fontSize: size ?? boxTitleSize(context, small: small),
-              height: 1.25,
+              height: small ? 1.3 : 1.25,
               letterSpacing: Directionality.of(context) == TextDirection.rtl
                   ? 0
                   : -.3,
@@ -386,8 +407,12 @@ class ToneTitle extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: MediaQuery.sizeOf(context).width * .45,
           ),
-          child: trailing is LinkButton && isPhoneWidth(context)
-              ? Bleed(vertical: 4, end: Space.s, child: trailing!)
+          child: trailing is LinkButton
+              ? Bleed(
+                  vertical: isPhoneWidth(context) ? 4 : 6,
+                  end: Space.s,
+                  child: trailing!,
+                )
               : trailing,
         ),
       ],
@@ -497,6 +522,14 @@ double sectionGap(BuildContext context, [double wide = Space.card]) =>
     ? Space.card
     : wide;
 
+/// The title of a card that stands alone: a size up beside the menu of a
+/// wide screen.
+double cardTitleSize(BuildContext context) =>
+    MediaQuery.sizeOf(context).width < 1000 ? 17 : 18;
+
+/// Between two groups of cards on a page, each under its own heading.
+double groupGap(BuildContext context) => isPhoneWidth(context) ? 25 : Space.l;
+
 /// A day as a calendar leaf: its month over its number.
 class DateLeaf extends StatelessWidget {
   const DateLeaf({
@@ -574,6 +607,7 @@ class GroupTitle extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: text.titleMedium?.copyWith(
                 fontSize: boxTitleSize(context),
+                height: 1.25,
                 letterSpacing: Directionality.of(context) == TextDirection.rtl
                     ? 0
                     : -.3,
@@ -658,7 +692,11 @@ class ToneTile extends StatelessWidget {
       TextSpan(
         text: value,
         style: text.displaySmall?.copyWith(
-          fontSize: isPhoneWidth(context) ? 30 : 34,
+          fontSize: isPhoneWidth(context)
+              ? 30
+              : narrow
+              ? 34
+              : 38,
           height: 1.1,
           fontWeight: FontWeight.w700,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -678,7 +716,9 @@ class ToneTile extends StatelessWidget {
     );
     final box = Container(
       padding: narrow
-          ? const EdgeInsets.fromLTRB(13, 14, 13, 13)
+          ? (isPhoneWidth(context)
+                ? const EdgeInsets.fromLTRB(13, 14, 13, 13)
+                : const EdgeInsets.fromLTRB(19, 13, 19, 15))
           : const EdgeInsetsDirectional.fromSTEB(19, 17, 12, 17),
       decoration: cardDecoration(context),
       child: Column(
@@ -699,7 +739,9 @@ class ToneTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: Space.s),
+            Padding(
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 9 : 14),
+            ),
             Text(
               label,
               maxLines: 2,
@@ -707,6 +749,7 @@ class ToneTile extends StatelessWidget {
               style: text.titleMedium?.copyWith(
                 fontSize: isPhoneWidth(context) ? 14 : 16,
                 fontWeight: FontWeight.w700,
+                height: 1.3,
                 color: tone.ink,
               ),
             ),
@@ -719,7 +762,7 @@ class ToneTile extends StatelessWidget {
             const SizedBox.shrink()
           else if (side == null) ...[
             figure,
-            if (detail != null) ...[const SizedBox(height: Space.xs), detail!],
+            ?detail,
           ] else
             Row(
               children: [
@@ -767,7 +810,7 @@ class ToneTileRow extends StatelessWidget {
         for (var r = 0; r < tiles.length; r += n) ...[
           IntrinsicHeight(
             child: Row(
-              spacing: 14,
+              spacing: perRow > 2 ? Space.s : 14,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = r; i < tiles.length && i < r + n; i++) ...[
@@ -824,17 +867,8 @@ class DetailBox extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (i, r) in rows.indexed) ...[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: indent,
-                  endIndent: Space.m,
-                  color: Palette.line,
-                ),
-              r,
-            ],
+            for (final (i, r) in rows.indexed)
+              Hairline(shown: i > 0, indent: indent, child: r),
             ?child,
           ],
         ),
@@ -1111,21 +1145,18 @@ class SwitchRow extends StatelessWidget {
               children: [
                 if (secondary != null) ...[
                   secondary!,
-                  const SizedBox(width: Space.sm),
+                  const Padding(padding: EdgeInsets.only(left: 14)),
                 ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       title,
-                      if (subtitle != null) ...[
-                        const SizedBox(height: Space.xs),
-                        subtitle!,
-                      ],
+                      if (subtitle != null) ...[subtitle!],
                     ],
                   ),
                 ),
-                const SizedBox(width: Space.sm),
+                const Padding(padding: EdgeInsets.only(left: 14)),
                 AppSwitch(value: value, enabled: onChanged != null),
               ],
             ),

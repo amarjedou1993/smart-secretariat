@@ -23,6 +23,7 @@ import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/widgets/urgency.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_home.dart';
@@ -220,6 +221,7 @@ class WelcomeScreen extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, page) {
           final phone = page.maxWidth < 600;
+          final tileGap = MediaQuery.sizeOf(context).width < 1000 ? 14.0 : 12.0;
           return PageListView(
             padding: EdgeInsets.only(bottom: pageEndPadding(context)),
             children: [
@@ -242,7 +244,11 @@ class WelcomeScreen extends ConsumerWidget {
                     subtitle: isAdmin ? l.adminHomeSubtitle : null,
                   ),
                 ),
-                const SizedBox(height: Space.l),
+                SizedBox(
+                  height: isAdmin || MediaQuery.sizeOf(context).width >= 1000
+                      ? 24
+                      : 26,
+                ),
               ],
               if (isAdmin)
                 const AdminOverview()
@@ -303,11 +309,15 @@ class WelcomeScreen extends ConsumerWidget {
                         stats.length,
                         page.maxWidth >= 760 ? stats.length : 3,
                       )) ...[
-                        if (row.first > 0) SizedBox(height: Space.sm),
+                        if (row.first > 0)
+                          Padding(padding: EdgeInsets.only(top: tileGap)),
                         Row(
                           children: [
                             for (final i in row) ...[
-                              if (i != row.first) SizedBox(width: Space.sm),
+                              if (i != row.first)
+                                Padding(
+                                  padding: EdgeInsets.only(left: tileGap),
+                                ),
                               Expanded(
                                 child: Reveal(
                                   index: 1 + i,
@@ -327,7 +337,7 @@ class WelcomeScreen extends ConsumerWidget {
                     ],
                   ),
                 if (upcoming != null && !phone) ...[
-                  SizedBox(height: Space.xl),
+                  SizedBox(height: sectionGap(context, Space.xl2)),
                   BoxSection(
                     heading: _SectionTitle(
                       title: l.upNext,
@@ -345,7 +355,7 @@ class WelcomeScreen extends ConsumerWidget {
                             builder: (context, list) => SizedBox(
                               // The text rows grow with the system text size.
                               height:
-                                  96 +
+                                  87 +
                                   MediaQuery.textScalerOf(context).scale(80),
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
@@ -382,7 +392,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                 ],
                 if (!phone) ...[
-                  const SizedBox(height: Space.xl),
+                  SizedBox(height: sectionGap(context, Space.xl2)),
                   BoxSection(
                     heading: _SectionTitle(
                       title: l.quickAccess,
@@ -392,25 +402,34 @@ class WelcomeScreen extends ConsumerWidget {
                     child: LayoutBuilder(
                       builder: (context, box) {
                         final cols = box.maxWidth >= 1100 ? 4 : 2;
-                        const gap = 14.0;
-                        final w = (box.maxWidth - gap * (cols - 1)) / cols;
-                        return Wrap(
-                          spacing: gap,
-                          runSpacing: gap,
+                        Widget card(int i) => Reveal(
+                          index: 5 + i,
+                          child: _QuickCard(
+                            icon: quick[i].$1,
+                            title: quick[i].$2,
+                            body: quick[i].$3,
+                            tone: toneOfPage(quick[i].$4),
+                            onTap: () => context.go(quick[i].$4),
+                          ),
+                        );
+                        // The cards of a row are as tall as its longest.
+                        return Column(
+                          spacing: 10,
                           children: [
-                            for (var i = 0; i < quick.length; i++)
-                              SizedBox(
-                                width: w,
-                                child: Reveal(
-                                  index: 5 + i,
-                                  child: _QuickCard(
-                                    icon: quick[i].$1,
-                                    title: quick[i].$2,
-                                    body: quick[i].$3,
-                                    tone: toneOfPage(quick[i].$4),
-                                    compact: phone,
-                                    onTap: () => context.go(quick[i].$4),
-                                  ),
+                            for (var r = 0; r < quick.length; r += cols)
+                              IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: 10,
+                                  children: [
+                                    for (var i = r; i < r + cols; i++)
+                                      Expanded(
+                                        child: i < quick.length
+                                            ? card(i)
+                                            : const SizedBox.shrink(),
+                                      ),
+                                  ],
                                 ),
                               ),
                           ],
@@ -420,7 +439,7 @@ class WelcomeScreen extends ConsumerWidget {
                   ),
                 ],
                 if (!phone) ...[
-                  SizedBox(height: Space.xl),
+                  SizedBox(height: sectionGap(context, Space.xl2)),
                   BoxSection(
                     heading: _SectionTitle(
                       tone: BoxTone.people,
@@ -530,17 +549,24 @@ class _SectionTitle extends StatelessWidget {
         trailing: action == null
             ? null
             : quiet
-            ? TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(
-                  foregroundColor: Palette.link,
-                  minimumSize: const Size(48, 48),
-                  padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-                  textStyle: Theme.of(context).textTheme.bodySmall,
+            ? Bleed(
+                vertical: isPhoneWidth(context) ? 4 : 0,
+                child: TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(
+                    foregroundColor: Palette.link,
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                    textStyle: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : null),
+                  ),
+                  child: Text(action!),
                 ),
-                child: Text(action!),
               )
-            : LinkButton(label: action!, onPressed: onAction),
+            : Bleed(
+                vertical: isPhoneWidth(context) ? 0 : 6,
+                child: LinkButton(label: action!, onPressed: onAction),
+              ),
       );
     }
     final text = Theme.of(context).textTheme;
@@ -585,7 +611,7 @@ class _StatTile extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '$value $label',
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(19, 18, 19, 16),
         decoration: boxed(
           context,
           BoxDecoration(
@@ -618,7 +644,7 @@ class _StatTile extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -683,7 +709,7 @@ class _UpcomingCard extends StatelessWidget {
       onTap: onTap,
       semanticLabel: a.visitorName,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
         decoration: boxed(
           context,
           BoxDecoration(
@@ -744,7 +770,7 @@ class _UpcomingCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: text.bodySmall?.copyWith(fontSize: 14),
             ),
-            const SizedBox(height: 12),
+            const Padding(padding: EdgeInsets.only(top: 15)),
             Row(
               children: [
                 if (category != null || !a.kind.isVisit)
@@ -770,7 +796,6 @@ class _QuickCard extends StatelessWidget {
     required this.title,
     required this.body,
     required this.tone,
-    required this.compact,
     required this.onTap,
   });
 
@@ -778,7 +803,6 @@ class _QuickCard extends StatelessWidget {
   final String title;
   final String body;
   final BoxTone tone;
-  final bool compact;
   final VoidCallback onTap;
 
   @override
@@ -789,8 +813,7 @@ class _QuickCard extends StatelessWidget {
       semanticLabel: title,
       // Ivoire: a calm row tile, the colour only in its small square.
       child: Container(
-        height: compact ? 88 : 96,
-        padding: EdgeInsets.symmetric(horizontal: compact ? 14 : Space.m),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
         decoration: boxed(
           context,
           BoxDecoration(
@@ -802,8 +825,8 @@ class _QuickCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            ToneIcon(icon, tone, size: compact ? 36 : 40),
-            const SizedBox(width: Space.sm),
+            ToneIcon(icon, tone, size: 40),
+            const Padding(padding: EdgeInsets.only(left: 14)),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -898,7 +921,7 @@ class _HeroBanner extends ConsumerWidget {
                     : 28,
               ),
             ),
-            SizedBox(height: subtitle == null ? Space.sm : Space.xs),
+            Padding(padding: EdgeInsets.only(top: subtitle != null ? 4 : 18)),
             if (subtitle != null)
               Text(
                 subtitle!,
@@ -924,6 +947,9 @@ class _HeroBanner extends ConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  // In the middle of the title and its line of help.
+                  if (upright && subtitle != null)
+                    const Padding(padding: EdgeInsets.only(top: 10)),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -936,7 +962,7 @@ class _HeroBanner extends ConsumerWidget {
                   ),
                   if (wide && subtitle == null) ...[
                     const SizedBox(height: Space.sm),
-                    Text(hhmm, style: _clock(46)),
+                    Text(hhmm, style: _clock(48)),
                   ],
                 ],
               ),
@@ -952,6 +978,7 @@ TextStyle _clock(double size) => TextStyle(
   fontFamily: Fonts.sans,
   fontSize: size,
   fontWeight: FontWeight.w200,
+  letterSpacing: -.08 * size,
   height: 1,
   color: Palette.text,
   fontFeatures: const [
@@ -1008,7 +1035,7 @@ class PhoneHomeTop extends ConsumerWidget {
                   ? const SizedBox.shrink()
                   : const Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: MinisterAvailability(),
+                      child: MinisterAvailability(head: true),
                     ),
             ),
             const SizedBox(width: Space.s),
@@ -1142,20 +1169,31 @@ class _Faces extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: visits.map((v) => v.visitorName).join(', '),
     excludeSemantics: true,
-    child: SizedBox(
-      height: 32,
-      child: Stack(
-        children: [
-          for (final (i, v) in visits.indexed)
-            PositionedDirectional(
-              start: i * 28.0,
-              child: GoldAvatar(
-                initials: initialsOf(v.visitorName),
-                size: 32,
-                photo: photoProvider(v.photo),
+    child: Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: SizedBox(
+        height: 34,
+        child: Stack(
+          children: [
+            for (final (i, v) in visits.indexed)
+              PositionedDirectional(
+                start: i * 29.0,
+                // Each face cut out of the one before by a white ring.
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Palette.card, width: 2),
+                  ),
+                  child: GoldAvatar(
+                    initials: initialsOf(v.visitorName),
+                    size: 34,
+                    photo: photoProvider(v.photo),
+                  ),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -1254,10 +1292,7 @@ class _ProgrammeRow extends StatelessWidget {
       radius: Radii.inner,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.m,
-          vertical: Space.sm,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
         child: IntrinsicHeight(
           child: Row(
             children: [
@@ -1269,7 +1304,7 @@ class _ProgrammeRow extends StatelessWidget {
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-              const SizedBox(width: Space.sm),
+              const Padding(padding: EdgeInsetsDirectional.only(end: 17)),
               Container(
                 width: 4,
                 decoration: BoxDecoration(
@@ -1365,7 +1400,7 @@ class _InstructionsBox extends ConsumerWidget {
               ),
               const SizedBox(height: Space.sm),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Column(
@@ -1391,7 +1426,6 @@ class _InstructionsBox extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: Space.xs),
                         Text(
                           l.homeInsDetail(late, validate),
                           style: text.bodyMedium?.copyWith(
@@ -1437,11 +1471,14 @@ class _InstructionsBox extends ConsumerWidget {
                                                 ),
                                               ),
                                       ),
-                                      const SizedBox(height: Space.xs),
+                                      const Padding(
+                                        padding: EdgeInsets.only(top: 5),
+                                      ),
                                       Text(
                                         name,
                                         style: text.labelSmall?.copyWith(
                                           letterSpacing: 0,
+                                          height: 1.45,
                                           fontWeight: FontWeight.w500,
                                           color: Palette.muted,
                                         ),

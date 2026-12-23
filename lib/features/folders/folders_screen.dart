@@ -188,7 +188,8 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
               const SizedBox(height: Space.s),
             ],
           ],
-          SizedBox(height: isPhoneWidth(context) ? Space.xs : Space.card),
+          if (!isPhoneWidth(context))
+            const Padding(padding: EdgeInsets.only(top: 25)),
           if (waiting.isEmpty)
             EmptyState(
               icon: AppIcons.signature,
@@ -206,6 +207,12 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                       key: ValueKey('group-${p.name}'),
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        if (isPhoneWidth(context) &&
+                            p ==
+                                FolderPriority.values.reversed.firstWhere(
+                                  (x) => waiting.any((f) => f.priority == x),
+                                ))
+                          const Padding(padding: EdgeInsets.only(top: 10)),
                         HeadingLine(
                           _GroupLabel(
                             priority: p,
@@ -221,7 +228,8 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                           ],
                           now: now,
                         ),
-                        SizedBox(height: sectionGap(context)),
+                        // The list leaves 14 of its own under each card.
+                        SizedBox(height: groupGap(context) - 14),
                       ],
                     ),
               ],
@@ -346,12 +354,12 @@ class _DeskSummary extends StatelessWidget {
         l.folderWaitingSince(waitedFor(l, now.difference(oldest))),
     ];
     return GlassCard(
-      padding: const EdgeInsets.all(Space.card),
+      padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 17),
       child: Row(
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: 56,
+            height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -383,7 +391,7 @@ class _DeskSummary extends StatelessWidget {
                   style: text.titleLarge,
                 ),
                 if (details.isNotEmpty) ...[
-                  const SizedBox(height: Space.xs),
+                  const Padding(padding: EdgeInsets.only(top: 2)),
                   Text(
                     details.map(isolate).join(' · '),
                     style: text.bodyMedium?.copyWith(
@@ -652,12 +660,12 @@ class FolderCard extends ConsumerWidget {
                                 NameText(
                                   f.subject,
                                   style: text.titleLarge?.copyWith(
+                                    fontSize: cardTitleSize(context),
                                     fontWeight: Weights.name,
                                     height: 1.35,
                                   ),
                                   maxLines: 3,
                                 ),
-                                const SizedBox(height: Space.xs),
                                 Text(
                                   f.fromName(ar),
                                   style: isPhoneWidth(context)
@@ -683,7 +691,6 @@ class FolderCard extends ConsumerWidget {
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: text.bodySmall?.copyWith(
-                                                height: 1.5,
                                                 color: c,
                                                 fontWeight: c == Palette.muted
                                                     ? null
@@ -711,7 +718,10 @@ class FolderCard extends ConsumerWidget {
                           ),
                           if (phone)
                             Padding(
-                              padding: const EdgeInsets.only(top: Space.xs),
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 14,
+                                top: Space.xs,
+                              ),
                               child: Icon(
                                 ar ? AppIcons.caretLeft : AppIcons.caretRight,
                                 size: 18,
@@ -721,7 +731,17 @@ class FolderCard extends ConsumerWidget {
                         ],
                       ),
                       const Padding(padding: EdgeInsets.only(top: 14)),
-                      FolderActions(folder: f, role: role, compact: phone),
+                      if (phone)
+                        Bleed(
+                          vertical: Space.xs,
+                          child: FolderActions(
+                            folder: f,
+                            role: role,
+                            compact: true,
+                          ),
+                        )
+                      else
+                        FolderActions(folder: f, role: role),
                     ],
                   ),
                 ),
@@ -866,7 +886,7 @@ class FolderActions extends ConsumerWidget {
         buttons.add(
           PillButton(
             label: l.folderVisa,
-            height: 44,
+            height: compact ? 40 : 44,
             expand: inSheet,
             icon: const Icon(AppIcons.sealCheck, size: 20),
             onPressed: () {
@@ -881,7 +901,7 @@ class FolderActions extends ConsumerWidget {
           PillButton(
             label: l.folderSign,
             kind: sg ? PillKind.outline : PillKind.gold,
-            height: 44,
+            height: compact ? 40 : 44,
             expand: inSheet,
             icon: const Icon(AppIcons.signature, size: 20),
             onPressed: () {
@@ -954,7 +974,7 @@ class FolderActions extends ConsumerWidget {
       buttons.add(
         PillButton(
           label: l.folderHandBack,
-          height: 44,
+          height: compact ? 40 : 44,
           expand: inSheet,
           icon: const Icon(AppIcons.trayArrowDown, size: 20),
           onPressed: () {
@@ -1788,7 +1808,7 @@ class _MyFolderRow extends StatelessWidget {
       onTap: () => showFolderSheet(context, f),
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,

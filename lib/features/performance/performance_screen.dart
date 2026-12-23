@@ -73,7 +73,7 @@ class _PerfBodyState extends State<_PerfBody> {
           child: Text(
             l.perfTrial,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(height: 1.35, color: Palette.muted),
+                ?.copyWith(color: Palette.muted),
           ),
         ),
       ],
@@ -118,13 +118,16 @@ class _PerfBodyState extends State<_PerfBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Segmented<int>(
+              height: 50,
               segments: [
                 for (final (i, (label, _)) in tabs.indexed) Segment(i, label),
               ],
               value: _tab,
               onChanged: (v) => setState(() => _tab = v),
             ),
-            const Padding(padding: EdgeInsets.only(top: 14)),
+            Padding(
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
+            ),
             Expanded(
               child: UnderBar(
                 child: AnimatedSwitcher(
@@ -156,11 +159,13 @@ class _PeriodPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Wrap(
+    final phone = isPhoneWidth(context);
+    final chips = Wrap(
       spacing: Space.s,
       children: [
         for (final p in PerfPeriod.values)
           Choice(
+            slim: true,
             label: l.perfDays(p.days),
             selected: value == p,
             onSelected: (_) {
@@ -169,6 +174,11 @@ class _PeriodPicker extends StatelessWidget {
             },
           ),
       ],
+    );
+    // The capsules are 34 high in a 48 px finger area.
+    return Padding(
+      padding: EdgeInsets.only(bottom: phone ? 4 : 0),
+      child: Bleed(vertical: 7, child: chips),
     );
   }
 }
@@ -352,38 +362,57 @@ class _FigureTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(minHeight: compact ? 32 : 0),
-            child: Row(
-              children: [
-                ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
-                const SizedBox(width: Space.s),
-                Expanded(child: label),
-              ],
+          Row(
+            children: [
+              ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
+              const SizedBox(width: Space.s),
+              Expanded(child: label),
+            ],
+          ),
+          if (f.value == null)
+            Padding(
+              padding: EdgeInsets.only(top: compact ? 2 : 10),
+              child: Text(
+                l.perfNoData,
+                style: text.bodyMedium?.copyWith(
+                  fontSize: compact ? 15 : null,
+                  height: compact ? 1.31 : null,
+                  color: Palette.muted,
+                ),
+              ),
+            )
+          else ...[
+            SizedBox(height: compact ? 8 : 14),
+            Text(
+              f.value!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: Theme.of(context)
+                    .textTheme
+                    .displaySmall
+                    ?.fontFamily,
+                fontSize: compact ? 30 : 38,
+                height: compact ? 1.25 : 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.5,
+                color: Palette.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
-          SizedBox(height: compact ? Space.s : Space.m),
-          Text(
-            f.value ?? '—',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: Theme.of(context).textTheme.displaySmall?.fontFamily,
-              fontSize: compact ? 30 : 38,
-              height: compact ? 1.25 : 1.1,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.5,
-              color: f.value == null ? Palette.muted : Palette.text,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            Padding(padding: EdgeInsets.only(top: compact ? 0 : 3)),
+            Text(
+              f.sub,
+              style: text.bodySmall?.copyWith(
+                height: compact ? 1.67 : null,
+                color: Palette.muted,
+              ),
             ),
-          ),
-          const SizedBox(height: Space.xs),
-          Text(
-            f.value == null ? l.perfNoData : f.sub,
-            style: text.bodySmall?.copyWith(color: Palette.muted),
-          ),
-          const SizedBox(height: Space.sm),
-          _Trend(figure: f, compact: compact),
+            if (f.now != null && f.before != null) ...[
+              Padding(padding: EdgeInsets.only(top: compact ? 10 : 14)),
+              _Trend(figure: f, compact: compact),
+            ],
+          ],
         ],
       ),
     );

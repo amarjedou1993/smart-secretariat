@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/empty_art.dart';
 import '../../core/widgets/ui.dart';
@@ -216,9 +217,13 @@ class EmptyState extends StatelessWidget {
     required this.message,
     this.action,
     this.onAction,
+    this.roomy = false,
   });
   final IconData icon;
   final String message;
+
+  /// Alone on its page: more air.
+  final bool roomy;
 
   /// One optional way out, e.g. « Réessayer ».
   final String? action;
@@ -231,17 +236,18 @@ class EmptyState extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.card,
-        vertical: Space.xl2,
-      ),
+      padding: !roomy
+          ? const EdgeInsets.fromLTRB(20, 34, 20, 38)
+          : isPhoneWidth(context)
+          ? const EdgeInsets.fromLTRB(20, 43, 20, 47)
+          : const EdgeInsets.fromLTRB(20, 47, 20, 51),
       // Inside a box: no second frame.
       decoration: cardDecoration(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           EmptySpot(icon: icon),
-          const SizedBox(height: Space.m),
+          const Padding(padding: EdgeInsets.only(top: 18)),
           Text(
             lines.first,
             textAlign: TextAlign.center,
@@ -304,10 +310,14 @@ class SectionHeading extends StatelessWidget {
     this.trailing,
     this.tone,
     this.icon,
+    this.size,
   });
   final String label;
   final int? count;
   final Widget? trailing;
+
+  /// Letters of another size than usual.
+  final double? size;
 
   /// On phones the title takes this colour, after [icon].
   final BoxTone? tone;
@@ -320,6 +330,7 @@ class SectionHeading extends StatelessWidget {
         label: label,
         tone: tone!,
         icon: icon!,
+        size: size,
         trailing: trailing ?? (count == null ? null : BoxCount(count!)),
       );
     }

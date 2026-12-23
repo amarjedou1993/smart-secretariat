@@ -160,6 +160,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
             ].map(isolate).join(' · '),
       // Read on the ink hero band.
       style: text.bodyLarge?.copyWith(
+        fontSize: 15,
         color: Palette.onHero.withValues(alpha: b.calm ? 1 : .72),
       ),
     );
@@ -220,7 +221,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
     final hero = Container(
       padding: phone
           ? const EdgeInsets.symmetric(horizontal: 20, vertical: 22)
-          : const EdgeInsets.all(Space.xl),
+          : EdgeInsets.fromLTRB(Space.xl, Space.xl - 3, Space.xl, Space.xl),
       decoration: BoxDecoration(
         color: Palette.hero,
         borderRadius: BorderRadius.circular(Radii.box),
@@ -239,7 +240,7 @@ class _MastheadState extends ConsumerState<_Masthead> {
                 color: Palette.accentOnHero,
               ),
             ),
-            const SizedBox(height: Space.s),
+            const Padding(padding: EdgeInsets.only(top: 10)),
           ],
           Text(
             briefGreeting(l, b.now, ref.watch(officeProvider)),
@@ -247,9 +248,10 @@ class _MastheadState extends ConsumerState<_Masthead> {
               color: onInk,
               fontWeight: FontWeight.w600,
               fontSize: phone ? 21 : 36,
+              height: ar ? null : 1.2,
             ),
           ),
-          const SizedBox(height: Space.xs),
+          Padding(padding: EdgeInsets.only(top: phone ? 4 : 6)),
           Text(
             date,
             style: (phone ? text.bodySmall : text.titleMedium)?.copyWith(
@@ -268,12 +270,12 @@ class _MastheadState extends ConsumerState<_Masthead> {
             ),
           ),
           if (next != null) ...[
-            const SizedBox(height: Space.l),
+            const Padding(padding: EdgeInsets.only(top: 26)),
             Text.rich(
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '${l.homeNextAppointment} · ',
+                    text: '${l.homeNextAppointment}  ',
                     style: TextStyle(color: soft, fontWeight: FontWeight.w500),
                   ),
                   TextSpan(
@@ -296,7 +298,10 @@ class _MastheadState extends ConsumerState<_Masthead> {
             ),
           ],
           // Phones: the figures just below say the same.
-          if (!phone || b.calm) ...[const SizedBox(height: Space.s), summary],
+          if (!phone || b.calm) ...[
+            Padding(padding: EdgeInsets.only(top: phone ? 8 : 15)),
+            summary,
+          ],
         ],
       ),
     );
@@ -344,7 +349,7 @@ class _DayRibbon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 46,
+    height: 48,
     width: double.infinity,
     child: CustomPaint(
       painter: _RibbonPainter(
@@ -397,7 +402,7 @@ class _RibbonPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
-    const y = 12.0;
+    const y = 13.0;
     final track = Paint()
       ..color = onInk.withValues(alpha: .24)
       ..strokeWidth = 6
@@ -499,7 +504,7 @@ class _FactTile extends StatelessWidget {
       semanticLabel: '${f.value} ${f.label}',
       child: Container(
         padding: isPhoneWidth(context)
-            ? const EdgeInsetsDirectional.fromSTEB(11, 12, 10, 12)
+            ? const EdgeInsetsDirectional.fromSTEB(11, 11, 10, 13)
             : const EdgeInsets.all(Space.m),
         // A soft grey tile, as in the mockups' figures box.
         decoration: cardDecoration(context),
@@ -517,7 +522,7 @@ class _FactTile extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: Fonts.serif,
                         fontSize: isPhoneWidth(context) ? 30 : 32,
-                        height: 1,
+                        height: isPhoneWidth(context) ? 1.3 : 1,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -.6,
                         color: quiet ? Palette.placeholder : Palette.text,
@@ -535,7 +540,7 @@ class _FactTile extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: Space.s),
+            if (!isPhoneWidth(context)) const SizedBox(height: Space.s),
             // Shrinks a little rather than « Rendez-v… ».
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -603,7 +608,7 @@ class _Panel extends StatelessWidget {
         ),
         GlassCard(
           padding: rail
-              ? const EdgeInsets.fromLTRB(11, 9, 11, 1)
+              ? const EdgeInsets.fromLTRB(11, 17, 11, 18)
               : EdgeInsets.symmetric(
                   horizontal: isPhoneWidth(context) ? 17 : Space.card,
                   vertical: 1,
@@ -611,11 +616,13 @@ class _Panel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, c) in children.indexed) ...[
-                if (i > 0 && c is _LineRow)
-                  Divider(height: 1, thickness: 1, color: Palette.line),
-                c,
-              ],
+              for (final (i, c) in children.indexed)
+                Hairline(
+                  shown: i > 0 && c is _LineRow,
+                  indent: 0,
+                  endIndent: 0,
+                  child: c,
+                ),
             ],
           ),
         ),
@@ -719,14 +726,14 @@ class _ProgrammeRow extends StatelessWidget {
             SizedBox(
               width: phone ? 46 : 52,
               child: Padding(
-                padding: const EdgeInsets.only(top: 13),
+                padding: const EdgeInsets.only(top: 14),
                 child: Text(
                   hm(context, start),
                   softWrap: false,
                   overflow: TextOverflow.visible,
                   style: text.titleMedium?.copyWith(
                     fontSize: 16,
-                    height: 1.35,
+                    height: 1.45,
                     fontWeight: past ? FontWeight.w500 : FontWeight.w600,
                     color: past ? Palette.muted : Palette.text,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -753,7 +760,7 @@ class _ProgrammeRow extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: Space.s),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 13,
-                  vertical: 10,
+                  vertical: 10, // and the edge's own pixel
                 ),
                 // The one going on now sits on a soft tile.
                 decoration: BoxDecoration(
@@ -781,8 +788,8 @@ class _ProgrammeRow extends StatelessWidget {
                             title,
                             maxLines: 2,
                             style: text.titleMedium?.copyWith(
-                              fontSize: phone ? 15 : 17,
-                              height: 1.4,
+                              fontSize: 15,
+                              height: 1.45,
                               fontWeight: past ? FontWeight.w500 : Weights.name,
                               color: past ? Palette.muted : Palette.text,
                             ),
@@ -1004,13 +1011,10 @@ class _ProtocolCard extends StatelessWidget {
       route: '/protocol',
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
+          padding: const EdgeInsets.only(top: 14, bottom: 2),
           child: Text(
             l.briefProtocolHint,
-            style: text.bodyMedium?.copyWith(
-              height: 1.35,
-              color: Palette.muted,
-            ),
+            style: text.bodyMedium?.copyWith(color: Palette.muted),
           ),
         ),
         for (final e in events.take(5))
@@ -1065,7 +1069,7 @@ class _LineRow extends StatelessWidget {
       onTap: onTap,
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 11),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
             IconBadge(icon, color: color, size: 40),
@@ -1079,6 +1083,7 @@ class _LineRow extends StatelessWidget {
                       kicker!.toUpperCase(),
                       style: text.labelSmall?.copyWith(
                         color: color,
+                        height: isArabic(context) ? null : 1.4,
                         fontWeight: FontWeight.w700,
                         letterSpacing: isArabic(context) ? 0 : 1,
                       ),
@@ -1119,7 +1124,7 @@ class _LineRow extends StatelessWidget {
               const SizedBox(width: Space.s),
               Pill(label: tag!, color: color, filled: true),
             ],
-            const SizedBox(width: Space.xs),
+            const SizedBox(width: Space.sm),
             Icon(
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft
@@ -1140,16 +1145,16 @@ class _Quiet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.s),
+    padding: const EdgeInsets.fromLTRB(0, 14, 0, 20),
     child: Row(
       children: [
-        Icon(AppIcons.checkCircle, size: 20, color: _calm),
-        const SizedBox(width: Space.sm),
+        Icon(AppIcons.checkCircle, size: 18, color: _calm),
+        const Padding(padding: EdgeInsets.only(left: 9)),
         Expanded(
           child: Text(
             message,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Palette.muted),
+                ?.copyWith(fontSize: 15, color: Palette.muted),
           ),
         ),
       ],

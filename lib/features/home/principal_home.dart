@@ -84,11 +84,15 @@ class PrincipalHome extends ConsumerWidget {
                   phone: phone,
                 ),
               ),
-              SizedBox(height: sectionGap(context, Space.xl2)),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: sectionGap(context) + (phone ? 5 : 0),
+                ),
+              ),
               const Reveal(index: 1, child: HomeNowCard()),
               SizedBox(height: sectionGap(context, Space.xl2)),
               const Reveal(index: 2, child: _Calling()),
-              SizedBox(height: sectionGap(context, Space.xl)),
+              SizedBox(height: sectionGap(context, Space.xl2)),
               if (wide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +175,7 @@ class _Top extends ConsumerWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const Padding(padding: EdgeInsets.only(top: 7)),
+                Padding(padding: const EdgeInsets.only(top: 9)),
                 Text(greeting, style: title?.copyWith(color: Palette.muted)),
                 Text(
                   address,
@@ -199,7 +203,7 @@ class _Top extends ConsumerWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: Space.l),
+              const SizedBox(height: Space.sm),
               const HeaderClock(showDate: false),
             ],
           ),
@@ -367,7 +371,7 @@ class HomeNowCard extends ConsumerWidget {
           ),
           child: Icon(icon, color: accent, size: 24),
         ),
-        SizedBox(width: phone ? 14 : Space.m),
+        SizedBox(width: phone ? 14 : 18),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,12 +402,12 @@ class HomeNowCard extends ConsumerWidget {
                   ],
                 ],
               ),
-              SizedBox(height: phone ? 1 : Space.xs),
+              const Padding(padding: EdgeInsets.only(top: 3)),
               NameText(
                 title,
                 maxLines: 2,
                 style: text.headlineSmall?.copyWith(
-                  fontSize: phone ? 17 : null,
+                  fontSize: phone ? 17 : 22,
                   height: 1.2,
                 ),
               ),
@@ -413,7 +417,10 @@ class HomeNowCard extends ConsumerWidget {
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: text.bodyMedium?.copyWith(color: Palette.muted),
+                  style: text.bodyMedium?.copyWith(
+                    color: Palette.muted,
+                    fontSize: phone ? null : 15,
+                  ),
                 ),
               ],
             ],
@@ -425,10 +432,10 @@ class HomeNowCard extends ConsumerWidget {
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
-      // On a phone, the page's own 18 and its hairline.
+      // The web's own padding and its hairline.
       padding: EdgeInsets.symmetric(
-        horizontal: phone ? 19 : Space.card,
-        vertical: phone ? 19 : Space.card,
+        horizontal: phone ? 19 : 21,
+        vertical: phone ? 19 : 21,
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(cardRadius(context)),
@@ -603,7 +610,7 @@ class _Calling extends ConsumerWidget {
           VoiceInstructionCard(
             onTap: () => showNewInstruction(context, spoken: true),
           ),
-        if (spoken && calls) SizedBox(height: sectionGap(context)),
+        if (spoken && calls) SizedBox(height: sectionGap(context, Space.xl2)),
         if (calls)
           BoxSection(
             heading: ToneTitle(
@@ -866,15 +873,10 @@ class _DecideList extends StatelessWidget {
                     key: ValueKey(items[i].id),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (i > 0)
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 70,
-                          endIndent: Space.m,
-                          color: Palette.stroke,
-                        ),
-                      DecideRow(item: items[i]),
+                      if (i == 0)
+                        DecideRow(item: items[i])
+                      else
+                        Hairline(child: DecideRow(item: items[i])),
                     ],
                   ),
               ],
@@ -959,20 +961,15 @@ class DecideRow extends ConsumerWidget {
       onTap: it.onOpen,
       child: Padding(
         padding: phone
-            ? const EdgeInsetsDirectional.fromSTEB(13, 14, Space.s, 10)
-            : const EdgeInsetsDirectional.fromSTEB(
-                Space.m,
-                Space.sm,
-                Space.s,
-                Space.sm,
-              ),
+            ? const EdgeInsetsDirectional.fromSTEB(13, 14, Space.s, 12)
+            : const EdgeInsetsDirectional.fromSTEB(17, 14, 17, 14),
         child: Row(
           crossAxisAlignment: phone
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.center,
           children: [
-            IconBadge(it.icon, color: it.color, size: phone ? 36 : 44),
-            const SizedBox(width: Space.sm),
+            IconBadge(it.icon, color: it.color, size: phone ? 36 : 40),
+            SizedBox(width: phone ? Space.sm : 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -981,19 +978,21 @@ class DecideRow extends ConsumerWidget {
                     it.kind.toUpperCase(),
                     style: text.labelSmall?.copyWith(color: it.color),
                   ),
-                  NameText(
-                    it.title,
-                    maxLines: 2,
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: Weights.name,
-                      height: 1.25,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, bottom: 3),
+                    child: NameText(
+                      it.title,
+                      maxLines: 2,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: Weights.name,
+                        height: 1.3,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: Space.xs),
                   meta,
                   // Always at the same place, row after row.
                   if (phone) ...[
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 10)),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1203,7 +1202,8 @@ class TimelineRow extends StatelessWidget {
                     maxLines: 1,
                     softWrap: false,
                     style: text.titleMedium?.copyWith(
-                      fontSize: 18,
+                      fontSize: isPhoneWidth(context) ? 15 : 18,
+                      height: 1.2,
                       fontWeight: FontWeight.w400,
                       fontFeatures: const [FontFeature.tabularFigures()],
                       color: past ? Palette.muted : Palette.text,
@@ -1213,7 +1213,6 @@ class TimelineRow extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
                     children: [
                       NameText(
                         title,

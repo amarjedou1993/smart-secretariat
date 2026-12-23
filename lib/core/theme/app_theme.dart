@@ -48,11 +48,15 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     fontSize: size,
     fontWeight: weight,
     height: height,
+    // The air of a line is shared above and below it, as on the web.
+    leadingDistribution: TextLeadingDistribution.even,
     letterSpacing: spacing,
     color: color ?? Palette.text,
     fontFeatures: family == Fonts.serif ? serifFeatures : figures,
   );
 
+  // The web's line, where a text asks for no other.
+  final line = isArabic ? 1.6 : 1.45;
   final textTheme = TextTheme(
     displayLarge: t(display, 72, bigWeight, height: 1, spacing: displaySpacing),
     displayMedium: t(
@@ -92,27 +96,39 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     ),
     // Tracking tightens as text grows, as in Apple's type tables; without
     // these, Material adds its own looser tracking.
-    titleMedium: t(body, 16, FontWeight.w600, spacing: isArabic ? 0 : -.3),
-    titleSmall: t(body, 14, FontWeight.w500, spacing: isArabic ? 0 : -.2),
+    titleMedium: t(
+      body,
+      16,
+      FontWeight.w600,
+      height: line,
+      spacing: isArabic ? 0 : -.3,
+    ),
+    titleSmall: t(
+      body,
+      14,
+      FontWeight.w500,
+      height: line,
+      spacing: isArabic ? 0 : -.2,
+    ),
     bodyLarge: t(
       body,
       16,
       FontWeight.w400,
-      height: 1.5,
+      height: line,
       spacing: isArabic ? 0 : -.3,
     ),
     bodyMedium: t(
       body,
       14,
       FontWeight.w400,
-      height: 1.5,
+      height: line,
       spacing: isArabic ? 0 : -.2,
     ),
     bodySmall: t(
       body,
       13,
       FontWeight.w400,
-      height: 1.4,
+      height: line,
       color: Palette.muted,
       spacing: isArabic ? 0 : -.18,
     ),

@@ -116,7 +116,11 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                 icon: AppIconsFill.clock,
               ),
               child: calls.isEmpty
-                  ? EmptyState(icon: AppIcons.phone, message: l.callsEmpty)
+                  ? EmptyState(
+                      roomy: true,
+                      icon: AppIcons.phone,
+                      message: l.callsEmpty,
+                    )
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -217,7 +221,7 @@ class _CallRow extends ConsumerWidget {
       child: Row(
         children: [
           LineAvatar(line: line, name: name, size: 44),
-          const SizedBox(width: Space.sm),
+          const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,7 +231,7 @@ class _CallRow extends ConsumerWidget {
                   maxLines: 2,
                   style: TextStyle(
                     fontSize: 15,
-                    height: 1.3,
+                    height: 1.45,
                     fontWeight: FontWeight.w600,
                     color: missed ? Palette.alert : Palette.text,
                   ),
