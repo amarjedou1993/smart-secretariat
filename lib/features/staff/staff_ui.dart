@@ -131,7 +131,6 @@ class _Fact extends StatelessWidget {
       ],
     ),
     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-      height: 1.5,
       fontWeight: quiet ? FontWeight.w400 : FontWeight.w500,
       color: quiet ? Palette.muted : Palette.text,
     ),
@@ -287,121 +286,150 @@ class AudienceCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Person and status on one line; the subject below at full
-          // width, so it reads as a sentence and not a column of words.
+          // Nothing to press below: the arrow sits up here and the card
+          // ends with its last word.
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (decider) ...[
-                Stack(
-                  clipBehavior: Clip.none,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PersonTap(
-                      person: person,
-                      child: GoldAvatar(
-                        initials: person?.initials ?? '?',
-                        size: 44,
-                        photo: photoProvider(person?.photoUrl),
+                    // Person and status on one line; the subject below at full
+                    // width, so it reads as a sentence and not a column of words.
+                    Row(
+                      children: [
+                        if (decider) ...[
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Bleed(
+                                vertical: 2,
+                                end: 4,
+                                child: PersonTap(
+                                  person: person,
+                                  child: GoldAvatar(
+                                    initials: person?.initials ?? '?',
+                                    size: 44,
+                                    photo: photoProvider(person?.photoUrl),
+                                  ),
+                                ),
+                              ),
+                              if (presence != null)
+                                PositionedDirectional(
+                                  end: -1,
+                                  bottom: -1,
+                                  child: PresenceDot(presence),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                NameText(
+                                  r.fromName,
+                                  style: text.titleMedium?.copyWith(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  ar ? r.fromTitleAr : r.fromTitleFr,
+                                  style: text.bodySmall?.copyWith(
+                                    color: Palette.muted,
+                                    height: 1.67,
+                                    fontSize: isPhoneWidth(context) ? null : 14,
+                                  ),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ] else ...[
+                          IconBadge(
+                            r.isMeeting
+                                ? AppIcons.usersFour
+                                : AppIcons.handWaving,
+                            color: color,
+                            size: 40,
+                          ),
+                          // The whole rest of the line, so the status is never cut.
+                          Expanded(
+                            child: !pillBelow && !quietStatus
+                                ? Padding(
+                                    padding: const EdgeInsetsDirectional.only(
+                                      start: Space.s,
+                                    ),
+                                    child: Align(
+                                      alignment: AlignmentDirectional.centerEnd,
+                                      child: statusPill,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                        // Phones: the status moves down to the details line, so the
+                        // person's name keeps the whole width.
+                        if (decider && !pillBelow && !quietStatus) ...[
+                          const SizedBox(width: Space.s),
+                          Flexible(child: statusPill),
+                        ],
+                      ],
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(top: r.isMeeting ? 16 : 12),
+                    ),
+                    if (r.isMeeting) ...[
+                      Row(
+                        children: [
+                          Icon(
+                            AppIcons.usersFour,
+                            size: 15,
+                            color: Palette.accent,
+                          ),
+                          const SizedBox(width: Space.s),
+                          Flexible(
+                            child: Text(
+                              l.meetingRequestBadge.toUpperCase(),
+                              style: text.labelSmall?.copyWith(
+                                fontSize: isPhoneWidth(context) ? 13 : 11,
+                                fontWeight: FontWeight.w700,
+                                color: Palette.accent,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: Space.sm),
+                    ],
+                    NameText(
+                      r.subject,
+                      maxLines: compact ? 2 : null,
+                      style: text.titleLarge?.copyWith(
+                        fontSize: cardTitleSize(context),
+                        fontWeight: Weights.name,
+                        height: 1.35,
                       ),
                     ),
-                    if (presence != null)
-                      PositionedDirectional(
-                        end: -1,
-                        bottom: -1,
-                        child: PresenceDot(presence),
-                      ),
                   ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      NameText(
-                        r.fromName,
-                        style: text.titleMedium?.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        ar ? r.fromTitleAr : r.fromTitleFr,
-                        style: text.bodySmall?.copyWith(
-                          color: Palette.muted,
-                          fontSize: isPhoneWidth(context) ? null : 14,
-                        ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ] else ...[
-                IconBadge(
-                  r.isMeeting ? AppIcons.usersFour : AppIcons.handWaving,
-                  color: color,
-                  size: 40,
-                ),
-                // The whole rest of the line, so the status is never cut.
-                Expanded(
-                  child: !pillBelow && !quietStatus
-                      ? Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: Space.s,
-                          ),
-                          child: Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: statusPill,
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
-              // Phones: the status moves down to the details line, so the
-              // person's name keeps the whole width.
-              if (decider && !pillBelow && !quietStatus) ...[
-                const SizedBox(width: Space.s),
-                Flexible(child: statusPill),
-              ],
-              // Nothing to press below: the arrow sits up here and the
-              // card ends with its last word.
+              ),
               if (compact && primary == null) ...[
-                const SizedBox(width: Space.s),
+                const Padding(padding: EdgeInsets.only(left: 14)),
                 more,
               ],
             ],
           ),
-          const SizedBox(height: 16),
-          if (r.isMeeting) ...[
-            Row(
-              children: [
-                Icon(AppIcons.usersFour, size: 15, color: Palette.accent),
-                const SizedBox(width: Space.s),
-                Text(
-                  l.meetingRequestBadge.toUpperCase(),
-                  style: text.labelSmall?.copyWith(
-                    fontSize: 11,
-                    color: Palette.accent,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.xs),
-          ],
-          NameText(
-            r.subject,
-            maxLines: compact ? 2 : null,
-            style: text.titleLarge?.copyWith(
-              fontWeight: Weights.name,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: 8),
+          const Padding(padding: EdgeInsets.only(top: 10)),
           // Urgency and length as one quiet line; dates stay as chips.
           DefaultTextStyle.merge(
             style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
             child: Wrap(
               spacing: 14,
-              runSpacing: r.isOpen && isPhoneWidth(context) ? 12 : Space.s,
+              runSpacing: Space.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (pillBelow && !quietStatus) statusPill,
@@ -417,7 +445,7 @@ class AudienceCard extends ConsumerWidget {
                       const Padding(padding: EdgeInsets.only(left: 5)),
                       Text(
                         l.audienceUrgent,
-                        style: TextStyle(color: Palette.alert, height: 1.5),
+                        style: TextStyle(color: Palette.alert),
                       ),
                     ],
                   ),
@@ -449,8 +477,8 @@ class AudienceCard extends ConsumerWidget {
               (r.organIds.isNotEmpty || r.attendeeIds.isNotEmpty)) ...[
             const SizedBox(height: Space.sm),
             Wrap(
-              spacing: Space.s,
-              runSpacing: Space.s,
+              spacing: 10,
+              runSpacing: 10,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 for (final id in r.organIds)
@@ -461,7 +489,7 @@ class AudienceCard extends ConsumerWidget {
                       message: people[id]!.fullName,
                       child: GoldAvatar(
                         initials: people[id]!.initials,
-                        size: 32,
+                        size: 30,
                         photo: photoProvider(people[id]!.photoUrl),
                       ),
                     ),
@@ -487,18 +515,21 @@ class AudienceCard extends ConsumerWidget {
             ),
           ],
           if (compact && primary != null) ...[
-            const SizedBox(height: Space.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: primary,
+            const Padding(padding: EdgeInsets.only(top: 14)),
+            Bleed(
+              vertical: Space.xs,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: primary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: Space.s),
-                more,
-              ],
+                  const SizedBox(width: Space.s),
+                  more,
+                ],
+              ),
             ),
           ] else if (!compact && !full && actions.isNotEmpty) ...[
             const SizedBox(height: Space.m),

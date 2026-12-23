@@ -80,7 +80,7 @@ class _CategoryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
+        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -96,8 +96,10 @@ class _CategoryRow extends StatelessWidget {
                         isArabic(context) ? c.nameAr : c.nameFr,
                         style: text.titleMedium?.copyWith(fontSize: 15),
                       ),
-                      const SizedBox(height: Space.xs),
-                      PriorityDots(value: c.priority),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 7, bottom: 5),
+                        child: PriorityDots(value: c.priority),
+                      ),
                     ],
                   ),
                 ),

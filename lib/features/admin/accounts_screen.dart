@@ -231,12 +231,14 @@ class _AccountRow extends ConsumerWidget {
           )
         : _RoleSelect(a);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(13, 14, 7, 14),
+      padding: isPhoneWidth(context)
+          ? const EdgeInsetsDirectional.fromSTEB(13, 12, 7, 14)
+          : const EdgeInsetsDirectional.fromSTEB(17, 11, 7, 11),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 3),
+            padding: const EdgeInsets.only(top: 4),
             child: GoldAvatar(initials: a.initials, size: 40),
           ),
           const SizedBox(width: Space.sm),
@@ -283,7 +285,7 @@ class _AccountRow extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const Padding(padding: EdgeInsets.only(top: 6)),
+                const Padding(padding: EdgeInsets.only(top: 10)),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 30),
                   child: _KindPill(a.kind),

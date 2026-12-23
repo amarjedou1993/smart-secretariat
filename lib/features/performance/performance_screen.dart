@@ -73,7 +73,7 @@ class _PerfBodyState extends State<_PerfBody> {
           child: Text(
             l.perfTrial,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(height: 1.35, color: Palette.muted),
+                ?.copyWith(color: Palette.muted),
           ),
         ),
       ],
@@ -124,7 +124,9 @@ class _PerfBodyState extends State<_PerfBody> {
               value: _tab,
               onChanged: (v) => setState(() => _tab = v),
             ),
-            const Padding(padding: EdgeInsets.only(top: 14)),
+            Padding(
+              padding: EdgeInsets.only(top: isPhoneWidth(context) ? 14 : 20),
+            ),
             Expanded(
               child: UnderBar(
                 child: AnimatedSwitcher(
@@ -156,11 +158,13 @@ class _PeriodPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Wrap(
+    final phone = isPhoneWidth(context);
+    final chips = Wrap(
       spacing: Space.s,
       children: [
         for (final p in PerfPeriod.values)
           Choice(
+            slim: true,
             label: l.perfDays(p.days),
             selected: value == p,
             onSelected: (_) {
@@ -169,6 +173,11 @@ class _PeriodPicker extends StatelessWidget {
             },
           ),
       ],
+    );
+    // The capsules are 34 high in a 48 px finger area.
+    return Padding(
+      padding: EdgeInsets.only(bottom: phone ? 4 : 0),
+      child: Bleed(vertical: 7, child: chips),
     );
   }
 }
@@ -352,17 +361,14 @@ class _FigureTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(minHeight: compact ? 32 : 0),
-            child: Row(
-              children: [
-                ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
-                const SizedBox(width: Space.s),
-                Expanded(child: label),
-              ],
-            ),
+          Row(
+            children: [
+              ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
+              const SizedBox(width: Space.s),
+              Expanded(child: label),
+            ],
           ),
-          SizedBox(height: compact ? Space.s : Space.m),
+          SizedBox(height: compact ? 8 : 14),
           Text(
             f.value ?? '—',
             maxLines: 1,
@@ -377,12 +383,15 @@ class _FigureTile extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(height: Space.xs),
+          Padding(padding: EdgeInsets.only(top: compact ? 0 : 3)),
           Text(
             f.value == null ? l.perfNoData : f.sub,
-            style: text.bodySmall?.copyWith(color: Palette.muted),
+            style: text.bodySmall?.copyWith(
+              height: compact ? 1.67 : null,
+              color: Palette.muted,
+            ),
           ),
-          const SizedBox(height: Space.sm),
+          Padding(padding: EdgeInsets.only(top: compact ? 10 : 14)),
           _Trend(figure: f, compact: compact),
         ],
       ),

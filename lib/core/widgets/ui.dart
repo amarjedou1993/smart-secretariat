@@ -144,11 +144,9 @@ class _PillButtonState extends State<PillButton> {
 
   @override
   Widget build(BuildContext context) {
-    // On a phone a button is 48 high; only the one that closes a window,
+    // A button is 48 high at most; only the one that closes a window,
     // across its whole foot, keeps 52.
-    final height = isPhoneWidth(context) && !expand
-        ? math.min(this.height, 48.0)
-        : this.height;
+    final height = !expand && this.height == 52 ? 48.0 : this.height;
     final (bg, fg) = switch (kind) {
       PillKind.gold => (Palette.ink, Palette.onInk),
       PillKind.ghost || PillKind.outline when QuietButtons.of(context) => (
@@ -164,7 +162,7 @@ class _PillButtonState extends State<PillButton> {
         Size(expand ? double.infinity : kMinTouch, height),
       ),
       padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: 24),
+        EdgeInsets.symmetric(horizontal: 22),
       ),
       backgroundColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.disabled)
@@ -188,9 +186,8 @@ class _PillButtonState extends State<PillButton> {
         ),
       ),
       textStyle: WidgetStatePropertyAll(
-        Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontSize: isPhoneWidth(context) || height <= 40 ? 14 : 15,
-        ),
+        Theme.of(context).textTheme.labelLarge
+            ?.copyWith(fontSize: isPhoneWidth(context) ? 14 : 15),
       ),
       elevation: const WidgetStatePropertyAll(0),
     );
@@ -1184,7 +1181,7 @@ class PageTools extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Space.m),
+    padding: EdgeInsets.only(bottom: isPhoneWidth(context) ? 14 : 20),
     child: Wrap(
       spacing: Space.sm,
       runSpacing: Space.sm,
@@ -1215,7 +1212,7 @@ class PageHint extends StatelessWidget {
           child: Text(
             words,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(height: 1.35, color: Palette.muted),
+                ?.copyWith(color: Palette.muted),
           ),
         ),
       ],
@@ -1247,7 +1244,11 @@ class Choice extends StatelessWidget {
     this.icon,
     this.error = false,
     this.backgroundColor,
+    this.slim = false,
   });
+
+  /// 34 high with wider sides, for the few choices of a page's top.
+  final bool slim;
   final String label;
   final bool selected;
   final ValueChanged<bool> onSelected;
@@ -1262,8 +1263,16 @@ class Choice extends StatelessWidget {
     final fg = selected ? Palette.onInk : Palette.text;
     return ChoiceChip(
       padding: EdgeInsets.symmetric(
-        horizontal: isPhoneWidth(context) ? 13 : 11,
-        vertical: 13,
+        horizontal: slim
+            ? 17
+            : isPhoneWidth(context)
+            ? 13
+            : 11,
+        vertical: slim
+            ? 9.6
+            : isPhoneWidth(context)
+            ? 13
+            : 12,
       ),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
       labelStyle: Theme.of(context).textTheme.labelMedium

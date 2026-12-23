@@ -11,7 +11,6 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/modal.dart';
-import '../../core/widgets/ornaments.dart';
 import '../../core/widgets/ui.dart';
 import '../../core/refusal.dart';
 import '../../data/models.dart';
@@ -75,11 +74,11 @@ class OrganCard extends StatelessWidget {
       onTap: onTap ?? () => showOrganSheet(context, o),
       semanticLabel: o.name(ar),
       child: GlassCard(
-        padding: EdgeInsets.all(isPhoneWidth(context) ? Space.m : Space.card),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
         child: Row(
           children: [
             OrganMonogram(organ: o, size: 52),
-            const SizedBox(width: Space.m),
+            const Padding(padding: EdgeInsets.only(left: 14)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -89,12 +88,11 @@ class OrganCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleMedium?.copyWith(
-                      fontSize: isPhoneWidth(context) ? 15 : 16,
-                      height: 1.25,
+                      fontSize: 15,
+                      height: 1.45,
                     ),
                   ),
                   if (o.headName != null) ...[
-                    const SizedBox(height: Space.xs),
                     Text(
                       [
                         isolate(o.headName!),
@@ -102,14 +100,17 @@ class OrganCard extends StatelessWidget {
                       ].join(' · '),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(color: Palette.muted),
+                      style: text.bodySmall?.copyWith(
+                        height: 1.45,
+                        color: Palette.muted,
+                      ),
                     ),
                   ],
-                  const SizedBox(height: Space.xs),
                   Text(l.organPeople(o.people.length), style: text.bodySmall),
                 ],
               ),
             ),
+            const Padding(padding: EdgeInsets.only(left: 14)),
             Icon(
               Directionality.of(context) == TextDirection.rtl
                   ? AppIcons.caretLeft
@@ -373,7 +374,7 @@ class OrgansAdminScreen extends ConsumerWidget {
             const SkeletonList(count: 4, height: 104)
           else if (organs.isEmpty)
             EmptyState(icon: AppIcons.buildings, message: l.noOrgans)
-          else if (isPhoneWidth(context))
+          else
             Container(
               decoration: cardDecoration(context),
               clipBehavior: Clip.antiAlias,
@@ -394,34 +395,6 @@ class OrgansAdminScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            )
-          else
-            LayoutBuilder(
-              builder: (context, box) {
-                final cols = box.maxWidth >= 900 ? 2 : 1;
-                final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
-                return Wrap(
-                  spacing: Space.m,
-                  runSpacing: Space.m,
-                  children: [
-                    for (var i = 0; i < organs.length; i++)
-                      SizedBox(
-                        width: w,
-                        child: Reveal(
-                          index: i,
-                          child: OrganCard(
-                            organ: organs[i],
-                            onTap: () => showOrganSheet(
-                              context,
-                              organs[i],
-                              manage: !readOnly,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
             ),
         ],
       ),

@@ -6,7 +6,8 @@ import '../../app/providers.dart';
 import '../../app/staff.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
-import '../../core/widgets/boxes.dart' show AppSwitch;
+import '../../core/widgets/boxes.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../l10n/app_localizations.dart';
 
 Color get availableColor => Palette.ok;
@@ -16,7 +17,14 @@ Color get unavailableColor => Palette.alert;
 /// reason asked. Everyone who handles visitors sees it, read-only.
 /// Hidden for people who have nothing to do with visitors.
 class MinisterAvailability extends ConsumerWidget {
-  const MinisterAvailability({super.key, this.large = false});
+  const MinisterAvailability({
+    super.key,
+    this.large = false,
+    this.head = false,
+  });
+
+  /// Beside the round buttons at the top of a phone's home.
+  final bool head;
 
   /// Taller switch, for the waiting room card.
   final bool large;
@@ -30,7 +38,20 @@ class MinisterAvailability extends ConsumerWidget {
     final canSwitch = role.isPrincipal;
     final color = available ? availableColor : unavailableColor;
     final label = available ? l.ministerAvailable : l.ministerUnavailable;
-    final h = large ? 44.0 : 36.0;
+    final top = head && !canSwitch;
+    final h = top
+        ? 40.0
+        : large || canSwitch
+        ? 44.0
+        : isPhoneWidth(context)
+        ? 34.0
+        : 36.0;
+
+    final disc = top
+        ? 32.0
+        : large
+        ? 28.0
+        : 25.0;
 
     final pill = AnimatedContainer(
       duration: const Duration(milliseconds: 280),
@@ -38,7 +59,11 @@ class MinisterAvailability extends ConsumerWidget {
       height: h,
       padding: EdgeInsetsDirectional.only(
         start: large ? Space.s : 5,
-        end: canSwitch ? 5 : 14,
+        end: canSwitch
+            ? 5
+            : top
+            ? 18
+            : 14,
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
@@ -51,16 +76,16 @@ class MinisterAvailability extends ConsumerWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 280),
-            width: large ? 28 : 24,
-            height: large ? 28 : 24,
+            width: disc,
+            height: disc,
             decoration: BoxDecoration(shape: BoxShape.circle, color: color),
             child: Icon(
               available ? AppIcons.check : AppIcons.minus,
-              size: large ? 16 : 14,
+              size: top || large ? 16 : 14,
               color: Palette.onStatus,
             ),
           ),
-          const SizedBox(width: 8),
+          const Padding(padding: EdgeInsets.only(left: 9)),
           Flexible(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
@@ -72,7 +97,7 @@ class MinisterAvailability extends ConsumerWidget {
                   label,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: top ? 13 : 14,
                     fontWeight: FontWeight.w600,
                     color: Palette.text,
                   ),
@@ -81,7 +106,7 @@ class MinisterAvailability extends ConsumerWidget {
             ),
           ),
           if (canSwitch) ...[
-            const SizedBox(width: Space.s),
+            const Padding(padding: EdgeInsets.only(left: 9)),
             AppSwitch(value: available),
           ],
         ],
@@ -91,22 +116,25 @@ class MinisterAvailability extends ConsumerWidget {
     if (!canSwitch) {
       return Semantics(label: label, child: pill);
     }
-    return Tooltip(
-      message: l.availabilityHint,
-      child: Semantics(
-        button: true,
-        toggled: available,
-        label: label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            HapticFeedback.mediumImpact();
-            ref.read(staffServiceProvider).setMinisterAvailable(!available);
-          },
-          // The pill stays slim; its tap area is a full thumb high.
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Align(widthFactor: 1, heightFactor: 1, child: pill),
+    return Bleed(
+      vertical: isPhoneWidth(context) ? 2 : 0,
+      child: Tooltip(
+        message: l.availabilityHint,
+        child: Semantics(
+          button: true,
+          toggled: available,
+          label: label,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              ref.read(staffServiceProvider).setMinisterAvailable(!available);
+            },
+            // The pill stays slim; its tap area is a full thumb high.
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Align(widthFactor: 1, heightFactor: 1, child: pill),
+            ),
           ),
         ),
       ),

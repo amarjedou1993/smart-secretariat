@@ -484,13 +484,13 @@ class EventRow extends StatelessWidget {
     final e = event;
     final hours = text.titleMedium?.copyWith(
       fontSize: 18,
-      height: 1.2,
+      height: isPhoneWidth(context) ? 1.45 : 1.2,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final length = duration(l, Duration(minutes: e.minutes));
     final pills = Wrap(
       spacing: Space.s,
-      runSpacing: Space.xs,
+      runSpacing: Space.s,
       children: [
         EventKindPill(e.kind),
         if (speechKnown && (speech != null || e.speechWanted))
@@ -526,7 +526,7 @@ class EventRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
         child: LayoutBuilder(
-          builder: (context, box) => box.maxWidth < 420
+          builder: (context, box) => isPhoneWidth(context) || box.maxWidth < 300
               // Phones: the time above, so the words keep the full width.
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -550,25 +550,35 @@ class EventRow extends StatelessWidget {
                 )
               : Row(
                   children: [
-                    SizedBox(
-                      width: 64,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(hm(context, e.start), style: hours),
-                          Text(length, style: text.bodySmall),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: Space.sm),
                     Expanded(
-                      child: Column(
+                      // The hour on the line of the title.
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 12,
                         children: [
-                          name,
-                          ?place,
-                          const SizedBox(height: Space.s),
-                          pills,
+                          SizedBox(
+                            width: 64,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Padding(padding: EdgeInsets.only(top: 2)),
+                                Text(hm(context, e.start), style: hours),
+                                const SizedBox(height: Space.xs),
+                                Text(length, style: text.bodySmall),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                name,
+                                ?place,
+                                const SizedBox(height: Space.s),
+                                pills,
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/reception.dart' show minuteProvider;
 import '../../app/staff.dart';
 import '../folders/folders_screen.dart' show waitedFor;
+import '../../core/widgets/boxes.dart';
 import '../../core/photo.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -66,7 +67,7 @@ class AudiencesScreen extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    PageHeading(
+                    HeadingLine(
                       SectionHeading(
                         label: l.toDecide,
                         count: pending.length,
@@ -74,7 +75,6 @@ class AudiencesScreen extends ConsumerWidget {
                         icon: AppIconsFill.handWaving,
                       ),
                     ),
-                    const SizedBox(height: Space.m),
                     if (failedEmpty(async))
                       LoadError(
                         onRetry: () => ref.invalidate(audiencesProvider),
@@ -87,7 +87,7 @@ class AudiencesScreen extends ConsumerWidget {
                         message: l.noPendingAudiences,
                       ),
                     AnimatedItems(
-                      gap: Space.m,
+                      gap: 14,
                       children: [
                         for (var i = 0; i < pending.length; i++)
                           Reveal(
@@ -104,8 +104,10 @@ class AudiencesScreen extends ConsumerWidget {
                       ],
                     ),
                     if (answered.isNotEmpty) ...[
-                      SizedBox(height: Space.l),
-                      PageHeading(
+                      SizedBox(
+                        height: groupGap(context) - (pending.isEmpty ? 0 : 14),
+                      ),
+                      HeadingLine(
                         SectionHeading(
                           label: l.answered,
                           count: answered.length,
@@ -113,12 +115,11 @@ class AudiencesScreen extends ConsumerWidget {
                           icon: AppIconsFill.checkCircle,
                         ),
                       ),
-                      SizedBox(height: Space.m),
                       ShowMore<AudienceRequest>(
                         items: answered,
                         keyOf: (r) => r.id,
                         builder: (context, r, _) => Padding(
-                          padding: EdgeInsets.only(bottom: Space.m),
+                          padding: const EdgeInsets.only(bottom: 14),
                           child: SplitSelectable(
                             id: r.id,
                             child: AudienceCard(request: r, decider: true),
@@ -154,7 +155,7 @@ class PhotoApprovals extends ConsumerWidget {
     };
     final now = ref.watch(minuteProvider);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.l),
+      padding: const EdgeInsets.only(bottom: 20),
       child: BoxSection(
         rows: true,
         heading: SectionHeading(
@@ -199,23 +200,26 @@ class PhotoApprovals extends ConsumerWidget {
                               style: text.bodySmall,
                             ),
                             const SizedBox(height: Space.xs),
-                            Wrap(
-                              spacing: Space.s,
-                              children: [
-                                PillButton(
-                                  label: l.approve,
-                                  height: 40,
-                                  icon: const Icon(AppIcons.check, size: 16),
-                                  onPressed: () => service.approvePhoto(r),
-                                ),
-                                PillButton(
-                                  label: l.reject,
-                                  kind: PillKind.ghost,
-                                  height: 40,
-                                  icon: const Icon(AppIcons.x, size: 16),
-                                  onPressed: () => service.rejectPhoto(r),
-                                ),
-                              ],
+                            Bleed(
+                              vertical: 4,
+                              child: Wrap(
+                                spacing: Space.s,
+                                children: [
+                                  PillButton(
+                                    label: l.approve,
+                                    height: 40,
+                                    icon: const Icon(AppIcons.check, size: 16),
+                                    onPressed: () => service.approvePhoto(r),
+                                  ),
+                                  PillButton(
+                                    label: l.reject,
+                                    kind: PillKind.ghost,
+                                    height: 40,
+                                    icon: const Icon(AppIcons.x, size: 16),
+                                    onPressed: () => service.rejectPhoto(r),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

@@ -143,11 +143,8 @@ class _DeviceCard extends StatelessWidget {
                       d.name,
                       style: text.titleMedium?.copyWith(fontSize: 15),
                     ),
-                    const SizedBox(height: Space.xs),
-                    Text(
-                      roleName(l, d.role),
-                      style: text.bodySmall?.copyWith(height: 1.25),
-                    ),
+                    const Padding(padding: EdgeInsets.only(top: 2)),
+                    Text(roleName(l, d.role), style: text.bodySmall),
                   ],
                 ),
               ),
@@ -208,10 +205,11 @@ class _Fact extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(height: 1.45),
             strutStyle: const StrutStyle(
               fontSize: 13,
-              height: 1.4,
+              height: 1.45,
               forceStrutHeight: true,
             ),
           ),
