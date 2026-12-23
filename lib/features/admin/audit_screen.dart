@@ -187,7 +187,10 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                               '${l.auditPeopleCount(actors)}',
                     style: text.bodyMedium?.copyWith(color: Palette.muted),
                   ),
-                  const SizedBox(height: Space.sm),
+                  if (phone)
+                    const Padding(padding: EdgeInsets.only(top: 12))
+                  else
+                    const SizedBox(height: Space.sm),
                   ChipLines(
                     children: [
                       _AreaChip(
@@ -211,7 +214,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: Space.l),
+                  SizedBox(height: phone ? 16 : Space.l),
                   if (failedEmpty(async))
                     LoadError(onRetry: () => ref.invalidate(auditLogProvider))
                   else if (async.isLoading && !async.hasValue)
@@ -246,7 +249,7 @@ class _AuditScreenState extends ConsumerState<AuditScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: Space.l),
+                      SizedBox(height: sectionGap(context, Space.l)),
                     ],
                     if (shown.length > _limit)
                       Center(
@@ -351,7 +354,7 @@ class AuditRow extends StatelessWidget {
               : CrossAxisAlignment.center,
           children: [
             SizedBox(
-              width: 48,
+              width: isPhoneWidth(context) ? 56 : 48,
               child: Text(
                 hm(context, e.at),
                 style: text.bodyMedium?.copyWith(

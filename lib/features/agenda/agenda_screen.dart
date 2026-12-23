@@ -964,8 +964,8 @@ class _WeekStrip extends StatelessWidget {
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
-                    width: 38,
-                    height: 38,
+                    width: 40,
+                    height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -978,11 +978,11 @@ class _WeekStrip extends StatelessWidget {
                     child: Text(
                       '${d.day}',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 19,
                         height: 1.1,
                         fontWeight: isSel || isToday
                             ? FontWeight.w700
-                            : FontWeight.w500,
+                            : FontWeight.w400,
                         color: isSel
                             ? (isToday ? Palette.onRed : Palette.onInk)
                             : isToday
@@ -994,13 +994,11 @@ class _WeekStrip extends StatelessWidget {
                   ),
                   const SizedBox(height: Space.xs),
                   Container(
-                    width: 6,
-                    height: 6,
+                    width: 5,
+                    height: 5,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: count == 0
-                          ? Colors.transparent
-                          : Palette.placeholder,
+                      color: count == 0 ? Colors.transparent : Palette.muted,
                     ),
                   ),
                 ],
@@ -1056,6 +1054,9 @@ const _hourShort = 76.0; // Phones: five hours and more in view.
 Color get _now => BoxTone.agenda.ink;
 const _gutter = 64.0;
 
+/// The hours' column of one day: a little wider on a phone, as on the web.
+double _dayGutter(BuildContext context) => isPhoneWidth(context) ? 69 : _gutter;
+
 /// The day as a vertical timeline from 7:00 to 21:00.
 class _DayTimeline extends ConsumerStatefulWidget {
   const _DayTimeline({
@@ -1106,7 +1107,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
 
   /// How tall an appointment is drawn: its length, and at least one line.
   double _drawn(Appointment a) => math.max(
-    (a.id == _sizeId ? _sizedMinutes(a) : a.minutes) * _hourHeight / 60 - 4,
+    (a.id == _sizeId ? _sizedMinutes(a) : a.minutes) * _hourHeight / 60 - 3,
     32,
   );
 
@@ -1183,6 +1184,8 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
     final prayer = ref.watch(prayerOfDayProvider(widget.day));
 
     final phone = MediaQuery.sizeOf(context).width < 600;
+    final gutter = _dayGutter(context);
+    final end = phone ? 13.0 : Space.m;
     return Container(
       decoration: cardDecoration(context),
       clipBehavior: Clip.antiAlias,
@@ -1198,7 +1201,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
               // The last hour's label sits on its line: room below it.
               // On phones it also clears the floating tab bar.
               padding: EdgeInsets.only(
-                top: Space.m,
+                top: phone ? 13 : Space.m,
                 bottom: phone
                     ? pageEndPadding(context) + Space.m
                     : Space.xl + Space.s,
@@ -1207,7 +1210,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                 height: total + 1,
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    final width = box.maxWidth - _gutter - Space.m;
+                    final width = box.maxWidth - gutter - end + (phone ? 6 : 0);
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -1215,6 +1218,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                           child: RepaintBoundary(
                             child: CustomPaint(
                               painter: _HourGridPainter(
+                                gutter: gutter,
                                 hour: _hourHeight,
                                 rtl:
                                     Directionality.of(context) ==
@@ -1227,8 +1231,8 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                         // a new appointment there (Apple Calendar style).
                         if (widget.onCreateAt != null)
                           PositionedDirectional(
-                            start: _gutter,
-                            end: Space.m,
+                            start: gutter,
+                            end: end,
                             top: 0,
                             bottom: 0,
                             child: MouseRegion(
@@ -1251,8 +1255,8 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                           ),
                         if (widget.onCreateAt != null && _hover != null)
                           PositionedDirectional(
-                            start: _gutter,
-                            end: Space.m,
+                            start: gutter,
+                            end: end,
                             top: _y(_hover!) + 2,
                             height: _hourHeight / 2 - 4,
                             child: IgnorePointer(
@@ -1286,7 +1290,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               ((now.hour - h) * 60 + now.minute).abs() > 12)
                             PositionedDirectional(
                               start: 0,
-                              width: _gutter - 12,
+                              width: gutter - 14,
                               top: (h - _firstHour) * _hourHeight - 9,
                               child: Text(
                                 '${h.toString().padLeft(2, '0')}:00',
@@ -1305,8 +1309,8 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                           PositionedDirectional(
                             top: _y(prayer.start),
                             height: _y(prayer.end) - _y(prayer.start),
-                            start: _gutter,
-                            end: Space.m,
+                            start: gutter,
+                            end: end,
                             child: _PrayerBlock(
                               start: prayer.start,
                               end: prayer.end,
@@ -1319,7 +1323,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               key: ValueKey(a.id),
                               top:
                                   _y(a.start) +
-                                  2 +
+                                  1 +
                                   (a.id == _dragId
                                       ? _dragMinutes * _hourHeight / 60
                                       : 0),
@@ -1327,7 +1331,7 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
                               // touch area never goes under 48.
                               height: math.max(_drawn(a), phone ? 48 : 40),
                               start:
-                                  _gutter +
+                                  gutter +
                                   width * lanes[a.id]!.$1 / lanes[a.id]!.$2,
                               width: width / lanes[a.id]!.$2 - 6,
                               child: _LiftDrag(
@@ -1494,7 +1498,12 @@ class _DayTimelineState extends ConsumerState<_DayTimeline> {
 /// One hairline an hour and a fainter one at the half hour, as in Apple
 /// Calendar.
 class _HourGridPainter extends CustomPainter {
-  const _HourGridPainter({required this.rtl, required this.hour});
+  const _HourGridPainter({
+    required this.rtl,
+    required this.hour,
+    required this.gutter,
+  });
+  final double gutter;
   final bool rtl;
   final double hour;
 
@@ -1509,14 +1518,10 @@ class _HourGridPainter extends CustomPainter {
     double x(double fromStart) => rtl ? size.width - fromStart : fromStart;
     for (var h = 0; h <= _lastHour - _firstHour; h++) {
       final y = h * hour + .5;
-      canvas.drawLine(
-        Offset(x(_gutter - 4), y),
-        Offset(x(size.width), y),
-        line,
-      );
+      canvas.drawLine(Offset(x(gutter - 4), y), Offset(x(size.width), y), line);
       if (h < _lastHour - _firstHour) {
         canvas.drawLine(
-          Offset(x(_gutter - 4), y + hour / 2),
+          Offset(x(gutter - 4), y + hour / 2),
           Offset(x(size.width), y + hour / 2),
           half,
         );
@@ -1526,7 +1531,7 @@ class _HourGridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HourGridPainter old) =>
-      old.rtl != rtl || old.hour != hour;
+      old.rtl != rtl || old.hour != hour || old.gutter != gutter;
 }
 
 /// The current time: a red capsule in the hours' column and a red line
@@ -1541,6 +1546,7 @@ class _NowLine extends ConsumerWidget {
     if (now.hour < _firstHour || now.hour >= _lastHour) {
       return const SizedBox.shrink();
     }
+    final gutter = _dayGutter(context);
     return PositionedDirectional(
       top: y(now) - 10,
       start: 4,
@@ -1550,7 +1556,7 @@ class _NowLine extends ConsumerWidget {
         child: Row(
           children: [
             Container(
-              width: _gutter - 10,
+              width: gutter - 10,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Palette.redFill,
@@ -1641,7 +1647,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                 builder: (context, box) {
                   // Larger text needs a taller block for its second line.
                   final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
-                  final tall = box.maxHeight >= 44 * scale;
+                  final tall = box.maxHeight >= 50 * scale;
                   final airy = box.maxHeight >= 60 * scale;
                   final roomy = box.maxWidth >= 360;
                   final name = NameText(
@@ -1650,9 +1656,9 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                       fontFamily: isArabic(context)
                           ? Fonts.arabic
                           : Fonts.serif,
-                      fontSize: roomy && airy ? 16 : 15,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
+                      fontSize: roomy && airy ? 16 : 14,
+                      height: 1.3,
+                      fontWeight: FontWeight.w500,
                       color: Palette.text,
                       decoration: cancelled ? TextDecoration.lineThrough : null,
                       decorationColor: Palette.muted,
@@ -1667,7 +1673,7 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                       fontSize: 13,
                       height: 1.2,
                       fontWeight: FontWeight.w600,
-                      color: color,
+                      color: Color.lerp(Palette.text, color, .86),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   );
@@ -1676,10 +1682,10 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                       // A rounded bar just inside the block, as Apple's.
                       Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
-                          4,
-                          4,
+                          6,
+                          5,
                           0,
-                          4,
+                          5,
                         ),
                         child: Container(
                           width: 4,
@@ -1691,19 +1697,16 @@ class _AppointmentBlockState extends State<_AppointmentBlock> {
                       ),
                       Expanded(
                         child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: Space.s,
-                            vertical: airy ? Space.s : Space.xs,
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 6,
+                            end: 10,
                           ),
                           child: tall
                               ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     name,
-                                    // A hair of room between the two lines.
-                                    const Padding(
-                                      padding: EdgeInsets.only(top: 2),
-                                    ),
                                     Row(
                                       children: [
                                         time,

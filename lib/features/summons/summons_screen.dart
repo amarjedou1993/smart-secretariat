@@ -15,6 +15,7 @@ import '../staff/staff_ui.dart' show PresenceDot;
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/ornaments.dart';
+import '../../core/widgets/modal.dart' show isPhoneWidth;
 import '../../core/widgets/ui.dart';
 import '../../data/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -166,7 +167,7 @@ class SummonCard extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            portrait(40),
+            portrait(38),
             const SizedBox(width: Space.sm),
             Expanded(
               child: NameText(
@@ -175,9 +176,15 @@ class SummonCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: Space.s),
-            Text(hm(context, s.createdAt), style: text.bodySmall),
-            const SizedBox(width: Space.s),
             statusPill,
+            const SizedBox(width: Space.sm),
+            Text(
+              hm(context, s.createdAt),
+              style: text.bodySmall?.copyWith(
+                fontSize: 15,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ],
         ),
       );
@@ -185,7 +192,10 @@ class SummonCard extends ConsumerWidget {
 
     final presence = ref.watch(presenceProvider).value?[s.toPersonId];
     return Padding(
-      padding: const EdgeInsets.all(Space.m),
+      padding: EdgeInsets.symmetric(
+        horizontal: isPhoneWidth(context) ? 15 : 18,
+        vertical: isPhoneWidth(context) ? 15 : 18,
+      ),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 620;
@@ -210,14 +220,18 @@ class SummonCard extends ConsumerWidget {
                   children: [
                     Text(
                       isolate(s.toName),
-                      style: text.titleMedium?.copyWith(fontSize: 16),
+                      style: text.titleMedium?.copyWith(
+                        fontSize: 17,
+                        fontWeight: Weights.name,
+                        height: 1.2,
+                      ),
                     ),
                     if (person != null)
                       Text(
                         ar ? person.titleAr : person.titleFr,
                         style: text.bodySmall,
                       ),
-                    const SizedBox(height: Space.xs),
+                    const Padding(padding: EdgeInsets.only(top: 6)),
                     Wrap(
                       spacing: Space.s,
                       runSpacing: Space.xs,
@@ -231,23 +245,26 @@ class SummonCard extends ConsumerWidget {
                         statusPill,
                       ],
                     ),
-                    const SizedBox(height: Space.xs),
+                    const Padding(padding: EdgeInsets.only(top: 6)),
                     Text(
                       '${l.sentAt(hm(context, s.createdAt))} · ${duration(l, now.difference(s.createdAt))}',
-                      style: text.bodySmall,
+                      style: text.bodySmall?.copyWith(fontSize: 14),
                     ),
                     if (s.note != null) ...[
                       const SizedBox(height: Space.s),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: Space.sm,
-                          vertical: Space.s,
+                          horizontal: 14,
+                          vertical: 9,
                         ),
                         decoration: BoxDecoration(
                           color: Palette.inner,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text(isolate(s.note!), style: text.bodyMedium),
+                        child: Text(
+                          isolate(s.note!),
+                          style: text.bodyMedium?.copyWith(fontSize: 15),
+                        ),
                       ),
                     ],
                   ],

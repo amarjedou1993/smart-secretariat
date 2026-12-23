@@ -31,6 +31,7 @@ import '../agenda/agenda_screen.dart' show showAppointmentDetails;
 import '../directory/directory_screen.dart' show showPersonDetails;
 import '../staff/my_space_screen.dart';
 import '../../app/staff.dart';
+import '../../app/summons.dart';
 import '../reception/availability.dart';
 
 final _peopleProvider = StreamProvider<List<Person>>(
@@ -232,7 +233,7 @@ class WelcomeScreen extends ConsumerWidget {
                     plain: isAdmin,
                   ),
                 ),
-                const SizedBox(height: Space.m),
+                const SizedBox(height: 20),
               ] else ...[
                 Reveal(
                   child: _HeroBanner(
@@ -271,15 +272,24 @@ class WelcomeScreen extends ConsumerWidget {
                     ),
                   ),
                   if (stats.any((s) => s.$4 == '/instructions')) ...[
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 14)),
                     const Reveal(index: 4, child: _InstructionsBox()),
                   ],
                   if (stats.any((s) => _isOtherTile(s.$4))) ...[
-                    const SizedBox(height: Space.sm),
+                    const Padding(padding: EdgeInsets.only(top: 14)),
                     ToneTileRow(
                       tiles: [
                         for (final s in stats)
                           if (_isOtherTile(s.$4)) _phoneTile(context, ref, s),
+                        if ((role?.canSummon ?? false) && shown('/summons'))
+                          _phoneTile(context, ref, (
+                            AppIconsFill.megaphoneSimple,
+                            (ref.watch(officeSummonsProvider).value ?? const [])
+                                .where((s) => s.isOpen)
+                                .length,
+                            l.navSummons,
+                            '/summons',
+                          )),
                       ],
                     ),
                   ],
@@ -983,7 +993,7 @@ class PhoneHomeTop extends ConsumerWidget {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xs, Space.m, Space.xs, 0),
+          padding: EdgeInsets.fromLTRB(Space.xs, plain ? 10 : 12, Space.xs, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -992,7 +1002,7 @@ class PhoneHomeTop extends ConsumerWidget {
                   date,
                   style: text.labelMedium?.copyWith(
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: Palette.muted,
                   ),
                 ),
@@ -1030,8 +1040,8 @@ Widget _phoneTile(
 ) {
   final (icon, value, label, path) = stat;
   final l = AppLocalizations.of(context);
-  final small = Theme.of(context).textTheme.bodySmall
-      ?.copyWith(color: Palette.muted, fontWeight: FontWeight.w500);
+  final small = Theme.of(context).textTheme.bodyMedium
+      ?.copyWith(color: Palette.muted, height: 1.4);
   void open() => context.go(path);
   switch (path) {
     case '/visitors':
@@ -1318,7 +1328,7 @@ class _InstructionsBox extends ConsumerWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => context.go('/instructions'),
         child: Container(
-          padding: const EdgeInsets.all(Space.m),
+          padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 17),
           decoration: cardDecoration(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1327,6 +1337,7 @@ class _InstructionsBox extends ConsumerWidget {
                 label: l.navInstructions,
                 tone: BoxTone.instructions,
                 icon: AppIconsFill.clipboardText,
+                small: true,
               ),
               const SizedBox(height: Space.sm),
               Row(
@@ -1359,7 +1370,9 @@ class _InstructionsBox extends ConsumerWidget {
                         const SizedBox(height: Space.xs),
                         Text(
                           l.homeInsDetail(late, validate),
-                          style: text.bodySmall?.copyWith(color: Palette.muted),
+                          style: text.bodyMedium?.copyWith(
+                            color: Palette.muted,
+                          ),
                         ),
                       ],
                     ),
@@ -1368,7 +1381,7 @@ class _InstructionsBox extends ConsumerWidget {
                   // The figures beside it say the same in words.
                   ExcludeSemantics(
                     child: SizedBox(
-                      width: 128,
+                      width: 104,
                       child: Column(
                         children: [
                           Row(
@@ -1379,8 +1392,8 @@ class _InstructionsBox extends ConsumerWidget {
                                   child: Column(
                                     children: [
                                       Container(
-                                        width: 12,
-                                        height: due == 0 ? 4 : 40.0 * due / top,
+                                        width: 11,
+                                        height: due == 0 ? 4 : 44.0 * due / top,
                                         clipBehavior: Clip.antiAlias,
                                         alignment: Alignment.bottomCenter,
                                         decoration: BoxDecoration(
@@ -1405,6 +1418,7 @@ class _InstructionsBox extends ConsumerWidget {
                                         name,
                                         style: text.labelSmall?.copyWith(
                                           letterSpacing: 0,
+                                          fontWeight: FontWeight.w500,
                                           color: Palette.muted,
                                         ),
                                       ),

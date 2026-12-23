@@ -151,7 +151,12 @@ List<NavDest> _navAll(
     NavDest('/', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace)
   // The front desk lives in the waiting room.
   else if (role != Role.reception)
-    NavDest('/', AppIcons.squaresFour, AppIconsFill.squaresFour, l.navHome),
+    NavDest(
+      '/',
+      AppIcons.squaresFour,
+      AppIconsFill.squaresFour,
+      (role?.isPrincipal ?? false) ? l.navNow : l.navHome,
+    ),
   if (role == Role.secretaryGeneral)
     NavDest('/me', AppIcons.userCircle, AppIconsFill.userCircle, l.navMySpace),
   if (role?.handlesAudiences ?? false)
@@ -479,7 +484,7 @@ class AppShell extends ConsumerWidget {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    child: _BottomNav(dests: dests, selected: selected),
+                    child: _BottomNav(dests: dests, here: location),
                   ),
                 ],
               );
@@ -853,12 +858,7 @@ class _PhoneHeader extends StatelessWidget {
           child: folded
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.xs,
-                    Space.s,
-                    Space.xs,
-                    0,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(Space.xs, 10, Space.xs, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1039,7 +1039,7 @@ class _PageState extends State<_Page> {
                 : low
                 ? Space.sm
                 : compact
-                ? (folded ? Space.s : Space.m)
+                ? (folded ? Space.s : (phone ? 20 : Space.m))
                 : Space.l,
           ),
           Expanded(
@@ -1594,10 +1594,12 @@ class _UserCard extends ConsumerWidget {
 /// Phone and tablet navigation. The last item opens the account sheet:
 /// person, sign-out, language, and the pages that do not fit the bar.
 class _BottomNav extends ConsumerWidget {
-  const _BottomNav({required this.dests, required this.selected});
+  const _BottomNav({required this.dests, required this.here});
 
   final List<NavDest> dests;
-  final int selected;
+
+  /// The page shown; one that is in no menu (« À décider ») lights « Menu ».
+  final String here;
 
   /// Apple's floating tab bar: a capsule with air on every side.
   static const _barHeight = 62.0;
@@ -1619,7 +1621,6 @@ class _BottomNav extends ConsumerWidget {
       user?.role,
       simple: simpleNavOf(ref, user?.role),
     );
-    final here = dests.isEmpty ? '' : dests[selected].path;
     final overflowSelected = !shown.any((d) => d.path == here);
     final counts = ref.watch(navCountsProvider);
     final shownPaths = {for (final d in shown) d.path};
@@ -2146,7 +2147,11 @@ class Pill extends StatelessWidget {
     this._color,
     this.icon,
     this.filled = false,
+    this.plain = false,
   });
+
+  /// A fact rather than a state: black on grey.
+  final bool plain;
 
   final String label;
   final Color? _color;
@@ -2156,14 +2161,14 @@ class Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The words lean a little toward the page's ink so they keep 4.5:1
-    // on their own tint, whatever the hue.
-    final ink = Color.lerp(color, Palette.text, .25)!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      constraints: const BoxConstraints(minHeight: 26),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
-        color: Palette.soft(color, filled ? .14 : .12),
+        color: plain
+            ? Palette.innerHigh
+            : Palette.soft(color, filled ? .14 : .12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2173,8 +2178,8 @@ class Pill extends StatelessWidget {
               // A lamp: its colour is the message, the word says the rest.
               Icon(icon, size: 8, color: color)
             else
-              Icon(icon, size: 14, color: color),
-            const SizedBox(width: 8),
+              Icon(icon, size: 14, color: plain ? Palette.text : color),
+            const Padding(padding: EdgeInsetsDirectional.only(end: 7)),
           ],
           Flexible(
             child: Text(
@@ -2184,7 +2189,8 @@ class Pill extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: ink,
+                height: 1.4,
+                color: plain ? Palette.text : color,
               ),
             ),
           ),
@@ -2244,11 +2250,15 @@ class SearchField extends StatelessWidget {
         autofocus: autofocus,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400),
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
-          hintStyle: TextStyle(fontSize: 15, color: Palette.muted),
+          hintStyle: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
+            color: Palette.muted,
+          ),
           prefixIcon: Padding(
             padding: const EdgeInsetsDirectional.only(
               start: Space.m,

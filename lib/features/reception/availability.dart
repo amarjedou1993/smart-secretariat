@@ -67,7 +67,7 @@ class MinisterAvailability extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 key: ValueKey(available),
                 style: TextStyle(
-                  fontSize: large ? 15 : 13,
+                  fontSize: large ? 15 : 14,
                   fontWeight: FontWeight.w600,
                   color: Palette.text,
                 ),

@@ -35,19 +35,20 @@ class OrganMonogram extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * .28),
-        color: Palette.inner,
-        border: Border.all(color: Palette.border),
+        borderRadius: BorderRadius.circular(size < 40 ? 10 : size * .28),
+        color: size < 40 ? Palette.card : Palette.inner,
+        border: size < 40 ? null : Border.all(color: Palette.border),
       ),
       child: Padding(
-        padding: EdgeInsets.all(size * .1),
+        padding: EdgeInsets.symmetric(horizontal: size * .1),
         child: FittedBox(
+          fit: BoxFit.scaleDown,
           child: Text(
             label,
             style: TextStyle(
               fontFamily: Fonts.sans,
-              color: Palette.text,
-              fontSize: size * .27,
+              color: size < 40 ? Palette.muted : Palette.text,
+              fontSize: size < 40 ? 11 : size * .27,
               fontWeight: FontWeight.w700,
               letterSpacing: .3,
             ),
@@ -298,7 +299,6 @@ class OrganChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: selected ? Palette.ink : Palette.surfaceHigh,
         borderRadius: BorderRadius.circular(Radii.chip),
-        border: Border.all(color: selected ? Palette.ink : Palette.stroke),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -311,6 +311,7 @@ class OrganChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.labelLarge?.copyWith(
+                fontSize: 14,
                 color: selected ? Palette.onInk : Palette.text,
                 fontWeight: FontWeight.w600,
               ),

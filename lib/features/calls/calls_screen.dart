@@ -82,7 +82,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
           if (canCall) ...[
             if (!_keypad) ...[
               Align(alignment: AlignmentDirectional.centerStart, child: choice),
-              const SizedBox(height: Space.l),
+              Padding(padding: EdgeInsets.only(top: phone ? 24 : Space.l)),
             ],
           ],
           if (_keypad && canCall)
@@ -138,7 +138,7 @@ class _CallsScreenState extends ConsumerState<CallsScreen> {
                         },
                       ),
               ),
-              SizedBox(height: lookBoxed ? Space.l : Space.xl2),
+              SizedBox(height: sectionGap(context, Space.l)),
             ],
             BoxSection(
               rows: true,
@@ -266,7 +266,7 @@ class _QuickRow extends ConsumerWidget {
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
+            horizontal: 17,
             vertical: Space.sm,
           ),
           child: Row(
@@ -317,7 +317,7 @@ class _CallRow extends ConsumerWidget {
     final talked = c.talked;
     final busy = ref.watch(callControllerProvider.select((s) => s != null));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
       decoration: lookBoxed
           ? cardDecoration(context, shadow: false)
           : BoxDecoration(

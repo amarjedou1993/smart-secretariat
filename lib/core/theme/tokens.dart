@@ -263,6 +263,7 @@ abstract final class Elevation {
 const typeScale = <double>[
   11, 13, 14, 15, 16, 17, 18, 21, 24, 30, //
   26, 34, // phone titles, figures of the coloured boxes
+  19, 20, 22, // names in a detail, as on the web
   38, 46, 72,
 ];
 
@@ -288,6 +289,12 @@ const lookOrnaments = bool.fromEnvironment('LOOK_ORNAMENTS');
 
 const lookBoxed = bool.fromEnvironment('LOOK_BOXED', defaultValue: true);
 
+abstract final class Weights {
+  /// Names in a list: 550, between medium and semibold. Flutter counts in
+  /// hundreds, so pubspec.yaml files that cut under 800.
+  static const name = FontWeight.w800;
+}
+
 abstract final class Fonts {
   /// Display serif for titles, times and names.
   static const serif = lookSansTitles ? 'InterDisplay' : 'EBGaramond';
@@ -296,6 +303,9 @@ abstract final class Fonts {
   /// whose licence does not allow it in an Android or web app; the
   /// Display cut above is for large sizes, as SF Pro Display is.
   static const sans = 'Inter';
+
+  /// The titles and figures of a phone: Inter's cut for 26 points.
+  static const title = 'InterTitle';
 
   /// Arabic text.
   static const arabic = 'NotoKufiArabic';

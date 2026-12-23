@@ -678,7 +678,10 @@ class VoiceInstructionCard extends StatelessWidget {
       semanticLabel: '${l.voiceInstruction}. ${l.voiceInstructionHint}',
       child: ExcludeSemantics(
         child: Container(
-          padding: EdgeInsets.all(phone ? Space.sm : Space.m),
+          padding: EdgeInsets.symmetric(
+            horizontal: phone ? 13 : Space.m,
+            vertical: phone ? 13 : Space.m,
+          ),
           decoration: cardDecoration(context),
           child: Row(
             children: [

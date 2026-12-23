@@ -1,9 +1,12 @@
+import 'package:flutter/rendering.dart'
+    show BoxHitTestResult, BoxParentData, RenderShiftedBox;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'modal.dart' show isPhoneWidth;
+import 'ui.dart' show LinkButton;
 
 export '../theme/scheme.dart' show BoxTone;
 
@@ -202,18 +205,20 @@ class BoxSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.fromLTRB(
             Space.m,
-            tallHeading || !isPhoneWidth(context) ? 0 : Space.xs,
-            Space.m,
             0,
+            Space.m,
+            isPhoneWidth(context)
+                ? 10
+                : tallHeading
+                ? 0
+                : Space.sm,
           ),
-          child: heading,
-        ),
-        SizedBox(
-          height: tallHeading
-              ? 0
-              : isPhoneWidth(context)
-              ? Space.m
-              : Space.sm,
+          child: isPhoneWidth(context)
+              ? ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: heading,
+                )
+              : heading,
         ),
         if (rows)
           Container(
@@ -234,8 +239,12 @@ class BoxSection extends StatelessWidget {
         ],
         if (note != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
-            child: Text(note!, style: Theme.of(context).textTheme.bodySmall),
+            padding: const EdgeInsets.fromLTRB(Space.m, 10, Space.m, 0),
+            child: Text(
+              note!,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(height: 1.35, color: Palette.muted),
+            ),
           ),
       ],
     );
@@ -268,6 +277,24 @@ BoxDecoration boxed(BuildContext context, BoxDecoration d) {
     gradient: plainFill ? null : d.gradient,
     boxShadow: d.boxShadow,
   );
+}
+
+/// The line a title stands on, over its box: 40 on a phone, then 10 of air.
+class HeadingLine extends StatelessWidget {
+  const HeadingLine(this.child, {super.key});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final phone = isPhoneWidth(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Space.m, 0, Space.m, phone ? 10 : Space.sm),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: phone ? 40 : 0),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// A box's title leads everything written inside it: 18 on phones over
@@ -357,12 +384,112 @@ class ToneTitle extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: MediaQuery.sizeOf(context).width * .45,
           ),
-          child: trailing,
+          child: trailing is LinkButton && isPhoneWidth(context)
+              ? Bleed(vertical: 4, end: Space.s, child: trailing!)
+              : trailing,
         ),
       ],
     ],
   );
 }
+
+/// A control whose finger area runs past the place it takes: the line it
+/// stands on keeps its height, and its words line up with the box's edge.
+class Bleed extends SingleChildRenderObjectWidget {
+  const Bleed({
+    super.key,
+    this.vertical = 0,
+    this.end = 0,
+    required Widget super.child,
+  });
+  final double vertical;
+  final double end;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderBleed(_insets(context));
+
+  EdgeInsets _insets(BuildContext context) => EdgeInsetsDirectional.only(
+    top: vertical,
+    bottom: vertical,
+    end: end,
+  ).resolve(Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderBleed).insets = _insets(context);
+}
+
+class _RenderBleed extends RenderShiftedBox {
+  _RenderBleed(this._insets) : super(null);
+
+  EdgeInsets _insets;
+  set insets(EdgeInsets v) {
+    if (v == _insets) return;
+    _insets = v;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _outer(BoxConstraints c) => BoxConstraints(
+    maxWidth: c.maxWidth + _insets.horizontal,
+    maxHeight: c.maxHeight + _insets.vertical,
+  );
+
+  Size _own(BoxConstraints c, Size s) => c.constrain(
+    Size(s.width - _insets.horizontal, s.height - _insets.vertical),
+  );
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      (super.computeMinIntrinsicWidth(height) - _insets.horizontal).clamp(
+        0,
+        double.infinity,
+      );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      (super.computeMaxIntrinsicWidth(height) - _insets.horizontal).clamp(
+        0,
+        double.infinity,
+      );
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      (super.computeMinIntrinsicHeight(width) - _insets.vertical).clamp(
+        0,
+        double.infinity,
+      );
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      (super.computeMaxIntrinsicHeight(width) - _insets.vertical).clamp(
+        0,
+        double.infinity,
+      );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _own(constraints, child!.getDryLayout(_outer(constraints)));
+
+  @override
+  void performLayout() {
+    child!.layout(_outer(constraints), parentUsesSize: true);
+    size = _own(constraints, child!.size);
+    (child!.parentData! as BoxParentData).offset = Offset(
+      -_insets.left,
+      -_insets.top,
+    );
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      _insets.inflateRect(Offset.zero & size).contains(position) &&
+      hitTestChildren(result, position: position);
+}
+
+/// Between two sections of a page: 14 on a phone, [wide] elsewhere.
+double sectionGap(BuildContext context, [double wide = Space.l]) =>
+    isPhoneWidth(context) ? 14 : wide;
 
 /// A day as a calendar leaf: its month over its number.
 class DateLeaf extends StatelessWidget {
@@ -371,7 +498,9 @@ class DateLeaf extends StatelessWidget {
     required this.month,
     required this.day,
     this.quiet = false,
+    this.width = 60,
   });
+  final double width;
   final String month;
   final int day;
 
@@ -383,8 +512,8 @@ class DateLeaf extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final color = quiet ? Palette.muted : Palette.text;
     return Container(
-      width: 60,
-      padding: const EdgeInsets.symmetric(vertical: Space.s),
+      width: width,
+      padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         color: Palette.inner,
@@ -395,12 +524,18 @@ class DateLeaf extends StatelessWidget {
           Text(
             month.toUpperCase(),
             maxLines: 1,
-            style: text.labelSmall?.copyWith(color: color),
+            style: text.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: .9,
+              height: 1.1,
+              color: color,
+            ),
           ),
           Text(
             '$day',
             style: text.titleLarge?.copyWith(
               fontSize: 24,
+              fontWeight: FontWeight.w600,
               height: 1.15,
               color: color,
             ),
@@ -445,13 +580,36 @@ class GroupTitle extends StatelessWidget {
           const SizedBox(width: Space.s),
           Text(
             '$count',
-            style: text.titleSmall?.copyWith(color: Palette.muted),
+            style: text.titleSmall?.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: Palette.muted,
+            ),
           ),
         ],
         if (trailing != null) ...[const SizedBox(width: Space.s), trailing!],
       ],
     );
   }
+}
+
+/// How many lines a box holds, at the end of its title.
+class BoxCount extends StatelessWidget {
+  const BoxCount(this.count, {super.key});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+    child: Text(
+      '$count',
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        color: Palette.muted,
+      ),
+    ),
+  );
 }
 
 /// True where boxes carry their subject's colour.
@@ -497,6 +655,7 @@ class ToneTile extends StatelessWidget {
           fontSize: isPhoneWidth(context) ? 30 : 34,
           height: 1.1,
           fontWeight: FontWeight.w700,
+          fontFeatures: const [FontFeature.tabularFigures()],
           color: Palette.text,
         ),
         children: [
@@ -512,7 +671,9 @@ class ToneTile extends StatelessWidget {
       ),
     );
     final box = Container(
-      padding: EdgeInsets.all(narrow ? Space.sm : Space.m),
+      padding: narrow
+          ? const EdgeInsets.fromLTRB(13, 14, 13, 13)
+          : const EdgeInsetsDirectional.fromSTEB(19, 17, 12, 17),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,16 +755,16 @@ class ToneTileRow extends StatelessWidget {
     final big = MediaQuery.textScalerOf(context).scale(10) > 11.5;
     final n = big ? 1 : perRow;
     return Column(
+      spacing: 14,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var r = 0; r < tiles.length; r += n) ...[
-          if (r > 0) const SizedBox(height: Space.sm),
           IntrinsicHeight(
             child: Row(
+              spacing: 14,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = r; i < tiles.length && i < r + n; i++) ...[
-                  if (i > r) const SizedBox(width: Space.sm),
                   Expanded(child: tiles[i]),
                 ],
               ],

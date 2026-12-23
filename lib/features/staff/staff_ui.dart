@@ -110,9 +110,13 @@ String when(BuildContext context, DateTime t) =>
 
 /// A date said in words after its small calendar, in one text so a long one
 /// wraps instead of overflowing.
-class _DateLine extends StatelessWidget {
-  const _DateLine(this.words);
+/// An icon and a few words, in one text, so a long date wraps under large
+/// letters instead of overflowing.
+class _Fact extends StatelessWidget {
+  const _Fact(this.icon, this.words, {this.quiet = false});
+  final IconData icon;
   final String words;
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) => Text.rich(
@@ -121,14 +125,18 @@ class _DateLine extends StatelessWidget {
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: Space.xs),
-            child: Icon(AppIcons.calendarBlank, size: 14, color: Palette.muted),
+            padding: const EdgeInsetsDirectional.only(end: 5),
+            child: Icon(icon, size: 15, color: Palette.muted),
           ),
         ),
         TextSpan(text: words),
       ],
     ),
-    style: Theme.of(context).textTheme.bodySmall,
+    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+      height: 1.5,
+      fontWeight: quiet ? FontWeight.w400 : FontWeight.w500,
+      color: quiet ? Palette.muted : Palette.text,
+    ),
   );
 }
 
@@ -169,7 +177,7 @@ class AudienceCard extends ConsumerWidget {
       if (decider && r.status == AudienceStatus.pending) ...[
         PillButton(
           label: r.isMeeting ? l.convokeAction : l.accept,
-          height: 44,
+          height: compactCards(context) && !full ? 40 : 44,
           icon: Icon(
             r.isMeeting ? AppIcons.usersFour : AppIcons.check,
             size: 18,
@@ -275,7 +283,9 @@ class AudienceCard extends ConsumerWidget {
                 boxShadow: Elevation.card,
               ),
             ),
-      padding: bare ? EdgeInsets.zero : const EdgeInsets.all(Space.l - 4),
+      padding: bare
+          ? EdgeInsets.zero
+          : const EdgeInsets.symmetric(horizontal: 21, vertical: 21),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -362,14 +372,13 @@ class AudienceCard extends ConsumerWidget {
           if (r.isMeeting) ...[
             Row(
               children: [
-                Icon(AppIcons.usersFour, size: 14, color: Palette.accent),
-                const SizedBox(width: Space.xs),
+                Icon(AppIcons.usersFour, size: 15, color: Palette.accent),
+                const SizedBox(width: Space.s),
                 Text(
                   l.meetingRequestBadge.toUpperCase(),
                   style: text.labelSmall?.copyWith(
+                    fontSize: 13,
                     color: Palette.accent,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
                   ),
                 ),
               ],
@@ -379,15 +388,18 @@ class AudienceCard extends ConsumerWidget {
           NameText(
             r.subject,
             maxLines: compact ? 2 : null,
-            style: text.titleLarge?.copyWith(height: 1.25),
+            style: text.titleLarge?.copyWith(
+              fontWeight: Weights.name,
+              height: 1.35,
+            ),
           ),
           const SizedBox(height: 8),
           // Urgency and length as one quiet line; dates stay as chips.
           DefaultTextStyle.merge(
             style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
             child: Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.s,
+              spacing: 14,
+              runSpacing: r.isOpen && isPhoneWidth(context) ? 12 : Space.s,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (pillBelow && !quietStatus) statusPill,
@@ -397,27 +409,37 @@ class AudienceCard extends ConsumerWidget {
                     children: [
                       Icon(
                         AppIconsFill.lightning,
-                        size: 14,
+                        size: 15,
                         color: Palette.alert,
                       ),
-                      const SizedBox(width: Space.xs),
+                      const Padding(padding: EdgeInsets.only(left: 5)),
                       Text(
                         l.audienceUrgent,
-                        style: TextStyle(color: Palette.alert),
+                        style: TextStyle(color: Palette.alert, height: 1.5),
                       ),
                     ],
                   ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(AppIcons.timer, size: 14, color: Palette.muted),
-                    const SizedBox(width: Space.xs),
-                    Text(
-                      duration(l, Duration(minutes: r.minutes)),
-                      style: TextStyle(color: Palette.muted),
-                    ),
-                  ],
+                _Fact(
+                  AppIcons.timer,
+                  duration(l, Duration(minutes: r.minutes)),
                 ),
+                if (r.status == AudienceStatus.accepted &&
+                    r.scheduledStart != null)
+                  _Fact(
+                    AppIcons.calendarBlank,
+                    l.acceptedFor(when(context, r.scheduledStart!)),
+                    quiet: true,
+                  )
+                else if (r.status == AudienceStatus.proposed &&
+                    r.scheduledStart != null)
+                  _Fact(
+                    AppIcons.calendarBlank,
+                    l.proposedFor(when(context, r.scheduledStart!)),
+                    quiet: true,
+                  )
+                else if (r.isOpen && !bare)
+                  for (final t in compact ? r.preferred.take(1) : r.preferred)
+                    _Fact(AppIcons.calendarBlank, when(context, t)),
               ],
             ),
           ),
@@ -444,48 +466,6 @@ class AudienceCard extends ConsumerWidget {
               ],
             ),
           ],
-          if ((r.isOpen && !bare) || r.scheduledStart != null)
-            const SizedBox(height: Space.sm),
-          Wrap(
-            spacing: Space.s,
-            runSpacing: 6,
-            children: [
-              if (r.status == AudienceStatus.accepted &&
-                  r.scheduledStart != null)
-                _DateLine(l.acceptedFor(when(context, r.scheduledStart!)))
-              else if (r.status == AudienceStatus.proposed &&
-                  r.scheduledStart != null)
-                _DateLine(l.proposedFor(when(context, r.scheduledStart!)))
-              else if (r.isOpen && !bare)
-                for (final t in compact ? r.preferred.take(1) : r.preferred)
-                  // Icon and date in one text, so a long date wraps under
-                  // large system text instead of overflowing.
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              end: Space.xs,
-                            ),
-                            child: Icon(
-                              AppIcons.calendarBlank,
-                              size: 16,
-                              color: Palette.muted,
-                            ),
-                          ),
-                        ),
-                        TextSpan(text: when(context, t)),
-                      ],
-                    ),
-                    style: text.bodySmall?.copyWith(
-                      color: Palette.text,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-            ],
-          ),
           if (bare && facts.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             DetailBox(rows: facts),
@@ -505,7 +485,7 @@ class AudienceCard extends ConsumerWidget {
             ),
           ],
           if (compact && primary != null) ...[
-            const SizedBox(height: Space.m),
+            const SizedBox(height: Space.sm),
             Row(
               children: [
                 Expanded(
@@ -637,7 +617,10 @@ class MyRequestCard extends ConsumerWidget {
               (r.status == AudienceStatus.accepted ||
                   r.status == AudienceStatus.proposed)) ...[
             const SizedBox(height: Space.s),
-            _DateLine(
+            _Fact(
+              AppIcons.calendarBlank,
+              quiet: true,
+
               r.status == AudienceStatus.accepted
                   ? l.acceptedFor(when(context, r.scheduledStart!))
                   : l.proposedFor(when(context, r.scheduledStart!)),
@@ -645,7 +628,7 @@ class MyRequestCard extends ConsumerWidget {
           ] else if (r.status == AudienceStatus.pending)
             for (final t in r.preferred.take(1)) ...[
               const SizedBox(height: Space.s),
-              _DateLine(when(context, t)),
+              _Fact(AppIcons.calendarBlank, quiet: true, when(context, t)),
             ],
           const SizedBox(height: Space.s),
           Text(

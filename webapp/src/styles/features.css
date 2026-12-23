@@ -74,7 +74,7 @@
   .targets { gap: 8px; }
   .target { align-items: stretch; }
   .target .call { flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 12px 4px; padding: 11px 10px; }
-  .target .call > :is(.portrait, .tile) { width: 32px; height: 32px; border-radius: 10px; font-size: 0.6875rem; }
+  .target .call > :is(.portrait, .tile) { width: 32px; height: 32px; border-radius: 10px; font-size: max(0.6875rem, 11px); }
   .target .ring-ico { order: 1; }
   .target .words { order: 2; }
   .target .words { flex: none; width: 100%; }

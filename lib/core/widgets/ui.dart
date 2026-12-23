@@ -206,7 +206,11 @@ class _PillButtonState extends State<PillButton> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                icon!,
+                // 18 in every button, whatever the page asked for.
+                switch (icon) {
+                  Icon(:final icon?) => Icon(icon, size: 18),
+                  final other => other!,
+                },
                 const SizedBox(width: 8),
                 Text(label, maxLines: 1, softWrap: false),
               ],
@@ -386,12 +390,21 @@ class _PressableState extends State<Pressable> {
 
 /// Round icon on a soft tinted disc, used at the head of cards and rows.
 class IconBadge extends StatelessWidget {
-  const IconBadge(this.icon, {super.key, this._color, this.size = 44});
+  const IconBadge(
+    this.icon, {
+    super.key,
+    this._color,
+    this.size = 44,
+    this.iconSize,
+  });
 
   final IconData icon;
   final Color? _color;
   Color get color => _color ?? Palette.badge;
   final double size;
+
+  /// Half the tile, unless said.
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -402,7 +415,7 @@ class IconBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(size * .3),
       color: Palette.soft(color),
     ),
-    child: Icon(icon, size: size * .5, color: color),
+    child: Icon(icon, size: iconSize ?? size * .5, color: color),
   );
 }
 
@@ -1104,10 +1117,12 @@ class CapsuleButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.kind = PillKind.soft,
+    this.tall = false,
   });
 
   /// The same action as [b], in the row's shape.
   factory CapsuleButton.of(PillButton b) => CapsuleButton(
+    tall: true,
     label: b.label,
     onPressed: b.onPressed,
     icon: b.kind == PillKind.gold ? b.icon : null,
@@ -1118,6 +1133,9 @@ class CapsuleButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget? icon;
   final PillKind kind;
+
+  /// Under a message: 38 px, letters of 14.
+  final bool tall;
 
   @override
   Widget build(BuildContext context) => FilledButton(
@@ -1134,20 +1152,22 @@ class CapsuleButton extends StatelessWidget {
         _ => Palette.link,
       },
       elevation: 0,
-      minimumSize: const Size(0, 36),
-      padding: const EdgeInsets.symmetric(horizontal: Space.m),
+      minimumSize: Size(0, tall ? 38 : 36),
+      padding: EdgeInsets.symmetric(horizontal: tall ? 18 : Space.m),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.button),
       ),
       tapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
-      textStyle: Theme.of(context).textTheme.labelLarge
-          ?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+      textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+        fontSize: isPhoneWidth(context) && !tall ? 13 : 14,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (icon != null) ...[icon!, const SizedBox(width: Space.xs)],
+        if (icon != null) ...[icon!, const SizedBox(width: Space.s)],
         Flexible(child: Text(label)),
       ],
     ),
@@ -1169,6 +1189,35 @@ class PageTools extends StatelessWidget {
       runSpacing: Space.sm,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: tools,
+    ),
+  );
+}
+
+/// A quiet sentence under a list: a small icon, then the words.
+class PageHint extends StatelessWidget {
+  const PageHint(this.words, {super.key, required this.icon});
+  final String words;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: Space.m),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 9,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 16, color: Palette.muted),
+        ),
+        Expanded(
+          child: Text(
+            words,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(height: 1.35, color: Palette.muted),
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -1211,17 +1260,20 @@ class Choice extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? Palette.onInk : Palette.text;
     return ChoiceChip(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 13),
+      padding: EdgeInsets.symmetric(
+        horizontal: isPhoneWidth(context) ? 13 : 11,
+        vertical: 13,
+      ),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
       labelStyle: Theme.of(context).textTheme.labelMedium
-          ?.copyWith(letterSpacing: 0, color: fg),
+          ?.copyWith(fontSize: 14, height: 1.15, letterSpacing: 0, color: fg),
       label: icon == null
           ? Text(label)
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icon, size: 16, color: fg),
-                const SizedBox(width: Space.xs),
+                const Padding(padding: EdgeInsets.only(left: 7)),
                 Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
               ],
             ),

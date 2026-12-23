@@ -679,9 +679,9 @@ class CallRound extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.okSoft),
-    child: Icon(AppIconsFill.phone, size: 20, color: Palette.ok),
+    child: Icon(AppIconsFill.phone, size: 18, color: Palette.ok),
   );
 }

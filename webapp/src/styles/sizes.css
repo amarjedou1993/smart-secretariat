@@ -88,9 +88,9 @@ dialog .me { background: var(--card); border: 1px solid var(--box-edge); border-
   .decide .btn { border-radius: 99px; min-height: 36px; font-size: 0.8125rem; }
 
   .toolbar:has(.page-tabs) + :is(.split, .box) { margin-block-start: 24px; }
-  .with-top { flex-wrap: nowrap; margin-block-end: 0; }
+  .with-top { margin-block-end: 0; }
   .with-top + * { margin-block-start: 10px; }
-  .with-top > h2 { flex: 1; min-width: 0; }
+  .with-top > h2 { flex: 1 0 auto; white-space: nowrap; }
 }
 /* Narrower than most phones: everything a touch smaller, never under 11 px. */
 @media (max-width: 392px) { html { font-size: clamp(92%, 4.0712vw, 100%); } }

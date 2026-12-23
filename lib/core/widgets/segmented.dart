@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
+import 'modal.dart' show isPhoneWidth;
 
 /// One choice of a [Segmented] control.
 class Segment<T> {
@@ -32,7 +33,7 @@ class Segmented<T> extends StatelessWidget {
     required this.segments,
     required this.onChanged,
     this.iconsOnly = false,
-    this.height = 48,
+    this.height,
   });
 
   final T value;
@@ -42,10 +43,14 @@ class Segmented<T> extends StatelessWidget {
   /// Icons only (narrow places); the label stays as a tooltip and for
   /// screen readers.
   final bool iconsOnly;
-  final double height;
+  final double? height;
+
+  /// The track inside its hairline: 50 with it on a phone, as on the web.
+  static const _height = 48.0;
 
   @override
   Widget build(BuildContext context) {
+    final height = this.height ?? _height;
     // The track has no padding: each segment's tap area is the full
     // height (48 px). One lifted thumb slides under the chosen segment,
     // the way iOS segmented controls move (a fade when motion is reduced).
@@ -94,6 +99,7 @@ class Segmented<T> extends StatelessWidget {
                         s.value == value,
                         size,
                         icons,
+                        height,
                       ),
                     ),
                 ],
@@ -110,6 +116,7 @@ class Segmented<T> extends StatelessWidget {
   /// icons stay or go together.
   (double, bool) _fit(BuildContext context, double width) {
     if (iconsOnly || !width.isFinite) return (14, true);
+    final phone = isPhoneWidth(context);
     final scale = MediaQuery.textScalerOf(context);
     final room = width - 6 - 2 * Space.s;
     for (final (size, icons) in const [
@@ -118,6 +125,7 @@ class Segmented<T> extends StatelessWidget {
       (14.0, false),
       (13.0, false),
     ]) {
+      if (phone && size > 13) continue;
       var fits = true;
       for (final s in segments) {
         final p = TextPainter(
@@ -133,7 +141,7 @@ class Segmented<T> extends StatelessWidget {
           textScaler: scale,
           maxLines: 1,
         )..layout();
-        if (p.width + (s.icon == null || !icons ? 0 : 16 + Space.xs) > room)
+        if (p.width + (s.icon == null || !icons ? 0 : 16 + 7) > room)
           fits = false;
         p.dispose();
       }
@@ -148,6 +156,7 @@ class Segmented<T> extends StatelessWidget {
     bool on,
     double size,
     bool icons,
+    double height,
   ) {
     final color = on ? Palette.text : Palette.muted;
     return Semantics(
@@ -181,7 +190,7 @@ class Segmented<T> extends StatelessWidget {
                       if (s.icon != null && icons)
                         Icon(s.icon, size: 16, color: color),
                       if (s.icon != null && icons && !iconsOnly)
-                        const SizedBox(width: Space.xs),
+                        const Padding(padding: EdgeInsets.only(left: 7)),
                       if (!iconsOnly || s.icon == null)
                         _Grow(
                           grow: !iconsOnly && s.short == null,

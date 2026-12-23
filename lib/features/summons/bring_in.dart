@@ -121,13 +121,13 @@ class _TargetState extends ConsumerState<_Target> {
         ? null
         : ref.watch(presenceProvider).value?[p.id];
     final face = p == null
-        ? IconBadge(AppIcons.desk, size: widget.tall ? 36 : 44)
+        ? IconBadge(AppIcons.desk, size: widget.tall ? 32 : 44)
         : Stack(
             clipBehavior: Clip.none,
             children: [
               GoldAvatar(
                 initials: p.initials,
-                size: widget.tall ? 36 : 44,
+                size: widget.tall ? 32 : 44,
                 photo: photoProvider(p.photoUrl),
               ),
               if (presence != null)
@@ -147,7 +147,10 @@ class _TargetState extends ConsumerState<_Target> {
           widget.tall ? '$title\n' : title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+          style: text.titleSmall?.copyWith(
+            fontWeight: Weights.name,
+            height: 1.3,
+          ),
         ),
         // Narrow tiles: the bell says « call », words come with an answer.
         if (!widget.tall || open != null)
@@ -169,7 +172,7 @@ class _TargetState extends ConsumerState<_Target> {
     );
     final action = open == null
         ? SizedBox.square(
-            dimension: widget.tall ? 48 : 36,
+            dimension: widget.tall ? 32 : 36,
             child: Center(
               child: _sending
                   ? const SizedBox.square(
@@ -193,7 +196,7 @@ class _TargetState extends ConsumerState<_Target> {
         constraints: const BoxConstraints(minHeight: 72),
         // Narrow: the action sits in the corner, so that its 48 px fit.
         padding: widget.tall
-            ? const EdgeInsetsDirectional.only(start: Space.s, bottom: Space.s)
+            ? const EdgeInsets.symmetric(horizontal: 11, vertical: 12)
             : const EdgeInsets.all(Space.sm),
         decoration: cardDecoration(
           context,
@@ -205,23 +208,18 @@ class _TargetState extends ConsumerState<_Target> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Stack(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: Space.s),
-                        child: face,
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.topEnd,
-                        child: action,
-                      ),
+                      face,
+                      // Its 48 px run into the corner of the tile.
+                      open == null
+                          ? Bleed(end: 6, child: action)
+                          : Bleed(vertical: 8, end: Space.sm, child: action),
                     ],
                   ),
-                  const SizedBox(height: Space.s),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.xs),
-                    child: words,
-                  ),
+                  const SizedBox(height: Space.sm),
+                  words,
                 ],
               )
             : Row(

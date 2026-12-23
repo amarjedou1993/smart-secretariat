@@ -79,16 +79,12 @@ export function RequestFacts({ request: r, all }: { request: AudienceRequest; al
         {r.status === 'proposed' && r.scheduledStart && (
           <Fact icon={CalendarBlankIcon}>{t('proposedFor', { when: dayTime(r.scheduledStart) })}</Fact>
         )}
+        {!all && r.status === 'pending' && r.preferred[0] && (
+          <Fact icon={CalendarBlankIcon} dark>
+            {dayTime(r.preferred[0])}
+          </Fact>
+        )}
       </p>
-      {!all && r.status === 'pending' && r.preferred.length > 0 && (
-        <p className="facts" style={{ marginBlockStart: 12 }}>
-          {r.preferred.slice(0, 1).map((d) => (
-            <Fact key={d.getTime()} icon={CalendarBlankIcon} dark>
-              {dayTime(d)}
-            </Fact>
-          ))}
-        </p>
-      )}
     </>
   );
 }

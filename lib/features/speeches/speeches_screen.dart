@@ -44,7 +44,9 @@ class _Column extends StatelessWidget {
             children: [
               for (final (i, c) in children.indexed)
                 Padding(
-                  padding: EdgeInsets.only(top: i == 0 ? 0 : Space.l),
+                  padding: EdgeInsets.only(
+                    top: i == 0 ? 0 : sectionGap(context),
+                  ),
                   child: Reveal(index: i, child: c),
                 ),
             ],
@@ -163,7 +165,7 @@ class _OfficeSpeeches extends ConsumerWidget {
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.l,
+                spacing: sectionGap(context),
                 children: parts,
               );
             },
@@ -208,18 +210,34 @@ class _ByDay extends StatelessWidget {
       children: [
         for (final (i, d) in days.keys.indexed) ...[
           EventDay(day: d, first: i == 0),
-          for (final run in _runs(days[d]!))
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: run.first.isBusyOnly
-                  ? BusyRow(events: run)
-                  : EventRow(
+          // The day's box, one line an event.
+          Container(
+            decoration: cardDecoration(context),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (n, run) in _runs(days[d]!).indexed) ...[
+                  if (n > 0)
+                    Divider(
+                      height: 1,
+                      indent: Space.m,
+                      endIndent: Space.m,
+                      color: Palette.line,
+                    ),
+                  if (run.first.isBusyOnly)
+                    BusyRow(events: run)
+                  else
+                    EventRow(
                       event: run.first,
                       speech: speechOf[run.first.id],
                       speechKnown: speechKnown,
                       onTap: () => showEventSheet(context, run.first),
                     ),
+                ],
+              ],
             ),
+          ),
         ],
       ],
     );

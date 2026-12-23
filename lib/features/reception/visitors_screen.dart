@@ -238,7 +238,12 @@ class _Queue extends ConsumerWidget {
                               child: MouseRegion(
                                 cursor: SystemMouseCursors.grab,
                                 child: Padding(
-                                  padding: EdgeInsets.all(8),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: isPhoneWidth(context)
+                                        ? 5
+                                        : Space.s,
+                                    vertical: Space.s,
+                                  ),
                                   child: Icon(
                                     AppIcons.dotsSixVertical,
                                     color: Palette.muted,
@@ -392,12 +397,14 @@ class VisitCard extends ConsumerWidget {
               decoration: cardDecoration(context),
               clipBehavior: Clip.antiAlias,
               child: Container(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  Space.m,
-                  Space.m,
-                  Space.s,
-                  Space.m,
-                ),
+                padding: isPhoneWidth(context)
+                    ? const EdgeInsetsDirectional.fromSTEB(13, 14, 9, 14)
+                    : const EdgeInsetsDirectional.fromSTEB(
+                        Space.m,
+                        Space.m,
+                        Space.s,
+                        Space.m,
+                      ),
                 // Who, from where, how long. One action at most.
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -409,7 +416,7 @@ class VisitCard extends ConsumerWidget {
                           highlight: first,
                           photo: v.photo,
                         ),
-                        const SizedBox(width: 16),
+                        SizedBox(width: isPhoneWidth(context) ? 11 : Space.m),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,7 +424,10 @@ class VisitCard extends ConsumerWidget {
                               NameText(
                                 v.visitorName,
                                 maxLines: 2,
-                                style: text.titleLarge,
+                                style: text.titleMedium?.copyWith(
+                                  fontSize: isPhoneWidth(context) ? 15 : 18,
+                                  fontWeight: Weights.name,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text.rich(
@@ -457,6 +467,7 @@ class VisitCard extends ConsumerWidget {
                             Text(
                               duration(l, waited),
                               style: text.titleMedium?.copyWith(
+                                fontSize: 16,
                                 color: long ? Palette.alert : Palette.text,
                                 fontWeight: FontWeight.w700,
                                 fontFeatures: const [
@@ -466,7 +477,11 @@ class VisitCard extends ConsumerWidget {
                             ),
                             Text(
                               hm(context, v.arrivedAt),
-                              style: text.bodySmall,
+                              style: text.bodySmall?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -474,7 +489,7 @@ class VisitCard extends ConsumerWidget {
                       ],
                     ),
                     if (first) ...[
-                      const SizedBox(height: Space.m),
+                      SizedBox(height: isPhoneWidth(context) ? 14 : Space.m),
                       // The next visitor: one big, thumb-sized action.
                       Row(
                         children: [
@@ -731,16 +746,14 @@ class _Position extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: highlight ? Palette.ink : null,
-        border: highlight
-            ? null
-            : Border.all(color: Palette.border, width: 1.5),
+        border: highlight ? null : Border.all(color: Palette.edge),
       ),
       child: Text(
         '$position',
         style: TextStyle(
           fontFamily: Fonts.sans,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontSize: 19,
+          fontWeight: FontWeight.w600,
           height: 1,
           color: highlight ? Palette.onInk : Palette.text,
           fontFeatures: const [FontFeature.liningFigures()],
@@ -1299,16 +1312,16 @@ class _NoneYet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(Space.m),
+    padding: const EdgeInsetsDirectional.fromSTEB(27, 22, 19, 22),
     child: Row(
+      spacing: 14,
       children: [
-        Icon(icon, size: 22, color: Palette.muted),
-        const SizedBox(width: Space.sm),
+        Icon(icon, size: 20, color: Palette.muted),
         Expanded(
           child: Text(
             words,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Palette.muted),
+                ?.copyWith(fontSize: 15, height: 1.2, color: Palette.muted),
           ),
         ),
       ],

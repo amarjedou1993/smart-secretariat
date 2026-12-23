@@ -206,7 +206,7 @@ enum BoxTone {
   progress(Color(0xFF2F6FEB), Color(0xFF2160D6), Color(0xFF8AB2F5)),
   people(Color(0xFF8E4EC6), Color(0xFF7A3DB0), Color(0xFFC3A1F0)),
   done(Color(0xFF2B8A4B), Color(0xFF166534), Color(0xFF63C98F)),
-  past(Color(0xFF78716C), Color(0xFF57534E), Color(0xFFADA7A1));
+  past(Color(0xFF78716C), Color(0xFF55555B), Color(0xFFADA7A1));
 
   const BoxTone(this.fill, this._day, this._night);
   final Color fill;

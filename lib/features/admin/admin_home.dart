@@ -180,7 +180,7 @@ class AdminOverview extends ConsumerWidget {
               index: 1,
               child: ToneTileRow(perRow: wide ? 4 : 2, tiles: tiles),
             ),
-            const SizedBox(height: Space.m),
+            SizedBox(height: sectionGap(context, Space.m)),
             if (box.maxWidth >= 720 && MediaQuery.sizeOf(context).width >= 1000)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +192,7 @@ class AdminOverview extends ConsumerWidget {
               )
             else ...[
               Reveal(index: 5, child: activity),
-              const SizedBox(height: Space.m),
+              SizedBox(height: sectionGap(context, Space.m)),
               Reveal(index: 6, child: deviceBox),
             ],
           ],
@@ -220,7 +220,8 @@ Widget _figure(
     hint,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
-    style: Theme.of(context).textTheme.bodySmall,
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(height: 1.25, color: Palette.muted),
   ),
   onTap: path == null ? null : () => context.go(path),
 );

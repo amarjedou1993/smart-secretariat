@@ -121,7 +121,8 @@ ThemeData buildTheme(Locale locale, [Scheme? look]) {
     labelSmall: t(
       body,
       11,
-      FontWeight.w600,
+      FontWeight.w700,
+      height: 1.4,
       spacing: isArabic ? 0 : 1.1,
       color: Palette.muted,
     ),
@@ -496,12 +497,19 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 /// titles at 26 at most; tablets and desktops keep the larger set.
 ThemeData phoneTheme(ThemeData base) {
   final t = base.textTheme;
+  // Each size in the cut Inter draws for it, as browsers choose on the web.
+  final latin = t.bodyMedium?.fontFamily == Fonts.sans;
+  final title = latin ? Fonts.title : null;
+  final body = latin ? Fonts.sans : null;
   return base.copyWith(
     textTheme: t.copyWith(
-      displaySmall: t.displaySmall?.copyWith(fontSize: 26),
-      headlineMedium: t.headlineMedium?.copyWith(fontSize: 24),
-      headlineSmall: t.headlineSmall?.copyWith(fontSize: 18),
-      titleLarge: t.titleLarge?.copyWith(fontSize: 15),
+      displaySmall: t.displaySmall?.copyWith(fontSize: 26, fontFamily: title),
+      headlineMedium: t.headlineMedium?.copyWith(
+        fontSize: 24,
+        fontFamily: title,
+      ),
+      headlineSmall: t.headlineSmall?.copyWith(fontSize: 18, fontFamily: body),
+      titleLarge: t.titleLarge?.copyWith(fontSize: 15, fontFamily: body),
       titleMedium: t.titleMedium?.copyWith(fontSize: 15),
       titleSmall: t.titleSmall?.copyWith(fontSize: 13),
       bodyLarge: t.bodyLarge?.copyWith(fontSize: 15),

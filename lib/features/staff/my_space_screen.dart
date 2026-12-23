@@ -182,7 +182,7 @@ class MySpaceScreen extends ConsumerWidget {
                 if (hasRequests)
                   (
                     l.mySpaceTabRequests,
-                    open.isEmpty ? null : open.length,
+                    null,
                     [requestCta, ...requestList],
                   ),
                 (
@@ -246,11 +246,12 @@ class _SpaceTabs extends StatefulWidget {
 }
 
 class _SpaceTabsState extends State<_SpaceTabs> {
-  late int _tab = widget.initial;
+  /// Chosen by a tap; until then, where something waits.
+  int? _tab;
 
   @override
   Widget build(BuildContext context) {
-    final tab = _tab.clamp(0, widget.tabs.length - 1);
+    final tab = (_tab ?? widget.initial).clamp(0, widget.tabs.length - 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -262,7 +263,7 @@ class _SpaceTabsState extends State<_SpaceTabs> {
           value: tab,
           onChanged: (v) => setState(() => _tab = v),
         ),
-        const SizedBox(height: Space.m),
+        const Padding(padding: EdgeInsets.only(top: 14)),
         Expanded(
           child: UnderBar(
             child: AnimatedSwitcher(
@@ -327,12 +328,7 @@ class _ProfileCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.m,
-              Space.m,
-              Space.m,
-              Space.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(19, 18, 19, Space.m),
             child: Row(
               children: [
                 Semantics(
@@ -378,17 +374,21 @@ class _ProfileCard extends ConsumerWidget {
                     children: [
                       Text(
                         greeting,
-                        style: text.bodySmall?.copyWith(color: Palette.muted),
+                        style: text.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          color: Palette.muted,
+                        ),
                       ),
                       NameText(
                         name,
                         maxLines: 3,
                         style: text.headlineSmall?.copyWith(
-                          fontSize: 21,
+                          fontSize: 22,
                           fontWeight: FontWeight.w600,
-                          height: 1.2,
+                          height: 1.25,
                         ),
                       ),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       if (me != null)
                         Text(
                           ar ? me!.titleAr : me!.titleFr,
@@ -396,7 +396,7 @@ class _ProfileCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style: text.bodyMedium?.copyWith(
                             color: Palette.link,
-                            height: 1.35,
+                            height: 1.4,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -438,20 +438,18 @@ class _ProfileCard extends ConsumerWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.m,
-              Space.xs,
-              Space.m,
-              Space.m,
-            ),
+            padding: const EdgeInsets.fromLTRB(23, 14, 23, 23),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l.myStatus,
-                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                  style: text.titleSmall?.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: Space.s),
+                const Padding(padding: EdgeInsets.only(top: 10)),
                 Row(
                   children: [
                     for (final (i, p) in Presence.values.indexed) ...[

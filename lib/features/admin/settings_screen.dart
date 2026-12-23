@@ -241,23 +241,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Choice(label: l.packCustom, selected: true, onSelected: (_) {}),
           ],
         ),
-        const SizedBox(height: Space.s),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.m),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(AppIcons.lockSimple, size: 16, color: Palette.muted),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: Text(
-                  l.moduleCore,
-                  style: text.bodySmall?.copyWith(color: Palette.muted),
-                ),
-              ),
-            ],
-          ),
-        ),
+        const Padding(padding: EdgeInsets.only(top: 14)),
+        PageHint(l.moduleCore, icon: AppIcons.lockSimple),
         const SizedBox(height: Space.m),
         DetailBox(
           indent: 56,
@@ -404,10 +389,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GroupTitle(title),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: text.titleMedium?.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
                 if (hint != null) ...[
-                  const SizedBox(height: Space.xs),
-                  Text(hint, style: text.bodySmall),
+                  const Padding(padding: EdgeInsets.only(top: 2)),
+                  Text(
+                    hint,
+                    style: text.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 1.35,
+                      color: Palette.muted,
+                    ),
+                  ),
                 ],
               ],
             ),

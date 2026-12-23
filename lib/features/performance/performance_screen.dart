@@ -69,8 +69,8 @@ class _PerfBodyState extends State<_PerfBody> {
         Expanded(
           child: Text(
             l.perfTrial,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: Palette.muted),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(height: 1.35, color: Palette.muted),
           ),
         ),
       ],
@@ -121,7 +121,7 @@ class _PerfBodyState extends State<_PerfBody> {
               value: _tab,
               onChanged: (v) => setState(() => _tab = v),
             ),
-            const SizedBox(height: Space.m),
+            const Padding(padding: EdgeInsets.only(top: 14)),
             Expanded(
               child: UnderBar(
                 child: AnimatedSwitcher(
@@ -131,7 +131,7 @@ class _PerfBodyState extends State<_PerfBody> {
                     padding: EdgeInsets.only(bottom: widget.bottom),
                     children: [
                       tabs[_tab].$2,
-                      const SizedBox(height: Space.m),
+                      const Padding(padding: EdgeInsets.only(top: 14)),
                       note,
                     ],
                   ),
@@ -337,18 +337,20 @@ class _FigureTile extends StatelessWidget {
       f.label,
       style: text.titleMedium?.copyWith(
         fontSize: compact ? 14 : 18,
-        height: 1.2,
+        height: compact ? 1.15 : 1.2,
         fontWeight: FontWeight.w700,
         color: f.tone.ink,
       ),
     );
     return GlassCard(
-      padding: EdgeInsets.all(compact ? Space.m : Space.card),
+      padding: compact
+          ? const EdgeInsets.symmetric(horizontal: 17, vertical: 17)
+          : const EdgeInsets.all(Space.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ConstrainedBox(
-            constraints: BoxConstraints(minHeight: compact ? 40 : 0),
+            constraints: BoxConstraints(minHeight: compact ? 32 : 0),
             child: Row(
               children: [
                 ToneIcon(f.icon, f.tone, size: compact ? 24 : 32),
@@ -363,13 +365,13 @@ class _FigureTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: Fonts.serif,
+              fontFamily: Theme.of(context).textTheme.displaySmall?.fontFamily,
               fontSize: compact ? 30 : 38,
-              height: 1.1,
+              height: compact ? 1.25 : 1.1,
               fontWeight: FontWeight.w700,
               letterSpacing: -.5,
               color: f.value == null ? Palette.muted : Palette.text,
-              fontFeatures: const [FontFeature.liningFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(height: Space.xs),
@@ -428,11 +430,14 @@ class _Trend extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 18, color: color),
-        SizedBox(width: Space.s),
+        const Padding(padding: EdgeInsets.only(left: 8)),
         Flexible(
           child: Text(
             '$words$detail',
-            style: text.labelMedium?.copyWith(color: Palette.text),
+            style: text.bodySmall?.copyWith(
+              fontWeight: FontWeight.w400,
+              color: Palette.text,
+            ),
           ),
         ),
       ],

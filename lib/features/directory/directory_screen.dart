@@ -175,12 +175,7 @@ class _ContactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final row = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.m,
-        Space.sm,
-        Space.sm,
-        Space.sm,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(17, Space.sm, 9, Space.sm),
       child: Row(
         children: [
           Expanded(
@@ -280,21 +275,12 @@ class _RankBox extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.m,
-                Space.s,
-                Space.m,
-                Space.sm,
-              ),
+              padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 18),
               child: ToneTitle(
                 label: title,
                 tone: tone,
                 icon: icon,
-                trailing: Text(
-                  '$count',
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(color: Palette.muted),
-                ),
+                trailing: BoxCount(count),
               ),
             ),
           ),
@@ -588,12 +574,9 @@ class _Chip extends StatelessWidget {
                 heightFactor: 1,
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  height: 40,
+                  height: 42,
                   alignment: Alignment.center,
-                  padding: const EdgeInsetsDirectional.only(
-                    start: Space.m,
-                    end: Space.s,
-                  ),
+                  padding: const EdgeInsetsDirectional.only(start: 19, end: 9),
                   decoration: BoxDecoration(
                     color: selected ? Palette.ink : Palette.card,
                     borderRadius: BorderRadius.circular(99),
@@ -607,19 +590,15 @@ class _Chip extends StatelessWidget {
                           color: selected ? Palette.onInk : Palette.text,
                           fontSize: 14,
                           height: 1.2,
-                          letterSpacing:
-                              Directionality.of(context) == TextDirection.rtl
-                              ? 0
-                              : -.2,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      const SizedBox(width: Space.s),
+                      const SizedBox(width: Space.sm),
                       Container(
-                        constraints: const BoxConstraints(minWidth: 24),
-                        height: 24,
+                        constraints: const BoxConstraints(minWidth: 26),
+                        height: 26,
                         alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(99),
                           color: selected

@@ -60,22 +60,21 @@ class DevicesScreen extends ConsumerWidget {
           else if (devices.isEmpty)
             EmptyState(icon: AppIcons.deviceTablet, message: l.devicesEmpty)
           else ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              child: SectionHeading(
+            HeadingLine(
+              SectionHeading(
                 label: l.adminDevicesOnline,
                 tone: BoxTone.waiting,
                 icon: AppIconsFill.deviceTablet,
                 trailing: Text(
                   l.devicesOfTotal(online, devices.length),
                   style: text.titleSmall?.copyWith(
+                    fontSize: 15,
                     fontWeight: FontWeight.w500,
                     color: Palette.muted,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: Space.m),
             LayoutBuilder(
               builder: (context, box) {
                 final cols = box.maxWidth >= 1100
@@ -84,7 +83,7 @@ class DevicesScreen extends ConsumerWidget {
                 final w = (box.maxWidth - Space.m * (cols - 1)) / cols;
                 return Wrap(
                   spacing: Space.m,
-                  runSpacing: Space.m,
+                  runSpacing: isPhoneWidth(context) ? 14 : Space.m,
                   children: [
                     for (var i = 0; i < sorted.length; i++)
                       SizedBox(
@@ -98,14 +97,8 @@ class DevicesScreen extends ConsumerWidget {
                 );
               },
             ),
-            const SizedBox(height: Space.l),
-            Row(
-              children: [
-                Icon(AppIcons.info, size: 16, color: Palette.muted),
-                const SizedBox(width: Space.s),
-                Expanded(child: Text(l.devicesHint, style: text.bodySmall)),
-              ],
-            ),
+            const Padding(padding: EdgeInsets.only(top: 14)),
+            PageHint(l.devicesHint, icon: AppIcons.info),
           ],
         ],
       ),
@@ -128,7 +121,7 @@ class _DeviceCard extends StatelessWidget {
     final ago = now.difference(d.lastSeen).inMinutes;
     final since = _since(context, l, d.lastSeen, now);
     return Container(
-      padding: const EdgeInsets.all(Space.card),
+      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
       decoration: cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,13 +143,17 @@ class _DeviceCard extends StatelessWidget {
                       d.name,
                       style: text.titleMedium?.copyWith(fontSize: 15),
                     ),
-                    Text(roleName(l, d.role), style: text.bodySmall),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      roleName(l, d.role),
+                      style: text.bodySmall?.copyWith(height: 1.25),
+                    ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: Space.m),
+          const SizedBox(height: Space.sm),
           Pill(
             label: on
                 ? '${l.deviceOnline} · ${l.minutesAgo(ago < 1 ? 1 : ago).toLowerCase()}'
@@ -166,7 +163,7 @@ class _DeviceCard extends StatelessWidget {
           ),
           const SizedBox(height: Space.m),
           Divider(height: 1, color: Palette.stroke),
-          const SizedBox(height: Space.sm),
+          const Padding(padding: EdgeInsets.only(top: 7)),
           if (d.platform != null)
             _Fact(icon: AppIcons.androidLogo, text: d.platform!),
           _Fact(
@@ -201,17 +198,22 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: Space.xs),
+    padding: const EdgeInsets.only(top: 7),
     child: Row(
       children: [
         Icon(icon, size: 16, color: Palette.muted),
-        SizedBox(width: Space.s),
+        const Padding(padding: EdgeInsets.only(left: 5)),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4),
+            strutStyle: const StrutStyle(
+              fontSize: 13,
+              height: 1.4,
+              forceStrutHeight: true,
+            ),
           ),
         ),
       ],

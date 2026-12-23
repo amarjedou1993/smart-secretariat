@@ -153,7 +153,11 @@ class _SelectFieldState<T> extends State<_SelectField<T>> {
                     isolate(current.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodyLarge?.copyWith(height: 1.4),
+                    style: text.bodyLarge?.copyWith(
+                      height: 1.4,
+                      fontSize: widget.dense ? 15 : null,
+                      fontWeight: widget.dense ? FontWeight.w500 : null,
+                    ),
                   ),
                 ),
               ],

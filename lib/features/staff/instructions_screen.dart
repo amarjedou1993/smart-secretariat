@@ -813,12 +813,7 @@ class _InstructionRow extends ConsumerWidget {
     final i = instruction;
     final small = text.bodySmall?.copyWith(fontWeight: FontWeight.w600);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.m,
-        Space.sm,
-        Space.m,
-        Space.sm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -830,7 +825,7 @@ class _InstructionRow extends ConsumerWidget {
               photo: photoProvider(person?.photoUrl),
             ),
           ),
-          const SizedBox(width: Space.sm),
+          const Padding(padding: EdgeInsetsDirectional.only(end: 14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -851,6 +846,7 @@ class _InstructionRow extends ConsumerWidget {
                         child: Text(
                           _shortDue(context, due, ref.watch(minuteProvider)),
                           style: text.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w500,
                             color: late ? Palette.alert : Palette.muted,
                           ),
                         ),
@@ -863,8 +859,8 @@ class _InstructionRow extends ConsumerWidget {
                   instructionName(l, i),
                   maxLines: 2,
                   style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.25,
+                    fontWeight: Weights.name,
+                    height: 1.35,
                   ),
                 ),
                 if (i.recordings.isNotEmpty ||
@@ -893,13 +889,13 @@ class _InstructionRow extends ConsumerWidget {
                             ),
                           ),
                           icon: AppIcons.microphone,
-                          color: Palette.muted,
+                          plain: true,
                         ),
                     ],
                   ),
                 ],
                 if (actions.isNotEmpty) ...[
-                  const SizedBox(height: Space.sm),
+                  const SizedBox(height: Space.s),
                   Wrap(
                     spacing: Space.s,
                     children: [

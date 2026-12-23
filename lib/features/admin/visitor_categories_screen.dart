@@ -80,7 +80,7 @@ class _CategoryRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(Space.m),
+        padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 19),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -106,15 +106,15 @@ class _CategoryRow extends StatelessWidget {
               ],
             ),
             if (c.notifySecretariatOnReschedule) ...[
-              const SizedBox(height: Space.sm),
+              const Padding(padding: EdgeInsets.only(top: 14)),
               Row(
+                spacing: 5,
                 children: [
                   Icon(
                     AppIcons.arrowsLeftRight,
-                    size: 16,
+                    size: 15,
                     color: Palette.muted,
                   ),
-                  const SizedBox(width: Space.s),
                   Expanded(
                     child: Text(l.notifyRescheduleShort, style: text.bodySmall),
                   ),

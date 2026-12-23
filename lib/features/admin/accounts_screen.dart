@@ -124,7 +124,8 @@ class _KindPill extends StatelessWidget {
         ' ',
       ),
       icon: tablet ? AppIcons.deviceTablet : AppIcons.desktop,
-      color: tablet ? Palette.accent : Palette.muted,
+      color: Palette.accent,
+      plain: !tablet,
     );
   }
 }
@@ -230,17 +231,12 @@ class _AccountRow extends ConsumerWidget {
           )
         : _RoleSelect(a);
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.m,
-        Space.sm,
-        Space.s,
-        Space.sm,
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(13, 14, 7, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: Space.xs),
+            padding: const EdgeInsets.only(top: 3),
             child: GoldAvatar(initials: a.initials, size: 40),
           ),
           const SizedBox(width: Space.sm),
@@ -287,8 +283,11 @@ class _AccountRow extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: Space.xs),
-                _KindPill(a.kind),
+                const Padding(padding: EdgeInsets.only(top: 6)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 30),
+                  child: _KindPill(a.kind),
+                ),
                 if (a.enrolmentCode case final code?) ...[
                   const SizedBox(height: Space.s),
                   SelectableText(
@@ -302,9 +301,9 @@ class _AccountRow extends ConsumerWidget {
                   ),
                 ],
                 if (!wide) ...[
-                  const SizedBox(height: Space.s),
+                  const SizedBox(height: Space.sm),
                   Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Space.xl),
+                    padding: const EdgeInsetsDirectional.only(end: 56),
                     child: role,
                   ),
                 ],

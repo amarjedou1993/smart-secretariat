@@ -206,13 +206,12 @@ class _FoldersScreenState extends ConsumerState<FoldersScreen> {
                       key: ValueKey('group-${p.name}'),
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        PageHeading(
+                        HeadingLine(
                           _GroupLabel(
                             priority: p,
                             count: waiting.where((f) => f.priority == p).length,
                           ),
                         ),
-                        const SizedBox(height: Space.sm),
                         _FolderGrid(
                           grouped: true,
                           key: ValueKey('wait-${p.name}'),
@@ -422,10 +421,13 @@ class _GroupLabel extends StatelessWidget {
         FolderPriority.normal => AppIconsFill.fileText,
         _ => AppIconsFill.lightning,
       },
-      trailing: Text(
-        '$count',
-        style: Theme.of(context).textTheme.titleSmall
-            ?.copyWith(color: Palette.muted),
+      trailing: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+        child: Text(
+          '$count',
+          style: Theme.of(context).textTheme.titleSmall
+              ?.copyWith(fontSize: 15, color: Palette.muted),
+        ),
       ),
     );
   }
@@ -489,7 +491,7 @@ class _FolderGrid extends ConsumerWidget {
         // One column: a signed or handed-back folder folds away.
         if (cols == 1) {
           return AnimatedItems(
-            gap: Space.m,
+            gap: isPhoneWidth(context) ? 14 : Space.m,
             children: [for (var i = 0; i < folders.length; i++) item(i)],
           );
         }
@@ -577,7 +579,7 @@ class FolderCard extends ConsumerWidget {
         // A calm white card like the mockup: the priority speaks in the
         // pill and the kicker above the group, never as a stripe or tint.
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Radii.card),
+          borderRadius: BorderRadius.circular(cardRadius(context)),
           color: Palette.card,
           border: boxEdge(),
           boxShadow: Elevation.card,
@@ -589,7 +591,10 @@ class FolderCard extends ConsumerWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.all(phone ? Space.m : Space.card),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 21,
+                    vertical: 21,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -598,76 +603,85 @@ class FolderCard extends ConsumerWidget {
                         children: [
                           PagePhoto(
                             photo: f.photo,
-                            width: phone ? 56 : 72,
+                            width: 54,
                             onTap: f.photo == null
                                 ? null
                                 : () => showPagePhoto(context, f.photo!),
                           ),
-                          SizedBox(width: phone ? Space.sm : Space.m),
+                          const Padding(
+                            padding: EdgeInsetsDirectional.only(end: 14),
+                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Wrap(
-                                  spacing: Space.s,
-                                  runSpacing: Space.xs,
-                                  children: [
-                                    // Under a « Très urgent » kicker the
-                                    // card does not say it again.
-                                    if (f.isWaiting && showPriority)
-                                      Pill(
-                                        label: folderPriorityName(
-                                          l,
-                                          f.priority,
-                                        ),
-                                        color: color,
-                                        icon: folderPriorityIcon(f.priority),
-                                      ),
-                                    if (f.isWanted)
-                                      Pill(
-                                        label: l.folderWanted(
-                                          headOfHost(l, f.hostId),
-                                        ),
-                                        color: Palette.gold,
-                                        icon: AppIcons.handGrabbing,
-                                        filled: true,
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: Space.s),
+                                if ((f.isWaiting && showPriority) || f.isWanted)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 7),
+                                    child: Wrap(
+                                      spacing: Space.s,
+                                      runSpacing: Space.xs,
+                                      children: [
+                                        // Under a « Très urgent » kicker the
+                                        // card does not say it again.
+                                        if (f.isWaiting && showPriority)
+                                          Pill(
+                                            label: folderPriorityName(
+                                              l,
+                                              f.priority,
+                                            ),
+                                            color: color,
+                                            icon: folderPriorityIcon(
+                                              f.priority,
+                                            ),
+                                          ),
+                                        if (f.isWanted)
+                                          Pill(
+                                            label: l.folderWanted(
+                                              headOfHost(l, f.hostId),
+                                            ),
+                                            color: Palette.gold,
+                                            icon: AppIcons.handGrabbing,
+                                            filled: true,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 // Its own direction: a French subject on an
                                 // Arabic screen ends with "…" on the right.
                                 NameText(
                                   f.subject,
                                   style: text.titleMedium?.copyWith(
-                                    height: 1.3,
+                                    fontWeight: Weights.name,
+                                    height: 1.35,
                                   ),
-                                  maxLines: 2,
+                                  maxLines: 3,
                                 ),
                                 const SizedBox(height: Space.xs),
                                 Text(
                                   f.fromName(ar),
                                   style: text.bodySmall,
-                                  maxLines: 1,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: Space.s),
                                 Wrap(
-                                  spacing: Space.m,
+                                  spacing: 14,
                                   runSpacing: Space.xs,
                                   children: [
                                     for (final (icon, label, c) in meta)
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(icon, size: 16, color: c),
-                                          const SizedBox(width: Space.xs),
+                                          Icon(icon, size: 15, color: c),
+                                          const SizedBox(width: Space.xs + 1),
                                           Flexible(
                                             child: Text(
                                               label,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: text.bodySmall?.copyWith(
+                                                height: 1.5,
                                                 color: c,
                                                 fontWeight: c == Palette.muted
                                                     ? null
@@ -698,13 +712,13 @@ class FolderCard extends ConsumerWidget {
                               padding: const EdgeInsets.only(top: Space.xs),
                               child: Icon(
                                 ar ? AppIcons.caretLeft : AppIcons.caretRight,
-                                size: 16,
+                                size: 18,
                                 color: Palette.muted,
                               ),
                             ),
                         ],
                       ),
-                      const SizedBox(height: Space.m),
+                      const Padding(padding: EdgeInsets.only(top: 14)),
                       FolderActions(folder: f, role: role, compact: phone),
                     ],
                   ),
@@ -757,20 +771,20 @@ class PagePhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = photoProvider(photo);
-    final h = width * 1.38;
+    final h = width * 1.37;
     final page = Container(
       width: width,
       height: h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        color: image == null ? Palette.surfaceHigh : Palette.card,
-        border: Border.all(color: Palette.stroke),
+        borderRadius: BorderRadius.circular(width > 80 ? 10 : 7),
+        color: image == null ? Palette.inner : Palette.card,
+        border: Border.all(color: Palette.border),
         image: image == null
             ? null
             : DecorationImage(image: image, fit: BoxFit.cover),
       ),
       child: image == null
-          ? Icon(AppIcons.fileText, size: width * .4, color: Palette.ghost)
+          ? Icon(AppIcons.fileText, size: 24, color: Palette.muted)
           : null,
     );
     return onTap == null
@@ -1711,7 +1725,6 @@ class MyFolders extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final now = ref.watch(minuteProvider);
     final open =
         [
           for (final f
@@ -1726,88 +1739,84 @@ class MyFolders extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: Space.l),
-        PageHeading(
-          ToneTitle(
+        BoxSection(
+          rows: true,
+          heading: SectionHeading(
             label: l.myFoldersTitle,
+            count: open.length,
             tone: BoxTone.folders,
             icon: AppIconsFill.signature,
           ),
-        ),
-        const SizedBox(height: Space.sm),
-        GlassCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Space.m,
-            vertical: Space.s,
-          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < open.length; i++) ...[
-                if (i > 0) Divider(height: 1, color: Palette.line),
-                _MyFolderRow(folder: open[i], now: now),
+              for (final (i, f) in open.indexed) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    indent: 16,
+                    endIndent: 16,
+                    color: Palette.line,
+                  ),
+                _MyFolderRow(folder: f),
               ],
             ],
           ),
         ),
-        const SizedBox(height: Space.l),
+        SizedBox(height: sectionGap(context)),
       ],
     );
   }
 }
 
 class _MyFolderRow extends StatelessWidget {
-  const _MyFolderRow({required this.folder, required this.now});
+  const _MyFolderRow({required this.folder});
   final SignFolder folder;
-  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final f = folder;
-    final (label, color, icon) = switch (f.status) {
-      FolderStatus.signed => (
-        l.folderReadyToCollect,
-        _signedColor,
-        AppIcons.sealCheck,
-      ),
-      FolderStatus.returned => (
-        l.folderBackToYou,
-        _urgentColor,
-        AppIcons.arrowUUpLeft,
-      ),
-      _ => (
-        '${l.folderStatusWaiting(headOfHost(l, f.hostId))} · '
-            '${waitedFor(l, now.difference(f.receivedAt))}',
-        Palette.gold,
-        AppIcons.hourglassMedium,
-      ),
+    final (label, color) = switch (f.status) {
+      FolderStatus.signed => (l.folderStatusSigned, _signedColor),
+      FolderStatus.returned => (l.folderStatusReturned, _urgentColor),
+      FolderStatus.handedBack => (l.folderStatusHandedBack, Palette.muted),
+      _ => (l.folderStatusWaiting(headOfHost(l, f.hostId)), Palette.muted),
     };
     return Pressable(
       onTap: () => showFolderSheet(context, f),
       radius: Radii.field,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
           children: [
-            IconBadge(icon, color: color, size: 40),
-            const SizedBox(width: Space.sm),
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Icon(AppIcons.buildings, size: 18, color: Palette.muted),
+            ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 6,
                 children: [
-                  Text(
+                  NameText(
                     f.subject,
-                    style: text.titleSmall,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: 3,
+                    style: text.titleSmall?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
                   ),
-                  Text(
-                    label,
-                    style: text.bodySmall?.copyWith(color: color),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  if (f.remark?.isNotEmpty ?? false)
+                    Text(
+                      f.remark!,
+                      style: text.bodyMedium?.copyWith(color: Palette.muted),
+                    ),
+                  Pill(label: label, color: color),
                 ],
               ),
             ),

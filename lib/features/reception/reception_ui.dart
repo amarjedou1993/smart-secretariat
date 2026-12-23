@@ -315,20 +315,12 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     if (tone != null && icon != null && tonedTitles(context)) {
       return ToneTitle(
         label: label,
         tone: tone!,
         icon: icon!,
-        trailing:
-            trailing ??
-            (count == null
-                ? null
-                : Text(
-                    '$count',
-                    style: text.titleSmall?.copyWith(color: Palette.muted),
-                  )),
+        trailing: trailing ?? (count == null ? null : BoxCount(count!)),
       );
     }
     return GroupTitle(label, count: count, trailing: trailing);

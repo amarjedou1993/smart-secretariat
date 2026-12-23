@@ -713,20 +713,18 @@ class _ProtocolRow extends ConsumerWidget {
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.m,
-              vertical: Space.sm,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 14,
               children: [
                 DateLeaf(
+                  width: 64,
                   month: latinDigits(
                     DateFormat.MMM(ar ? 'ar' : 'fr').format(date),
                   ),
                   day: date.day,
                 ),
-                const SizedBox(width: Space.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -737,9 +735,10 @@ class _ProtocolRow extends ConsumerWidget {
                         maxLines: 2,
                         style: text.titleMedium?.copyWith(
                           fontSize: 15,
-                          height: 1.3,
+                          height: 1.35,
                         ),
                       ),
+                      const Padding(padding: EdgeInsets.only(top: 2)),
                       Text(when, style: text.bodySmall),
                       const SizedBox(height: Space.s),
                       Wrap(
