@@ -118,6 +118,7 @@ class _PerfBodyState extends State<_PerfBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Segmented<int>(
+              height: 50,
               segments: [
                 for (final (i, (label, _)) in tabs.indexed) Segment(i, label),
               ],
@@ -368,31 +369,50 @@ class _FigureTile extends StatelessWidget {
               Expanded(child: label),
             ],
           ),
-          SizedBox(height: compact ? 8 : 14),
-          Text(
-            f.value ?? '—',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: Theme.of(context).textTheme.displaySmall?.fontFamily,
-              fontSize: compact ? 30 : 38,
-              height: compact ? 1.25 : 1.1,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.5,
-              color: f.value == null ? Palette.muted : Palette.text,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          if (f.value == null)
+            Padding(
+              padding: EdgeInsets.only(top: compact ? 2 : 10),
+              child: Text(
+                l.perfNoData,
+                style: text.bodyMedium?.copyWith(
+                  fontSize: compact ? 15 : null,
+                  height: compact ? 1.31 : null,
+                  color: Palette.muted,
+                ),
+              ),
+            )
+          else ...[
+            SizedBox(height: compact ? 8 : 14),
+            Text(
+              f.value!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: Theme.of(context)
+                    .textTheme
+                    .displaySmall
+                    ?.fontFamily,
+                fontSize: compact ? 30 : 38,
+                height: compact ? 1.25 : 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.5,
+                color: Palette.text,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
-          Padding(padding: EdgeInsets.only(top: compact ? 0 : 3)),
-          Text(
-            f.value == null ? l.perfNoData : f.sub,
-            style: text.bodySmall?.copyWith(
-              height: compact ? 1.67 : null,
-              color: Palette.muted,
+            Padding(padding: EdgeInsets.only(top: compact ? 0 : 3)),
+            Text(
+              f.sub,
+              style: text.bodySmall?.copyWith(
+                height: compact ? 1.67 : null,
+                color: Palette.muted,
+              ),
             ),
-          ),
-          Padding(padding: EdgeInsets.only(top: compact ? 10 : 14)),
-          _Trend(figure: f, compact: compact),
+            if (f.now != null && f.before != null) ...[
+              Padding(padding: EdgeInsets.only(top: compact ? 10 : 14)),
+              _Trend(figure: f, compact: compact),
+            ],
+          ],
         ],
       ),
     );

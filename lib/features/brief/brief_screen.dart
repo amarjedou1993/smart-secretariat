@@ -608,7 +608,7 @@ class _Panel extends StatelessWidget {
         ),
         GlassCard(
           padding: rail
-              ? const EdgeInsets.fromLTRB(11, 17, 11, 9)
+              ? const EdgeInsets.fromLTRB(11, 17, 11, 18)
               : EdgeInsets.symmetric(
                   horizontal: isPhoneWidth(context) ? 17 : Space.card,
                   vertical: 1,
@@ -1145,16 +1145,16 @@ class _Quiet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.s),
+    padding: const EdgeInsets.fromLTRB(0, 14, 0, 20),
     child: Row(
       children: [
-        Icon(AppIcons.checkCircle, size: 20, color: _calm),
-        const SizedBox(width: Space.sm),
+        Icon(AppIcons.checkCircle, size: 18, color: _calm),
+        const Padding(padding: EdgeInsets.only(left: 9)),
         Expanded(
           child: Text(
             message,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Palette.muted),
+                ?.copyWith(fontSize: 15, color: Palette.muted),
           ),
         ),
       ],

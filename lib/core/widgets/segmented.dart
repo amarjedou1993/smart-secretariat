@@ -66,7 +66,7 @@ class Segmented<T> extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = box.maxWidth / segments.length;
+          final w = (box.maxWidth - 8) / segments.length;
           final (size, icons, tight) = _fit(context, w);
           return Stack(
             children: [
@@ -78,7 +78,7 @@ class Segmented<T> extends StatelessWidget {
                   curve: Curves.easeOutCubic,
                   start: index * w + 4,
                   top: 4,
-                  width: w - 8,
+                  width: w,
                   height: height - 8,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -89,21 +89,24 @@ class Segmented<T> extends StatelessWidget {
                     ),
                   ),
                 ),
-              Row(
-                children: [
-                  for (final s in segments)
-                    Expanded(
-                      child: _segment(
-                        context,
-                        s,
-                        s.value == value,
-                        size,
-                        icons,
-                        tight,
-                        height,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(
+                  children: [
+                    for (final s in segments)
+                      Expanded(
+                        child: _segment(
+                          context,
+                          s,
+                          s.value == value,
+                          size,
+                          icons,
+                          tight,
+                          height,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           );
